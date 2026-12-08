@@ -38,11 +38,13 @@ impl Card {
                         | StaticAbilityFragment::PlayLandFromGraveyard
                         | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
                         | StaticAbilityFragment::CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality
+                        | StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
                         | StaticAbilityFragment::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
                         | StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(_)
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
                         | StaticAbilityFragment::GrantManaCostMayhem
+                        | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
                         | StaticAbilityFragment::CastFromGraveyardWithLife { .. }
                         | StaticAbilityFragment::CastFromGraveyardWithLifeDuringOwnTurn { .. }
                         | StaticAbilityFragment::SpendAnyManaForCreatures
@@ -823,12 +825,61 @@ impl Game {
         true
     }
 
+    fn resolution_cast_alternative_method(&self) -> CastMethod {
+        if matches!(
+            self.resolution_cast_instruction(),
+            Some(Instruction::OfferMadnessCast(_))
+        ) {
+            CastMethod::Madness
+        } else {
+            CastMethod::Miracle
+        }
+    }
+
+    pub(super) fn resolution_alternative_cost_for(&self, item: &SpellView) -> Option<ManaCost> {
+        item.cast
+            .filter(|cast| cast.method.uses_resolution_alternative())?;
+        self.state.resolution_free_casts.as_ref()?.alternative_cost
+    }
+
+    pub(super) fn offer_madness_cast(&mut self, item: &SpellView, cost: ManaCost) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        if self.object_ref(source.id) != source.object
+            || self.state.objects[source.id as usize].zone != Zone::Exile
+        {
+            return false;
+        }
+        self.offer_exact_free_cast(item.controller, source.object, Zone::Exile, None);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .alternative_cost = Some(cost);
+        if self.visit_resolution_casts(item.controller, &mut |action| {
+            matches!(action, Action::CastExiledDuringResolution { .. })
+        }) {
+            return true;
+        }
+        self.finish_resolution_free_casts();
+        false
+    }
+
     pub(super) fn finish_resolution_free_casts(&mut self) {
         let Some(offer) = self.state.resolution_free_casts.take() else {
             return;
         };
         if offer.uncast_to_hand {
             self.move_exact_exiles_to_hand(&offer.remaining);
+        } else if self.resolution_cast_alternative_method() == CastMethod::Madness {
+            for object in offer.remaining {
+                if self.object_ref(object.card) == object
+                    && self.state.objects[object.card as usize].zone == Zone::Exile
+                {
+                    self.move_object(object.card, Zone::Graveyard);
+                }
+            }
         }
     }
 
@@ -871,17 +922,72 @@ impl Game {
     }
 
     pub(super) fn exile_until_first_nonland(&mut self, player: Player) -> Option<ObjectRef> {
+        self.exile_until_first_nonland_recording(player, |_| ())
+    }
+
+    fn exile_until_first_nonland_recording(
+        &mut self,
+        player: Player,
+        mut record: impl FnMut(ObjectRef),
+    ) -> Option<ObjectRef> {
         let cards = exile::top_library_cards(self, player, u128::MAX);
         for id in cards {
             if self.state.objects[id as usize].zone != Zone::Library {
                 continue;
             }
             let event = self.move_object(id, Zone::Exile);
-            if event.moved && event.destination == Zone::Exile && event.before.kinds & 2 == 0 {
-                return Some(event.after);
+            if event.moved && event.destination == Zone::Exile {
+                record(event.after);
+                if event.before.kinds & 2 == 0 {
+                    return Some(event.after);
+                }
             }
         }
         None
+    }
+
+    pub(super) fn start_exile_each_until_nonland_casts(
+        &mut self,
+        item: &SpellView,
+        maximum_casts: u16,
+    ) -> bool {
+        let mut exiled = Vec::new();
+        for player in [self.state.active, self.state.active.other()] {
+            self.exile_until_first_nonland_recording(player, |object| exiled.push(object));
+        }
+        self.state.resolving.as_mut().unwrap().milled = exiled;
+        self.start_effect_choice(
+            item,
+            EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts },
+            PlayerSet::Opponent,
+            evidence::cost(0).filter,
+            1,
+            None,
+        )
+    }
+
+    pub(super) fn offer_free_casts_after_exclusion(
+        &mut self,
+        player: Player,
+        excluded: Option<ObjectRef>,
+        maximum_casts: u16,
+    ) -> bool {
+        let mut remaining = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        remaining.retain(|&object| {
+            let card = &self.state.objects[object.card as usize];
+            excluded != Some(object)
+                && card.zone == Zone::Exile
+                && self.object_ref(object.card) == object
+                && CastFace::choices(card.card).any(|face| {
+                    face.definition(card.card)
+                        .is_some_and(|face| !face.is_land())
+                })
+        });
+        if remaining.is_empty() || maximum_casts == 0 {
+            return false;
+        }
+        self.offer_bounded_exact_free_casts(player, remaining, Zone::Exile, maximum_casts);
+        true
     }
 
     pub(super) fn offer_first_exiled_nonland_for_discard(&mut self, player: Player) -> bool {
@@ -935,18 +1041,20 @@ impl Game {
         if !event.moved || event.destination != Zone::Exile {
             return false;
         }
-        self.offer_exiled_cards_paid_cast(player, vec![event.after], Some(1));
+        self.offer_cards_paid_cast(player, Zone::Exile, vec![event.after], Some(1));
         true
     }
 
-    pub(super) fn offer_exiled_cards_paid_cast(
+    pub(super) fn offer_cards_paid_cast(
         &mut self,
         player: Player,
+        origin: Zone,
         remaining: Vec<ObjectRef>,
         casts_remaining: Option<u16>,
     ) {
-        self.offer_exiled_cards_with_paid_rules(
+        self.offer_cards_with_paid_rules(
             player,
+            origin,
             remaining,
             casts_remaining,
             ResolutionPaidCast {
@@ -958,9 +1066,10 @@ impl Game {
         );
     }
 
-    pub(super) fn offer_exiled_cards_with_paid_rules(
+    pub(super) fn offer_cards_with_paid_rules(
         &mut self,
         player: Player,
+        origin: Zone,
         remaining: Vec<ObjectRef>,
         casts_remaining: Option<u16>,
         paid: ResolutionPaidCast,
@@ -978,7 +1087,7 @@ impl Game {
             remaining_mana_value: None,
             alternative_cost: None,
             maximum_mana_value: None,
-            origin: Zone::Exile,
+            origin,
             exile_on_graveyard: false,
             allow_lands: false,
             player,
@@ -1033,6 +1142,16 @@ impl Game {
         origin: Zone,
     ) {
         let count = u16::try_from(remaining.len()).capacity("free card-copy cast count exhausted");
+        self.offer_bounded_exact_free_casts(player, remaining, origin, count);
+    }
+
+    fn offer_bounded_exact_free_casts(
+        &mut self,
+        player: Player,
+        remaining: Vec<ObjectRef>,
+        origin: Zone,
+        count: u16,
+    ) {
         assert!(count > 0);
         self.offer_exact_free_casts(player, remaining, origin, None, false);
         self.state
@@ -1463,7 +1582,7 @@ impl Game {
                         if free.paid.is_some() {
                             CastMethod::Normal
                         } else if free.alternative_cost.is_some() {
-                            CastMethod::Miracle
+                            self.resolution_cast_alternative_method()
                         } else {
                             CastMethod::Free
                         },
@@ -1475,7 +1594,7 @@ impl Game {
                         None,
                         false,
                         cast_permissions::OriginAlternative {
-                            resolution_discard: free.discard_instead_of_mana,
+                            origin_discard: free.discard_instead_of_mana,
                             exact_paid_resolution_offer,
                             ..Default::default()
                         },
@@ -1674,7 +1793,7 @@ impl Game {
             if paid.is_some() {
                 CastMethod::Normal
             } else if alternative_cost.is_some() {
-                CastMethod::Miracle
+                self.resolution_cast_alternative_method()
             } else {
                 CastMethod::Free
             }
@@ -1694,6 +1813,7 @@ impl Game {
             method,
             CastMethod::Free
                 | CastMethod::Miracle
+                | CastMethod::Madness
                 | CastMethod::Flashback
                 | CastMethod::GrantedZeroFlashback
                 | CastMethod::GrantedFixedFlashback(_)

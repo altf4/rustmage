@@ -1,5 +1,6 @@
 //! Exact linked exile incarnations and choice continuations.
 use super::*;
+use crate::cards::{SourceCharacteristicFilter, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,29 +80,74 @@ impl Game {
             });
     }
 
+    fn face_up_linked_cards<'a, W: ability_world::CharacteristicWorld + ?Sized>(
+        &'a self,
+        world: &'a W,
+        source: ObjectRef,
+        origin: Option<u64>,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        self.state
+            .linked_choices
+            .iter()
+            .flat_map(|choices| choices.links.iter())
+            .filter_map(move |link| {
+                let card = link.exiled;
+                (link.source == source
+                    && link.ability_origin == origin
+                    && link.acquired_link_cohort.is_none()
+                    && world.reference(card.card) == card
+                    && world.object(card.card).zone == Zone::Exile
+                    && world.object(card.card).is_card()
+                    && !self.exiled_face_down(card))
+                .then_some(card)
+            })
+    }
+
     pub(super) fn linked_exile_colors<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         source: ObjectRef,
         origin: Option<u64>,
     ) -> u8 {
-        self.state.linked_choices.as_ref().map_or(0, |choices| {
-            choices.links.iter().fold(0, |colors, link| {
-                let exiled = link.exiled;
-                if link.source == source
-                    && link.ability_origin == origin
-                    && link.acquired_link_cohort.is_none()
-                    && world.reference(exiled.card) == exiled
-                    && world.object(exiled.card).zone == Zone::Exile
-                    && world.object(exiled.card).is_card()
-                    && !self.exiled_face_down(exiled)
-                {
-                    colors | (world.colors(exiled.card) & 31)
-                } else {
-                    colors
+        self.face_up_linked_cards(world, source, origin)
+            .fold(0, |colors, card| colors | (world.colors(card.card) & 31))
+    }
+
+    pub(super) fn linked_exile_keywords<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        allowed: Keywords,
+    ) -> Keywords {
+        let origin = world.ability_origin(source.card);
+        self.face_up_linked_cards(world, source, origin)
+            .fold(Keywords::NONE, |keywords, card| {
+                let mut donated = world
+                    .intrinsic_keywords(card.card)
+                    .union(world.copied_keywords(card.card));
+                if allowed.intersects(Keywords::HEXPROOF_ABILITIES) {
+                    for fragment in world
+                        .definition(card.card)
+                        .static_ability_groups()
+                        .iter()
+                        .flat_map(|group| group.fragments)
+                    {
+                        let StaticAbilityFragment::QualifiedHexproof(filter) = fragment else {
+                            continue;
+                        };
+                        donated = donated.union(match filter {
+                            SourceCharacteristicFilter::Color(color) => {
+                                Keywords::hexproof_from_color(*color)
+                            }
+                            SourceCharacteristicFilter::Instant => Keywords::HEXPROOF_INSTANTS,
+                            SourceCharacteristicFilter::Multicolored => {
+                                Keywords::HEXPROOF_MULTICOLORED
+                            }
+                        });
+                    }
                 }
+                keywords.union(donated.intersection(allowed))
             })
-        })
     }
 
     fn remember_linked_exile_events(&mut self, item: &SpellView, events: &[ZoneChange]) {
@@ -201,13 +247,31 @@ impl Game {
         }
     }
 
-    pub(super) fn exile_targets_linked(&mut self, item: &SpellView, capture_mutant: bool) {
-        let ids: Vec<_> = item
-            .targets
+    fn linked_exile_target_ids(&self, item: &SpellView) -> Vec<CardId> {
+        item.targets
             .iter()
             .filter(|&&target| self.same_target_object(target))
             .filter_map(|target| target.object.map(|object| object.card))
-            .collect();
+            .collect()
+    }
+
+    pub(super) fn exile_targets_linked_remember_greatest_mana_value(&mut self, item: &SpellView) {
+        let ids = self.linked_exile_target_ids(item);
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        let greatest = events
+            .iter()
+            .filter(|event| event.was_card && event.moved && event.destination == Zone::Exile)
+            .flat_map(ZoneChange::objects_after)
+            .map(|object| self.object_mana_value(object.card))
+            .max()
+            .unwrap_or(0);
+        self.state.resolving.as_mut().unwrap().moved_count = Some(greatest);
+        self.remember_linked_exile_events(item, &events);
+        self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn exile_targets_linked(&mut self, item: &SpellView, capture_mutant: bool) {
+        let ids = self.linked_exile_target_ids(item);
         if capture_mutant && let Some(&id) = ids.first() {
             let card = self.state.objects[id as usize].card;
             self.state

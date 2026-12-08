@@ -170,6 +170,27 @@ impl Game {
         self.destroy_objects_outcome(objects);
     }
 
+    pub(super) fn destroy_other_damaged_creatures(&mut self, source: Option<ObjectRef>) {
+        let objects = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                if object.zone != Zone::Battlefield
+                    || !object.damaged_this_turn
+                    || !self.is_creature(id)
+                {
+                    return None;
+                }
+                let reference = self.object_ref(id);
+                (Some(reference) != source).then_some(reference)
+            })
+            .collect::<Vec<_>>();
+        self.destroy_objects_outcome(objects);
+    }
+
     pub(super) fn destroy_creatures_without_kinds(&mut self, excluded: u16) {
         // Sample all live types before attempting one simultaneous destruction.
         let query = self.characteristic_query();

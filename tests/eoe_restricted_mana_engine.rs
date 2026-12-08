@@ -513,3 +513,123 @@ fn food_subtype_and_ability_follow_live_artifacts_and_layer_order() {
     assert!(!g.object_view(boots).has_subtype("Food"));
     assert!(g.object_view(enemy).has_subtype("Food"));
 }
+
+const RECIPIENT_COLOR_MANA: ManaProduction = ManaProduction::Tagged {
+    production: &ManaProduction::SourceColorsWithOtherActivation,
+    quality: &ManaQuality {
+        restriction: ManaRestriction::BattlefieldCreatureActivation,
+        spell_bonus: ManaSpellBonus::None,
+        retention: ManaRetention::Step,
+    },
+};
+const RECIPIENT_COLOR_GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
+        kinds: 1,
+        production: RECIPIENT_COLOR_MANA,
+    }],
+}];
+const MILL_RETRIEVER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: RECIPIENT_COLOR_GRANTS,
+    extras: &CardExtras {
+        static_ability_groups: RECIPIENT_COLOR_GRANTS,
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            generic: 1,
+            mana_component: true,
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        program: &[
+            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
+            Instruction::SelectMilled(MilledSelectionSpec {
+                filter: MilledFilter::CreatureWithNonmanaActivation,
+                count: MilledCount::All,
+                destination: MilledDestination::Hand,
+            }),
+        ],
+        ..LIFE_ABILITY
+    }],
+    ..CardRules::EMPTY
+};
+const HANDBOUND_ABILITY: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Hand,
+        cost: ActivationCost {
+            generic: 1,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        ..LIFE_ABILITY
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn conditional_recipient_mana_pays_only_for_battlefield_creature_activations() {
+    let retriever = named("Cathar Commando");
+    let dual = named("Boggart Cursecrafter");
+    let _rules =
+        fixture_rules::activate(&[(retriever, &MILL_RETRIEVER), (dual, &HANDBOUND_ABILITY)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let recipient = spawn(&mut game, p, dual, Zone::Battlefield);
+    let source = spawn(&mut game, p, retriever, Zone::Battlefield);
+    let hand_only = spawn(&mut game, p, dual, Zone::Hand);
+    let ordinary = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut game, p, "Shock", Zone::Hand);
+    let outside_mill = spawn(&mut game, p, dual, Zone::Graveyard);
+    let one_good = spawn(&mut game, p, dual, Zone::Library);
+    let vanilla = put(&mut game, p, "Bear Cub", Zone::Library);
+    let land = put(&mut game, p, "Forest", Zone::Library);
+    let mana_only = put(&mut game, p, "Llanowar Elves", Zone::Library);
+    let other_good = put(&mut game, p, "Spectral Sailor", Zone::Library);
+
+    game.state.players[p.index()].mana = [0; 6];
+    let grantor = game.object_ref(source);
+    let tap = |card, production| Action::TapGrantedMana {
+        card,
+        grantor,
+        production,
+    };
+    let red = [0, 0, 0, 1, 0, 0];
+    let black = [0, 0, 1, 0, 0, 0];
+    reject(&mut game, tap(ordinary, [0, 0, 0, 0, 1, 0]));
+    reject(&mut game, tap(recipient, BLUE));
+    assert!(game.legal_actions().contains(&tap(recipient, black)));
+
+    let mut blanked = game.clone();
+    let exact = blanked.object_ref(recipient);
+    blanked.remove_abilities_exact(&[exact], exact, p, AnimationDuration::EndOfTurn);
+    reject(&mut blanked, tap(recipient, red));
+
+    let mut funded = game.clone();
+    act(&mut funded, activation(source, 0));
+    act(&mut funded, tap(recipient, red));
+    assert_eq!(
+        funded.observe(p).mana_lots[0].restriction,
+        ManaRestrictionView::BattlefieldCreatureActivation
+    );
+    pay(&mut funded);
+    settle(&mut funded);
+    for id in [one_good, other_good] {
+        assert_eq!(funded.object_view(id).zone, Zone::Hand);
+    }
+    for id in [vanilla, land, mana_only, outside_mill] {
+        assert_eq!(funded.object_view(id).zone, Zone::Graveyard);
+    }
+
+    act(&mut game, tap(recipient, red));
+    reject(&mut game, activation(hand_only, 0));
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, activation(source, 0));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(one_good).zone, Zone::Hand);
+    assert_eq!(game.object_view(other_good).zone, Zone::Hand);
+}

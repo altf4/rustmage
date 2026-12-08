@@ -116,6 +116,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::SearchScaled { maximum: value, .. }
             | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
             | Instruction::SetCreatureForm { base: value, .. }
+            | Instruction::AnimateTargetsScaled { size: value, .. }
             | Instruction::MoveCountersFromSource { amount: value, .. }
             | Instruction::RevealTargetHandSubsetDiscard(value)
             | Instruction::DrawScaled(_, value)
@@ -235,7 +236,8 @@ impl Game {
         targets: TargetPlan,
         source: &ObjectView,
     ) -> Option<Box<SourceQuantityView>> {
-        let quantities = selected(program);
+        let mut quantities = selected(program);
+        quantities.power |= targets.reads_source_power();
         let chosen_type = targets.reads_source_creature_type() || reads_chosen_type(program);
         (quantities != SelectedQuantities::default() || chosen_type).then(|| {
             Box::new(SourceQuantityView {
@@ -293,6 +295,7 @@ impl Game {
         if selected(program) != SelectedQuantities::default()
             || reads_chosen_type(program)
             || targets.reads_source_creature_type()
+            || targets.reads_source_power()
         {
             item.source_quantity_lki =
                 self.source_quantity_facts(program, targets, &self.object_view(source.card));

@@ -1461,6 +1461,7 @@ impl Game {
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
+            | EffectChoiceKind::ExileControlledPermanentsRemember
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
             | EffectChoiceKind::ColorCounter { .. }
             | EffectChoiceKind::CounterDistribution { .. }
@@ -1502,6 +1503,8 @@ impl Game {
             | EffectChoiceKind::CoverUpSearch { .. }
             | EffectChoiceKind::NamedSearch { .. }
             | EffectChoiceKind::CopyExiledTriggerCreature
+            | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+            | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
             | EffectChoiceKind::TransferSuspectToEventCreature
             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
             | EffectChoiceKind::ExileGraveyardCreaturesReflexive { .. }
@@ -1544,6 +1547,7 @@ impl Game {
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
             | EffectChoiceKind::GraveyardCreatures { .. }
+            | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
             | EffectChoiceKind::ReturnGraveyardToHand { .. }
             | EffectChoiceKind::ReturnGraveyardToHandOrSubtype { .. }
             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)

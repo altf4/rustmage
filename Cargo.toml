@@ -42,6 +42,7 @@ rustmage-cards-lcc = { path = "crates/cards/lcc", version = "=0.1.0" }
 rustmage-cards-lci = { path = "crates/cards/lci", version = "=0.1.0" }
 rustmage-cards-legacy = { path = "crates/cards/legacy", version = "=0.1.0" }
 rustmage-cards-m19 = { path = "crates/cards/m19", version = "=0.1.0" }
+rustmage-cards-mat = { path = "crates/cards/mat", version = "=0.1.0" }
 rustmage-cards-mkm = { path = "crates/cards/mkm", version = "=0.1.0" }
 rustmage-cards-mom = { path = "crates/cards/mom", version = "=0.1.0" }
 rustmage-cards-msc = { path = "crates/cards/msc", version = "=0.1.0" }
@@ -180,6 +181,14 @@ path = "tests/lci_complete_games.rs"
 [[test]]
 name = "lci_scenarios"
 path = "tests/suite_lci_scenarios.rs"
+
+[[test]]
+name = "mat_complete_games"
+path = "tests/mat_complete_games.rs"
+
+[[test]]
+name = "mat_scenarios"
+path = "tests/suite_mat_scenarios.rs"
 
 [[test]]
 name = "mandatory_loops"

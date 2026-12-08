@@ -1265,7 +1265,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             Some(ward)
                         }
                         StaticAbilityFragment::ConditionalWard { .. }
-                        | StaticAbilityFragment::CounterBearingPermanentWard { .. } => self
+                        | StaticAbilityFragment::CounterBearingPermanentWard { .. }
+                        | StaticAbilityFragment::ControlledPermanentWard { .. } => self
                             .world
                             .conditional_ward_ability(source, recipient, *fragment),
                         StaticAbilityFragment::ControlledCreatureTrigger {

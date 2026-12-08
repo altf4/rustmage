@@ -109,6 +109,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     let activated = |index| key(GrantedAbilityKind::ActivatedTemplate(index));
     let triggered = |index| key(GrantedAbilityKind::TriggeredTemplate(index));
     let keywords = match *fragment {
+        StaticAbilityFragment::LinkedExileKeywords(allowed) => {
+            if source.card != id {
+                return None;
+            }
+            let keywords = world.game().linked_exile_keywords(world, source, allowed);
+            if keywords == Keywords::NONE {
+                return None;
+            }
+            keywords
+        }
         StaticAbilityFragment::AttachmentKeywords(value)
         | StaticAbilityFragment::AttachmentRule(value) => {
             if !world.attached(source, id) {
@@ -202,7 +212,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             });
         }
         StaticAbilityFragment::ConditionalWard { .. }
-        | StaticAbilityFragment::CounterBearingPermanentWard { .. } => {
+        | StaticAbilityFragment::CounterBearingPermanentWard { .. }
+        | StaticAbilityFragment::ControlledPermanentWard { .. } => {
             let ability = world.conditional_ward_ability(source, id, *fragment)?;
             return Some(LayerSixGrant {
                 recipient: id,
@@ -653,6 +664,12 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
+        StaticAbilityFragment::ChosenPlaneswalkerHexproof => {
+            if !world.chosen_controlled_planeswalker(source, id) {
+                return None;
+            }
+            Keywords::HEXPROOF
+        }
         StaticAbilityFragment::LiveKeywords(_, effect) => {
             if !world.live_applies(source, &effect, id) {
                 return None;
@@ -674,6 +691,18 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Option<AbilityEvaluation> {
     (world.has_ability_removal()
+        || world.game().state.linked_choices.as_ref().is_some_and(|state| {
+            state.links.iter().any(|link| {
+                let id = link.source.card;
+                world.reference(id) == link.source
+                    && world.object(id).zone == Zone::Battlefield
+                    && world.definition(id).static_ability_groups().iter().any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(fragment, StaticAbilityFragment::LinkedExileKeywords(_))
+                        })
+                    })
+            })
+        })
         || world.game().state.self_granted_abilities.as_ref().is_some_and(|rows| {
             rows.iter().any(|grant| {
                 let game = world.game();
@@ -708,6 +737,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledCreatureCounterRule { .. }
                             | StaticAbilityFragment::SourceMaxSpeedActivation(_)
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
+                            | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::OtherCreaturesFood(_)
@@ -927,10 +957,14 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             .enumerate()
         {
             let enabled = entry_modes::group_enabled(world, source, origin);
-            let removes = origin
+            let removes_attachment = origin
                 .fragments
                 .iter()
                 .any(|f| matches!(f, StaticAbilityFragment::RemoveAttachedAbilities));
+            let removes_loyalty_creature = origin.fragments.iter().any(|fragment| {
+                matches!(fragment, StaticAbilityFragment::LoyaltyPlaneswalkerCreature)
+            });
+            let removes = removes_attachment || removes_loyalty_creature;
             let removed_keywords =
                 origin
                     .fragments
@@ -967,11 +1001,13 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
                         | StaticAbilityFragment::ConditionalWard { .. }
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
+                        | StaticAbilityFragment::ControlledPermanentWard { .. }
                         | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
                         | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
                         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                         | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
+                        | StaticAbilityFragment::LinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachmentTrigger(..)
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
                         | StaticAbilityFragment::AttachmentActivation { .. }
@@ -999,6 +1035,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledTappedKeywords { .. }
                         | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                         | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..)
+                        | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                         | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)
                         | StaticAbilityFragment::ControlledArtifactFood(_)
                         | StaticAbilityFragment::OtherCreaturesFood(_)
@@ -1039,7 +1076,15 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             };
             let effect = if enabled && (removes || removes_keywords || provides) {
                 let time = timestamp(world, source);
-                let recipients: Vec<_> = if removes || removes_keywords {
+                let recipients: Vec<_> = if removes_loyalty_creature {
+                    (0..game.state.objects.len())
+                        .map(|id| id as CardId)
+                        .filter(|&id| {
+                            characteristic_layers::loyalty_creature_applications(world, id)
+                                .any(|timestamp| timestamp == time)
+                        })
+                        .collect()
+                } else if removes_attachment || removes_keywords {
                     object
                         .attached_to
                         .filter(|recipient| world.attachment_link(source, *recipient))

@@ -1,6 +1,7 @@
 //! Actual committed activations, distinct from resolution, copies and funding.
 use super::*;
-use crate::cards::TriggerLimit;
+use crate::cards::{StaticAbilityFragment, TriggerLimit};
+use ability_world::CharacteristicWorld;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn register_activation_observer(&mut self, id: CardId) {
@@ -8,6 +9,7 @@ impl Game {
             matches!(
                 ability.condition.event(),
                 TriggerCondition::CreatureAbilityActivated
+                    | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
@@ -69,6 +71,89 @@ impl Game {
             }
         }
     }
+    pub(super) fn mana_ability_resolved(&mut self, object: ObjectRef, amount: u64) {
+        let Some(ids) = &self.state.activation_observers else {
+            return;
+        };
+        if self
+            .state
+            .cast_rollback
+            .as_ref()
+            .is_some_and(|rollback| rollback.replay.is_some())
+            || !self.on_battlefield(object.card)
+            || self.object_ref(object.card) != object
+        {
+            return;
+        }
+        let query = self.characteristic_query();
+        let mut triggers = Vec::new();
+        let observes = |condition: TriggerCondition| {
+            condition.event() == TriggerCondition::ManaAbilityResolved
+        };
+        for &id in ids {
+            let provider = &self.state.objects[id as usize];
+            if provider.zone != Zone::Battlefield {
+                continue;
+            }
+            if id == object.card {
+                triggers.extend(self.object_view(id).trigger_templates().filter_map(
+                    |(index, template)| {
+                        (observes(template.condition) && !template.condition.is_granted())
+                            .then_some((index, None))
+                    },
+                ));
+            }
+            let grantor = self.object_ref(id);
+            for (index, group) in provider.card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    let StaticAbilityFragment::ControlledCreatureTrigger { ability, .. } =
+                        *fragment
+                    else {
+                        continue;
+                    };
+                    let Some(template) = provider.card.triggers().get(usize::from(ability)) else {
+                        continue;
+                    };
+                    if !observes(template.condition)
+                        || !template.condition.is_granted()
+                        || query.controlled_trigger_ability(grantor, object.card, *fragment)
+                            != Some(ability)
+                        || !query.continuous_group_available(grantor, index, group)
+                    {
+                        continue;
+                    }
+                    triggers.push((
+                        usize::from(ability),
+                        Some(Box::new(AttachmentTriggerView {
+                            grantor,
+                            granting_card: provider.card,
+                            recipient: object,
+                            defender: None,
+                            granted: true,
+                            origin: self.copied_grant_origin(grantor),
+                        })),
+                    ));
+                }
+            }
+        }
+        if triggers.is_empty() {
+            return;
+        }
+        let source = self.object_view(object.card);
+        for (index, grant) in triggers {
+            if self.queue_trigger_from(&source, index, grant) {
+                let packet = self.state.pending_triggers.last_mut().unwrap();
+                packet.set_event_object(EventObjectView {
+                    object,
+                    facts: EventObjectFacts::ManaAbilityOutput(amount),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+            }
+        }
+    }
+
     pub(super) fn committed_activation_observers(&mut self, item: &SpellView) {
         self.commit_activation_use(item);
         self.committed_exhaust_activation(item);
@@ -278,6 +363,11 @@ impl Game {
                     ability,
                     origin: item.source_ability_origin,
                     acquired_link_cohort: item.acquired_link_cohort,
+                    grantor: item
+                        .attachment_trigger
+                        .as_deref()
+                        .filter(|grant| grant.granted)
+                        .map(|grant| grant.grantor),
                     controller: None,
                 };
                 if !self.state.triggered_this_turn.contains(&used) {

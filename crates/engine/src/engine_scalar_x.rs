@@ -46,6 +46,14 @@ impl CastFilter {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    fn scalar_x_end(&self, card: Card) -> u64 {
+        if card.cast_x_at_most_players() {
+            // The game ends on a player loss, so an active game has both seats.
+            self.state.players.len() as u64 + 1
+        } else {
+            SCALAR_X_END
+        }
+    }
     pub(super) fn scalar_x_total(
         &self,
         actor: Player,
@@ -115,6 +123,9 @@ impl Game {
         targets: &[BoundTarget],
         reduction: u64,
     ) -> Option<ManaCost> {
+        if u64::from(x) >= self.scalar_x_end(card) {
+            return None;
+        }
         let base = Self::with_additional_target_mana(base, card, targets.len())?;
         let extra = (u64::from(payment_symbols) * u64::from(x))
             .checked_add(self.target_spell_increase(actor, id, card, targets))?;
@@ -179,7 +190,8 @@ impl Game {
                 }) && a.library_top_cast_permission().is_none()
             },
         ) && self.state.resolving.is_none();
-        let mut cuts = vec![0, SCALAR_X_END];
+        let end = self.scalar_x_end(card);
+        let mut cuts = vec![0, end];
         if ordinary_library {
             cast_origins::add_library_spell_value_cuts(self, actor, card, &mut cuts);
         }
@@ -224,6 +236,7 @@ impl Game {
                 }
             }
         }
+        cuts.retain(|&cut| cut <= end);
         cuts.sort_unstable();
         cuts.dedup();
         let (colored, generic) = card.cost();
@@ -387,17 +400,15 @@ impl Game {
                 });
             }
             let mut lo = 0u64;
-            let resolving = self.state.resolving.as_ref().unwrap();
-            let mut hi = match resolving.program.get(resolving.pc.saturating_sub(1)) {
-                Some(Instruction::PayXReflexiveLimited { maximum, .. }) => u64::from(*maximum) + 1,
-                _ => u64::from(u32::MAX) + 1,
-            };
+            let payment = self.reflexive_mana_payment()?;
+            let mut hi = u64::from(payment.maximum.unwrap_or(u32::MAX)) + 1;
             while lo + 1 < hi {
                 let mid = lo + (hi - lo) / 2;
+                let cost = payment.cost(mid as u32);
                 if self.can_fund(FundingGoal {
                     actor: player,
-                    required: [0; 6],
-                    generic: mid as u32,
+                    required: cost.colored,
+                    generic: cost.generic,
                     reserve: None,
                     source: None,
                 }) {
@@ -735,6 +746,12 @@ impl Game {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::CountersPlaced { amount }) => u128::from(*amount),
                     _ => unreachable!("counter-placement amount requires its frozen event"),
+                }
+            }
+            AmountValue::ManaAbilityOutput => {
+                match item.event_object.as_deref().map(|event| &event.facts) {
+                    Some(EventObjectFacts::ManaAbilityOutput(amount)) => u128::from(*amount),
+                    _ => unreachable!("mana ability output requires its frozen event"),
                 }
             }
             AmountValue::DepartureCounterCount(kind) => {

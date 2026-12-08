@@ -251,6 +251,7 @@ impl Game {
                 matches!(
                     c.method,
                     CastMethod::Miracle
+                        | CastMethod::Madness
                         | CastMethod::WebSlinging
                         | CastMethod::BeamMeUp
                         | CastMethod::BeamMeUpGranted(_)

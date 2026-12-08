@@ -561,6 +561,8 @@ pub struct CardExtras {
     pub collect_evidence: Option<(u16, u32)>,
     pub bargain_reduction: Option<u32>,
     pub x_symbols: u8,
+    /// A cast may declare at most the number of players still in the game.
+    pub cast_x_at_most_players: bool,
     pub x_entry_counters: bool,
     pub x_complement_entry_counters: Option<(CounterKind, u32)>,
     pub teamwork: Option<TeamworkSpec>,
@@ -612,6 +614,8 @@ pub struct CardExtras {
     pub aura_artifact_or_non_aura_enchantment: bool,
     /// Additional live subtype accepted by this Aura’s ordinary kind union.
     pub aura_kind_or_subtype: Option<&'static str>,
+    /// This Aura can enchant only an object that is currently legendary.
+    pub enchant_legendary: bool,
     pub enchant_basic: bool,
     pub enchant_player: bool,
     pub enchanted_modifiers: &'static [EnchantedModifier],
@@ -718,6 +722,7 @@ impl CardExtras {
         collect_evidence: None,
         bargain_reduction: None,
         x_symbols: 0,
+        cast_x_at_most_players: false,
         x_entry_counters: false,
         x_complement_entry_counters: None,
         teamwork: None,
@@ -759,6 +764,7 @@ impl CardExtras {
         uncounterable: false,
         aura_artifact_or_non_aura_enchantment: false,
         aura_kind_or_subtype: None,
+        enchant_legendary: false,
         enchant_basic: false,
         enchant_player: false,
         enchanted_modifiers: &[],

@@ -12,7 +12,7 @@ pub(super) struct OriginAlternative {
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
     pub library_top: Option<LibraryTopCastPermission>,
-    pub resolution_discard: bool,
+    pub origin_discard: bool,
     pub exact_paid_resolution_offer: bool,
 }
 
@@ -719,7 +719,7 @@ impl Game {
             linked_exile_paid,
             paid_graveyard,
             library_top,
-            resolution_discard,
+            origin_discard,
             exact_paid_resolution_offer,
         } = alternative;
         let source_alternative = method.allows_printed_alternative() && mana_base.is_some();
@@ -909,6 +909,7 @@ impl Game {
                     | CastMethod::WebSlinging
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
+                    | CastMethod::Madness
             );
         if fixed_x
             && definition.x_symbols() > 0
@@ -958,6 +959,7 @@ impl Game {
                             | CastMethod::GrantedMayhem
                             | CastMethod::Mayhem
                             | CastMethod::Miracle
+                            | CastMethod::Madness
                             | CastMethod::Sneak
                             | CastMethod::WebSlinging
                             | CastMethod::BeamMeUp
@@ -1049,7 +1051,7 @@ impl Game {
             a.set_paid_graveyard_cast_permission(permission);
         }
         a.plan = self.target_spec(&a.item);
-        if resolution_discard {
+        if origin_discard {
             a.add_origin_discard_cost();
         }
         if let Some(threshold) = evidence_threshold {
@@ -1074,7 +1076,7 @@ impl Game {
             && object.zone == Zone::Exile
             || origin_additional_cost.is_some()
             || life.is_some() && warp.is_none()
-            || resolution_discard
+            || origin_discard
         {
             a.initialize_cast_costs(convoke::cost_potential(self, definition));
         }

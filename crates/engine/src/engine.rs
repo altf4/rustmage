@@ -992,6 +992,7 @@ define_actions! {
     PlaySelectedOutsideLand,
     AnnounceExiledCopyGrant { source: ObjectRef },
     AnnounceGraveyardPaid { object: ObjectRef, permission: u64, face: CastFace, method: CastMethod, flash_surcharge: bool },
+    AnnounceJumpStart { object: ObjectRef, face: CastFace, method: CastMethod, flash_surcharge: bool },
     AnnounceGraveyardWithLife {
         object: ObjectRef,
         face: CastFace,
@@ -1503,7 +1504,7 @@ struct Object {
     tapped: bool,
     // True until this creature's controller begins their next turn.
     summoning_sick: bool,
-    // Exact current stack incarnation was cast using flashback (CR702.34a).
+    // The exact stack incarnation is exiled if it would move anywhere else.
     flashback: bool,
     cast_for_warp: bool,
     cast_for_impending: bool,
@@ -1695,6 +1696,7 @@ pub enum CastMethod {
     BeamMeUp,
     BeamMeUpGranted(ObjectRef),
     LibraryLife,
+    Madness,
 }
 impl CastMethod {
     fn is_flashback(self) -> bool {
@@ -1724,6 +1726,10 @@ impl CastMethod {
                 | Self::LinkedExileCounterCost
                 | Self::GraveyardAdditionalCosts
         )
+    }
+
+    fn uses_resolution_alternative(self) -> bool {
+        matches!(self, Self::Miracle | Self::Madness)
     }
 
     fn pays_life_for_mana_value(self) -> bool {
@@ -3823,6 +3829,12 @@ struct ZoneObservers {
     battlefield_departure: Option<std::sync::Arc<battlefield_departures::DepartureObservers>>,
 }
 
+#[derive(Clone, Copy)]
+enum BatchMoveCause {
+    Ordinary,
+    Discard(Option<Player>),
+}
+
 /// A single zone transition with the departing object's last-known characteristics.
 /// Engine internals consume this value; observations do not expose hidden transitions.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4160,6 +4172,9 @@ pub struct TriggerUse {
     pub origin: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub acquired_link_cohort: Option<u64>,
+    /// Separate static grantors give the recipient independent instances.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grantor: Option<ObjectRef>,
     /// "Do this only once each turn" is tracked per resolving controller.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub controller: Option<Player>,
@@ -6190,6 +6205,7 @@ impl Game {
                     || matches!(
                         choice.kind,
                         EffectChoiceKind::ReturnUpToGraveyardToHand { .. }
+                            | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
                     ))
                     && emit(Action::FinishGraveyardReturn)
                 {
@@ -6209,6 +6225,7 @@ impl Game {
                     && !matches!(
                         choice.kind,
                         EffectChoiceKind::GraveyardCreatures { .. }
+                            | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
                             | EffectChoiceKind::LandCards { .. }
                             | EffectChoiceKind::UntapLands { .. }
                             | EffectChoiceKind::DiscardedLand { .. }
@@ -6232,6 +6249,7 @@ impl Game {
                             | EffectChoiceKind::ReturnGraveyardToHand { .. }
                             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                             | EffectChoiceKind::CountersOnTarget { .. }
+                            | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
@@ -6239,6 +6257,7 @@ impl Game {
                             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
                             | EffectChoiceKind::RememberPermanents { .. }
                             | EffectChoiceKind::TransferSuspectToEventCreature
+                            | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                     ) {
                         Action::ChooseOptional { accept: false }
                     } else {
@@ -6260,6 +6279,7 @@ impl Game {
                                 Action::ChooseSharedCreature { object }
                             }
                             EffectChoiceKind::GraveyardCreatures { .. }
+                            | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
                             | EffectChoiceKind::ReturnRememberedCreature
                             | EffectChoiceKind::ReturnGraveyardToHand { .. } => {
                                 Action::SelectGraveyardReturn { object }
@@ -6282,11 +6302,14 @@ impl Game {
                             | EffectChoiceKind::SaddleRider(_)
                             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
                             | EffectChoiceKind::BlinkControlledCreatures
+                            | EffectChoiceKind::ExileControlledPermanentsRemember
                             | EffectChoiceKind::CloakFromHand
                             | EffectChoiceKind::TurnControlledCreatureFaceUp
                             | EffectChoiceKind::ReturnToHandCounting
                             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+                            | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+                            | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                             | EffectChoiceKind::TapAnyUntappedPermanents
                             | EffectChoiceKind::MeldPartner(_) => {
                                 Action::ChooseEffectObject { object }
@@ -6564,6 +6587,7 @@ impl Game {
                 let exile_casting_prohibited =
                     casting_prohibited || self.nonhand_cast_prohibited(actor);
                 let mut exile_zero = None;
+                let mut jump_start = None;
                 let cast_alternatives = if casting_prohibited {
                     Vec::new()
                 } else {
@@ -6691,13 +6715,20 @@ impl Game {
                         && obj.owner == actor
                         && !casting_prohibited
                         && !self.nonhand_cast_prohibited(actor)
-                        && self.visit_paid_graveyard_casts(
+                        && (self.visit_paid_graveyard_casts(
                             actor,
                             card,
                             sorcery,
                             &cast_alternatives,
                             &mut emit,
-                        )
+                        ) || self.visit_jump_start_casts(
+                            actor,
+                            card,
+                            sorcery,
+                            *jump_start.get_or_insert_with(|| self.jump_start_color_counts(actor)),
+                            &cast_alternatives,
+                            &mut emit,
+                        ))
                     {
                         return true;
                     }
@@ -8685,7 +8716,7 @@ impl Game {
                     self.sacrifice_batch(&[(actor, card)]);
                 }
                 let bonus = bonus.with_event_effects(self, actor, Some(activated_object));
-                self.add_mana_tap_event(actor, bonus, production, quality);
+                self.add_mana_tap_event(actor, activated_object, bonus, production, quality);
                 self.creature_ability_activated(actor, creature, activated_object, None);
                 self.state.passes = 0;
             }
@@ -8699,7 +8730,7 @@ impl Game {
                 let source = self.object_ref(card);
                 self.tap_objects_as(actor, &[card]);
                 let bonus = bonus.with_event_effects(self, actor, Some(source));
-                self.add_mana_tap_event(actor, bonus, production, quality);
+                self.add_mana_tap_event(actor, source, bonus, production, quality);
                 if self.state.activation_observers.is_some() {
                     self.creature_ability_activated(
                         actor,
@@ -9037,6 +9068,12 @@ impl Game {
                     flash_surcharge,
                 );
             }
+            Action::AnnounceJumpStart {
+                object,
+                face,
+                method,
+                flash_surcharge,
+            } => self.start_jump_start(actor, object, face, method, flash_surcharge),
             Action::AnnounceGraveyardWithLife {
                 object,
                 face,
@@ -9532,7 +9569,13 @@ impl Game {
                         },
                     );
                 } else {
-                    self.add_mana_tap_event(actor, item.tap_mana_bonus(self), production, quality);
+                    self.add_mana_tap_event(
+                        actor,
+                        item.source.expect("mana ability source").object,
+                        item.tap_mana_bonus(self),
+                        production,
+                        quality,
+                    );
                     self.committed_mana_followups(&item);
                     self.reopen_evidence_after_mana_sacrifice(card);
                 }
@@ -9703,29 +9746,7 @@ impl Game {
                     self.choose_resolution_evidence_x(value);
                     return;
                 }
-                let payer = {
-                    let r = self.state.resolving.as_mut().unwrap();
-                    r.item.x = Some(value);
-                    r.item.controller
-                };
-                let resolving = self.state.resolving.as_ref().unwrap();
-                if value == 0
-                    && matches!(
-                        resolving.program.get(resolving.pc.saturating_sub(1)),
-                        Some(Instruction::PayXReflexiveLimited { .. })
-                    )
-                {
-                    self.run_program();
-                } else {
-                    self.start_optional_resolution_payment(
-                        payer,
-                        ManaCost {
-                            colored: [0; 6],
-                            generic: value,
-                        },
-                        0,
-                    );
-                }
+                self.choose_reflexive_mana_amount(value);
             }
             Action::ChooseX { value }
                 if self
@@ -10111,6 +10132,9 @@ impl Game {
                     }
                     EffectChoiceKind::TapAnyUntappedPermanents => self.finish_tap_selection(),
                     EffectChoiceKind::BlinkControlledCreatures => self.finish_repeat_blink_choice(),
+                    EffectChoiceKind::ExileControlledPermanentsRemember => {
+                        self.finish_exile_controlled_permanents();
+                    }
                     EffectChoiceKind::ExileFaceUpDisguiseCreatures => {
                         self.finish_exiling_face_up_disguise_creatures();
                     }
@@ -10897,6 +10921,24 @@ impl Game {
         destination: Zone,
         positions: Option<(Player, &[CardId], &[CardId])>,
     ) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(ids, destination, positions, BatchMoveCause::Ordinary)
+    }
+
+    pub(super) fn move_discard_batch_raw(
+        &mut self,
+        ids: &[CardId],
+        cause: Option<Player>,
+    ) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(ids, Zone::Graveyard, None, BatchMoveCause::Discard(cause))
+    }
+
+    fn move_objects_raw_configured(
+        &mut self,
+        ids: &[CardId],
+        destination: Zone,
+        positions: Option<(Player, &[CardId], &[CardId])>,
+        cause: BatchMoveCause,
+    ) -> Vec<ZoneChange> {
         self.refresh_enduring_stories();
         let returned_hand_observers =
             if destination == Zone::Hand && ids.iter().any(|&id| self.on_battlefield(id)) {
@@ -10962,7 +11004,10 @@ impl Game {
                 );
                 let view = self.object_view(id);
                 let counters = self.pre_entry_counters(&view, destination);
-                let rules = self.freeze_zone_rules(&view, destination, None);
+                let rules = match cause {
+                    BatchMoveCause::Ordinary => self.freeze_zone_rules(&view, destination, None),
+                    BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
+                };
                 let tapped = destination == Zone::Battlefield && self.enters_tapped(id);
                 (view, destination, rules, (tapped, counters))
             })
@@ -11010,7 +11055,12 @@ impl Game {
     }
 
     pub(super) fn external_entry_requires_tapped(&self, card: Card, controller: Player) -> bool {
-        let kinds = characteristic_layers::fast_entry_kinds(self, CardId::MAX, card.kind_mask());
+        let kinds = characteristic_layers::fast_entry_kinds(
+            self,
+            CardId::MAX,
+            card.kind_mask(),
+            card.starting_loyalty(),
+        );
         self.external_entry_kinds_require_tapped(kinds, controller, card.is_basic_land())
     }
 
@@ -11032,8 +11082,13 @@ impl Game {
     }
 
     fn enters_tapped_for(&self, id: CardId, controller: Player) -> bool {
-        let mut kinds = characteristic_layers::fast_entry_kinds(self, id, self.current_kinds(id));
         let object = &self.state.objects[id as usize];
+        let mut kinds = characteristic_layers::fast_entry_kinds(
+            self,
+            id,
+            self.current_kinds(id),
+            object.card.starting_loyalty(),
+        );
         if kinds & 16 != 0
             && !object.is_token()
             && characteristic_layers::controlled_artifacts_are_lands(self, controller)
@@ -12809,14 +12864,13 @@ impl Game {
                     } else {
                         0
                     };
+                    let loyalty_removed = if planeswalker {
+                        self.loyalty_removed_by_damage(id, event.amount)
+                    } else {
+                        0
+                    };
                     let obj = &mut self.state.objects[id as usize];
-                    if planeswalker {
-                        let removed = u128::try_from(event.amount)
-                            .expect("positive damage")
-                            .min(u128::from(obj.counters.loyalty))
-                            as u64;
-                        obj.counters.loyalty -= removed;
-                    }
+                    obj.counters.loyalty -= loyalty_removed;
                     if creature && !event.source.keywords.contains(Keywords::WITHER) {
                         obj.damage = obj
                             .damage
@@ -13866,8 +13920,9 @@ impl Game {
                 .resolution_free_casts
                 .as_deref()
                 .filter(|f| {
-                    !matches!(f.origin, Zone::Hand | Zone::Library)
-                        || self.shares_information(viewer, f.player)
+                    self.shares_information(viewer, f.player)
+                        || !(matches!(f.origin, Zone::Hand | Zone::Library)
+                            || f.alternative_cost.is_some())
                 })
                 .map(|offer| {
                     let mut view = offer.clone();
@@ -15074,3 +15129,7 @@ pub mod attacking_exile;
 #[doc(hidden)]
 #[path = "engine_mayhem.rs"]
 pub mod mayhem;
+
+#[doc(hidden)]
+#[path = "engine_jump_start.rs"]
+mod jump_start;

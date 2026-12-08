@@ -340,6 +340,7 @@ impl Game {
             ExilePlayExpiry::Turn(self.state.turn),
             cast_only,
             true,
+            None,
         );
     }
 }

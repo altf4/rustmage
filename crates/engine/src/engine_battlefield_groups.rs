@@ -304,19 +304,12 @@ impl Game {
             .objects
             .iter()
             .enumerate()
-            .filter_map(|(id, object)| {
+            .filter_map(|(id, _)| {
                 let id = id as CardId;
-                if object.zone != Zone::Battlefield
-                    || object.controller != controller
-                    || (entered_this_turn && !self.entered_this_turn(self.object_ref(id)))
-                    || !filters.iter().any(|filter| {
-                        (filter.all_kinds == 0
-                            || self.current_kinds(id) & filter.all_kinds == filter.all_kinds)
-                            && (!filter.legendary || CharacteristicWorld::legendary(self, id))
-                            && filter
-                                .subtype
-                                .is_none_or(|subtype| self.has_subtype(id, subtype))
-                    })
+                if (entered_this_turn && !self.entered_this_turn(self.object_ref(id)))
+                    || !filters
+                        .iter()
+                        .any(|&filter| self.controlled_permanent_matches(id, controller, filter))
                 {
                     return None;
                 }
@@ -423,6 +416,21 @@ impl Game {
         // choices. The result count survives that pause before later instructions.
         self.finish_zone_events(&events, &sources);
     }
+    pub(super) fn return_permanents_without_kinds(&mut self, excluded: u16) {
+        let cards = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield && self.current_kinds(id) & excluded == 0)
+                    .then_some(id)
+            })
+            .collect::<Vec<_>>();
+        self.return_battlefield_ids(&cards, None);
+    }
+
     pub(super) fn return_battlefield_group(
         &mut self,
         item: &SpellView,
@@ -452,14 +460,18 @@ impl Game {
             .collect();
         // One frozen group preserves simultaneous departure/LKI. The existing
         // zone mover returns stolen objects to their owners and handles tokens.
-        let events = self.move_objects_raw(&ids, Zone::Hand);
-        if count_opposing_controllers {
+        self.return_battlefield_ids(&ids, count_opposing_controllers.then_some(item.controller));
+    }
+
+    fn return_battlefield_ids(&mut self, ids: &[CardId], count_against: Option<Player>) {
+        let events = self.move_objects_raw(ids, Zone::Hand);
+        if let Some(controller) = count_against {
             let controllers = events
                 .iter()
                 .filter(|event| {
                     event.moved
                         && event.destination == Zone::Hand
-                        && event.before.controller != item.controller
+                        && event.before.controller != controller
                 })
                 .fold(0u8, |mask, event| {
                     mask | (1 << event.before.controller.index())

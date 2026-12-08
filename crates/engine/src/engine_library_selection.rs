@@ -395,6 +395,16 @@ impl Game {
                         .map_or(usize::MAX, |(at, _)| at + 1)
                 }
             }
+            LibraryLook::UntilMatch(filter) => {
+                let chosen_type = self.source_chosen_creature_type(item);
+                self.state.players[owner.index()]
+                    .library
+                    .iter()
+                    .rev()
+                    .filter(|&&id| self.state.objects[id as usize].is_card())
+                    .position(|&id| self.library_selection_matches(filter, id, chosen_type))
+                    .map_or(usize::MAX, |at| at + 1)
+            }
             LibraryLook::UntilKinds(kinds) => self.state.players[owner.index()]
                 .library
                 .iter()
@@ -554,7 +564,9 @@ impl Game {
             ) || effect.destination.offers_optional_entry()
                 || matches!(
                     effect.look,
-                    LibraryLook::UntilKinds(_) | LibraryLook::UntilKindsCount { .. }
+                    LibraryLook::UntilKinds(_)
+                        | LibraryLook::UntilKindsCount { .. }
+                        | LibraryLook::UntilMatch(_)
                 ),
             public: effect.public,
             entering: false,

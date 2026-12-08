@@ -1,0 +1,595 @@
+{
+  "schema": 1,
+  "set": "MAT",
+  "xmage_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "table": {
+    "source": "Mage.Sets/src/mage/sets/MarchOfTheMachineTheAftermath.java",
+    "sha256": "b42b7131f22eee759b7bd63a882528f87b3ad7fafe93053b064c3434bfdcbdb9",
+    "printing_count": 230
+  },
+  "scope": "All physical set card identities, including reprints and starter products; cosmetic printings counted once",
+  "card_count": 50,
+  "cards": [
+    {
+      "name": "Animist's Might",
+      "oracle_id": "4940783f-2534-41c1-b614-5dabb0dff405",
+      "facts_sha256": "3b1f3129cc6285bb719a98f22f89ce0903365a6d81091ce4cfd19962c22fb01e",
+      "printings": [
+        "20",
+        "70",
+        "120"
+      ]
+    },
+    {
+      "name": "Arni Metalbrow",
+      "oracle_id": "d799e58a-0032-4df8-a77f-0d824ec15214",
+      "facts_sha256": "0d41ec5699c1759d9ec663102572a8015bcfdde2d928a58bef3652befdea395e",
+      "printings": [
+        "16",
+        "66",
+        "116",
+        "159",
+        "200"
+      ]
+    },
+    {
+      "name": "Ayara's Oathsworn",
+      "oracle_id": "ff3936bb-3281-4260-84de-1f65dbfbe993",
+      "facts_sha256": "1213e35b5c3c1e54cd6ea5ec22fe63de13efc45f6ede277e9ae49820e51d65c2",
+      "printings": [
+        "11",
+        "61",
+        "111",
+        "157",
+        "195"
+      ]
+    },
+    {
+      "name": "Blot Out",
+      "oracle_id": "9609cd5c-b537-4cb2-9dde-4b12795531f7",
+      "facts_sha256": "b0a4be0859f975f4d0942f08edb353e8069aea06a6eae662d8a37eeeabc6f37c",
+      "printings": [
+        "12",
+        "62",
+        "112",
+        "196"
+      ]
+    },
+    {
+      "name": "Calix, Guided by Fate",
+      "oracle_id": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249",
+      "facts_sha256": "7e51b3aaf2b7131406523a9351784a04a781a90668d66d03731184bf43d0bc54",
+      "printings": [
+        "26",
+        "76",
+        "126",
+        "165",
+        "206"
+      ]
+    },
+    {
+      "name": "Campus Renovation",
+      "oracle_id": "d34a3b58-a905-4e90-b35c-9f5c21149b04",
+      "facts_sha256": "291ec73855f67521af33b8670e98d4761aeecd799cc937c56731b0133c4e38b4",
+      "printings": [
+        "27",
+        "77",
+        "127",
+        "207"
+      ]
+    },
+    {
+      "name": "Coppercoat Vanguard",
+      "oracle_id": "9f6fc734-4935-42d9-93a0-1b5ad8d8d277",
+      "facts_sha256": "0045dec190ecc0fbcd61aab3c7d670871127a1035ba5eb744acafcf0cea22481",
+      "printings": [
+        "1",
+        "51",
+        "101",
+        "186"
+      ]
+    },
+    {
+      "name": "Cosmic Rebirth",
+      "oracle_id": "add60aad-2532-4f59-bfb9-f0168c2adda6",
+      "facts_sha256": "6408d030a6d4ecc57a3242d54d9be2a8d67ae743c4d6e733a4410461ecbbbc81",
+      "printings": [
+        "28",
+        "78",
+        "128",
+        "208"
+      ]
+    },
+    {
+      "name": "Danitha, New Benalia's Light",
+      "oracle_id": "971b30a8-4ab4-4e96-9d50-597da4d52994",
+      "facts_sha256": "b992c493ee187f7658206ea865979d5f8fb19ab1049c1117e0e9c0e6d5a06249",
+      "printings": [
+        "29",
+        "79",
+        "129",
+        "166",
+        "209"
+      ]
+    },
+    {
+      "name": "Death-Rattle Oni",
+      "oracle_id": "bea40c67-73ca-4b5e-b902-5de07f21585c",
+      "facts_sha256": "6f0987393a33b5839db6a7b5b5140a10fb30e14c87e0af98dbd8bf8fe0b8a5d7",
+      "printings": [
+        "13",
+        "63",
+        "113",
+        "197"
+      ]
+    },
+    {
+      "name": "Deification",
+      "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3",
+      "facts_sha256": "6bef215c16593b25b0597b57de391b2712fdaea42f8a07508c8ddbd03e96aad3",
+      "printings": [
+        "2",
+        "52",
+        "102",
+        "151",
+        "187"
+      ]
+    },
+    {
+      "name": "Drannith Ruins",
+      "oracle_id": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8",
+      "facts_sha256": "e88e495100bf6263e50b22f1417b6ae8714537f95af63adaaaef11e2920532d5",
+      "printings": [
+        "50",
+        "100",
+        "150",
+        "185",
+        "228"
+      ]
+    },
+    {
+      "name": "Feast of the Victorious Dead",
+      "oracle_id": "7e4e1d13-db1a-48e5-9b5f-f3e71d10c23e",
+      "facts_sha256": "2f0f55c70c191f0177cbe89ebf0182c50cdc4a1174042c754fd7ddbac6cb779c",
+      "printings": [
+        "30",
+        "80",
+        "130",
+        "210"
+      ]
+    },
+    {
+      "name": "Filter Out",
+      "oracle_id": "8c95d823-6bbd-4484-8f38-b1bb20403085",
+      "facts_sha256": "92d80d37c607f9bbafc9902b2a8c4f123558f7055ff2a2a20fcb97f990a6ce2a",
+      "printings": [
+        "7",
+        "57",
+        "107",
+        "191"
+      ]
+    },
+    {
+      "name": "Gold-Forged Thopteryx",
+      "oracle_id": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a",
+      "facts_sha256": "f5ee103326b12ad139bc7c00bd1f84b15681bab51e706bad6ba4976c1fdb5903",
+      "printings": [
+        "31",
+        "81",
+        "131",
+        "211"
+      ]
+    },
+    {
+      "name": "Harnessed Snubhorn",
+      "oracle_id": "e1dd9dca-cb5f-46b4-b16d-a61ae651d653",
+      "facts_sha256": "a3ba40e4fc629f5f3275d9ac8c8a800ec5033603f58ec080619f517b3d5392b9",
+      "printings": [
+        "3",
+        "53",
+        "103",
+        "188"
+      ]
+    },
+    {
+      "name": "Jirina, Dauntless General",
+      "oracle_id": "fda76032-7e6f-416f-8874-2a0642837522",
+      "facts_sha256": "7ec23da1ccdd141198f510a6afa49875413c42f513d6b1d2efbc2d18feb1d9c9",
+      "printings": [
+        "32",
+        "82",
+        "132",
+        "167",
+        "212"
+      ]
+    },
+    {
+      "name": "Jolrael, Voice of Zhalfir",
+      "oracle_id": "65e4fbd1-4935-495e-9897-bad5a0cfd935",
+      "facts_sha256": "5f9fda9ffe42597801fcfd99e5b98f750ff8d1336fe00994304c016a6efe05a2",
+      "printings": [
+        "33",
+        "83",
+        "133",
+        "168",
+        "230"
+      ]
+    },
+    {
+      "name": "Karn, Legacy Reforged",
+      "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4",
+      "facts_sha256": "907ac975abd4e10bc68a94266526fdffa132da870df3e0a25c72db2a25e768e7",
+      "printings": [
+        "49",
+        "99",
+        "149",
+        "184"
+      ]
+    },
+    {
+      "name": "Kiora, Sovereign of the Deep",
+      "oracle_id": "95df54e2-0196-4e54-8144-de5982ce07f5",
+      "facts_sha256": "03bc1484fdb34f4de897224affbb44ed0446ae2f9c20758972c56c084c96928e",
+      "printings": [
+        "35",
+        "85",
+        "135",
+        "170",
+        "214"
+      ]
+    },
+    {
+      "name": "Kolaghan Warmonger",
+      "oracle_id": "4c7e6520-d179-4590-afdc-92eb2c0740a6",
+      "facts_sha256": "77162a1f6b0931341b8dbb7f9a05b95680a64caf8c5f235e420cae33ec922deb",
+      "printings": [
+        "17",
+        "67",
+        "117",
+        "201"
+      ]
+    },
+    {
+      "name": "Leyline Immersion",
+      "oracle_id": "aa6c4079-72e1-4b2e-bd26-9399298c6105",
+      "facts_sha256": "d3fa6706c6d94c661aa44f9773b25c47b6bd1860353b272f2fc168382a241865",
+      "printings": [
+        "21",
+        "71",
+        "121",
+        "161"
+      ]
+    },
+    {
+      "name": "Markov Baron",
+      "oracle_id": "bafc2e11-5f1c-46f1-a852-2330e099b8e2",
+      "facts_sha256": "76d498ba80360a8092491fd96727639fb4362e31301ecab9629cbba600b7fe0b",
+      "printings": [
+        "14",
+        "64",
+        "114",
+        "198"
+      ]
+    },
+    {
+      "name": "Metropolis Reformer",
+      "oracle_id": "baec04a1-3bc9-4618-afab-e42013e36648",
+      "facts_sha256": "9af6b5098fadbca1af5309bc53f3b84eec9f851faef50af7d4841ccce3e28f77",
+      "printings": [
+        "4",
+        "54",
+        "104",
+        "152",
+        "189"
+      ]
+    },
+    {
+      "name": "Nahiri's Resolve",
+      "oracle_id": "12bd2051-297b-4bab-ac64-6eb26a42e3e2",
+      "facts_sha256": "c486f6ece7073e263484c82e81f9573a4692c96d5b0ca8b7f909ddb4916fd047",
+      "printings": [
+        "37",
+        "87",
+        "137",
+        "172",
+        "216"
+      ]
+    },
+    {
+      "name": "Nahiri, Forged in Fury",
+      "oracle_id": "87966759-206a-4a2d-bf78-86f727c29972",
+      "facts_sha256": "86553b785804750e6e20aa74d9f49edc668c5e976d8a1fb3d980f5b3561a50fc",
+      "printings": [
+        "36",
+        "86",
+        "136",
+        "171",
+        "215"
+      ]
+    },
+    {
+      "name": "Narset, Enlightened Exile",
+      "oracle_id": "d92725de-ead0-4a6c-83db-55ec3acc7184",
+      "facts_sha256": "977f66258c5ad469bbfd58dabf0b6139e21d185a6ee0f8769cfdd3af851632ce",
+      "printings": [
+        "38",
+        "88",
+        "138",
+        "173",
+        "217"
+      ]
+    },
+    {
+      "name": "Nashi, Moon's Legacy",
+      "oracle_id": "ffa6c14e-3d8e-47a2-b102-d37538d60ef6",
+      "facts_sha256": "41373217c871db3826203a4d9f903b05f57af6027091073a89a5871c3f40d59f",
+      "printings": [
+        "39",
+        "89",
+        "139",
+        "174",
+        "218"
+      ]
+    },
+    {
+      "name": "Nissa, Resurgent Animist",
+      "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812",
+      "facts_sha256": "20e7e51aa70a4cd6dba49086661c851127c0db752530d6601064643fd7d772b6",
+      "printings": [
+        "22",
+        "72",
+        "122",
+        "162"
+      ]
+    },
+    {
+      "name": "Niv-Mizzet, Supreme",
+      "oracle_id": "4c3a865a-88b1-43e0-b326-17c45670da54",
+      "facts_sha256": "b65c84f0b508a3fa777aaca108e239a7680311897f6090a3ce07a876d7e69c16",
+      "printings": [
+        "40",
+        "90",
+        "140",
+        "175",
+        "219"
+      ]
+    },
+    {
+      "name": "Ob Nixilis, Captive Kingpin",
+      "oracle_id": "55b6434b-1542-40fd-b12a-697d40976582",
+      "facts_sha256": "6a49831fc36775f92cdad8f213370e3fa40ff8eff948607d840a19f334b2a7c4",
+      "printings": [
+        "41",
+        "91",
+        "141",
+        "176",
+        "220"
+      ]
+    },
+    {
+      "name": "Open the Way",
+      "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
+      "facts_sha256": "fb00790bc620a9581ec26810acbf8e4b7e2b285d5e830076adc9c9089bdcc546",
+      "printings": [
+        "23",
+        "73",
+        "123",
+        "163"
+      ]
+    },
+    {
+      "name": "Pia Nalaar, Consul of Revival",
+      "oracle_id": "65d4ebdb-8757-4e5e-9411-d78597e20d57",
+      "facts_sha256": "5635247c308ea1bf81daa11252a4f8822f2425858608747e87fb9cf34afcc686",
+      "printings": [
+        "42",
+        "92",
+        "142",
+        "177",
+        "221"
+      ]
+    },
+    {
+      "name": "Plargg and Nassari",
+      "oracle_id": "9e769a65-7aa5-484d-9493-badb485b5964",
+      "facts_sha256": "e1cd1bfc3bfa533b07b33052ea74c053335eccaa610694c91f9eb2f4b8a121ce",
+      "printings": [
+        "18",
+        "68",
+        "118",
+        "160",
+        "202"
+      ]
+    },
+    {
+      "name": "Rebuild the City",
+      "oracle_id": "2aac0ddc-1005-4049-a337-fe86e092b461",
+      "facts_sha256": "80a9176f807b853c58b8a3329976eedd775e78eeaeaa3a153522f389a9faec3a",
+      "printings": [
+        "43",
+        "93",
+        "143",
+        "178",
+        "222"
+      ]
+    },
+    {
+      "name": "Reckless Handling",
+      "oracle_id": "f1ea7dc5-01cb-4780-947c-08ea9324c52f",
+      "facts_sha256": "97491e1a2f3fb6192182c44137425e87e139a50c3de818ffbc9931c39464ce43",
+      "printings": [
+        "19",
+        "69",
+        "119",
+        "203"
+      ]
+    },
+    {
+      "name": "Rocco, Street Chef",
+      "oracle_id": "071f5b4b-6a1e-4dc3-9c08-b79713191811",
+      "facts_sha256": "1527e31886b8e8e55074d5495ff094bd994c232106f60ce5e750e16ecd105e76",
+      "printings": [
+        "44",
+        "94",
+        "144",
+        "179",
+        "223"
+      ]
+    },
+    {
+      "name": "Samut, Vizier of Naktamun",
+      "oracle_id": "178b3fdf-dbee-4245-a811-b21ff8a24f66",
+      "facts_sha256": "7382f4de7c8a293d71de6bdc66b1f037ef71089be01b67aa799be2f2eeb95314",
+      "printings": [
+        "45",
+        "95",
+        "145",
+        "180",
+        "224"
+      ]
+    },
+    {
+      "name": "Sarkhan, Soul Aflame",
+      "oracle_id": "bbcae463-ba05-4cfe-9c25-13f2e64698c7",
+      "facts_sha256": "18051091ec21ba0d241cc45275ebf31bfda5cfd3c125cb7bbb6053e3a39c31fe",
+      "printings": [
+        "46",
+        "96",
+        "146",
+        "181",
+        "225"
+      ]
+    },
+    {
+      "name": "Sigarda, Font of Blessings",
+      "oracle_id": "5fe07a76-f261-4f16-8a15-571bed707261",
+      "facts_sha256": "6cbbcb8980730c6ae1ad2ba56e00390624b59659ea18f3736da2463431579965",
+      "printings": [
+        "47",
+        "97",
+        "147",
+        "182",
+        "226"
+      ]
+    },
+    {
+      "name": "Spark Rupture",
+      "oracle_id": "82e5642a-0803-432c-85d3-091fca75c82f",
+      "facts_sha256": "73b5a72ccd474fa450f3a3362edcdba6a025702c7463bed179c32fcc7a81e115",
+      "printings": [
+        "5",
+        "55",
+        "105",
+        "153",
+        "229"
+      ]
+    },
+    {
+      "name": "Tazri, Stalwart Survivor",
+      "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d",
+      "facts_sha256": "0fcf0fdc5b1403135d0284525b8918f15aad75e21ea609b2a01132156186e180",
+      "printings": [
+        "6",
+        "56",
+        "106",
+        "154",
+        "190"
+      ]
+    },
+    {
+      "name": "The Kenriths' Royal Funeral",
+      "oracle_id": "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e",
+      "facts_sha256": "21d3856053bb09d2012ae1031d0511d86be69130c7f8784b668acb5b77641c4a",
+      "printings": [
+        "34",
+        "84",
+        "134",
+        "169",
+        "213"
+      ]
+    },
+    {
+      "name": "Tolarian Contempt",
+      "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058",
+      "facts_sha256": "3278f8278bb73e75dc13c6f2c1353286014acacf6518cea07c857af498feba89",
+      "printings": [
+        "8",
+        "58",
+        "108",
+        "192"
+      ]
+    },
+    {
+      "name": "Training Grounds",
+      "oracle_id": "8de3eabe-9a8f-4865-beef-a4888c081d39",
+      "facts_sha256": "725fb180985579bc3761b1c51e41479fb38195c9a2c81c1564fc4b09e8e9992f",
+      "printings": [
+        "9",
+        "59",
+        "109",
+        "155",
+        "193"
+      ]
+    },
+    {
+      "name": "Tranquil Frillback",
+      "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809",
+      "facts_sha256": "43bd718a852a96a8758b036c3f3f229145804149efb8a4bc31f25cb8d68325b9",
+      "printings": [
+        "24",
+        "74",
+        "124",
+        "164",
+        "204"
+      ]
+    },
+    {
+      "name": "Tyvar the Bellicose",
+      "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448",
+      "facts_sha256": "d81f3f76db71fe899138656756dd96dfcc2a1bd7be0f1bf8812f1c008638a344",
+      "printings": [
+        "48",
+        "98",
+        "148",
+        "183",
+        "227"
+      ]
+    },
+    {
+      "name": "Undercity Upheaval",
+      "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3",
+      "facts_sha256": "4cb7066680308724ac49789866d739b57049fb5f54a5231b6333c1e35eb1b3bf",
+      "printings": [
+        "25",
+        "75",
+        "125",
+        "205"
+      ]
+    },
+    {
+      "name": "Urborg Scavengers",
+      "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe",
+      "facts_sha256": "1fa3e295d9b6727e47688fe3f8aaa813aff080a51aa63d863e698bd0ef87b186",
+      "printings": [
+        "15",
+        "65",
+        "115",
+        "158",
+        "199"
+      ]
+    },
+    {
+      "name": "Vesuvan Drifter",
+      "oracle_id": "727ef984-1643-4a09-8283-a665508e85dd",
+      "facts_sha256": "129bc9bf87b5dd466b223ba105b37419d20eccd546d0378147a4f743e9980a37",
+      "printings": [
+        "10",
+        "60",
+        "110",
+        "156",
+        "194"
+      ]
+    }
+  ],
+  "unresolved": []
+}

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b56ca2fdc323813eb5751bcd116a3fbbddbf20e7a97c224f24e354b88da9fc4a",
+  "catalogue_version": "f8e0a8bb0b25e0b7ec3e0278063f82938db86177d0be09a853578f1606d3526c",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5479,
+  "implemented_total": 5529,
   "token_definitions": 232,
   "emblem_definitions": 12,
   "adventure_definitions": 75,
@@ -44014,6 +44014,406 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/trk/zero_incorporeal_sensate.rs",
       "set": "trk"
+    },
+    {
+      "name": "Coppercoat Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/coppercoat_vanguard.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Deification",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/deification.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Harnessed Snubhorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/harnessed_snubhorn.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Metropolis Reformer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/metropolis_reformer.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Spark Rupture",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/spark_rupture.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Tazri, Stalwart Survivor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/tazri_stalwart_survivor.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Filter Out",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/filter_out.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Tolarian Contempt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/tolarian_contempt.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Training Grounds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/training_grounds.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Vesuvan Drifter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/vesuvan_drifter.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Ayara's Oathsworn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/ayara_s_oathsworn.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Blot Out",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/blot_out.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Death-Rattle Oni",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/death_rattle_oni.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Markov Baron",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/markov_baron.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Urborg Scavengers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/urborg_scavengers.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Arni Metalbrow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/arni_metalbrow.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Kolaghan Warmonger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/kolaghan_warmonger.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Plargg and Nassari",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/plargg_and_nassari.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Reckless Handling",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/reckless_handling.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Animist's Might",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/animist_s_might.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Leyline Immersion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/leyline_immersion.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Nissa, Resurgent Animist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/nissa_resurgent_animist.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Open the Way",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/open_the_way.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Tranquil Frillback",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/tranquil_frillback.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Undercity Upheaval",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/undercity_upheaval.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Calix, Guided by Fate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/calix_guided_by_fate.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Campus Renovation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/campus_renovation.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Cosmic Rebirth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/cosmic_rebirth.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Danitha, New Benalia's Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/danitha_new_benalia_s_light.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Feast of the Victorious Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/feast_of_the_victorious_dead.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Gold-Forged Thopteryx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/gold_forged_thopteryx.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Jirina, Dauntless General",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/jirina_dauntless_general.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Jolrael, Voice of Zhalfir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/jolrael_voice_of_zhalfir.rs",
+      "set": "mat"
+    },
+    {
+      "name": "The Kenriths' Royal Funeral",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/the_kenriths_royal_funeral.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Kiora, Sovereign of the Deep",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/kiora_sovereign_of_the_deep.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Nahiri, Forged in Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/nahiri_forged_in_fury.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Nahiri's Resolve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/nahiri_s_resolve.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Narset, Enlightened Exile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/narset_enlightened_exile.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Nashi, Moon's Legacy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/nashi_moon_s_legacy.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Niv-Mizzet, Supreme",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/niv_mizzet_supreme.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Ob Nixilis, Captive Kingpin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/ob_nixilis_captive_kingpin.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Pia Nalaar, Consul of Revival",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/pia_nalaar_consul_of_revival.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Rebuild the City",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/rebuild_the_city.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Rocco, Street Chef",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/rocco_street_chef.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Samut, Vizier of Naktamun",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/samut_vizier_of_naktamun.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Sarkhan, Soul Aflame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/sarkhan_soul_aflame.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Sigarda, Font of Blessings",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/sigarda_font_of_blessings.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Tyvar the Bellicose",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/tyvar_the_bellicose.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Karn, Legacy Reforged",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/karn_legacy_reforged.rs",
+      "set": "mat"
+    },
+    {
+      "name": "Drannith Ruins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mat/drannith_ruins.rs",
+      "set": "mat"
     }
   ]
 }

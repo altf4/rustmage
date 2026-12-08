@@ -342,3 +342,97 @@ fn a_prevented_exile_still_supplies_the_copy_with_no_object_to_return() {
     settle(&mut game);
     assert_eq!(view(&game, creature).reference, exact);
 }
+
+const ENTRANT_COPY: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SubtypeEntersYou("Dragon"),
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::May { skip: 1 },
+            Instruction::CopyEnteringOnSourceUntilEndKeepingName,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn optional_copy_keeps_the_source_name_counters_and_incarnation_after_the_entrant_leaves() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &ENTRANT_COPY)]);
+    let mut game = scenario(PLAYER);
+    let source = put(&mut game, PLAYER, "Hill Giant", Zone::Battlefield);
+    let entrant = put(&mut game, PLAYER, "Shivan Dragon", Zone::Hand);
+    let reference = game.object_ref(source);
+    game.add_counter(source, CounterKind::PlusOne, 1);
+    cast(&mut game, entrant, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    game.move_object(entrant, Zone::Graveyard);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(stats(&declined, source), (4, 4));
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_ref(source), reference);
+    assert_eq!(game.object_view(source).name, "Hill Giant");
+    assert!(game.object_view(source).is_legendary());
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+    assert_eq!(stats(&game, source), (6, 6));
+
+    game.finish_cleanup();
+    assert_eq!(game.object_ref(source), reference);
+    assert!(!game.object_view(source).is_legendary());
+    assert_eq!(stats(&game, source), (4, 4));
+}
+
+const TOP_COPY: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::BeginCombat,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::May { skip: 1 },
+            Instruction::RevealTopCopyCreatureOnSourceUntilEnd(Keywords::FLYING),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_top_copy_reveals_even_a_noncreature_or_after_its_source_left() {
+    let _fixture = fixture_rules::activate(&[(Card::HillGiant, &TOP_COPY)]);
+    for (top_name, remove_source, copies) in [
+        ("Mountain", false, false),
+        ("Bear Cub", true, false),
+        ("Bear Cub", false, true),
+    ] {
+        let mut game = scenario(PLAYER);
+        let source = put(&mut game, PLAYER, "Hill Giant", Zone::Battlefield);
+        let top = put(&mut game, PLAYER, top_name, Zone::Library);
+        game.begin_step(Step::BeginCombat);
+        game.prepare_triggers();
+        if remove_source {
+            game.move_object(source, Zone::Graveyard);
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(game.observe(PLAYER.other()).zone_reveals.is_empty());
+        act(&mut game, Action::ChooseOptional { accept: true });
+        let public = game.observe(PLAYER.other());
+        assert_eq!(public.zone_reveals.len(), 1);
+        assert_eq!(public.zone_reveals[0].card, named(top_name));
+        assert_eq!(game.object_view(top).zone, Zone::Library);
+        if copies {
+            assert_eq!(game.object_view(source).name, "Bear Cub");
+            assert!(game.keywords(source).contains(Keywords::FLYING));
+        } else {
+            assert_eq!(game.object_view(source).name, "Hill Giant");
+        }
+    }
+}

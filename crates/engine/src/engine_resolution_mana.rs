@@ -1,7 +1,71 @@
 //! Resolution-owned payments and exact stack associations.
 use super::*;
-use crate::cards::{ResolutionCost, ResolutionObjectCost};
+use crate::cards::{ChoiceColor, ResolutionCost, ResolutionObjectCost};
 use ability_world::CharacteristicWorld;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct ReflexiveManaPayment {
+    ability: u16,
+    pub(super) maximum: Option<u32>,
+    color: Option<ChoiceColor>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl ReflexiveManaPayment {
+    pub(super) fn cost(&self, count: u32) -> ManaCost {
+        let mut cost = ManaCost::ZERO;
+        if let Some(color) = self.color {
+            cost.colored[color.index()] = count;
+        } else {
+            cost.generic = count;
+        }
+        cost
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn reflexive_mana_payment(&self) -> Option<ReflexiveManaPayment> {
+        let resolution = self.state.resolving.as_ref()?;
+        match *resolution.program.get(resolution.pc.checked_sub(1)?)? {
+            Instruction::PayXReflexive { ability } => Some(ReflexiveManaPayment {
+                ability,
+                maximum: None,
+                color: None,
+            }),
+            Instruction::PayXReflexiveLimited { ability, maximum } => Some(ReflexiveManaPayment {
+                ability,
+                maximum: Some(maximum),
+                color: None,
+            }),
+            Instruction::PayColoredUnitsReflexive {
+                ability,
+                color,
+                maximum,
+            } => Some(ReflexiveManaPayment {
+                ability,
+                maximum: Some(maximum),
+                color: Some(color),
+            }),
+            _ => None,
+        }
+    }
+
+    pub(super) fn choose_reflexive_mana_amount(&mut self, count: u32) {
+        let payment = self
+            .reflexive_mana_payment()
+            .expect("reflexive mana declaration");
+        let resolution = self.state.resolving.as_mut().unwrap();
+        resolution.item.x = Some(count);
+        if count == 0 && payment.maximum.is_some() {
+            self.run_program();
+        } else {
+            let payer = resolution.item.controller;
+            self.start_optional_resolution_payment(payer, payment.cost(count), 0);
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ResolutionPayment {
@@ -326,6 +390,7 @@ impl Game {
                                     fragment,
                                     crate::cards::StaticAbilityFragment::ConditionalWard { .. }
                                     | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
+                                    | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }
                                         | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
                                         | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
                                         | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
@@ -950,14 +1015,9 @@ impl Game {
                 let objects = &request.choices.as_ref().unwrap().objects;
                 self.pay_resolution_objects(request.payer, required.cost, objects);
             }
-            let r = self.state.resolving.as_ref().unwrap();
-            if let Some(
-                Instruction::PayXReflexive { ability }
-                | Instruction::PayXReflexiveLimited { ability, .. },
-            ) = r.program.get(r.pc.saturating_sub(1))
-            {
-                let (item, ability) = (r.item.clone(), *ability);
-                self.queue_reflexive(&item, ability, None);
+            if let Some(payment) = self.reflexive_mana_payment() {
+                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                self.queue_reflexive(&item, payment.ability, None);
             }
         } else {
             self.decline_resolution_payment(&request);

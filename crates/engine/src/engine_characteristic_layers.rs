@@ -356,6 +356,7 @@ enum CardTypeChange {
     Add(u16),
     Set(u16),
     Remove(u16),
+    LoyaltyPlaneswalkerCreature,
 }
 
 impl CardTypeChange {
@@ -364,6 +365,13 @@ impl CardTypeChange {
             Self::Add(mask) => kinds | mask,
             Self::Set(mask) => mask,
             Self::Remove(mask) => kinds & !mask,
+            Self::LoyaltyPlaneswalkerCreature => {
+                if kinds & 64 != 0 {
+                    1
+                } else {
+                    kinds
+                }
+            }
         }
     }
 }
@@ -456,6 +464,12 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     {
         result |= 17;
     }
+    if world.counter_count(id, CounterKind::Loyalty) != 0 {
+        changes.extend(
+            loyalty_creature_effects(world)
+                .map(|timestamp| (timestamp, CardTypeChange::LoyaltyPlaneswalkerCreature)),
+        );
+    }
     changes.sort_by_key(|c| c.0);
     if let Some(timestamp) = other_creatures_food_timestamp(world, id)
         && let Some(creature_since) = kind_scope_timestamp(result, &changes, 1)
@@ -490,6 +504,71 @@ fn changed_kinds<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId, result:
         .into_iter()
         .fold(initial, |kinds, (_, change)| change.apply(kinds))
 }
+fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> impl Iterator<Item = u64> + '_ {
+    world.roles().into_iter().flat_map(move |roles| {
+        roles
+            .characteristic_sources
+            .iter()
+            .filter(move |&&source| {
+                world.object(source.card).zone == Zone::Battlefield
+                    && world.reference(source.card) == source
+                    && world
+                        .definition(source.card)
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| {
+                            entry_modes::group_enabled(world, source, group)
+                                && group.fragments.iter().any(|fragment| {
+                                    matches!(
+                                        fragment,
+                                        StaticAbilityFragment::LoyaltyPlaneswalkerCreature
+                                    )
+                                })
+                        })
+            })
+            .map(|&source| {
+                roles
+                    .ability_timestamps
+                    .iter()
+                    .find(|row| row.source == source)
+                    .expect("continuous type effect needs a timestamp")
+                    .timestamp
+            })
+    })
+}
+
+/// Later layers reuse the layer-four result, even though a recipient usually
+/// no longer has planeswalker type by the time ability or base stats apply.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn loyalty_creature_applications<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> impl Iterator<Item = u64> {
+    let object = world.object(id);
+    let (initial, changes) = if object.zone == Zone::Battlefield
+        && world
+            .roles()
+            .is_some_and(|roles| !roles.characteristic_sources.is_empty())
+        && world.counter_count(id, CounterKind::Loyalty) > 0
+        && loyalty_creature_effects(world).next().is_some()
+    {
+        kind_timeline(world, id, original_kinds(world, id, object))
+    } else {
+        (0, Vec::new())
+    };
+    changes
+        .into_iter()
+        .scan(initial, |kinds, (time, change)| {
+            let applies =
+                *kinds & 64 != 0 && matches!(change, CardTypeChange::LoyaltyPlaneswalkerCreature);
+            *kinds = change.apply(*kinds);
+            Some(applies.then_some(time))
+        })
+        .flatten()
+}
+
 /// Latest layer-four provider applying to other creatures. Its effect began
 /// before layer six and still applies if the provider subsequently loses abilities.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -545,14 +624,27 @@ pub(super) fn controlled_artifacts_are_lands<W: CharacteristicWorld + ?Sized>(
     })
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn loyalty_affects_entry<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    kinds: u16,
+    loyalty: u64,
+) -> bool {
+    kinds & 64 != 0 && loyalty > 0 && loyalty_creature_effects(world).next().is_some()
+}
+
 /// Fast entry paths have no entrant-specific layer-four changes. The existing
 /// creature-to-Food effects still apply when determining entry replacements.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn fast_entry_kinds<W: CharacteristicWorld + ?Sized>(
     world: &W,
     entrant: CardId,
-    kinds: u16,
+    mut kinds: u16,
+    starting_loyalty: u64,
 ) -> u16 {
+    if loyalty_affects_entry(world, kinds, starting_loyalty) {
+        kinds = 1;
+    }
     if kinds & (1 | 16) == 1 && other_creatures_food_timestamp(world, entrant).is_some() {
         kinds | 16
     } else {
@@ -779,6 +871,10 @@ fn changed_base<W: CharacteristicWorld + ?Sized>(
         .filter_map(|(t, s)| s.base.map(|b| (t, b)))
         .collect();
     changes.extend(animations(world, id).filter_map(|r| r.base.map(|b| (r.timestamp, b))));
+    if let Some(timestamp) = loyalty_creature_applications(world, id).last() {
+        let loyalty = i128::from(world.counter_count(id, CounterKind::Loyalty));
+        changes.push((timestamp, (loyalty, loyalty)));
+    }
     changes
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1325,27 +1421,29 @@ impl Game {
             None,
         );
     }
-    pub(super) fn set_creature_form(
+    pub(super) fn change_target_forms_scaled(
         &mut self,
         item: &SpellView,
-        types: &'static [&'static str],
+        creature_types: AnimationCreatureTypes,
         colors: u8,
-        base: AmountValue,
+        size: AmountValue,
+        keywords: Keywords,
+        type_mode: AnimationTypeMode,
     ) {
         let value =
-            i128::try_from(self.item_amount(base, item)).capacity("creature form base exhausted");
+            i128::try_from(self.item_amount(size, item)).capacity("creature form base exhausted");
         let spec = AnimationSpec {
             artifact: false,
-            creature_types: AnimationCreatureTypes::Named(types),
+            creature_types,
             base: Some((value, value)),
-            keywords: Keywords::NONE,
+            keywords,
             duration: AnimationDuration::EndOfTurn,
         };
         for id in self.keyword_subjects(item, Subject::Targets) {
             let _ = self.change_object_form_colored(
                 self.object_ref(id),
                 spec,
-                AnimationTypeMode::PreserveCardTypes,
+                type_mode,
                 Some(colors),
                 None,
             );

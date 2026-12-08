@@ -90,17 +90,6 @@ pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn miracle_cost_for(&self, item: &SpellView) -> Option<ManaCost> {
-        item.cast
-            .filter(|c| c.method == CastMethod::Miracle)
-            .and_then(|_| {
-                self.state
-                    .resolution_free_casts
-                    .as_ref()
-                    .and_then(|f| f.alternative_cost)
-            })
-    }
-
     pub(super) fn miracle_choice_pending(&self) -> bool {
         self.state
             .miracle

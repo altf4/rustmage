@@ -1,0 +1,31 @@
+{
+  "name": "Campus Renovation",
+  "catalogue_id": 6044,
+  "oracle_id": "d34a3b58-a905-4e90-b35c-9f5c21149b04",
+  "facts_sha256": "291ec73855f67521af33b8670e98d4761aeecd799cc937c56731b0133c4e38b4",
+  "physical_metadata_sha256": "7c1aa2a7930319b4649dce597462daad46e76bf476b4e35311894e93bbd8a25b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CampusRenovation.java",
+  "java_sha256": "42c282151e0d9da763a01c5364e39dcf665ce42334529b32b64a2ec69f8271db",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTopXMayPlayUntilEffect.java",
+      "sha256": "e270e72bca1be7a70a82daf5bad12b33eb41c8ed483af58249908ffb7a4890ae"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToBattlefieldTargetEffect.java",
+      "sha256": "abe66ed520da230ceeb0b52a5f89f86e188e49e6606da66ff0f83b2d55747287"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "The optional target must be an artifact or enchantment in the caster’s graveyard. The exact top two exile results receive a paid play permission through the end of the caster’s next turn.",
+  "remaining_obligations": []
+}

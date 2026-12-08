@@ -1,0 +1,36 @@
+{
+  "name": "Reckless Handling",
+  "catalogue_id": 6036,
+  "oracle_id": "f1ea7dc5-01cb-4780-947c-08ea9324c52f",
+  "facts_sha256": "97491e1a2f3fb6192182c44137425e87e139a50c3de818ffbc9931c39464ce43",
+  "physical_metadata_sha256": "bc678b681ecff67b304918139b1d083d7f2dfcd80ad46d8af47975e8f7fc0c85",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RecklessHandling.java",
+  "java_sha256": "5f93e02322d208470969089cd2879c69dff32f1ec1ca4cb2559b95c5e76cb0cd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "The artifact search permits failing to find and shuffles before the random discard. The damage condition uses the card types of the actual discard result.",
+  "remaining_obligations": []
+}

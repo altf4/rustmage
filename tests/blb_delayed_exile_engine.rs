@@ -4,6 +4,134 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
+const CHOOSE_THEN_RETURN: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::AtStep {
+                step: TriggerStep::End,
+                relation: CastRelation::You,
+                guard: StepGuard::Always,
+            },
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::ExileControlledPermanentsRemember,
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 1 | 16,
+                        nonland: false,
+                        other: false,
+                        tokens: Some(false),
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 0,
+                    optional_skip: None,
+                },
+                Instruction::ScheduleStepWithExiledResult {
+                    step: TriggerStep::Upkeep,
+                    relation: CastRelation::You,
+                    ability: 1,
+                },
+            ],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ReturnDelayedExiledPermanentsToOwners],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn chosen_exile_batch_returns_on_the_controllers_upkeep_under_each_owner() {
+    let grantor = Card::from_name("Innkeeper's Talent").unwrap();
+    let _rules = fixture_rules::activate(&[(grantor, &CHOOSE_THEN_RETURN)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, grantor, Zone::Battlefield);
+    let own = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+    let stolen = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let token = spawn(&mut game, player, Card(5302), Zone::Battlefield);
+    game.record_control(game.object_ref(stolen), player, None);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    for _ in 0..10 {
+        if game.state.pending == (Pending::EffectChoice { player }) {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
+    assert_eq!(game.state.pending, Pending::EffectChoice { player });
+    let select = |game: &Game, card| Action::ChooseEffectObject {
+        object: game.object_ref(card),
+    };
+    for unwanted in [source, enemy, token] {
+        let action = select(&game, unwanted);
+        reject(&mut game, action);
+    }
+    let mut none = game.clone();
+    act(&mut none, Action::FinishEffectChoice);
+    drain(&mut none);
+    assert_eq!(none.object_view(own).zone, Zone::Battlefield);
+
+    let choose_own = select(&game, own);
+    act(&mut game, choose_own.clone());
+    reject(&mut game, choose_own);
+    let choose_stolen = select(&game, stolen);
+    let checkpoint = game.snapshot();
+    let revision = game.revision();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == choose_stolen)
+        .unwrap();
+    let mut indexed = game.clone();
+    act(&mut game, choose_stolen.clone());
+    indexed.apply_index(player, revision, index).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    for branch in [&mut game, &mut indexed] {
+        assert_eq!(branch.object_view(own).zone, Zone::Battlefield);
+        assert_eq!(branch.object_view(stolen).zone, Zone::Battlefield);
+        act(branch, Action::FinishEffectChoice);
+        drain(branch);
+        assert_eq!(branch.object_view(own).zone, Zone::Exile);
+        assert_eq!(branch.object_view(stolen).zone, Zone::Exile);
+        branch.move_object(source, Zone::Graveyard);
+        branch.finish_cleanup();
+        assert_eq!(branch.state.active, opponent);
+        assert_eq!(branch.object_view(own).zone, Zone::Exile);
+    }
+    let first_exile = indexed.object_ref(own);
+    indexed.move_object(own, Zone::Hand);
+    indexed.move_object(own, Zone::Exile);
+    assert_ne!(indexed.object_ref(own), first_exile);
+    for branch in [&mut game, &mut indexed] {
+        branch.finish_cleanup();
+        assert_eq!(branch.state.active, player);
+        branch.prepare_triggers();
+        drain(branch);
+        assert_eq!(branch.object_view(stolen).zone, Zone::Battlefield);
+        assert_eq!(branch.object_view(stolen).controller, opponent);
+    }
+    assert_eq!(game.object_view(own).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(own).controller, player);
+    assert_eq!(indexed.object_view(own).zone, Zone::Exile);
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, choose_stolen);
+    act(&mut indexed, Action::FinishEffectChoice);
+    drain(&mut indexed);
+    assert_eq!(indexed.object_view(stolen).zone, Zone::Exile);
+}
+
 const EXILE: &[Instruction] = &[
     Instruction::ExileTopLibraryRemember {
         players: PlayerSet::Controller,

@@ -162,6 +162,24 @@ pub(super) fn abilities<W: CharacteristicWorld + ?Sized>(
     std::mem::take(&mut evaluation.result.objects[id as usize].inherited)
 }
 
+/// Find an actual activated template other than the recipient's flattened tap
+/// mana grants. Printed off-battlefield activations are still abilities.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn has_ability_other_than_flattened_mana<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    let evaluation = if has_provider(world) {
+        ability_evaluation::evaluate_inherited(world)
+    } else {
+        ability_evaluation::evaluate_abilities(world)
+    };
+    let state = &evaluation.result.objects[id as usize];
+    DonorInventory::new(world, id).visit(world, state, |template| {
+        !matches!(template.origin, DonorAbility::Mana { .. })
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn descriptor<W: CharacteristicWorld + ?Sized>(
     world: &W,

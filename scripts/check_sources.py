@@ -60,7 +60,7 @@ OFFICIAL_TRK_TOKEN_FALLBACKS = {
 }
 
 
-def source_pins(records, inventory):
+def source_pins(records, inventory, set_manifests=()):
     pins = {}
 
     def add(revision, path, digest):
@@ -86,6 +86,9 @@ def source_pins(records, inventory):
             add(dependency['revision'], dependency['path'], dependency['sha256'])
     for table in inventory['set_tables'].values():
         add(inventory['xmage_source_commit'], table['source'], table['sha256'])
+    for manifest in set_manifests:
+        table = manifest['table']
+        add(manifest['xmage_revision'], table['source'], table['sha256'])
     return pins
 
 
@@ -212,7 +215,12 @@ def main():
         raise ValueError('XMage inventory and Oracle source pins disagree')
     check_absences(records, inventory, (ROOT/'data/standard/xmage-inventory.json').read_bytes())
     check_official_fallbacks(records)
-    pins = source_pins(records, inventory)
+    manifests = [
+        json.loads(path.read_text())
+        for path in sorted((ROOT/'data/sets').glob('*.json'))
+        if path.stem.upper() not in inventory['set_tables']
+    ]
+    pins = source_pins(records, inventory, manifests)
     if not args.metadata_only:
         check_java(pins)
     print(json.dumps(dict(definitions=len(records), source_blobs=len(pins),

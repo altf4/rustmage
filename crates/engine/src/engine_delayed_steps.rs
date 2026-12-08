@@ -144,6 +144,27 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn return_delayed_exiled_permanents_to_owners(&mut self, item: &SpellView) {
+        let moves = self
+            .delayed_objects_in_zone(item, Zone::Exile)
+            .filter_map(|id| {
+                let object = &self.state.objects[id as usize];
+                let permanent = object.card.kind_mask()
+                    & (1 | 2 | 16 | 32 | 64 | crate::cards::BATTLE_KIND)
+                    != 0;
+                if !object.is_card() || !permanent {
+                    return None;
+                }
+                let mut movement = self.entry_move(id, Zone::Battlefield, false);
+                movement.controller = object.owner;
+                Some(movement)
+            })
+            .collect::<Vec<_>>();
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
+        }
+    }
+
     pub(super) fn take_delayed_battlefield_objects_until_end_turn(&mut self, item: &SpellView) {
         let ids = self
             .delayed_objects_in_zone(item, Zone::Battlefield)

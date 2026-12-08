@@ -281,3 +281,348 @@ fn empty_library_does_not_draw_and_a_prevented_move_keeps_the_top_public() {
         top
     );
 }
+
+const NONCREATURE_NONLAND_RETURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ReturnPermanentsWithoutKinds(1 | 2)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn untargeted_bounce_excludes_live_creatures_and_lands() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &NONCREATURE_NONLAND_RETURN)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let artifact_creature = put(&mut game, player, "Solemn Simulacrum", Zone::Battlefield);
+    let land = put(&mut game, player.other(), "Mountain", Zone::Battlefield);
+    let own_artifact = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let artifact = put(
+        &mut game,
+        player.other(),
+        "Swiftfoot Boots",
+        Zone::Battlefield,
+    );
+    game.change_controller(game.object_ref(artifact), player);
+    let enchantment = put(&mut game, player.other(), "Omniscience", Zone::Battlefield);
+    cast_discard(&mut game, player);
+
+    for id in [artifact_creature, land] {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+    }
+    for id in [own_artifact, artifact, enchantment] {
+        assert_eq!(game.object_view(id).zone, Zone::Hand);
+    }
+    assert_eq!(game.object_view(artifact).controller, player.other());
+}
+
+const DESTROY_DAMAGED_OTHERS: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DestroyOtherDamagedCreatures],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn damaged_group_excludes_the_source_prevented_damage_and_old_incarnations() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &DESTROY_DAMAGED_OTHERS)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let actual = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let shielded = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let blinked = put(&mut game, player, "Gigantosaurus", Zone::Battlefield);
+    let indestructible = put(&mut game, player, "Darksteel Colossus", Zone::Battlefield);
+    game.add_counter(shielded, CounterKind::Shield, 1);
+    for target in [actual, shielded, blinked, indestructible] {
+        let spell = put(&mut game, player, "Shock", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(target)));
+        settle(&mut game);
+    }
+    game.move_object(blinked, Zone::Exile);
+    game.move_object(blinked, Zone::Battlefield);
+    let source = put(&mut game, player, "Hill Giant", Zone::Hand);
+    cast(&mut game, source, None);
+    resolve_top(&mut game);
+    let response = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, response, Some(Target::Card(source)));
+    settle(&mut game);
+
+    assert_eq!(game.object_view(actual).zone, Zone::Graveyard);
+    for id in [shielded, blinked, indestructible, source] {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+    }
+}
+
+const RANDOM_DISCARD_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::DiscardRandomRememberKinds(PlayerSet::Controller, 1),
+            Instruction::IfDiscardedKinds { kinds: 16, skip: 1 },
+            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn random_discard_uses_only_the_known_kind_of_an_actual_discard() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &RANDOM_DISCARD_DAMAGE)]);
+    let player = Player::P0;
+    for (hand, prevent, damage) in [
+        (None, false, 0),
+        (Some("Mountain"), false, 0),
+        (Some("Short Bow"), true, 0),
+        (Some("Short Bow"), false, 2),
+    ] {
+        let mut game = scenario(player);
+        let discard = hand.map(|name| put(&mut game, player, name, Zone::Hand));
+        let _clear = ClearPrevention;
+        if prevent {
+            let exact = game.object_ref(discard.unwrap());
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|target| target.set(Some(exact)));
+        }
+        cast_discard(&mut game, player);
+        assert_eq!(game.state.players[player.other().index()].life, 20 - damage);
+        if let Some(id) = discard {
+            assert_eq!(
+                game.object_view(id).zone,
+                if prevent { Zone::Hand } else { Zone::Graveyard }
+            );
+        }
+    }
+}
+
+#[test]
+fn rejection_counter_is_an_owned_named_counter() {
+    let mut game = scenario(Player::P0);
+    let creature = put(&mut game, Player::P0, "Hill Giant", Zone::Battlefield);
+    game.add_counter(creature, CounterKind::Rejection, 1);
+    let original = game.snapshot();
+    assert_eq!(game.counter_count(creature, CounterKind::Rejection), 1);
+    let mut copy = game.clone();
+    copy.add_counter(creature, CounterKind::Rejection, 2);
+    assert_eq!(copy.counter_count(creature, CounterKind::Rejection), 3);
+    assert_eq!(game.snapshot(), original);
+    copy.restore(&original).unwrap();
+    assert_eq!(copy.snapshot(), original);
+}
+
+const ELF_OR_ELEMENTAL: LibrarySelectionFilter = LibrarySelectionFilter::AnyOf(&[
+    LibrarySelectionFilter::Subtype("Elf"),
+    LibrarySelectionFilter::Subtype("Elemental"),
+]);
+const ORDINAL_LOOK: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::LandEntersYou,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
+            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 0,
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: ELF_OR_ELEMENTAL,
+                    optional: false,
+                    reveal: true,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+                look: LibraryLook::UntilMatch(ELF_OR_ELEMENTAL),
+                destination: LibraryPickDestination::Hand,
+                public: true,
+                maximum_mana_value: None,
+            }),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_bounded_public_reveal_stops_at_the_first_match_on_the_second_resolution() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ORDINAL_LOOK)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let beyond = put(&mut game, player, "Llanowar Elves", Zone::Library);
+    let stop = put(&mut game, player, "Elvish Archdruid", Zone::Library);
+    let reveal = put(&mut game, player, "Island", Zone::Library);
+    let lands = (0..3)
+        .map(|_| put(&mut game, player, "Forest", Zone::Hand))
+        .collect::<Vec<_>>();
+    game.state.players[player.index()].extra_land_plays_granted = 2;
+    game.state.players[player.index()].extra_land_plays_remaining = 2;
+    act(&mut game, Action::PlayLand { card: lands[0] });
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 21);
+    assert_eq!(game.object_view(stop).zone, Zone::Library);
+
+    act(&mut game, Action::PlayLand { card: lands[1] });
+    resolve_top(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    let view = game.observe(player.other()).library_selection.unwrap();
+    assert_eq!(
+        view.remaining
+            .iter()
+            .map(|object| object.id)
+            .collect::<Vec<_>>(),
+        [reveal, stop]
+    );
+    reject(&mut game, Action::SelectLibrary { card: beyond });
+    act(&mut game, Action::SelectLibrary { card: stop });
+    act(&mut game, Action::FinishLibrarySelection);
+    assert_eq!(game.object_view(stop).zone, Zone::Hand);
+    assert_eq!(
+        game.state.players[player.index()].library.first(),
+        Some(&reveal)
+    );
+
+    act(&mut game, Action::PlayLand { card: lands[2] });
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert_eq!(game.object_view(beyond).zone, Zone::Library);
+}
+
+const DISTRIBUTE_DEATH_COUNT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::RememberCount(AmountValue::Stat(StatValue::CreaturesDiedThisTurn)),
+            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::DistributeCountersAmongPermanentsScaled {
+                total: AmountValue::RememberedCount,
+                kind: CounterKind::PlusOne,
+                allow_zero: true,
+                filter: BattlefieldFilter {
+                    kinds: 1,
+                    relation: 0,
+                    nonland: false,
+                    tapped: None,
+                    without: Keywords::NONE,
+                    subtype: None,
+                    max_mana: u32::MAX,
+                },
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn scaled_distribution_uses_resolving_deaths_and_skips_with_no_recipients() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &DISTRIBUTE_DEATH_COUNT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let one = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let two = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let victim = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let another = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, spell, None);
+    for target in [victim, another] {
+        let shock = put(&mut game, player, "Shock", Zone::Hand);
+        cast(&mut game, shock, Some(Target::Card(target)));
+        resolve_top(&mut game);
+        assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+    }
+    let mut no_recipients = game.clone();
+    no_recipients.move_object(one, Zone::Exile);
+    no_recipients.move_object(two, Zone::Exile);
+    settle(&mut no_recipients);
+    assert_eq!(no_recipients.state.players[player.index()].life, 22);
+    assert_eq!(no_recipients.state.pending, Pending::Priority);
+
+    resolve_top(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    let decline = Action::ChooseOptional { accept: false };
+    let mut no_counters = game.clone();
+    act(&mut no_counters, decline.clone());
+    settle(&mut no_counters);
+    assert_eq!(no_counters.state.players[player.index()].life, 22);
+    assert_eq!(no_counters.counter_count(one, CounterKind::PlusOne), 0);
+    assert_eq!(no_counters.counter_count(two, CounterKind::PlusOne), 0);
+    let first = Action::ChooseEffectObject {
+        object: game.object_ref(one),
+    };
+    let second = Action::ChooseEffectObject {
+        object: game.object_ref(two),
+    };
+    act(&mut game, first);
+    reject(&mut game, decline);
+    assert_eq!(game.counter_count(one, CounterKind::PlusOne), 0);
+    act(&mut game, second);
+    assert_eq!(game.counter_count(one, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(two, CounterKind::PlusOne), 1);
+}
+
+const LINKED_MAXIMUM: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Object {
+                zone: TargetZone::Graveyard,
+                kinds: 1,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            min: 0,
+            max: 2,
+        }),
+        &[
+            Instruction::ExileTargetsLinkedRememberGreatestManaValue,
+            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn linked_maximum_counts_only_the_cards_actually_exiled() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &LINKED_MAXIMUM)]);
+    let player = Player::P0;
+    for prevent in [false, true] {
+        let mut game = scenario(player);
+        let low = put(&mut game, player, "Ruby, Daring Tracker", Zone::Graveyard);
+        let high = put(
+            &mut game,
+            player,
+            "Ghalta, Stampede Tyrant",
+            Zone::Graveyard,
+        );
+        let spell = put(&mut game, player, "Divination", Zone::Hand);
+        announce(&mut game, spell, &[Target::Card(low), Target::Card(high)]);
+        let _clear = ClearPrevention;
+        if prevent {
+            let exact = game.object_ref(high);
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|target| target.set(Some(exact)));
+        }
+        settle(&mut game);
+        let expected = if prevent { 2 } else { 8 };
+        assert_eq!(
+            game.state.players[player.index()].cards_drawn_this_turn,
+            expected
+        );
+        assert_eq!(
+            game.state.players[player.index()].life,
+            20 - i128::from(expected)
+        );
+        assert_eq!(game.object_view(low).zone, Zone::Exile);
+        assert_eq!(
+            game.object_view(high).zone,
+            if prevent {
+                Zone::Graveyard
+            } else {
+                Zone::Exile
+            }
+        );
+    }
+}

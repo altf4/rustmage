@@ -17,6 +17,7 @@ impl LibraryCastLook {
 #[derive(Clone, Debug, Serialize)]
 pub struct LibraryCastLookView {
     pub player: Player,
+    /// Zero when the offer uses a bound other than attacking power.
     pub greatest_attacking_power: i128,
     pub cards: Vec<ObjectView>,
 }
@@ -36,14 +37,6 @@ impl Game {
             .map(|a| self.stats(a.card).power)
             .max()
             .unwrap_or(0);
-        let objects = self.state.players[player.index()]
-            .library
-            .iter()
-            .rev()
-            .filter(|&&id| self.state.objects[id as usize].is_card())
-            .take(usize::from(amount))
-            .map(|&id| self.object_ref(id))
-            .collect::<Vec<_>>();
         let maximum_mana_value = if greatest_power < 0 {
             Some(0)
         } else {
@@ -51,6 +44,37 @@ impl Game {
                 .ok()
                 .and_then(|n| n.checked_add(1))
         };
+        self.offer_library_cast_look(
+            player,
+            u128::from(amount),
+            maximum_mana_value,
+            greatest_power,
+        );
+    }
+
+    pub(super) fn cast_library_top_below_mana_value(
+        &mut self,
+        player: Player,
+        amount: u128,
+    ) -> bool {
+        if amount == 0 || self.state.players[player.index()].library.is_empty() {
+            return false;
+        }
+        self.offer_library_cast_look(player, amount, u64::try_from(amount).ok(), 0);
+        true
+    }
+
+    fn offer_library_cast_look(
+        &mut self,
+        player: Player,
+        amount: u128,
+        maximum_mana_value: Option<u64>,
+        greatest_power: i128,
+    ) {
+        let objects = exile::top_library_cards(self, player, amount)
+            .into_iter()
+            .map(|id| self.object_ref(id))
+            .collect::<Vec<_>>();
         self.state
             .linked_choices
             .get_or_insert_default()

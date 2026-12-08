@@ -97,6 +97,14 @@ impl Game {
                 dealer.controller == source.controller && dealer.facts.legendary_creature
             }
             DamageSubject::Source => dealer.reference == source.reference,
+            DamageSubject::SourceOrControlledEnchantedCreature => {
+                dealer.reference == source.reference
+                    || dealer.controller == source.controller
+                        && dealer.facts.battlefield
+                        && dealer.facts.is_creature()
+                        && self.object_ref(dealer.object) == dealer.reference
+                        && self.is_enchanted(dealer.object)
+            }
             DamageSubject::Attached => {
                 source.attached_to == Some(dealer.reference)
                     && self.on_battlefield(dealer.object)
@@ -126,10 +134,14 @@ impl Game {
                     && (!filter.artifact || facts.kinds & 16 != 0)
                     && match qualification {
                         DamageQualification::Any => true,
+                        DamageQualification::EnteredBattlefieldThisTurn => {
+                            self.entered_this_turn(dealer.reference)
+                        }
                         DamageQualification::PowerAboveBase => facts.power_above_base,
                         DamageQualification::Counter => facts.counter,
                         DamageQualification::PlusOne => facts.plus_one,
                         DamageQualification::Modified => facts.modified,
+                        DamageQualification::AllKinds(kinds) => facts.kinds & kinds == kinds,
                     }
             }
         }

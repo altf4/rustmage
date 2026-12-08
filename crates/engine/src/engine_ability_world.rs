@@ -1224,6 +1224,21 @@ pub(super) trait CharacteristicWorld {
             && ((self.subtypes(id).has(target.card, "Skeleton"))
                 || (self.reference(id) != source && (self.subtypes(id).has(target.card, "Zombie"))))
     }
+    fn chosen_controlled_planeswalker(&self, source: ObjectRef, id: CardId) -> bool {
+        let provider = self.object(source.card);
+        let subject = self.object(id);
+        provider.zone == Zone::Battlefield
+            && self.reference(source.card) == source
+            && subject.zone == Zone::Battlefield
+            && subject.controller == provider.controller
+            && self.kinds(id) & 64 != 0
+            && matches!(
+                self.entry_value(source),
+                Some(EntryChoiceValue::PlaneswalkerType(kind))
+                    if self.subtypes(id).has(self.definition(id), kind.name())
+            )
+    }
+
     fn has_ability_removal(&self) -> bool {
         subtypes::nonbasic_land_type_setters(self).next().is_some()
             || self.static_sources().iter().any(|&id| {
@@ -1350,9 +1365,15 @@ pub(super) trait CharacteristicWorld {
             return ability_evaluation::evaluate_abilities(self).result.objects[id as usize]
                 .printed;
         }
-        // Only an exact attached removal provider can remove printed abilities.
-        // Unrelated sources need no whole-world layer-six evaluation. Keep the
-        // full evaluator for candidates: competing effects may blank a provider.
+        if characteristic_layers::loyalty_creature_applications(self, id)
+            .next()
+            .is_some()
+        {
+            return ability_evaluation::evaluate_abilities(self).result.objects[id as usize]
+                .printed;
+        }
+        // Unrelated removal sources need no whole-world layer-six evaluation.
+        // Keep the evaluator for attachments: a competing effect may blank them.
         let recipient = self.reference(id);
         !self.roles().is_some_and(|state| {
             state
@@ -1427,6 +1448,22 @@ pub(super) trait CharacteristicWorld {
                     current & 1 != 0 && current & kinds != 0
                 }))
     }
+    fn controlled_permanent_matches(
+        &self,
+        id: CardId,
+        controller: Player,
+        filter: crate::cards::ControlledPermanentFilter,
+    ) -> bool {
+        let object = self.object(id);
+        object.zone == Zone::Battlefield
+            && object.controller == controller
+            && (filter.all_kinds == 0 || self.kinds(id) & filter.all_kinds == filter.all_kinds)
+            && (!filter.legendary || self.legendary(id))
+            && filter
+                .subtype
+                .is_none_or(|subtype| self.subtypes(id).has(self.definition(id), subtype))
+    }
+
     fn conditional_ward_ability(
         &self,
         source: ObjectRef,
@@ -1453,6 +1490,15 @@ pub(super) trait CharacteristicWorld {
                     &|id| self.subtypes(id),
                     &|id, _| self.kinds(id),
                 ) =>
+            {
+                Some(ability)
+            }
+            StaticAbilityFragment::ControlledPermanentWard {
+                filter,
+                other,
+                ability,
+            } if (!other || self.reference(id) != source)
+                && self.controlled_permanent_matches(id, provider.controller, filter) =>
             {
                 Some(ability)
             }
@@ -1628,6 +1674,27 @@ pub(super) trait CharacteristicWorld {
         }
     }
     fn granted_mana(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
+        let mut grants = self.recipient_mana_grants(id);
+        // Two independent grants each count as the other's required ability,
+        // even when neither can produce a color or be tapped right now.
+        if grants.len() == 1
+            && grants[0].production.base() == ManaProduction::SourceColorsWithOtherActivation
+            && !self.has_other_activated_ability(id)
+        {
+            grants.clear();
+        }
+        grants
+    }
+
+    fn has_other_activated_ability(&self, id: CardId) -> bool {
+        self.intrinsic_mana_color(id).is_some()
+            || (self.printed_abilities_available(id)
+                && self.definition(id).has_printed_activation(false))
+            || inherited_activations::has_ability_other_than_flattened_mana(self, id)
+    }
+
+    /// Layer-six mana abilities prior to their individual activation restrictions.
+    fn recipient_mana_grants(&self, id: CardId) -> Vec<ability_order::GrantedManaAbility> {
         // Animation grants only keywords. It cannot remove a provider's printed
         // ability or change a mana grant, so only removal needs layer-six order.
         if self.has_ability_removal()
@@ -2026,6 +2093,7 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
     };
     kind_match
         && (!aura.enchant_basic() || world.definition(id).is_basic_land())
+        && (!aura.enchant_legendary() || world.legendary(id))
         && aura_artifact_or_non_aura_enchantment(world, aura, id)
 }
 
@@ -2125,6 +2193,14 @@ impl ManaProduction {
                 Self::split_for_power(first, second, power)
             }
             Self::AnyColorChangingSource(amount) => Self::any_color(amount),
+            Self::SourceColorsWithOtherActivation => {
+                let mask = world.colors(source);
+                if mask == 0 {
+                    Self::Fixed([0; 6])
+                } else {
+                    Self::Choice { mask, amount: 1 }
+                }
+            }
             Self::ColorsAmongControlledPermanents => {
                 let mask = self::controlled_colors(world, controller);
                 Self::Fixed(std::array::from_fn(|i| {

@@ -54,11 +54,18 @@ impl Game {
             && self.spell_has_rebound(item))
         .then_some(item.controller);
         let dream = self.mark_dream_spell_resolving(item);
-        if rebound.is_none() && !dream && !plot && !self.stack_graveyard_bottom(source.object) {
+        let face = item.cast.map_or(CastFace::Normal, |cast| cast.face);
+        let competing_face =
+            face == CastFace::Adventure && self.state.objects[source.id as usize].flashback;
+        if rebound.is_none()
+            && !dream
+            && !plot
+            && !competing_face
+            && !self.stack_graveyard_bottom(source.object)
+        {
             return false;
         }
         let before = self.chosen_spell_before(item);
-        let face = item.cast.map_or(CastFace::Normal, |cast| cast.face);
         let event = self.transition_object_configured(
             before,
             Zone::Graveyard,

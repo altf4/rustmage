@@ -25,16 +25,25 @@ impl SpellView {
                 Instruction::DamageDivided { total }
                 | Instruction::DistributeCounters { total, .. } => Some(u64::from(*total)),
                 Instruction::DistributeCountersX { .. } => self.x.map(u64::from),
-                Instruction::DamageDividedScaled(_) => self.announced_division.as_deref().copied(),
+                Instruction::DamageDividedScaled(_)
+                | Instruction::DistributeCountersScaled { .. } => {
+                    self.announced_division.as_deref().copied()
+                }
                 _ => None,
             })
     }
     pub(super) fn has_scaled_division(&self) -> bool {
-        self.program().is_some_and(|(_, program)| {
-            program
-                .iter()
-                .any(|i| matches!(i, Instruction::DamageDividedScaled(_)))
-        })
+        self.scaled_division_amount().is_some()
+    }
+    fn scaled_division_amount(&self) -> Option<AmountValue> {
+        self.program()?
+            .1
+            .iter()
+            .find_map(|instruction| match instruction {
+                Instruction::DamageDividedScaled(amount)
+                | Instruction::DistributeCountersScaled { total: amount, .. } => Some(*amount),
+                _ => None,
+            })
     }
     pub(super) fn allocate_single_target(&mut self) {
         if self.targets.len() == 1
@@ -58,15 +67,7 @@ impl Game {
         if item.announced_division.is_some() {
             return;
         }
-        if let Some(value) = item.program().and_then(|(_, program)| {
-            program.iter().find_map(|i| {
-                if let Instruction::DamageDividedScaled(value) = i {
-                    Some(*value)
-                } else {
-                    None
-                }
-            })
-        }) {
+        if let Some(value) = item.scaled_division_amount() {
             item.announced_division = Some(Box::new(
                 u64::try_from(self.item_amount(value, item))
                     .capacity("announced division representation exhausted"),

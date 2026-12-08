@@ -403,6 +403,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceGraveyardWithLife { .. }
             | Action::AnnounceSelfGraveyardWithCounter { .. }
             | Action::AnnounceGraveyardPaid { .. }
+            | Action::AnnounceJumpStart { .. }
             | Action::AnnounceCast { .. }
             | Action::AnnounceFlashSurcharge { .. }
             | Action::AnnounceGraveyardFlashSurcharge { .. }

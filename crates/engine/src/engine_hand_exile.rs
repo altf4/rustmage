@@ -26,13 +26,18 @@ impl Game {
         self.draw_many(player, amount);
     }
 
-    pub(super) fn grant_exiled_result_play(&mut self, player: Player, next_turn: bool) {
+    pub(super) fn grant_exiled_result_play(
+        &mut self,
+        player: Player,
+        next_turn: bool,
+        free_cast_subtype: Option<&'static str>,
+    ) {
         let expiry = if next_turn {
             ExilePlayExpiry::EndOfNextTurn
         } else {
             ExilePlayExpiry::Turn(self.state.turn)
         };
-        self.grant_remembered_exile_permission(player, expiry, false, false);
+        self.grant_remembered_exile_permission(player, expiry, false, false, free_cast_subtype);
     }
 
     pub(super) fn grant_remembered_exile_permission(
@@ -41,6 +46,7 @@ impl Game {
         expiry: ExilePlayExpiry,
         cast_only: bool,
         spend_any_mana: bool,
+        free_cast_subtype: Option<&'static str>,
     ) {
         let objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
         for object in objects {
@@ -49,6 +55,7 @@ impl Game {
             {
                 permission.cast_only = cast_only;
                 permission.spend_any_mana = spend_any_mana;
+                permission.free_cast_subtype = free_cast_subtype;
             }
         }
     }

@@ -1,0 +1,34 @@
+{
+  "name": "Blot Out",
+  "catalogue_id": 6029,
+  "oracle_id": "9609cd5c-b537-4cb2-9dde-4b12795531f7",
+  "facts_sha256": "b0a4be0859f975f4d0942f08edb353e8069aea06a6eae662d8a37eeeabc6f37c",
+  "physical_metadata_sha256": "922fb3a6fdbdaa831eb909eca8510daa0b8467290cffd8e1f1c008eae9eee4be",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlotOut.java",
+  "java_sha256": "f1aec72c1cc548e16430421709baeaa88a75d57afd1e6de58d511f1e3d9d60f6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
+}

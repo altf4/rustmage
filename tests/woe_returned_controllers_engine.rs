@@ -31,6 +31,108 @@ const SWEEPER: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const RETURN_PERMANENT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::Object {
+                zone: TargetZone::Graveyard,
+                kinds: 0,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            predicate: &TargetPredicate::Permanent,
+        })),
+        &[
+            Instruction::ReturnGraveyardTargetsToHandOrBattlefield {
+                maximum_mana_value: 3,
+                bargain_only: false,
+            },
+            Instruction::GainLife(PlayerSet::Controller, 3),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn cast_return_permanent(g: &mut Game, p: Player, target: CardId) {
+    let spell = put(g, p, "Opt", Zone::Hand);
+    cast(g, spell, Some(Target::Card(target)));
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+}
+
+#[test]
+fn graveyard_permanent_return_retains_the_battlefield_or_hand_choice() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &RETURN_PERMANENT)]);
+    let p = Player::P1;
+    for name in ["Forest", "Short Bow"] {
+        let mut g = scenario(p);
+        let target = put(&mut g, p, name, Zone::Graveyard);
+        let other = put(&mut g, p, "Forest", Zone::Graveyard);
+        cast_return_permanent(&mut g, p, target);
+        let action = Action::SelectGraveyardReturn {
+            object: g.object_ref(target),
+        };
+        let object = g.object_ref(other);
+        reject(&mut g, Action::SelectGraveyardReturn { object });
+        let root = g.snapshot();
+        let index = g
+            .legal_actions()
+            .iter()
+            .position(|candidate| candidate == &action)
+            .unwrap();
+        let mut indexed = g.clone();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut g, action);
+        settle(&mut g);
+        assert_eq!(indexed.snapshot(), g.snapshot());
+        assert_eq!(g.object_view(target).zone, Zone::Battlefield);
+        assert_eq!(g.state.players[p.index()].life, 23);
+        g.restore(&root).unwrap();
+        act(&mut g, Action::FinishGraveyardReturn);
+        settle(&mut g);
+        assert_eq!(g.object_view(target).zone, Zone::Hand);
+        assert_eq!(g.state.players[p.index()].life, 23);
+    }
+}
+
+#[test]
+fn graveyard_permanent_return_enchants_without_targeting_or_uses_hand_if_impossible() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &RETURN_PERMANENT)]);
+    let p = Player::P0;
+    for name in ["Hill Giant", "Pacifism"] {
+        let mut g = scenario(p);
+        let target = put(&mut g, p, name, Zone::Graveyard);
+        cast_return_permanent(&mut g, p, target);
+        settle(&mut g);
+        assert_eq!(g.object_view(target).zone, Zone::Hand);
+        assert_eq!(g.state.players[p.index()].life, 23);
+    }
+    let mut g = scenario(p);
+    let aura = put(&mut g, p, "Pacifism", Zone::Graveyard);
+    let creature = put(
+        &mut g,
+        p.other(),
+        "Sphinx of the Final Word",
+        Zone::Battlefield,
+    );
+    cast_return_permanent(&mut g, p, aura);
+    let object = g.object_ref(aura);
+    act(&mut g, Action::SelectGraveyardReturn { object });
+    let object = g.object_ref(creature);
+    act(&mut g, Action::ChooseAuraAttachment { object });
+    settle(&mut g);
+    assert_eq!(
+        g.object_view(aura).attached_to,
+        Some(g.object_ref(creature))
+    );
+    assert_eq!(g.state.players[p.index()].life, 23);
+}
 
 fn sweep(game: &mut Game, player: Player) {
     let spell = put(game, player, "Divination", Zone::Hand);

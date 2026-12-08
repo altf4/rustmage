@@ -71,6 +71,23 @@ impl Game {
                         || ability_world::CharacteristicWorld::legendary(self, object.card))
             }
             MilledFilter::Adventure => card.card.adventure_spell().is_some(),
+            MilledFilter::CreatureWithNonmanaActivation => {
+                use ability_world::CharacteristicWorld as _;
+                kinds & 1 != 0
+                    && (card.card.has_printed_activation(true)
+                        || card
+                            .card
+                            .activations()
+                            .iter()
+                            .enumerate()
+                            .any(|(index, ability)| {
+                                ability.mana_production().is_none()
+                                    && self.source_activation_template_available(
+                                        object.card,
+                                        index as u16,
+                                    )
+                            }))
+            }
         }
     }
     fn milled_selection(&self) -> Option<&MilledSelection> {

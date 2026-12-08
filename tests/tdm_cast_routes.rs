@@ -114,6 +114,51 @@ const X_LIFE: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
+const PLAYER_BOUNDED_X: CardRules = CardRules {
+    extras: &CardExtras {
+        x_symbols: 1,
+        cast_x_at_most_players: true,
+        ..CardExtras::EMPTY
+    },
+    ..X_LIFE
+};
+
+#[test]
+fn cast_x_cap_limits_both_indexed_and_raw_declarations() {
+    let _rules = fixture_rules::activate(&[(named("Opt"), &PLAYER_BOUNDED_X)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        let legal = game.legal_actions();
+        for value in 0..=2 {
+            assert!(legal.contains(&Action::ChooseX { value }));
+        }
+        assert!(!legal.contains(&Action::ChooseX { value: 3 }));
+        reject(&mut game, Action::ChooseX { value: 3 });
+        let choose_two = Action::ChooseX { value: 2 };
+        let index = legal
+            .iter()
+            .position(|action| action == &choose_two)
+            .unwrap();
+        let root = game.snapshot();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, choose_two);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        pay(&mut game);
+        let life = game.state.players[player.index()].life;
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, life + 2);
+        game.restore(&root).unwrap();
+        act(&mut game, Action::ChooseX { value: 0 });
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, life);
+    }
+}
 const X_BARGAIN: CardRules = CardRules {
     extras: &CardExtras {
         x_symbols: 1,

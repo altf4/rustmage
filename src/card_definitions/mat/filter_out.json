@@ -1,0 +1,19 @@
+{
+  "name": "Filter Out",
+  "catalogue_id": 6024,
+  "oracle_id": "8c95d823-6bbd-4484-8f38-b1bb20403085",
+  "facts_sha256": "92d80d37c607f9bbafc9902b2a8c4f123558f7055ff2a2a20fcb97f990a6ce2a",
+  "physical_metadata_sha256": "a65d38cfa9b5b10c6c7e32d1c917b30d66db1cfd30bf0494784c0d5e20f34f94",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FilterOut.java",
+  "java_sha256": "a7b04d56e8526748f45346a4e28e137fdb0ad893204b9e8939149da2874f7e82",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandFromBattlefieldAllEffect.java",
+      "sha256": "f8ea6d746634b1c78d29e989867a33b2f66c883130595784f62fb04f8e447d5f"
+    }
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
+}

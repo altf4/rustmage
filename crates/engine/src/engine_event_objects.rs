@@ -42,6 +42,7 @@ pub enum EventObjectFacts {
     GraveyardCompanion(ObjectRef),
     DamageActor(DamageSource),
     UntapStepCount(u64),
+    ManaAbilityOutput(u64),
     /// Frozen amount this exact event object dealt in one simultaneous damage event.
     DamageDealt {
         amount: u128,
@@ -491,6 +492,7 @@ impl Game {
                     | EventObjectFacts::DeathBatchPower(_)
                     | EventObjectFacts::CopiableGroup(_)
                     | EventObjectFacts::UntapStepCount(_)
+                    | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
                     | EventObjectFacts::DepartureManaValue(_)
                     | EventObjectFacts::DepartureArrival(_)

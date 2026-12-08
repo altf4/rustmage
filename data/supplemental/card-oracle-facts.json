@@ -457,6 +457,1730 @@
           "released_at": "2025-11-21"
         }
       }
+    },
+    {
+      "facts_sha256": "3b1f3129cc6285bb719a98f22f89ce0903365a6d81091ce4cfd19962c22fb01e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "4940783f-2534-41c1-b614-5dabb0dff405",
+        "name": "Animist's Might",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "141e2b6ae950430a2e10a66832ec791b24c4ba1cd287a3b828eb605471b42cf7",
+        "reference_printing": {
+          "id": "8525ae50-7438-492a-98ae-53f0ffeaab51",
+          "set": "mat",
+          "collector_number": "20",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0d41ec5699c1759d9ec663102572a8015bcfdde2d928a58bef3652befdea395e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "d799e58a-0032-4df8-a77f-0d824ec15214",
+        "name": "Arni Metalbrow",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Human Berserker",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "6657d34378105c9280ff3e3788c032a62108b51f7c6da8188b8dbbece1cb138f",
+        "reference_printing": {
+          "id": "aeb3069f-5f5a-4e11-8a63-46399eb85a95",
+          "set": "mat",
+          "collector_number": "16",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "1213e35b5c3c1e54cd6ea5ec22fe63de13efc45f6ede277e9ae49820e51d65c2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "ff3936bb-3281-4260-84de-1f65dbfbe993",
+        "name": "Ayara's Oathsworn",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Knight",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Menace"
+        ],
+        "oracle_text_sha256": "a247b5918667aaf5f7066a36b87df57e4cfa7a470109e3cfc7fa1e0d8cd537ed",
+        "reference_printing": {
+          "id": "5330e6b7-eca3-46a4-8905-8f1de16f76af",
+          "set": "mat",
+          "collector_number": "11",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b0a4be0859f975f4d0942f08edb353e8069aea06a6eae662d8a37eeeabc6f37c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "9609cd5c-b537-4cb2-9dde-4b12795531f7",
+        "name": "Blot Out",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "0d9a568cd6074571d0ae87e3711e6c80d8422f0822be846e0c4864ecf9e0a85e",
+        "reference_printing": {
+          "id": "424eb4c7-647e-4168-9471-f299e8e77f5f",
+          "set": "mat",
+          "collector_number": "12",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7e51b3aaf2b7131406523a9351784a04a781a90668d66d03731184bf43d0bc54",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249",
+        "name": "Calix, Guided by Fate",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{W}",
+        "cmc": 3.0,
+        "type_line": "Legendary Enchantment Creature — Human Druid",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "Constellation"
+        ],
+        "all_parts": [
+          {
+            "id": "a4699973-2910-46fb-97e2-07f7ef1b27ea",
+            "component": "combo_piece",
+            "name": "Calix, Guided by Fate",
+            "type_line": "Legendary Enchantment Creature — Human Druid"
+          },
+          {
+            "id": "2115c141-f2fb-4bfd-a8b5-2943bad9f418",
+            "component": "token",
+            "name": "Copy",
+            "type_line": "Token"
+          }
+        ],
+        "oracle_text_sha256": "3b57f9b0d00002d11366d1074e8b2e3427e215ee5d1b4a2977ca06b27b6120c4",
+        "reference_printing": {
+          "id": "0a707ab3-b9b5-422a-8b0f-e963d3ad6606",
+          "set": "mat",
+          "collector_number": "26",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "291ec73855f67521af33b8670e98d4761aeecd799cc937c56731b0133c4e38b4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "d34a3b58-a905-4e90-b35c-9f5c21149b04",
+        "name": "Campus Renovation",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{W}",
+        "cmc": 5.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "691d5b2018fb32369cae20191983b6ec4ce7861da04ce042735c9a81e1a0c3df",
+        "reference_printing": {
+          "id": "6d925d13-fcd6-417b-b2b2-bbdd114aae78",
+          "set": "mat",
+          "collector_number": "27",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0045dec190ecc0fbcd61aab3c7d670871127a1035ba5eb744acafcf0cea22481",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "9f6fc734-4935-42d9-93a0-1b5ad8d8d277",
+        "name": "Coppercoat Vanguard",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Soldier",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "ebfee0af4f9d5ffe584b400e263a62b8bffce8c2750eb69ec2c4008b75b50631",
+        "reference_printing": {
+          "id": "d786f05d-78a2-41b6-a185-111e8c1b216b",
+          "set": "mat",
+          "collector_number": "1",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6408d030a6d4ecc57a3242d54d9be2a8d67ae743c4d6e733a4410461ecbbbc81",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "add60aad-2532-4f59-bfb9-f0168c2adda6",
+        "name": "Cosmic Rebirth",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{W}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "392dfc0ea0f554ca6ef6922aa8f181ecc808b64330a1248cc3f8bf1820f6582d",
+        "reference_printing": {
+          "id": "7fcb225c-d18f-4b84-b2fc-91ed84ec30aa",
+          "set": "mat",
+          "collector_number": "28",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b992c493ee187f7658206ea865979d5f8fb19ab1049c1117e0e9c0e6d5a06249",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "971b30a8-4ab4-4e96-9d50-597da4d52994",
+        "name": "Danitha, New Benalia's Light",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{W}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Human Knight",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "Lifelink",
+          "Vigilance",
+          "Trample"
+        ],
+        "oracle_text_sha256": "c9e39ee291276d9c369af93df056a20c9c61e3bfe40ecb4ffea7dbf1ccf6654a",
+        "reference_printing": {
+          "id": "039e43f2-cf3b-4c60-ac55-d2aafb20eb34",
+          "set": "mat",
+          "collector_number": "29",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6f0987393a33b5839db6a7b5b5140a10fb30e14c87e0af98dbd8bf8fe0b8a5d7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "bea40c67-73ca-4b5e-b902-5de07f21585c",
+        "name": "Death-Rattle Oni",
+        "layout": "normal",
+        "mana_cost": "{6}{B}",
+        "cmc": 7.0,
+        "type_line": "Creature — Demon Spirit",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flash"
+        ],
+        "oracle_text_sha256": "d20635a44dc648147c22774225f43fc44c263d9ab60fe55b39f8bb8ba7602438",
+        "reference_printing": {
+          "id": "d5e0b5cf-39e8-454f-a942-f7865416ef81",
+          "set": "mat",
+          "collector_number": "13",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6bef215c16593b25b0597b57de391b2712fdaea42f8a07508c8ddbd03e96aad3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3",
+        "name": "Deification",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "6d782cca74b7b5fe21aacdf0907f82575b29f9d2ded74acf6d59ab38cc1bce0a",
+        "reference_printing": {
+          "id": "52ce799e-cb9e-4d74-8b13-a5f4559e13a9",
+          "set": "mat",
+          "collector_number": "2",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e88e495100bf6263e50b22f1417b6ae8714537f95af63adaaaef11e2920532d5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8",
+        "name": "Drannith Ruins",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "produced_mana": [
+          "C"
+        ],
+        "oracle_text_sha256": "c12f85705fdac3230e66b68c67d24742d29428c4449d169f8c97a212f9ec461a",
+        "reference_printing": {
+          "id": "9c07dda8-06dd-499a-9825-dc6b9a73e455",
+          "set": "mat",
+          "collector_number": "50",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2f0f55c70c191f0177cbe89ebf0182c50cdc4a1174042c754fd7ddbac6cb779c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "7e4e1d13-db1a-48e5-9b5f-f3e71d10c23e",
+        "name": "Feast of the Victorious Dead",
+        "layout": "normal",
+        "mana_cost": "{W}{B}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "c8c35d3fd3111d49dc92abadbfc735e56b1597744215c10dae37763214402cf2",
+        "reference_printing": {
+          "id": "8a90d613-a327-4dc7-b0c1-0003fe0171ef",
+          "set": "mat",
+          "collector_number": "30",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "92d80d37c607f9bbafc9902b2a8c4f123558f7055ff2a2a20fcb97f990a6ce2a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "8c95d823-6bbd-4484-8f38-b1bb20403085",
+        "name": "Filter Out",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "98ba189650dd49918510b6d2119c401c1d10fd3ba1dfcc7ffdc0b08c38732180",
+        "reference_printing": {
+          "id": "a81a9eb1-240b-40fd-9282-0f5abec63449",
+          "set": "mat",
+          "collector_number": "7",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f5ee103326b12ad139bc7c00bd1f84b15681bab51e706bad6ba4976c1fdb5903",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a",
+        "name": "Gold-Forged Thopteryx",
+        "layout": "normal",
+        "mana_cost": "{W}{U}",
+        "cmc": 2.0,
+        "type_line": "Artifact Creature — Dinosaur Thopter",
+        "power": "1",
+        "toughness": "3",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Lifelink"
+        ],
+        "oracle_text_sha256": "69ab85236cb162fa80da68a5182df6b85fd854d6ae2d49a130e82eeb0a032678",
+        "reference_printing": {
+          "id": "6917d51b-eb61-4e7e-8336-8b4adf8d1e39",
+          "set": "mat",
+          "collector_number": "31",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a3ba40e4fc629f5f3275d9ac8c8a800ec5033603f58ec080619f517b3d5392b9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "e1dd9dca-cb5f-46b4-b16d-a61ae651d653",
+        "name": "Harnessed Snubhorn",
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "cmc": 4.0,
+        "type_line": "Creature — Dinosaur",
+        "power": "2",
+        "toughness": "5",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Vigilance"
+        ],
+        "oracle_text_sha256": "ae17558f80b8a701bf2224c43e4b2ef4dbcbd74e8482f805c0f0fc450331223a",
+        "reference_printing": {
+          "id": "553ed1d8-4d5c-48f8-8513-031bd8977d75",
+          "set": "mat",
+          "collector_number": "3",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7ec23da1ccdd141198f510a6afa49875413c42f513d6b1d2efbc2d18feb1d9c9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "fda76032-7e6f-416f-8874-2a0642837522",
+        "name": "Jirina, Dauntless General",
+        "layout": "normal",
+        "mana_cost": "{W}{B}",
+        "cmc": 2.0,
+        "type_line": "Legendary Creature — Human Soldier",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "333f94a8fbfbeff02bcc1e89441d8a8dacd21fe16b40fd518706ef381b14fa7b",
+        "reference_printing": {
+          "id": "5c0c3860-1dab-4897-8f36-f9be263bba03",
+          "set": "mat",
+          "collector_number": "32",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5f9fda9ffe42597801fcfd99e5b98f750ff8d1336fe00994304c016a6efe05a2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "65e4fbd1-4935-495e-9897-bad5a0cfd935",
+        "name": "Jolrael, Voice of Zhalfir",
+        "layout": "normal",
+        "mana_cost": "{2}{G}{U}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Human Druid",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "0a99220314a741f8366eb97583304a0aad2862625cb79c6d65750f3c548923e5",
+        "reference_printing": {
+          "id": "fcb93216-885c-4ec5-8b88-6cd51f593c8b",
+          "set": "mat",
+          "collector_number": "33",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "907ac975abd4e10bc68a94266526fdffa132da870df3e0a25c72db2a25e768e7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4",
+        "name": "Karn, Legacy Reforged",
+        "layout": "normal",
+        "mana_cost": "{5}",
+        "cmc": 5.0,
+        "type_line": "Legendary Artifact Creature — Golem",
+        "power": "*",
+        "toughness": "*",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "produced_mana": [
+          "C"
+        ],
+        "oracle_text_sha256": "fad1638f7a1ced4a4162adc3069f7d796978283517e9ab73cbb5e23ab95e61a6",
+        "reference_printing": {
+          "id": "4219b5ea-a252-4d76-a60a-9674340e8ed3",
+          "set": "mat",
+          "collector_number": "49",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "03bc1484fdb34f4de897224affbb44ed0446ae2f9c20758972c56c084c96928e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "95df54e2-0196-4e54-8144-de5982ce07f5",
+        "name": "Kiora, Sovereign of the Deep",
+        "layout": "normal",
+        "mana_cost": "{3}{G}{U}",
+        "cmc": 5.0,
+        "type_line": "Legendary Creature — Merfolk Noble",
+        "power": "4",
+        "toughness": "5",
+        "colors": [
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Vigilance",
+          "Ward"
+        ],
+        "oracle_text_sha256": "d1e30ff8d5aac222c87f55587d0cab94babcd5229b711d74ec36f1ce08099e4c",
+        "reference_printing": {
+          "id": "7b599f53-614c-4b1f-9899-15d5d1e35879",
+          "set": "mat",
+          "collector_number": "35",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "77162a1f6b0931341b8dbb7f9a05b95680a64caf8c5f235e420cae33ec922deb",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "4c7e6520-d179-4590-afdc-92eb2c0740a6",
+        "name": "Kolaghan Warmonger",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Ogre Warrior",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Haste"
+        ],
+        "oracle_text_sha256": "03d96235bb06de11476faf2f871b060ab74cff83c30865676ef264e2f8385f99",
+        "reference_printing": {
+          "id": "8361d9e2-b9fc-4d46-a1ba-a24139157f26",
+          "set": "mat",
+          "collector_number": "17",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d3fa6706c6d94c661aa44f9773b25c47b6bd1860353b272f2fc168382a241865",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "aa6c4079-72e1-4b2e-bd26-9399298c6105",
+        "name": "Leyline Immersion",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "oracle_text_sha256": "397dd761452753d7a71f8c431f9081d269733eef345de451b17bb9454d73d8ef",
+        "reference_printing": {
+          "id": "197f5adc-e14b-4c84-896f-ef5f01f7ff57",
+          "set": "mat",
+          "collector_number": "21",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "76d498ba80360a8092491fd96727639fb4362e31301ecab9629cbba600b7fe0b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "bafc2e11-5f1c-46f1-a852-2330e099b8e2",
+        "name": "Markov Baron",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Vampire Noble",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Lifelink",
+          "Madness",
+          "Convoke"
+        ],
+        "oracle_text_sha256": "4c9c5032764c6216e32960719ffa80e577df8f0123ab932ac955c2d1075f5edb",
+        "reference_printing": {
+          "id": "a1dc6b0f-09bb-4489-8022-42c700eb1191",
+          "set": "mat",
+          "collector_number": "14",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9af6b5098fadbca1af5309bc53f3b84eec9f851faef50af7d4841ccce3e28f77",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "baec04a1-3bc9-4618-afab-e42013e36648",
+        "name": "Metropolis Reformer",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Creature — Angel Cleric",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Vigilance"
+        ],
+        "oracle_text_sha256": "b53ddde1756b61ca3643f77748e910d93443c24d70282705d105ea117656c56c",
+        "reference_printing": {
+          "id": "a61a3ba1-af6c-4ddc-aa82-34bfc30867d0",
+          "set": "mat",
+          "collector_number": "4",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c486f6ece7073e263484c82e81f9573a4692c96d5b0ca8b7f909ddb4916fd047",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "12bd2051-297b-4bab-ac64-6eb26a42e3e2",
+        "name": "Nahiri's Resolve",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{W}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "d8620369b406fa33a4839859dcbb40fd0839c275dde85edbd9faf7bc1efb2958",
+        "reference_printing": {
+          "id": "df9acf30-b4f4-4e99-9763-a3055e91fefb",
+          "set": "mat",
+          "collector_number": "37",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "86553b785804750e6e20aa74d9f49edc668c5e976d8a1fb3d980f5b3561a50fc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "87966759-206a-4a2d-bf78-86f727c29972",
+        "name": "Nahiri, Forged in Fury",
+        "layout": "normal",
+        "mana_cost": "{4}{R}{W}",
+        "cmc": 6.0,
+        "type_line": "Legendary Creature — Kor Artificer",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [
+          "Affinity"
+        ],
+        "oracle_text_sha256": "1bb3c55ac8e2118b047c671baef611dc0761bf2321192f4de23b89533d18c3a4",
+        "reference_printing": {
+          "id": "90eb0859-d24e-4703-8930-1cd4ac1fb3b6",
+          "set": "mat",
+          "collector_number": "36",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "977f66258c5ad469bbfd58dabf0b6139e21d185a6ee0f8769cfdd3af851632ce",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "d92725de-ead0-4a6c-83db-55ec3acc7184",
+        "name": "Narset, Enlightened Exile",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{R}{W}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Human Monk",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "R",
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "090d4fb02e77b1f25f3dd6c16aa89f70726e27203640d23db3fdda896af001bf",
+        "reference_printing": {
+          "id": "827ecc44-0b00-4515-8953-bc91fa03705a",
+          "set": "mat",
+          "collector_number": "38",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "41373217c871db3826203a4d9f903b05f57af6027091073a89a5871c3f40d59f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "ffa6c14e-3d8e-47a2-b102-d37538d60ef6",
+        "name": "Nashi, Moon's Legacy",
+        "layout": "normal",
+        "mana_cost": "{B}{G}{U}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Rat Shaman",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "G",
+          "U"
+        ],
+        "color_identity": [
+          "B",
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Menace",
+          "Ward"
+        ],
+        "oracle_text_sha256": "2be37051bd8d89104e9c3d523d67abd8159a1f5d878e54c55629180f0dd437f3",
+        "reference_printing": {
+          "id": "8ebd7ce4-550d-41ab-8559-97efb234a0a1",
+          "set": "mat",
+          "collector_number": "39",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "20e7e51aa70a4cd6dba49086661c851127c0db752530d6601064643fd7d772b6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812",
+        "name": "Nissa, Resurgent Animist",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Elf Scout",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Landfall"
+        ],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "oracle_text_sha256": "98678911f0be3e5a62607e7d01dd492ab7acbea25e760e0d8dd680bd4280e02c",
+        "reference_printing": {
+          "id": "248c76d3-b5cb-4582-be17-7cd1d0cb0f58",
+          "set": "mat",
+          "collector_number": "22",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b65c84f0b508a3fa777aaca108e239a7680311897f6090a3ce07a876d7e69c16",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "4c3a865a-88b1-43e0-b326-17c45670da54",
+        "name": "Niv-Mizzet, Supreme",
+        "layout": "normal",
+        "mana_cost": "{W}{U}{B}{R}{G}",
+        "cmc": 5.0,
+        "type_line": "Legendary Creature — Dragon Avatar",
+        "power": "5",
+        "toughness": "5",
+        "colors": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Hexproof from",
+          "Hexproof"
+        ],
+        "oracle_text_sha256": "822a3e2be014bcbbf4b70289a7ccf40e10182335cb83f7e682bee318cb197b91",
+        "reference_printing": {
+          "id": "da1ff886-d3c8-43e5-8bf0-ba4f0b259781",
+          "set": "mat",
+          "collector_number": "40",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6a49831fc36775f92cdad8f213370e3fa40ff8eff948607d840a19f334b2a7c4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "55b6434b-1542-40fd-b12a-697d40976582",
+        "name": "Ob Nixilis, Captive Kingpin",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{R}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Demon",
+        "power": "4",
+        "toughness": "3",
+        "colors": [
+          "B",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [
+          "Flying",
+          "Trample"
+        ],
+        "oracle_text_sha256": "28b819c91a180894b931bcc2ed38278e33e8b851585ce01234855c3f748d2969",
+        "reference_printing": {
+          "id": "ddb68233-3683-41bd-9b6e-4f07a1b54244",
+          "set": "mat",
+          "collector_number": "41",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "fb00790bc620a9581ec26810acbf8e4b7e2b285d5e830076adc9c9089bdcc546",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
+        "name": "Open the Way",
+        "layout": "normal",
+        "mana_cost": "{X}{G}{G}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "f7a824a7b5e0ec90298438a108228cca1fbe49e5651ba4e2f18fcaf03840fe60",
+        "reference_printing": {
+          "id": "e72a911e-8291-48ca-bfc6-8907e3b57011",
+          "set": "mat",
+          "collector_number": "23",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5635247c308ea1bf81daa11252a4f8822f2425858608747e87fb9cf34afcc686",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "65d4ebdb-8757-4e5e-9411-d78597e20d57",
+        "name": "Pia Nalaar, Consul of Revival",
+        "layout": "normal",
+        "mana_cost": "{R}{W}",
+        "cmc": 2.0,
+        "type_line": "Legendary Creature — Human Artificer",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "613ed071-7672-44c4-bd19-66954ea0c83c",
+            "component": "combo_piece",
+            "name": "Pia Nalaar, Consul of Revival",
+            "type_line": "Legendary Creature — Human Artificer"
+          },
+          {
+            "id": "bfd6132f-c96b-4ce0-ac4d-c46356afc767",
+            "component": "token",
+            "name": "Thopter",
+            "type_line": "Token Artifact Creature — Thopter"
+          }
+        ],
+        "oracle_text_sha256": "36d17f4907ea44ba7bff78819aabf1459a89f30b8039302072fcd2074fdbd530",
+        "reference_printing": {
+          "id": "0ae89461-4bce-4b49-b875-03afc2469fe7",
+          "set": "mat",
+          "collector_number": "42",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e1cd1bfc3bfa533b07b33052ea74c053335eccaa610694c91f9eb2f4b8a121ce",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "9e769a65-7aa5-484d-9493-badb485b5964",
+        "name": "Plargg and Nassari",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{R}",
+        "cmc": 5.0,
+        "type_line": "Legendary Creature — Orc Efreet",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "7cd40162222844a8a69df1ececc90e5ab4f67c21ef2d7cdb06ea816c0c13e9b6",
+        "reference_printing": {
+          "id": "179a0525-a142-46f6-9b5b-06a2fbb25556",
+          "set": "mat",
+          "collector_number": "18",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "80a9176f807b853c58b8a3329976eedd775e78eeaeaa3a153522f389a9faec3a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "2aac0ddc-1005-4049-a337-fe86e092b461",
+        "name": "Rebuild the City",
+        "layout": "normal",
+        "mana_cost": "{3}{B}{R}{G}",
+        "cmc": 6.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B",
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "B",
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "3c919f25-a57b-4671-ba30-de98262f8d7a",
+            "component": "combo_piece",
+            "name": "Rebuild the City",
+            "type_line": "Sorcery"
+          },
+          {
+            "id": "2115c141-f2fb-4bfd-a8b5-2943bad9f418",
+            "component": "token",
+            "name": "Copy",
+            "type_line": "Token"
+          }
+        ],
+        "oracle_text_sha256": "b5d8a982bed6695b19521d462510b499e4b1c6acad60264d3c5b77b4243a3684",
+        "reference_printing": {
+          "id": "e7651eb7-3cbe-43de-8800-085be19e7f77",
+          "set": "mat",
+          "collector_number": "43",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "97491e1a2f3fb6192182c44137425e87e139a50c3de818ffbc9931c39464ce43",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "f1ea7dc5-01cb-4780-947c-08ea9324c52f",
+        "name": "Reckless Handling",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "79db19e3ecb555b7d1d37261ac68a41a562715db98a92f7e6c62931357acdf3b",
+        "reference_printing": {
+          "id": "239165bb-7819-4d54-a84c-2911934253d6",
+          "set": "mat",
+          "collector_number": "19",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "1527e31886b8e8e55074d5495ff094bd994c232106f60ce5e750e16ecd105e76",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "071f5b4b-6a1e-4dc3-9c08-b79713191811",
+        "name": "Rocco, Street Chef",
+        "layout": "normal",
+        "mana_cost": "{R}{G}{W}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Elf Druid",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "G",
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "R",
+          "W"
+        ],
+        "keywords": [
+          "Food"
+        ],
+        "all_parts": [
+          {
+            "id": "dc25ce46-9d1a-4d5d-b35d-ea7abb8c5e5c",
+            "component": "combo_piece",
+            "name": "Rocco, Street Chef",
+            "type_line": "Legendary Creature — Elf Druid"
+          },
+          {
+            "id": "dd703147-f546-45af-8511-2d108afd0ad2",
+            "component": "token",
+            "name": "Food",
+            "type_line": "Token Artifact — Food"
+          }
+        ],
+        "oracle_text_sha256": "a36dbab54299c7a0e815914ac39c6247ab787c247ad2b1a73ebd662e91a0be3f",
+        "reference_printing": {
+          "id": "cdb53ce7-845c-4c62-98a9-4fc33c67a07b",
+          "set": "mat",
+          "collector_number": "44",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7382f4de7c8a293d71de6bdc66b1f037ef71089be01b67aa799be2f2eeb95314",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "178b3fdf-dbee-4245-a811-b21ff8a24f66",
+        "name": "Samut, Vizier of Naktamun",
+        "layout": "normal",
+        "mana_cost": "{1}{R}{G}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Human Warrior Cleric",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Vigilance",
+          "First strike",
+          "Haste"
+        ],
+        "oracle_text_sha256": "b1e1491d0c109ddb648797ac9aa7c600cb801ab5bd126a3b1e4955b0cb1a3c01",
+        "reference_printing": {
+          "id": "a0f3fdb0-47ad-4df6-a95c-a2c81aaf7af5",
+          "set": "mat",
+          "collector_number": "45",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "18051091ec21ba0d241cc45275ebf31bfda5cfd3c125cb7bbb6053e3a39c31fe",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "bbcae463-ba05-4cfe-9c25-13f2e64698c7",
+        "name": "Sarkhan, Soul Aflame",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{R}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Human Shaman",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "3045c367a287a807b903836cc1c5d6d0f346ed6be92f4c6eca2aac94d3a76f78",
+        "reference_printing": {
+          "id": "6225f139-f6eb-4eb5-9776-159a599d8255",
+          "set": "mat",
+          "collector_number": "46",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "6cbbcb8980730c6ae1ad2ba56e00390624b59659ea18f3736da2463431579965",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "5fe07a76-f261-4f16-8a15-571bed707261",
+        "name": "Sigarda, Font of Blessings",
+        "layout": "normal",
+        "mana_cost": "{2}{G}{W}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Angel",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "16c6484dc1d93f585549d2e6275509b55353d4b27b68c195561d9f20f653c397",
+        "reference_printing": {
+          "id": "cba71725-d6df-44d7-a93b-934573759711",
+          "set": "mat",
+          "collector_number": "47",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "73b5a72ccd474fa450f3a3362edcdba6a025702c7463bed179c32fcc7a81e115",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "82e5642a-0803-432c-85d3-091fca75c82f",
+        "name": "Spark Rupture",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "f17461246378a7351ca850db9cfd2ae860fb9fae64c7d008da52a23667fbcf74",
+        "reference_printing": {
+          "id": "a027a75f-4faf-4e96-9035-d1f622b9b607",
+          "set": "mat",
+          "collector_number": "5",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0fcf0fdc5b1403135d0284525b8918f15aad75e21ea609b2a01132156186e180",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d",
+        "name": "Tazri, Stalwart Survivor",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Human Warrior",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Mill"
+        ],
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "oracle_text_sha256": "3751938f05b00c5463f6e7be815db76541e44a95297285cd653a9ebb0b6a50f6",
+        "reference_printing": {
+          "id": "227d0d7d-544b-4736-914d-10d5d752eb42",
+          "set": "mat",
+          "collector_number": "6",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "21d3856053bb09d2012ae1031d0511d86be69130c7f8784b668acb5b77641c4a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e",
+        "name": "The Kenriths' Royal Funeral",
+        "layout": "normal",
+        "mana_cost": "{2}{W}{B}",
+        "cmc": 4.0,
+        "type_line": "Legendary Enchantment",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "14310f983f1333069d7aaac345ae051387677d60fa3fdb02a1fda4e14aaedd01",
+        "reference_printing": {
+          "id": "4569fb73-3555-4eb8-933a-130770dd56d1",
+          "set": "mat",
+          "collector_number": "34",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3278f8278bb73e75dc13c6f2c1353286014acacf6518cea07c857af498feba89",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058",
+        "name": "Tolarian Contempt",
+        "layout": "normal",
+        "mana_cost": "{3}{U}{U}",
+        "cmc": 5.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "0770bacac6297a362eb41fe92246ec6e04be6ff955a0146b4bb381a78367611b",
+        "reference_printing": {
+          "id": "f72a9deb-9329-4930-a906-136c26490d52",
+          "set": "mat",
+          "collector_number": "8",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "725fb180985579bc3761b1c51e41479fb38195c9a2c81c1564fc4b09e8e9992f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "8de3eabe-9a8f-4865-beef-a4888c081d39",
+        "name": "Training Grounds",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "28a718f3-fb8d-433a-95ab-a35a11ee41a0",
+            "component": "combo_piece",
+            "name": "Trackhand Trainer",
+            "type_line": "Creature — Merfolk"
+          },
+          {
+            "id": "22299956-82c6-46dd-ac7d-b56146ab7ed8",
+            "component": "combo_piece",
+            "name": "Training Grounds",
+            "type_line": "Enchantment"
+          }
+        ],
+        "oracle_text_sha256": "7561b1cb92f25a59837ce84ab609aadbff92a33f91d13b92cebf7e26564eb4a8",
+        "reference_printing": {
+          "id": "991c27ed-f53c-48c6-8c12-282f44b8d441",
+          "set": "mat",
+          "collector_number": "9",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "43bd718a852a96a8758b036c3f3f229145804149efb8a4bc31f25cb8d68325b9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809",
+        "name": "Tranquil Frillback",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Creature — Dinosaur",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "4e94d8dda6fb7a3413d4b00a2e55fedba4097d8f8d060341759a8b2aac3f0851",
+        "reference_printing": {
+          "id": "5b647377-d47e-4630-8ccc-933ef6127880",
+          "set": "mat",
+          "collector_number": "24",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d81f3f76db71fe899138656756dd96dfcc2a1bd7be0f1bf8812f1c008638a344",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448",
+        "name": "Tyvar the Bellicose",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{G}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Elf Warrior",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "f80896ce86ebb5501722dba5502346b03da10583ba18ed6f0872013cabdbb967",
+        "reference_printing": {
+          "id": "01a543f0-72fe-4a30-a4a0-356971c1c68a",
+          "set": "mat",
+          "collector_number": "48",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4cb7066680308724ac49789866d739b57049fb5f54a5231b6333c1e35eb1b3bf",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3",
+        "name": "Undercity Upheaval",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{G}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Undergrowth"
+        ],
+        "oracle_text_sha256": "7a0992beae9fad023e5d9b57a95dbb13a6453a7ba6eec896dbcf7f9324fe15ec",
+        "reference_printing": {
+          "id": "acfe6957-d971-413f-b075-01b995f1d7a3",
+          "set": "mat",
+          "collector_number": "25",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "1fa3e295d9b6727e47688fe3f8aaa813aff080a51aa63d863e698bd0ef87b186",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe",
+        "name": "Urborg Scavengers",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Spirit",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "926fea0f29f666e59f75b3a792f3fbe248bf654ebf13e7bf23ced6fe11e44360",
+        "reference_printing": {
+          "id": "4dbb4d8f-8ae3-4052-9c6a-e56e96cec832",
+          "set": "mat",
+          "collector_number": "15",
+          "released_at": "2023-05-12"
+        }
+      }
+    },
+    {
+      "facts_sha256": "129bc9bf87b5dd466b223ba105b37419d20eccd546d0378147a4f743e9980a37",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Amat&unique=cards&order=set",
+      "source_response_sha256": "39d56eca00b81aebc2ae7546c05c1880bfc566d463e02be37d90bff84ad22aad",
+      "facts": {
+        "oracle_id": "727ef984-1643-4a09-8283-a665508e85dd",
+        "name": "Vesuvan Drifter",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Shapeshifter",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "ba4b34378160a68d3b85b110e5b7642fa790960fea11f76a63104f5298a077f5",
+        "reference_printing": {
+          "id": "f2785902-2757-406b-bc75-6f05e0edc98d",
+          "set": "mat",
+          "collector_number": "10",
+          "released_at": "2023-05-12"
+        }
+      }
     }
   ]
 }
