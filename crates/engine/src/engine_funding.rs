@@ -4,7 +4,7 @@ use super::*;
 use crate::cards::{ManaCounterFollowup, ReplacementFilter, StaticAbilityFragment};
 use ability_world::CharacteristicWorld;
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::rc::Rc;
 #[doc(hidden)]
 #[path = "engine_cast_cost_planning.rs"]
@@ -7320,49 +7320,15 @@ impl Game {
             }
             emit(action)
         };
-        // Exact tap actions retain their grantors. Several live grants on the
-        // same recipient can reach one projected payment world, so reuse just
-        // its feasibility result. Bound the cache to the current recipient.
-        let mut combination_recipient = None;
-        let mut combination_results = HashMap::new();
         if state.visit_distinct_actions(
             &goal,
             |step| {
-                let selected_combination = step.output.as_ref().is_some_and(|output| {
-                    step.ability.is_none()
-                        && output.instance.ability == Card::GRANTED_TAP_MANA
-                        && matches!(output.recipe.base(), ManaProduction::Combination { .. })
-                        && matches!(
-                            output.choice,
-                            Some(mana_output::ManaOutputChoice::Allocation(_))
-                        )
-                });
-                if selected_combination && combination_recipient != Some(step.resource) {
-                    combination_recipient = Some(step.resource);
-                    combination_results.clear();
-                }
                 state.visit_applied_for(step, Some(&goal), &mut |next| {
-                    let complete = || {
-                        next.reachable_with_evidence(
-                            &goal,
-                            announcement.evidence.as_ref().map(|e| e.threshold),
-                            &mut HashSet::new(),
-                        )
-                    };
-                    if selected_combination
-                        && next.cast_costs.is_none()
-                        && next.continuation.is_none()
-                        && next.continuation_memo.is_none()
-                        && next.continuation_memo_safe()
-                    {
-                        // Search keys can normalize surplus spell-only mana. Exact
-                        // pools and lots preserve the headroom of each payment.
-                        *combination_results
-                            .entry((next.mana, next.lots.clone(), next.key(&goal)))
-                            .or_insert_with(complete)
-                    } else {
-                        complete()
-                    }
+                    next.reachable_with_evidence(
+                        &goal,
+                        announcement.evidence.as_ref().map(|e| e.threshold),
+                        &mut HashSet::new(),
+                    )
                 })
             },
             &mut emit_once,

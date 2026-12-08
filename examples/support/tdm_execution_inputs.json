@@ -218,7 +218,7 @@
     "crates/engine/src/engine_faces.rs": "d81a4e32f8dbe8d6386d1e18d8ab49d7292cdd50479d473f8371680ce260d08b",
     "crates/engine/src/engine_fight.rs": "b9bbda03b14c17de0906d906e7b3cc4ae2ae4cda2d8cf3d00414f04595c6b649",
     "crates/engine/src/engine_forage.rs": "a79bdb0ac17ac1a7ac715d59b9639375a4300ced99f1da97ff8097db3e1d1e37",
-    "crates/engine/src/engine_funding.rs": "0754d4bda960bb5e195e6c5df13ffe15135634c76348a00f5636603851205335",
+    "crates/engine/src/engine_funding.rs": "6d34796bde113a7a65ee457807b3f27c2c754da0931413c859f27cf99791c4c9",
     "crates/engine/src/engine_funding_entries.rs": "9aea415ffbdad7b78d27daf384ea76043e4a62a49e73548bc53418eb3512e74d",
     "crates/engine/src/engine_funding_entry_devour.rs": "f9bb4b59d636ab779c4dd7c69c586ee70343ad094a42cb625d0daea61c1d15ca",
     "crates/engine/src/engine_funding_entry_exiles.rs": "5aa47e13ae1f1be1e033dc9b49c465f2b700d188ee22727df19bc51a2a9fe7cf",
