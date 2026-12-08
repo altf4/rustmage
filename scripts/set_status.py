@@ -21,7 +21,15 @@ def digest(value):
 def freeze(root, xmage, code):
     inventory = json.loads((root / 'data/standard/xmage-inventory.json').read_text())
     oracle, _ = oracle_facts.load(root)
-    table = inventory['set_tables'][code]
+    if code in inventory['set_tables']:
+        table = inventory['set_tables'][code]
+        revision = inventory['xmage_source_commit']
+    else:
+        # Out-of-Standard set pins live with their own membership manifest.
+        pin = json.loads((root / 'data/sets' / (code.lower() + '.json')).read_text())
+        if pin['schema'] != 1 or pin['set'] != code:
+            raise ValueError('invalid set table pin: ' + code)
+        table, revision = pin['table'], pin['xmage_revision']
     raw = (xmage / table['source']).read_bytes()
     if hashlib.sha256(raw).hexdigest() != table['sha256']:
         raise ValueError('set table differs from pinned source')
@@ -48,7 +56,7 @@ def freeze(root, xmage, code):
     for card in oracle.values():
         if card['reference_printing']['set'].upper() == code:
             members.setdefault(card['oracle_id'], dict(name=card['name'], oracle_id=card['oracle_id'], facts_sha256=digest(card), printings=[]))
-    return dict(schema=1, set=code, xmage_revision=inventory['xmage_source_commit'], table=table,
+    return dict(schema=1, set=code, xmage_revision=revision, table=table,
                 scope='All physical set card identities, including reprints and starter products; cosmetic printings counted once',
                 card_count=len(members)+len(unresolved), cards=sorted(members.values(), key=lambda c: c['name']), unresolved=sorted(unresolved))
 
@@ -70,8 +78,8 @@ def status(root, manifest):
             raise ValueError('set facts changed: ' + row['name'])
         entry = coverage.get(row['name'])
         if entry is None:
-            entry = coverage[card.get('card_faces', [card])[0]['name']]
-        (admitted if entry['implemented'] else gated).append(row['name'])
+            entry = coverage.get(card.get('card_faces', [card])[0]['name'])
+        (admitted if entry and entry['implemented'] else gated).append(row['name'])
     return dict(set=manifest['set'], total_cards=len(seen) + len(manifest['unresolved']),
                 admitted_cards=len(admitted), gated_cards=len(gated), unresolved=manifest['unresolved'],
                 admitted=admitted, gated=gated,

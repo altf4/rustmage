@@ -1,0 +1,33 @@
+{
+  "name": "Danitha, New Benalia's Light",
+  "catalogue_id": 6046,
+  "oracle_id": "971b30a8-4ab4-4e96-9d50-597da4d52994",
+  "facts_sha256": "b992c493ee187f7658206ea865979d5f8fb19ab1049c1117e0e9c0e6d5a06249",
+  "physical_metadata_sha256": "888fe4205dda2feffe8e37a48d79533c7bea0fa068a64e67c62fa7d9321b1a1d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DanithaNewBenaliasLight.java",
+  "java_sha256": "ca71477c7d35a45268122e7d589a318fb6c6a3c4ca17b8e93f472dc105b301bc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CastFromGraveyardOnceDuringEachOfYourTurnAbility.java",
+      "sha256": "1b3ad13787f8962b8f4870b6e37b03d9061fa29afaf5594b562e5faf6544e218"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    }
+  ]
+}

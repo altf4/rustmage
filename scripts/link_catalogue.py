@@ -13,6 +13,7 @@ try:
 except ImportError:
     import link_outside_names
 ROOT=Path(__file__).resolve().parents[1]
+EMPTY_ORACLE_BODY_SHA256 = hashlib.sha256(b'').hexdigest()
 def canonical(value):return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
 def quote(value):return json.dumps(value,ensure_ascii=False)
 def boolean(value):return str(value).lower()
@@ -90,7 +91,9 @@ def load(root=ROOT):
             face = oracle.get('card_faces', [oracle])[0]
             if card['category'] == 'back_face':
                 face = oracle['card_faces'][1]
-            if face.get('oracle_text', '').strip() or card['basic']:
+            has_body = (bool(face.get('oracle_text', '').strip())
+                        or face.get('oracle_text_sha256', EMPTY_ORACLE_BODY_SHA256) != EMPTY_ORACLE_BODY_SHA256)
+            if has_body or card['basic']:
                 raise ValueError('abilityless fact contradicts pinned Oracle: '+card['name'])
 
         records[index]=dict(record,source=source,relative=source.relative_to(root).as_posix())
