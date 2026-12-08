@@ -289,15 +289,20 @@ fn battle_attachment_aura_copy_cannot_enter_with_or_without_a_preselected_target
             };
             let attachment = (!is_battle).then_some(recipient);
 
-            let funding = FundingState::from_game(&game, &goal);
-            let mut projected = false;
+            let mut funding = FundingState::from_game(&game, &goal);
+            // Entry projection retains attachment candidates with no mana abilities.
+            funding.prepare_entry_projection();
+            let mut projected = Vec::new();
             funding.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
-                assert_eq!(next.object(entrant).zone, zone);
-                assert_eq!(next.object(entrant).attached_to, attachment);
-                projected = true;
+                let object = next.object(entrant);
+                projected.push((object.zone, object.attached_to));
                 false
             });
-            assert!(projected);
+            assert_eq!(
+                projected,
+                [(zone, attachment)],
+                "battle: {is_battle}, preselected: {preselected}"
+            );
             game.stage_entries(vec![movement], None);
             assert_eq!(game.advance_entries(), !preselected && !is_battle);
             if !preselected && !is_battle {
