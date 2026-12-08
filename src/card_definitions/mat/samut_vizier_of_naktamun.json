@@ -4,7 +4,7 @@
   "oracle_id": "178b3fdf-dbee-4245-a811-b21ff8a24f66",
   "facts_sha256": "7382f4de7c8a293d71de6bdc66b1f037ef71089be01b67aa799be2f2eeb95314",
   "physical_metadata_sha256": "bf330b6a4d16d293d233fbc301dee55a65aa82446d1bab7587ee343dade23661",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SamutVizierOfNaktamun.java",
   "java_sha256": "2295a3d6935fb9e0c86311fb3f2c5d241bec4ab33811fc909eeea7a3eac2284a",
@@ -34,5 +34,6 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
       "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "65d4ebdb-8757-4e5e-9411-d78597e20d57",
   "facts_sha256": "5635247c308ea1bf81daa11252a4f8822f2425858608747e87fb9cf34afcc686",
   "physical_metadata_sha256": "41bbc2a56d1503fb632ae85d65c97291746388f82411c2e5e4cc19e212ddb50b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PiaNalaarConsulOfRevival.java",
   "java_sha256": "5c664acb2d5e5f72f7ab4e4d8d71fd1fce8e9bdd111df2f0db6f5d30cd0ca992",
@@ -39,5 +39,6 @@
       "path": "Mage/src/main/java/mage/game/permanent/token/ThopterColorlessToken.java",
       "sha256": "b33786a4fd2e4da0f01b8c8fe86280aeb5e471737a5e092b18b1853a3c5665fb"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

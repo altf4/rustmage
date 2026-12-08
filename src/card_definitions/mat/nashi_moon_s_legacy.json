@@ -4,7 +4,7 @@
   "oracle_id": "ffa6c14e-3d8e-47a2-b102-d37538d60ef6",
   "facts_sha256": "41373217c871db3826203a4d9f903b05f57af6027091073a89a5871c3f40d59f",
   "physical_metadata_sha256": "7ac4f094705fc186578feaa17a2482e071113cd3e2b3c780231a99b8638c9679",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NashiMoonsLegacy.java",
   "java_sha256": "b140fa5a3ea69179b500c8b6189f1a69a6e9ae854bfe251dec03847aee7b1c0c",
@@ -44,5 +44,6 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
       "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_gold_rules.rs"
 }

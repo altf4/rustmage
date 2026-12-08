@@ -4,7 +4,7 @@
   "oracle_id": "2aac0ddc-1005-4049-a337-fe86e092b461",
   "facts_sha256": "80a9176f807b853c58b8a3329976eedd775e78eeaeaa3a153522f389a9faec3a",
   "physical_metadata_sha256": "b2221ae0eb39a14dc48d92e726df9d1d665a4120e8159d275a00ec6cbdc0af3b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RebuildTheCity.java",
   "java_sha256": "c5c2281ed9603130fdb8199b9d1aeb608c54ccc68e7a64b483d1939104515281",
@@ -29,5 +29,6 @@
       "path": "Mage/src/main/java/mage/target/common/TargetLandPermanent.java",
       "sha256": "c0beb7517ef08eb7d86e58f64cc0fa9faee438dc46405c3a48c61b2bb580f43b"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

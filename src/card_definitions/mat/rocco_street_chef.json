@@ -4,7 +4,7 @@
   "oracle_id": "071f5b4b-6a1e-4dc3-9c08-b79713191811",
   "facts_sha256": "1527e31886b8e8e55074d5495ff094bd994c232106f60ce5e750e16ecd105e76",
   "physical_metadata_sha256": "17baffc2c367860e80c8af1d2485f0e26c44c54215565ef8bee006369b9f9ec3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoccoStreetChef.java",
   "java_sha256": "5a6ec887e0a3098e2fd9141fb1a8cce6c1b355a5beacd6d988ca4f2a75294a22",
@@ -54,5 +54,6 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "5fe07a76-f261-4f16-8a15-571bed707261",
   "facts_sha256": "6cbbcb8980730c6ae1ad2ba56e00390624b59659ea18f3736da2463431579965",
   "physical_metadata_sha256": "4b350453c87ef048e8bc6b0861566bff063d7466632db987b92977e228d48158",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigardaFontOfBlessings.java",
   "java_sha256": "c1a4ee35a52a9615bf64816c55d1021ad084b41194e0a6bf3771949aa097ecbc",
@@ -39,5 +39,6 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/HexproofAbility.java",
       "sha256": "dd6ceb5e1dac42ece34947ba678be1057bf0f4ecc5e5eb24fc1995763954259a"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

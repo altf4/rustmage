@@ -4,7 +4,7 @@
   "oracle_id": "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e",
   "facts_sha256": "21d3856053bb09d2012ae1031d0511d86be69130c7f8784b668acb5b77641c4a",
   "physical_metadata_sha256": "d61786be8a811ccb2b57f647bfc24db1488584c2f8a3e7499c7470c863bdfbdd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheKenrithsRoyalFuneral.java",
   "java_sha256": "87cf45263bcbc6c3fb1c91782345d1c33dee44377d414cb6b8a53dd057f14362",
@@ -44,5 +44,6 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
       "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

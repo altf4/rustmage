@@ -4,7 +4,7 @@
   "oracle_id": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a",
   "facts_sha256": "f5ee103326b12ad139bc7c00bd1f84b15681bab51e706bad6ba4976c1fdb5903",
   "physical_metadata_sha256": "ea7d3a6fdb3a8227b21aa936439b1369926b6cbe3576792abcbf92723ec8e601",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldForgedThopteryx.java",
   "java_sha256": "8693c387cf1bfa9def10e4c24f25e0958c518651a220d42bf1c443b0df63991e",
@@ -39,5 +39,6 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/WardAbility.java",
       "sha256": "0faa4983a1bca62b83046bb50132641059988b79ddac19b918a72fd46312d09c"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_gold_rules.rs"
 }

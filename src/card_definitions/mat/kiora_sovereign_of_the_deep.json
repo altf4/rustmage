@@ -4,7 +4,7 @@
   "oracle_id": "95df54e2-0196-4e54-8144-de5982ce07f5",
   "facts_sha256": "03bc1484fdb34f4de897224affbb44ed0446ae2f9c20758972c56c084c96928e",
   "physical_metadata_sha256": "d300c3b980c761d35ab2421be2cf40b25e6bb27481097f13a87efe7309bc1091",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KioraSovereignOfTheDeep.java",
   "java_sha256": "0b2695de6b185b9d35c27d74288c54f9fe23ec36591a2e007d1cb62a46862890",
@@ -39,5 +39,6 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/WardAbility.java",
       "sha256": "0faa4983a1bca62b83046bb50132641059988b79ddac19b918a72fd46312d09c"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_gold_rules.rs"
 }

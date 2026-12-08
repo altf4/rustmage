@@ -4,7 +4,7 @@
   "oracle_id": "65e4fbd1-4935-495e-9897-bad5a0cfd935",
   "facts_sha256": "5f9fda9ffe42597801fcfd99e5b98f750ff8d1336fe00994304c016a6efe05a2",
   "physical_metadata_sha256": "32cd95cd551df75000085cbcd218f397ca8889d53b2a40f0f33bf0803cfe97c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JolraelVoiceOfZhalfir.java",
   "java_sha256": "c89b7f168db7fdb8b2417d50b50924cc0f52bee47a883fe059c453753627c5ff",
@@ -64,5 +64,6 @@
       "path": "Mage/src/main/java/mage/target/targetpointer/FixedTarget.java",
       "sha256": "ca18f88e54fc4900ca4ccf7f677caba3a537fcfb5a6cf598a8368640a46ee3dd"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_gold_rules.rs"
 }

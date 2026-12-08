@@ -4,7 +4,7 @@
   "oracle_id": "ff3936bb-3281-4260-84de-1f65dbfbe993",
   "facts_sha256": "1213e35b5c3c1e54cd6ea5ec22fe63de13efc45f6ede277e9ae49820e51d65c2",
   "physical_metadata_sha256": "a1230671ce095c945ed700c959b06468e9e8ae523e0bc7df892614518fa3531f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AyarasOathsworn.java",
   "java_sha256": "fd512a9f06f5f8da7b06c1426c22c68d177d1155001014886b05aa08dd0f7291",
@@ -59,5 +59,6 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
       "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
 }

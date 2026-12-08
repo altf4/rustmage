@@ -4,7 +4,7 @@
   "oracle_id": "baec04a1-3bc9-4618-afab-e42013e36648",
   "facts_sha256": "9af6b5098fadbca1af5309bc53f3b84eec9f851faef50af7d4841ccce3e28f77",
   "physical_metadata_sha256": "a95aa339935941488526cb96dae360b7740bfd5fb38e7878c5efe2af05b68554",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MetropolisReformer.java",
   "java_sha256": "be5a0834f0587db3098d5ffa4e18e75f5718d3c1e516d28c9064b5125fb950cc",
@@ -49,5 +49,6 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
       "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
 }

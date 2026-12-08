@@ -4,7 +4,7 @@
   "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448",
   "facts_sha256": "d81f3f76db71fe899138656756dd96dfcc2a1bd7be0f1bf8812f1c008638a344",
   "physical_metadata_sha256": "7ce530a0518845ffe01edbc0a8557bb1cdbb33944359b76a44a612b32ac2af4b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TyvarTheBellicose.java",
   "java_sha256": "bc68044f881eadc8bff65298dc8360235e3c04adf945da4add1d396e697ff7b7",
@@ -59,5 +59,6 @@
       "path": "Mage/src/main/java/mage/counters/CounterType.java",
       "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_gold_rules.rs"
 }

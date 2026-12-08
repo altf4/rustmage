@@ -4,7 +4,7 @@
   "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812",
   "facts_sha256": "20e7e51aa70a4cd6dba49086661c851127c0db752530d6601064643fd7d772b6",
   "physical_metadata_sha256": "70b55eea16f86576c7882b0cf891840376afb603fb3ad9936c022e2a33829a7d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NissaResurgentAnimist.java",
   "java_sha256": "cfba15d59a9599930393d4bd201a28a180a3a3d215aadb4439906614d7c878ed",
@@ -39,5 +39,8 @@
       "path": "Mage/src/main/java/mage/watchers/common/AbilityResolvedWatcher.java",
       "sha256": "9f5cd5721700eb1dae7c7cad6a20a7a07fb79a1a6f1b8091c2bdb4fce13ae2ff"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "Every resolved landfall adds one chosen color. Only the second resolution for this exact ability during the turn reveals to the first Elf or Elemental and randomizes the remainder on the bottom.",
+  "remaining_obligations": []
 }

@@ -4,7 +4,7 @@
   "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4",
   "facts_sha256": "907ac975abd4e10bc68a94266526fdffa132da870df3e0a25c72db2a25e768e7",
   "physical_metadata_sha256": "0dac2b54acf655c041a25275fdeaf2e371191893cd2f3522d4c8e144f5633dd7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarnLegacyReforged.java",
   "java_sha256": "92ef92b1d6247be6887ded04620b32d49a080311e09d65f4dbaa6b52332fba94",
@@ -49,5 +49,6 @@
       "path": "Mage/src/main/java/mage/game/permanent/token/PowerstoneToken.java",
       "sha256": "63281933069a3bb743e116decc5bf49cb219b1c764d82f9e21190c317960bc22"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

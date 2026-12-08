@@ -4,7 +4,7 @@
   "oracle_id": "55b6434b-1542-40fd-b12a-697d40976582",
   "facts_sha256": "6a49831fc36775f92cdad8f213370e3fa40ff8eff948607d840a19f334b2a7c4",
   "physical_metadata_sha256": "fcf9943b54218d37dfee9c8ca4a9d1c970e14f948f8eb735d5102830b123673f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/ObNixilisCaptiveKingpin.java",
   "java_sha256": "6cb5e889d5362fd0d6d300e027e24afd3b07d359901e4c1a27f5bdd4ca7746d3",
@@ -54,5 +54,6 @@
       "path": "Mage/src/main/java/mage/counters/CounterType.java",
       "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

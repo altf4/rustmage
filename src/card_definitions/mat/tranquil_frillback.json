@@ -4,7 +4,7 @@
   "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809",
   "facts_sha256": "43bd718a852a96a8758b036c3f3f229145804149efb8a4bc31f25cb8d68325b9",
   "physical_metadata_sha256": "cd6487a35de50f8890cce85bb2f9bf7b12391db9f24811183723354253126053",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TranquilFrillback.java",
   "java_sha256": "19bc9ab1db1178e0d77eee28c491cfffd983bfecfc42f402e512de25e16c240c",
@@ -69,5 +69,8 @@
       "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
       "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "Paying one or more green mana creates a distinct reflexive trigger. Its mode count is limited by the paid units, including the option to choose no modes. Each selected mode has its own target requirements.",
+  "remaining_obligations": []
 }

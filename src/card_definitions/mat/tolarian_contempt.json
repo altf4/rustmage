@@ -4,7 +4,7 @@
   "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058",
   "facts_sha256": "3278f8278bb73e75dc13c6f2c1353286014acacf6518cea07c857af498feba89",
   "physical_metadata_sha256": "6cab86517e7576812f6967b18be32f3671e720a1ffeaf581c683c66573c4cf21",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TolarianContempt.java",
   "java_sha256": "551c2e8a94db0768ab415ebdd04035667b228af2be45b75dae00050a412a74c9",
@@ -54,5 +54,6 @@
       "path": "Mage/src/main/java/mage/target/targetpointer/EachTargetPointer.java",
       "sha256": "47409331c6a257595e641b63cb1eefe96070813dc4c8f37ce103a9220176a190"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
 }

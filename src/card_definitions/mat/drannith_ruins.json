@@ -4,7 +4,7 @@
   "oracle_id": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8",
   "facts_sha256": "e88e495100bf6263e50b22f1417b6ae8714537f95af63adaaaef11e2920532d5",
   "physical_metadata_sha256": "c0c500d8d3c5e16854d9292eb7cef5125108f3b68fe4afab8f15d6a2f924985b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrannithRuins.java",
   "java_sha256": "c9dca16193f042193da23f3924e80f4adcef2bcc7a57ca9645f7a70bd2d9e746",
@@ -49,5 +49,6 @@
       "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
       "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

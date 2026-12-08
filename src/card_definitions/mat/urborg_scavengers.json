@@ -4,7 +4,7 @@
   "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe",
   "facts_sha256": "1fa3e295d9b6727e47688fe3f8aaa813aff080a51aa63d863e698bd0ef87b186",
   "physical_metadata_sha256": "9c33a816bd56b95913bc31ffc575b11686e7f86a4bc64b9f69a3ec1f7aa43ca9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrborgScavengers.java",
   "java_sha256": "5bc0fb7b088a7337127c8b1ee15624bad6903568072374d15a58aa84d6f9635f",
@@ -109,5 +109,6 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCardInGraveyard.java",
       "sha256": "906e86825eed8b6d1a0e9e72c0761aa181aabdc61abbf99fd526f2d3531020b7"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

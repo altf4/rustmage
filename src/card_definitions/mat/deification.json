@@ -4,7 +4,7 @@
   "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3",
   "facts_sha256": "6bef215c16593b25b0597b57de391b2712fdaea42f8a07508c8ddbd03e96aad3",
   "physical_metadata_sha256": "0f3b8cb230dc02a0fd1d31f18d7fc4ceba3bc8068d2b364b6bcf165e3a8f33ee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/Deification.java",
   "java_sha256": "ee5f59fc82c5f3117cca2d9ce149d77a8b4525b0248fa2e8c855a5cf0420525d",
@@ -49,5 +49,6 @@
       "path": "Mage/src/main/java/mage/counters/CounterType.java",
       "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
 }

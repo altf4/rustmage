@@ -4,7 +4,7 @@
   "oracle_id": "87966759-206a-4a2d-bf78-86f727c29972",
   "facts_sha256": "86553b785804750e6e20aa74d9f49edc668c5e976d8a1fb3d980f5b3561a50fc",
   "physical_metadata_sha256": "9773d3188398b7e42b196b978a0ba5063585537850321f9738b4630079353d11",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NahiriForgedInFury.java",
   "java_sha256": "9ebb63bce52e76bb7c2b15485116a10d3138781524a4013da537788a7f79efd4",
@@ -34,5 +34,6 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/AffinityAbility.java",
       "sha256": "b1b523671266f687df90eb3003d186bb0f68f9ca99ccaffe675f25ed11f40547"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_gold_rules.rs"
 }

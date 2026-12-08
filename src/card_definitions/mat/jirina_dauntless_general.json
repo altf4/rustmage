@@ -4,7 +4,7 @@
   "oracle_id": "fda76032-7e6f-416f-8874-2a0642837522",
   "facts_sha256": "7ec23da1ccdd141198f510a6afa49875413c42f513d6b1d2efbc2d18feb1d9c9",
   "physical_metadata_sha256": "3f2d43785def96515c04f0e1293b2b32ddec9d772ccb868613639ee2dc9aea70",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JirinaDauntlessGeneral.java",
   "java_sha256": "7fbfefb387ea52c58dbd09a72315dc74b02af17bd18fac5b0260d00b8a14f364",
@@ -54,5 +54,6 @@
       "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
       "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

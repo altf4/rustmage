@@ -4,7 +4,7 @@
   "oracle_id": "727ef984-1643-4a09-8283-a665508e85dd",
   "facts_sha256": "129bc9bf87b5dd466b223ba105b37419d20eccd546d0378147a4f743e9980a37",
   "physical_metadata_sha256": "177b1c0e0f24d2822f88d81ec6d8600e739c92344153ee284202b3777d695147",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VesuvanDrifter.java",
   "java_sha256": "78c95485ec1f207e1958b7b56e9ec91eb635ef6099a5fbbb99be416dfa51bb00",
@@ -39,5 +39,6 @@
       "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfCombatTriggeredAbility.java",
       "sha256": "c8f16a3b46db04f428d1bebc9c1ee8171d14dc9879ff0f6f825a2b49909f2f41"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
 }

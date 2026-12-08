@@ -4,7 +4,7 @@
   "oracle_id": "add60aad-2532-4f59-bfb9-f0168c2adda6",
   "facts_sha256": "6408d030a6d4ecc57a3242d54d9be2a8d67ae743c4d6e733a4410461ecbbbc81",
   "physical_metadata_sha256": "c20dce2330a99ca99c9401fd62393b5a5614575c067c8c88d8ed3116690c68b1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CosmicRebirth.java",
   "java_sha256": "765305ced06a27ff597dae01e1b6f039626ab5ae9bd89a51e49db3f148a02238",
@@ -29,5 +29,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
       "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "A targeted owned permanent card with mana value at most three may enter the battlefield. If it does not enter, return the exact remaining card to hand and gain three life if the spell resolves.",
+  "remaining_obligations": []
 }

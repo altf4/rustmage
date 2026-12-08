@@ -4,7 +4,7 @@
   "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d",
   "facts_sha256": "0fcf0fdc5b1403135d0284525b8918f15aad75e21ea609b2a01132156186e180",
   "physical_metadata_sha256": "3d265cc522abd016ed0f8ae615c3d1b169df9cbb7506d3637f290f54b9e8e547",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TazriStalwartSurvivor.java",
   "java_sha256": "7d1c7f0afabc02166c273a919758a279a43b7119208c68dde67f9fb989e5030e",
@@ -69,5 +69,6 @@
       "path": "Mage/src/main/java/mage/abilities/mana/conditional/ManaCondition.java",
       "sha256": "77289b6566dab4372ae2b7e7133b8ee8d32463672475820d61883ba829795369"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
 }

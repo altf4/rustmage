@@ -4,7 +4,7 @@
   "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3",
   "facts_sha256": "4cb7066680308724ac49789866d739b57049fb5f54a5231b6333c1e35eb1b3bf",
   "physical_metadata_sha256": "7ae4b668a6d6062ff5d530be1605ca1b8ae3c9f3cb8ca5493f8e149019524008",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UndercityUpheaval.java",
   "java_sha256": "497538dc7d9c2018716bdfa4d8ce040466c322eca560856b814ee5a8e561e412",
@@ -49,5 +49,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanentAmount.java",
       "sha256": "39059e7727fb6a2d73dd37bf6e148419181fa315f60da40642d94c49adff7fb0"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "Own graveyard creature-card count is frozen as the spell is cast, and the announced divisions are retained for surviving exact targets. Vigilance applies through the turn to all creatures controlled when that instruction resolves.",
+  "remaining_obligations": []
 }

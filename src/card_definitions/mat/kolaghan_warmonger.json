@@ -4,7 +4,7 @@
   "oracle_id": "4c7e6520-d179-4590-afdc-92eb2c0740a6",
   "facts_sha256": "77162a1f6b0931341b8dbb7f9a05b95680a64caf8c5f235e420cae33ec922deb",
   "physical_metadata_sha256": "b97ec1a9744e396e3dc648f03098d67a3823c94d449b540ba7b8fda7e68d0cfe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KolaghanWarmonger.java",
   "java_sha256": "e0e43dd644bc5b6390434a38235a4ec921d24bd99716872ead41ace2fbdedc91",
@@ -24,5 +24,8 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
       "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "The attack trigger opens a private selection for up to one Dragon among the top six. The selected card is revealed and the remainder goes to the bottom in randomized order.",
+  "remaining_obligations": []
 }

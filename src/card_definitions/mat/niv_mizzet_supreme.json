@@ -4,7 +4,7 @@
   "oracle_id": "4c3a865a-88b1-43e0-b326-17c45670da54",
   "facts_sha256": "b65c84f0b508a3fa777aaca108e239a7680311897f6090a3ce07a876d7e69c16",
   "physical_metadata_sha256": "3654847e6c5b8fa392e59baa2304441a0f1ea12c348df1125f7c935c5aa49d54",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NivMizzetSupreme.java",
   "java_sha256": "3319e20c6c71e455bb6ac4312a763ea8e162c9456f74ff1c3ba3675e92e2285a",
@@ -39,5 +39,6 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/JumpStartAbility.java",
       "sha256": "a37b3872b8f823216833ec349377dc0b9f6e7f84a7fad27b27a38d3d27b6f4c0"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_gold_rules.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "bea40c67-73ca-4b5e-b902-5de07f21585c",
   "facts_sha256": "6f0987393a33b5839db6a7b5b5140a10fb30e14c87e0af98dbd8bf8fe0b8a5d7",
   "physical_metadata_sha256": "f54de9a87c8a2762c2750e48e4320b60410e3dc8a0174332ce08d259364beecc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathRattleOni.java",
   "java_sha256": "81c90c356f62d18a20610230a700c8232316d363ff1b48d9b264708ebab6e5af",
@@ -54,5 +54,6 @@
       "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
       "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
 }

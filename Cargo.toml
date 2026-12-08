@@ -183,6 +183,14 @@ name = "lci_scenarios"
 path = "tests/suite_lci_scenarios.rs"
 
 [[test]]
+name = "mat_complete_games"
+path = "tests/mat_complete_games.rs"
+
+[[test]]
+name = "mat_scenarios"
+path = "tests/suite_mat_scenarios.rs"
+
+[[test]]
 name = "mandatory_loops"
 path = "tests/mandatory_loops.rs"
 

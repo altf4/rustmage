@@ -4,7 +4,7 @@
   "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
   "facts_sha256": "fb00790bc620a9581ec26810acbf8e4b7e2b285d5e830076adc9c9089bdcc546",
   "physical_metadata_sha256": "a1db3cb77ad2d9409650957ba556aa8d979e46c4fcf51ca0486f8d75dab83eaf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OpenTheWay.java",
   "java_sha256": "3d2660df2cd5f4962b5304e3d16f5ec114c56635c4143ecfdec9683bd82adede",
@@ -34,5 +34,8 @@
       "path": "Mage/src/main/java/mage/abilities/effects/common/InfoEffect.java",
       "sha256": "48bac57c3707da691071b0fb266461819de4fbfef0608a0e1767de405a2eca4b"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "The announced X is capped by player count. Reveal through X lands, or the entire library if fewer remain. The selected land cards enter tapped in one batch and the other revealed cards go to the bottom in randomized order.",
+  "remaining_obligations": []
 }

@@ -4,7 +4,7 @@
   "oracle_id": "bbcae463-ba05-4cfe-9c25-13f2e64698c7",
   "facts_sha256": "18051091ec21ba0d241cc45275ebf31bfda5cfd3c125cb7bbb6053e3a39c31fe",
   "physical_metadata_sha256": "498115774fc89c496b348df43fa34abfd1a19696e76c1a384eaffe440213f441",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SarkhanSoulAflame.java",
   "java_sha256": "dd2fc5bd1577922d71c2354759d02be16108a72a202dbf0e0ea5288a2fb7baec",
@@ -34,5 +34,6 @@
       "path": "Mage/src/main/java/mage/abilities/effects/common/cost/SpellsCostReductionControllerEffect.java",
       "sha256": "47783fefecfbb22810317538f30e9e92302add21ebff508bc21f43683a85ad06"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_interactions.rs"
 }

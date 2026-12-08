@@ -4,7 +4,7 @@
   "oracle_id": "8de3eabe-9a8f-4865-beef-a4888c081d39",
   "facts_sha256": "725fb180985579bc3761b1c51e41479fb38195c9a2c81c1564fc4b09e8e9992f",
   "physical_metadata_sha256": "9069a83d4a5952f512da465456b7910d65e0811bf492b7908f2f817d4f08a344",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrainingGrounds.java",
   "java_sha256": "4201e4eecd8db9d24d564a03834d5ca0ffded3b04d954aa1921d50a1138ee83b",
@@ -24,5 +24,6 @@
       "path": "Mage/src/main/java/mage/abilities/effects/common/cost/CostModificationEffectImpl.java",
       "sha256": "3f852024b0b2dc3df8a95e8b8ff78dbe5a84efa4b3349b4b2609f9e6c7eae6a4"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_1_14.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "aa6c4079-72e1-4b2e-bd26-9399298c6105",
   "facts_sha256": "d3fa6706c6d94c661aa44f9773b25c47b6bd1860353b272f2fc168382a241865",
   "physical_metadata_sha256": "ee6051876877878ac01a5d51231e242a6caf75fb172c7653bbbca8aca2791826",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeylineImmersion.java",
   "java_sha256": "838cddea2ff209201cfc5f48bfffad25a81edfe8ba781733f01a43ff676ac16c",
@@ -64,5 +64,8 @@
       "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
       "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
     }
-  ]
+  ],
+  "rules_tests": "tests/mat_cards_17_28.rs",
+  "rules_notes": "The Aura can attach to a legendary creature under either player’s control and goes to its owner’s graveyard when the recipient ceases to be legendary. The attached creature gains ward and can tap to make five mana in any combination of colors, usable only to cast spells.",
+  "remaining_obligations": []
 }
