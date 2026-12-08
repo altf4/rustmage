@@ -1038,7 +1038,7 @@ fn bark_of_doran_paid_equip_toughness_combat_and_greater_power_branch() {
                 toughness: 3
             }
         );
-        assert_eq!(g.combat_assignment_amount(bear), 3);
+        assert_eq!(g.combat_assignment_amount(bear, g.keywords(bear)), 3);
         if pump {
             spell(&mut g, Player::P0, "Sure Strike", &[Target::Card(bear)]);
             settle(&mut g);
@@ -1049,7 +1049,7 @@ fn bark_of_doran_paid_equip_toughness_combat_and_greater_power_branch() {
                     toughness: 3
                 }
             );
-            assert_eq!(g.combat_assignment_amount(bear), 5);
+            assert_eq!(g.combat_assignment_amount(bear, g.keywords(bear)), 5);
         }
         bark_combat(&mut g, bear, &[]);
         assert_eq!(g.state.players[1].life, if pump { 15 } else { 17 });
@@ -1137,7 +1137,7 @@ fn bark_of_doran_equip_ownership_timing_and_attachment_departure_are_exact() {
     g.state.step = Step::Main1;
     g.move_object(bear, Zone::Hand);
     g.move_object(bear, Zone::Battlefield);
-    assert_eq!(g.combat_assignment_amount(bear), 2);
+    assert_eq!(g.combat_assignment_amount(bear, g.keywords(bear)), 2);
     g.move_object(bark, Zone::Graveyard);
     assert_eq!(
         g.stats(bear),
@@ -1155,20 +1155,20 @@ fn bark_of_doran_rule_survives_recipient_ability_removal_and_stops_with_source_a
     let bark = equip_bark(&mut g, bear);
     spell(&mut g, Player::P0, "Noggle the Mind", &[Target::Card(bear)]);
     settle(&mut g);
-    assert_eq!(g.combat_assignment_amount(bear), 2);
+    assert_eq!(g.combat_assignment_amount(bear, g.keywords(bear)), 2);
     bark_combat(&mut g, bear, &[]);
     assert_eq!(g.state.players[1].life, 18);
     g.state.players[0].mana = [30; 6];
     spell(&mut g, Player::P0, "Dive Down", &[Target::Card(bear)]);
     settle(&mut g);
-    assert_eq!(g.combat_assignment_amount(bear), 5);
+    assert_eq!(g.combat_assignment_amount(bear, g.keywords(bear)), 5);
     spell(&mut g, Player::P0, "Stop Cold", &[Target::Card(bark)]);
     settle(&mut g);
     assert!(!g.continuous_fragment_available(bark, |fragment| matches!(
         fragment,
         rustmage_core::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
     )));
-    assert_eq!(g.combat_assignment_amount(bear), 1);
+    assert_eq!(g.combat_assignment_amount(bear, g.keywords(bear)), 1);
 }
 #[test]
 fn bark_of_doran_double_strike_rechecks_current_toughness_in_each_damage_step() {
@@ -1196,7 +1196,7 @@ fn bark_of_doran_double_strike_rechecks_current_toughness_in_each_damage_step() 
     g.state.players[0].mana = [30; 6];
     spell(&mut g, Player::P0, "Snakeskin Veil", &[Target::Card(bear)]);
     settle(&mut g);
-    assert_eq!(g.combat_assignment_amount(bear), 4);
+    assert_eq!(g.combat_assignment_amount(bear, g.keywords(bear)), 4);
     checked(&mut g, Action::Pass);
     checked(&mut g, Action::Pass);
     assert_eq!(g.state.players[1].life, 13);
@@ -1225,7 +1225,7 @@ fn bark_of_doran_unrelated_equipment_does_not_change_combat_assignment() {
     spell(&mut g, Player::P0, "Dive Down", &[Target::Card(bear)]);
     settle(&mut g);
     assert_eq!(g.stats(bear).toughness, 5);
-    assert_eq!(g.combat_assignment_amount(bear), 2);
+    assert_eq!(g.combat_assignment_amount(bear, g.keywords(bear)), 2);
     bark_combat(&mut g, bear, &[]);
     assert_eq!(g.state.players[1].life, 18);
     checked(&mut g, Action::Pass);

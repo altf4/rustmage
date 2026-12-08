@@ -13014,8 +13014,11 @@ impl Game {
     }
 
     /// Assignment rule only. Actual characteristic power and noncombat damage are unchanged.
-    pub(super) fn combat_assignment_amount(&self, id: CardId) -> i128 {
+    pub(super) fn combat_assignment_amount(&self, id: CardId, keywords: Keywords) -> i128 {
         let stats = self.stats(id);
+        if keywords.contains(Keywords::COMBAT_DAMAGE_BY_TOUGHNESS) {
+            return stats.toughness.max(0);
+        }
         if (self.attachment_uses_greater_toughness(id) || self.state.roles.as_ref().is_some_and(|r| {
             r.toughness_combat_damage[self.state.objects[id as usize].controller.index()]
         }) || self.state.static_sources.iter().copied().any(|source| {
@@ -13060,7 +13063,7 @@ impl Game {
             for &blocker in &blockers {
                 if self.assigns_this_step(blocker) {
                     let source = self.damage_source(blocker);
-                    let amount = self.combat_assignment_amount(blocker);
+                    let amount = self.combat_assignment_amount(blocker, source.keywords);
                     self.queue_hit(source, Target::Card(attacker.card), amount, true);
                 }
             }
@@ -13068,7 +13071,7 @@ impl Game {
                 continue;
             }
             let source = self.damage_source(attacker.card);
-            let power = self.combat_assignment_amount(attacker.card);
+            let power = self.combat_assignment_amount(attacker.card, source.keywords);
             let defender = self.combat_defender_target(attacker.defender);
             let trample = source.keywords.contains(Keywords::TRAMPLE) && defender.is_some();
             if !attacker.blocked || (trample && blockers.is_empty()) {

@@ -119,6 +119,31 @@ pub(super) fn owned_bytes(rows: &Option<Box<Vec<Row>>>) -> usize {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn grant_target_activation(&mut self, item: &SpellView, ability: u16) {
+        let definition = item.trigger_definition();
+        assert!(
+            usize::from(ability) < definition.activations().len()
+                && !definition.self_granted_activation_template(ability)
+                && !definition.grants_activation(ability)
+                && !definition.legacy_subtype_mana_activation(ability),
+            "target activation grant requires an ordinary printed activation"
+        );
+        let expires_turn = Some(self.state.turn);
+        let kind = SelfGrantedAbilityKind::Activated { ability };
+        let mut timestamp = None;
+        for (index, &target) in item.targets.iter().enumerate() {
+            if let (Target::Card(id), Some(recipient)) = (target.target, target.object)
+                && self.on_battlefield(id)
+                && self.same_target_object(target)
+                && !item.targets[..index]
+                    .iter()
+                    .any(|earlier| earlier.object == Some(recipient))
+            {
+                let timestamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
+                self.record_recipient_ability(recipient, definition, kind, timestamp, expires_turn);
+            }
+        }
+    }
     pub(super) fn grant_self_ability(&mut self, item: &SpellView, kind: SelfGrantedAbilityKind) {
         let Some(source) = item.source else {
             return;
@@ -188,6 +213,18 @@ impl Game {
         }
         if let Some(ability) = kind.activation() {
             assert!(definition.self_granted_activation_template(ability));
+        }
+        self.record_recipient_ability(recipient, definition, kind, timestamp, expires_turn);
+    }
+    fn record_recipient_ability(
+        &mut self,
+        recipient: ObjectRef,
+        definition: Card,
+        kind: SelfGrantedAbilityKind,
+        timestamp: u64,
+        expires_turn: Option<u32>,
+    ) {
+        if let Some(ability) = kind.activation() {
             let rules = definition.activation(ability);
             assert!(
                 rules.origin == ActivationOrigin::Battlefield

@@ -1082,6 +1082,10 @@ impl FundingState<'_> {
         let mut taps = actual.map_or_else(Vec::new, |b| b.tap_events[b.tap_next..].to_vec());
         if initial {
             for (index, m) in moves.iter_mut().enumerate() {
+                m.prevent_battle_entry_attachment();
+                if m.skipped {
+                    continue;
+                }
                 m.choose_battle_protector();
                 if m.before.kinds & crate::cards::BATTLE_KIND != 0
                     && let Some(view) = self.preview_entry_view(m)
@@ -1425,11 +1429,7 @@ impl FundingState<'_> {
             }
             if !any {
                 let mut next = moves.clone();
-                if m.before.zone == Zone::Stack {
-                    next[at].destination = Zone::Graveyard
-                } else {
-                    next[at].skipped = true
-                }
+                next[at].reject_aura_entry();
                 return self.visit_entry_values(next, at + 1, actual, emit);
             }
             return false;

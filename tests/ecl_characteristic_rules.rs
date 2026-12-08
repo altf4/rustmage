@@ -166,7 +166,10 @@ fn attachment_type_grant_and_greater_toughness_follow_live_attachment_and_layer_
     let equipment = put(&mut g, Player::P0, "Swiftfoot Boots", Zone::Battlefield);
     g.state.objects[equipment as usize].attached_to = Some(g.object_ref(creature));
     assert!(g.has_subtype(creature, "Merfolk"));
-    assert_eq!(g.combat_assignment_amount(creature), 5);
+    assert_eq!(
+        g.combat_assignment_amount(creature, g.keywords(creature)),
+        5
+    );
     g.change_object_form(
         g.object_ref(creature),
         AnimationSpec {
@@ -182,7 +185,10 @@ fn attachment_type_grant_and_greater_toughness_follow_live_attachment_and_layer_
     g.expire_animations();
     assert!(g.has_subtype(creature, "Merfolk"));
     g.state.objects[creature as usize].growth.power = 7;
-    assert_eq!(g.combat_assignment_amount(creature), 9);
+    assert_eq!(
+        g.combat_assignment_amount(creature, g.keywords(creature)),
+        9
+    );
     let mut world = FundingState::from_game(&g, &goal(Player::P0));
     world
         .resources
@@ -194,6 +200,64 @@ fn attachment_type_grant_and_greater_toughness_follow_live_attachment_and_layer_
     assert!(!world.subtypes(creature).has(Card::HillGiant, "Merfolk"));
     g.move_object(equipment, Zone::Graveyard);
     assert!(!g.has_subtype(creature, "Merfolk"));
+}
+
+#[test]
+fn temporary_toughness_assignment_uses_even_lower_toughness_and_can_be_removed() {
+    const ATTACKER: CardRules = CardRules {
+        effect: Effect::Creature(5, 2),
+        ..CardRules::EMPTY
+    };
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::GrantKeywords {
+                subject: Subject::Targets,
+                keywords: Keywords::COMBAT_DAMAGE_BY_TOUGHNESS,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    const REMOVE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &ATTACKER),
+        (Card::from_name("Opt").unwrap(), &GRANT),
+        (Card::from_name("Unsummon").unwrap(), &REMOVE),
+    ]);
+    for remove in [false, true] {
+        let player = Player::P0;
+        let mut g = scenario(player);
+        let attacker = put(&mut g, player, "Hill Giant", Zone::Battlefield);
+        let grant = put(&mut g, player, "Opt", Zone::Hand);
+        cast(&mut g, grant, Some(Target::Card(attacker)));
+        settle(&mut g);
+        if remove {
+            let spell = put(&mut g, player, "Unsummon", Zone::Hand);
+            cast(&mut g, spell, Some(Target::Card(attacker)));
+            settle(&mut g);
+        }
+        assert_eq!(stats(&g, attacker), (5, 2));
+        g.state.objects[attacker as usize].summoning_sick = false;
+        g.state.step = Step::Attackers;
+        g.state.pending = Pending::Attackers;
+        act(&mut g, Action::Attack { card: attacker });
+        act(&mut g, Action::FinishAttackers);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::FinishBlockers);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        assert_eq!(
+            g.state.players[player.other().index()].life,
+            if remove { 15 } else { 18 }
+        );
+    }
 }
 
 #[test]

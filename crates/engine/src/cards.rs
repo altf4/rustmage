@@ -5453,6 +5453,8 @@ pub enum Instruction {
     /// Grant a triggered ability to this exact source until cleanup.
     GrantSourceTriggerUntilEndOfTurn(u16),
     GrantTargetTriggerUntilEndOfTurn(u16),
+    /// Lend a printed battlefield activation from this program's definition to its targets until cleanup.
+    GrantTargetActivationUntilEndOfTurn(u16),
     /// Grant keywords only to targets cast for their warp cost.
     GrantWarpedTargetsKeywords(Keywords),
     /// Register the exact targets for earthbend's delayed return.
@@ -9354,6 +9356,8 @@ impl Keywords {
     pub const REBOUND: Self = Self(1u64 << 49);
     pub const HEXPROOF_INSTANTS: Self = Self(1u64 << 50);
     pub const HEXPROOF_MULTICOLORED: Self = Self(1u64 << 51);
+    /// A removable ability that uses toughness for combat damage assignment.
+    pub const COMBAT_DAMAGE_BY_TOUGHNESS: Self = Self(1u64 << 52);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(

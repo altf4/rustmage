@@ -13066,6 +13066,9 @@ impl Game {
                         self.grant_temporary_ability_to(&item, ability, &recipients);
                     }
                 }
+                Instruction::GrantTargetActivationUntilEndOfTurn(ability) => {
+                    self.grant_target_activation(&item, ability);
+                }
                 Instruction::GrantSourceTriggerUntilEndOfTurn(ability) => {
                     if self.on_battlefield(
                         item.source

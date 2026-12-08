@@ -245,6 +245,30 @@ impl EntryMove {
             && (self.before.card.aura().is_some() && self.attachment.is_none()
                 || self.before.card.enchants_player() && self.player_attachment.is_none())
     }
+    pub(super) fn reject_aura_entry(&mut self) {
+        self.attachment = None;
+        self.player_attachment = None;
+        if self.before.zone == Zone::Stack {
+            self.destination = Zone::Graveyard;
+        } else {
+            self.skipped = true;
+        }
+    }
+    pub(super) fn prevent_battle_entry_attachment(&mut self) {
+        let kinds = self.entry_kinds();
+        if self.destination != Zone::Battlefield || kinds & crate::cards::BATTLE_KIND == 0 {
+            return;
+        }
+        // CR310.10 and CR303.4g/i apply even to an already selected attachment.
+        if kinds & 32 != 0
+            && (self.before.card.aura().is_some() || self.before.card.enchants_player())
+        {
+            self.reject_aura_entry();
+        } else {
+            self.attachment = None;
+            self.player_attachment = None;
+        }
+    }
     pub(super) fn intrinsic_entry_tapped(&self) -> EntryTapped {
         self.intrinsic_entry_card()
             .map_or(EntryTapped::Never, Card::entry_tapped)
@@ -782,6 +806,10 @@ impl Game {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
         for movement in &mut moves {
+            movement.prevent_battle_entry_attachment();
+            if movement.skipped {
+                continue;
+            }
             movement.refresh_printed_land_abilities(self, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
@@ -790,6 +818,9 @@ impl Game {
         }
         let mut tap_events = Vec::new();
         for (index, movement) in moves.iter_mut().enumerate() {
+            if movement.skipped {
+                continue;
+            }
             movement.choose_battle_protector();
             if movement.before.kinds & crate::cards::BATTLE_KIND != 0
                 && let Some(view) = self.preview_battle_entry(movement)
@@ -887,7 +918,8 @@ impl Game {
             .iter()
             .enumerate()
             .filter(|(i, m)| {
-                m.destination == Zone::Battlefield
+                !m.skipped
+                    && m.destination == Zone::Battlefield
                     && (m.choose_attacking_defender
                         || m.intrinsic_entry_choice().is_some()
                         || m.needs_aura_attachment()
@@ -903,7 +935,9 @@ impl Game {
         let mut counter_order = moves
             .iter()
             .enumerate()
-            .filter(|(_, m)| m.destination == Zone::Battlefield && m.counters.has_any())
+            .filter(|(_, m)| {
+                !m.skipped && m.destination == Zone::Battlefield && m.counters.has_any()
+            })
             .map(|(i, _)| i)
             .collect::<Vec<_>>();
         counter_order.sort_by_key(|&i| (moves[i].controller != self.state.active, i));
@@ -2003,11 +2037,7 @@ impl Game {
                 // No object moves for an impossible entry, except an Aura on the
                 // stack goes to its owner's graveyard (CR303.4g).
                 let batch = self.state.entry_batch.as_mut().unwrap();
-                if batch.moves[index].before.zone == Zone::Stack {
-                    batch.moves[index].destination = Zone::Graveyard;
-                } else {
-                    batch.moves[index].skipped = true;
-                }
+                batch.moves[index].reject_aura_entry();
                 batch.next += 1;
             }
             if self.advance_entry_riot() {

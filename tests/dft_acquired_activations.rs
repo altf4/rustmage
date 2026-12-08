@@ -100,6 +100,140 @@ fn use_acquired(g: &mut Game, action: Action) {
 }
 
 #[test]
+fn temporary_target_activation_keeps_the_donor_slot_and_uses_the_recipients_controller() {
+    const DONOR: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[
+            ActivatedAbility {
+                cost: ActivationCost {
+                    generic: 1,
+                    mana_component: true,
+                    ..ActivationCost::ZERO
+                },
+                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                program: &[
+                    Instruction::PutCounters {
+                        subject: Subject::Targets,
+                        kind: CounterKind::Charge,
+                        amount: 1,
+                    },
+                    Instruction::IfSubject {
+                        subject: Subject::Targets,
+                        filter: CreatureFilter {
+                            relation: -1,
+                            other: true,
+                            subtype: None,
+                            keyword: Keywords::NONE,
+                            attacking: false,
+                            tokens: None,
+                            artifact: false,
+                        },
+                        skip: 1,
+                    },
+                    Instruction::GrantTargetActivationUntilEndOfTurn(1),
+                ],
+                ..activation(false, false, 1)
+            },
+            ActivatedAbility {
+                cost: ActivationCost {
+                    generic: 2,
+                    mana_component: true,
+                    ..ActivationCost::ZERO
+                },
+                ..activation(false, false, 2)
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &DONOR)]);
+    let mut parent = scenario(Player::P0);
+    let donor = put(&mut parent, Player::P0, "Grizzly Bears", Zone::Battlefield);
+    let target = put(&mut parent, Player::P1, "Goblin Piker", Zone::Battlefield);
+    let recipient = parent.object_ref(target);
+    for choice in [donor, target] {
+        act(
+            &mut parent,
+            Action::AnnounceActivate {
+                card: donor,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut parent,
+            Action::ChooseTarget {
+                target: Target::Card(choice),
+            },
+        );
+        pay(&mut parent);
+        settle(&mut parent);
+        assert_eq!(parent.counter_count(choice, CounterKind::Charge), 1);
+        if choice == donor {
+            assert!(parent.observe(Player::P0).self_granted_abilities.is_none());
+        }
+    }
+
+    let grants = parent.observe(Player::P0).self_granted_abilities.unwrap();
+    assert_eq!(grants.len(), 1);
+    assert_eq!(grants[0].recipient, recipient);
+    assert_eq!(grants[0].granting_card, Card::GrizzlyBears);
+    assert_eq!(grants[0].expires_turn, Some(parent.state.turn));
+    let action = Action::AnnounceSelfGrantedAbility {
+        source: recipient,
+        grant_timestamp: grants[0].timestamp,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut parent, action.clone());
+    act(
+        &mut parent,
+        Action::AnnounceActivate {
+            card: donor,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut parent);
+    settle(&mut parent);
+    assert_eq!(parent.counter_count(donor, CounterKind::PlusOne), 2);
+    assert_eq!(parent.counter_count(target, CounterKind::PlusOne), 0);
+
+    act(&mut parent, Action::Pass);
+    assert_eq!(parent.actor(), Some(Player::P1));
+    let index = parent
+        .legal_actions()
+        .iter()
+        .position(|candidate| *candidate == action)
+        .unwrap();
+    let revision = parent.revision();
+    let saved = parent.snapshot();
+    let mut raw = parent.clone();
+    let mut indexed = parent;
+    use_acquired(&mut raw, action.clone());
+    indexed.apply_index(Player::P1, revision, index).unwrap();
+    pay(&mut indexed);
+    settle(&mut indexed);
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    assert_eq!(raw.counter_count(target, CounterKind::PlusOne), 2);
+    assert_eq!(raw.counter_count(donor, CounterKind::PlusOne), 2);
+    assert_eq!(raw.state.players[0].mana.iter().sum::<u32>(), 44);
+    assert_eq!(raw.state.players[1].mana.iter().sum::<u32>(), 46);
+
+    indexed.restore(&saved).unwrap();
+    use_acquired(&mut indexed, action.clone());
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    indexed.move_object(donor, Zone::Graveyard);
+    use_acquired(&mut indexed, action);
+    assert_eq!(indexed.counter_count(target, CounterKind::PlusOne), 2);
+    raw.state.step = Step::End;
+    act(&mut raw, Action::Pass);
+    act(&mut raw, Action::Pass);
+    assert!(raw.observe(Player::P1).self_granted_abilities.is_none());
+    assert_eq!(raw.object_ref(target), recipient);
+    assert_eq!(raw.counter_count(target, CounterKind::PlusOne), 2);
+}
+
+#[test]
 fn once_per_turn_grants_fund_independently_of_used_printed_slot_and_each_other() {
     let _scope = fixture_rules::activate(&[
         (Card::GrizzlyBears, &PRINTED_ONCE),
