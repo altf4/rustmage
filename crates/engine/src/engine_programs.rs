@@ -2633,101 +2633,99 @@ impl Game {
                     filter,
                     ordinal: wanted,
                 } = event
-                {
-                    if relation.matches(source.controller, caster)
-                        && (!matches!(
-                            ability.condition.event(),
-                            TriggerCondition::SpellCastUsingSourceMana(_)
-                        ) || stack.is_some_and(|index| {
-                            self.state.stack[index].paid_mana_from(source.reference)
-                        }))
-                        && ability.condition.matches_play_origin(origin)
-                        && self.cast_payment_condition(
-                            ability.condition,
-                            source.reference,
-                            cast_event.as_ref(),
-                        )
-                        && (!ability.condition.requires_opponents_turn()
-                            || self.state.active != source.controller)
-                        && (if filter == CastFilter::PreparedSpell {
-                            stack.is_some_and(|i| {
-                                let spell = &self.state.stack[i];
-                                spell
-                                    .source
-                                    .is_some_and(|source| source.card.is_prepared_face())
-                                    && spell.source.is_some_and(|source| {
-                                        self.state.objects[source.id as usize].is_spell_copy()
-                                    })
-                            })
-                        } else if filter == CastFilter::SourceChosenNumberMatchesSpell {
-                            cast_event
-                                .as_ref()
-                                .is_some_and(|event| self.cast_matches_entry_number(&source, event))
-                        } else if filter == CastFilter::MulticoloredInstantSorcery {
-                            CastFilter::InstantSorcery.matches(card)
-                                && stack
-                                    .and_then(|i| self.state.stack[i].source)
-                                    .map_or(card.colors(), |source| source.facts.colors)
-                                    .count_ones()
-                                    >= 2
-                        } else if filter == CastFilter::Colorless {
-                            stack
-                                .and_then(|i| self.state.stack[i].source)
-                                .map_or(card.colors() == 0, |source| source.facts.colors == 0)
-                        } else {
-                            self.cast_filter_matches_value(
-                                spell_owner,
-                                filter,
-                                card,
-                                mana_value,
-                                caster,
-                                &source,
-                                stack
-                                    .map(|i| self.state.stack[i].targets.as_slice())
-                                    .unwrap_or(&[]),
-                                spell_traits,
-                            )
+                    && relation.matches(source.controller, caster)
+                    && (!matches!(
+                        ability.condition.event(),
+                        TriggerCondition::SpellCastUsingSourceMana(_)
+                    ) || stack.is_some_and(|index| {
+                        self.state.stack[index].paid_mana_from(source.reference)
+                    }))
+                    && ability.condition.matches_play_origin(origin)
+                    && self.cast_payment_condition(
+                        ability.condition,
+                        source.reference,
+                        cast_event.as_ref(),
+                    )
+                    && (!ability.condition.requires_opponents_turn()
+                        || self.state.active != source.controller)
+                    && (if filter == CastFilter::PreparedSpell {
+                        stack.is_some_and(|i| {
+                            let spell = &self.state.stack[i];
+                            spell
+                                .source
+                                .is_some_and(|source| source.card.is_prepared_face())
+                                && spell.source.is_some_and(|source| {
+                                    self.state.objects[source.id as usize].is_spell_copy()
+                                })
                         })
-                        && wanted.is_none_or(|wanted| wanted == ordinal)
-                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
-                    {
-                        if let Some(event) = cast_event.as_ref() {
-                            let targets = stack
+                    } else if filter == CastFilter::SourceChosenNumberMatchesSpell {
+                        cast_event
+                            .as_ref()
+                            .is_some_and(|event| self.cast_matches_entry_number(&source, event))
+                    } else if filter == CastFilter::MulticoloredInstantSorcery {
+                        CastFilter::InstantSorcery.matches(card)
+                            && stack
+                                .and_then(|i| self.state.stack[i].source)
+                                .map_or(card.colors(), |source| source.facts.colors)
+                                .count_ones()
+                                >= 2
+                    } else if filter == CastFilter::Colorless {
+                        stack
+                            .and_then(|i| self.state.stack[i].source)
+                            .map_or(card.colors() == 0, |source| source.facts.colors == 0)
+                    } else {
+                        self.cast_filter_matches_value(
+                            spell_owner,
+                            filter,
+                            card,
+                            mana_value,
+                            caster,
+                            &source,
+                            stack
                                 .map(|i| self.state.stack[i].targets.as_slice())
-                                .unwrap_or(&[]);
-                            let objects = self.cast_semantic_targets(
-                                spell_owner,
-                                filter,
-                                card,
-                                event.mana_value,
-                                caster,
-                                &source,
-                                targets,
-                                spell_traits,
-                            );
-                            let packet = self.state.pending_triggers.last_mut().unwrap();
-                            packet.refer_objects(std::iter::once(event.object).chain(objects));
-                        }
-                        if ability
-                            .program
-                            .contains(&Instruction::CopyTargetsFromCastSpell)
-                            && let Some(event) = cast_event.as_ref()
-                        {
-                            let recipe = self
-                                .copy_recipe(event.object)
-                                .unwrap_or_else(|| CopyRecipe::new(event.card));
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .captured_artifact_copy = Some(Box::new(recipe));
-                        }
-                        // A cast trigger owns the triggering spell's chosen X even after that
-                        // spell is countered or leaves the stack. ChosenX reads this packet.
-                        let chosen_x =
-                            mode_count.or_else(|| stack.and_then(|i| self.state.stack[i].x));
-                        self.state.pending_triggers.last_mut().unwrap().x = chosen_x;
-                        if ability.condition.mana_spent_rule().is_some()
+                                .unwrap_or(&[]),
+                            spell_traits,
+                        )
+                    })
+                    && wanted.is_none_or(|wanted| wanted == ordinal)
+                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                {
+                    if let Some(event) = cast_event.as_ref() {
+                        let targets = stack
+                            .map(|i| self.state.stack[i].targets.as_slice())
+                            .unwrap_or(&[]);
+                        let objects = self.cast_semantic_targets(
+                            spell_owner,
+                            filter,
+                            card,
+                            event.mana_value,
+                            caster,
+                            &source,
+                            targets,
+                            spell_traits,
+                        );
+                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        packet.refer_objects(std::iter::once(event.object).chain(objects));
+                    }
+                    if ability
+                        .program
+                        .contains(&Instruction::CopyTargetsFromCastSpell)
+                        && let Some(event) = cast_event.as_ref()
+                    {
+                        let recipe = self
+                            .copy_recipe(event.object)
+                            .unwrap_or_else(|| CopyRecipe::new(event.card));
+                        self.state
+                            .pending_triggers
+                            .last_mut()
+                            .unwrap()
+                            .captured_artifact_copy = Some(Box::new(recipe));
+                    }
+                    // A cast trigger owns the triggering spell's chosen X even after that
+                    // spell is countered or leaves the stack. ChosenX reads this packet.
+                    let chosen_x = mode_count.or_else(|| stack.and_then(|i| self.state.stack[i].x));
+                    self.state.pending_triggers.last_mut().unwrap().x = chosen_x;
+                    if ability.condition.mana_spent_rule().is_some()
                             || ability.condition.requires_treasure_mana()
                             || cast_symbol_quantities::selected(ability.program)
                             || ability.program.iter().any(|instruction| {
@@ -2765,7 +2763,6 @@ impl Game {
                             self.state.pending_triggers.last_mut().unwrap().cast_event =
                                 cast_event.map(Box::new);
                         }
-                    }
                 }
             }
         }

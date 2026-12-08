@@ -511,8 +511,8 @@ fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(
         roles
             .characteristic_sources
             .iter()
-            .filter_map(move |&source| {
-                (world.object(source.card).zone == Zone::Battlefield
+            .filter(move |&&source| {
+                world.object(source.card).zone == Zone::Battlefield
                     && world.reference(source.card) == source
                     && world
                         .definition(source.card)
@@ -526,15 +526,15 @@ fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(
                                         StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                                     )
                                 })
-                        }))
-                .then(|| {
-                    roles
-                        .ability_timestamps
-                        .iter()
-                        .find(|row| row.source == source)
-                        .expect("continuous type effect needs a timestamp")
-                        .timestamp
-                })
+                        })
+            })
+            .map(|&source| {
+                roles
+                    .ability_timestamps
+                    .iter()
+                    .find(|row| row.source == source)
+                    .expect("continuous type effect needs a timestamp")
+                    .timestamp
             })
     })
 }

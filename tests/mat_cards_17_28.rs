@@ -2,6 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 fn pass_pair(game: &mut Game) {
@@ -294,6 +295,109 @@ fn leyline_immersion_grants_ward_and_five_spell_only_colored_mana() {
         },
     );
     cast(&mut game, shock, Some(Target::Player(p.other())));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+}
+
+#[test]
+fn identical_leyline_grants_keep_both_exact_payment_actions() {
+    const DUAL_MANA_LAND: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility {
+            exhaust: false,
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            cycling: false,
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddMana(ManaProduction::Fixed([
+                0, 1, 0, 1, 0, 0,
+            ]))],
+            sorcery: false,
+            once_per_turn: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::Plains, &DUAL_MANA_LAND)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let legendary = put(
+        &mut game,
+        p,
+        "Kellan, Inquisitive Prodigy",
+        Zone::Battlefield,
+    );
+    let mut grantors = Vec::new();
+    for _ in 0..2 {
+        let aura = put(&mut game, p, "Leyline Immersion", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(legendary)));
+        settle(&mut game);
+        grantors.push(game.object_ref(aura));
+    }
+    let shock = put(&mut game, p, "Shock", Zone::Hand);
+    game.state.players[p.index()].mana = [0; 6];
+    act(&mut game, Action::AnnounceCast { card: shock });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    finish_targets(&mut game);
+
+    let saved = game.snapshot();
+    let revision = game.revision();
+    let actions = game.legal_actions();
+    let production = [0, 4, 0, 1, 0, 0];
+    for &grantor in &grantors {
+        let action = Action::TapGrantedMana {
+            card: legendary,
+            grantor,
+            production,
+        };
+        let index = actions
+            .iter()
+            .position(|candidate| candidate == &action)
+            .unwrap();
+        reject(
+            &mut game,
+            Action::TapGrantedMana {
+                card: legendary,
+                grantor,
+                production: [0, 5, 0, 0, 0, 0],
+            },
+        );
+        let mut raw = game.clone();
+        let mut indexed = game.clone();
+        act(&mut raw, action);
+        indexed.apply_index(p, revision, index).unwrap();
+        assert_eq!(indexed.snapshot(), raw.snapshot());
+        assert_eq!(indexed.state.players[p.index()].mana, production);
+        assert!(indexed.object_view(legendary).tapped);
+        indexed.restore(&saved).unwrap();
+        assert_eq!(indexed.snapshot(), saved);
+    }
+    assert_eq!(game.snapshot(), saved);
+
+    put(&mut game, p, "Plains", Zone::Battlefield);
+    game.state.players[p.index()].mana = [0, u32::MAX - 3, 0, 0, 0, 0];
+    let with_blue = |blue| Action::TapGrantedMana {
+        card: legendary,
+        grantor: grantors[0],
+        production: [0, blue, 0, 0, 5 - blue, 0],
+    };
+    let fits = with_blue(2);
+    assert!(game.legal_actions().contains(&fits));
+    reject(&mut game, with_blue(3));
+    act(&mut game, fits);
+    choose(&mut game, |action| {
+        matches!(action, Action::ActivateMana { production, .. }
+        if *production == [0, 1, 0, 1, 0, 0])
+    });
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.state.players[p.other().index()].life, 18);
 }

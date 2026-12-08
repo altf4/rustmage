@@ -496,6 +496,16 @@ impl Game {
         if observing {
             self.mana_ability_resolved(source, mana_amount(replaced));
         }
+        self.finish_mana_tap_bonus(actor, receipt, production);
+    }
+
+    pub(super) fn finish_mana_tap_bonus(
+        &mut self,
+        actor: Player,
+        receipt: ManaTapReceipt,
+        production: Mana,
+    ) {
+        let observing = self.state.activation_observers.is_some();
         // A tap-triggered mana ability has its own producer and output. Its
         // output contributes to the mana pool independently of the activation.
         let mut resolved = Vec::new();
