@@ -1785,9 +1785,8 @@ impl Game {
             .as_ref()
             .filter(|event| event.granted)
             .map(|event| event.grantor);
-        let first = definition.triggers()[index].program.first();
         if matches!(
-            first,
+            definition.triggers()[index].program.first(),
             Some(
                 Instruction::IfOptionalAbilityUnused { .. }
                     | Instruction::MayOncePerTurn { .. }
@@ -1801,7 +1800,7 @@ impl Game {
             origin: ability_origin,
             acquired_link_cohort,
             grantor,
-            controller: Self::optional_use_controller(first, source.controller),
+            controller: Some(source.controller),
         }) {
             return false;
         }

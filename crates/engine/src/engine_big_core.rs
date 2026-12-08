@@ -3,27 +3,10 @@ use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn optional_use_controller(
-        instruction: Option<&Instruction>,
-        controller: Player,
-    ) -> Option<Player> {
-        // This choice consumes the triggered ability's use for the permanent,
-        // even if its controller changes before another occurrence.
-        if matches!(
-            instruction,
-            Some(Instruction::MayCopyNonlegendaryPermanentOncePerTurn { .. })
-        ) {
-            None
-        } else {
-            Some(controller)
-        }
-    }
-
     fn optional_use_key(item: &SpellView) -> TriggerUse {
         let StackKind::TriggeredAbility { ability } = item.kind else {
             panic!("optional once-per-turn use requires a triggered ability")
         };
-        let trigger = &item.trigger_definition().triggers()[usize::from(ability)];
         TriggerUse {
             source: item.source.expect("triggered ability has source").object,
             ability,
@@ -34,7 +17,7 @@ impl Game {
                 .as_deref()
                 .filter(|grant| grant.granted)
                 .map(|grant| grant.grantor),
-            controller: Self::optional_use_controller(trigger.program.first(), item.controller),
+            controller: Some(item.controller),
         }
     }
     pub(super) fn optional_ability_used(&self, item: &SpellView) -> bool {

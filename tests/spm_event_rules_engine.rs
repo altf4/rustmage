@@ -187,7 +187,7 @@ fn enchanted_creature_combat_allows_one_untargeted_aura_copy_per_turn() {
 }
 
 #[test]
-fn copy_choice_limit_follows_the_same_permanent_across_control_changes() {
+fn copy_choice_limit_tracks_each_controller_of_the_same_permanent() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &COMBAT_COPY)]);
     let player = Player::P0;
     let opponent = player.other();
@@ -209,10 +209,20 @@ fn copy_choice_limit_follows_the_same_permanent_across_control_changes() {
     };
 
     combat_hit(&mut game, opponent);
+    reach_copy_choice(&mut game);
+    assert_eq!(game.actor(), Some(player));
+    let first_copy = Action::ChooseEffectObject {
+        object: game.object_ref(own_enchantment),
+    };
+    act(&mut game, first_copy);
+    settle(&mut game);
+    combat_hit(&mut game, opponent);
+    assert!(game.state.stack.is_empty());
+
     game.change_controller(source_ref, opponent);
     combat_hit(&mut game, player);
-    assert_eq!(game.state.stack.len(), 2);
-
+    assert_eq!(game.state.stack.len(), 1);
+    game.change_controller(source_ref, player);
     reach_copy_choice(&mut game);
     assert_eq!(game.actor(), Some(opponent));
     let wrong = Action::ChooseEffectObject {
@@ -231,13 +241,16 @@ fn copy_choice_limit_follows_the_same_permanent_across_control_changes() {
             .filter(|object| object.zone == Zone::Battlefield && object.copy_recipe.is_some())
             .map(|object| object.controller)
             .collect::<Vec<_>>(),
-        [opponent]
+        [player, opponent]
     );
 
-    game.change_controller(source_ref, player);
     combat_hit(&mut game, opponent);
     assert!(game.state.stack.is_empty());
+    game.change_controller(source_ref, opponent);
+    combat_hit(&mut game, player);
+    assert!(game.state.stack.is_empty());
 
+    game.change_controller(source_ref, player);
     game.move_object(source, Zone::Exile);
     game.move_object(source, Zone::Battlefield);
     game.prepare_triggers();

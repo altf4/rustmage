@@ -56,6 +56,6 @@
     }
   ],
   "rules_tests": "tests/mat_cards_17_28.rs",
-  "rules_notes": "Constellation includes Calix and each controlled enchantment entry. The combat trigger covers Calix and any other enchanted controlled creature, and its untargeted token copy succeeds at most once per turn.",
+  "rules_notes": "Constellation includes Calix and each controlled enchantment entry. The combat trigger covers Calix and any other enchanted controlled creature. Each controller can choose the untargeted token copy once per turn for this battlefield incarnation under rule 603.2h.",
   "remaining_obligations": []
 }
