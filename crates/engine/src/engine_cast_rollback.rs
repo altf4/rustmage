@@ -328,6 +328,7 @@ impl Game {
             | Action::AnnounceLinkedPaid { object, .. }
             | Action::AnnounceLinkedWaterbend { object, .. }
             | Action::AnnounceGraveyardPaid { object, .. }
+            | Action::AnnounceJumpStart { object, .. }
             | Action::AnnounceLibraryTop { object, .. }
             | Action::AnnounceSelfGraveyardWithCounter { object, .. }
             | Action::AnnounceGraveyardWithLife { object, .. } => object.card,

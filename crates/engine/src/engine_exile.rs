@@ -23,6 +23,9 @@ pub struct ExilePlayPermission {
     /// This origin permission requires the free alternative, not a paid cast.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub without_paying_mana_cost: bool,
+    /// An ordinary play permission also offers this subtype's spells for free.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub free_cast_subtype: Option<&'static str>,
     /// A distinct permission to cast for {2} instead of its mana cost.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub airbend: bool,
@@ -351,20 +354,32 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    pub(super) fn exile_top_play_until_next_end_step(&mut self, player: Player, amount: u128) {
-        let ids = top_library_cards(self, player, amount);
-        let events = self.move_objects_raw(&ids, Zone::Exile);
+    fn exile_batch_play_until_next_end_step(&mut self, cards: &[CardId], controller: Player) {
+        let events = self.move_objects_raw(cards, Zone::Exile);
         for event in &events {
             if event.moved && event.destination == Zone::Exile {
-                self.grant_exile_play_permission(player, event.after, false);
-                for row in &mut self.state.exile_permissions {
-                    if row.player == player && row.object == event.after {
-                        row.expiry = ExilePlayExpiry::StartOfNextEndStep(player);
-                    }
-                }
+                self.grant_exile_play_permission_with_expiry(
+                    event.before.owner,
+                    event.after,
+                    None,
+                    ExilePlayExpiry::StartOfNextEndStep(controller),
+                );
             }
         }
         self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn exile_top_play_until_next_end_step(&mut self, player: Player, amount: u128) {
+        let cards = top_library_cards(self, player, amount);
+        self.exile_batch_play_until_next_end_step(&cards, player);
+    }
+
+    pub(super) fn exile_each_top_play_until_next_end_step(&mut self, controller: Player) {
+        let cards = [self.state.active, self.state.active.other()]
+            .into_iter()
+            .filter_map(|player| self.top_library_card(player))
+            .collect::<Vec<_>>();
+        self.exile_batch_play_until_next_end_step(&cards, controller);
     }
 
     pub(super) fn exile_top_play_until_source_exiles_another(&mut self, item: &SpellView) {
@@ -499,6 +514,7 @@ impl Game {
                 exile_on_graveyard: false,
                 life_instead_of_mana: false,
                 without_paying_mana_cost: false,
+                free_cast_subtype: None,
                 airbend: false,
                 waterbend: false,
                 requires_subtype: None,
@@ -1235,14 +1251,23 @@ impl Game {
         }
     }
     pub(super) fn has_exile_free_permission(&self, player: Player, card: CardId) -> bool {
-        self.state.objects[card as usize].zone == Zone::Exile
-            && self.state.exile_permissions.iter().any(|p| {
-                p.without_paying_mana_cost
-                    && p.player == player
-                    && p.object == self.object_ref(card)
-                    && p.expiry.active(self.state.turn)
-                    && self.exile_permission_guard(p)
-            })
+        self.exile_free_permissions(player, card).next().is_some()
+    }
+    fn exile_free_permissions(
+        &self,
+        player: Player,
+        card: CardId,
+    ) -> impl Iterator<Item = &ExilePlayPermission> {
+        let object = self.object_ref(card);
+        let in_exile = self.state.objects[card as usize].zone == Zone::Exile;
+        self.state.exile_permissions.iter().filter(move |p| {
+            in_exile
+                && (p.without_paying_mana_cost || p.free_cast_subtype.is_some())
+                && p.player == player
+                && p.object == object
+                && p.expiry.active(self.state.turn)
+                && self.exile_permission_guard(p)
+        })
     }
     pub(super) fn grant_exile_free_permission(&mut self, player: Player, object: ObjectRef) {
         self.grant_exile_free_permission_with_expiry(
@@ -1302,6 +1327,7 @@ impl Game {
                 exile_on_graveyard: false,
                 life_instead_of_mana: false,
                 without_paying_mana_cost: true,
+                free_cast_subtype: None,
                 airbend: false,
                 waterbend: false,
                 requires_subtype: None,
@@ -1323,8 +1349,23 @@ impl Game {
         }
         for face in CastFace::choices(self.state.objects[card as usize].card) {
             let physical = self.state.objects[card as usize].card;
-            let definition = face.definition(physical);
-            if !definition.is_some_and(|d| !d.is_land()) {
+            let Some(definition) = face.definition(physical) else {
+                continue;
+            };
+            if definition.is_land()
+                || !self.exile_free_permissions(player, card).any(|permission| {
+                    permission.without_paying_mana_cost
+                        || permission.free_cast_subtype.is_some_and(|subtype| {
+                            subtypes::spell_subtypes(
+                                self,
+                                player,
+                                definition,
+                                GrantedSubtypes::default(),
+                            )
+                            .has(definition, subtype)
+                        })
+                })
+            {
                 continue;
             }
             for flash_surcharge in [false, true] {
@@ -1451,6 +1492,7 @@ impl Game {
                     exile_on_graveyard: false,
                     life_instead_of_mana: false,
                     without_paying_mana_cost: false,
+                    free_cast_subtype: None,
                     airbend: false,
                     waterbend: false,
                     requires_subtype: Some(subtype),
@@ -1681,6 +1723,7 @@ impl Game {
                 exile_on_graveyard: false,
                 life_instead_of_mana: false,
                 without_paying_mana_cost: false,
+                free_cast_subtype: None,
                 airbend: true,
                 waterbend: false,
                 requires_subtype: None,

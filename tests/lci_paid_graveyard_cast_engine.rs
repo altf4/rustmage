@@ -91,6 +91,196 @@ fn quiet(g: &mut Game) {
     });
 }
 
+const JUMP_START: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(
+            2,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+const BOUNCE_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::ReturnSpellToHand],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn jump(g: &Game, card: CardId, face: CastFace) -> Action {
+    Action::AnnounceJumpStart {
+        object: g.object_ref(card),
+        face,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    }
+}
+
+fn reach_discard(g: &mut Game) {
+    ready(g, |g| {
+        g.state.announcing.as_ref().is_some_and(|a| {
+            matches!(g.state.pending, Pending::AdditionalCost { .. })
+                && matches!(
+                    a.cast_costs
+                        .as_ref()
+                        .and_then(|costs| costs.active_clause()),
+                    Some(CastCostClause::OriginDiscard(_))
+                )
+        })
+    });
+}
+
+#[test]
+fn jump_start_discards_privately_and_exiles_on_every_stack_exit() {
+    let grantor = Card::GrizzlyBears;
+    let _fixture = fixture_rules::activate(&[(grantor, &JUMP_START), (card("Opt"), &BOUNCE_SPELL)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut g = scenario(player);
+    let source = spawn(&mut g, player, grantor, Zone::Battlefield);
+    let helix = put(&mut g, player, "Lightning Helix", Zone::Graveyard);
+    let foreign = put(&mut g, opponent, "Lightning Helix", Zone::Graveyard);
+    let mono = put(&mut g, player, "Shock", Zone::Graveyard);
+    let three = put(&mut g, player, "Rakshasa's Bargain", Zone::Graveyard);
+    let cancel = put(&mut g, opponent, "Cancel", Zone::Hand);
+    let bounce = put(&mut g, opponent, "Opt", Zone::Hand);
+    let action = jump(&g, helix, CastFace::Normal);
+    reject(&mut g, action.clone());
+
+    let discard = put(&mut g, player, "Forest", Zone::Hand);
+    for ineligible in [foreign, mono, three] {
+        let action = jump(&g, ineligible, CastFace::Normal);
+        reject(&mut g, action);
+    }
+    let mut absent = g.clone();
+    absent.move_object(source, Zone::Exile);
+    reject(&mut absent, action.clone());
+    g.state.active = opponent;
+    g.state.priority = player;
+    act(&mut g, action);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    reach_discard(&mut g);
+    let hidden = g.observe(opponent);
+    assert!(hidden.objects.iter().all(|object| object.id != discard));
+    let pay_discard = Action::ChooseAdditionalCost {
+        object: g.object_ref(discard),
+    };
+    let foreign_payment = Action::ChooseAdditionalCost {
+        object: g.object_ref(cancel),
+    };
+    reject(&mut g, foreign_payment);
+    let mut stale = g.clone();
+    stale.move_object(discard, Zone::Library);
+    stale.move_object(discard, Zone::Hand);
+    reject(&mut stale, pay_discard.clone());
+
+    let snapshot = g.snapshot();
+    let revision = g.revision();
+    let index = g
+        .legal_actions()
+        .iter()
+        .position(|a| *a == pay_discard)
+        .unwrap();
+    let mut indexed = g.clone();
+    act(&mut g, pay_discard.clone());
+    indexed.apply_index(player, revision, index).unwrap();
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    ready(&mut g, |g| g.state.pending == Pending::Priority);
+    assert_eq!(g.object_view(discard).zone, Zone::Graveyard);
+
+    for response in [cancel, bounce] {
+        let mut stopped = g.clone();
+        if stopped.actor() == Some(player) {
+            act(&mut stopped, Action::Pass);
+        }
+        cast(&mut stopped, response, Some(Target::Spell(helix)));
+        quiet(&mut stopped);
+        assert_eq!(stopped.object_view(helix).zone, Zone::Exile);
+        assert_eq!(stopped.state.players[opponent.index()].life, 20);
+    }
+    g.move_object(source, Zone::Graveyard);
+    quiet(&mut g);
+    assert_eq!(g.object_view(helix).zone, Zone::Exile);
+    assert_eq!(g.state.players[opponent.index()].life, 17);
+    assert_eq!(g.state.players[player.index()].life, 23);
+
+    indexed.restore(&snapshot).unwrap();
+    act(&mut indexed, pay_discard);
+    quiet(&mut indexed);
+    assert_eq!(indexed.object_view(helix).zone, Zone::Exile);
+}
+
+#[test]
+fn jump_start_uses_the_proposed_adventure_face_and_keeps_the_alternative_cost() {
+    let grantor = Card::GrizzlyBears;
+    let _fixture = fixture_rules::activate(&[(grantor, &JUMP_START)]);
+    let player = Player::P0;
+    let mut g = scenario(player);
+    spawn(&mut g, player, grantor, Zone::Battlefield);
+    let leyline = put(&mut g, player, "Leyline of Mutation", Zone::Battlefield);
+    let adventure = put(
+        &mut g,
+        player,
+        "Kellan, Inquisitive Prodigy",
+        Zone::Graveyard,
+    );
+    let discard = put(&mut g, player, "Island", Zone::Hand);
+    let wrong_face = jump(&g, adventure, CastFace::Normal);
+    reject(&mut g, wrong_face);
+    let mut off_turn = g.clone();
+    off_turn.state.active = player.other();
+    let sorcery = jump(&off_turn, adventure, CastFace::Adventure);
+    reject(&mut off_turn, sorcery);
+
+    let cost = ManaCost {
+        colored: [1, 1, 1, 1, 1, 0],
+        generic: 0,
+    };
+    let alternate = Action::AnnounceCastWithManaAlternative {
+        object: g.object_ref(adventure),
+        provider: g.object_ref(leyline),
+        face: CastFace::Adventure,
+        cost,
+        flash_surcharge: false,
+        origin: PaidCastOrigin::JumpStart,
+    };
+    act(&mut g, alternate);
+    reach_discard(&mut g);
+    let payment = Action::ChooseAdditionalCost {
+        object: g.object_ref(discard),
+    };
+    act(&mut g, payment);
+    ready(&mut g, |g| g.state.pending == Pending::Priority);
+    assert_eq!(
+        g.state.stack.last().unwrap().cast.unwrap().payment,
+        cost.colored
+    );
+    ready(&mut g, |g| {
+        matches!(g.state.pending, Pending::ZoneReplacement { .. })
+    });
+
+    for (effect, permission) in [
+        (ZoneReplacementKind::Exile, false),
+        (ZoneReplacementKind::AdventureExile, true),
+    ] {
+        let mut branch = g.clone();
+        act(&mut branch, Action::ChooseZoneReplacement { effect });
+        quiet(&mut branch);
+        assert_eq!(branch.object_view(adventure).zone, Zone::Exile);
+        assert_eq!(branch.object_view(discard).zone, Zone::Graveyard);
+        assert_eq!(branch.can_play_adventure(player, adventure), permission);
+    }
+}
+
 #[test]
 fn each_resolution_grants_one_cast_and_an_independent_permission_does_not_spend_it() {
     let _rules = fixture_rules::activate(&[(card("Short Bow"), &GRANTOR)]);

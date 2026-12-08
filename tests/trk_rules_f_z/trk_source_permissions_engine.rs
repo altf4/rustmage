@@ -37,6 +37,19 @@ const HOLODECK: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
+const AURA_OR_EQUIPMENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn],
+}];
+const AURA_OR_EQUIPMENT: CardRules = CardRules {
+    static_groups: AURA_OR_EQUIPMENT_GROUPS,
+    extras: &CardExtras {
+        static_ability_groups: AURA_OR_EQUIPMENT_GROUPS,
+        ..CardExtras::EMPTY
+    },
+    ..OVERFLOW
+};
 const WEB_HART: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {
@@ -61,6 +74,70 @@ fn graveyard_action(
         play_kind,
         face: CastFace::Normal,
         flash_surcharge: false,
+    }
+}
+
+#[test]
+fn aura_or_equipment_graveyard_use_is_exact_and_independent_of_other_permissions() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &AURA_OR_EQUIPMENT),
+        (Card::HillGiant, &HOLODECK),
+    ]);
+    for actor in [Player::P0, Player::P1] {
+        let mut game = scenario(actor);
+        let source = put(&mut game, actor, "Grizzly Bears", Zone::Battlefield);
+        let other_source = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+        let aura = put(&mut game, actor, "Pacifism", Zone::Graveyard);
+        let equipment = put(&mut game, actor, "Short Bow", Zone::Graveyard);
+        let second = put(&mut game, actor, "Short Bow", Zone::Graveyard);
+        let wrong_owner = put(&mut game, actor.other(), "Short Bow", Zone::Graveyard);
+        let non_equipment = put(&mut game, actor, "Burnished Hart", Zone::Graveyard);
+        let kind = SourcePlayKind::GraveyardAuraOrEquipment;
+        assert!(
+            game.legal_actions()
+                .contains(&graveyard_action(&game, aura, source, kind))
+        );
+        for card in [wrong_owner, non_equipment] {
+            let forbidden = graveyard_action(&game, card, source, kind);
+            reject(&mut game, forbidden);
+        }
+
+        let other_permission = graveyard_action(
+            &game,
+            aura,
+            other_source,
+            SourcePlayKind::GraveyardOrOutsidePermanent,
+        );
+        act(&mut game, other_permission);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(other_source),
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(
+            game.object_view(aura).attached_to,
+            Some(game.object_ref(other_source))
+        );
+        let equipment_action = graveyard_action(&game, equipment, source, kind);
+        let mut off_turn = game.clone();
+        off_turn.state.active = actor.other();
+        reject(&mut off_turn, equipment_action.clone());
+        act(&mut game, equipment_action);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(equipment).zone, Zone::Battlefield);
+        assert_eq!(game.counter_count(equipment, CounterKind::Finality), 0);
+        let spent = graveyard_action(&game, second, source, kind);
+        reject(&mut game, spent);
+        let old = game.object_ref(source);
+        game.move_object(source, Zone::Exile);
+        game.move_object(source, Zone::Battlefield);
+        let new_action = graveyard_action(&game, second, source, kind);
+        assert_ne!(game.object_ref(source), old);
+        assert!(game.legal_actions().contains(&new_action));
     }
 }
 

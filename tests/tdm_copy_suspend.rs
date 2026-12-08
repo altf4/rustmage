@@ -95,6 +95,32 @@ const MODAL: CardRules = CardRules {
     ]),
     ..CardRules::EMPTY
 };
+const SCALED_COUNTERS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::creature_you_control(),
+            min: 0,
+            max: usize::MAX,
+        }),
+        &[
+            Instruction::DistributeCountersScaled {
+                kind: CounterKind::PlusOne,
+                total: AmountValue::Stat(StatValue::Count(CountFilter {
+                    zone: CountZone::Graveyard,
+                    relation: 0,
+                    kind: 1,
+                    exclude: 0,
+                    subtype: None,
+                    basic: false,
+                    other: false,
+                    cards_only: true,
+                })),
+            },
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
 fn source(g: &mut Game, p: Player) -> CardId {
     put(g, p, "Ghost Vacuum", Zone::Battlefield)
 }
@@ -383,6 +409,76 @@ fn no_retarget_policy_keeps_modal_targets_and_divisions_after_original_departure
     drain(&mut g);
     assert_eq!(g.state.objects[a as usize].damage, 1);
     assert_eq!(g.state.objects[b as usize].damage, 2);
+}
+
+#[test]
+fn scaled_counter_shares_survive_a_copy_and_ignore_stale_targets() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Ghost Vacuum").unwrap(), &NO_RETARGET),
+        (Card::from_name("Abrade").unwrap(), &SCALED_COUNTERS),
+    ]);
+    let mut g = scenario(p);
+    source(&mut g, p);
+    first_spell(&mut g, p);
+    let graveyard = (0..4)
+        .map(|_| put(&mut g, p, "Bear Cub", Zone::Graveyard))
+        .collect::<Vec<_>>();
+    put(&mut g, p.other(), "Bear Cub", Zone::Graveyard);
+    let a = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let b = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut g, p, "Abrade", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    for target in [a, b] {
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+    }
+    act(&mut g, Action::FinishTargets);
+    reject(&mut g, Action::AllocateTargetAmount { amount: 0 });
+    reject(&mut g, Action::AllocateTargetAmount { amount: 4 });
+    act(&mut g, Action::AllocateTargetAmount { amount: 1 });
+    act(&mut g, Action::AllocateTargetAmount { amount: 3 });
+    pay(&mut g);
+    for card in graveyard {
+        g.move_object(card, Zone::Exile);
+    }
+    g.move_object(a, Zone::Hand);
+    g.move_object(a, Zone::Battlefield);
+    let inherited = event(&g).spell.clone();
+    wait(&mut g, |g| g.state.stack.iter().any(|item| item.is_copy));
+    let copy = g.state.stack.iter().find(|item| item.is_copy).unwrap();
+    assert_eq!(copy.target_allocations, inherited.target_allocations);
+    drain(&mut g);
+    assert_eq!(g.object_view(a).counters.get(CounterKind::PlusOne), 0);
+    assert_eq!(g.object_view(b).counters.get(CounterKind::PlusOne), 6);
+}
+
+#[test]
+fn scaled_counter_spell_has_no_target_at_zero_and_still_resolves() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::from_name("Abrade").unwrap(), &SCALED_COUNTERS)]);
+    let mut g = scenario(p);
+    let creature = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut g, p, "Abrade", Zone::Hand);
+    let life = g.state.players[p.index()].life;
+    act(&mut g, Action::AnnounceCast { card: spell });
+    assert!(!g.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(creature)
+    }));
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    pay(&mut g);
+    drain(&mut g);
+    assert_eq!(
+        g.object_view(creature).counters.get(CounterKind::PlusOne),
+        0
+    );
+    assert_eq!(g.state.players[p.index()].life, life + 1);
 }
 
 #[test]

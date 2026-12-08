@@ -44,6 +44,7 @@ pub enum PaidCastOrigin {
     },
     GraveyardAdditional,
     GraveyardCounters,
+    JumpStart,
     GraveyardLife {
         life: u32,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -377,6 +378,12 @@ impl Game {
             }
             PaidCastOrigin::GraveyardAdditional => terms.additional = Some(physical),
             PaidCastOrigin::GraveyardCounters => terms.counters = physical.graveyard_counter_cost(),
+            PaidCastOrigin::JumpStart => {
+                if !self.jump_start_face_available(actor, card, face) {
+                    return None;
+                }
+                terms.alternative.origin_discard = true;
+            }
             PaidCastOrigin::GraveyardLife {
                 life,
                 entry_counter,
@@ -606,7 +613,8 @@ impl Game {
         if matches!(
             method,
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_)
-        ) {
+        ) || origin == PaidCastOrigin::JumpStart
+        {
             self.state.objects[card as usize].flashback = true;
         }
         if !matches!(method, CastMethod::BeamMeUpGranted(_)) {
@@ -658,6 +666,9 @@ impl Game {
                 announcement.origin_additional_cost = terms.additional;
                 if let Some(life) = terms.life {
                     announcement.add_origin_life_cost(life);
+                }
+                if terms.alternative.origin_discard {
+                    announcement.add_origin_discard_cost();
                 }
             },
         );

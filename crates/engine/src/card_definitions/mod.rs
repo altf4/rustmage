@@ -561,6 +561,8 @@ pub struct CardExtras {
     pub collect_evidence: Option<(u16, u32)>,
     pub bargain_reduction: Option<u32>,
     pub x_symbols: u8,
+    /// A cast may declare at most the number of players still in the game.
+    pub cast_x_at_most_players: bool,
     pub x_entry_counters: bool,
     pub x_complement_entry_counters: Option<(CounterKind, u32)>,
     pub teamwork: Option<TeamworkSpec>,
@@ -718,6 +720,7 @@ impl CardExtras {
         collect_evidence: None,
         bargain_reduction: None,
         x_symbols: 0,
+        cast_x_at_most_players: false,
         x_entry_counters: false,
         x_complement_entry_counters: None,
         teamwork: None,

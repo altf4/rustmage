@@ -12,6 +12,11 @@ impl Game {
             ability,
             origin: item.source_ability_origin,
             acquired_link_cohort: item.acquired_link_cohort,
+            grantor: item
+                .attachment_trigger
+                .as_deref()
+                .filter(|grant| grant.granted)
+                .map(|grant| grant.grantor),
             controller: Some(item.controller),
         }
     }

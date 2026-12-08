@@ -209,6 +209,7 @@ impl Game {
             } => {
                 self.add_mana_tap_event(
                     actor,
+                    payment.item.source.expect("mana ability source").object,
                     payment.item.tap_mana_bonus(self),
                     production,
                     quality,

@@ -280,6 +280,11 @@ impl EntryMove {
             || self.as_entry_skeleton_source().is_some()
             || self.as_entry_treasure_source().is_some()
             || self.before.copy_recipe.is_some()
+            || characteristic_layers::loyalty_affects_entry(
+                world,
+                self.entry_kinds(),
+                self.counters.loyalty,
+            )
             || (self.entry_kinds() & 16 != 0
                 && !self.before.is_token()
                 && characteristic_layers::controlled_artifacts_are_lands(world, self.controller))

@@ -51,6 +51,7 @@ impl Game {
             .map(|(id, _)| self.object_view(id as CardId))
             .collect();
         self.capture_phased_entering_explorers(&before.iter().collect::<Vec<_>>());
+        self.capture_source_quantities(&before);
         let control_watch = self.freeze_control_watch();
         let phased_defenders: Vec<_> = affected
             .iter()

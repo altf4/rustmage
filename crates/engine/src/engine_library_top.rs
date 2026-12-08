@@ -501,6 +501,29 @@ impl Game {
         }
     }
 
+    pub(super) fn reveal_top_copy_creature_on_source_until_end(
+        &mut self,
+        item: &SpellView,
+        keywords: Keywords,
+    ) {
+        let player = item.controller;
+        let Some(top) = self.top_library_card(player) else {
+            return;
+        };
+        let card = self.state.objects[top as usize].card;
+        self.remember_library_top(player, self.object_ref(top));
+        self.record_zone_reveal(card, player, Zone::Library);
+        if card.is_creature()
+            && let Some(source) = item.source
+        {
+            let recipe = CopyRecipe::new(card).with_exceptions(CopyExceptions {
+                add_keywords: keywords,
+                ..CopyExceptions::NONE
+            });
+            self.apply_temporary_copy(source.object, recipe, CopyDeadline::EndOfTurn);
+        }
+    }
+
     pub(super) fn reveal_target_tops_to_hand_lose_other_mana_value(&mut self, item: &SpellView) {
         let plan = self.target_spec(item);
         let legal = [Player::P0, Player::P1].map(|player| {

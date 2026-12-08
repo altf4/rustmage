@@ -111,6 +111,126 @@ const HARVEST: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const EXILE_AND_EXCLUDE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExileEachUntilNonlandCastRemainingFree { maximum_casts: 2 }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opponent_excludes_one_exact_exile_before_an_optional_free_cast() {
+    let _rules = fixture_rules::activate(&[(card("Opt"), &EXILE_AND_EXCLUDE)]);
+    for p in [Player::P0, Player::P1] {
+        let opponent = p.other();
+        let mut g = scenario(p);
+        let unrelated = put(&mut g, p, "Shock", Zone::Exile);
+        let own = put(&mut g, p, "Corrupted Conviction", Zone::Library);
+        let own_land = put(&mut g, p, "Swamp", Zone::Library);
+        let theirs = put(&mut g, opponent, "Bear Cub", Zone::Library);
+        let their_land = put(&mut g, opponent, "Forest", Zone::Library);
+        let spell = put(&mut g, p, "Opt", Zone::Hand);
+        cast(&mut g, spell, None);
+        ready(
+            &mut g,
+            |g| matches!(g.state.pending, Pending::EffectChoice { player } if player == opponent),
+        );
+        for viewer in [p, opponent] {
+            let public = g.observe(viewer);
+            for id in [own, own_land, theirs, their_land] {
+                assert!(
+                    public
+                        .objects
+                        .iter()
+                        .any(|o| o.id == id && o.zone == Zone::Exile)
+                );
+            }
+        }
+        for id in [unrelated, own_land, their_land] {
+            let ineligible = Action::ChooseEffectObject {
+                object: g.object_ref(id),
+            };
+            reject(&mut g, ineligible);
+        }
+        let exclude_own = Action::ChooseEffectObject {
+            object: g.object_ref(own),
+        };
+        let exclude_theirs = Action::ChooseEffectObject {
+            object: g.object_ref(theirs),
+        };
+        let available = g.legal_actions();
+        assert_eq!(
+            available
+                .iter()
+                .filter(|a| matches!(a, Action::ChooseEffectObject { .. }))
+                .count(),
+            2
+        );
+        assert!(available.contains(&exclude_theirs));
+        let index = available.iter().position(|a| a == &exclude_own).unwrap();
+        let checkpoint = g.snapshot();
+        let mut indexed = g.clone();
+        indexed
+            .apply_index(opponent, indexed.revision(), index)
+            .unwrap();
+        act(&mut g, exclude_own);
+        assert_eq!(indexed.snapshot(), g.snapshot());
+        assert_eq!(g.actor(), Some(p));
+        reject(&mut g, Action::Pass);
+        let free = Action::CastExiledDuringResolution {
+            object: g.object_ref(theirs),
+            face: CastFace::Normal,
+        };
+        g.state.players[p.index()].mana = [0; 6];
+        act(&mut g, free);
+        costs(&mut g);
+        assert_eq!(g.object_view(theirs).zone, Zone::Stack);
+        act(&mut g, Action::FinishResolutionCasts);
+        drain(&mut g);
+        assert_eq!(g.object_view(theirs).zone, Zone::Battlefield);
+        assert_eq!(g.object_view(theirs).controller, p);
+        for id in [own, own_land, their_land, unrelated] {
+            assert_eq!(g.object_view(id).zone, Zone::Exile);
+        }
+        indexed.restore(&checkpoint).unwrap();
+        act(&mut indexed, exclude_theirs);
+        let cast_with_no_sacrifice = Action::CastExiledDuringResolution {
+            object: indexed.object_ref(own),
+            face: CastFace::Normal,
+        };
+        reject(&mut indexed, cast_with_no_sacrifice);
+        act(&mut indexed, Action::FinishResolutionCasts);
+        drain(&mut indexed);
+        assert_eq!(indexed.object_view(own).zone, Zone::Exile);
+        assert_eq!(indexed.object_view(theirs).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn only_lands_exiled_leaves_no_exclusion_or_free_cast_prompt() {
+    let _rules = fixture_rules::activate(&[(card("Opt"), &EXILE_AND_EXCLUDE)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Opt", Zone::Hand);
+    cast(&mut g, spell, None);
+    drain(&mut g);
+    assert!(
+        g.state
+            .players
+            .iter()
+            .all(|player| player.library.is_empty())
+    );
+    assert_eq!(
+        g.observe(p)
+            .objects
+            .iter()
+            .filter(|o| o.zone == Zone::Exile)
+            .count(),
+        16
+    );
+    assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
+}
 #[test]
 fn cumulative_library_exile_grants_exact_free_casts_until_end_without_land_plays() {
     let _scope = fixture_rules::activate(&[(card("Opt"), &HARVEST)]);

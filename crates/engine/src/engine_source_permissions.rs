@@ -8,6 +8,7 @@ use crate::cards::{PERMANENT_KINDS, StaticAbilityFragment};
 pub enum SourcePlayKind {
     GraveyardArtifactCreatureFinality,
     GraveyardOrOutsidePermanent,
+    GraveyardAuraOrEquipment,
 }
 
 impl SourcePlayKind {
@@ -20,6 +21,9 @@ impl SourcePlayKind {
             ) | (
                 Self::GraveyardOrOutsidePermanent,
                 StaticAbilityFragment::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
+            ) | (
+                Self::GraveyardAuraOrEquipment,
+                StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
             )
         )
     }
@@ -30,6 +34,9 @@ impl SourcePlayKind {
                 definition.is_artifact() && definition.is_creature()
             }
             Self::GraveyardOrOutsidePermanent => definition.kind_mask() & PERMANENT_KINDS != 0,
+            Self::GraveyardAuraOrEquipment => {
+                definition.has_subtype("Aura") || definition.has_subtype("Equipment")
+            }
         }
     }
 }
@@ -153,7 +160,7 @@ impl Game {
         let recipe = **recipe;
         let copy = self.allocate_card_copy(recipe.definition, item.controller);
         self.set_copy_recipe(copy, recipe);
-        self.offer_exiled_cards_paid_cast(item.controller, vec![copy], Some(1));
+        self.offer_cards_paid_cast(item.controller, Zone::Exile, vec![copy], Some(1));
         true
     }
     pub(super) fn source_play_available(
@@ -248,6 +255,7 @@ impl Game {
         for kind in [
             SourcePlayKind::GraveyardArtifactCreatureFinality,
             SourcePlayKind::GraveyardOrOutsidePermanent,
+            SourcePlayKind::GraveyardAuraOrEquipment,
         ] {
             for source in self.source_play_sources(actor, kind) {
                 for (index, object) in self.state.objects.iter().enumerate() {

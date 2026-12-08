@@ -25,6 +25,7 @@ impl Game {
                     ability.condition.event(),
                     TriggerCondition::SpellCast { .. }
                         | TriggerCondition::SpellCastOrLandPlayed
+                        | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
@@ -219,6 +220,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksAlone
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::ControlledCreatureAttacks
+                    | TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
                     | TriggerCondition::ControlledSuspectedCreaturesAttack
                     | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
                     | TriggerCondition::ControlledSubtypeAttacks { .. }
@@ -298,6 +300,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::LifeGained { .. }
                     | TriggerCondition::LifeLost { .. }
+                    | TriggerCondition::LifeLostExactly { .. }
                     | TriggerCondition::LifeGainedOrLostOwnTurn
             )
         }) {
@@ -366,6 +369,7 @@ impl Game {
                     TriggerCondition::SpellCast { .. }
                         | TriggerCondition::SpellCastUsingSourceMana(_)
                         | TriggerCondition::SpellCastOrLandPlayed
+                        | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
@@ -398,6 +402,9 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
                             | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
+                            | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerHexproof
+                            | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerDamageLoyaltyFloor
+                            | crate::cards::StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | crate::cards::StaticAbilityFragment::ControlledLandTapManaBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureTapManaBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryTappedAttacking
@@ -479,6 +486,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedByPower { .. }
                             | crate::cards::StaticAbilityFragment::ConditionalWard { .. }
                             | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }
                             | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
                             | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }

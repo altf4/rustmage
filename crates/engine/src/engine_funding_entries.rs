@@ -265,9 +265,12 @@ impl EntryProjection {
                 .ability_timestamps
                 .push(AbilitySourceTimestampView { source, timestamp });
             if card.static_ability_groups().iter().any(|g| {
-                g.fragments
-                    .iter()
-                    .any(|f| matches!(f, F::RemoveAttachedAbilities))
+                g.fragments.iter().any(|f| {
+                    matches!(
+                        f,
+                        F::RemoveAttachedAbilities | F::LoyaltyPlaneswalkerCreature
+                    )
+                })
             }) {
                 self.roles.ability_removal_sources.push(source);
             }
@@ -276,6 +279,7 @@ impl EntryProjection {
                     matches!(
                         f,
                         F::AttachedCharacteristics(_)
+                            | F::LoyaltyPlaneswalkerCreature
                             | F::AttachedChosenColor
                             | F::ControlledArtifactFood(_)
                             | F::OtherCreaturesFood(_)
@@ -1312,6 +1316,9 @@ impl FundingState<'_> {
                     crate::cards::BasicLandType::ALL
                         .into_iter()
                         .map(EntryChoiceValue::BasicLandType),
+                ),
+                crate::cards::EntryChoiceKind::PlaneswalkerType => choices.extend(
+                    crate::cards::PlaneswalkerType::all().map(EntryChoiceValue::PlaneswalkerType),
                 ),
                 crate::cards::EntryChoiceKind::CreatureType
                 | crate::cards::EntryChoiceKind::CreatureTypes(_) => {

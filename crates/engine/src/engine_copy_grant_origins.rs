@@ -109,6 +109,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                     F::AttachmentTrigger(_)
                         | F::ConditionalWard { .. }
                         | F::CounterBearingPermanentWard { .. }
+                        | F::ControlledPermanentWard { .. }
                         | F::OwnTurnSourceAndKindCreatureWard { .. }
                         | F::ControlledCreatureTrigger { .. }
                         | F::ControlledArtifactCreatureTrigger { .. }

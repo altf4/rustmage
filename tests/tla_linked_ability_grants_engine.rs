@@ -120,6 +120,38 @@ const LINKED_DONOR: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const EXILE_KEYWORDS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::LinkedExileKeywords(
+            Keywords::FLYING.union(Keywords::HEXPROOF_ABILITIES),
+        )],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEntersOrAttacks,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds: 0,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        program: &[
+            Instruction::ExileTargetsLinkedToSource,
+            Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::PlusOne,
+                amount: 1,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
 
 fn wait_until(game: &mut Game, ready: impl Fn(&Game) -> bool) {
     for _ in 0..48 {
@@ -185,6 +217,105 @@ fn borrowed_action(game: &Game, host: CardId, donor: CardId) -> Action {
         ability: 0,
         counter_payment: Counters::default(),
     }
+}
+
+#[test]
+fn linked_keyword_grants_share_entry_and_attack_cohort_and_keep_hexproof_qualification() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &EXILE_KEYWORDS)]);
+    let p = Player::P0;
+    let opponent = p.other();
+    let mut game = scenario(p);
+    let host = put(&mut game, p, "Hill Giant", Zone::Hand);
+    let flyer = put(&mut game, p, "Healer's Hawk", Zone::Graveyard);
+    let qualified = put(
+        &mut game,
+        opponent,
+        "Elenda, Saint of Dusk",
+        Zone::Graveyard,
+    );
+    enter_and_exile(&mut game, host, flyer);
+    assert_eq!(game.counter_count(host, CounterKind::PlusOne), 1);
+    assert!(game.object_view(host).keywords.contains(Keywords::FLYING));
+    assert!(!game.object_view(host).keywords.contains(Keywords::LIFELINK));
+
+    game.state.objects[host as usize].summoning_sick = false;
+    game.begin_step(Step::BeginCombat);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Attack { card: host });
+    act(&mut game, Action::FinishAttackers);
+    wait_until(&mut game, |g| {
+        matches!(g.state.pending, Pending::Targets { .. })
+    });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(qualified),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(host, CounterKind::PlusOne), 2);
+    assert_eq!(game.object_view(qualified).zone, Zone::Exile);
+    assert!(
+        game.object_view(host)
+            .keywords
+            .contains(Keywords::FLYING.union(Keywords::HEXPROOF_INSTANTS))
+    );
+    assert!(!game.object_view(host).keywords.contains(Keywords::HEXPROOF));
+
+    game.state.active = opponent;
+    game.state.priority = opponent;
+    game.begin_step(Step::Main1);
+    game.state.players[opponent.index()].mana = [8; 6];
+    let instant = put(&mut game, opponent, "Shock", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: instant });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(host),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+
+    let blank = put(&mut game, opponent, "Witness Protection", Zone::Hand);
+    cast(&mut game, blank, Some(Target::Card(host)));
+    settle(&mut game);
+    assert!(
+        !game
+            .object_view(host)
+            .keywords
+            .intersects(Keywords::FLYING.union(Keywords::HEXPROOF_ABILITIES))
+    );
+    game.move_object(blank, Zone::Graveyard);
+    assert!(
+        game.object_view(host)
+            .keywords
+            .contains(Keywords::FLYING.union(Keywords::HEXPROOF_INSTANTS))
+    );
+
+    game.move_object(flyer, Zone::Hand);
+    game.move_object(flyer, Zone::Exile);
+    assert!(!game.object_view(host).keywords.contains(Keywords::FLYING));
+    assert!(
+        game.object_view(host)
+            .keywords
+            .contains(Keywords::HEXPROOF_INSTANTS)
+    );
+    game.move_object(host, Zone::Exile);
+    game.move_object(host, Zone::Battlefield);
+    assert!(
+        !game
+            .object_view(host)
+            .keywords
+            .intersects(Keywords::HEXPROOF_ABILITIES)
+    );
 }
 
 #[test]

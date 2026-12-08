@@ -354,10 +354,15 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             }
         }
         if let LayerSixAction::RemoveKeywordsAndGrant { keywords, .. } = &effect.action {
+            let keywords = if keywords.contains(Keywords::HEXPROOF) {
+                keywords.union(Keywords::HEXPROOF_ABILITIES)
+            } else {
+                *keywords
+            };
             for &recipient in &effect.recipients {
                 let object = &mut objects[recipient as usize];
-                object.keywords = object.keywords.without(*keywords);
-                object.granted_keywords = object.granted_keywords.without(*keywords);
+                object.keywords = object.keywords.without(keywords);
+                object.granted_keywords = object.granted_keywords.without(keywords);
                 if keywords.contains(Keywords::DECAYED) {
                     object.decayed_instances = 0;
                     object.granted_decayed_instances = 0;

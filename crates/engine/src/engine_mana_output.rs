@@ -97,7 +97,8 @@ impl ManaOutput {
             | ManaProduction::TapSourcePowerChoice { .. }
             | ManaProduction::TapGreatestControlledCreaturePower { .. }
             | ManaProduction::DistinctCreaturePowers
-            | ManaProduction::LinkedExileCardColor => {
+            | ManaProduction::LinkedExileCardColor
+            | ManaProduction::SourceColorsWithOtherActivation => {
                 let mut colors = selected.iter().enumerate().filter(|(_, n)| **n != 0);
                 colors.next().and_then(|(color, _)| {
                     colors
@@ -252,6 +253,7 @@ impl ManaProduction {
                 | Self::TapGreatestControlledCreaturePower { .. }
                 | Self::DistinctCreaturePowers
                 | Self::LinkedExileCardColor
+                | Self::SourceColorsWithOtherActivation
         )
     }
     /// Planning fixed domains uses concrete outputs once; real costly actions
@@ -569,6 +571,7 @@ impl Game {
         let output = a.mana_output.take().expect("owned paid mana output");
         self.add_mana_tap_event(
             a.item.controller,
+            output.instance.source,
             a.item.tap_mana_bonus(self),
             production,
             output.quality,

@@ -135,6 +135,11 @@ impl Game {
                     self.remember_library_top(before.owner, object);
                 }
             }
+            zone_replacements::ZoneMoveCompletion::Madness => {
+                if was_card {
+                    self.queue_madness_trigger(object);
+                }
+            }
             zone_replacements::ZoneMoveCompletion::LinkedGraveyardExile(replacement) => {
                 if was_card {
                     self.link_exile_to_ability(

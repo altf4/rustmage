@@ -207,3 +207,167 @@ fn separate_produced_type_choices_keep_both_exact_providers_on_rollback() {
     assert_eq!(live_mana(&indexed, p, first_ref), None);
     assert_eq!(live_mana(&indexed, p, second_ref), None);
 }
+
+const MANA_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    ..LAND
+};
+
+const MANA_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Granted(&TriggerCondition::OncePerTurn(
+            &TriggerCondition::ManaAbilityResolved,
+        )),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCountersScaled {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::ManaAbilityOutput,
+        }],
+    }],
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledCreatureTrigger {
+            ability: 0,
+            other: false,
+            nontoken: false,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn mana_activation(card: CardId) -> Action {
+    Action::ActivateMana {
+        card,
+        ability: 0,
+        payment: [0; 6],
+        counter_payment: Counters::default(),
+        production: BLUE_GREEN,
+    }
+}
+
+fn settle_mana_triggers(game: &mut Game) {
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(game, |action| matches!(action, Action::PutTrigger { .. }));
+    }
+    settle(game);
+}
+
+#[test]
+fn resolved_mana_counts_each_creatures_output_and_each_exact_grant() {
+    let mana_creature = Card::GrizzlyBears;
+    let observer = Card::HillGiant;
+    let _rules =
+        fixture_rules::activate(&[(mana_creature, &MANA_CREATURE), (observer, &MANA_OBSERVER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first_grant = spawn(&mut game, p, observer, Zone::Battlefield);
+    spawn(&mut game, p, observer, Zone::Battlefield);
+    let creature = spawn(&mut game, p, mana_creature, Zone::Battlefield);
+    let bonus = put(&mut game, p, "Badgermole Cub", Zone::Battlefield);
+    let opponent = spawn(&mut game, p.other(), mana_creature, Zone::Battlefield);
+    let land = put(&mut game, p, "Forest", Zone::Battlefield);
+
+    let activation = mana_activation(creature);
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == activation)
+        .unwrap();
+    let revision = game.revision();
+    let mut indexed = game.clone();
+    act(&mut game, activation.clone());
+    indexed.apply_index(p, revision, index).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    for branch in [&mut game, &mut indexed] {
+        settle_mana_triggers(branch);
+        assert_eq!(branch.counter_count(creature, CounterKind::PlusOne), 4);
+        assert_eq!(branch.counter_count(bonus, CounterKind::PlusOne), 2);
+    }
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, activation.clone());
+    settle_mana_triggers(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    game.untap_objects(&[creature], untap_rules::UntapCause::Effect);
+    act(&mut game, activation.clone());
+    assert!(game.state.stack.is_empty());
+    act(&mut game, Action::TapMana { card: land });
+    assert!(game.state.stack.is_empty());
+    act(&mut game, Action::Pass);
+    act(&mut game, mana_activation(opponent));
+    assert!(game.state.stack.is_empty());
+    act(&mut game, Action::Pass);
+
+    let original = game.object_ref(first_grant);
+    game.move_object(first_grant, Zone::Exile);
+    game.move_object(first_grant, Zone::Battlefield);
+    assert_ne!(game.object_ref(first_grant), original);
+    game.untap_objects(&[creature], untap_rules::UntapCause::Effect);
+    act(&mut game, activation);
+    game.move_object(first_grant, Zone::Graveyard);
+    settle_mana_triggers(&mut game);
+    assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 6);
+    assert_eq!(game.counter_count(bonus, CounterKind::PlusOne), 3);
+    assert_eq!(game.counter_count(opponent, CounterKind::PlusOne), 0);
+}
+
+#[test]
+fn mana_trigger_waits_for_cast_completion_and_survives_retained_mana() {
+    let mana_creature = Card::GrizzlyBears;
+    let observer = Card::HillGiant;
+    let spell = card("Cancel");
+    let _rules = fixture_rules::activate(&[
+        (mana_creature, &MANA_CREATURE),
+        (observer, &MANA_OBSERVER),
+        (spell, &SPELL),
+    ]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
+    spawn(&mut game, p, observer, Zone::Battlefield);
+    let creature = spawn(&mut game, p, mana_creature, Zone::Battlefield);
+    let cast = spawn(&mut game, p, spell, Zone::Hand);
+    game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+        game.state.clone(),
+        p,
+        cast,
+    )));
+    act(&mut game, Action::AnnounceCast { card: cast });
+    act(&mut game, mana_activation(creature));
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.state.pending_triggers.len(), 1);
+
+    let mut paid = game.clone();
+    pay(&mut paid);
+    assert_eq!(paid.state.stack.len(), 2);
+    assert_eq!(paid.state.stack[0].kind, StackKind::Spell);
+    assert!(matches!(
+        paid.state.stack[1].kind,
+        StackKind::TriggeredAbility { .. }
+    ));
+    settle(&mut paid);
+    assert_eq!(paid.counter_count(creature, CounterKind::PlusOne), 2);
+
+    game.finish_cast_rollback(false);
+    let mut reverse = game.clone();
+    act(&mut reverse, Action::ChooseManaRollback { keep: false });
+    assert_eq!(reverse.object_view(cast).zone, Zone::Hand);
+    assert_eq!(reverse.counter_count(creature, CounterKind::PlusOne), 0);
+    assert!(reverse.state.stack.is_empty());
+    act(&mut reverse, mana_activation(creature));
+    settle_mana_triggers(&mut reverse);
+    assert_eq!(reverse.counter_count(creature, CounterKind::PlusOne), 2);
+
+    act(&mut game, Action::ChooseManaRollback { keep: true });
+    assert_eq!(game.object_view(cast).zone, Zone::Hand);
+    settle_mana_triggers(&mut game);
+    assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 2);
+    game.untap_objects(&[creature], untap_rules::UntapCause::Effect);
+    act(&mut game, mana_activation(creature));
+    assert!(game.state.stack.is_empty());
+}

@@ -177,7 +177,7 @@ impl Announcement {
                     .first()
                     .copied()
             }
-            CastMethod::Miracle => self.origin_alternative_cost,
+            CastMethod::Miracle | CastMethod::Madness => self.origin_alternative_cost,
             CastMethod::Foretell => self.item.source?.card.foretell_cost(),
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
             CastMethod::WebSlinging => self.origin_alternative_cost,
@@ -308,6 +308,7 @@ impl Announcement {
                     | CastMethod::GrantedZeroFlashback
                     | CastMethod::GrantedFixedFlashback(_)
                     | CastMethod::Miracle
+                    | CastMethod::Madness
                     | CastMethod::WebSlinging
                     | CastMethod::BeamMeUp
                     | CastMethod::BeamMeUpGranted(_) => {
@@ -515,10 +516,13 @@ impl Announcement {
                 if self
                     .item
                     .cast
-                    .is_some_and(|c| c.method == CastMethod::Miracle) =>
+                    .is_some_and(|c| c.method.uses_resolution_alternative()) =>
             {
-                std::iter::once(self.origin_alternative_cost.expect("miracle cost"))
-                    .chain([].iter().copied())
+                std::iter::once(
+                    self.origin_alternative_cost
+                        .expect("resolution alternative cost"),
+                )
+                .chain([].iter().copied())
             }
             StackKind::Spell
                 if self
@@ -1124,7 +1128,7 @@ struct TargetSourceCharacteristics<'a> {
     target_lki: Option<SourceTargetLki>,
     attachment: Option<ObjectRef>,
     spell: Option<Card>,
-    chosen_creature_type: Option<Option<crate::cards::CreatureType>>,
+    source_quantities: Option<&'a SourceQuantityView>,
     event_object: Option<&'a EventObjectView>,
     damaged_player: Option<Player>,
     acquired_link_cohort: Option<u64>,
@@ -1138,7 +1142,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             target_lki: None,
             attachment: None,
             spell: Some(definition),
-            chosen_creature_type: None,
+            source_quantities: None,
             event_object: None,
             damaged_player: None,
             acquired_link_cohort: None,
@@ -1155,10 +1159,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             target_lki: source.target_lki,
             attachment: item.source_attachment,
             spell: (item.kind == StackKind::Spell).then_some(source.card),
-            chosen_creature_type: item
-                .source_quantity_lki
-                .as_ref()
-                .map(|facts| facts.chosen_creature_type),
+            source_quantities: item.source_quantity_lki.as_deref(),
             event_object: item.event_object.as_deref(),
             damaged_player: item.damage_event.map(|event| event.player),
             acquired_link_cohort: item.linked_activation_cohort(),
@@ -2262,19 +2263,30 @@ impl Game {
                 })
         };
         let monocolored = keywords.contains(Keywords::HEXPROOF_MONOCOLORED);
+        let multicolored = keywords.contains(Keywords::HEXPROOF_MULTICOLORED);
+        let instants = keywords.contains(Keywords::HEXPROOF_INSTANTS);
         let hexproof_colors = keywords.hexproof_colors()
             | if keywords.contains(Keywords::HEXPROOF_OWN_COLORS) {
                 world.colors(id)
             } else {
                 0
             };
-        if filters().next().is_none() && !monocolored && hexproof_colors == 0 {
+        if filters().next().is_none()
+            && !monocolored
+            && !multicolored
+            && !instants
+            && hexproof_colors == 0
+        {
             return false;
         }
         let Some((colors, kinds)) = self.target_source_qualities(source, qualification) else {
             return false;
         };
-        if (monocolored && colors.count_ones() == 1) || hexproof_colors & colors != 0 {
+        if (monocolored && colors.count_ones() == 1)
+            || (multicolored && colors.count_ones() >= 2)
+            || (instants && Card::kinds_are_instant(kinds))
+            || hexproof_colors & colors != 0
+        {
             return true;
         }
         let query = characteristic_query::CharacteristicQuery::in_world(world);
@@ -2681,7 +2693,8 @@ impl Game {
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
                     TargetPredicate::SourceChosenCreatureType => {
                         let chosen = qualification
-                            .and_then(|row| row.chosen_creature_type)
+                            .and_then(|row| row.source_quantities)
+                            .map(|facts| facts.chosen_creature_type)
                             .unwrap_or_else(|| match world.entry_value(source) {
                                 Some(EntryChoiceValue::CreatureType(kind)) => Some(kind),
                                 _ => None,
@@ -2703,6 +2716,19 @@ impl Game {
                     TargetPredicate::ManaValueAtMostLifeGained => {
                         u128::from(world.mana_value(id))
                             <= self.state.players[controller.index()].life_gained_this_turn
+                    }
+                    TargetPredicate::ManaValueLessThanSourcePower => {
+                        let power = if lookup(source.card).is_some_and(|object| {
+                            object.zone == Zone::Battlefield
+                                && world.reference(source.card) == source
+                        }) {
+                            (world.kinds(source.card) & 1 != 0).then(|| world.power(source.card))
+                        } else {
+                            qualification
+                                .and_then(|facts| facts.source_quantities)
+                                .and_then(|facts| facts.power)
+                        };
+                        power.is_some_and(|power| i128::from(world.mana_value(id)) < power)
                     }
                     TargetPredicate::CrewedSourceThisTurn => self
                         .crew_contributors(source)
@@ -3405,7 +3431,7 @@ impl Game {
     }
 
     pub(super) fn origin_alternative_cost_for(&self, item: &SpellView) -> Option<ManaCost> {
-        self.miracle_cost_for(item).or_else(|| {
+        self.resolution_alternative_cost_for(item).or_else(|| {
             let cast = item.cast?;
             if cast.method == CastMethod::Sneak && cast.origin == Zone::Graveyard {
                 self.granted_sneak_cost(item.controller, item.source?.card)

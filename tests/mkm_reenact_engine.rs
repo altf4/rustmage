@@ -34,6 +34,31 @@ const NO_EXILE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const ATTACK_REPLAY: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::Filtered {
+                base: &TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    kinds: 0,
+                    relation: -1,
+                    other: false,
+                    nonland: true,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                predicate: &TargetPredicate::WithoutKinds(1),
+            },
+            predicate: &TargetPredicate::ManaValueLessThanSourcePower,
+        })),
+        program: &[Instruction::ExileTargetCopyCastFree],
+    }],
+    ..CardRules::EMPTY
+};
+
 fn target(card: CardId) -> Action {
     Action::ChooseTarget {
         target: Target::Card(card),
@@ -54,6 +79,66 @@ fn offer(game: &mut Game, player: Player, origin: Zone) -> ObjectRef {
     assert_eq!(offer.origin, origin);
     assert_eq!(offer.remaining.len(), 1);
     offer.remaining[0]
+}
+
+#[test]
+fn attack_target_rechecks_strict_live_power_and_freezes_power_before_departure() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ATTACK_REPLAY)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let helix = put(&mut game, opponent, "Lightning Helix", Zone::Graveyard);
+    let same_value = put(&mut game, player, "Divination", Zone::Graveyard);
+    let creature = put(&mut game, opponent, "Llanowar Elves", Zone::Graveyard);
+    let land = put(&mut game, player, "Mountain", Zone::Graveyard);
+    let debuff = put(&mut game, opponent, "Fleeting Distraction", Zone::Hand);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    if matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    for ineligible in [same_value, creature, land] {
+        reject(&mut game, target(ineligible));
+    }
+    act(&mut game, target(helix));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+
+    let mut shrunk = game.clone();
+    if shrunk.actor() != Some(opponent) {
+        act(&mut shrunk, Action::Pass);
+    }
+    cast(&mut shrunk, debuff, Some(Target::Card(source)));
+    act(&mut shrunk, Action::Pass);
+    act(&mut shrunk, Action::Pass);
+    assert_eq!(stats(&shrunk, source).0, 2);
+    let mut departed = shrunk.clone();
+    departed.move_object(source, Zone::Graveyard);
+    let mut phased = shrunk.clone();
+    phased.phase_out_batch(&[source]);
+    let mut stale_target = game.clone();
+    stale_target.move_object(helix, Zone::Hand);
+    stale_target.move_object(helix, Zone::Graveyard);
+    for branch in [&mut shrunk, &mut departed, &mut phased, &mut stale_target] {
+        settle(branch);
+        assert_eq!(branch.object_view(helix).zone, Zone::Graveyard);
+    }
+
+    // With power still three on departure, that same target remains legal.
+    game.move_object(source, Zone::Graveyard);
+    let copy = offer(&mut game, player, Zone::Exile);
+    assert_eq!(game.object_view(helix).zone, Zone::Exile);
+    assert_eq!(
+        game.object_view(copy.card).card,
+        game.object_view(helix).card
+    );
+    act(&mut game, Action::FinishResolutionCasts);
+    assert_eq!(game.object_view(helix).zone, Zone::Exile);
+    assert_eq!(game.object_view(copy.card).zone, Zone::Outside);
 }
 
 #[test]

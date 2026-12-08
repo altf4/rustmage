@@ -498,7 +498,7 @@ impl Serialize for GrantedSubtypes {
 // 492369c7844b8d76479f0393ff9eb6b0b0cf30d7, SubType.java SHA256
 // be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) const PLANESWALKER_TYPES: &[&str] = &[
+pub(crate) const PLANESWALKER_TYPES: &[&str] = &[
     "Ajani",
     "Aminatou",
     "Angrath",
@@ -1188,12 +1188,18 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     }
     // CR 205.1a: a card-type replacement suppresses correlated subtypes
     // only while the corresponding card type is absent.
-    if world.roles().is_some_and(|roles| {
-        roles.animations.iter().any(|row| {
-            row.object == reference
-                && (row.creature_only || row.artifact_noncreature || row.enchantment_noncreature)
+    if characteristic_layers::loyalty_creature_applications(world, id)
+        .next()
+        .is_some()
+        || world.roles().is_some_and(|roles| {
+            roles.animations.iter().any(|row| {
+                row.object == reference
+                    && (row.creature_only
+                        || row.artifact_noncreature
+                        || row.enchantment_noncreature)
+            })
         })
-    }) {
+    {
         mask.card_types = Some(kinds(id, target));
     }
     if mask.added_cave && kinds(id, target) & 2 == 0 {

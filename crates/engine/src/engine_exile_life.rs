@@ -109,6 +109,7 @@ impl Game {
                         exile_on_graveyard: false,
                         life_instead_of_mana: true,
                         without_paying_mana_cost: false,
+                        free_cast_subtype: None,
                         airbend: false,
                         waterbend: false,
                         requires_subtype: None,

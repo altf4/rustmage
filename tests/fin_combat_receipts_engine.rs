@@ -533,3 +533,84 @@ fn declined_hand_and_land_steps_keep_a_private_choice_when_no_land_qualifies() {
     act(&mut game, Action::FinishLibrarySelection);
     assert_eq!(game.object_view(card).zone, Zone::Graveyard);
 }
+
+const ATTACKING_HAND_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledCreatureAttacksOrEntersAttacking,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::MayPayMana {
+                cost: ManaCost {
+                    colored: [0, 0, 0, 1, 0, 0],
+                    generic: 1,
+                },
+                skip: 1,
+            },
+            Instruction::PutHandCreatureAttackingBelowEventManaValue,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attacking_entries_trigger_again_and_use_the_exact_event_creatures_mana_value() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ATTACKING_HAND_OBSERVER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let declared = put(&mut game, player, "Solemn Simulacrum", Zone::Battlefield);
+    let equal = put(&mut game, player, "Solemn Simulacrum", Zone::Hand);
+    let first = put(&mut game, player, "Bear Cub", Zone::Hand);
+    let second = put(&mut game, player, "Llanowar Elves", Zone::Hand);
+    let lands = [
+        "Mountain", "Forest", "Mountain", "Forest", "Mountain", "Forest",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Battlefield));
+    game.begin_step(Step::BeginCombat);
+    declare(&mut game, &[declared]);
+    assert_eq!(game.state.stack.len(), 1);
+    game.move_object(declared, Zone::Exile);
+
+    pass_pair(&mut game);
+    for card in lands[..2].iter().copied() {
+        act(&mut game, Action::TapMana { card });
+    }
+    choose(&mut game, |action| {
+        matches!(action, Action::PayResolutionMana { .. })
+    });
+    let object = game.object_ref(equal);
+    reject(&mut game, Action::PutHandCreature { object });
+    let object = game.object_ref(first);
+    let action = Action::PutHandCreature { object };
+    let rev = game.revision();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, rev, index).unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert!(game.object_view(first).attacking);
+    assert!(game.object_view(first).tapped);
+    assert_eq!(game.state.stack.len(), 1);
+
+    pass_pair(&mut game);
+    for card in lands[2..4].iter().copied() {
+        act(&mut game, Action::TapMana { card });
+    }
+    choose(&mut game, |action| {
+        matches!(action, Action::PayResolutionMana { .. })
+    });
+    let object = game.object_ref(second);
+    act(&mut game, Action::PutHandCreature { object });
+    assert!(game.object_view(second).attacking);
+    assert_eq!(game.state.stack.len(), 1);
+
+    pass_pair(&mut game);
+    act(&mut game, Action::DeclineResolutionMana);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.object_view(equal).zone, Zone::Hand);
+}

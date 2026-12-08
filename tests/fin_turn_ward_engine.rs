@@ -167,3 +167,99 @@ fn the_grants_disappear_on_the_opponents_turn() {
     target_from_opponent(&mut game, target);
     assert_eq!(game.state.stack.len(), 1);
 }
+
+const FILTERED_GROUPS: &[StaticAbilityGroup] = &[
+    StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledPermanentWard {
+            filter: ControlledPermanentFilter {
+                subtype: Some("Goblin"),
+                ..ControlledPermanentFilter::ANY
+            },
+            other: true,
+            ability: 0,
+        }],
+    },
+    StaticAbilityGroup {
+        line: 2,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledPermanentWard {
+            filter: ControlledPermanentFilter {
+                legendary: true,
+                ..ControlledPermanentFilter::ANY
+            },
+            other: false,
+            ability: 0,
+        }],
+    },
+];
+const FILTERED_PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    static_groups: FILTERED_GROUPS,
+    extras: &CardExtras {
+        static_ability_groups: FILTERED_GROUPS,
+        ..CardExtras::EMPTY
+    },
+    triggers: SOURCE.triggers,
+    ..CardRules::EMPTY
+};
+const BOUNCE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 0,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[Instruction::ReturnToHand],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn filtered_ward_qualifies_legendary_lands_and_other_kindred_permanents() {
+    let carrier = Card::from_name("Boggart Cursecrafter").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (carrier, &FILTERED_PROVIDER),
+        (Card::from_name("Opt").unwrap(), &BOUNCE),
+    ]);
+    let defender = Player::P1;
+    let attacker = defender.other();
+    let mut base = scenario(attacker);
+    let source = spawn(&mut base, defender, carrier, Zone::Battlefield);
+    let kindred = put(&mut base, defender, "Boggart Mischief", Zone::Battlefield);
+    assert!(!base.is_creature(kindred));
+    let legendary = put(&mut base, defender, "Three Tree City", Zone::Battlefield);
+    let ordinary = put(&mut base, defender, "Forest", Zone::Battlefield);
+    for (target, should_trigger) in [
+        (source, false),
+        (kindred, true),
+        (legendary, true),
+        (ordinary, false),
+    ] {
+        let mut game = base.clone();
+        let spell = put(&mut game, attacker, "Opt", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(target)));
+        assert_eq!(game.state.stack.len(), if should_trigger { 2 } else { 1 });
+        if !should_trigger {
+            continue;
+        }
+        let ward = game.state.stack.last().unwrap();
+        assert_eq!(ward.source.unwrap().object, game.object_ref(target));
+        assert_eq!(
+            ward.attachment_trigger.as_ref().unwrap().grantor,
+            game.object_ref(source)
+        );
+        game.move_object(source, Zone::Exile);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::DeclineResolutionMana);
+        assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(target).zone, Zone::Battlefield);
+    }
+}

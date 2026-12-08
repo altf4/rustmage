@@ -209,8 +209,9 @@ impl Game {
         if remaining.is_empty() {
             return false;
         }
-        self.offer_exiled_cards_with_paid_rules(
+        self.offer_cards_with_paid_rules(
             item.controller,
+            Zone::Exile,
             remaining,
             Some(1),
             ResolutionPaidCast {

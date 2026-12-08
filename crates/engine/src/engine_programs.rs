@@ -97,6 +97,7 @@ pub(super) struct Resolution {
     pub selected_discards: [Vec<CardId>; 2],
     pub milled: Vec<ObjectRef>,
     pub(super) discarded_card: Option<ObjectRef>,
+    pub(super) discarded_kinds: u16,
     pub milled_selection: Option<Box<super::milled_selection::MilledSelection>>,
     pub library: Option<Box<LibraryChoice>>,
     pub selection: Option<Box<super::library_selection::LibrarySelection>>,
@@ -479,6 +480,7 @@ impl Game {
                     matches!(
                         a.condition.event(),
                         TriggerCondition::LifeLost { .. }
+                            | TriggerCondition::LifeLostExactly { .. }
                             | TriggerCondition::LifeGainedOrLostOwnTurn
                     )
                 })
@@ -488,11 +490,16 @@ impl Game {
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let matched = match ability.condition.event() {
-                    TriggerCondition::LifeLost { relation } => match relation {
-                        CastRelation::You => source.controller == player,
-                        CastRelation::Opponent => source.controller != player,
-                        CastRelation::Any => true,
-                    },
+                    TriggerCondition::LifeLost { relation } => {
+                        relation.matches(source.controller, player)
+                    }
+                    TriggerCondition::LifeLostExactly {
+                        relation,
+                        amount: expected,
+                    } => {
+                        amount == i128::from(expected)
+                            && relation.matches(source.controller, player)
+                    }
                     TriggerCondition::LifeGainedOrLostOwnTurn => {
                         source.controller == player && active == player
                     }
@@ -1182,6 +1189,7 @@ impl Game {
                     | TriggerCondition::CreatureAbilityActivated
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NonmanaAbilityActivated
+                    | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::DelayedExhaustAbilityActivated
@@ -1230,6 +1238,7 @@ impl Game {
                     | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
                     | TriggerCondition::BecomesClassLevel(_)
                     | TriggerCondition::SelfDiscarded
+                    | TriggerCondition::Madness
                     | TriggerCondition::SelfCycled
                     | TriggerCondition::Discarded { .. }
                     | TriggerCondition::DiscardedKinds { .. }
@@ -1287,6 +1296,7 @@ impl Game {
                     | TriggerCondition::SacrificedByAny { .. }
                     | TriggerCondition::LifeGained { .. }
                     | TriggerCondition::LifeLost { .. }
+                    | TriggerCondition::LifeLostExactly { .. }
                     | TriggerCondition::LifeGainedOrLostOwnTurn
                     | TriggerCondition::SelfCountersAdded { .. }
                     | TriggerCondition::FirstSelfCountersAddedThisTurn { .. }
@@ -1358,6 +1368,7 @@ impl Game {
                     | TriggerCondition::SelfCast
                     | TriggerCondition::SpellCast { .. }
                     | TriggerCondition::SpellCastOrLandPlayed
+                    | TriggerCondition::SpellCastOrLandPlayedBy(_)
                     | TriggerCondition::ModalSpellCastByYou
                     | TriggerCondition::FaceDilemma(_)
                     | TriggerCondition::ManaSpentForSpell
@@ -1449,6 +1460,9 @@ impl Game {
                                 .is_some_and(|cast| cast.controller == source.controller)
                     }
                     TriggerCondition::CreatureEntersYou => yours && entered.is_creature(),
+                    TriggerCondition::ControlledCreatureAttacksOrEntersAttacking => {
+                        yours && entered.is_creature() && entered.attacking
+                    }
                     TriggerCondition::LandEntersYou => yours && entered.kinds & 2 != 0,
                     TriggerCondition::OtherArtifactEntersYou => {
                         yours && !same && entered.kinds & 16 != 0
@@ -1589,14 +1603,15 @@ impl Game {
         {
             self.bind_trigger_damage_actor(recipient);
         }
-        if self
+        let ability = self
             .state
             .pending_triggers
             .last()
             .unwrap()
-            .triggered_ability()
-            .targets
-            .reads_event_mana_value()
+            .triggered_ability();
+        if ability.targets.reads_event_mana_value()
+            || ability.condition.event()
+                == TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
         {
             self.bind_zone_event_mana_value(event);
         }
@@ -1766,12 +1781,17 @@ impl Game {
         {
             return false;
         }
+        let grantor = event
+            .as_ref()
+            .filter(|event| event.granted)
+            .map(|event| event.grantor);
         if matches!(
             definition.triggers()[index].program.first(),
             Some(
                 Instruction::IfOptionalAbilityUnused { .. }
                     | Instruction::MayOncePerTurn { .. }
                     | Instruction::MayCopyOncePerTurn { .. }
+                    | Instruction::MayCopyNonlegendaryPermanentOncePerTurn { .. }
                     | Instruction::LookLibraryTopMayCastFreeOncePerTurn
             )
         ) && self.state.triggered_this_turn.contains(&TriggerUse {
@@ -1779,6 +1799,7 @@ impl Game {
             ability: u16::try_from(index).expect("ability index"),
             origin: ability_origin,
             acquired_link_cohort,
+            grantor,
             controller: Some(source.controller),
         }) {
             return false;
@@ -1793,6 +1814,7 @@ impl Game {
                     ability: u16::try_from(index).expect("ability index"),
                     origin: ability_origin,
                     acquired_link_cohort,
+                    grantor,
                     controller: None,
                 };
                 if self.state.triggered_this_turn.contains(&used) {
@@ -2365,11 +2387,13 @@ impl Game {
             .turn_facts
             .played_from_outside_own_hand |= origin != (Zone::Hand, true);
         for (source, grant) in self.indexed_trigger_sources(&self.state.cast_sources) {
-            if source.controller != player {
-                continue;
-            }
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                if ability.condition.event() == TriggerCondition::SpellCastOrLandPlayed
+                let relation = match ability.condition.event() {
+                    TriggerCondition::SpellCastOrLandPlayed => CastRelation::You,
+                    TriggerCondition::SpellCastOrLandPlayedBy(relation) => relation,
+                    _ => continue,
+                };
+                if relation.matches(source.controller, player)
                     && ability.condition.matches_play_origin(Some(origin))
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
@@ -2594,6 +2618,13 @@ impl Game {
                         filter: CastFilter::Any,
                         ordinal: None,
                     },
+                    TriggerCondition::SpellCastOrLandPlayedBy(relation) => {
+                        TriggerCondition::SpellCast {
+                            relation,
+                            filter: CastFilter::Any,
+                            ordinal: None,
+                        }
+                    }
                     event => event,
                 };
                 if let TriggerCondition::SpellCast {
@@ -2602,12 +2633,7 @@ impl Game {
                     ordinal: wanted,
                 } = event
                 {
-                    let related = match relation {
-                        CastRelation::You => source.controller == caster,
-                        CastRelation::Opponent => source.controller != caster,
-                        CastRelation::Any => true,
-                    };
-                    if related
+                    if relation.matches(source.controller, caster)
                         && (!matches!(
                             ability.condition.event(),
                             TriggerCondition::SpellCastUsingSourceMana(_)
@@ -3170,6 +3196,7 @@ impl Game {
                 }
                 let each_attacker = match condition {
                     TriggerCondition::ControlledCreatureAttacks
+                    | TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks => {
                         Some(AttackRequirement::Any)
                     }
@@ -3211,8 +3238,15 @@ impl Game {
                             continue;
                         }
                         let object = self.object_ref(attacker.card);
-                        let facts =
-                            EventObjectFacts::DamageActor(self.damage_source(attacker.card));
+                        let facts = if condition
+                            == TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
+                        {
+                            EventObjectFacts::BattlefieldManaValue(
+                                self.object_mana_value(attacker.card),
+                            )
+                        } else {
+                            EventObjectFacts::DamageActor(self.damage_source(attacker.card))
+                        };
                         if self.queue_attack_trigger(&source, index) {
                             let trigger = self.state.pending_triggers.last_mut().unwrap();
                             if matches!(
@@ -4371,6 +4405,7 @@ impl Game {
             selected_discards: [Vec::new(), Vec::new()],
             milled: Vec::new(),
             discarded_card: None,
+            discarded_kinds: 0,
             milled_selection: None,
             library: None,
             selection: None,
@@ -4801,6 +4836,11 @@ impl Game {
                     .retain(|bound| bound.group == resolution.target_group);
             }
             match instruction {
+                Instruction::OfferMadnessCast(cost) => {
+                    if self.offer_madness_cast(&item, cost) {
+                        return;
+                    }
+                }
                 Instruction::OfferMiracleCast(cost) => {
                     if self.offer_miracle_cast(&item, cost) {
                         return;
@@ -4933,6 +4973,9 @@ impl Game {
                 Instruction::ExileTargetsLinkedToSource
                 | Instruction::ExileAllTargetsLinkedToSource => {
                     self.exile_targets_linked(&item, false);
+                }
+                Instruction::ExileTargetsLinkedRememberGreatestManaValue => {
+                    self.exile_targets_linked_remember_greatest_mana_value(&item);
                 }
                 Instruction::ExileControllerLibraryTopLinked(amount)
                 | Instruction::ExileControllerLibraryTopLinkedFaceDown(amount) => {
@@ -5156,6 +5199,12 @@ impl Game {
                     blueprint_group,
                     keywords,
                 ),
+                Instruction::CopyEnteringOnSourceUntilEndKeepingName => {
+                    self.copy_entering_on_source_until_end_keeping_name(&item);
+                }
+                Instruction::RevealTopCopyCreatureOnSourceUntilEnd(keywords) => {
+                    self.reveal_top_copy_creature_on_source_until_end(&item, keywords);
+                }
                 Instruction::CopyEnteringPermanentThenAnimate(spec) => {
                     self.copy_entering_then_animate(&item, spec);
                 }
@@ -6401,6 +6450,20 @@ impl Game {
                         }),
                     );
                 }
+                Instruction::AddTurnColorlessManaExceptNonArtifactSpells(amount) => {
+                    let amount = u32::try_from(self.item_amount(amount, &item))
+                        .capacity("mana representation exhausted");
+                    self.add_quality_mana(
+                        item.controller,
+                        [0, 0, 0, 0, 0, amount],
+                        Some(mana_lots::Quality {
+                            retention: crate::cards::ManaRetention::Turn,
+                            restriction: mana_lots::ManaRestrictionView::ExceptNonArtifactSpells,
+                            producer: item.source.map(|source| source.object),
+                            ..mana_lots::Quality::ORDINARY
+                        }),
+                    );
+                }
                 Instruction::AddCombatRed(amount) => {
                     self.add_combat_red(item.controller, u128::from(amount));
                     self.record_bend(item.controller, bending::BendKind::Fire);
@@ -6786,6 +6849,9 @@ impl Game {
                 }
                 Instruction::ReturnDelayedBattlefieldObjectsToHand => {
                     self.return_delayed_battlefield_objects_to_hand(&item);
+                }
+                Instruction::ReturnDelayedExiledPermanentsToOwners => {
+                    self.return_delayed_exiled_permanents_to_owners(&item);
                 }
                 Instruction::RemoveDelayedObjectCounters { kind, amount } => {
                     self.remove_delayed_object_counters(&item, kind, u64::from(amount));
@@ -7286,6 +7352,9 @@ impl Game {
                 Instruction::DestroyCreaturesWithoutKinds(excluded) => {
                     self.destroy_creatures_without_kinds(excluded);
                 }
+                Instruction::DestroyOtherDamagedCreatures => {
+                    self.destroy_other_damaged_creatures(item.source.map(|source| source.object));
+                }
                 Instruction::PhaseOutAll(kinds) => self.phase_out_all(kinds),
                 Instruction::ReturnOwnedGraveyardNonlandPermanents => {
                     self.return_owned_graveyard_permanents(&item, 1 | 16 | 32 | 64 | 256, 2, false);
@@ -7312,6 +7381,9 @@ impl Game {
                     maximum_mana_value,
                 } => self.return_graveyard_creatures(&item, players, maximum_mana_value),
                 Instruction::DestroyTargetNameGroup => self.destroy_target_name_group(&item),
+                Instruction::ReturnPermanentsWithoutKinds(excluded) => {
+                    self.return_permanents_without_kinds(excluded);
+                }
                 Instruction::ReturnBattlefield {
                     filters,
                     attacking,
@@ -7419,7 +7491,10 @@ impl Game {
                 Instruction::ExileDiscardedWithStash => self.exile_discarded_with_stash(&item),
                 Instruction::ExileHandDraw => self.exile_hand_draw(&item),
                 Instruction::GrantExiledResultPlay { next_turn } => {
-                    self.grant_exiled_result_play(item.controller, next_turn);
+                    self.grant_exiled_result_play(item.controller, next_turn, None);
+                }
+                Instruction::GrantExiledResultPlayWithFreeSubtype(subtype) => {
+                    self.grant_exiled_result_play(item.controller, false, Some(subtype));
                 }
                 Instruction::GrantExiledResultFlexiblePlay
                 | Instruction::GrantExiledResultFlexibleCast => {
@@ -7434,6 +7509,7 @@ impl Game {
                         ExilePlayExpiry::EndOfNextTurn,
                         true,
                         false,
+                        None,
                     );
                 }
                 Instruction::GrantExiledResultFlexiblePlayUntilNextEndStep
@@ -7443,6 +7519,7 @@ impl Game {
                         ExilePlayExpiry::StartOfNextEndStep(item.controller),
                         false,
                         instruction == Instruction::GrantExiledResultFlexiblePlayUntilNextEndStep,
+                        None,
                     );
                 }
                 Instruction::MayExileDiscardedPlay { .. } => {
@@ -7511,7 +7588,7 @@ impl Game {
                 }
                 Instruction::ExileTargetCopyCastPaid => {
                     self.state.resolving.as_mut().unwrap().moved_count = Some(0);
-                    if self.exile_targets_copy_offer_paid_cast(&item, Some(1)) {
+                    if self.exile_target_copy_offer_paid_cast(&item) {
                         return;
                     }
                 }
@@ -7880,6 +7957,14 @@ impl Game {
                 Instruction::CastLibraryTopUpToAttackingPower(amount) => {
                     self.cast_library_by_attacking_power(&item, amount);
                     return;
+                }
+                Instruction::CastLibraryTopBelowManaValue(amount) => {
+                    if self.cast_library_top_below_mana_value(
+                        item.controller,
+                        self.item_amount(amount, &item),
+                    ) {
+                        return;
+                    }
                 }
                 Instruction::CastFilteredHandFree(_) => {
                     self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
@@ -9185,7 +9270,8 @@ impl Game {
                     self.damage_divided(&item)
                 }
                 Instruction::DistributeCounters { kind, .. }
-                | Instruction::DistributeCountersX { kind } => {
+                | Instruction::DistributeCountersX { kind }
+                | Instruction::DistributeCountersScaled { kind, .. } => {
                     self.distribute_counters(&item, kind)
                 }
                 Instruction::DistributeCountersAmongPermanents {
@@ -9193,14 +9279,18 @@ impl Game {
                     kind,
                     filter,
                 } => {
-                    if self.start_effect_choice(
-                        &item,
-                        EffectChoiceKind::CounterDistribution { kind, filter },
-                        PlayerSet::Controller,
-                        evidence::cost(0).filter,
-                        total,
-                        None,
-                    ) {
+                    if self.start_counter_distribution(&item, u32::from(total), kind, filter) {
+                        return;
+                    }
+                }
+                Instruction::DistributeCountersAmongPermanentsScaled {
+                    total,
+                    kind,
+                    filter,
+                } => {
+                    let amount = u32::try_from(self.item_amount(total, &item))
+                        .capacity("counter distribution quantity exhausted");
+                    if self.start_counter_distribution(&item, amount, kind, filter) {
                         return;
                     }
                 }
@@ -9830,6 +9920,7 @@ impl Game {
                         | ManaProduction::MonocoloredPermanentColors
                         | ManaProduction::CraftMaterialColors
                         | ManaProduction::LinkedExileCardColor
+                        | ManaProduction::SourceColorsWithOtherActivation
                         | ManaProduction::DistinctCreaturePowers
                         | ManaProduction::CountSubtype { .. }
                         | ManaProduction::SourcePower { .. }
@@ -9967,7 +10058,27 @@ impl Game {
                     types,
                     colors,
                     base,
-                } => self.set_creature_form(&item, types, colors, base),
+                } => self.change_target_forms_scaled(
+                    &item,
+                    crate::cards::AnimationCreatureTypes::Named(types),
+                    colors,
+                    base,
+                    Keywords::NONE,
+                    characteristic_layers::AnimationTypeMode::PreserveCardTypes,
+                ),
+                Instruction::AnimateTargetsScaled {
+                    creature_types,
+                    colors,
+                    size,
+                    keywords,
+                } => self.change_target_forms_scaled(
+                    &item,
+                    creature_types,
+                    colors,
+                    size,
+                    keywords,
+                    characteristic_layers::AnimationTypeMode::AddCreature,
+                ),
                 Instruction::MoveCountersFromSource { kind, amount } => {
                     self.move_counters_from_source(&item, kind, amount)
                 }
@@ -10614,6 +10725,9 @@ impl Game {
                 Instruction::ExileEachTopPlayOwnAndLesserFree => {
                     self.exile_each_top_play_own_and_lesser_free(item.controller);
                 }
+                Instruction::ExileEachTopPlayUntilControllersNextEndStep => {
+                    self.exile_each_top_play_until_next_end_step(item.controller);
+                }
                 Instruction::ExileTopPlayUntilNextEndStep(amount) => {
                     self.exile_top_play_until_next_end_step(item.controller, u128::from(amount));
                 }
@@ -10635,6 +10749,11 @@ impl Game {
                         item.controller,
                         matches!(instruction, Instruction::ExileUntilNonlandCastThisTurn),
                     );
+                }
+                Instruction::ExileEachUntilNonlandCastRemainingFree { maximum_casts } => {
+                    if self.start_exile_each_until_nonland_casts(&item, maximum_casts) {
+                        return;
+                    }
                 }
                 Instruction::ExileUntilNonlandGrantCopyCast { ability } => {
                     self.exile_until_nonland_grant_copy_cast(&item, ability);
@@ -11001,7 +11120,9 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::PayXReflexive { .. } | Instruction::PayXReflexiveLimited { .. } => {
+                Instruction::PayXReflexive { .. }
+                | Instruction::PayXReflexiveLimited { .. }
+                | Instruction::PayColoredUnitsReflexive { .. } => {
                     self.state.pending = Pending::ResolutionX {
                         player: item.controller,
                     };
@@ -11357,7 +11478,23 @@ impl Game {
                     }
                 }
                 Instruction::PutHandCreatureAttacking { maximum } => {
+                    let maximum =
+                        u32::try_from(self.item_amount(maximum, &item)).unwrap_or(u32::MAX);
                     if self.start_hand_creature_attacking(&item, maximum) {
+                        return;
+                    }
+                }
+                Instruction::PutHandCreatureAttackingBelowEventManaValue => {
+                    if let Some(maximum) = item
+                        .event_object
+                        .as_ref()
+                        .and_then(|event| event.target_mana_value(self))
+                        .and_then(|mana_value| mana_value.checked_sub(1))
+                        && self.start_hand_creature_attacking(
+                            &item,
+                            u32::try_from(maximum).unwrap_or(u32::MAX),
+                        )
+                    {
                         return;
                     }
                 }
@@ -11491,6 +11628,20 @@ impl Game {
                 }
                 Instruction::MemoryVessel => self.resolve_memory_vessel(&item),
                 Instruction::RecordOncePerTurn => self.record_optional_ability_use(&item),
+                Instruction::MayCopyNonlegendaryPermanentOncePerTurn { kinds } => {
+                    if !self.optional_ability_used(&item)
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds },
+                            PlayerSet::Controller,
+                            evidence::cost(0).filter,
+                            1,
+                            Some(0),
+                        )
+                    {
+                        return;
+                    }
+                }
                 Instruction::IfOptionalAbilityUnused { skip }
                 | Instruction::MayOncePerTurn { skip }
                 | Instruction::MayCopyOncePerTurn { skip } => {
@@ -11816,13 +11967,23 @@ impl Game {
                             amount,
                         });
                 }
-                Instruction::DiscardRandom(set, amount) => {
+                Instruction::DiscardRandom(set, amount)
+                | Instruction::DiscardRandomRememberKinds(set, amount) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let mut selected = Vec::new();
                     for player in players {
                         self.select_random_discards(player, amount, &mut selected);
                     }
-                    self.discard_batch_caused(&selected, None, Some(item.controller));
+                    let remember =
+                        matches!(instruction, Instruction::DiscardRandomRememberKinds(..))
+                            .then_some(discard_events::DiscardAfter::RememberKinds);
+                    self.discard_batch_with_after(&selected, None, Some(item.controller), remember);
+                }
+                Instruction::IfDiscardedKinds { kinds, skip } => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    if resolution.discarded_kinds & kinds == 0 {
+                        resolution.pc += skip;
+                    }
                 }
                 Instruction::DiscardOneRememberCard => {
                     let resolution = self.state.resolving.as_mut().unwrap();

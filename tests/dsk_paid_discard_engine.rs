@@ -235,3 +235,226 @@ fn moving_an_unrevealed_card_to_a_hidden_destination_does_not_expose_its_types()
     game.remember_face_down_exile(exile_move.after, 1 << player.index(), None);
     assert_eq!(game.discarded_card_kinds(&exile_move), None);
 }
+
+const MADNESS_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Madness,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::OfferMadnessCast(ManaCost {
+            colored: [0, 0, 1, 0, 0, 0],
+            generic: 2,
+        })],
+    }],
+    extras: &CardExtras {
+        has_convoke: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn start_madness_cost(game: &mut Game, player: Player) -> (CardId, CardId) {
+    let parent = put(game, player, "Seize the Spoils", Zone::Hand);
+    let subject = put(game, player, "Arbiter of Woe", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 2];
+    act(game, Action::AnnounceCast { card: parent });
+    let select = discard(game, subject);
+    act(game, select);
+    (parent, subject)
+}
+
+fn pass_once_each(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn madness_discard_cost_preserves_privacy_and_the_offer_can_convoke_before_the_parent() {
+    let _rules = fixture_rules::activate(&[
+        (card("Seize the Spoils"), &DRAW_DAMAGE),
+        (card("Arbiter of Woe"), &MADNESS_CREATURE),
+    ]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let black = put(&mut game, player, "Sanguine Syphoner", Zone::Battlefield);
+    let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let (parent, subject) = start_madness_cost(&mut game, player);
+    let in_hand = game.object_ref(subject);
+    assert_eq!(game.object_view(subject).zone, Zone::Hand);
+    assert!(game.observe(opponent).additional_cost.is_none());
+    assert!(
+        !game
+            .observe(opponent)
+            .objects
+            .iter()
+            .any(|object| object.id == subject)
+    );
+    assert!(game.state.pending_triggers.is_empty());
+
+    pay(&mut game);
+    let exiled = game.object_ref(subject);
+    assert_ne!(in_hand, exiled);
+    assert_eq!(game.object_view(subject).zone, Zone::Exile);
+    assert_eq!(
+        game.state.players[player.index()].cards_discarded_this_turn,
+        1
+    );
+    assert_eq!(game.state.stack.len(), 2);
+    assert_eq!(game.state.stack[0].source.unwrap().id, parent);
+    assert_eq!(
+        game.state.stack[0]
+            .paid_additional_cost
+            .as_ref()
+            .unwrap()
+            .discarded_kinds,
+        Some(1)
+    );
+    assert_eq!(game.state.stack[1].source.unwrap().object, exiled);
+    pass_once_each(&mut game);
+
+    let accept = Action::CastExiledDuringResolution {
+        object: exiled,
+        face: CastFace::Normal,
+    };
+    assert!(game.observe(opponent).resolution_free_casts.is_none());
+    assert_eq!(
+        game.observe(player)
+            .resolution_free_casts
+            .unwrap()
+            .remaining,
+        [exiled]
+    );
+    assert!(
+        game.observe(opponent)
+            .objects
+            .iter()
+            .any(|object| object.reference == exiled)
+    );
+    reject(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object: in_hand,
+            face: CastFace::Normal,
+        },
+    );
+    let root = game.snapshot();
+    assert_eq!(game.apply(opponent, accept.clone()), Err(Error::WrongActor));
+    assert_eq!(game.snapshot(), root);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| action == &accept)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, accept);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    act(&mut game, Action::BeginConvoke);
+    for (id, contribution) in [
+        (black, convoke::ConvokeContribution::Black),
+        (first, convoke::ConvokeContribution::Generic),
+        (second, convoke::ConvokeContribution::Generic),
+    ] {
+        let object = game.object_ref(id);
+        act(
+            &mut game,
+            Action::ChooseConvoker {
+                object,
+                contribution,
+            },
+        );
+    }
+    pay(&mut game);
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    let spell = game.state.stack.last().unwrap();
+    assert_eq!(spell.cast.unwrap().method, CastMethod::Madness);
+    assert_eq!(spell.source.unwrap().id, subject);
+    assert!(
+        [black, first, second]
+            .into_iter()
+            .all(|id| game.object_view(id).tapped)
+    );
+    pass_once_each(&mut game);
+    assert_eq!(game.object_view(subject).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+
+    indexed.restore(&root).unwrap();
+    act(&mut indexed, Action::FinishResolutionCasts);
+    assert_eq!(indexed.object_view(subject).zone, Zone::Graveyard);
+    assert_eq!(indexed.state.stack.len(), 1);
+    settle(&mut indexed);
+    assert_eq!(indexed.state.players[opponent.index()].life, 18);
+}
+
+#[test]
+fn madness_that_cannot_be_paid_moves_the_exact_unplayed_card_to_graveyard() {
+    let _rules = fixture_rules::activate(&[
+        (card("Seize the Spoils"), &DRAW_DAMAGE),
+        (card("Arbiter of Woe"), &MADNESS_CREATURE),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let (_, subject) = start_madness_cost(&mut game, player);
+    pay(&mut game);
+    assert_eq!(game.object_view(subject).zone, Zone::Exile);
+    pass_once_each(&mut game);
+    assert_eq!(game.object_view(subject).zone, Zone::Graveyard);
+    assert_eq!(game.state.stack.len(), 1);
+    assert!(game.observe(player).resolution_free_casts.is_none());
+    settle(&mut game);
+}
+
+#[test]
+fn only_the_madness_replacement_enables_the_discarded_cards_cast() {
+    let _rules = fixture_rules::activate(&[
+        (card("Seize the Spoils"), &DRAW_DAMAGE),
+        (card("Arbiter of Woe"), &MADNESS_CREATURE),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(
+        &mut game,
+        player.other(),
+        "Rest in Peace",
+        Zone::Battlefield,
+    );
+    let (_, subject) = start_madness_cost(&mut game, player);
+    pay(&mut game);
+    assert!(
+        game.observe(player.other())
+            .zone_replacement_choice
+            .is_none()
+    );
+    assert_eq!(game.object_view(subject).zone, Zone::Hand);
+    assert_eq!(
+        game.observe(player)
+            .zone_replacement_choice
+            .unwrap()
+            .choices,
+        [ZoneReplacementKind::Exile, ZoneReplacementKind::Madness]
+    );
+    let root = game.snapshot();
+    for (effect, stack_items) in [
+        (ZoneReplacementKind::Exile, 1),
+        (ZoneReplacementKind::Madness, 2),
+    ] {
+        game.restore(&root).unwrap();
+        act(&mut game, Action::ChooseZoneReplacement { effect });
+        assert_eq!(game.object_view(subject).zone, Zone::Exile);
+        assert_eq!(game.state.stack.len(), stack_items);
+        settle(&mut game);
+        assert_eq!(game.object_view(subject).zone, Zone::Exile);
+    }
+}

@@ -50,6 +50,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::GrantCastPlotOnResolution => !cave_only,
         Instruction::UpToTargets(value)
         | Instruction::DiscoverScaled(value)
+        | Instruction::CastLibraryTopBelowManaValue(value)
         | Instruction::CastHandPermanentFreeUpTo(value)
         | Instruction::IfAmountAtLeast { value, .. }
         | Instruction::IfAmountParity { value, .. }
@@ -61,6 +62,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::SearchScaled { maximum: value, .. }
         | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
         | Instruction::SetCreatureForm { base: value, .. }
+        | Instruction::AnimateTargetsScaled { size: value, .. }
         | Instruction::MoveCountersFromSource { amount: value, .. }
         | Instruction::RevealTargetHandSubsetDiscard(value)
         | Instruction::DrawScaled(_, value)

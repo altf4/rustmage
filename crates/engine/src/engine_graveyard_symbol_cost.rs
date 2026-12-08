@@ -86,11 +86,13 @@ impl Game {
         if remaining.is_empty() {
             return false;
         }
-        self.offer_exiled_cards_paid_cast(item.controller, remaining, casts_remaining);
+        self.offer_cards_paid_cast(item.controller, Zone::Exile, remaining, casts_remaining);
         true
     }
 
-    fn exile_exact_target_for_free_copy(&mut self, item: &SpellView) -> Option<(ObjectRef, Zone)> {
+    // CR707.12: the copy instruction does not depend on a successful exile.
+    // Find the exact tracked object in the public zone where it actually wound up.
+    fn exile_exact_target_for_copy(&mut self, item: &SpellView) -> Option<(ObjectRef, Zone)> {
         let [bound] = item.targets.as_slice() else {
             return None;
         };
@@ -114,12 +116,21 @@ impl Game {
         Some((original, origin))
     }
 
-    pub(super) fn exile_target_copy_offer_free_cast(&mut self, item: &SpellView) -> bool {
-        let Some((original, origin)) = self.exile_exact_target_for_free_copy(item) else {
+    pub(super) fn exile_target_copy_offer_paid_cast(&mut self, item: &SpellView) -> bool {
+        let Some((original, origin)) = self.exile_exact_target_for_copy(item) else {
             return false;
         };
-        // CR707.12: copy the tracked object in its actual zone. The copy
-        // instruction is independent of whether the preceding exile succeeded.
+        let recipe = self.copiable_recipe(original);
+        let copy = self.allocate_card_copy_in_zone(recipe.definition, item.controller, origin);
+        self.set_copy_recipe(copy, recipe);
+        self.offer_cards_paid_cast(item.controller, origin, vec![copy], Some(1));
+        true
+    }
+
+    pub(super) fn exile_target_copy_offer_free_cast(&mut self, item: &SpellView) -> bool {
+        let Some((original, origin)) = self.exile_exact_target_for_copy(item) else {
+            return false;
+        };
         let recipe = self.copiable_recipe(original);
         let copy = self.allocate_card_copy_in_zone(recipe.definition, item.controller, origin);
         self.set_copy_recipe(copy, recipe);
@@ -141,7 +152,7 @@ impl Game {
             .max(0),
         )
         .capacity("repeated card-copy count exhausted");
-        let Some((original, origin)) = self.exile_exact_target_for_free_copy(item) else {
+        let Some((original, origin)) = self.exile_exact_target_for_copy(item) else {
             return false;
         };
         if count == 0 {

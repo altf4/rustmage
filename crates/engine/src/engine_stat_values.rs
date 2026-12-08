@@ -1162,6 +1162,7 @@ impl Game {
             | AmountValue::DamageEventAmount
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount
+            | AmountValue::ManaAbilityOutput
             | AmountValue::CreatureCombatDamageAmount
             | AmountValue::DepartureCounterCount(_)
             | AmountValue::DeathEventPower

@@ -120,6 +120,8 @@ pub enum StaticAbilityFragment {
     LinkedExileCreatureCounterCasting(u16),
     /// This permanent has the activated and triggered abilities of its chosen linked card.
     GrantChosenLinkedCreatureAbilities,
+    /// This permanent has the specified abilities of its face-up linked exile cards.
+    LinkedExileKeywords(Keywords),
     /// Cast owned cards linked to this permanent using ordinary mana costs.
     LinkedExilePaidCast {
         filter: CastFilter,
@@ -315,11 +317,15 @@ pub enum StaticAbilityFragment {
     /// One artifact creature spell from this source controller's graveyard each own turn;
     /// the cast permanent enters with a finality counter.
     CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality,
+    /// One Aura or Equipment spell from this source controller's graveyard each own turn.
+    CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn,
     /// One permanent card owned by this source controller may be played from
     /// their graveyard or outside-game pool each own turn.
     PlayPermanentFromGraveyardOrOutsideOnceEachTurn,
     /// Eligible nonland faces in your graveyard have Mayhem for their mana cost.
     GrantManaCostMayhem,
+    /// Matching instant and sorcery faces in your graveyard have jump-start.
+    GrantGraveyardJumpStartForColorCount(u8),
     /// Cast a matching spell from your graveyard with an additional life cost.
     /// The permanent enters with the specified counter if cast this way.
     CastFromGraveyardWithLife {
@@ -454,6 +460,14 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         keywords: Keywords,
     },
+    /// Controlled planeswalkers of the chosen entry subtype have hexproof.
+    ChosenPlaneswalkerHexproof,
+    /// Damage can't remove the final loyalty counter from a controlled walker of
+    /// the chosen entry subtype while its controller controls a creature.
+    ChosenPlaneswalkerDamageLoyaltyFloor,
+    /// Layer four changes each planeswalker with loyalty to a creature, then
+    /// layers six and seven remove its abilities and set base P/T to its loyalty.
+    LoyaltyPlaneswalkerCreature,
     /// Grant the immutable activated template to controlled planeswalkers.
     ControlledPlaneswalkerActivation(u16),
     /// Planeswalkers this permanent's controller controls survive zero loyalty.
@@ -682,6 +696,12 @@ pub enum StaticAbilityFragment {
     ConditionalWard {
         condition: StatValue,
         filter: CountFilter,
+        ability: u16,
+    },
+    /// Grant one instance of the indexed ward to each matching controlled permanent.
+    ControlledPermanentWard {
+        filter: ControlledPermanentFilter,
+        other: bool,
         ability: u16,
     },
     /// Grant the indexed ward to controlled permanents with at least one counter of any kind.

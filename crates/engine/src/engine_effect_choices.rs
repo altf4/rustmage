@@ -194,6 +194,26 @@ impl Game {
         object: ObjectRef,
         enforce_sacrifice_prohibition: bool,
     ) -> bool {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ExcludeExiledCardFromCast { .. }
+        ) {
+            let resolution = self.state.resolving.as_ref().unwrap();
+            let card = &self.state.objects[object.card as usize];
+            return player == resolution.item.controller.other()
+                && card.zone == Zone::Exile
+                && !card.card.is_land()
+                && self.object_ref(object.card) == object
+                && resolution.milled.contains(&object);
+        }
+        if let EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds } = choice.kind {
+            let id = object.card;
+            return self.on_battlefield(id)
+                && self.object_ref(id) == object
+                && self.state.objects[id as usize].controller == player
+                && self.current_kinds(id) & kinds != 0
+                && !CharacteristicWorld::legendary(self, id);
+        }
         if choice.kind == EffectChoiceKind::KeepSharedCreatureTypes {
             return self.keep_shared_type_candidate(choice, object);
         }
@@ -535,6 +555,16 @@ impl Game {
                 && !choice.selected[player.index()].contains(&object)
                 && choice.selected[player.index()].len() < usize::from(maximum);
         }
+        if let EffectChoiceKind::TargetGraveyardPermanentToBattlefield { maximum_mana_value } =
+            choice.kind
+        {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return choice.selected[player.index()].is_empty()
+                && self
+                    .graveyard_return_targets(item)
+                    .any(|target| target == object)
+                && self.graveyard_target_can_enter(object, player, maximum_mana_value);
+        }
         if let EffectChoiceKind::GraveyardCreatures {
             maximum,
             total_mana_value,
@@ -551,17 +581,7 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && !selected.contains(&object)
                 && selected.len() < maximum as usize
-                && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent)
-                && (!self.target_graveyard_return_active()
-                    || self
-                        .state
-                        .resolving
-                        .as_ref()
-                        .unwrap()
-                        .item
-                        .targets
-                        .iter()
-                        .any(|bound| bound.object == Some(object)));
+                && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent);
         }
         if choice.kind == EffectChoiceKind::ReturnRememberedCreature {
             return o.zone == Zone::Graveyard
@@ -1002,6 +1022,26 @@ impl Game {
             None,
         )
     }
+    pub(super) fn start_counter_distribution(
+        &mut self,
+        item: &SpellView,
+        amount: u32,
+        kind: CounterKind,
+        filter: BattlefieldFilter,
+    ) -> bool {
+        amount != 0
+            && self.start_effect_choice_inner(
+                item,
+                EffectChoiceKind::CounterDistribution { kind, filter },
+                PlayerSet::Controller,
+                evidence::cost(0).filter,
+                amount,
+                None,
+                false,
+                None,
+            )
+    }
+
     pub(super) fn start_scaled_sacrifice(
         &mut self,
         item: &SpellView,
@@ -1140,6 +1180,31 @@ impl Game {
             self.blink_battlefield_objects_immediately(&ids);
         }
     }
+
+    pub(super) fn finish_exile_controlled_permanents(&mut self) {
+        let resolution = self.state.resolving.as_mut().unwrap();
+        let player = resolution.item.controller;
+        let mut choice = resolution.choice.take().unwrap();
+        let selected = std::mem::take(&mut choice.selected[player.index()]);
+        let ids = selected
+            .into_iter()
+            .filter(|&object| self.effect_choice_candidate(&choice, player, object))
+            .map(|object| object.card)
+            .collect::<Vec<_>>();
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        self.state.resolving.as_mut().unwrap().milled = events
+            .iter()
+            .filter(|event| event.moved && event.destination == Zone::Exile && event.was_card)
+            .flat_map(|event| {
+                event
+                    .melded_after
+                    .map_or([Some(event.after), None], |cards| cards.map(Some))
+                    .into_iter()
+                    .flatten()
+            })
+            .collect();
+        self.finish_zone_events(&events, &[]);
+    }
     pub(super) fn start_hand_permanent(
         &mut self,
         item: &SpellView,
@@ -1158,12 +1223,7 @@ impl Game {
             None,
         )
     }
-    pub(super) fn start_hand_creature_attacking(
-        &mut self,
-        item: &SpellView,
-        maximum: AmountValue,
-    ) -> bool {
-        let maximum = u32::try_from(self.item_amount(maximum, item)).unwrap_or(u32::MAX);
+    pub(super) fn start_hand_creature_attacking(&mut self, item: &SpellView, maximum: u32) -> bool {
         self.start_effect_choice_inner(
             item,
             EffectChoiceKind::HandCreatureAttacking { maximum },
@@ -1209,15 +1269,6 @@ impl Game {
             false,
             None,
         )
-    }
-
-    fn target_graveyard_return_active(&self) -> bool {
-        self.state.resolving.as_ref().is_some_and(|resolution| {
-            matches!(
-                resolution.program.get(resolution.pc.saturating_sub(1)),
-                Some(Instruction::ReturnGraveyardTargetsToHandOrBattlefield { .. })
-            )
-        })
     }
 
     fn graveyard_return_allows_either_owner(&self) -> bool {
@@ -1270,6 +1321,31 @@ impl Game {
         moves
     }
 
+    fn graveyard_target_can_enter(
+        &self,
+        object: ObjectRef,
+        controller: Player,
+        maximum_mana_value: u64,
+    ) -> bool {
+        let card = self.state.objects[object.card as usize].card;
+        if card.kind_mask() & crate::cards::PERMANENT_KINDS == 0
+            || card.fixed_mana_value() > maximum_mana_value
+        {
+            return false;
+        }
+        if card.enchants_player() {
+            [Player::P0, Player::P1].into_iter().any(|player| {
+                ability_world::player_aura_can_enchant(self, card, controller, player)
+            })
+        } else if card.aura().is_some() {
+            self.state.objects.iter().enumerate().any(|(id, _)| {
+                self.aura_can_enchant(card, controller, self.object_ref(id as CardId))
+            })
+        } else {
+            true
+        }
+    }
+
     pub(super) fn start_target_graveyard_return(
         &mut self,
         item: &SpellView,
@@ -1277,12 +1353,20 @@ impl Game {
         bargain_only: bool,
     ) -> bool {
         if (!bargain_only || item.cast.is_some_and(|cast| cast.bargain == Some(true)))
-            && self.graveyard_return_targets(item).any(|object| {
-                let card = self.state.objects[object.card as usize].card;
-                card.is_creature() && card.fixed_mana_value() <= maximum_mana_value
+            && self.graveyard_return_targets(item).any(|target| {
+                self.graveyard_target_can_enter(target, item.controller, maximum_mana_value)
             })
         {
-            return self.start_graveyard_return_selection(item, 1, Some(maximum_mana_value));
+            return self.start_effect_choice_inner(
+                item,
+                EffectChoiceKind::TargetGraveyardPermanentToBattlefield { maximum_mana_value },
+                PlayerSet::Controller,
+                evidence::cost(0).filter,
+                1,
+                Some(0),
+                false,
+                None,
+            );
         }
         let moves = self.target_graveyard_return_entries(item, None);
         if !moves.is_empty() {
@@ -1314,7 +1398,10 @@ impl Game {
             self.return_effect_choice_to_hand(*choice);
             return;
         }
-        if self.target_graveyard_return_active() {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
+        ) {
             let battlefield = choice.selected[player.index()].first().copied();
             let moves = self.target_graveyard_return_entries(item, battlefield);
             if !moves.is_empty() {
@@ -1743,6 +1830,9 @@ impl Game {
             }
         }
         let any_number = kind.any_number_selection();
+        if kind == EffectChoiceKind::ExileControlledPermanentsRemember {
+            self.state.resolving.as_mut().unwrap().milled.clear();
+        }
         if any_number {
             assert_eq!(
                 players,
@@ -2225,6 +2315,18 @@ impl Game {
             self.state.pending = Pending::EffectChoice { player };
             return true;
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
+        ) {
+            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            if choice.selected[player.index()].is_empty() {
+                self.state.pending = Pending::EffectChoice { player };
+                return true;
+            }
+            self.finish_graveyard_return_selection();
+            return false;
+        }
         if let EffectChoiceKind::UntapLands { maximum } = choice.kind.payment_kind() {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[player.index()].len() >= usize::from(maximum) {
@@ -2270,6 +2372,13 @@ impl Game {
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
             }
+        }
+        if let EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts } = choice.kind {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let controller = resolution.item.controller;
+            let choice = resolution.choice.take().unwrap();
+            let excluded = choice.selected[controller.other().index()].first().copied();
+            return self.offer_free_casts_after_exclusion(controller, excluded, maximum_casts);
         }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
@@ -2511,6 +2620,18 @@ impl Game {
             .unwrap();
         if choice.kind.ordered_permanent_choice() {
             self.apply_ordered_permanent_choices(*choice);
+            return false;
+        }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+        ) {
+            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            if let Some(&object) = choice.selected[item.controller.index()].first() {
+                let recipe = self.copiable_recipe(object);
+                self.record_optional_ability_use(&item);
+                self.stage_copy_creation(item.controller, recipe, 1);
+            }
             return false;
         }
         if matches!(

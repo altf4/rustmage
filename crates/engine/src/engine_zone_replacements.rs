@@ -61,6 +61,7 @@ pub enum ZoneReplacementKind {
     },
     Battlefield,
     Shuffle,
+    Madness,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -212,6 +213,7 @@ pub(super) struct FrozenRules {
     pub exile_spell: bool,
     pub bottom_spell: bool,
     pub discard_to_battlefield: bool,
+    pub madness: bool,
     pub reflexive_exiles: Vec<(u16, ObjectView)>,
     pub linked_graveyard_exiles: Vec<LinkedGraveyardExile>,
 }
@@ -237,6 +239,7 @@ pub(super) enum ZoneMoveCompletion {
     Adventure(Player),
     LibraryBottom,
     LinkedGraveyardExile(LinkedGraveyardExile),
+    Madness,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -404,8 +407,10 @@ impl Game {
             if !rows.contains(&source.object) {
                 rows.push(source.object);
             }
-        } else if cast.face == CastFace::Omen && self.state.objects[source.id as usize].flashback {
-            // Competing stack-exit and Omen replacements need action replay.
+        } else if matches!(cast.face, CastFace::Adventure | CastFace::Omen)
+            && self.state.objects[source.id as usize].flashback
+        {
+            // Competing stack-exit and spell-face replacements need action replay.
             self.state.zone_rules.get_or_insert_default();
         }
     }
@@ -719,11 +724,26 @@ impl Game {
             exile_spell: self.turn_exiles_graveyard_card(object)
                 || (before.zone == Zone::Stack && self.stack_graveyard_exile(before.reference))
                 || exile_from_providers,
+            madness: false,
             discard_to_battlefield: before.zone == Zone::Hand
                 && own == Some(ZoneReplacementRule::OpponentDiscardToBattlefield)
                 && discard_cause.is_some_and(|cause| cause != before.owner),
         }
     }
+    pub(super) fn freeze_discard_rules(
+        &self,
+        before: &ObjectView,
+        cause: Option<Player>,
+    ) -> FrozenRules {
+        let mut rules = self.freeze_zone_rules(before, Zone::Graveyard, cause);
+        rules.madness = before
+            .card
+            .triggers()
+            .iter()
+            .any(|trigger| trigger.condition.event() == TriggerCondition::Madness);
+        rules
+    }
+
     /// CR 616.1: ask affected players in APNAP order. Retain the original
     /// movement order for commit, including explicit library positions.
     pub(super) fn plan_zone_batch<T>(
@@ -743,6 +763,7 @@ impl Game {
                     || rules.shuffle_spell
                     || rules.bottom_spell
                     || rules.discard_to_battlefield
+                    || rules.madness
                     || !rules.reflexive_exiles.is_empty()
                     || !rules.linked_graveyard_exiles.is_empty()
             })
@@ -962,6 +983,9 @@ impl Game {
         if requested == Zone::Graveyard && rules.discard_to_battlefield {
             choices.push(ZoneReplacementKind::Battlefield);
         }
+        if rules.madness {
+            choices.push(ZoneReplacementKind::Madness);
+        }
         let effect = match choices.as_slice() {
             [] => {
                 return Plan {
@@ -1040,6 +1064,7 @@ impl Game {
                     rules.rebound.expect("marked rebound"),
                 )),
                 ZoneReplacementKind::Plot => Some(ZoneMoveCompletion::Plot),
+                ZoneReplacementKind::Madness => Some(ZoneMoveCompletion::Madness),
                 ZoneReplacementKind::AdventureExile => Some(ZoneMoveCompletion::Adventure(
                     rules.resolution_face.expect("resolving adventure").0,
                 )),
@@ -1076,6 +1101,7 @@ impl Game {
                 | ZoneReplacementKind::Plot
                 | ZoneReplacementKind::AdventureExile
                 | ZoneReplacementKind::Exile
+                | ZoneReplacementKind::Madness
                 | ZoneReplacementKind::ExileReflexive { .. }
                 | ZoneReplacementKind::ExileLinked { .. } => Zone::Exile,
                 ZoneReplacementKind::Battlefield => Zone::Battlefield,

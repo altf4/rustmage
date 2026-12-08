@@ -57,6 +57,30 @@ const TRIAD: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const REMEMBER_TOP_EXILE: Instruction = Instruction::ExileTopLibraryRemember {
+    players: PlayerSet::Controller,
+    amount: AmountValue::Fixed(1),
+};
+const EXILE_WITH_FREE_EQUIPMENT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            REMEMBER_TOP_EXILE,
+            Instruction::GrantExiledResultPlayWithFreeSubtype("Equipment"),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const EXILE_WITH_FREE_GIANT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            REMEMBER_TOP_EXILE,
+            Instruction::GrantExiledResultPlayWithFreeSubtype("Giant"),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
 const GRAVE: TargetRule = TargetRule::Object {
     zone: TargetZone::Graveyard,
     kinds: 4 | 8,
@@ -247,6 +271,74 @@ fn compared_exiles_allow_the_lower_land_and_the_owned_free_spell() {
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(own).zone, Zone::Battlefield);
+}
+
+#[test]
+fn exile_play_keeps_the_paid_route_and_matches_the_actual_free_spell_face() {
+    let opt = Card::from_name("Opt").unwrap();
+    let divination = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (opt, &EXILE_WITH_FREE_EQUIPMENT),
+        (divination, &EXILE_WITH_FREE_GIANT),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let boots = put(&mut game, player, "Swiftfoot Boots", Zone::Library);
+    let spell = spawn(&mut game, player, opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    let free = |card, face| Action::AnnounceExileFree {
+        card,
+        face,
+        flash_surcharge: false,
+    };
+    let paid_boots = Action::AnnounceExile { card: boots };
+    let free_boots = free(boots, CastFace::Normal);
+    let mut combat = game.clone();
+    combat.state.step = Step::BeginCombat;
+    combat.give_priority();
+    reject(&mut combat, free_boots.clone());
+    reject(&mut combat, paid_boots.clone());
+
+    let mut paid = game.clone();
+    let mut expired = game.clone();
+    expired.state.step = Step::End;
+    expired.give_priority();
+    pass_pair(&mut expired);
+    assert_ne!(expired.state.turn, game.state.turn);
+    assert_eq!(expired.object_view(boots).zone, Zone::Exile);
+    assert!(expired.observe(player).exile_permissions.is_empty());
+
+    for (branch, action, method, expected_cost) in [
+        (&mut game, free_boots, CastMethod::Free, 0),
+        (&mut paid, paid_boots, CastMethod::Normal, 2),
+    ] {
+        act(branch, action);
+        pay(branch);
+        let cast = branch.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(cast.origin, Zone::Exile);
+        assert_eq!(cast.method, method);
+        assert_eq!(cast.payment.iter().sum::<u32>(), expected_cost);
+        settle(branch);
+        assert_eq!(branch.object_view(boots).zone, Zone::Battlefield);
+    }
+
+    let giant = put(&mut game, player, "Galvanic Giant", Zone::Library);
+    let spell = spawn(&mut game, player, divination, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    let legal = game.legal_actions();
+    assert!(legal.contains(&free(giant, CastFace::Normal)));
+    assert!(legal.contains(&Action::AnnounceAdventure { card: giant }));
+    reject(&mut game, free(giant, CastFace::Adventure));
+
+    let land = put(&mut game, player, "Forest", Zone::Library);
+    let spell = spawn(&mut game, player, opt, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    reject(&mut game, free(land, CastFace::Normal));
+    act(&mut game, Action::PlayLand { card: land });
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
 }
 
 #[test]

@@ -59,6 +59,105 @@ fn offer(game: &Game, id: CardId, face: CastFace) -> Action {
 
 const DISCOVER_FOUR: CardRules = spell(TargetPlan::NONE, &[Instruction::Discover(4)]);
 
+const LIBRARY_CAST_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CastFromHand(&TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::Any,
+            ordinal: None,
+        }),
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::CastLibraryTopBelowManaValue(AmountValue::CastSpellManaValue),
+            Instruction::BottomLookedLibraryRandom,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn private_cast_keeps_the_countered_spell_value_and_an_exact_random_remainder() {
+    let observer = card("Grizzly Bears");
+    let _fixture = fixture_rules::activate(&[(observer, &LIBRARY_CAST_OBSERVER)]);
+    let player = Player::P1;
+    let mut parent = scenario(player);
+    spawn(&mut parent, player, observer, Zone::Battlefield);
+    let unseen = put(&mut parent, player, "Plains", Zone::Library);
+    let second = put(&mut parent, player, "Savannah Lions", Zone::Library);
+    let found = put(&mut parent, player, "Llanowar Elves", Zone::Library);
+    let equal = put(&mut parent, player, "Hill Giant", Zone::Library);
+    let land = put(&mut parent, player, "Forest", Zone::Library);
+    let original = put(&mut parent, player, "Hill Giant", Zone::Hand);
+    let counter = put(&mut parent, player.other(), "Cancel", Zone::Hand);
+    cast(&mut parent, original, None);
+    advance_until(&mut parent, |game| game.state.pending == Pending::Priority);
+    act(&mut parent, Action::Pass);
+    cast(&mut parent, counter, Some(Target::Spell(original)));
+    discover_pending(&mut parent, player);
+    assert_eq!(parent.object_view(original).zone, Zone::Graveyard);
+
+    let looked = parent.observe(player).library_cast_look.unwrap();
+    assert_eq!(
+        looked
+            .cards
+            .iter()
+            .map(|object| object.id)
+            .collect::<Vec<_>>(),
+        [land, equal, found, second],
+    );
+    let opponent = parent.observe(player.other());
+    assert!(opponent.library_cast_look.is_none());
+    assert!(
+        opponent
+            .objects
+            .iter()
+            .all(|object| ![land, equal, found, second].contains(&object.id))
+    );
+    for card in [unseen, equal, land] {
+        let action = offer(&parent, card, CastFace::Normal);
+        reject(&mut parent, action);
+    }
+
+    let finish = Action::FinishResolutionCasts;
+    let saved = parent.snapshot();
+    let revision = parent.revision();
+    let finish_index = parent
+        .legal_actions()
+        .iter()
+        .position(|a| *a == finish)
+        .unwrap();
+    let mut declined = parent.clone();
+    let mut indexed = parent.clone();
+    let action = offer(&parent, found, CastFace::Normal);
+    let mut chosen = parent;
+    act(&mut declined, finish.clone());
+    indexed.apply_index(player, revision, finish_index).unwrap();
+    assert_eq!(declined.snapshot(), indexed.snapshot());
+    assert_eq!(declined.top_library_card(player), Some(unseen));
+    let bottom = &declined.state.players[player.index()].library[..4];
+    assert!(
+        [land, equal, found, second]
+            .iter()
+            .all(|id| bottom.contains(id))
+    );
+
+    act(&mut chosen, action);
+    discover_pending(&mut chosen, player);
+    let cast = chosen.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(cast.origin, Zone::Library);
+    assert_eq!(cast.method, CastMethod::Free);
+    let second_cast = offer(&chosen, second, CastFace::Normal);
+    reject(&mut chosen, second_cast);
+    act(&mut chosen, finish.clone());
+    quiet(&mut chosen);
+    assert_eq!(chosen.object_view(found).zone, Zone::Battlefield);
+    assert_eq!(chosen.top_library_card(player), Some(unseen));
+    chosen.restore(&saved).unwrap();
+    act(&mut chosen, finish);
+    assert_eq!(chosen.snapshot(), declined.snapshot());
+}
+
 #[test]
 fn discover_filters_the_actual_cast_face_and_keeps_public_information_in_owned_branches() {
     let _fixture = fixture_rules::activate(&[(card("Opt"), &DISCOVER_FOUR)]);

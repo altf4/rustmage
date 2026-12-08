@@ -951,7 +951,8 @@ impl<'g> FundingState<'g> {
                 ManaProduction::Fixed(mana)
             }
             ManaProduction::DistinctCreaturePowers => ManaProduction::any_color(u32::MAX),
-            ManaProduction::LinkedExileCardColor => ManaProduction::any_color(1),
+            ManaProduction::LinkedExileCardColor
+            | ManaProduction::SourceColorsWithOtherActivation => ManaProduction::any_color(1),
             ManaProduction::ChoiceStat { colors, .. } => ManaProduction::Choice {
                 mask: colors,
                 amount: u32::MAX,
@@ -2776,6 +2777,7 @@ impl<'g> FundingState<'g> {
                             spend_any_mana: false,
                             linked_mana_source: None,
                             activation_object: Some(self.reference(entry.id)),
+                            on_battlefield: object.zone == Zone::Battlefield,
                             equip: ability.is_equip(),
                             kinds: self.kinds(entry),
                             subtypes: ability_world::CharacteristicWorld::subtypes(self, entry.id),
@@ -6148,6 +6150,7 @@ impl Game {
             return self.behold_announcement_fundable(&proposal, cost);
         }
         if a.has_ordered_life_cost()
+            || a.has_ordered_origin_payment()
             || matches!(
                 a.limited_cast_permission.as_deref(),
                 Some(LimitedCastPermission::LinkedExilePaid(grant)) if grant.spend_any_mana
@@ -6306,6 +6309,7 @@ impl Game {
                     CastMethod::Free
                         | CastMethod::Plot
                         | CastMethod::Miracle
+                        | CastMethod::Madness
                         | CastMethod::Airbend
                         | CastMethod::GrantedZeroFlashback
                 )

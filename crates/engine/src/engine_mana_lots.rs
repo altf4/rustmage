@@ -42,6 +42,7 @@ pub enum ManaRestrictionView {
     CreatureSpell(CreatureType),
     EquipmentSpellOrEquip,
     CreatureActivation,
+    BattlefieldCreatureActivation,
     LandActivation,
     AbilityActivation,
     TurnFaceUp,
@@ -212,6 +213,9 @@ impl Quality {
                     ManaRestrictionView::EquipmentSpellOrEquip
                 }
                 ManaRestriction::CreatureActivation => ManaRestrictionView::CreatureActivation,
+                ManaRestriction::BattlefieldCreatureActivation => {
+                    ManaRestrictionView::BattlefieldCreatureActivation
+                }
                 ManaRestriction::LandActivation => ManaRestrictionView::LandActivation,
                 ManaRestriction::AbilityActivation => ManaRestrictionView::AbilityActivation,
                 ManaRestriction::TurnFaceUp => ManaRestrictionView::TurnFaceUp,
@@ -327,6 +331,10 @@ impl Quality {
             },
             ManaRestrictionView::CreatureActivation => {
                 matches!(purpose, Purpose::Activation(facts) if facts.kinds & CREATURE_KIND != 0)
+            }
+            ManaRestrictionView::BattlefieldCreatureActivation => {
+                matches!(purpose, Purpose::Activation(facts)
+                    if facts.on_battlefield && facts.kinds & CREATURE_KIND != 0)
             }
             ManaRestrictionView::LandActivation => {
                 matches!(purpose, Purpose::Activation(facts) if facts.kinds & 2 != 0)
@@ -457,6 +465,7 @@ pub(super) struct Source {
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
     /// The live rules object for an activation's spending permissions.
     pub activation_object: Option<ObjectRef>,
+    pub on_battlefield: bool,
     pub equip: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -480,6 +489,7 @@ impl Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: Some(world.reference(id)),
+            on_battlefield: world.object(id).zone == Zone::Battlefield,
             equip: false,
         }
     }
@@ -498,6 +508,7 @@ impl Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: None,
+            on_battlefield: false,
             equip: false,
         }
     }
@@ -516,6 +527,7 @@ impl From<DamageFacts> for Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: None,
+            on_battlefield: false,
             equip: false,
         }
     }
@@ -1080,7 +1092,13 @@ impl Game {
                 quality
             })
         });
-        self.add_mana_tap_event(item.controller, item.tap_mana_bonus(self), mana, quality);
+        self.add_mana_tap_event(
+            item.controller,
+            item.source.expect("mana ability source").object,
+            item.tap_mana_bonus(self),
+            mana,
+            quality,
+        );
     }
     pub(super) fn add_quality_mana(&mut self, actor: Player, mana: Mana, quality: Option<Quality>) {
         self.record_cast_mana_production(actor, mana, quality);

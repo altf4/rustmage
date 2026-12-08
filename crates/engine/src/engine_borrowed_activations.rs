@@ -855,7 +855,13 @@ impl Game {
                 },
             );
         } else {
-            self.add_mana_tap_event(actor, item.tap_mana_bonus(self), production, quality);
+            self.add_mana_tap_event(
+                actor,
+                source.object,
+                item.tap_mana_bonus(self),
+                production,
+                quality,
+            );
             self.committed_mana_followups(&item);
             self.reopen_evidence_after_mana_sacrifice(source.id);
         }

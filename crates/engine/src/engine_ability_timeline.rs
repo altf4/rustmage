@@ -79,7 +79,9 @@ impl Card {
                         StaticAbilityFragment::BorrowGraveyardActivations(..)
                             | StaticAbilityFragment::InheritControlledCreatureActivations
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
+                            | StaticAbilityFragment::LinkedExileKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedAbilities
+                            | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
                             | StaticAbilityFragment::ControlAttached
                             | StaticAbilityFragment::AttachedCharacteristics(..)
@@ -121,6 +123,7 @@ impl Card {
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..)
                             | StaticAbilityFragment::SourceMaxSpeedActivation(..)
                             | StaticAbilityFragment::SourceEntryModeActivation { .. }
+                            | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::OtherCreaturesFood(_)
@@ -145,6 +148,7 @@ impl Card {
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
                             | StaticAbilityFragment::ConditionalWard { .. }
                             | StaticAbilityFragment::CounterBearingPermanentWard { .. }
+                            | StaticAbilityFragment::ControlledPermanentWard { .. }
                             | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
                             | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
@@ -193,7 +197,11 @@ impl Game {
             .iter()
             .any(|group| {
                 group.fragments.iter().any(|fragment| {
-                    matches!(fragment, StaticAbilityFragment::RemoveAttachedAbilities)
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::RemoveAttachedAbilities
+                            | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
+                    )
                 })
             })
         {
@@ -212,6 +220,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::AttachedCharacteristics(..)
+                            | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::AttachedChosenColor
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::OtherCreaturesFood(_)

@@ -219,6 +219,7 @@ impl ManaTapBonus {
                             TapBonusOption {
                                 production,
                                 quality: Some(quality),
+                                occurrences: 1,
                             },
                             count as usize,
                         ));
@@ -237,6 +238,7 @@ impl ManaTapBonus {
                         fixed,
                         amount: scaled(amount),
                         colorless: scaled(colorless),
+                        occurrences: count,
                     });
                 }
             }
@@ -259,6 +261,7 @@ struct TapBonusSource {
     fixed: Mana,
     amount: u32,
     colorless: u32,
+    occurrences: u32,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -289,6 +292,11 @@ impl TapBonusOutput {
 struct TapBonusOption {
     production: ManaProduction,
     quality: Option<mana_lots::Quality>,
+    occurrences: u32,
+}
+
+fn mana_amount(mana: Mana) -> u64 {
+    mana.into_iter().map(u64::from).sum()
 }
 
 fn visit_bonus_options(
@@ -333,7 +341,11 @@ impl ManaTapReceipt {
     pub(super) fn unreplaced_required(&self, amount: u128) -> u128 {
         amount.div_ceil(u128::from(self.base.multiplier))
     }
-    fn output(&self, production: Mana) -> (TapBonusOutput, Vec<TapBonusOption>) {
+    fn output(
+        &self,
+        production: Mana,
+        mut resolved: impl FnMut(ObjectRef, u64),
+    ) -> (TapBonusOutput, Vec<TapBonusOption>) {
         let mut output = TapBonusOutput::default();
         // CR106.12a: tapping for mana must actually produce mana.
         if production == [0; 6] || !self.has_trigger_bonuses() {
@@ -346,7 +358,11 @@ impl ManaTapReceipt {
             .fold(0u8, |mask, (color, &amount)| {
                 mask | (u8::from(amount != 0) << color)
             });
-        let mut add = |mut fixed: Mana, amount, colorless, quality| {
+        let mut add = |mut fixed: Mana,
+                       amount,
+                       colorless,
+                       quality: Option<mana_lots::Quality>,
+                       occurrences| {
             if production[5] != 0 {
                 fixed[5] = fixed[5]
                     .checked_add(colorless)
@@ -362,18 +378,31 @@ impl ManaTapReceipt {
                     options.push(TapBonusOption {
                         production: ManaProduction::Combination { mask, amount },
                         quality,
+                        occurrences,
                     });
                 }
             }
             output.add(fixed, quality);
+            if fixed != [0; 6]
+                && let Some(producer) = quality.and_then(|quality| quality.producer)
+            {
+                resolved(producer, mana_amount(fixed) / u64::from(occurrences));
+            }
         };
-        add(self.base.fixed, self.base.amount, self.base.colorless, None);
+        add(
+            self.base.fixed,
+            self.base.amount,
+            self.base.colorless,
+            None,
+            1,
+        );
         for source in &self.sources {
             add(
                 source.fixed,
                 source.amount,
                 source.colorless,
                 Some(source.quality),
+                source.occurrences,
             );
         }
         (output, options)
@@ -384,12 +413,12 @@ impl ManaTapReceipt {
         production: Mana,
         mut emit: impl FnMut(&TapBonusOutput) -> bool,
     ) -> bool {
-        let (mut output, options) = self.output(production);
+        let (mut output, options) = self.output(production, |_, _| {});
         visit_bonus_options(&mut output, &options, &mut emit)
     }
 
     pub(super) fn singleton(&self, production: Mana) -> Option<TapBonusOutput> {
-        let (output, options) = self.output(production);
+        let (output, options) = self.output(production, |_, _| {});
         options.is_empty().then_some(output)
     }
 }
@@ -454,6 +483,7 @@ impl Game {
     pub(super) fn add_mana_tap_event(
         &mut self,
         actor: Player,
+        source: ObjectRef,
         receipt: ManaTapReceipt,
         production: Mana,
         quality: Option<mana_lots::Quality>,
@@ -462,17 +492,22 @@ impl Game {
             .replace_production(production)
             .capacity("mana representation exhausted");
         self.add_quality_mana(actor, replaced, quality);
-        self.finish_mana_tap_bonus(actor, receipt, production);
-    }
-
-    pub(super) fn finish_mana_tap_bonus(
-        &mut self,
-        actor: Player,
-        receipt: ManaTapReceipt,
-        production: Mana,
-    ) {
-        let (output, options) = receipt.output(production);
+        let observing = self.state.activation_observers.is_some();
+        if observing {
+            self.mana_ability_resolved(source, mana_amount(replaced));
+        }
+        // A tap-triggered mana ability has its own producer and output. Its
+        // output contributes to the mana pool independently of the activation.
+        let mut resolved = Vec::new();
+        let (output, options) = receipt.output(production, |producer, amount| {
+            if observing {
+                resolved.push((producer, amount));
+            }
+        });
         self.produce_tap_mana_bonus(actor, &output);
+        for (producer, amount) in resolved {
+            self.mana_ability_resolved(producer, amount);
+        }
         if !options.is_empty() {
             let state = self.state.mana_lots.get_or_insert_default();
             assert!(state.tap_bonus.is_none(), "one mana event at a time");
@@ -530,9 +565,18 @@ impl Game {
             .tap_bonus
             .take()
             .unwrap();
+        let option = choice.options[choice.at];
         let mut output = TapBonusOutput::default();
-        output.add(production, choice.options[choice.at].quality);
+        output.add(production, option.quality);
         self.produce_tap_mana_bonus(choice.player, &output);
+        if self.state.activation_observers.is_some()
+            && let Some(producer) = option.quality.and_then(|quality| quality.producer)
+        {
+            self.mana_ability_resolved(
+                producer,
+                mana_amount(production) / u64::from(option.occurrences),
+            );
+        }
         choice.at += 1;
         if choice.at == choice.options.len() {
             self.state.pending = choice.previous.expect("active bonus choice");

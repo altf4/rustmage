@@ -27,6 +27,7 @@ pub(super) enum DiscardAfter {
     DrawFixed(Player, u16),
     DrawCardTypes(Player),
     RememberActual,
+    RememberKinds,
     RememberOne(Player),
     ReflexiveManaValue {
         controller: Player,
@@ -206,7 +207,7 @@ impl Game {
                 .iter()
                 .map(|&id| {
                     let before = self.object_view(id);
-                    let rules = self.freeze_zone_rules(&before, Zone::Graveyard, cause);
+                    let rules = self.freeze_discard_rules(&before, cause);
                     (before, Zone::Graveyard, rules, ())
                 })
                 .collect();
@@ -227,7 +228,7 @@ impl Game {
             self.stage_discard_entries(moves, context);
             return Vec::new();
         }
-        let events = self.move_objects_raw(&cards, Zone::Graveyard);
+        let events = self.move_discard_batch_raw(&cards, cause);
         self.finish_discard_events(&events, context);
         events
     }
@@ -403,6 +404,13 @@ impl Game {
         events: &[ZoneChange],
     ) {
         match after {
+            Some(DiscardAfter::RememberKinds) => {
+                let kinds = events
+                    .iter()
+                    .filter_map(|event| self.discarded_card_kinds(event))
+                    .fold(0, |all, kinds| all | kinds);
+                self.state.resolving.as_mut().unwrap().discarded_kinds = kinds;
+            }
             Some(DiscardAfter::RememberOne(player)) => {
                 self.state.resolving.as_mut().unwrap().discarded_card = events
                     .iter()
@@ -643,6 +651,15 @@ impl Game {
         Some(std::array::from_fn(|i| {
             (players[i] && r.discards[i] == 0).then_some(paid[i])
         }))
+    }
+
+    pub(super) fn queue_madness_trigger(&mut self, exiled: ObjectRef) {
+        let source = self.object_view(exiled.card);
+        for (index, ability) in source.trigger_templates() {
+            if ability.condition.event() == TriggerCondition::Madness {
+                self.queue_trigger(&source, index);
+            }
+        }
     }
 
     fn queue_discard_trigger(

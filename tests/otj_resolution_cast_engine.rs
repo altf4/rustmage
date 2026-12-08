@@ -210,3 +210,83 @@ fn private_hand_offer_uses_actual_x_and_falls_back_to_putting_a_land() {
         Err(Error::StaleRevision)
     );
 }
+
+const NO_GRAVEYARD_EXILE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::GraveyardCardsCannotBeExiled],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_paid_copy_uses_the_target_that_cannot_be_exiled() {
+    let lock = Card::from_name("Authority of the Consuls").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(Card::Divination, &COPY_OFFER), (lock, &NO_GRAVEYARD_EXILE)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    spawn(&mut game, opponent, lock, Zone::Battlefield);
+    let original = put(&mut game, opponent, "Exsanguinate", Zone::Graveyard);
+    let original_ref = game.object_ref(original);
+    let provider = put(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, provider, Some(Target::Card(original)));
+    reach_offer(&mut game);
+
+    assert_eq!(game.object_ref(original), original_ref);
+    assert_eq!(game.object_view(original).zone, Zone::Graveyard);
+    let offer = game.observe(player).resolution_free_casts.unwrap();
+    assert_eq!(offer.origin, Zone::Graveyard);
+    let [copy] = offer.remaining[..] else {
+        panic!("one tracked card must produce one distinct copy");
+    };
+    assert_ne!(copy, original_ref);
+    assert_eq!(game.object_view(copy.card).owner, player);
+    reject(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object: original_ref,
+            face: CastFace::Normal,
+        },
+    );
+
+    let action = Action::CastExiledDuringResolution {
+        object: copy,
+        face: CastFace::Normal,
+    };
+    let saved = game.snapshot();
+    let revision = game.revision();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    let mut indexed = game.clone();
+    act(&mut game, action);
+    indexed.apply_index(player, revision, index).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    let spell = game.state.stack.last().unwrap();
+    assert_eq!(spell.mana_value(), 4);
+    let cast = spell.cast.unwrap();
+    assert_eq!(cast.origin, Zone::Graveyard);
+    assert_eq!(cast.method, CastMethod::Normal);
+    assert_eq!(cast.payment.iter().sum::<u32>(), 4);
+    act(&mut game, Action::FinishResolutionCasts);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+    assert_eq!(game.object_ref(original), original_ref);
+    assert_eq!(game.object_view(original).zone, Zone::Graveyard);
+
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::FinishResolutionCasts);
+    settle(&mut indexed);
+    assert_eq!(indexed.object_view(copy.card).zone, Zone::Outside);
+    assert_eq!(indexed.object_ref(original), original_ref);
+    assert_eq!(indexed.state.players[opponent.index()].life, 20);
+}

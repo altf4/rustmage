@@ -65,6 +65,158 @@ const ANIMATE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const ANIMATE_AT_COMBAT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::AtStep {
+                step: TriggerStep::BeginCombat,
+                relation: CastRelation::You,
+                guard: StepGuard::Always,
+            },
+            targets: TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    kinds: 2,
+                    relation: 0,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                min: 0,
+                max: 1,
+            }),
+            program: &[Instruction::AnimateTargetsScaled {
+                creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
+                colors: 2 | 16,
+                size: AmountValue::Stat(StatValue::ControllerHandSize),
+                keywords: Keywords::FLYING.union(Keywords::HASTE),
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::PlayerDamaged {
+                subject: DamageSubject::Creatures {
+                    filter: CreatureFilter {
+                        relation: 0,
+                        other: false,
+                        subtype: None,
+                        keyword: Keywords::NONE,
+                        attacking: false,
+                        tokens: None,
+                        artifact: false,
+                    },
+                    qualification: DamageQualification::AllKinds(2),
+                },
+                combat_only: true,
+                opponent_only: false,
+                one_or_more: false,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn scaled_land_animation_captures_resolution_size_and_counts_each_land_dealer() {
+    let observer = named("Hill Giant");
+    let _rules = fixture_rules::activate(&[(observer, &ANIMATE_AT_COMBAT)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    spawn(&mut game, player, observer, Zone::Battlefield);
+    let independent = put(&mut game, player, "Soulstone Sanctuary", Zone::Battlefield);
+    let nonland = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let land = put(&mut game, player, "Forest", Zone::Hand);
+    let foreign = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    let response = put(&mut game, player, "Shock", Zone::Hand);
+    put(&mut game, player, "Forest", Zone::Hand);
+    put(&mut game, player, "Forest", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: land });
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: independent,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    let select = |card| Action::ChooseTarget {
+        target: Target::Card(card),
+    };
+    reject(&mut game, select(foreign));
+    reject(&mut game, select(nonland));
+
+    let mut already_creature = game.clone();
+    act(&mut already_creature, select(independent));
+    if already_creature
+        .legal_actions()
+        .contains(&Action::FinishTargets)
+    {
+        act(&mut already_creature, Action::FinishTargets);
+    }
+    settle(&mut already_creature);
+    let sanctuary = already_creature.object_view(independent);
+    assert!(sanctuary.has_subtype("Bird") && sanctuary.has_subtype("Goblin"));
+    assert!(sanctuary.keywords.contains(Keywords::VIGILANCE));
+
+    act(&mut game, select(land));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    cast(&mut game, response, Some(Target::Player(opponent)));
+    settle(&mut game);
+    let animated = game.object_view(land);
+    assert_eq!(animated.kinds, 1 | 2);
+    assert_eq!(animated.colors, 2 | 16);
+    assert!(animated.has_subtype("Forest") && animated.has_subtype("Bird"));
+    assert!(
+        animated
+            .keywords
+            .contains(Keywords::FLYING.union(Keywords::HASTE))
+    );
+    assert_eq!((animated.power, animated.toughness), (2, 2));
+
+    for _ in 0..6 {
+        if game.state.pending == Pending::Attackers {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    for card in [land, independent, nonland] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    for _ in 0..24 {
+        if game.state.step == Step::EndCombat {
+            break;
+        }
+        choose(&mut game, |a| {
+            matches!(
+                a,
+                Action::Pass | Action::FinishBlockers | Action::PutTrigger { .. }
+            )
+        });
+    }
+    assert_eq!(game.state.step, Step::EndCombat);
+    assert_eq!(game.state.players[opponent.index()].life, 12);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    assert_eq!(stats(&game, land), (2, 2));
+
+    game.finish_cleanup();
+    let restored = game.object_view(land);
+    assert_eq!(restored.kinds, 2);
+    assert_eq!(restored.colors, 0);
+    assert!(restored.has_subtype("Forest"));
+}
+
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap()
 }

@@ -4,6 +4,45 @@ use crate::cards::{AnimationSpec, ReplacementFilter, ReplacementSpec};
 use std::collections::VecDeque;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn loyalty_removed_by_damage(&self, id: CardId, damage: i128) -> u64 {
+        use crate::cards::StaticAbilityFragment::ChosenPlaneswalkerDamageLoyaltyFloor;
+        use ability_world::CharacteristicWorld as _;
+
+        let loyalty = self.counter_count(id, CounterKind::Loyalty);
+        let damage = u128::try_from(damage).expect("positive damage");
+        if damage < u128::from(loyalty) || loyalty == 0 {
+            return damage.min(u128::from(loyalty)) as u64;
+        }
+
+        let protected = self.state.static_sources.iter().any(|&source| {
+            self.state.objects[source as usize]
+                .card
+                .static_ability_groups()
+                .iter()
+                .any(|group| {
+                    group
+                        .fragments
+                        .iter()
+                        .any(|fragment| matches!(fragment, ChosenPlaneswalkerDamageLoyaltyFloor))
+                })
+                && self.chosen_controlled_planeswalker(self.object_ref(source), id)
+                && self.continuous_fragment_available(source, |fragment| {
+                    matches!(fragment, ChosenPlaneswalkerDamageLoyaltyFloor)
+                })
+        });
+        let controller = self.state.objects[id as usize].controller;
+        let controls_creature = protected
+            && self.state.objects.iter().enumerate().any(|(id, object)| {
+                object.zone == Zone::Battlefield
+                    && object.controller == controller
+                    && self.is_creature(id as CardId)
+            });
+        loyalty - u64::from(controls_creature)
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ResumeMode {
     Program,

@@ -105,6 +105,8 @@ impl Game {
             EntryChoiceKind::BasicLandType => crate::cards::BasicLandType::ALL
                 .into_iter()
                 .any(|kind| emit(EntryChoiceValue::BasicLandType(kind))),
+            EntryChoiceKind::PlaneswalkerType => crate::cards::PlaneswalkerType::all()
+                .any(|kind| emit(EntryChoiceValue::PlaneswalkerType(kind))),
             kind @ (EntryChoiceKind::CreatureType | EntryChoiceKind::CreatureTypes(_)) => {
                 kind.creature_type_names().unwrap().iter().any(|name| {
                     emit(EntryChoiceValue::CreatureType(

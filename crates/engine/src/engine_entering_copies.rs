@@ -9,6 +9,7 @@ impl Game {
                 i,
                 Instruction::CopyEnteringPermanentThenAnimate(_)
                     | Instruction::CopyEnteringWithEquipDiscount(_)
+                    | Instruction::CopyEnteringOnSourceUntilEndKeepingName
             )
         }) {
             let recipe = self.copiable_recipe(entering.reference);
@@ -38,6 +39,19 @@ impl Game {
             saved
         }
     }
+    pub(super) fn copy_entering_on_source_until_end_keeping_name(&mut self, item: &SpellView) {
+        let Some(source) = item.source else {
+            return;
+        };
+        let mut recipe = self.entering_copy_recipe(item);
+        recipe.overrides = Some(CopyOverrides {
+            name: Some(item.trigger_definition().name()),
+            legendary: Some(true),
+            ..recipe.overrides.unwrap_or(CopyOverrides::NONE)
+        });
+        self.apply_temporary_copy(source.object, recipe, CopyDeadline::EndOfTurn);
+    }
+
     pub(super) fn copy_entering_then_animate(&mut self, item: &SpellView, spec: AnimationSpec) {
         self.stage_copy_creation_inner(
             item.controller,

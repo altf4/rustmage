@@ -225,6 +225,7 @@ impl Game {
             EntryPredicate::SourceOr(other) => {
                 same || self.entry_predicate_matches(*other, source, entered)
             }
+            EntryPredicate::Kinds(kinds) => entered.kinds & kinds != 0,
             EntryPredicate::CreatureWithKeyword(keyword) => {
                 entered.is_creature() && entered.keywords.contains(keyword)
             }

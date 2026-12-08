@@ -429,3 +429,64 @@ fn excess_life_accounts_for_existing_marked_damage() {
     assert_eq!(game.state.players[player.index()].life, life + 3);
     assert_eq!(game.object_view(target).zone, Zone::Graveyard);
 }
+
+const RESTRICTED_TURN_MANA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddTurnColorlessManaExceptNonArtifactSpells(
+            AmountValue::Fixed(4),
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn retained_colorless_mana_funds_artifact_spells_and_activations_through_this_turn() {
+    let _rules = fixture_rules::activate(&[(card("Swiftfoot Boots"), &RESTRICTED_TURN_MANA)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+    let producer = put(&mut game, player, "Treasure Dredger", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Short Bow", Zone::Hand);
+    let creature = put(&mut game, player, "Changeling Wayfinder", Zone::Hand);
+
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+    settle(&mut game);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.state.step, Step::Main1);
+    let lots = game.observe(player).mana_lots;
+    assert_eq!(lots.len(), 1);
+    assert_eq!(lots[0].amounts, [0, 0, 0, 0, 0, 4]);
+    assert_eq!(
+        lots[0].restriction,
+        ManaRestrictionView::ExceptNonArtifactSpells
+    );
+    assert_eq!(lots[0].retention, ManaRetention::Turn);
+
+    reject(&mut game, Action::AnnounceCast { card: creature });
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: producer,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    cast(&mut game, artifact, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[player.index()].mana[5], 1);
+    game.finish_cleanup();
+    assert_eq!(game.state.players[player.index()].mana[5], 0);
+}
