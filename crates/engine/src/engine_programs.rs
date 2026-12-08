@@ -3151,7 +3151,9 @@ impl Game {
                             matches!(
                                 instruction,
                                 Instruction::SurveilScaled(AmountValue::EventObjectTotalCounters)
-                            )
+                            ) || instruction.reads_token_entry_counter_amount(|amount| {
+                                amount == AmountValue::EventObjectTotalCounters
+                            })
                         })
                         .then(|| self.counter_amounts(attacker.card).total());
                     let item = self.state.pending_triggers.last_mut().unwrap();
@@ -4282,7 +4284,9 @@ impl Game {
                         value: AmountValue::TargetCreaturePower,
                         ..
                     }
-            )
+            ) || instruction.reads_token_entry_counter_amount(|amount| {
+                amount == AmountValue::TargetCreaturePower
+            })
         });
         let reads_target_attacking = program.iter().any(|instruction| {
             matches!(instruction, Instruction::DrawTargetControllerIfNotAttacking)
@@ -9632,9 +9636,10 @@ impl Game {
                         _ => Subject::Targets,
                     };
                     let event = item.event_object.as_ref().expect("counter event facts");
-                    let EventObjectFacts::DeathCounters(counters) = &event.facts else {
-                        unreachable!("counter event facts")
-                    };
+                    let counters = event
+                        .facts
+                        .departure_counters()
+                        .expect("counter event facts");
                     let changes = self
                         .keyword_subjects(&item, subject)
                         .into_iter()
@@ -9670,6 +9675,30 @@ impl Game {
                     counters,
                 } => {
                     self.create_tokens_with_counters(&item, token, amount, kind, counters);
+                }
+                Instruction::CreateTokensEnteringWithCounters {
+                    token,
+                    amount,
+                    kind,
+                    counters,
+                } => {
+                    let counters = u64::try_from(self.item_amount(counters, &item))
+                        .capacity("created token entry counter quantity exhausted");
+                    let completion = if counters == 0 {
+                        replacements::TokenCompletion::None
+                    } else {
+                        replacements::TokenCompletion::EntryCounters {
+                            kind,
+                            amount: counters,
+                        }
+                    };
+                    self.stage_token_creation(
+                        item.controller,
+                        token,
+                        u128::from(amount),
+                        false,
+                        completion,
+                    );
                 }
                 Instruction::CreateTokensThenCounters {
                     token,

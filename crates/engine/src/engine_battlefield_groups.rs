@@ -576,12 +576,14 @@ impl Game {
     }
 
     pub(super) fn damage_each_creature_by_departure_mana_value(&mut self, item: &SpellView) {
-        let Some(EventObjectFacts::DepartureManaValue(amount)) =
-            item.event_object.as_deref().map(|event| &event.facts)
+        let Some(amount) = item
+            .event_object
+            .as_ref()
+            .and_then(|event| event.facts.departure_mana_value())
         else {
             unreachable!("departure damage requires the saved battlefield mana value");
         };
-        if *amount == 0 {
+        if amount == 0 {
             return;
         }
         self.damage_battlefield_group(
@@ -596,7 +598,7 @@ impl Game {
                 max_mana: u32::MAX,
             }],
             None,
-            i128::from(*amount),
+            i128::from(amount),
             None,
             None,
         );

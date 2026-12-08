@@ -5892,6 +5892,13 @@ pub enum Instruction {
         kind: CounterKind,
         counters: AmountValue,
     },
+    /// Evaluate the counter amount before creation and have each resulting token enter with it.
+    CreateTokensEnteringWithCounters {
+        token: Card,
+        amount: u16,
+        kind: CounterKind,
+        counters: AmountValue,
+    },
     /// Evaluate the counter amount only after the actual tokens have entered.
     CreateTokensThenCounters {
         token: Card,
@@ -6112,6 +6119,27 @@ pub enum Instruction {
         player: PlayerSet,
         skip: usize,
     },
+}
+
+impl Instruction {
+    pub(crate) fn reads_token_entry_counter_amount(
+        self,
+        predicate: impl Fn(AmountValue) -> bool + Copy,
+    ) -> bool {
+        match self {
+            Self::CreateTokensEnteringWithCounters { counters, .. } => counters.any_leaf(predicate),
+            Self::Modal(modes)
+            | Self::ModalOnce(modes)
+            | Self::ModalOncePerTurn(modes)
+            | Self::ModalUpToX { modes, .. }
+            | Self::ModalUpToStat { modes, .. } => modes.iter().any(|mode| {
+                mode.program
+                    .iter()
+                    .any(|instruction| instruction.reads_token_entry_counter_amount(predicate))
+            }),
+            _ => false,
+        }
+    }
 }
 
 /// Live static recipients use only earlier-layer facts; no derived-stat predicates.
@@ -6368,6 +6396,17 @@ pub enum AmountValue {
         divisor: std::num::NonZeroU16,
     },
 }
+
+impl AmountValue {
+    pub(crate) fn any_leaf(self, predicate: impl Fn(Self) -> bool + Copy) -> bool {
+        match self {
+            Self::Multiple { value, .. } | Self::Divided { value, .. } => value.any_leaf(predicate),
+            Self::Sum(values) => values.iter().any(|value| value.any_leaf(predicate)),
+            value => predicate(value),
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ResolvedStatValue {

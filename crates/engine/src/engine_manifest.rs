@@ -1172,8 +1172,10 @@ impl Game {
     }
 
     pub(super) fn return_departed_permanent_face_down(&mut self, item: &SpellView) {
-        let Some(EventObjectFacts::DepartureArrival(object)) =
-            item.event_object.as_ref().map(|event| &event.facts)
+        let Some(object) = item
+            .event_object
+            .as_ref()
+            .and_then(|event| event.facts.departure_arrival())
         else {
             return;
         };
@@ -1184,7 +1186,7 @@ impl Game {
             return;
         }
         if let Some(movement) =
-            self.face_down_entry(*object, current.owner, FaceDownCause::OtherEffect, true)
+            self.face_down_entry(object, current.owner, FaceDownCause::OtherEffect, true)
         {
             self.stage_entries(vec![movement], None);
         }

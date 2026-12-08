@@ -436,6 +436,11 @@ pub(super) enum TokenCompletion {
         kind: CounterKind,
         amount: u64,
     },
+    /// The creation instruction supplies counters to all resulting tokens on entry.
+    EntryCounters {
+        kind: CounterKind,
+        amount: u64,
+    },
     PostEntryCounters {
         kind: CounterKind,
         amount: AmountValue,
@@ -4132,8 +4137,10 @@ impl Game {
 
                                 continue;
                             }
-                            if !batch.recipes.is_empty() {
-                                let created = self.create_replacement_copy_groups(&batch);
+                            if !batch.recipes.is_empty()
+                                || matches!(batch.completion, TokenCompletion::EntryCounters { .. })
+                            {
+                                let created = self.create_replacement_token_entries(&batch);
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
                                     let repeats = matches!(
                                         state.work.front(),
@@ -5335,9 +5342,21 @@ impl Game {
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
-    fn create_replacement_copy_groups(&mut self, batch: &TokenBatch) -> Vec<ObjectRef> {
-        let mut moves =
-            self.allocate_copy_group_entries(batch.player, &batch.groups, &batch.recipes);
+    fn create_replacement_token_entries(&mut self, batch: &TokenBatch) -> Vec<ObjectRef> {
+        let fixed_recipes;
+        let recipes = if batch.recipes.is_empty() {
+            fixed_recipes = vec![None; batch.groups.len()];
+            &fixed_recipes
+        } else {
+            &batch.recipes
+        };
+        let mut moves = self.allocate_copy_group_entries(batch.player, &batch.groups, recipes);
+        // Entry instructions still apply when a replacement adds or substitutes tokens.
+        if let TokenCompletion::EntryCounters { kind, amount } = batch.completion {
+            for movement in &mut moves {
+                movement.effect_counter = Some((kind, amount));
+            }
+        }
         if matches!(batch.completion, TokenCompletion::CopiedSagaLore { .. }) {
             let source = self
                 .state

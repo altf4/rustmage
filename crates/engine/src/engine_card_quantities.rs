@@ -149,6 +149,9 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::CreateTokensWithCounters {
                 counters: value, ..
             }
+            | Instruction::CreateTokensEnteringWithCounters {
+                counters: value, ..
+            }
             | Instruction::CreateTokensThenCounters {
                 counters: value, ..
             } => read_counter_amount(value, kinds),

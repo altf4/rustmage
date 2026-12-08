@@ -29,6 +29,17 @@ impl CreatureComparisonFacts {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct DepartureQuantities {
+    pub(super) creature: CreatureComparisonFacts,
+    pub(super) counters: Counters,
+    pub(super) mana_value: u64,
+    pub(super) sacrificed: bool,
+    pub(super) arrival: Option<ObjectRef>,
+    pub(super) graveyard_companion: Option<ObjectRef>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub enum EventObjectFacts {
     /// Immutable pre-death multiset; never refreshed from a live/new incarnation.
     DeathCounters(Counters),
@@ -52,6 +63,8 @@ pub enum EventObjectFacts {
         amount: u64,
     },
     DepartureManaValue(u64),
+    /// Frozen quantities from the same battlefield incarnation for a composed amount.
+    DepartureQuantities(Box<DepartureQuantities>),
     /// The actual spell face and its latest subtypes in the stack incarnation.
     CastSpellSubtypes {
         card: Card,
@@ -80,6 +93,49 @@ pub enum EventObjectFacts {
     /// One paid battlefield exile can yield two physical cards if it was melded.
     LinkedExileCost([Option<ObjectRef>; 2]),
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl EventObjectFacts {
+    pub(super) fn departure_counters(&self) -> Option<&Counters> {
+        match self {
+            Self::DeathCounters(counters) => Some(counters),
+            Self::DepartureQuantities(facts) => Some(&facts.counters),
+            _ => None,
+        }
+    }
+
+    pub(super) fn departure_creature(&self) -> Option<CreatureComparisonFacts> {
+        match self {
+            Self::CreatureComparison(facts) => Some(*facts),
+            Self::DepartureQuantities(facts) => Some(facts.creature),
+            _ => None,
+        }
+    }
+
+    pub(super) fn departure_mana_value(&self) -> Option<u64> {
+        match self {
+            Self::DepartureManaValue(value) => Some(*value),
+            Self::DepartureQuantities(facts) => Some(facts.mana_value),
+            _ => None,
+        }
+    }
+
+    pub(super) fn sacrifice_mana_value(&self) -> Option<u64> {
+        match self {
+            Self::DepartureQuantities(facts) if !facts.sacrificed => None,
+            _ => self.departure_mana_value(),
+        }
+    }
+
+    pub(super) fn departure_arrival(&self) -> Option<ObjectRef> {
+        match self {
+            Self::DepartureArrival(object) => Some(*object),
+            Self::DepartureQuantities(facts) => facts.arrival,
+            _ => None,
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct EventObjectView {
@@ -104,11 +160,15 @@ pub struct EventObjectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EventObjectView {
     pub(super) fn graveyard_objects(&self) -> impl Iterator<Item = ObjectRef> {
-        let companion = match self.facts {
-            EventObjectFacts::GraveyardCompanion(object) => Some(object),
-            _ => None,
+        let (object, companion) = match &self.facts {
+            EventObjectFacts::GraveyardCompanion(object) => (self.object, Some(*object)),
+            EventObjectFacts::DepartureQuantities(facts) => (
+                facts.arrival.unwrap_or(self.object),
+                facts.graveyard_companion,
+            ),
+            _ => (self.object, None),
         };
-        std::iter::once(self.object).chain(companion)
+        std::iter::once(object).chain(companion)
     }
 
     pub(super) fn target_mana_value<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -116,7 +176,6 @@ impl EventObjectView {
         world: &W,
     ) -> Option<u64> {
         match self.facts {
-            EventObjectFacts::DepartureManaValue(value) => Some(value),
             EventObjectFacts::BattlefieldManaValue(last_value) => {
                 if world.reference(self.object.card) == self.object
                     && world.object(self.object.card).zone == Zone::Battlefield
@@ -126,7 +185,7 @@ impl EventObjectView {
                     Some(last_value)
                 }
             }
-            _ => None,
+            _ => self.facts.departure_mana_value(),
         }
     }
 
@@ -138,6 +197,9 @@ impl EventObjectView {
             })
             + match &self.facts {
                 EventObjectFacts::DeathCounters(counters) => counters.owned_bytes(),
+                EventObjectFacts::DepartureQuantities(facts) => {
+                    std::mem::size_of::<DepartureQuantities>() + facts.counters.owned_bytes()
+                }
                 EventObjectFacts::CopiableGroup(rows) => {
                     rows.len() * std::mem::size_of::<EntryBatchCopyView>()
                 }
@@ -495,6 +557,7 @@ impl Game {
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
                     | EventObjectFacts::DepartureManaValue(_)
+                    | EventObjectFacts::DepartureQuantities(_)
                     | EventObjectFacts::DepartureArrival(_)
                     | EventObjectFacts::RevealedCreatureType(_)
                     | EventObjectFacts::DiscardedManaValue(_)

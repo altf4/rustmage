@@ -161,6 +161,9 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::CreateTokensWithCounters {
                 counters: value, ..
             }
+            | Instruction::CreateTokensEnteringWithCounters {
+                counters: value, ..
+            }
             | Instruction::CreateTokensThenCounters {
                 counters: value, ..
             } => amount(value, &mut result),
