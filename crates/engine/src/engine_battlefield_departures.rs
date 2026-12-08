@@ -334,30 +334,10 @@ impl Game {
         event: &ZoneChange,
         program: &[Instruction],
     ) {
-        let facts = if program.iter().any(|instruction| {
-            instruction.reads_token_entry_counter_amount(|amount| {
-                matches!(
-                    amount,
-                    AmountValue::DepartureCounterCount(_)
-                        | AmountValue::DeathEventCounterTotal
-                        | AmountValue::DeathEventPower
-                        | AmountValue::DeathEventToughness
-                        | AmountValue::SacrificeEventManaValue
-                )
-            })
-        }) {
-            let arrival =
-                (event.destination == Zone::Graveyard && event.was_card).then_some(event.after);
-            EventObjectFacts::DepartureQuantities(Box::new(event_objects::DepartureQuantities {
-                creature: CreatureComparisonFacts::from_view(&event.before),
-                counters: event.before.counters.clone(),
-                mana_value: event.granted_departure_mana_value,
-                sacrificed: event.sacrificed_by.is_some(),
-                arrival,
-                graveyard_companion: arrival
-                    .and_then(|arrival| event.objects_after().find(|&object| object != arrival)),
-            }))
-        } else if event.destination == Zone::Graveyard
+        if self.capture_token_entry_departure_facts(event, program) {
+            return;
+        }
+        let facts = if event.destination == Zone::Graveyard
             && event.was_card
             && program.contains(&Instruction::ReturnDepartedPermanentFaceDown)
         {
@@ -415,6 +395,45 @@ impl Game {
         } else {
             return;
         };
+        self.bind_battlefield_departure_facts(event, facts);
+    }
+
+    pub(super) fn capture_token_entry_departure_facts(
+        &mut self,
+        event: &ZoneChange,
+        program: &[Instruction],
+    ) -> bool {
+        if !program.iter().any(|instruction| {
+            instruction.reads_token_entry_counter_amount(|amount| {
+                matches!(
+                    amount,
+                    AmountValue::DepartureCounterCount(_)
+                        | AmountValue::DeathEventCounterTotal
+                        | AmountValue::DeathEventPower
+                        | AmountValue::DeathEventToughness
+                        | AmountValue::SacrificeEventManaValue
+                )
+            })
+        }) {
+            return false;
+        }
+        let arrival =
+            (event.destination == Zone::Graveyard && event.was_card).then_some(event.after);
+        let facts =
+            EventObjectFacts::DepartureQuantities(Box::new(event_objects::DepartureQuantities {
+                creature: CreatureComparisonFacts::from_view(&event.before),
+                counters: event.before.counters.clone(),
+                mana_value: event.granted_departure_mana_value,
+                sacrificed: event.sacrificed_by.is_some(),
+                arrival,
+                graveyard_companion: arrival
+                    .and_then(|arrival| event.objects_after().find(|&object| object != arrival)),
+            }));
+        self.bind_battlefield_departure_facts(event, facts);
+        true
+    }
+
+    fn bind_battlefield_departure_facts(&mut self, event: &ZoneChange, facts: EventObjectFacts) {
         self.state
             .pending_triggers
             .last_mut()

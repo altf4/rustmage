@@ -484,11 +484,13 @@ impl Game {
             ) {
                 continue;
             }
+            let captured = self.capture_token_entry_departure_facts(event, ability.program);
             if let Some(filter) = return_death {
                 self.capture_return_death(event, filter);
-            } else if ability
-                .program
-                .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
+            } else if !captured
+                && ability
+                    .program
+                    .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
             {
                 self.state
                     .pending_triggers

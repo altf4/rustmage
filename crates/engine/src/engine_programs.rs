@@ -852,8 +852,10 @@ impl Game {
             // This also covers exile/bounce paths which do not collect death observers.
             let source = &event.before;
             for (index, ability) in source.trigger_templates() {
-                if ability.condition.event() == TriggerCondition::SelfLeaves {
-                    self.queue_zone_trigger(source, index, event);
+                if ability.condition.event() == TriggerCondition::SelfLeaves
+                    && self.queue_zone_trigger(source, index, event)
+                {
+                    self.capture_token_entry_departure_facts(event, ability.program);
                 }
             }
         }

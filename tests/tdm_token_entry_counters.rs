@@ -718,6 +718,62 @@ fn scaled_token_entry_counters_retain_target_and_departure_amounts() {
 }
 
 #[test]
+fn scaled_token_entry_counters_retain_printed_and_granted_self_leave_amounts() {
+    const LEAVES: TriggeredAbility = TriggeredAbility {
+        condition: TriggerCondition::SelfLeaves,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateTokensEnteringWithCounters {
+            token: SPIRIT,
+            amount: 1,
+            kind: CounterKind::PlusOne,
+            counters: AmountValue::DepartureCounterCount(CounterKind::Charge),
+        }],
+    };
+    const CREATURE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[LEAVES],
+        ..CardRules::EMPTY
+    };
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
+        ),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
+            ..LEAVES
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(card("Bear Cub"), &CREATURE), (card("Opt"), &GRANT)]);
+    let player = Player::P0;
+    let owner = player.other();
+    for (name, grant) in [("Bear Cub", false), ("Grizzly Bears", true)] {
+        let mut game = scenario(player);
+        let target = put(&mut game, owner, name, Zone::Battlefield);
+        game.add_counter(target, CounterKind::Charge, 3);
+        if grant {
+            let spell = put(&mut game, player, "Opt", Zone::Hand);
+            cast(&mut game, spell, Some(Target::Card(target)));
+            drain(&mut game);
+        }
+        let bounce = put(&mut game, player, "Unsummon", Zone::Hand);
+        cast(&mut game, bounce, Some(Target::Card(target)));
+        drain(&mut game);
+
+        assert_eq!(game.object_view(target).zone, Zone::Hand);
+        let created = tokens(&game, owner);
+        assert_eq!(created.len(), 1, "{name}");
+        assert_eq!(game.object_view(created[0]).card, SPIRIT);
+        assert_eq!(
+            game.counter_count(created[0], CounterKind::PlusOne),
+            3,
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn completion_counter_set_waits_for_entry_counter_replacement_then_runs_once() {
     let _scope = fixture_rules::activate(&[
         (card("Swiftfoot Boots"), &GLOBE),

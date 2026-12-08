@@ -328,6 +328,7 @@ impl Game {
                     origin: provider.copied_grant_origin(),
                 });
                 if self.queue_zone_trigger_from(recipient, index, event, Some(grant)) {
+                    self.capture_token_entry_departure_facts(event, trigger.program);
                     self.capture_return_death(event, filter);
                 }
             }
