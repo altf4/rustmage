@@ -3771,6 +3771,8 @@ pub enum Instruction {
         total: AmountValue,
         kind: CounterKind,
         filter: BattlefieldFilter,
+        /// If true, choosing zero recipients skips the entire distribution.
+        allow_zero: bool,
     },
     DamageByGroup {
         first: i32,

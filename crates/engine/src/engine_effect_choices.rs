@@ -1028,6 +1028,7 @@ impl Game {
         amount: u32,
         kind: CounterKind,
         filter: BattlefieldFilter,
+        allow_zero: bool,
     ) -> bool {
         amount != 0
             && self.start_effect_choice_inner(
@@ -1036,7 +1037,7 @@ impl Game {
                 PlayerSet::Controller,
                 evidence::cost(0).filter,
                 amount,
-                None,
+                allow_zero.then_some(0),
                 false,
                 None,
             )
@@ -3489,15 +3490,18 @@ impl Game {
             self.run_program();
             return;
         }
-        self.state
+        let choice = self
+            .state
             .resolving
             .as_mut()
             .unwrap()
             .choice
             .as_mut()
-            .unwrap()
-            .selected[player.index()]
-        .push(object);
+            .unwrap();
+        if matches!(choice.kind, EffectChoiceKind::CounterDistribution { .. }) {
+            choice.skip_to = None;
+        }
+        choice.selected[player.index()].push(object);
         if !self.advance_effect_choice() {
             self.run_program();
         }

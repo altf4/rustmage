@@ -187,6 +187,68 @@ fn enchanted_creature_combat_allows_one_untargeted_aura_copy_per_turn() {
 }
 
 #[test]
+fn copy_choice_limit_follows_the_same_permanent_across_control_changes() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &COMBAT_COPY)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let source_ref = game.object_ref(source);
+    let own_enchantment = put(&mut game, player, "Omniscience", Zone::Battlefield);
+    let other_enchantment = put(&mut game, opponent, "Omniscience", Zone::Battlefield);
+    let combat_hit = |game: &mut Game, recipient| {
+        let event = DamageEvent {
+            source: game.damage_source(source),
+            target: Target::Player(recipient),
+            amount: 1,
+            combat: true,
+            preventable: true,
+        };
+        game.apply_damage_batch(&[event]);
+        game.prepare_triggers();
+    };
+
+    combat_hit(&mut game, opponent);
+    game.change_controller(source_ref, opponent);
+    combat_hit(&mut game, player);
+    assert_eq!(game.state.stack.len(), 2);
+
+    reach_copy_choice(&mut game);
+    assert_eq!(game.actor(), Some(opponent));
+    let wrong = Action::ChooseEffectObject {
+        object: game.object_ref(own_enchantment),
+    };
+    reject(&mut game, wrong);
+    let copy = Action::ChooseEffectObject {
+        object: game.object_ref(other_enchantment),
+    };
+    act(&mut game, copy);
+    settle(&mut game);
+    assert_eq!(
+        game.observe(player)
+            .objects
+            .iter()
+            .filter(|object| object.zone == Zone::Battlefield && object.copy_recipe.is_some())
+            .map(|object| object.controller)
+            .collect::<Vec<_>>(),
+        [opponent]
+    );
+
+    game.change_controller(source_ref, player);
+    combat_hit(&mut game, opponent);
+    assert!(game.state.stack.is_empty());
+
+    game.move_object(source, Zone::Exile);
+    game.move_object(source, Zone::Battlefield);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_ne!(game.object_ref(source), source_ref);
+    combat_hit(&mut game, opponent);
+    reach_copy_choice(&mut game);
+    assert_eq!(game.actor(), Some(player));
+}
+
+#[test]
 fn exile_and_offhand_observers_distinguish_land_plays_casts_and_direct_entries() {
     let _rules = fixture_rules::activate(&[
         (Card::HillGiant, &ORIGINS),

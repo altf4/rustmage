@@ -497,6 +497,7 @@ const DISTRIBUTE_DEATH_COUNT: CardRules = CardRules {
             Instruction::DistributeCountersAmongPermanentsScaled {
                 total: AmountValue::RememberedCount,
                 kind: CounterKind::PlusOne,
+                allow_zero: true,
                 filter: BattlefieldFilter {
                     kinds: 1,
                     relation: 0,
@@ -538,6 +539,13 @@ fn scaled_distribution_uses_resolving_deaths_and_skips_with_no_recipients() {
 
     resolve_top(&mut game);
     assert_eq!(game.state.players[player.index()].life, 22);
+    let decline = Action::ChooseOptional { accept: false };
+    let mut no_counters = game.clone();
+    act(&mut no_counters, decline.clone());
+    settle(&mut no_counters);
+    assert_eq!(no_counters.state.players[player.index()].life, 22);
+    assert_eq!(no_counters.counter_count(one, CounterKind::PlusOne), 0);
+    assert_eq!(no_counters.counter_count(two, CounterKind::PlusOne), 0);
     let first = Action::ChooseEffectObject {
         object: game.object_ref(one),
     };
@@ -545,6 +553,7 @@ fn scaled_distribution_uses_resolving_deaths_and_skips_with_no_recipients() {
         object: game.object_ref(two),
     };
     act(&mut game, first);
+    reject(&mut game, decline);
     assert_eq!(game.counter_count(one, CounterKind::PlusOne), 0);
     act(&mut game, second);
     assert_eq!(game.counter_count(one, CounterKind::PlusOne), 1);

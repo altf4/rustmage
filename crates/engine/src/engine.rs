@@ -4175,7 +4175,7 @@ pub struct TriggerUse {
     /// Separate static grantors give the recipient independent instances.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grantor: Option<ObjectRef>,
-    /// "Do this only once each turn" is tracked per resolving controller.
+    /// Some resolution-limited abilities qualify their use by controller.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub controller: Option<Player>,
 }
@@ -6249,6 +6249,7 @@ impl Game {
                             | EffectChoiceKind::ReturnGraveyardToHand { .. }
                             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                             | EffectChoiceKind::CountersOnTarget { .. }
+                            | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking

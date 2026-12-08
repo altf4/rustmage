@@ -1785,8 +1785,9 @@ impl Game {
             .as_ref()
             .filter(|event| event.granted)
             .map(|event| event.grantor);
+        let first = definition.triggers()[index].program.first();
         if matches!(
-            definition.triggers()[index].program.first(),
+            first,
             Some(
                 Instruction::IfOptionalAbilityUnused { .. }
                     | Instruction::MayOncePerTurn { .. }
@@ -1800,7 +1801,7 @@ impl Game {
             origin: ability_origin,
             acquired_link_cohort,
             grantor,
-            controller: Some(source.controller),
+            controller: Self::optional_use_controller(first, source.controller),
         }) {
             return false;
         }
@@ -9279,7 +9280,8 @@ impl Game {
                     kind,
                     filter,
                 } => {
-                    if self.start_counter_distribution(&item, u32::from(total), kind, filter) {
+                    if self.start_counter_distribution(&item, u32::from(total), kind, filter, false)
+                    {
                         return;
                     }
                 }
@@ -9287,10 +9289,11 @@ impl Game {
                     total,
                     kind,
                     filter,
+                    allow_zero,
                 } => {
                     let amount = u32::try_from(self.item_amount(total, &item))
                         .capacity("counter distribution quantity exhausted");
-                    if self.start_counter_distribution(&item, amount, kind, filter) {
+                    if self.start_counter_distribution(&item, amount, kind, filter, allow_zero) {
                         return;
                     }
                 }
