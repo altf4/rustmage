@@ -614,6 +614,8 @@ pub struct CardExtras {
     pub aura_artifact_or_non_aura_enchantment: bool,
     /// Additional live subtype accepted by this Aura’s ordinary kind union.
     pub aura_kind_or_subtype: Option<&'static str>,
+    /// This Aura can enchant only an object that is currently legendary.
+    pub enchant_legendary: bool,
     pub enchant_basic: bool,
     pub enchant_player: bool,
     pub enchanted_modifiers: &'static [EnchantedModifier],
@@ -762,6 +764,7 @@ impl CardExtras {
         uncounterable: false,
         aura_artifact_or_non_aura_enchantment: false,
         aura_kind_or_subtype: None,
+        enchant_legendary: false,
         enchant_basic: false,
         enchant_player: false,
         enchanted_modifiers: &[],

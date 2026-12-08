@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const OPPONENT_CREATURE: TargetRule = TargetRule::Object {
@@ -237,4 +237,92 @@ fn aura_and_equipment_count_for_other_controlled_creatures_independent_of_attach
     cast(&mut g, removal, Some(Target::Card(aura)));
     settle(&mut g);
     assert_eq!(g.object_view(friend).power, 3);
+}
+
+const LEGENDARY_CREATURE_AURA: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+        base: &TargetRule::Creature,
+        predicate: &TargetPredicate::Legendary,
+    }))),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: -1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    extras: &CardExtras {
+        enchant_legendary: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const REANIMATE_AURA: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds: 32,
+            relation: 0,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[Instruction::ReturnToBattlefield],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn legendary_aura_checks_noncast_entry_and_the_live_recipient_supertype() {
+    let aura_card = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (aura_card, &LEGENDARY_CREATURE_AURA),
+        (Card::Divination, &REANIMATE_AURA),
+    ]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let aura = spawn(&mut game, player, aura_card, Zone::Graveyard);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    let ordinary = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+
+    let mut impossible = game.clone();
+    cast(&mut impossible, spell, Some(Target::Card(aura)));
+    settle(&mut impossible);
+    assert_eq!(impossible.object_view(aura).zone, Zone::Graveyard);
+
+    let legend = put(
+        &mut game,
+        opponent,
+        "Kellan, Inquisitive Prodigy",
+        Zone::Battlefield,
+    );
+    let exact = game.object_ref(legend);
+    cast(&mut game, spell, Some(Target::Card(aura)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let ineligible = game.object_ref(ordinary);
+    reject(
+        &mut game,
+        Action::ChooseAuraAttachment { object: ineligible },
+    );
+    act(&mut game, Action::ChooseAuraAttachment { object: exact });
+    settle(&mut game);
+    assert_eq!(game.object_view(aura).attached_to, Some(exact));
+
+    game.change_controller(exact, player);
+    game.state_based_actions();
+    assert_eq!(game.object_view(aura).attached_to, Some(exact));
+
+    let ordinary_copy = game.copiable_recipe(ineligible);
+    game.apply_temporary_copy(exact, ordinary_copy, CopyDeadline::EndOfTurn);
+    game.state_based_actions();
+    assert_eq!(game.object_view(legend).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
 }

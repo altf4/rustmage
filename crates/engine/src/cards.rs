@@ -9938,6 +9938,9 @@ impl Card {
     pub(crate) fn aura_kind_or_subtype(self) -> Option<&'static str> {
         authored::rules(self).and_then(|rules| rules.extras.aura_kind_or_subtype)
     }
+    pub(crate) fn enchant_legendary(self) -> bool {
+        authored::rules(self).is_some_and(|rules| rules.extras.enchant_legendary)
+    }
     pub(crate) fn enchants_player(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.enchant_player)
     }
