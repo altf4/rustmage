@@ -1314,6 +1314,9 @@ impl ManaProduction {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibraryRemainder {
+    /// After the hand pick from the looked group of up to three, put one
+    /// remaining card into the graveyard and the last on the bottom.
+    OneToGraveyardThenLastToBottom,
     OptionalGraveyard,
     OptionalBottom,
     /// Leave every unselected looked card in its existing position.

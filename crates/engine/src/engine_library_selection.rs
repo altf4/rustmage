@@ -420,6 +420,13 @@ impl Game {
                 .position(|&id| self.state.objects[id as usize].card.kind_mask() & kinds != 0)
                 .map_or(usize::MAX, |at| at + 1),
         };
+        if spec.remainder == LibraryRemainder::OneToGraveyardThenLastToBottom {
+            assert!(limit <= 3);
+            assert_eq!(effect.destination, LibraryPickDestination::Hand);
+            assert_eq!(spec.count, LibrarySelectionCount::Fixed(1));
+            assert_eq!(spec.filter, LibrarySelectionFilter::Any);
+            assert!(!spec.optional && effect.maximum_mana_value.is_none());
+        }
         let maximum_mana_value = effect.maximum_mana_value.map(|v| self.item_amount(v, item));
         if remembers_hand {
             self.state.resolving.as_mut().unwrap().moved_count = Some(0);
@@ -878,6 +885,11 @@ impl Game {
         let resolution = self.state.resolving.as_mut().unwrap();
         let chooser = resolution.item.controller;
         let f = resolution.selection.as_mut().unwrap();
+        if f.spec.remainder == LibraryRemainder::OneToGraveyardThenLastToBottom
+            && f.destination == LibraryPickDestination::Hand
+        {
+            return self.continue_library_graveyard_then_bottom(chooser);
+        }
         if f.top_land == Some(TopLandStage::HandThenLands) {
             let owner = f.owner;
             self.continue_top_hand_then_lands(owner);
@@ -991,6 +1003,42 @@ impl Game {
         }
         true
     }
+    fn continue_library_graveyard_then_bottom(&mut self, chooser: Player) -> bool {
+        let mut frame = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .selection
+            .take()
+            .unwrap();
+        self.library_selected_to_hand(&frame);
+        frame
+            .remaining
+            .retain(|&card| exact_library_card(&self.state.objects, frame.owner, card));
+        if frame.remaining.is_empty() {
+            return false;
+        }
+
+        frame.selected.clear();
+        frame.destination = LibraryPickDestination::Graveyard;
+        frame.eligible.clone_from(&frame.remaining);
+        frame.minimum = 1;
+        frame.maximum = 1;
+        let forced = frame.remaining.len() == 1;
+        if forced {
+            frame.selected.append(&mut frame.remaining);
+        }
+        self.state.resolving.as_mut().unwrap().selection = Some(frame);
+        if forced {
+            self.commit_library_selection();
+            false
+        } else {
+            self.state.pending = Pending::EffectLibrarySelection { player: chooser };
+            true
+        }
+    }
+
     fn continue_top_hand_then_lands(&mut self, owner: Player) {
         let mut frame = self
             .state
@@ -1288,6 +1336,11 @@ impl Game {
             }));
         }
         match f.spec.remainder {
+            LibraryRemainder::OneToGraveyardThenLastToBottom => {
+                if !f.remaining.is_empty() {
+                    self.place_library_bottom(owner, &f.remaining);
+                }
+            }
             LibraryRemainder::OptionalGraveyard => {
                 let ids: Vec<_> = f.bottom.iter().map(|r| r.card).collect();
                 let events = self.move_objects_raw(&ids, Zone::Graveyard);
@@ -1616,6 +1669,9 @@ impl Game {
                 LibraryPickDestination::ExileFaceDownPlay { .. } => "exile_face_down_play",
             },
             remainder: match f.spec.remainder {
+                LibraryRemainder::OneToGraveyardThenLastToBottom => {
+                    "one_to_graveyard_then_last_to_bottom"
+                }
                 LibraryRemainder::Keep => "keep",
                 LibraryRemainder::OptionalGraveyard => "optional_graveyard",
                 LibraryRemainder::OptionalBottom => "optional_bottom",
