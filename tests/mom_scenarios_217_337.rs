@@ -1313,6 +1313,7 @@ fn alara_leaves_an_unselected_hit_exiled_and_the_back_resolves_both_target_group
     let mut game = scenario(p);
     let copied = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
     let target = put(&mut game, p.other(), "Swiftfoot Boots", Zone::Battlefield);
+    let artifact = put(&mut game, p, "Swiftfoot Boots", Zone::Hand);
     let first = put(&mut game, p, "Grizzly Bears", Zone::Library);
     let second = put(&mut game, p, "Shock", Zone::Library);
     let land = put(&mut game, p, "Forest", Zone::Library);
@@ -1335,12 +1336,9 @@ fn alara_leaves_an_unselected_hit_exiled_and_the_back_resolves_both_target_group
     choose_target(&mut game, target);
     pay_transformed(&mut game);
     pass_pair(&mut game);
-    if game
-        .legal_actions()
-        .contains(&Action::ChooseHandCard { object: None })
-    {
-        act(&mut game, Action::ChooseHandCard { object: None });
-    }
+    let object = game.object_ref(artifact);
+    act(&mut game, Action::PutHandPermanent { object });
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
     let object = game.object_ref(copied);
     act(&mut game, Action::ChooseEffectObject { object });
     let created = game.controlled_token_ids(p).next().unwrap();
