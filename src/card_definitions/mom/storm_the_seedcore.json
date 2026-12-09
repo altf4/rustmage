@@ -4,7 +4,7 @@
   "oracle_id": "ae7643ea-ef1c-43a3-9605-4e8585239ea3",
   "facts_sha256": "d9e6981c3dae123dfa6d64b0860613d808edf34b4f043efc72face3eccfe019e",
   "physical_metadata_sha256": "6969109ea69e58c73bd273cb84f77b70d7770286d91b30c23545c794ab8564b8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormTheSeedcore.java",
   "java_sha256": "8da7195c25131f5f7fe7dc5d3ad764d6b9597e108b8c0761da5833f0fd53098d",

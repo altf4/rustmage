@@ -4,7 +4,7 @@
   "oracle_id": "fe84ce0b-cd25-41ee-82c1-8ab03df5791b",
   "facts_sha256": "72584e57921c74a6762420c504682fb956fbe910362543134ab13172054fca1a",
   "physical_metadata_sha256": "cd6b0d4419e464129faab36238791a5bdeb10cf22a4d2434169f0e7ced8fc7b1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CosmicHunger.java",
   "java_sha256": "0b3c8b6348f757542ea186b020f3e570288efdf0f57bcf23b5d17bc98aba5a16",

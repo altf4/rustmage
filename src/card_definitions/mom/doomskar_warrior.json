@@ -4,7 +4,7 @@
   "oracle_id": "7ac00312-8963-4fee-8561-1a54e533adbb",
   "facts_sha256": "0a43bcb4082ccd18d4cc22585b8d4f37411ca64be7f0df34bd0c186505d78cc4",
   "physical_metadata_sha256": "f22abf3ae00f3a4108487525812c2e4ef63a0072bc78073ef42b6324cda9d1e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DoomskarWarrior.java",
   "java_sha256": "274163559ef787dad6fdf296a54e99cd6299c718b89db58ab18646feff0d51a7",

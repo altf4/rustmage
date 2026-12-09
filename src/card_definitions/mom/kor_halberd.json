@@ -4,7 +4,7 @@
   "oracle_id": "450e84c7-afbe-4b30-a3e9-1dff968a5200",
   "facts_sha256": "fcbcbd6743d79c7d738a28a24b04cc758b036e75d7bccd2af7db87ab772f74f3",
   "physical_metadata_sha256": "e336c98b9b83f934092c3fc5bc32facdd4ff192efe528d6eee4fcec28102b8ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KorHalberd.java",
   "java_sha256": "3106539ebc2ef173901b744a3bc64f10725aadc8f1347653c60d61b49baff5e1",

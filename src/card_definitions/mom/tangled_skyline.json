@@ -4,7 +4,7 @@
   "oracle_id": "2965bae9-0d2b-42e1-b735-01ea57a72409",
   "facts_sha256": "878cb6fb5d4f10f0f75c717becdabac63989683af4b944cd0fecb9b362a160e8",
   "physical_metadata_sha256": "f3650e88496424c6e0463b93918d6cd40a59aa8fd07f176ff998ffbb105b4bfe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TangledSkyline.java",
   "java_sha256": "125dc2cacd1aa8c46f506fd2da4091d896f8c84e4033413532e466068f71605b",

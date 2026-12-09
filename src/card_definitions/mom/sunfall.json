@@ -4,7 +4,7 @@
   "oracle_id": "fb3f5097-0da0-458c-8508-60823567e2da",
   "facts_sha256": "7aff8c2a31154a59c6b97aa828fe822d19011164686551d32126e047f830f6a6",
   "physical_metadata_sha256": "d8127a128eabdcce6ee64242bcc8e67e298c0e0a07c3bee7dcee715a50e902c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/Sunfall.java",
   "java_sha256": "037367c362a41911bc4472a44771a9e134f98280194be5d0b8c111ddbac00ff0",

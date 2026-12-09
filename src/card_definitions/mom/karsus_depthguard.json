@@ -4,7 +4,7 @@
   "oracle_id": "dc8c6803-dd87-4f00-8a92-9613dbe90549",
   "facts_sha256": "b8b1d9faeb0f36fd03c2746a25616dbf1ac9bb7f655c4e4bfebbe6896b4adc19",
   "physical_metadata_sha256": "fe9546a84fcdd996a0ab99e3368f705708a6b34b3d82a3edef4a7987c97d9ca5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarsusDepthguard.java",
   "java_sha256": "d3506169f232da6dca703319bd186031510ce71c40ad016bb79b5bd514be9de5",

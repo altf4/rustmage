@@ -4,7 +4,7 @@
   "oracle_id": "d7dcd1a3-3163-4e26-94e8-f4072e477e6a",
   "facts_sha256": "6bb4b5590f65dca4e73682afb288a83a4cc7eea5e3c862e12954074f6c40b219",
   "physical_metadata_sha256": "00c9ad763028efac1c9bbb942fff52128d6ff479f2a40383f9b5587eb131bf9e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HaloChargedSkaab.java",
   "java_sha256": "96c22a343127247ca499c3d3936157b0f2c8e4a3f3a666e19905b0e024b54ddf",

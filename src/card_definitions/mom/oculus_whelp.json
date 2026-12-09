@@ -4,7 +4,7 @@
   "oracle_id": "89ff1b0a-0cf3-455e-a381-1d93ef86a41b",
   "facts_sha256": "a39187cc2e50e32119fb8ae6afa86510e3f755cc281ef7a0d56393cf93508373",
   "physical_metadata_sha256": "e7ea1bdfd116fd0fc9ea972c9b81f2a86520dc10780a0a9caab988ab8945a7c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OculusWhelp.java",
   "java_sha256": "59a67f8fe88a8ed96c514be21bbcee807e601044e71feea7831dc0f665a073a1",

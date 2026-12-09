@@ -4,7 +4,7 @@
   "oracle_id": "17e74c4b-435c-469e-a9a4-32bf0cb7634c",
   "facts_sha256": "e9fce2e64953564efa62d3525c041af3e95ed3b26f21129f2feb1adfee6b86c9",
   "physical_metadata_sha256": "5d290e41912f46af9fc2e04fb3bf68cbd8cb0b175e33f266621760330bf0c016",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RavenousSailback.java",
   "java_sha256": "c22505ab47b1dcf23df9e04fb7601eb9c0dfc2f5c9a60e02ad9a00f89f81ed57",

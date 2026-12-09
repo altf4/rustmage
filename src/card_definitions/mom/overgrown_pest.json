@@ -4,7 +4,7 @@
   "oracle_id": "ce84891f-07e1-4c72-a7b8-93b6afd1293e",
   "facts_sha256": "2037bdef2728e332bedb91d9805dc19f16665d0a16260e9eb04a66ee2d9a3e7e",
   "physical_metadata_sha256": "3c21587e1763d0211e285b8e7cfe5e455f4928ad7d0fa10b22afdefbad880a16",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OvergrownPest.java",
   "java_sha256": "934eaac12568537243d1458890c662dec2d9bb0d5383c4297c63f11135413c00",

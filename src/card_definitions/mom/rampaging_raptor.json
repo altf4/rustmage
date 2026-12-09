@@ -4,7 +4,7 @@
   "oracle_id": "450a07f5-709c-48a6-aaa8-ddbd7da4fd2e",
   "facts_sha256": "9e625ed12f3208b0aeb63793107bbd302afd8ea4a20dafd705d6c0c36f66b931",
   "physical_metadata_sha256": "d200d14fd9761d1cddce807cf730d0015df28ea99b93344ba643708c83490d33",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RampagingRaptor.java",
   "java_sha256": "3aebcca50b4b92809b1adc4ec54f21ff9bfd5a553121952eaf3320e059c7917d",

@@ -4,7 +4,7 @@
   "oracle_id": "5e10fd35-9768-48e4-8cdb-95224ad33b9b",
   "facts_sha256": "5eb9cd3ba4d84b8ac1821f8ef4ac0f194fca2c2a23fa71963af92bcb6e550980",
   "physical_metadata_sha256": "6819b170b0933174d807b36bac5a19765397db9660350b570bd95e2f9226f00a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlightedBurgeoning.java",
   "java_sha256": "529c2313ef318cf6256128f49d2964e660dc29026b6519190b308a6b88e2ff9b",

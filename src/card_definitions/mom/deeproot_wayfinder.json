@@ -4,7 +4,7 @@
   "oracle_id": "3ec767f2-40ba-46c9-b7cd-5821986dda0c",
   "facts_sha256": "032435ed7896a51fb9b81dfc4c28e7f78f4d2a2bd385fc3db1eaaec5aa641b9f",
   "physical_metadata_sha256": "4d2c99f6969cd183f1f90f546ab7b0fa605a7f9d03097d5c77eb04cce2b302b3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeeprootWayfinder.java",
   "java_sha256": "02b15dc49f29226ff554332f14e7262ec50b03024b9c8044117258b147b71ac5",

@@ -4,7 +4,7 @@
   "oracle_id": "242c39b4-5ef0-469a-a852-738f79d93bd6",
   "facts_sha256": "9d47f251e5b5d79173cee6b2adf9d259454faa26dec0f40b7a5540f8e5788450",
   "physical_metadata_sha256": "4e63a7f4fa914770168f97bb7c5dd2c5b083516c84c21ef524cbe2451bd25dc3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CorruptionOfTowashi.java",
   "java_sha256": "a72be0f896fc5f11243e4a34eb6712eee52913006fbcbb5df38dcd2e1574d37b",

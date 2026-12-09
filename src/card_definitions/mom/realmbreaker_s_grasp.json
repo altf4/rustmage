@@ -4,7 +4,7 @@
   "oracle_id": "f2baa0b9-ab0b-4ae9-b5f0-d5b3fcd9cf37",
   "facts_sha256": "e224ea0af534827c39c6bf57fcca6fdcd2a4e44153f078e42e80bcddd2a5c6e0",
   "physical_metadata_sha256": "2ce8bdb5a2eaab12336da6ef3b7b1f5b21cb2185db81701e6df1c17a5c6b1076",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RealmbreakersGrasp.java",
   "java_sha256": "5886b3bb99aa6037008729b2702b34459cb81f3d18e491c52b84751e5d74988e",

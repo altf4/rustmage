@@ -4,7 +4,7 @@
   "oracle_id": "20a362c3-d278-437f-881c-e7d9fe78fc2d",
   "facts_sha256": "89e3e16358a7a0851f79fe59faa07eab1a7544d116f35b43b724b2599c009dcc",
   "physical_metadata_sha256": "d6d328b819372de4291400fa776cd74f163c25091869d788d7c799504115b57d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChompingKavu.java",
   "java_sha256": "02e96fbf965e74d9c6371640866accbecf310fa66ea1d008ac8c2c21fc44ca9e",

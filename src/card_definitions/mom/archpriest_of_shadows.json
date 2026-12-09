@@ -4,7 +4,7 @@
   "oracle_id": "7b03910a-2ca7-40cb-9c71-1c2cc856a287",
   "facts_sha256": "c7fcc4b7d1b0f4bc082aeffe2efd7d9701ed8f64d6418e62e90a9dac6863807e",
   "physical_metadata_sha256": "b8386d43c9585a3d2470d07b03222943de437af15ca734830eb7875f127ffc67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchpriestOfShadows.java",
   "java_sha256": "6c1bdfc31ebaf0f8599f71f197674de66661e9fdb11ec6a1316e849353751c7a",

@@ -4,7 +4,7 @@
   "oracle_id": "2676d0c3-0a24-4e93-ae80-8f3fe03da483",
   "facts_sha256": "822915516730c50e83cade029b7010cc90341cda27830db2902a779a75d156ca",
   "physical_metadata_sha256": "920a39b30f915035991751951170c71127e52fb4cb9e357cfb0c836491626a97",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarHistorian.java",
   "java_sha256": "4418d324afc8a76e2dd069b6fb409bdf736da89f4137711125eddee3018447ec",

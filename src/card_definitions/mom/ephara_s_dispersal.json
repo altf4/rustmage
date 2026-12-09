@@ -4,7 +4,7 @@
   "oracle_id": "1e0bb57a-f5c7-45e9-b5b9-5bb3ec930108",
   "facts_sha256": "6ccd1fbdcb98393b329232c958ec9c215a0c175027dccd06baa48325b31e7997",
   "physical_metadata_sha256": "76bc0c07770ad752ee6c3e106125a3ca0dc6dd3766d81371c76b14532a60b9bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EpharasDispersal.java",
   "java_sha256": "614bb412be237624e14f4587a9f63de3345dc9cb0fd3289af5d9389f142a1915",

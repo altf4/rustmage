@@ -4,7 +4,7 @@
   "oracle_id": "aba7e9e2-8df8-454e-a332-9abae1d95b6f",
   "facts_sha256": "6567e0568c275193116032f5f3cd0ab0548d75cf6d22004a03417ff74af355d7",
   "physical_metadata_sha256": "60a4d6c3e6edd88db0e4dd0dae0d14c7015c94f42bc1bdaf15b352edd3b57a02",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChangeTheEquation.java",
   "java_sha256": "638f96e66f34b1c2bf4f9d11d4b222775bf39411c23550c59aad871002001b1b",

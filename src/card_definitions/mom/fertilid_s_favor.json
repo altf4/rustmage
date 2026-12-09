@@ -4,7 +4,7 @@
   "oracle_id": "e2da8c3e-6ffc-41dd-a68a-62e64f7e9c60",
   "facts_sha256": "744805bee54c3a0863e0766842c9f24f448ed80e957afbe4efbc8fb0a060a9d7",
   "physical_metadata_sha256": "02af846ac5902f8b4c2daf3da18ea34100422045fe4438cec82e4c7a71997f9a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FertilidsFavor.java",
   "java_sha256": "c31452327ed5d3a33ff3554f20e287e03ff633123e0ce9e17c451eb7e81dcf67",

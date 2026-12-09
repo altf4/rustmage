@@ -4,7 +4,7 @@
   "oracle_id": "f122624f-f30d-444e-a62a-939829241045",
   "facts_sha256": "bdf048c7be3b2e7b48395b84e70c5400a3101ff2eca336d98b18d57459e9eb06",
   "physical_metadata_sha256": "a147bf3ff5612c4d444a1cfcbd288311c2faa4c5c522eba08f563e09903d609f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KamiOfWhisperedHopes.java",
   "java_sha256": "9af484dd5d4a396a56e1bcd433461c97f3688b5f9e8645549a4ef955dfe9c382",

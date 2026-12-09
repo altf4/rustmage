@@ -4,7 +4,7 @@
   "oracle_id": "fa7b7db2-c830-405c-a5e6-e5431d573ed3",
   "facts_sha256": "dbb0b89205b55c75c2c5a616b828e4b7bfcb224b3ca769092bd235dcd33f302f",
   "physical_metadata_sha256": "0ae9606748ac8d0ae6502cf59a59048e7c90b2f1f08a1b17d05b05ce8624ebdd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CollectiveNightmare.java",
   "java_sha256": "38dfdf0a8a6adebe45d907463a873d63e19162f0150183f721364b792007b213",

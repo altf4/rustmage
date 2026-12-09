@@ -4,7 +4,7 @@
   "oracle_id": "bc89face-92b1-47d3-8cdb-360b7334d3b8",
   "facts_sha256": "18b5b463146a546e5d0c3f805613f1d3c6fb17961c06ac180ca309427eff0408",
   "physical_metadata_sha256": "5c681bf368b072060094e3e9baae8854f956b0c680b21ebb13c2dd474553a8a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarTrainedSlasher.java",
   "java_sha256": "c1571981bffc3db5c97e6c4ac4cacdf46fc6d0cd6d819c58ec5d4fa1b2119bf8",

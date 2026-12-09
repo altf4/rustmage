@@ -4,7 +4,7 @@
   "oracle_id": "4bd20d79-0861-494a-a8f2-f6ddb5088004",
   "facts_sha256": "c0d85be3885a6c644ed7668dd6c9be1a7df2c0ff71865e3b1a83ca2bb67fe422",
   "physical_metadata_sha256": "79e8b0c1649b1044919ee3db743b860d1af9062de051c9a967ba7abe8ca6a7e6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KnightErrantOfEos.java",
   "java_sha256": "1265db3d6f1e18a58af50e40cc7797d4687a15fc8eb89c4784db222d50392944",

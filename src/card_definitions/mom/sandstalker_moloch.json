@@ -4,7 +4,7 @@
   "oracle_id": "f2a6dc8d-3c98-44ae-aff0-b838d7aee0b7",
   "facts_sha256": "f2434ac1f209be8d4a2a1a44175368fd75207e5fd144fd0433620219ab5a6d8d",
   "physical_metadata_sha256": "5be836858c410a0b7459afe52e6534092993833f7b26bec727f4eeac8ead8f85",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SandstalkerMoloch.java",
   "java_sha256": "a2606c13dea229876ea20418dd2b1afee546e76ce9d74946cb36aaf909876843",

@@ -4,7 +4,7 @@
   "oracle_id": "65b8bb9b-91f9-44e2-aa6e-e82e3760a4d9",
   "facts_sha256": "eb180a35665503b0dc7cdf06648c130a1ce762c55aa5bde5b8880834e1f30cb8",
   "physical_metadata_sha256": "0dceb3f519fa3f30a3116f1f7438d2fbf96c1ba4ee01de4576b83b5d19efe580",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CompleatedHuntmaster.java",
   "java_sha256": "6a26d0bb0ecfd9ef642fc4a0cffb4037bda9b572f39292e0aef825a3332bcb60",

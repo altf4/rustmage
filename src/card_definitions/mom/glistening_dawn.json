@@ -4,7 +4,7 @@
   "oracle_id": "13ee85c3-a16a-41ac-bbaa-c7549c700a03",
   "facts_sha256": "da6edd0d90d9ad2398963b21bc6aeb66f896aebdf3d0d309fa25df8cae4a4d2c",
   "physical_metadata_sha256": "9de8bad65d2b0aaddace4757a089f7be5768804de1469f5e9a51b06f89375213",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlisteningDawn.java",
   "java_sha256": "8e47bf54b97286085845702c29e558775d33c5d0f975343f89749e1fa9f58e49",

@@ -4,7 +4,7 @@
   "oracle_id": "4d472308-5bc7-4a3c-81b5-0a757f00d9e2",
   "facts_sha256": "fccd610dd7327fe64c8b365bdd0099ba7f441fe76a52e90a76a4b1bedff27b50",
   "physical_metadata_sha256": "672c38a7548d7929284c082ff20e3564636217273b46953728dfd06d1fc7968f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConsumingAetherborn.java",
   "java_sha256": "ef66272de39858b3e20ff856a165ba3cab26e4a47a91637c7ea4ad45bd294b99",

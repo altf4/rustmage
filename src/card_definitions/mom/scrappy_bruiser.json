@@ -4,7 +4,7 @@
   "oracle_id": "2976f47b-9626-4934-bcee-7ee7f57944c3",
   "facts_sha256": "e2a0bb087ea0d9dacfa34b165b636c1820d17b4b7081fbf1c714e31f5654735b",
   "physical_metadata_sha256": "379853813a93e66e57b3d952105706bfca68bf9850033c6b409292847a94da6a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScrappyBruiser.java",
   "java_sha256": "3b54b48108c9febec8765646291d37e12141e295f4ef12aaa9d60fb1c0eacb7c",

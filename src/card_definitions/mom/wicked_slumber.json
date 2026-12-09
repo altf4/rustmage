@@ -4,7 +4,7 @@
   "oracle_id": "5b27b794-580c-472d-b63e-99b271eb115d",
   "facts_sha256": "96f65ca63bd63d6b992dfd15a823d67c72053e0b547ca0daa6e2c18253b93311",
   "physical_metadata_sha256": "2ac1246d49a943145ca8151ba4497ed52341c981ec10aa4db8734910fab1c4f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WickedSlumber.java",
   "java_sha256": "e9e56340af4e19e7f321f57ede94c451089fdef80b40d9a7d7db685b1b08fcb2",

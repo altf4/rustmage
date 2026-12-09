@@ -4,7 +4,7 @@
   "oracle_id": "06a6130f-f27b-4db0-915d-decd9a7d3c15",
   "facts_sha256": "c8ebf117acf12a8a7ce6eba62afb65f85c414714a757cbc34f17978107a8a0af",
   "physical_metadata_sha256": "c6b4137f79d9836e574ca81abc71231219c5820b9671968efd8a0f2431802f56",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrystalCarapace.java",
   "java_sha256": "07d583fe33573f20d8dbbb798733b4fd2ffdb12a591c1fec542f7376aeb84ec5",

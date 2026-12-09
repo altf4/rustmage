@@ -4,7 +4,7 @@
   "oracle_id": "f88e1616-a7c7-4122-b626-bfa799cccaa4",
   "facts_sha256": "73eaa107a27fce42cb31d8c3444ed81aab4367b22be5bbc66299883cd043562a",
   "physical_metadata_sha256": "e833b271daac51952ca331bbf98bcb2dbf4984ae6b902f2826ebe44ad061062f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OracleOfTragedy.java",
   "java_sha256": "f6c54d71dd9f5b7fee58493a981479daa93064b96d144170d6b0cfedee18d7e7",

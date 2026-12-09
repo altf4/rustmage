@@ -4,7 +4,7 @@
   "oracle_id": "74b631c5-9420-496e-8845-3b050d3d5340",
   "facts_sha256": "6fada8b0febb23b1382a8b2bb6876f290e6d75b8621867e2e6498deb1f669d0e",
   "physical_metadata_sha256": "c2f7fdfb9890880bd72ea9f6adb658f4700d836a638160b71dff2297aa81b8d1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StreetwiseNegotiator.java",
   "java_sha256": "2305410b0b9a07cf86b82fe38b622530aa274ffbeab9b9f3cfc2ff7979dd5640",

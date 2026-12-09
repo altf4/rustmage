@@ -4,7 +4,7 @@
   "oracle_id": "48838239-bec4-4a57-9858-425f0a937dc9",
   "facts_sha256": "906aceeac6745527cb45625fda83eea6c05938475cb8d00ee6d5e33c74fc2636",
   "physical_metadata_sha256": "e6a6b6fd0d3d8968231f150e0c746c42bde2d9af2ddb4901ffb79bc8dabc9487",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NahirisWarcrafting.java",
   "java_sha256": "2da2d079eb2e0701f052ecd5e63043fa22e020ab3263dcbafe6330d75ed49190",

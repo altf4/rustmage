@@ -4,7 +4,7 @@
   "oracle_id": "3fe95820-cd7f-4f28-82bf-eb4350ea4179",
   "facts_sha256": "1c0e38001c1d52249a13579c854c8e9df1d3704a8d1bde4714e9882ff2b55ade",
   "physical_metadata_sha256": "5c983a74bbccb9884d74ef45b8cdf07e6bd0a25edf398d1f5eec8da2ff3312e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AncientImperiosaur.java",
   "java_sha256": "175fa461464f1e9951570fddfa0074f0a6c5e92ac89a084188f209d778cb76d9",

@@ -4,7 +4,7 @@
   "oracle_id": "4b74d2d9-d75b-496e-bbb4-2b95b3d3ba55",
   "facts_sha256": "7f1e43cd3be5313b34235370b857f24a196b66a0256f7fe63e853af22e03bce9",
   "physical_metadata_sha256": "de262b3b043852b458e68b6968d4372c9b772adb0f5e90a6acc83b41c1154fa6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeadlyDerision.java",
   "java_sha256": "5bbcedaacddee7c5df435c3c9079e1115817534e7cf5bd2f181e5badecdc5c9c",

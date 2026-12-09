@@ -4,7 +4,7 @@
   "oracle_id": "f8ad2f88-72ae-4e47-beb5-25a6dacc709b",
   "facts_sha256": "9f65a620b94198561f7a69909d23966a36088cae55394cc8955e535a8b16464f",
   "physical_metadata_sha256": "10dda5707ad70b4229d26917a75b97d64b49ea02daadcb4fab6b9550b6b58482",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExpeditionLookout.java",
   "java_sha256": "27da1611fa614582ca4f1f92b9fed2ef08f53aaaa40bd80875157945aeb72a1c",
