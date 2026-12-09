@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "57fb47e2874685ce163d2e450781aaa946b9b4efaa15c4b4baa57943c0753413",
+  "catalogue_version": "8db282a72c8d843bc5a56d30e5292f2a66799588e1651e05fe858257f06cbe2c",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6216,
+  "implemented_total": 6243,
   "token_definitions": 260,
   "emblem_definitions": 16,
   "adventure_definitions": 75,
@@ -48714,8 +48714,8 @@
     {
       "name": "Alloy Animist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/alloy_animist.rs",
       "set": "bro"
     },
@@ -48738,8 +48738,8 @@
     {
       "name": "Arcane Proxy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/arcane_proxy.rs",
       "set": "bro"
     },
@@ -48770,8 +48770,8 @@
     {
       "name": "Argothian Sprite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/argothian_sprite.rs",
       "set": "bro"
     },
@@ -48818,16 +48818,16 @@
     {
       "name": "Audacity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/audacity.rs",
       "set": "bro"
     },
     {
       "name": "Autonomous Assembler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/autonomous_assembler.rs",
       "set": "bro"
     },
@@ -48866,8 +48866,8 @@
     {
       "name": "Bitter Reunion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/bitter_reunion.rs",
       "set": "bro"
     },
@@ -48954,8 +48954,8 @@
     {
       "name": "Citanul Stalwart",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/citanul_stalwart.rs",
       "set": "bro"
     },
@@ -49002,8 +49002,8 @@
     {
       "name": "Combat Thresher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/combat_thresher.rs",
       "set": "bro"
     },
@@ -49058,8 +49058,8 @@
     {
       "name": "Depth Charge Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/depth_charge_colossus.rs",
       "set": "bro"
     },
@@ -49098,8 +49098,8 @@
     {
       "name": "Draconic Destiny",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/draconic_destiny.rs",
       "set": "bro"
     },
@@ -49122,8 +49122,8 @@
     {
       "name": "Dredging Claw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/dredging_claw.rs",
       "set": "bro"
     },
@@ -49154,8 +49154,8 @@
     {
       "name": "Epic Confrontation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/epic_confrontation.rs",
       "set": "bro"
     },
@@ -49186,8 +49186,8 @@
     {
       "name": "Fallaji Archaeologist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fallaji_archaeologist.rs",
       "set": "bro"
     },
@@ -49378,8 +49378,8 @@
     {
       "name": "Goblin Blast-Runner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/goblin_blast_runner.rs",
       "set": "bro"
     },
@@ -49482,8 +49482,8 @@
     {
       "name": "Horned Stoneseeker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/horned_stoneseeker.rs",
       "set": "bro"
     },
@@ -49498,8 +49498,8 @@
     {
       "name": "Hulking Metamorph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/hulking_metamorph.rs",
       "set": "bro"
     },
@@ -49578,8 +49578,8 @@
     {
       "name": "Kill-Zone Acrobat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/kill_zone_acrobat.rs",
       "set": "bro"
     },
@@ -49794,8 +49794,8 @@
     {
       "name": "Mishra, Excavation Prodigy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mishra_excavation_prodigy.rs",
       "set": "bro"
     },
@@ -49882,8 +49882,8 @@
     {
       "name": "Penregon Strongbull",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/penregon_strongbull.rs",
       "set": "bro"
     },
@@ -49962,8 +49962,8 @@
     {
       "name": "Powerstone Fracture",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/powerstone_fracture.rs",
       "set": "bro"
     },
@@ -49978,8 +49978,8 @@
     {
       "name": "Pyrrhic Blast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/pyrrhic_blast.rs",
       "set": "bro"
     },
@@ -50162,8 +50162,8 @@
     {
       "name": "Sibling Rivalry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/sibling_rivalry.rs",
       "set": "bro"
     },
@@ -50242,8 +50242,8 @@
     {
       "name": "Spotter Thopter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/spotter_thopter.rs",
       "set": "bro"
     },
@@ -50266,8 +50266,8 @@
     {
       "name": "Steel Seraph",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/steel_seraph.rs",
       "set": "bro"
     },
@@ -50490,8 +50490,8 @@
     {
       "name": "Thraxodemon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/thraxodemon.rs",
       "set": "bro"
     },
@@ -50578,16 +50578,16 @@
     {
       "name": "Transmogrant Altar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/transmogrant_altar.rs",
       "set": "bro"
     },
     {
       "name": "Transmogrant's Crown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/transmogrant_s_crown.rs",
       "set": "bro"
     },
