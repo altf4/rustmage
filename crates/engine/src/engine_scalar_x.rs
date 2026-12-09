@@ -791,7 +791,10 @@ impl Game {
             }
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
-                    Some(EventObjectFacts::DamageDealt { amount }) => *amount,
+                    Some(
+                        EventObjectFacts::DamageDealt { amount }
+                        | EventObjectFacts::CombatDamageCohort { amount, .. },
+                    ) => *amount,
                     _ => item
                         .damage_event
                         .map(|event| event.amount)

@@ -189,6 +189,13 @@ fn packet_objects(item: &SpellView, objects: &mut Vec<ObjectRef>, stack_objects:
     // while performing it. This diagnostic payload is not a semantic roster.
     if let Some(event) = &item.event_object {
         add(event.object);
+        if let EventObjectFacts::CombatDamageCohort {
+            battle: Some(battle),
+            ..
+        } = event.facts
+        {
+            add(battle);
+        }
         for reference in event.semantic_objects.iter().flat_map(|rows| rows.iter()) {
             match *reference {
                 DamageSourceRef::Object(object) => add(object),

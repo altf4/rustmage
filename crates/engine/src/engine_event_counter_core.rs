@@ -33,6 +33,19 @@ enum CombatDamageRecipient {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    fn combat_damage_recipient(&self, target: Target) -> Option<CombatDamageRecipient> {
+        match target {
+            Target::Player(player) => Some(CombatDamageRecipient::Player(player)),
+            Target::Card(id)
+                if self.on_battlefield(id)
+                    && self.current_kinds(id) & crate::cards::BATTLE_KIND != 0 =>
+            {
+                Some(CombatDamageRecipient::Battle(self.object_ref(id)))
+            }
+            _ => None,
+        }
+    }
+
     pub(super) fn damage_received_this_turn(&self, object: ObjectRef) -> u128 {
         self.state
             .permanent_damage_history
@@ -87,15 +100,8 @@ impl Game {
             }
             // CR120.4b: the actual recipient is observed after prevention and
             // before removing defense counters or applying other damage results.
-            let recipient = match event.target {
-                Target::Player(player) => CombatDamageRecipient::Player(player),
-                Target::Card(id)
-                    if self.on_battlefield(id)
-                        && self.current_kinds(id) & crate::cards::BATTLE_KIND != 0 =>
-                {
-                    CombatDamageRecipient::Battle(self.object_ref(id))
-                }
-                _ => continue,
+            let Some(recipient) = self.combat_damage_recipient(event.target) else {
+                continue;
             };
             let amount = hits.entry((dealer, recipient)).or_default();
             *amount = amount
@@ -127,6 +133,90 @@ impl Game {
                         recipient,
                         amount,
                     );
+                }
+            }
+        }
+    }
+
+    pub(super) fn controlled_combat_damage_cohort_triggers(&mut self, events: &[DamageEvent]) {
+        if !events.iter().any(|event| event.combat) {
+            return;
+        }
+        let observers: Vec<_> = self
+            .state
+            .damage_sources
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.on_battlefield(id)
+                    && self.has_trigger(id, |ability| {
+                        matches!(
+                            ability.condition.event(),
+                            TriggerCondition::ControlledCombatDamageCohort(_)
+                        )
+                    })
+            })
+            .collect();
+        if observers.is_empty() {
+            return;
+        }
+        let hits: Vec<_> = events
+            .iter()
+            .filter(|event| {
+                event.combat
+                    && event.amount > 0
+                    && event.source.facts.battlefield
+                    && event.source.facts.is_creature()
+            })
+            .filter_map(|event| {
+                self.combat_damage_recipient(event.target)
+                    .map(|recipient| (recipient, event))
+            })
+            .collect();
+        if hits.is_empty() {
+            return;
+        }
+        for id in observers {
+            let source = self.object_view(id);
+            for (index, ability) in source.trigger_templates() {
+                let TriggerCondition::ControlledCombatDamageCohort(subtype) =
+                    ability.condition.event()
+                else {
+                    continue;
+                };
+                let mut cohorts = std::collections::BTreeMap::<_, (u128, Vec<_>)>::new();
+                for &(recipient, event) in &hits {
+                    if event.source.controller == source.controller
+                        && event.source.facts.has_subtype(subtype)
+                    {
+                        let (amount, contributors) = cohorts.entry(recipient).or_default();
+                        *amount = amount
+                            .checked_add(event.amount as u128)
+                            .capacity("combat damage amount exhausted");
+                        contributors.push(event.source.reference);
+                    }
+                }
+                for (recipient, (amount, contributors)) in cohorts {
+                    if !self.queue_trigger(&source, index) {
+                        continue;
+                    }
+                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    packet.refer_objects(contributors);
+                    let battle = match recipient {
+                        CombatDamageRecipient::Player(player) => {
+                            packet.event_player = Some(player);
+                            packet.damage_event = Some(DamageTriggerView {
+                                dealer: None,
+                                player,
+                                amount,
+                                combat: true,
+                            });
+                            None
+                        }
+                        CombatDamageRecipient::Battle(battle) => Some(battle),
+                    };
+                    packet.event_object.as_mut().unwrap().facts =
+                        EventObjectFacts::CombatDamageCohort { battle, amount };
                 }
             }
         }

@@ -1256,6 +1256,7 @@ impl Game {
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker
                     | TriggerCondition::SourceCombatDamagePlayerOrBattle
+                    | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::DamagedCreatureDies
@@ -14623,6 +14624,18 @@ impl Game {
                         filter,
                         1,
                         None,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::MayReturnCombatDamageContributor => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::ReturnCombatDamageContributor,
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        Some(0),
                     ) {
                         return;
                     }

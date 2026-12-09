@@ -1631,6 +1631,7 @@ pub enum EffectChoiceKind {
     ReturnToHandCountingOtherSubtype(&'static str),
     /// Count exact chosen permanents that actually move to their owner's hand.
     ReturnToHandCounting,
+    ReturnCombatDamageContributor,
     MoveFaceUpExileToGraveyard {
         owner: Player,
     },
@@ -5698,6 +5699,8 @@ pub enum Instruction {
     ApplyCapturedAttachedCopy,
     ExileGraveyard(PlayerSet),
     ReturnToHand,
+    /// Optionally return one surviving exact contributor from this combat damage cohort.
+    MayReturnCombatDamageContributor,
     /// Return selected permanents, skipping a following block if none actually return.
     ReturnToHandOrSkip {
         skip: usize,
@@ -8502,6 +8505,8 @@ pub enum TriggerCondition {
     SourceCombatDamagePlayerOrPlaneswalker,
     /// One occurrence per player or Battle this creature damages in a combat damage event.
     SourceCombatDamagePlayerOrBattle,
+    /// One occurrence per player or Battle damaged by controlled creatures of this subtype.
+    ControlledCombatDamageCohort(&'static str),
     AttachedDealtCombatDamage,
     AttachedDealtCombatDamageToPlayer,
     ControlledCreatureCombatDamageOwnTurn,

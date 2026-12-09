@@ -218,6 +218,19 @@ impl Game {
         if choice.kind == EffectChoiceKind::KeepSharedCreatureTypes {
             return self.keep_shared_type_candidate(choice, object);
         }
+        if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return item.controller == player
+                && self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && item.event_object.as_ref().is_some_and(|event| {
+                    matches!(event.facts, EventObjectFacts::CombatDamageCohort { .. })
+                        && (event.object == object
+                            || event.semantic_objects.as_ref().is_some_and(|objects| {
+                                objects.contains(&DamageSourceRef::Object(object))
+                            }))
+                });
+        }
         if let EffectChoiceKind::TransformPermanent(filter)
         | EffectChoiceKind::OrderTransformations(filter) = choice.kind
         {
@@ -2943,6 +2956,7 @@ impl Game {
         if matches!(
             choice.kind.payment_kind(),
             EffectChoiceKind::ReturnToHand
+                | EffectChoiceKind::ReturnCombatDamageContributor
                 | EffectChoiceKind::ReturnToHandCounting
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHand { .. }

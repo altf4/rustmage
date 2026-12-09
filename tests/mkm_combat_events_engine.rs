@@ -399,6 +399,212 @@ fn printed_and_granted_combat_damage_to_player_or_battle_keep_exact_events() {
     }
 }
 
+const COHORT_OBSERVER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledCombatDamageCohort("Dragon"),
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::MayReturnCombatDamageContributor,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn combat_damage_cohorts_group_each_recipient_and_keep_exact_return_options() {
+    let _rules = fixture_rules::activate(&[(named("Impact Tremors"), &COHORT_OBSERVER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    game.state.players[opponent.index()].life = 80;
+    put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let first = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
+    let leaves = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
+    let borrowed = put(&mut game, opponent, "Shivan Dragon", Zone::Battlefield);
+    game.state.objects[borrowed as usize].controller = player;
+    let battle_dragon = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let siege = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(siege, CounterKind::Defense, 8);
+    let battle = game.object_ref(siege);
+    game.set_battle_protector(battle, opponent);
+    let [first, leaves, borrowed, battle_dragon, bear] =
+        [first, leaves, borrowed, battle_dragon, bear].map(|id| game.object_ref(id));
+    game.state.objects[first.card as usize].gained_keywords = Keywords::DOUBLE_STRIKE;
+    game.state.objects[borrowed.card as usize].gained_keywords = Keywords::SHROUD;
+    let contributors = |packet: &SpellView| {
+        let event = packet.event_object.as_ref().unwrap();
+        let mut objects: Vec<_> = std::iter::once(DamageSourceRef::Object(event.object))
+            .chain(
+                event
+                    .semantic_objects
+                    .iter()
+                    .flat_map(|rows| rows.iter())
+                    .copied(),
+            )
+            .collect();
+        objects.sort_unstable();
+        objects
+    };
+
+    start_attackers(&mut game);
+    for object in [first, leaves, borrowed, bear] {
+        act(&mut game, Action::Attack { card: object.card });
+    }
+    act(
+        &mut game,
+        Action::AttackBattle {
+            card: battle_dragon.card,
+            defender: battle,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+
+    assert_eq!(game.state.step, Step::FirstStrikeDamage);
+    assert_eq!(game.state.stack.len(), 1);
+    let first_strike = game.state.stack.last().unwrap();
+    assert_eq!(first_strike.damage_event.unwrap().player, opponent);
+    assert_eq!(contributors(first_strike), [DamageSourceRef::Object(first)]);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: false });
+    assert_eq!(game.state.players[player.index()].life, 25);
+    pass_pair(&mut game);
+
+    assert_eq!(game.state.step, Step::CombatDamage);
+    let grouped = &game.state.ordering_triggers;
+    assert_eq!(grouped.len(), 2);
+    let player_packet = grouped
+        .iter()
+        .find(|packet| packet.event_player == Some(opponent))
+        .unwrap();
+    assert_eq!(player_packet.damage_event.unwrap().amount, 15);
+    assert_eq!(
+        contributors(player_packet),
+        [first, leaves, borrowed].map(DamageSourceRef::Object)
+    );
+    let battle_packet = grouped
+        .iter()
+        .find(|packet| packet.event_player.is_none())
+        .unwrap();
+    assert_eq!(
+        battle_packet.event_object.as_ref().unwrap().facts,
+        EventObjectFacts::CombatDamageCohort {
+            battle: Some(battle),
+            amount: 5
+        }
+    );
+    assert_eq!(
+        contributors(battle_packet),
+        [DamageSourceRef::Object(battle_dragon)]
+    );
+    let battle_trigger = battle_packet.id;
+    act(&mut game, Action::PutTrigger { id: battle_trigger });
+
+    // The exact incarnation may still be returned after control changes.
+    // A contributor that left and reentered is a new permanent.
+    game.change_controller(borrowed, opponent);
+    game.move_object(leaves.card, Zone::Hand);
+    game.move_object(leaves.card, Zone::Battlefield);
+    let returned = game.object_ref(leaves.card);
+    assert_ne!(returned, leaves);
+    pass_pair(&mut game);
+    let choices: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseEffectObject { object } => Some(object),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(choices, [first, borrowed]);
+    let action = Action::ChooseEffectObject { object: borrowed };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|candidate| *candidate == action)
+        .unwrap();
+    let revision = game.revision();
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    act(&mut game, action.clone());
+    indexed.apply_index(player, revision, index).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(borrowed.card).zone, Zone::Hand);
+    assert_eq!(game.hand_count(opponent), 1);
+    assert_eq!(game.state.players[player.index()].life, 40);
+
+    pass_pair(&mut game);
+    assert!(game.legal_actions().contains(&Action::ChooseEffectObject {
+        object: battle_dragon
+    }));
+    assert!(
+        !game
+            .legal_actions()
+            .contains(&Action::ChooseEffectObject { object: first })
+    );
+    act(&mut game, Action::ChooseOptional { accept: false });
+    assert_eq!(game.state.players[player.index()].life, 45);
+    assert_eq!(game.counter_count(siege, CounterKind::Defense), 3);
+}
+
+#[test]
+fn combat_damage_cohorts_keep_a_dead_contributor_and_combine_its_damage() {
+    let _rules = fixture_rules::activate(&[(named("Impact Tremors"), &COHORT_OBSERVER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let dying = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
+    let survivor = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
+    let blocker = put(&mut game, opponent, "Shivan Dragon", Zone::Battlefield);
+    let dead_source = game.object_ref(dying);
+    let survivor = game.object_ref(survivor);
+    let damage = [
+        (dying, Target::Player(opponent), 1),
+        (dying, Target::Player(opponent), 2),
+        (survivor.card, Target::Player(opponent), 3),
+        (blocker, Target::Card(dying), 5),
+    ]
+    .map(|(dealer, target, amount)| DamageEvent {
+        source: game.damage_source(dealer),
+        target,
+        amount,
+        preventable: true,
+        combat: true,
+    });
+    game.apply_damage_batch(&damage);
+    game.state_based_actions();
+    game.prepare_triggers();
+    assert_eq!(game.object_view(dying).zone, Zone::Graveyard);
+    assert_eq!(game.state.stack.len(), 1);
+    let trigger = game.state.stack.last().unwrap();
+    assert_eq!(trigger.damage_event.unwrap().amount, 6);
+    let event = trigger.event_object.as_ref().unwrap();
+    assert_eq!(event.object, dead_source);
+    assert_eq!(
+        event.semantic_objects.as_deref().map(Vec::as_slice),
+        Some(&[DamageSourceRef::Object(survivor)][..])
+    );
+    pass_pair(&mut game);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::ChooseEffectObject { object: survivor })
+    );
+    assert!(!game.legal_actions().contains(&Action::ChooseEffectObject {
+        object: dead_source
+    }));
+    act(&mut game, Action::ChooseOptional { accept: false });
+    assert_eq!(game.state.players[player.index()].life, 26);
+}
+
 #[test]
 fn an_exact_source_must_be_blocked_and_two_blockers_trigger_it_once() {
     let _rules = fixture_rules::activate(&[(named("Hill Giant"), &BLOCKED_OBSERVER)]);

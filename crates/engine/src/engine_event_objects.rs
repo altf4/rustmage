@@ -60,6 +60,11 @@ pub enum EventObjectFacts {
     DamageDealt {
         amount: u128,
     },
+    /// The event object's primary and semantic references are its combat damage contributors.
+    CombatDamageCohort {
+        battle: Option<ObjectRef>,
+        amount: u128,
+    },
     /// Frozen amount of one counter kind placed in the triggering event.
     CountersPlaced {
         amount: u64,
@@ -559,6 +564,7 @@ impl Game {
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
                     | EventObjectFacts::DamageActorAtEvent(_)
+                    | EventObjectFacts::CombatDamageCohort { .. }
                     | EventObjectFacts::DepartureManaValue(_)
                     | EventObjectFacts::DepartureQuantities(_)
                     | EventObjectFacts::DepartureArrival(_)
