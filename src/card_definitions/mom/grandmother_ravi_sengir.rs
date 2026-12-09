@@ -5,6 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::CreatureDies {
             relation: CastRelation::Opponent,
             other: false,
+            nontoken: false,
+            subtype: None,
         },
         targets: TargetPlan::NONE,
         program: &[
