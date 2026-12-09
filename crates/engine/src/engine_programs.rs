@@ -1218,6 +1218,11 @@ impl Game {
                                 entered.reference.card,
                             )
                     }
+                    TriggerCondition::CreatureEntersFromYourGraveyard => {
+                        event.before.zone == Zone::Graveyard
+                            && event.before.owner == source.controller
+                            && entered.is_creature()
+                    }
                     TriggerCondition::SelfEntersFromGraveyard => {
                         same && event.before.zone == Zone::Graveyard
                     }
