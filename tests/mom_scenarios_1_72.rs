@@ -345,10 +345,9 @@ fn belenon_and_dominaria_resolve_and_cast_their_defeated_faces() {
     defeat_siege(&mut game, player, dominaria);
     assert_eq!(game.object_view(dominaria).name, "Serra Faithkeeper");
     assert_eq!(stats(&game, dominaria), (5, 5));
-    assert!(
-        game.keywords(dominaria)
-            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
-    );
+    assert!(game
+        .keywords(dominaria)
+        .contains(Keywords::FLYING.union(Keywords::VIGILANCE)));
 }
 
 #[test]
@@ -549,10 +548,9 @@ fn phyrexian_transform_faces_use_the_correct_color_or_life_route() {
         assert_eq!(game.state.players[player.index()].mana, [0; 6]);
         if name == "Captive Weird" {
             assert_eq!(game.object_view(top).zone, Zone::Exile);
-            assert!(
-                game.legal_actions()
-                    .contains(&Action::PlayLand { card: top })
-            );
+            assert!(game
+                .legal_actions()
+                .contains(&Action::PlayLand { card: top }));
         }
         if name == "Tarkir Duneshaper" {
             assert!(game.keywords(source).contains(Keywords::TRAMPLE));
@@ -643,12 +641,11 @@ fn furnace_copy_enters_attacking_keeps_exact_counters_and_is_sacrificed() {
         })
         .unwrap();
     assert!(token.tapped);
-    assert!(
-        game.state
-            .attackers
-            .iter()
-            .any(|attacker| attacker.card == token.id)
-    );
+    assert!(game
+        .state
+        .attackers
+        .iter()
+        .any(|attacker| attacker.card == token.id));
     assert_eq!(game.counter_count(token.id, CounterKind::PlusOne), 2);
     assert_eq!(stats(&game, token.id), (5, 5));
     game.begin_step(Step::End);
@@ -656,4 +653,221 @@ fn furnace_copy_enters_attacking_keeps_exact_counters_and_is_sacrificed() {
     settle(&mut game);
     assert_ne!(game.object_view(token.id).zone, Zone::Battlefield);
     assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+}
+
+fn cast_backup(game: &mut Game, player: Player, name: &str, recipient: CardId) -> CardId {
+    let source = put(game, player, name, Zone::Hand);
+    cast(game, source, None);
+    pass_pair(game);
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    settle(game);
+    source
+}
+
+#[test]
+fn backup_grants_keyword_sets_and_the_duelist_draws_only_once() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let recipient = put(&mut game, player, "Dusk Legion Duelist", Zone::Battlefield);
+    assert!(game.keywords(recipient).contains(Keywords::VIGILANCE));
+
+    let valkyrie = cast_backup(&mut game, player, "Boon-Bringer Valkyrie", recipient);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+    for keyword in [Keywords::FLYING, Keywords::FIRST_STRIKE, Keywords::LIFELINK] {
+        assert!(game.keywords(valkyrie).contains(keyword));
+        assert!(game.keywords(recipient).contains(keyword));
+    }
+
+    let scout = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let aeronaut = cast_backup(&mut game, player, "Golden-Scale Aeronaut", scout);
+    assert!(game.keywords(aeronaut).contains(Keywords::FLYING));
+    assert!(game.keywords(scout).contains(Keywords::FLYING));
+    assert_eq!(game.counter_count(scout, CounterKind::PlusOne), 1);
+
+    let intervention = put(&mut game, player, "Angelic Intervention", Zone::Hand);
+    cast(&mut game, intervention, Some(Target::Card(recipient)));
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseKeyword { index: 5 });
+    settle(&mut game);
+    assert!(game
+        .keywords(recipient)
+        .contains(Keywords::PROTECTION_COLORLESS));
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 2);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn intervention_can_protect_a_planeswalker_without_adding_a_counter() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let walker = put(&mut game, player, "Ajani, Caller of the Pride", Zone::Hand);
+    cast(&mut game, walker, None);
+    settle(&mut game);
+
+    let intervention = put(&mut game, player, "Angelic Intervention", Zone::Hand);
+    cast(&mut game, intervention, Some(Target::Card(walker)));
+    pass_pair(&mut game);
+    for index in 0..6 {
+        assert!(game
+            .legal_actions()
+            .contains(&Action::ChooseKeyword { index }));
+    }
+    act(&mut game, Action::ChooseKeyword { index: 3 });
+    settle(&mut game);
+    assert!(game.keywords(walker).contains(Keywords::PROTECTION_RED));
+    assert_eq!(game.counter_count(walker, CounterKind::PlusOne), 0);
+}
+
+#[test]
+fn backup_can_lend_attack_and_death_triggers_to_another_creature() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let recipient = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let heir = put(&mut game, player, "Savannah Lions", Zone::Battlefield);
+    let opposing_creature = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let opposing_artifact = put(&mut game, player.other(), "Candy Trail", Zone::Battlefield);
+    cast_backup(&mut game, player, "Bola Slinger", recipient);
+    cast_backup(&mut game, player, "Enduring Bondwarden", recipient);
+
+    attacker_step(&mut game);
+    act(&mut game, Action::Attack { card: recipient });
+    act(&mut game, Action::FinishAttackers);
+    assert!(game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(opposing_creature),
+    }));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opposing_artifact),
+        },
+    );
+    settle(&mut game);
+    assert!(game.object_view(opposing_artifact).tapped);
+
+    let destroy = put(&mut game, player, "Murder", Zone::Hand);
+    cast(&mut game, destroy, Some(Target::Card(recipient)));
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(heir),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(recipient).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(heir, CounterKind::PlusOne), 2);
+}
+
+#[test]
+fn knight_entries_wake_the_cavalier_and_grow_the_lancer() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let cavalier = put(&mut game, player, "Swordsworn Cavalier", Zone::Hand);
+    cast(&mut game, cavalier, None);
+    settle(&mut game);
+    assert!(!game.keywords(cavalier).contains(Keywords::FIRST_STRIKE));
+
+    let lancer = put(&mut game, player, "Zhalfirin Lancer", Zone::Hand);
+    cast(&mut game, lancer, None);
+    settle(&mut game);
+    assert!(game.keywords(cavalier).contains(Keywords::FIRST_STRIKE));
+    assert_eq!(stats(&game, lancer), (3, 3));
+
+    let knight = put(&mut game, player, "Knight of the New Coalition", Zone::Hand);
+    cast(&mut game, knight, None);
+    pass_pair(&mut game);
+    order_own_triggers(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, lancer), (5, 5));
+    assert!(game.keywords(lancer).contains(Keywords::VIGILANCE));
+}
+
+#[test]
+fn tiller_triggers_for_targets_on_the_battlefield_and_skips_players() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let tiller = put(&mut game, player, "Tiller of Flesh", Zone::Battlefield);
+    let strike = put(&mut game, player, "Lightning Strike", Zone::Hand);
+    cast(&mut game, strike, Some(Target::Player(player.other())));
+    settle(&mut game);
+    assert!(named_token(&game, "Incubator Token").is_empty());
+
+    let strike = put(&mut game, player, "Lightning Strike", Zone::Hand);
+    cast(&mut game, strike, Some(Target::Card(tiller)));
+    pass_pair(&mut game);
+    let tokens = named_token(&game, "Incubator Token");
+    assert_eq!(tokens.len(), 1);
+    assert_eq!(game.counter_count(tokens[0], CounterKind::PlusOne), 2);
+    assert_eq!(game.object_view(tiller).damage, 0);
+    settle(&mut game);
+    assert_eq!(game.object_view(tiller).damage, 3);
+}
+
+#[test]
+fn cut_short_targets_tapped_creatures_and_activated_planeswalkers() {
+    let player = Player::P1;
+    let mut game = scenario(player.other());
+    let walker = put(
+        &mut game,
+        player.other(),
+        "Ajani, Caller of the Pride",
+        Zone::Hand,
+    );
+    cast(&mut game, walker, None);
+    settle(&mut game);
+    let untouched = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let attacker = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+
+    choose(&mut game, |action| {
+        matches!(action, Action::Activate { card, ability: 0, .. }
+        | Action::AnnounceActivate { card, ability: 0, .. } if *card == walker)
+    });
+    if game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(attacker),
+    }) {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(attacker),
+            },
+        );
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+
+    attacker_step(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Pass);
+    let spell = put(&mut game, player, "Cut Short", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let legal = game.legal_actions();
+    for target in [walker, attacker] {
+        assert!(legal.contains(&Action::ChooseTarget {
+            target: Target::Card(target)
+        }));
+    }
+    assert!(!legal.contains(&Action::ChooseTarget {
+        target: Target::Card(untouched)
+    }));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(walker),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
 }
