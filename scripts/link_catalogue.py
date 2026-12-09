@@ -101,7 +101,7 @@ def load(root=ROOT):
     if records.keys()!=by_id.keys():raise ValueError('missing card definitions: '+str(sorted(by_id.keys()-records.keys())))
     split_faces = defaultdict(list)
     prototypes = {}
-    aliases = dict(metadata['aliases'])
+    aliases = dict(metadata.get('aliases', ()))
     for card in metadata['cards']:
         if 'front_face' in card:
             oracle = facts[card['oracle_id']]
