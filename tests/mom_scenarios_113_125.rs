@@ -98,9 +98,12 @@ fn eldraine_discards_then_faeries_recheck_the_opponents_hand_at_upkeep() {
         },
     );
     pass_pair(&mut game);
-    for card in &cards[..2] {
-        act(&mut game, Action::Discard { card: *card });
-        assert_eq!(game.object_view(*card).zone, Zone::Graveyard);
+    assert_eq!(game.actor(), Some(p.other()));
+    for &card in &cards[..2] {
+        act(&mut game, Action::Discard { card });
+    }
+    for &card in &cards[..2] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     }
     assert_eq!(game.hand_count(p.other()), 2);
     transform_siege(&mut game, battle);
