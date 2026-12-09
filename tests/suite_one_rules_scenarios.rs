@@ -19,6 +19,7 @@ mod one_graveyard_barriers_engine;
 mod one_kaito_engine;
 mod one_mana_and_scry_engine;
 mod one_nahiri_engine;
+mod one_native_factories;
 mod one_planeswalker_modes_engine;
 mod one_player_poison_engine;
 mod one_qualified_land_names_engine;

@@ -49,6 +49,6 @@
   "catalogue_id": 6679,
   "oracle_id": null,
   "facts_sha256": null,
-  "complete": false,
+  "complete": true,
   "physical_metadata_sha256": "eab5c98c5bde85a2466120ce7b4f5182a27ecb1ec379f771af934668a3223e92"
 }
