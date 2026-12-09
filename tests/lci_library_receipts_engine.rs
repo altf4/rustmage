@@ -309,7 +309,8 @@ fn private_library_picks_commit_hand_then_graveyard_then_bottom() {
     ] {
         let opponent = player.other();
         let mut game = scenario(player);
-        for card in game.state.players[player.index()].library.to_vec() {
+        let library = game.state.players[player.index()].library.clone();
+        for &card in library.iter() {
             game.move_object(card, Zone::Exile);
         }
         let cards = ["Forest", "Negate", "Shock", "Disenchant"][..length]
