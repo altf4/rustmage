@@ -4,7 +4,7 @@
   "oracle_id": "4f42517b-e62e-4b8c-8c56-cb32fb62c478",
   "facts_sha256": "c2449951b1335713b9f0be853d391dc264860f75d088212bfb4a95a9ab291f26",
   "physical_metadata_sha256": "06c5f7cb90454938398931e6743bf0d84de050410f5a1d885c9f9b161e8e65b8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RepairAndRecharge.java",
   "java_sha256": "946858ed75b459d5243608f172b077859d3f9abd08cc0e1df94c2e24ea65baae",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/24/repair-and-recharge",
     "card_api": "https://api.scryfall.com/cards/04ff4a4b-4e86-41d1-a6b6-312aac0d3e1a",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

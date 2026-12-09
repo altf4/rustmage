@@ -4,7 +4,7 @@
   "oracle_id": "a6436330-f35a-4d31-9230-03e0c62f9e7e",
   "facts_sha256": "b62411b353e4a17b5c3abcec30b186e4bfad30baa21f7ed0c9655425a1b32cdb",
   "physical_metadata_sha256": "fc373054d1e739c88694ca8d7eb4c44dbfac2e6d11b3cddf83c832e1dafd3c8c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CalamitysWake.java",
   "java_sha256": "cb229c529577e8e2fd350ffa7434e8533f3e13ff682259a01d783fe7e3c73696",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/4/calamitys-wake",
     "card_api": "https://api.scryfall.com/cards/013bed2b-25db-4dfc-9283-e80c9ac6c841",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

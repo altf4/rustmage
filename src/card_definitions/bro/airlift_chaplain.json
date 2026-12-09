@@ -4,7 +4,7 @@
   "oracle_id": "719aeb50-c8cf-4cd8-b74c-d2cef408b52e",
   "facts_sha256": "910b85c0d41a4394628d7842a20977561bfecba34568994494ed858702e50234",
   "physical_metadata_sha256": "f3529a1f086015f72bd75c8a5ca13ee8b2b7a77bc41eea76f7e14f9259356b1e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AirliftChaplain.java",
   "java_sha256": "5c3d46ddbad4ea0d1e0005da2c041eb8426a3ba9e4150de9a38619983ec05228",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/2/airlift-chaplain",
     "card_api": "https://api.scryfall.com/cards/7ad55575-6053-43b1-9496-bcb1ea25e2a1",
     "type_line": "Creature — Human Cleric"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

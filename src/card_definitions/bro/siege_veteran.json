@@ -4,7 +4,7 @@
   "oracle_id": "4d4fc571-a859-4460-a3c7-3f76a671ab1b",
   "facts_sha256": "d3c453009edd36cd5e6194f3746d3d7d89af6fe959ef7d22d2b56d68fed40e0f",
   "physical_metadata_sha256": "aeffd7d2a6fd50388f5fd4abe07e4f0295b40291a58ecea77f95770848dc11a2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SiegeVeteran.java",
   "java_sha256": "6324264f921c71cab535a4d04cc8ea6af8b856dc9ca75e408ffdc174fd1121d7",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/25/siege-veteran",
     "card_api": "https://api.scryfall.com/cards/f57e2a32-6e52-4f6e-96ec-55f5b7ba77e0",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "b3d81980-76f2-44e2-b1c9-01e30c726312",
   "facts_sha256": "53504a325e2d10df284620ea13fa82bc42f72d5636c81a09d9cb3b29871521da",
   "physical_metadata_sha256": "16b25087d941aa5dbc0f66c7655cb7e6a5376eafd13f2e3d5b325f44b2f1edc9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoranOfTheThirdPath.java",
   "java_sha256": "460fb45720c5634c4d609eb480af0fa01dc61db3d6b69f7c676fb81584179c21",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/12/loran-of-the-third-path",
     "card_api": "https://api.scryfall.com/cards/59faa45d-868b-4bc7-934c-0e077642e129",
     "type_line": "Legendary Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

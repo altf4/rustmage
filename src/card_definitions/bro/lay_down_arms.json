@@ -4,7 +4,7 @@
   "oracle_id": "aa91d092-7f4a-4e4d-85db-e200692f3d9d",
   "facts_sha256": "1f1d8bacf726895d332d9d1325670907e043404dc16e64b0ddb4a2e329e3f255",
   "physical_metadata_sha256": "3c83402098627011a7b677969ab2c64ab96bf1532e5be374869e94e9a21c968f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LayDownArms.java",
   "java_sha256": "121b89103ea46d7d0ec3f28b0241ccea0d1294e7caeb54ba4bd1ae6fcf673ea3",
@@ -108,5 +108,6 @@
     "uri": "https://scryfall.com/card/bro/11/lay-down-arms",
     "card_api": "https://api.scryfall.com/cards/5649ee5a-4485-40a2-96d1-2e061905a71e",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

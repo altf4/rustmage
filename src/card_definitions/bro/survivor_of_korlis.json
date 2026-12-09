@@ -4,7 +4,7 @@
   "oracle_id": "ca7a25f4-c280-48b8-9e04-b15f4c13e569",
   "facts_sha256": "1b3bdbd08ec0d75fc839328e9d8f1053daad670eafc2e4340e4fe260cb5b74b2",
   "physical_metadata_sha256": "3915988fdfeed4f0a3586401550b5f28bf0b8c9c77c756a10cac369f4602a4e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SurvivorOfKorlis.java",
   "java_sha256": "559c32b15db4c7d5821d95de396c2c069f319f5a16140082f7eca10eaab0c01a",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/28/survivor-of-korlis",
     "card_api": "https://api.scryfall.com/cards/817bcc8d-a5b7-448c-a3eb-825dc65944ec",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

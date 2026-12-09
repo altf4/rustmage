@@ -4,7 +4,7 @@
   "oracle_id": "4492c329-174a-44aa-be4d-9f018173b9a7",
   "facts_sha256": "1ea68e3afd10c209a79e34d81de2f7c7cbc438cb9f4938f55cac1c42fce4aeb3",
   "physical_metadata_sha256": "39657132011bc65a113fc939e665f2b39a2fa5e6f551e8cd6df12c1513145c0e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnionOfTheThirdPath.java",
   "java_sha256": "29920163d0a930afbb3ae2fc4edef2be245a97dc015d3645ef4066bddc2b37aa",
@@ -48,5 +48,6 @@
     "uri": "https://scryfall.com/card/bro/31/union-of-the-third-path",
     "card_api": "https://api.scryfall.com/cards/486a0745-7360-4cc9-9cc2-30c0eda6e00c",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

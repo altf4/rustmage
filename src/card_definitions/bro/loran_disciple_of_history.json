@@ -4,7 +4,7 @@
   "oracle_id": "9d1f232c-e904-46f6-a4b7-24ca2ede711c",
   "facts_sha256": "98e2fdcd23ac014ade57bb7b286d77f9c9fcb3b16e0fa1fa2a28e8da5c91b439",
   "physical_metadata_sha256": "c5319243f042da142e92a9cf2d6a460d556876be5c2373c7afb947bec64a09be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoranDiscipleOfHistory.java",
   "java_sha256": "22327d5c876c6467f749603e2bd081451cd49672f515602a1af8148ebc36c1ab",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/13/loran-disciple-of-history",
     "card_api": "https://api.scryfall.com/cards/9998f898-1f08-481b-8505-b890f0fec5e0",
     "type_line": "Legendary Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

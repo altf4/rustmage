@@ -4,7 +4,7 @@
   "oracle_id": "25c983e0-a8c9-4784-91a4-8fe04c6df882",
   "facts_sha256": "969d884bea927f050b159d8d9160022fdd4980661f0e285a2180aca189d0cc65",
   "physical_metadata_sha256": "15d748dc5f228bc9ddc95ab45abe11a54bc4752d2db61a99585d0ffda15815fb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TocasiasWelcome.java",
   "java_sha256": "bf9591aaa402cb1e6f4fe83a19fdfb877138f72b57b9c665c97bfc16c4fb3e9d",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/30/tocasias-welcome",
     "card_api": "https://api.scryfall.com/cards/56cd89f1-f9f4-4cb5-a573-79809d0b6dfd",
     "type_line": "Enchantment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "150dd67b-4de2-4fcd-b753-e4096de911a2",
   "facts_sha256": "17d1225b03322320e7722debc6bcb7a9a3eb5d2b13a6a06bd182646815460151",
   "physical_metadata_sha256": "91baf4aa1ad5ce9ff2f0750cca48dfd64f83b5743a8da24d636536f91be0624f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TocasiasOnulet.java",
   "java_sha256": "2631b727d74ad897b0303054e76d85c75e63232cb9e06aee577f89ae77e71dae",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/39/tocasias-onulet",
     "card_api": "https://api.scryfall.com/cards/e4abf2fb-f78a-4e75-b46f-524d3d7405db",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }
