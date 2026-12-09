@@ -8970,6 +8970,13 @@ impl Game {
                         },
                     );
                 }
+                Instruction::CreateSizedAttackingToken { token, size } => {
+                    let source = item.source.expect("sized attacking token source").object;
+                    let size = self.stat_value(size, source, item.controller);
+                    let recipe = CopyRecipe::new(token)
+                        .with_sampled_size(copies::SampledTokenSize::signed(size));
+                    self.stage_attacking_token_recipe(item.controller, recipe);
+                }
                 Instruction::CreateLinkedExileAttackingCopies => {
                     self.create_linked_exile_attacking_copies(&item)
                 }

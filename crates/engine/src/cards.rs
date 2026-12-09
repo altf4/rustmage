@@ -3428,6 +3428,11 @@ pub enum Instruction {
         token: Card,
         amount: AmountValue,
     },
+    /// Create one tapped token, using the sampled stat as both copiable base values.
+    CreateSizedAttackingToken {
+        token: Card,
+        size: StatValue,
+    },
     /// Copy each physical card linked to this acquired ability, tapped attacking opponents.
     CreateLinkedExileAttackingCopies,
     IfSneakPaid {
@@ -6546,6 +6551,8 @@ pub enum SourceCharacteristicFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
+    OtherAttackingCreatureCount,
+    GreatestOtherAttackingCreaturePower,
     CreatureEntriesThisTurn {
         other: bool,
     },

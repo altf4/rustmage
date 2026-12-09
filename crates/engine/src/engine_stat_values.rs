@@ -51,6 +51,23 @@ impl Game {
         source: ObjectRef,
         owner: Player,
     ) -> i128 {
+        if matches!(
+            value,
+            StatValue::OtherAttackingCreatureCount | StatValue::GreatestOtherAttackingCreaturePower
+        ) {
+            let others = (0..self.state.objects.len())
+                .map(|id| id as CardId)
+                .filter(|&id| {
+                    world.object(id).zone == Zone::Battlefield
+                        && world.reference(id) != source
+                        && world.kinds(id) & 1 != 0
+                        && world.attacking(id)
+                });
+            return match value {
+                StatValue::OtherAttackingCreatureCount => others.count() as i128,
+                _ => others.map(|id| world.power(id)).max().unwrap_or(0),
+            };
+        }
         if value == StatValue::CreaturesDiedThisTurn {
             return i128::from(world.creatures_died());
         }
@@ -675,6 +692,10 @@ impl Game {
                         .checked_sub(player.creature_spells_cast_this_turn)
                         .expect("creature spell count cannot exceed total spell count"),
                 )
+            }
+            StatValue::OtherAttackingCreatureCount
+            | StatValue::GreatestOtherAttackingCreaturePower => {
+                unreachable!("attacker stats use the effective world")
             }
             StatValue::CreaturesDiedThisTurn => i128::from(self.state.creatures_died_this_turn),
             StatValue::LifeGainOccurredThisTurn => {

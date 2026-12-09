@@ -441,3 +441,64 @@ fn reflexive_target_limit_uses_the_actual_tap_count() {
     assert!(game.object_view(first).tapped && game.object_view(second).tapped);
     assert_eq!(game.object_view(eligible).zone, Zone::Library);
 }
+
+#[test]
+fn sampled_attacking_token_uses_the_current_other_attackers() {
+    const SAMPLE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::AttackDeclared {
+                minimum: 1,
+                power_min: None,
+                guard: StepGuard::Always,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CreateSizedAttackingToken {
+                token: Card::from_catalogue_id(5329),
+                size: StatValue::GreatestOtherAttackingCreaturePower,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SAMPLE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    for card in [source, other] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(
+        game.stat_value(
+            StatValue::OtherAttackingCreatureCount,
+            game.object_ref(source),
+            p,
+        ),
+        1
+    );
+    let mut shrunk = game.clone();
+    shrunk.move_object(other, Zone::Graveyard);
+    for candidate in [&mut game, &mut shrunk] {
+        act(candidate, Action::Pass);
+        act(candidate, Action::Pass);
+        if matches!(candidate.state.pending, Pending::Mobilize { .. }) {
+            act(
+                candidate,
+                Action::ChooseMobilizeDefender {
+                    defender: CombatDefender::Player(p.other()),
+                },
+            );
+        }
+        settle(candidate);
+    }
+    let token = game
+        .controlled_token_ids(p)
+        .next()
+        .expect("attacking token");
+    assert_eq!(stats(&game, token), (3, 3));
+    assert!(game.object_view(token).tapped && game.object_view(token).attacking);
+    assert!(shrunk.controlled_token_ids(p).next().is_none());
+}
