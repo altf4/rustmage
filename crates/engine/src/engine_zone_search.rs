@@ -153,9 +153,11 @@ impl Game {
     }
     fn zone_search_outside_selection(&self, s: &ZoneSearch) -> Option<u16> {
         s.outside.as_ref()?.selected.filter(|&index| {
-            self.zone_search_outside_pool(s)
-                .get(usize::from(index))
-                .is_some_and(|&card| s.filter.matches(card))
+            self.decision_controller(s.player) == s.player
+                && self
+                    .zone_search_outside_pool(s)
+                    .get(usize::from(index))
+                    .is_some_and(|&card| s.filter.matches(card))
         })
     }
     fn zone_search_minimum(&self, s: &ZoneSearch) -> u16 {
@@ -186,14 +188,19 @@ impl Game {
             return false;
         }
         let (library, graveyard) = s.zones.unwrap();
+        let may_access_outside = self.decision_controller(s.player) == s.player;
         let outside_open = s.outside.as_ref().is_some_and(|outside| outside.open);
         if s.outside.is_some() {
-            for (source, open) in [
-                (CombinedSearchSource::Library, library),
-                (CombinedSearchSource::Graveyard, graveyard),
-                (CombinedSearchSource::Outside, outside_open),
+            for (source, open, accessible) in [
+                (CombinedSearchSource::Library, library, true),
+                (CombinedSearchSource::Graveyard, graveyard, true),
+                (
+                    CombinedSearchSource::Outside,
+                    outside_open,
+                    may_access_outside,
+                ),
             ] {
-                if !open && emit(Action::OpenCombinedSearchSource { source }) {
+                if accessible && !open && emit(Action::OpenCombinedSearchSource { source }) {
                     return true;
                 }
             }
@@ -215,13 +222,15 @@ impl Game {
                 return true;
             }
         }
-        for (index, &card) in self.zone_search_outside_pool(s).iter().enumerate() {
-            let index = u16::try_from(index).expect("outside pool bound");
-            if s.filter.matches(card)
-                && selected_outside != Some(index)
-                && emit(Action::ChooseCombinedOutsideCard { index })
-            {
-                return true;
+        if may_access_outside {
+            for (index, &card) in self.zone_search_outside_pool(s).iter().enumerate() {
+                let index = u16::try_from(index).expect("outside pool bound");
+                if s.filter.matches(card)
+                    && selected_outside != Some(index)
+                    && emit(Action::ChooseCombinedOutsideCard { index })
+                {
+                    return true;
+                }
             }
         }
         false
@@ -360,9 +369,11 @@ impl Game {
             }),
             selected: entitled.then(|| self.zone_search_selected(s)).flatten(),
             outside_open: s.outside.as_ref().map(|outside| outside.open),
-            outside_cards: (entitled && s.outside.as_ref().is_some_and(|outside| outside.open))
-                .then(|| self.zone_search_outside_pool(s).to_vec()),
-            selected_outside: entitled
+            // CR 724.4 only shares information within the game.
+            outside_cards: (viewer == s.player
+                && s.outside.as_ref().is_some_and(|outside| outside.open))
+            .then(|| self.zone_search_outside_pool(s).to_vec()),
+            selected_outside: (viewer == s.player)
                 .then(|| self.zone_search_outside_selection(s))
                 .flatten(),
         })

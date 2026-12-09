@@ -156,6 +156,36 @@ fn combined_search_admits_one_private_outside_slot_and_shuffles_opened_library()
         reject(&mut game, Action::ChooseCombinedOutsideCard { index: 1 });
         let start = game.snapshot();
 
+        let mut controlled = game.clone();
+        controlled.schedule_player_control(player, player.other(), false);
+        controlled.begin_player_control_turn();
+        assert_eq!(controlled.actor(), Some(player.other()));
+        assert!(
+            controlled
+                .observe(player.other())
+                .owned_outside
+                .is_some_and(|pools| {
+                    pools[player.index()].is_none() && pools[player.other().index()].is_some()
+                })
+        );
+        reject(&mut controlled, open(CombinedSearchSource::Outside));
+        reject(
+            &mut controlled,
+            Action::ChooseCombinedOutsideCard { index: 1 },
+        );
+        act(&mut controlled, open(CombinedSearchSource::Library));
+        let controller_view = controlled.observe(player.other()).zone_search.unwrap();
+        assert!(
+            controller_view
+                .cards
+                .unwrap()
+                .iter()
+                .any(|card| card.reference == controlled.object_ref(library))
+        );
+        assert!(controller_view.outside_cards.is_none());
+        assert!(controller_view.selected_outside.is_none());
+        act(&mut controlled, Action::FinishSearch);
+
         let mut public = game.clone();
         act(&mut public, open(CombinedSearchSource::Graveyard));
         reject(&mut public, Action::FinishSearch);
