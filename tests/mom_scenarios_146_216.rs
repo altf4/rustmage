@@ -1542,3 +1542,424 @@ fn tandem_takedown_boosts_then_batches_both_distinct_creatures_damage_to_a_battl
     assert_eq!(stats(&game, first), (3, 2));
     assert_eq!(stats(&game, second), (4, 3));
 }
+
+fn begin_mom_attackers(game: &mut Game) {
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+}
+
+fn cast_mom_siege_back_after_damage(game: &mut Game, siege: CardId) {
+    pass_pair(game);
+    pass_pair(game);
+    let object = game.object_ref(siege);
+    act(
+        game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Back,
+        },
+    );
+    pay(game);
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(game, Action::FinishResolutionCasts);
+    }
+    settle(game);
+}
+
+fn shatter_mom_siege(game: &mut Game, siege: CardId) {
+    let spell = put(game, ACTIVE, "Shatter the Source", Zone::Hand);
+    act(game, Action::AnnounceCast { card: spell });
+    act(game, Action::ChooseMode { mode: 0 });
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(siege),
+        },
+    );
+    finish_target_selection(game);
+    pay(game);
+    cast_mom_siege_back_after_damage(game, siege);
+}
+
+#[test]
+fn ikoria_searches_either_zone_with_paid_x_and_zilortha_bypasses_a_block_for_a_nonhuman() {
+    let mut game = scenario(ACTIVE);
+    let siege = put(&mut game, ACTIVE, "Invasion of Ikoria", Zone::Hand);
+    let public = put(&mut game, ACTIVE, "Bear Cub", Zone::Graveyard);
+    let human = put(&mut game, ACTIVE, "Novice Inspector", Zone::Graveyard);
+    let private = put(&mut game, ACTIVE, "Gingerbrute", Zone::Library);
+    let expensive = put(&mut game, ACTIVE, "Hill Giant", Zone::Library);
+    let blocker = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    let original_library = game.state.players[ACTIVE.index()].library.clone();
+
+    act(&mut game, Action::AnnounceCast { card: siege });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.counter_count(siege, CounterKind::Defense), 6);
+    pass_pair(&mut game);
+
+    let mut grave = game.clone();
+    act(
+        &mut grave,
+        Action::ChooseSearchZones {
+            library: false,
+            graveyard: true,
+        },
+    );
+    assert_eq!(
+        grave
+            .observe(ACTIVE)
+            .zone_search
+            .unwrap()
+            .maximum_mana_value,
+        2
+    );
+    reject(&mut grave, Action::ChooseSearch { card: human });
+    reject(&mut grave, Action::ChooseSearch { card: private });
+    act(&mut grave, Action::ChooseSearch { card: public });
+    act(&mut grave, Action::FinishSearch);
+    settle(&mut grave);
+    assert_eq!(grave.object_view(public).zone, Zone::Battlefield);
+    assert_eq!(
+        grave.state.players[ACTIVE.index()].library,
+        original_library
+    );
+
+    act(
+        &mut game,
+        Action::ChooseSearchZones {
+            library: true,
+            graveyard: false,
+        },
+    );
+    reject(&mut game, Action::ChooseSearch { card: expensive });
+    act(&mut game, Action::ChooseSearch { card: private });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(private).zone, Zone::Battlefield);
+    shatter_mom_siege(&mut game, siege);
+    assert_eq!(game.object_view(siege).name, "Zilortha, Apex of Ikoria");
+    assert!(game.keywords(siege).contains(Keywords::REACH));
+
+    begin_mom_attackers(&mut game);
+    act(&mut game, Action::Attack { card: private });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            blocker,
+            attacker: private,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    let source = game.object_ref(private);
+    act(
+        &mut game,
+        Action::ChooseDamageAsUnblocked {
+            source,
+            accept: true,
+        },
+    );
+    assert_eq!(game.state.players[ACTIVE.other().index()].life, 19);
+    assert_eq!(game.object_view(blocker).damage, 0);
+}
+
+#[test]
+fn mercadia_rummages_and_kyren_uses_a_discard_cost_to_make_and_boost_elementals() {
+    let mut game = scenario(ACTIVE);
+    let siege = put(&mut game, ACTIVE, "Invasion of Mercadia", Zone::Hand);
+    let discard = put(&mut game, ACTIVE, "Forest", Zone::Hand);
+    let other_discard = put(&mut game, ACTIVE, "Plains", Zone::Hand);
+    let first_draw = put(&mut game, ACTIVE, "Island", Zone::Library);
+    let second_draw = put(&mut game, ACTIVE, "Mountain", Zone::Library);
+    let burn = put(&mut game, ACTIVE, "Stoke the Flames", Zone::Hand);
+    cast(&mut game, siege, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card: discard });
+    settle(&mut game);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    for card in [first_draw, second_draw] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+    }
+
+    cast(&mut game, burn, Some(Target::Card(siege)));
+    cast_mom_siege_back_after_damage(&mut game, siege);
+    assert_eq!(game.object_view(siege).name, "Kyren Flamewright");
+    game.state.objects[siege as usize].summoning_sick = false;
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: siege,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    let object = game.object_ref(other_discard);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    assert_eq!(game.object_view(other_discard).zone, Zone::Graveyard);
+    assert!(game.object_view(siege).tapped);
+    settle(&mut game);
+    let elementals: Vec<_> = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, object)| {
+            object.zone == Zone::Battlefield && object.card == Card::from_catalogue_id(6071)
+        })
+        .map(|(id, _)| id as CardId)
+        .collect();
+    assert_eq!(elementals.len(), 2);
+    for token in elementals {
+        assert_eq!(stats(&game, token), (2, 1));
+        assert!(game.keywords(token).contains(Keywords::HASTE));
+    }
+    assert_eq!(stats(&game, siege), (4, 3));
+}
+
+#[test]
+fn regatha_damages_two_groups_and_its_disciples_amplify_noncreature_damage() {
+    let mut game = scenario(ACTIVE);
+    let siege = put(&mut game, ACTIVE, "Invasion of Regatha", Zone::Hand);
+    let bear = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    let shock = put(&mut game, ACTIVE, "Shock", Zone::Hand);
+    cast(&mut game, siege, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(siege),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(ACTIVE.other()),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(bear),
+        },
+    );
+    finish_target_selection(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[ACTIVE.other().index()].life, 16);
+    assert_eq!(game.object_view(bear).damage, 1);
+
+    shatter_mom_siege(&mut game, siege);
+    assert_eq!(game.object_view(siege).name, "Disciples of the Inferno");
+    cast(&mut game, shock, Some(Target::Player(ACTIVE.other())));
+    settle(&mut game);
+    assert_eq!(stats(&game, siege), (5, 5));
+    assert_eq!(game.state.players[ACTIVE.other().index()].life, 12);
+}
+
+#[test]
+fn depthguard_can_attack_at_five_or_more_power_and_retains_defender() {
+    let mut game = scenario(ACTIVE);
+    let guard = put(&mut game, ACTIVE, "Karsus Depthguard", Zone::Battlefield);
+    let boost = put(&mut game, ACTIVE, "Arachnoid Adaptation", Zone::Hand);
+    let attack = Action::Attack { card: guard };
+    let mut base = game.clone();
+    begin_mom_attackers(&mut base);
+    reject(&mut base, attack.clone());
+    cast(&mut game, boost, Some(Target::Card(guard)));
+    settle(&mut game);
+    assert_eq!(stats(&game, guard), (6, 5));
+    assert!(game.keywords(guard).contains(Keywords::DEFENDER));
+    begin_mom_attackers(&mut game);
+    act(&mut game, attack);
+    act(&mut game, Action::FinishAttackers);
+    assert!(game.object_view(guard).tapped);
+}
+
+#[test]
+fn onakke_javelineer_hits_players_and_battles_but_cannot_target_a_creature() {
+    let mut game = scenario(ACTIVE);
+    let source = put(&mut game, ACTIVE, "Onakke Javelineer", Zone::Battlefield);
+    let battle = put(&mut game, ACTIVE, "@fixture/siege-front", Zone::Battlefield);
+    let creature = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 5);
+    let object = game.object_ref(battle);
+    game.set_battle_protector(object, ACTIVE.other());
+    assert_eq!(stats(&game, source), (5, 4));
+    assert!(game.keywords(source).contains(Keywords::REACH));
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    for target in [Target::Card(battle), Target::Player(ACTIVE.other())] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseTarget { target });
+        finish_target_selection(&mut branch);
+        pay(&mut branch);
+        settle(&mut branch);
+        assert!(branch.object_view(source).tapped);
+        let battle_hit = target == Target::Card(battle);
+        assert_eq!(
+            branch.counter_count(battle, CounterKind::Defense),
+            if battle_hit { 3 } else { 5 }
+        );
+        assert_eq!(
+            branch.state.players[ACTIVE.other().index()].life,
+            if battle_hit { 20 } else { 18 }
+        );
+    }
+}
+
+#[test]
+fn raptor_amplifies_its_combat_hit_and_sends_that_amount_to_the_damaged_players_protected_battle() {
+    let mut game = scenario(ACTIVE);
+    let raptor = put(&mut game, ACTIVE, "Rampaging Raptor", Zone::Hand);
+    let correct = put(&mut game, ACTIVE, "@fixture/siege-front", Zone::Battlefield);
+    let wrong = put(
+        &mut game,
+        ACTIVE.other(),
+        "@fixture/siege-front",
+        Zone::Battlefield,
+    );
+    for (siege, protector) in [(correct, ACTIVE.other()), (wrong, ACTIVE)] {
+        game.add_counter(siege, CounterKind::Defense, 9);
+        let object = game.object_ref(siege);
+        game.set_battle_protector(object, protector);
+    }
+    cast(&mut game, raptor, None);
+    settle(&mut game);
+    activate(&mut game, raptor, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, raptor), (6, 4));
+    assert!(game.keywords(raptor).contains(Keywords::TRAMPLE));
+
+    begin_mom_attackers(&mut game);
+    act(&mut game, Action::Attack { card: raptor });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[ACTIVE.other().index()].life, 14);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(wrong),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(correct),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(correct, CounterKind::Defense), 3);
+    assert_eq!(game.counter_count(wrong, CounterKind::Defense), 9);
+}
+
+#[test]
+fn redcap_lends_first_strike_and_historian_lends_haste_to_a_different_creature() {
+    let mut game = scenario(ACTIVE);
+    let heel = put(&mut game, ACTIVE, "Redcap Heelslasher", Zone::Hand);
+    let historian = put(&mut game, ACTIVE, "Trailblazing Historian", Zone::Hand);
+    let ally = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, heel, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(ally, CounterKind::PlusOne), 1);
+    assert!(game.keywords(ally).contains(Keywords::FIRST_STRIKE));
+    assert!(game.keywords(heel).contains(Keywords::FIRST_STRIKE));
+
+    cast(&mut game, historian, None);
+    settle(&mut game);
+    assert!(game.keywords(historian).contains(Keywords::HASTE));
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: historian,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(historian),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(heel),
+        },
+    );
+    finish_target_selection(&mut game);
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(historian).tapped);
+    assert!(game.keywords(heel).contains(Keywords::HASTE));
+    let mut same_turn = game.clone();
+    begin_mom_attackers(&mut same_turn);
+    act(&mut same_turn, Action::Attack { card: heel });
+    advance_to_next_turn(&mut game);
+    assert_eq!(game.counter_count(ally, CounterKind::PlusOne), 1);
+    assert!(!game.keywords(ally).contains(Keywords::FIRST_STRIKE));
+    assert!(!game.keywords(heel).contains(Keywords::HASTE));
+}
+
+#[test]
+fn frontliner_and_slasher_change_their_stats_when_declared_against_a_battle() {
+    let mut game = scenario(ACTIVE);
+    let frontliner = put(&mut game, ACTIVE, "Thrashing Frontliner", Zone::Battlefield);
+    let slasher = put(&mut game, ACTIVE, "War-Trained Slasher", Zone::Battlefield);
+    let boost = put(&mut game, ACTIVE, "Arachnoid Adaptation", Zone::Hand);
+    let battle = put(&mut game, ACTIVE, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 20);
+    let defender = game.object_ref(battle);
+    game.set_battle_protector(defender, ACTIVE.other());
+    cast(&mut game, boost, Some(Target::Card(slasher)));
+    settle(&mut game);
+    begin_mom_attackers(&mut game);
+
+    for (card, starting, after, keywords) in [
+        (frontliner, (2, 2), (3, 3), Keywords::TRAMPLE),
+        (slasher, (6, 5), (12, 5), Keywords::MENACE),
+    ] {
+        let mut creature = game.clone();
+        act(&mut creature, Action::Attack { card });
+        act(&mut creature, Action::FinishAttackers);
+        settle(&mut creature);
+        assert_eq!(stats(&creature, card), starting);
+
+        let mut siege = game.clone();
+        act(&mut siege, Action::AttackBattle { card, defender });
+        act(&mut siege, Action::FinishAttackers);
+        settle(&mut siege);
+        assert_eq!(stats(&siege, card), after);
+        assert!(siege.keywords(card).contains(keywords));
+    }
+}
