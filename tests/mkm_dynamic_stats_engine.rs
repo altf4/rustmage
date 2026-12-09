@@ -29,6 +29,106 @@ const RECIPIENT_STAT: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+
+const BASE_AND_DEFENDER: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::AddCreatureSubtypes,
+                creature_types: &[],
+                colors: &[],
+                base: Some((0, 2)),
+            }),
+            StaticAbilityFragment::RemoveAttachedAbilities,
+            StaticAbilityFragment::AttachmentKeywords(Keywords::DEFENDER),
+        ],
+    }],
+    ..RECIPIENT_STAT
+};
+const TYPE_AND_BASE: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[
+            StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::AddCreatureSubtypes,
+                creature_types: &["Wombat"],
+                colors: &[],
+                base: Some((0, 2)),
+            }),
+            StaticAbilityFragment::RemoveAttachedAbilities,
+            StaticAbilityFragment::AttachmentKeywords(Keywords::DEFENDER),
+        ],
+    }],
+    ..RECIPIENT_STAT
+};
+const BLANK_AURA: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 32,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attachment_base_stats_follow_the_same_static_groups_layer_six_availability() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Pacifism").unwrap(), &BASE_AND_DEFENDER),
+        (
+            Card::from_name("Witness Protection").unwrap(),
+            &TYPE_AND_BASE,
+        ),
+        (Card::from_name("Opt").unwrap(), &BLANK_AURA),
+    ]);
+    let player = Player::P0;
+    for (aura_name, started_earlier) in [("Pacifism", false), ("Witness Protection", true)] {
+        let mut game = scenario(player);
+        let recipient = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+        let aura = put(&mut game, player, aura_name, Zone::Hand);
+        let blank = put(&mut game, player, "Opt", Zone::Hand);
+        game.add_counter(recipient, CounterKind::PlusOne, 1);
+        cast(&mut game, aura, Some(Target::Card(recipient)));
+        settle(&mut game);
+        assert_eq!(stats(&game, recipient), (1, 3));
+        assert!(game.keywords(recipient).contains(Keywords::DEFENDER));
+        reject(&mut game, Action::TapMana { card: recipient });
+
+        cast(&mut game, blank, Some(Target::Card(aura)));
+        settle(&mut game);
+        assert!(!game.printed_abilities_available(aura));
+        assert_eq!(
+            game.object_view(aura).attached_to,
+            Some(game.object_ref(recipient))
+        );
+        assert_eq!(
+            stats(&game, recipient),
+            if started_earlier { (1, 3) } else { (2, 2) }
+        );
+        assert_eq!(
+            game.keywords(recipient).contains(Keywords::DEFENDER),
+            started_earlier
+        );
+        assert_eq!(
+            game.legal_actions()
+                .contains(&Action::TapMana { card: recipient }),
+            !started_earlier
+        );
+    }
+}
+
 const ENTRANT_THRESHOLD: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {

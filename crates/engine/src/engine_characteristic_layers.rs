@@ -76,6 +76,16 @@ fn aura_effects<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Vec<(u64, &'static AttachedCharacteristics)> {
+    aura_effects_for_groups(world, id, |source, _, group| {
+        entry_modes::group_enabled(world, source, group)
+    })
+}
+
+fn aura_effects_for_groups<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    available: impl Fn(ObjectRef, usize, &crate::cards::StaticAbilityGroup) -> bool,
+) -> Vec<(u64, &'static AttachedCharacteristics)> {
     let target = world.object(id);
     if target.zone != Zone::Battlefield {
         return Vec::new();
@@ -92,8 +102,8 @@ fn aura_effects<W: CharacteristicWorld + ?Sized>(
         {
             continue;
         }
-        for group in object.card.static_ability_groups() {
-            if !entry_modes::group_enabled(world, reference, group) {
+        for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+            if !available(reference, index, group) {
                 continue;
             }
             for fragment in group.fragments {
@@ -849,7 +859,7 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[inline]
 pub(super) fn base_changes<W: CharacteristicWorld + ?Sized>(
-    world: &W,
+    world: &characteristic_query::CharacteristicQuery<'_, W>,
     id: CardId,
 ) -> Vec<(u64, (i128, i128))> {
     if world
@@ -863,13 +873,18 @@ pub(super) fn base_changes<W: CharacteristicWorld + ?Sized>(
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn changed_base<W: CharacteristicWorld + ?Sized>(
-    world: &W,
+    world: &characteristic_query::CharacteristicQuery<'_, W>,
     id: CardId,
 ) -> Vec<(u64, (i128, i128))> {
-    let mut changes: Vec<_> = aura_effects(world, id)
-        .into_iter()
-        .filter_map(|(t, s)| s.base.map(|b| (t, b)))
-        .collect();
+    // Earlier characteristic layers cannot depend on the ability evaluator.
+    // Layer 7b can use its exact group result, including effects that began in
+    // an earlier layer and remain applicable under CR 613.6.
+    let mut changes: Vec<_> = aura_effects_for_groups(world, id, |source, index, group| {
+        world.continuous_group_available(source, index, group)
+    })
+    .into_iter()
+    .filter_map(|(t, s)| s.base.map(|b| (t, b)))
+    .collect();
     changes.extend(animations(world, id).filter_map(|r| r.base.map(|b| (r.timestamp, b))));
     if let Some(timestamp) = loyalty_creature_applications(world, id).last() {
         let loyalty = i128::from(world.counter_count(id, CounterKind::Loyalty));
