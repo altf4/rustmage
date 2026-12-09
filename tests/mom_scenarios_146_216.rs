@@ -656,3 +656,164 @@ fn polukranos_transforms_and_creates_one_token_of_each_hydra_when_it_dies() {
     }
     assert_eq!((reach, lifelink), (1, 1));
 }
+
+#[test]
+fn cosmic_hunger_deals_damage_from_the_controlled_creature_to_a_distinct_target() {
+    let mut game = scenario(ACTIVE);
+    let source = put(
+        &mut game,
+        ACTIVE,
+        "Serpent-Blade Assailant",
+        Zone::Battlefield,
+    );
+    let creature = put(&mut game, ACTIVE.other(), "Serra Angel", Zone::Battlefield);
+    let hunger = put(&mut game, ACTIVE, "Cosmic Hunger", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: hunger });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    finish_target_selection(&mut game);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(source).damage, 0);
+}
+
+#[test]
+fn fertilids_favor_lets_its_target_search_and_places_counters_on_a_separate_artifact() {
+    let mut game = scenario(ACTIVE);
+    let spell = put(&mut game, ACTIVE, "Fertilid's Favor", Zone::Hand);
+    let artifact = put(&mut game, ACTIVE, "Short Bow", Zone::Battlefield);
+    let basic = put(&mut game, ACTIVE.other(), "Plains", Zone::Library);
+    let nonbasic = put(&mut game, ACTIVE.other(), "Lush Portico", Zone::Library);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Player(ACTIVE.other()), Target::Card(artifact)],
+    );
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(ACTIVE.other()));
+    reject(&mut game, Action::ChooseSearch { card: nonbasic });
+    act(&mut game, Action::ChooseSearch { card: basic });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(basic).zone, Zone::Battlefield);
+    assert!(game.object_view(basic).tapped);
+    assert_eq!(game.counter_count(artifact, CounterKind::PlusOne), 2);
+}
+
+#[test]
+fn dawn_incubates_twice_for_its_controllers_lands_and_skyline_grants_reach_after_transform() {
+    let mut game = scenario(ACTIVE);
+    let dawn = put(&mut game, ACTIVE, "Glistening Dawn", Zone::Hand);
+    let skyline = put(&mut game, ACTIVE, "Tangled Skyline", Zone::Hand);
+    put(&mut game, ACTIVE, "Plains", Zone::Battlefield);
+    put(&mut game, ACTIVE, "Forest", Zone::Battlefield);
+    put(&mut game, ACTIVE.other(), "Island", Zone::Battlefield);
+    cast(&mut game, dawn, None);
+    settle(&mut game);
+    let tokens: Vec<_> = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, object)| {
+            object.card == Card::from_catalogue_id(6068) && object.zone == Zone::Battlefield
+        })
+        .map(|(id, _)| id as CardId)
+        .collect();
+    assert_eq!(tokens.len(), 2);
+    for token in tokens {
+        assert_eq!(game.counter_count(token, CounterKind::PlusOne), 2);
+    }
+
+    cast(&mut game, skyline, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[ACTIVE.index()].life, 25);
+    let token = game
+        .state
+        .objects
+        .iter()
+        .rposition(|object| {
+            object.card == Card::from_catalogue_id(6068) && object.zone == Zone::Battlefield
+        })
+        .unwrap() as CardId;
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 5);
+    assert!(!game.keywords(token).contains(Keywords::REACH));
+    activate(&mut game, token, None);
+    settle(&mut game);
+    assert!(game.keywords(token).contains(Keywords::REACH));
+}
+
+#[test]
+fn seed_of_hope_chooses_only_an_actual_milled_permanent_and_life_is_unconditional() {
+    let mut game = scenario(ACTIVE);
+    let spell = put(&mut game, ACTIVE, "Seed of Hope", Zone::Hand);
+    let old = put(&mut game, ACTIVE, "Plains", Zone::Graveyard);
+    let land = put(&mut game, ACTIVE, "Island", Zone::Library);
+    let instant = put(&mut game, ACTIVE, "Shock", Zone::Library);
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    for illegal in [old, instant] {
+        let object = game.object_ref(illegal);
+        reject(&mut game, Action::SelectMilled { object });
+    }
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishMilledSelection);
+    settle(&mut decline);
+    assert_eq!(decline.state.players[ACTIVE.index()].life, 22);
+    assert_eq!(decline.object_view(land).zone, Zone::Graveyard);
+    let object = game.object_ref(land);
+    act(&mut game, Action::SelectMilled { object });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishMilledSelection)
+    {
+        act(&mut game, Action::FinishMilledSelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Hand);
+    assert_eq!(game.state.players[ACTIVE.index()].life, 22);
+}
+
+#[test]
+fn wildwood_escort_returns_a_creature_and_is_exiled_instead_of_dying() {
+    let mut game = scenario(ACTIVE);
+    let escort = put(&mut game, ACTIVE, "Wildwood Escort", Zone::Hand);
+    let creature = put(&mut game, ACTIVE, "Bear Cub", Zone::Graveyard);
+    cast(&mut game, escort, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Hand);
+    let burn = put(&mut game, ACTIVE, "Volcanic Spite", Zone::Hand);
+    cast(&mut game, burn, Some(Target::Card(escort)));
+    pass_pair(&mut game);
+    if game.legal_actions().contains(&Action::FinishEffectChoice) {
+        act(&mut game, Action::FinishEffectChoice);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(escort).zone, Zone::Exile);
+}
