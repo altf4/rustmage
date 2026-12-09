@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: Some("Soldier"),
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
-                destinations: &[Zone::Graveyard],
+                destinations: &[crate::engine::Zone::Graveyard],
                 nontoken: true,
                 ..DepartureRule::ANY
             }),

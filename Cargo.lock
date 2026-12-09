@@ -39,6 +39,7 @@ dependencies = [
  "rustmage-cards-afr",
  "rustmage-cards-big",
  "rustmage-cards-blb",
+ "rustmage-cards-bro",
  "rustmage-cards-cmm",
  "rustmage-cards-ddg",
  "rustmage-cards-dft",
@@ -103,6 +104,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-blb"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-bro"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",
