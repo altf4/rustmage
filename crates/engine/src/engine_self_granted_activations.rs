@@ -34,7 +34,9 @@ impl Game {
             };
             let rules = row.granting_card.activation(ability);
             if rules.mana_production().is_none()
-                && (self.nonmana_actions_prohibited() || self.named_activation_prohibited(card))
+                && (self.nonmana_actions_prohibited()
+                    || self.named_activation_prohibited(card)
+                    || CharacteristicWorld::attached_nonmana_activation_prohibited(self, card))
             {
                 continue;
             }

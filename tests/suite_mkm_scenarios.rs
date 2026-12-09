@@ -37,6 +37,7 @@ mod mkm_mandatory_sacrifice_engine;
 mod mkm_most_creatures_engine;
 mod mkm_named_legend_engine;
 mod mkm_named_search_engine;
+mod mkm_nonmana_restriction_engine;
 mod mkm_nonbasic_destruction_engine;
 mod mkm_optional_untap_engine;
 mod mkm_permanent_destruction_engine;

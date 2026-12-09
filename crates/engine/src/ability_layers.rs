@@ -175,6 +175,8 @@ pub enum StaticAbilityFragment {
     ActivatedPermanentKindsProhibited(u16),
     /// The exact attached permanent's activated abilities cannot be activated.
     AttachedActivationsProhibited,
+    /// The exact attached permanent can still activate mana abilities.
+    AttachedNonmanaActivationsProhibited,
     /// The exact attached permanent cannot be turned face up.
     AttachedFaceUpProhibited,
     /// During your turn, opposing permanents cannot be turned face up.

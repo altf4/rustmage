@@ -441,6 +441,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited
+                            | crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
                             | crate::cards::StaticAbilityFragment::PlotCostReduction(_)
                             | crate::cards::StaticAbilityFragment::RoomUnlockReduction(_)
                             | crate::cards::StaticAbilityFragment::ExpiringManaBecomesRed

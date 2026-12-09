@@ -470,7 +470,11 @@ impl Game {
                 self.printed_abilities_available(card)
             }
             && (ability.mana_production().is_some()
-                || (!self.nonmana_actions_prohibited() && !self.named_activation_prohibited(card)))
+                || (!self.nonmana_actions_prohibited()
+                    && !self.named_activation_prohibited(card)
+                    && !ability_world::CharacteristicWorld::attached_nonmana_activation_prohibited(
+                        self, card,
+                    )))
             && self.activation_guard_available(ability.guard, card, actor)
             && self.power_up_available(
                 self.object_ref(card),

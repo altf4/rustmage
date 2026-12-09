@@ -994,6 +994,28 @@ pub(super) trait CharacteristicWorld {
             printed || synthetic
         })
     }
+    fn attached_nonmana_activation_prohibited(&self, id: CardId) -> bool {
+        let target = self.reference(id);
+        self.object(id).zone == Zone::Battlefield
+            && self.attachment_sources().iter().any(|&source| {
+                let provider = self.object(source);
+                let fragment = |fragment: &crate::cards::StaticAbilityFragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
+                    )
+                };
+                provider.attached_to == Some(target)
+                    && provider
+                        .card
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(fragment))
+                    && self.attached(self.reference(source), id)
+                    && characteristic_query::CharacteristicQuery::in_world(self)
+                        .continuous_fragment_available(source, fragment)
+            })
+    }
     fn activation_prohibited(&self, actor: Player, id: CardId) -> bool {
         let target = self.object(id);
         (target.zone == Zone::Battlefield
