@@ -119,6 +119,137 @@ fn copies(game: &Game, player: Player, name: &str) -> Vec<ObjectView> {
         .collect()
 }
 
+const PRIVATE_SUBTYPE_REVEAL: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::RevealHandSubtypeThenReflexive {
+                subtype: "Dragon",
+                ability: 1,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Any,
+                predicate: &TargetPredicate::OtherThanSource,
+            })),
+            program: &[Instruction::DamageScaled(AmountValue::Sum(&[
+                AmountValue::Fixed(2),
+                AmountValue::ReflexiveSubjectCount,
+            ]))],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn subtype_hand_reveal_is_private_and_queues_targeted_damage_even_for_zero() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &PRIVATE_SUBTYPE_REVEAL)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        let dragon = put(&mut game, player, "Firespitter Whelp", Zone::Hand);
+        let changeling = put(&mut game, player, "Nameless Inversion", Zone::Hand);
+        let unselected = put(&mut game, player, "Shivan Dragon", Zone::Hand);
+        let nonmatch = put(&mut game, player, "Opt", Zone::Hand);
+        let foreign = put(&mut game, opponent, "Firespitter Whelp", Zone::Hand);
+        cast(&mut game, source, None);
+        for _ in 0..8 {
+            if matches!(game.state.pending, Pending::HandCardChoice { .. }) {
+                break;
+            }
+            act(&mut game, Action::Pass);
+        }
+        assert_eq!(game.state.pending, Pending::HandCardChoice { player });
+        let own = game.observe(player).hand_choice.unwrap();
+        assert_eq!(
+            own.candidates,
+            [dragon, changeling, unselected].map(|id| game.object_ref(id))
+        );
+        assert!(game.observe(opponent).hand_choice.is_none());
+        for id in [nonmatch, foreign] {
+            let choice = Action::ChooseHandCard {
+                object: Some(game.object_ref(id)),
+            };
+            reject(&mut game, choice);
+        }
+
+        let mut zero = game.clone();
+        act(&mut zero, Action::ChooseHandCard { object: None });
+        assert_eq!(zero.state.pending, Pending::Targets { player });
+        reject(&mut zero, target(source));
+        act(
+            &mut zero,
+            Action::ChooseTarget {
+                target: Target::Player(opponent),
+            },
+        );
+        settle(&mut zero);
+        assert_eq!(zero.state.players[opponent.index()].life, 18);
+
+        let choose_dragon = Action::ChooseHandCard {
+            object: Some(game.object_ref(dragon)),
+        };
+        let revision = game.revision();
+        let before = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| action == &choose_dragon)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, index).unwrap();
+        act(&mut game, choose_dragon.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&before).unwrap();
+        assert_eq!(indexed.snapshot(), before);
+        reject(&mut game, choose_dragon);
+        let choose_changeling = Action::ChooseHandCard {
+            object: Some(game.object_ref(changeling)),
+        };
+        act(&mut game, choose_changeling);
+        assert!(game.observe(opponent).hand_choice.is_none());
+        assert!(
+            !game
+                .observe(opponent)
+                .objects
+                .iter()
+                .any(|row| [dragon, changeling].contains(&row.id))
+        );
+
+        act(&mut game, Action::ChooseHandCard { object: None });
+        let opponent_view = game.observe(opponent);
+        for id in [dragon, changeling] {
+            assert!(
+                opponent_view
+                    .objects
+                    .iter()
+                    .any(|row| row.id == id && row.zone == Zone::Hand)
+            );
+        }
+        assert!(
+            !opponent_view
+                .objects
+                .iter()
+                .any(|row| [unselected, nonmatch].contains(&row.id))
+        );
+        assert_eq!(game.state.pending, Pending::Targets { player });
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(opponent),
+            },
+        );
+        game.move_object(changeling, Zone::Graveyard);
+        settle(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, 16);
+    }
+}
+
 #[test]
 fn opponent_graveyard_modes_lock_at_cast_and_the_spell_remains_a_legal_copy_target() {
     let _rules = fixture_rules::activate(&[

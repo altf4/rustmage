@@ -13,6 +13,10 @@ pub enum HandChoiceKind {
     RevealOptional {
         subtype: &'static str,
     },
+    RevealSubtypeReflexive {
+        subtype: &'static str,
+        ability: u16,
+    },
     DeployCreatures,
     DeployPermanents,
     RevealSubset,
@@ -70,6 +74,7 @@ impl HandChoiceKind {
                 | Self::LookMayExileNonlandWithPlaySurcharge(_)
                 | Self::LookMayExileNonlandThenVictimDraw
                 | Self::RevealOptional { .. }
+                | Self::RevealSubtypeReflexive { .. }
         )
     }
 }
@@ -468,6 +473,26 @@ impl Game {
         });
         true
     }
+    pub(super) fn start_reflexive_hand_reveal(
+        &mut self,
+        item: &SpellView,
+        subtype: &'static str,
+        ability: u16,
+    ) {
+        let controller = item.controller;
+        let mut candidates = self.exact_hand(controller);
+        candidates.retain(|object| self.has_subtype(object.card, subtype));
+        self.set_hand_interaction(HandInteraction {
+            kind: HandChoiceKind::RevealSubtypeReflexive { subtype, ability },
+            actor: controller,
+            controller,
+            victim: Some(controller),
+            source: item.source.expect("object-backed hand reveal").object,
+            required: 0,
+            selected: Vec::new(),
+            candidates,
+        });
+    }
     pub(super) fn start_revealed_hand_exile_linked(&mut self, item: &SpellView) -> bool {
         self.start_revealed_hand_link(item, false)
     }
@@ -628,7 +653,8 @@ impl Game {
                     && self.on_battlefield(interaction.source.card)
                     && self.object_ref(interaction.source.card) == interaction.source
             }
-            HandChoiceKind::RevealOptional { subtype } => {
+            HandChoiceKind::RevealOptional { subtype }
+            | HandChoiceKind::RevealSubtypeReflexive { subtype, .. } => {
                 in_hand && self.has_subtype(reference.card, subtype)
             }
             HandChoiceKind::DeployCreatures | HandChoiceKind::DeployPermanents => unreachable!(),
@@ -730,6 +756,20 @@ impl Game {
             .hand
             .take()
             .unwrap();
+        if let HandChoiceKind::RevealSubtypeReflexive { ability, .. } = interaction.kind {
+            if let Some(object) = object {
+                interaction.selected.push(object);
+                self.set_hand_interaction(*interaction);
+                return;
+            }
+            let mut revealed = std::mem::take(&mut interaction.selected);
+            revealed.retain(|&object| self.hand_choice_candidate(&interaction, object));
+            self.reveal_hand_refs(&revealed);
+            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            self.queue_reflexive_objects(&item, ability, revealed);
+            self.run_program();
+            return;
+        }
         if let HandChoiceKind::DiscardAnyReflexive { ability } = interaction.kind {
             if let Some(object) = object {
                 interaction.selected.push(object);
@@ -942,6 +982,7 @@ impl Game {
                 }
                 HandChoiceKind::RevealSubset
                 | HandChoiceKind::RevealSubsetForControlledCast
+                | HandChoiceKind::RevealSubtypeReflexive { .. }
                 | HandChoiceKind::DiscardAnyReflexive { .. }
                 | HandChoiceKind::DeployCreatures
                 | HandChoiceKind::DeployPermanents => unreachable!(),

@@ -4732,6 +4732,12 @@ pub enum Instruction {
         subtype: &'static str,
         skip: usize,
     },
+    /// Privately choose any number of matching hand cards, then reveal them
+    /// together and queue the reflexive ability even when none were chosen.
+    RevealHandSubtypeThenReflexive {
+        subtype: &'static str,
+        ability: u16,
+    },
     RevealTargetHandSubsetDiscard(AmountValue),
     RevealTargetHandExileUntilSourceLeaves,
     RevealTargetHandExileLinked,

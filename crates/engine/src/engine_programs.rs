@@ -8267,6 +8267,10 @@ impl Game {
                     self.start_optional_hand_reveal(&item, subtype);
                     return;
                 }
+                Instruction::RevealHandSubtypeThenReflexive { subtype, ability } => {
+                    self.start_reflexive_hand_reveal(&item, subtype, ability);
+                    return;
+                }
                 Instruction::RevealTargetHandSubsetDiscard(amount) => {
                     if self.start_hand_subset_discard(&item, amount) {
                         return;
