@@ -1419,6 +1419,11 @@ impl Game {
         } else if cost.discard {
             if definition.cycling {
                 self.discard_cycling(source.object, item.x);
+            } else if definition
+                .program
+                .contains(&Instruction::ShuffleDiscardedSourceIntoLibrary)
+            {
+                item.source_move = self.discard_source_movement(source.object).map(Box::new);
             } else {
                 self.discard_batch(&[source.id], None);
             }

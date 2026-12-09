@@ -6808,6 +6808,9 @@ impl Game {
                 Instruction::ShuffleSourceIntoOwnerLibrary => {
                     self.shuffle_source_into_owner_library(&item);
                 }
+                Instruction::ShuffleDiscardedSourceIntoLibrary => {
+                    self.shuffle_discarded_source_into_library(&item);
+                }
                 Instruction::ShuffleAttachedIntoOwnerLibrary => {
                     if let Some(id) = self.attached_permanent(&item) {
                         let owner = self.state.objects[id as usize].owner;

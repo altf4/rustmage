@@ -5854,6 +5854,9 @@ pub enum Instruction {
     TakeCreaturesUntilEndTurn,
     /// Shuffle even when the exact source permanent has left (CR701.24c).
     ShuffleSourceIntoOwnerLibrary,
+    /// Shuffle the source's exact discard-cost result into your library from
+    /// your graveyard. Shuffle the library even when that result is absent.
+    ShuffleDiscardedSourceIntoLibrary,
     ShuffleAttachedIntoOwnerLibrary,
     ShuffleTargetIntoLibrary,
     /// Shuffle the live source and valid target into their owners' libraries together.

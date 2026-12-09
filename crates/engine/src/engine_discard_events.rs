@@ -144,6 +144,20 @@ impl Game {
         })
     }
 
+    pub(super) fn discard_source_movement(
+        &mut self,
+        source: ObjectRef,
+    ) -> Option<TriggerSourceMoveView> {
+        self.discard_batch_with_cycle_x(&[source.card], None, None, None, None)
+            .into_iter()
+            .find(|event| {
+                event.moved
+                    && event.before.reference == source
+                    && event.destination == Zone::Graveyard
+            })
+            .map(|event| event.source_movement())
+    }
+
     pub(super) fn discarded_card_kinds(&self, event: &ZoneChange) -> Option<u16> {
         // CR 701.9c: characteristics are undefined when a discard replacement
         // moves the card to a hidden zone without revealing it.

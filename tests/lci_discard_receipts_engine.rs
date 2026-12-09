@@ -53,6 +53,158 @@ const EACH_DISCARDS: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const REUSE_DISCARDED_SOURCE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Hand,
+        cycling: false,
+        cost: ActivationCost {
+            generic: 1,
+            mana_component: true,
+            discard: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 16 | 32,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            min: 0,
+            max: 1,
+        }),
+        program: &[
+            Instruction::Destroy,
+            Instruction::ShuffleDiscardedSourceIntoLibrary,
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn discard_cost_shuffle_moves_only_its_exact_graveyard_result() {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Outcome {
+        KeepReceipt,
+        NewIncarnation,
+        ReplacedDiscard,
+        IllegalTarget,
+    }
+    use Outcome::*;
+
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &REUSE_DISCARDED_SOURCE)]);
+    for player in [Player::P0, Player::P1] {
+        for outcome in [KeepReceipt, NewIncarnation, ReplacedDiscard, IllegalTarget] {
+            let opponent = player.other();
+            let mut g = scenario(player);
+            let source = put(&mut g, player, "Grizzly Bears", Zone::Hand);
+            let original = g.object_ref(source);
+            let namesake = put(&mut g, player, "Grizzly Bears", Zone::Graveyard);
+            let target = put(&mut g, opponent, "Short Bow", Zone::Battlefield);
+            if outcome == ReplacedDiscard {
+                put(&mut g, opponent, "Rest in Peace", Zone::Battlefield);
+            }
+            act(
+                &mut g,
+                Action::AnnounceActivate {
+                    card: source,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            let choice = if matches!(outcome, KeepReceipt | ReplacedDiscard) {
+                Action::FinishTargets
+            } else {
+                Action::ChooseTarget {
+                    target: Target::Card(target),
+                }
+            };
+            let saved = g.snapshot();
+            let index = g
+                .legal_actions()
+                .iter()
+                .position(|action| action == &choice)
+                .unwrap();
+            let mut indexed = g.clone();
+            indexed.apply_index(player, g.revision(), index).unwrap();
+            act(&mut g, choice);
+            assert_eq!(indexed.snapshot(), g.snapshot());
+            indexed.restore(&saved).unwrap();
+            assert_eq!(indexed.snapshot(), saved);
+            pay(&mut g);
+            let item = g.state.stack.last().unwrap();
+            if outcome == ReplacedDiscard {
+                assert_eq!(g.object_view(source).zone, Zone::Exile);
+                assert!(item.source_move.is_none());
+            } else {
+                let receipt = item.source_move.as_deref().unwrap();
+                assert_eq!(receipt.before, original);
+                assert_eq!(receipt.after, g.object_ref(source));
+                assert_eq!(receipt.destination, Zone::Graveyard);
+            }
+
+            if outcome == NewIncarnation {
+                g.move_object(source, Zone::Exile);
+                g.move_object(source, Zone::Graveyard);
+            } else if outcome == IllegalTarget {
+                g.move_object(target, Zone::Hand);
+            }
+            let mut expected_library = g.state.players[player.index()].library.to_vec();
+            let mut rng = g.state.rng;
+            let drawn = if outcome == IllegalTarget {
+                None
+            } else {
+                if outcome == KeepReceipt {
+                    expected_library.push(source);
+                }
+                rng.shuffle(&mut expected_library);
+                expected_library.pop()
+            };
+            settle(&mut g);
+            assert_eq!(g.state.rng, rng);
+            assert_eq!(
+                &g.state.players[player.index()].library[..],
+                expected_library
+            );
+            if let Some(drawn) = drawn {
+                assert_eq!(g.object_view(drawn).zone, Zone::Hand);
+            }
+            assert_eq!(
+                g.state.players[player.index()].cards_drawn_this_turn,
+                u64::from(drawn.is_some())
+            );
+            assert_eq!(g.object_view(namesake).zone, Zone::Graveyard);
+            assert_eq!(
+                g.object_view(target).zone,
+                match outcome {
+                    IllegalTarget => Zone::Hand,
+                    NewIncarnation => Zone::Graveyard,
+                    KeepReceipt | ReplacedDiscard => Zone::Battlefield,
+                }
+            );
+            assert_eq!(
+                g.object_view(source).zone,
+                match outcome {
+                    KeepReceipt if drawn == Some(source) => Zone::Hand,
+                    KeepReceipt => Zone::Library,
+                    ReplacedDiscard => Zone::Exile,
+                    NewIncarnation | IllegalTarget => Zone::Graveyard,
+                }
+            );
+        }
+    }
+}
+
 fn start(game: &mut Game, player: Player) {
     let spell = put(game, player, "Opt", Zone::Hand);
     cast(game, spell, None);
