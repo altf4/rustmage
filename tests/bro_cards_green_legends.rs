@@ -346,6 +346,7 @@ fn mishra_and_tocasia_grant_zone_and_recipient_specific_abilities() {
     settle(&mut g);
     assert!(g.object_view(artifact).exile_on_exit);
     let mut ward = g.clone();
+    let sacrifice = put(&mut ward, p.other(), "Forest", Zone::Battlefield);
     act(&mut ward, Action::Pass);
     let spell = put(&mut ward, p.other(), "Abrade", Zone::Hand);
     act(&mut ward, Action::AnnounceCast { card: spell });
@@ -353,6 +354,11 @@ fn mishra_and_tocasia_grant_zone_and_recipient_specific_abilities() {
     target(&mut ward, Target::Card(artifact));
     pay(&mut ward);
     assert_eq!(ward.state.stack.len(), 2);
+    passes(&mut ward);
+    selected(&mut ward, sacrifice);
+    settle(&mut ward);
+    assert_eq!(ward.object_view(sacrifice).zone, Zone::Graveyard);
+    assert_eq!(ward.object_view(artifact).zone, Zone::Exile);
     let tocasia = put(&mut g, p, "Tocasia, Dig Site Mentor", Zone::Battlefield);
     let creature = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     assert!(
@@ -383,10 +389,40 @@ fn mishra_and_tocasia_grant_zone_and_recipient_specific_abilities() {
     assert!(g.object_view(creature).tapped);
     g.move_object(tocasia, Zone::Graveyard);
     let dead = put(&mut g, p, "Goldvein Pick", Zone::Graveyard);
-    activate(&mut g, tocasia, 1, Some(Target::Card(dead)));
+    let other = put(&mut g, p, "Slagstone Refinery", Zone::Graveyard);
+    let too_large = put(&mut g, p, "Portal to Phyrexia", Zone::Graveyard);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: tocasia,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(dead),
+        },
+    );
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(too_large),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(other),
+        },
+    );
+    act(&mut g, Action::FinishTargets);
+    pay(&mut g);
     settle(&mut g);
     assert_eq!(g.object_view(tocasia).zone, Zone::Exile);
     assert_eq!(g.object_view(dead).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(other).zone, Zone::Battlefield);
 }
 
 #[test]
@@ -432,6 +468,17 @@ fn saheeli_pays_with_an_untapped_artifact_and_creates_independent_effects() {
     );
     let artifact_creature = put(&mut emblem, p, "Mine Worker", Zone::Battlefield);
     assert_eq!(stats(&emblem, artifact_creature), (3, 2));
+    let discounted = put(&mut emblem, p, "Goldvein Pick", Zone::Hand);
+    act(
+        &mut emblem,
+        Action::Cast {
+            card: discounted,
+            target: None,
+            payment: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    settle(&mut emblem);
+    assert_eq!(emblem.object_view(discounted).zone, Zone::Battlefield);
     activate(&mut g, source, 0, None);
     passes(&mut g);
     assert!(g.observe(p.other()).library_choice.is_none());
@@ -487,6 +534,18 @@ fn urzas_sorcery_activation_resolves_conditionally_and_its_back_has_two_loyalty_
     let p = Player::P0;
     let mut g = scenario(p);
     let u = put(&mut g, p, "Urza, Lord Protector", Zone::Battlefield);
+    let discount = put(&mut g, p, "Divination", Zone::Hand);
+    let mut front = g.clone();
+    act(
+        &mut front,
+        Action::Cast {
+            card: discount,
+            target: None,
+            payment: [0, 1, 0, 0, 0, 1],
+        },
+    );
+    settle(&mut front);
+    assert_eq!(front.hand_count(p), 2);
     activate(&mut g, u, 0, None);
     let mut missing = g.clone();
     settle(&mut missing);
@@ -507,7 +566,7 @@ fn urzas_sorcery_activation_resolves_conditionally_and_its_back_has_two_loyalty_
     activate(&mut draw, u, 1, None);
     passes(&mut draw);
     choose(&mut draw, |a| matches!(a, Action::Discard { .. }));
-    assert_eq!(draw.hand_count(p), 1);
+    assert_eq!(draw.hand_count(p), 2);
     let mut exile = g.clone();
     let foe = put(&mut exile, p.other(), "Goldvein Pick", Zone::Battlefield);
     activate(&mut exile, u, 3, Some(Target::Card(foe)));
@@ -533,6 +592,16 @@ fn urzas_sorcery_activation_resolves_conditionally_and_its_back_has_two_loyalty_
     activate(&mut g, u, 0, None);
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 22);
+    act(
+        &mut g,
+        Action::Cast {
+            card: discount,
+            target: None,
+            payment: [0, 1, 0, 0, 0, 0],
+        },
+    );
+    settle(&mut g);
+    assert_eq!(g.hand_count(p), 2);
     activate(&mut g, u, 2, None);
     settle(&mut g);
     assert_eq!(
