@@ -1367,6 +1367,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                                        | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::ControlledNonlandAllColors
                                         | StaticAbilityFragment::SourceAdditionalCardTypes(_)
@@ -4691,6 +4692,7 @@ impl<'g> FundingState<'g> {
                                     StaticAbilityFragment::ChosenBasicLandType
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                                        | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::AttachmentMana(_)
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)

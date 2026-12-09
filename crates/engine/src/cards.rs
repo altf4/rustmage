@@ -580,6 +580,8 @@ pub enum TargetPredicate {
     /// Exclude the source's physical card even after it changes zones.
     OtherThanPhysicalSource,
     OtherThanSourceAttachment,
+    /// Exclude the exact recipient recorded when the attachment happened.
+    OtherThanAttachmentEventRecipient,
     /// May also target a player. Compare against the Aura's current or last attachment.
     OtherThanAuraAttachment,
     Blocking,
@@ -1545,37 +1547,42 @@ pub enum SearchFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SearchFilter {
     pub(crate) fn matches(self, card: Card) -> bool {
+        self.matches_with_kinds(card, || card.kind_mask())
+    }
+
+    pub(crate) fn matches_with_kinds(self, card: Card, kinds: impl Fn() -> u16 + Copy) -> bool {
         match self {
             Self::Any => true,
             Self::NoAbilities => !card.has_rules_abilities(),
             Self::Colorless => card.colors() == 0,
             Self::Colors(colors) => card.colors() & colors != 0,
-            Self::Nonland => !card.is_land(),
+            Self::Nonland => kinds() & 2 == 0,
             Self::ManaValue { minimum, maximum } => {
                 (minimum..=maximum).contains(&card.fixed_mana_value())
             }
             Self::KindsManaValue {
-                kinds,
+                kinds: allowed,
                 minimum,
                 maximum,
-            } => {
-                card.kind_mask() & kinds != 0
-                    && (minimum..=maximum).contains(&card.fixed_mana_value())
-            }
-            Self::AnyOf(filters) => filters.iter().any(|filter| filter.matches(card)),
-            Self::AllOf(filters) => filters.iter().all(|filter| filter.matches(card)),
+            } => kinds() & allowed != 0 && (minimum..=maximum).contains(&card.fixed_mana_value()),
+            Self::AnyOf(filters) => filters
+                .iter()
+                .any(|filter| filter.matches_with_kinds(card, kinds)),
+            Self::AllOf(filters) => filters
+                .iter()
+                .all(|filter| filter.matches_with_kinds(card, kinds)),
             Self::Name(name) => crate::card_names::same_name(card.name(), name),
-            Self::Kinds(kinds) => card.kind_mask() & kinds != 0,
+            Self::Kinds(allowed) => kinds() & allowed != 0,
             // Card characteristics in the library; flashback is not flash.
             // Dynamic outside-battlefield ability grants remain gated.
             Self::Keyword(keyword) => card.keywords().contains(keyword),
             Self::RoomWithoutSharedName => card.has_subtype("Room"),
-            Self::BasicLand => card.is_land() && card.is_basic_land(),
-            Self::Land => card.is_land(),
-            Self::Creature => card.is_creature(),
+            Self::BasicLand => kinds() & 2 != 0 && card.is_basic_land(),
+            Self::Land => kinds() & 2 != 0,
+            Self::Creature => kinds() & 1 != 0,
             Self::Legendary => card.is_legendary(),
-            Self::Artifact => card.is_artifact(),
-            Self::Enchantment => card.kind_mask() & 32 != 0,
+            Self::Artifact => kinds() & 16 != 0,
+            Self::Enchantment => kinds() & 32 != 0,
             Self::Subtype(subtype) => card.has_subtype(subtype),
             Self::NonSubtype(subtype) => !card.has_subtype(subtype),
         }
@@ -1838,6 +1845,10 @@ pub enum EffectChoiceKind {
     /// Exclude a nonland card from this resolution's exact free-cast offer.
     ExcludeExiledCardFromCast {
         maximum_casts: u16,
+    },
+    /// Choose an exact face-up card from the resolution's remembered exiles.
+    CopyRememberedExileCastFree {
+        excluded_kinds: u16,
     },
     /// Optionally suspect a creature named by the entry batch and clear this source's designation.
     TransferSuspectToEventCreature,
@@ -2842,6 +2853,10 @@ pub enum Instruction {
         amount: u32,
         duration: AnimationDuration,
     },
+    /// Grant hexproof from the chosen color to the exact subjects until cleanup.
+    GrantChosenColorHexproof(Subject),
+    /// This turn the exact subjects cannot be blocked by creatures of the chosen color.
+    CannotBeBlockedByChosenColor(Subject),
     /// Continue only while the surviving target creature has a positive toxic value.
     IfTargetHasToxic {
         skip: usize,
@@ -3081,6 +3096,8 @@ pub enum Instruction {
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
     /// exiles through the end of the controller's next turn.
     GrantRememberedExileSpellAllowance,
+    /// Allow one artifact spell with added affinity from the remembered exiles this turn.
+    GrantRememberedArtifactAffinityAllowance,
     /// Allow playing the preceding exact exile results with any type of mana until
     /// your next end step begins.
     GrantExiledResultFlexiblePlayUntilNextEndStep,
@@ -3478,6 +3495,12 @@ pub enum Instruction {
     ExileEachLibraryThroughFirstNonlandCastFree,
     /// Uniformly exile an own graveyard card; grant normal play through cleanup.
     ExileRandomGraveyardPlayThisTurn,
+    /// Exile up to this many random own graveyard cards together and remember the actual exiles.
+    ExileRandomGraveyardRemember(u16),
+    /// Choose and copy one remembered exile, then offer the copy as a free cast now.
+    CopyRememberedExileCastFree {
+        excluded_kinds: u16,
+    },
     /// Exile a uniform random hand card of the specified player, retaining its exact arrival.
     ExileRandomHandCardRemember(PlayerSet),
     /// Offer direct battlefield entry for the remembered land or a free cast for the nonland.
@@ -6002,6 +6025,8 @@ pub enum Instruction {
     ExileAndCaptureAttachedCopy,
     /// Apply the captured blueprint to the Aura's current exact attached creature.
     ApplyCapturedAttachedCopy,
+    /// Copy the legal target onto the exact original attachment recipient until detachment.
+    CopyTargetUntilAttachmentEnds,
     ExileGraveyard(PlayerSet),
     ReturnToHand,
     /// Optionally return one surviving exact contributor from this combat damage cohort.
@@ -6375,6 +6400,8 @@ pub enum Instruction {
     ProhibitAttacksOnControllerOrPlaneswalkersThisTurn(PlayerSet),
     /// The specified players cannot declare attackers at all this turn.
     ProhibitAttacksThisTurn(PlayerSet),
+    /// Creatures controlled by these players can't block until cleanup.
+    ProhibitBlocksThisTurn(PlayerSet),
     /// Create the replacement-aware group, then register one departure clause
     /// if the exact original source is still on the battlefield.
     CreateTokensWithSourceDeparture {
@@ -6530,6 +6557,10 @@ pub enum Instruction {
         skip: usize,
     },
     MayIfEventPermanentOnBattlefield {
+        skip: usize,
+    },
+    /// Offer this block only while the exact attachment that triggered it is uninterrupted.
+    MayIfAttachmentEventLive {
         skip: usize,
     },
     MayIfCombatDamageDealerOnBattlefield {
@@ -8215,9 +8246,26 @@ impl CastFilter {
         has_subtype: impl Fn(&str) -> bool + Copy,
         has_any_keyword: impl Fn(Keywords) -> bool + Copy,
     ) -> bool {
+        self.matches_characteristics(
+            card,
+            mana_value,
+            card.kind_mask(),
+            has_subtype,
+            has_any_keyword,
+        )
+    }
+
+    pub(crate) fn matches_characteristics(
+        self,
+        card: Card,
+        mana_value: u64,
+        kinds: u16,
+        has_subtype: impl Fn(&str) -> bool + Copy,
+        has_any_keyword: impl Fn(Keywords) -> bool + Copy,
+    ) -> bool {
         match self {
             Self::Any => true,
-            Self::Permanent => card.kind_mask() & (1 | 16 | 32 | 64 | BATTLE_KIND) != 0,
+            Self::Permanent => kinds & (PERMANENT_KINDS & !2) != 0,
             Self::Colorless => card.colors() == 0,
             Self::ColorCount(count) => count.matches(card.colors()),
             Self::HasAnyKeyword(keywords) => has_any_keyword(keywords),
@@ -8250,55 +8298,60 @@ impl CastFilter {
             }
             Self::Colors { filter, mask } => {
                 card.colors() & mask != 0
-                    && filter.matches_mana_value_with_keywords(
+                    && filter.matches_characteristics(
                         card,
                         mana_value,
+                        kinds,
                         has_subtype,
                         has_any_keyword,
                     )
             }
             Self::ManaSymbols { filter, color } => {
                 card.mana_symbols_of_color(color) > 0
-                    && filter.matches_mana_value_with_keywords(
+                    && filter.matches_characteristics(
                         card,
                         mana_value,
+                        kinds,
                         has_subtype,
                         has_any_keyword,
                     )
             }
             Self::ManaValueMaximum { filter, maximum } => {
-                filter.matches_mana_value_with_keywords(
+                filter.matches_characteristics(
                     card,
                     mana_value,
+                    kinds,
                     has_subtype,
                     has_any_keyword,
                 ) && mana_value <= maximum
             }
-            Self::Creature => card.is_creature(),
-            Self::Noncreature => !card.is_creature(),
+            Self::Creature => kinds & 1 != 0,
+            Self::Noncreature => kinds & 1 == 0,
             Self::Convoke => card.has_convoke(),
             Self::Legendary => card.is_legendary(),
-            Self::InstantSorcery => card.kind_mask() & (4 | 8) != 0,
-            Self::Instant => card.is_instant(),
-            Self::Sorcery => card.kind_mask() & 4 != 0,
-            Self::Artifact => card.is_artifact(),
-            Self::Planeswalker => card.kind_mask() & 64 != 0,
-            Self::Enchantment => card.kind_mask() & 32 != 0,
+            Self::InstantSorcery => kinds & (4 | 8) != 0,
+            Self::Instant => kinds & 8 != 0,
+            Self::Sorcery => kinds & 4 != 0,
+            Self::Artifact => kinds & 16 != 0,
+            Self::Planeswalker => kinds & 64 != 0,
+            Self::Enchantment => kinds & 32 != 0,
             Self::Subtype(subtype) => has_subtype(subtype),
-            Self::CreatureSubtype(subtype) => card.is_creature() && has_subtype(subtype),
+            Self::CreatureSubtype(subtype) => kinds & 1 != 0 && has_subtype(subtype),
             Self::Outlaw => OUTLAW_SUBTYPES.iter().copied().any(has_subtype),
             Self::AnyOf(filters) => filters.iter().any(|filter| {
-                filter.matches_mana_value_with_keywords(
+                filter.matches_characteristics(
                     card,
                     mana_value,
+                    kinds,
                     has_subtype,
                     has_any_keyword,
                 )
             }),
             Self::ManaValueMinimum { filter, minimum } => {
-                filter.matches_mana_value_with_keywords(
+                filter.matches_characteristics(
                     card,
                     mana_value,
+                    kinds,
                     has_subtype,
                     has_any_keyword,
                 ) && mana_value >= minimum

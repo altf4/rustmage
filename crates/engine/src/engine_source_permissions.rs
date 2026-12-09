@@ -29,11 +29,13 @@ impl SourcePlayKind {
     }
 
     pub(super) fn accepts(self, definition: Card) -> bool {
+        self.accepts_kinds(definition, definition.kind_mask())
+    }
+
+    pub(super) fn accepts_kinds(self, definition: Card, kinds: u16) -> bool {
         match self {
-            Self::GraveyardArtifactCreatureFinality => {
-                definition.is_artifact() && definition.is_creature()
-            }
-            Self::GraveyardOrOutsidePermanent => definition.kind_mask() & PERMANENT_KINDS != 0,
+            Self::GraveyardArtifactCreatureFinality => kinds & (1 | 16) == (1 | 16),
+            Self::GraveyardOrOutsidePermanent => kinds & PERMANENT_KINDS != 0,
             Self::GraveyardAuraOrEquipment => {
                 definition.has_subtype("Aura") || definition.has_subtype("Equipment")
             }
@@ -268,7 +270,10 @@ impl Game {
                         let Some(definition) = face.definition(object.card) else {
                             continue;
                         };
-                        if !kind.accepts(definition) {
+                        if !kind.accepts_kinds(
+                            definition,
+                            self.spell_face_kinds_for(actor, self.object_ref(card), definition),
+                        ) {
                             continue;
                         }
                         if definition.is_land() {

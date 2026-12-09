@@ -207,6 +207,10 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && resolution.milled.contains(&object);
         }
+        if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
+            return player == self.state.resolving.as_ref().unwrap().item.controller
+                && self.remembered_exile_copy_candidate(object, excluded_kinds);
+        }
         if let EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds } = choice.kind {
             let id = object.card;
             return self.on_battlefield(id)
@@ -779,7 +783,9 @@ impl Game {
                                     && self.hand_entry_payment_legal(player, object)
                             })
                     }
-                    EffectChoiceKind::HandExileCopy => o.card.is_creature() || o.card.is_artifact(),
+                    EffectChoiceKind::HandExileCopy => {
+                        self.current_kinds(object.card) & (1 | 16) != 0
+                    }
                     EffectChoiceKind::HandPlot { maximum } => {
                         !o.card.is_land() && o.card.fixed_mana_value() <= u64::from(maximum)
                     }
@@ -2571,6 +2577,15 @@ impl Game {
             let choice = resolution.choice.take().unwrap();
             let excluded = choice.selected[controller.other().index()].first().copied();
             return self.offer_free_casts_after_exclusion(controller, excluded, maximum_casts);
+        }
+        if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let controller = resolution.item.controller;
+            let choice = resolution.choice.take().unwrap();
+            let selected = choice.selected[controller.index()].first().copied();
+            return selected.is_some_and(|object| {
+                self.offer_remembered_exile_copy(controller, object, excluded_kinds)
+            });
         }
         if matches!(
             choice.kind,

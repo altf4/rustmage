@@ -1513,6 +1513,7 @@ impl Game {
             | EffectChoiceKind::NamedSearch { .. }
             | EffectChoiceKind::CopyExiledTriggerCreature
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+            | EffectChoiceKind::CopyRememberedExileCastFree { .. }
             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
             | EffectChoiceKind::TransferSuspectToEventCreature
             | EffectChoiceKind::ExileFaceUpDisguiseCreatures

@@ -115,7 +115,11 @@ impl Game {
         if before.zone == Zone::Stack && before.reference == source.object {
             before.card = source.card;
             before.name = source.card.name();
-            before.kinds = source.card.kind_mask();
+            before.kinds = characteristic_layers::add_nonland_permanent_artifact(
+                self,
+                item.controller,
+                self.spell_face_kinds(source.object, source.card),
+            );
             before.colors = source.card.colors();
             before.keywords = item.source_keywords;
             before.power = 0;
@@ -188,6 +192,12 @@ impl Game {
         self.state
             .stack
             .iter()
+            .chain(
+                self.state
+                    .mana_announcement_stack
+                    .iter()
+                    .flat_map(|frames| frames.iter().map(|frame| &frame.announcement.item)),
+            )
             .chain(self.state.resolving.iter().map(|r| &r.item))
             .find_map(|s| {
                 (s.kind == StackKind::Spell)

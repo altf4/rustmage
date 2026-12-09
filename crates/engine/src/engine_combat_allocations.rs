@@ -46,6 +46,7 @@ pub(super) struct CombatRulesState {
     pub must_be_blocked: Vec<ObjectRef>,
     pub creature_requirements: Vec<CombatRequirementRow>,
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
+    pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: Vec<ObjectRef>,
     pub require_all_attack_until_next_turn: [usize; 2],
@@ -53,6 +54,8 @@ pub(super) struct CombatRulesState {
     pub player_attack_prohibitions: [u8; 2],
     /// An optional draw-for-peace choice forbids every attack declaration.
     pub cannot_attack_this_turn: [bool; 2],
+    /// Blocking prohibitions follow the defending creature's current controller.
+    pub cannot_block_this_turn: [bool; 2],
     pub damaged_players: Vec<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,
     excess: Option<ExcessDamage>,
@@ -61,6 +64,12 @@ pub(super) struct CombatRulesState {
 pub struct BlockerPowerLimitView {
     pub attacker: ObjectRef,
     pub minimum: i32,
+}
+/// Creature colors that cannot be declared blocking this exact attacker this turn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct BlockerColorProhibitionView {
+    pub attacker: ObjectRef,
+    pub colors: u8,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -103,6 +112,8 @@ impl CombatRulesState {
                 * std::mem::size_of::<ObjectRef>()
             + self.creature_requirements.len() * std::mem::size_of::<CombatRequirementRow>()
             + self.blocker_power_limits.len() * std::mem::size_of::<BlockerPowerLimitView>()
+            + self.blocker_color_prohibitions.len()
+                * std::mem::size_of::<BlockerColorProhibitionView>()
             + self.damaged_players.len() * std::mem::size_of::<CombatDamagePlayerView>()
             + self.sneak_entries.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<ObjectRef>>()
@@ -584,6 +595,26 @@ impl Game {
                 limit.minimum = limit.minimum.min(minimum);
             } else {
                 limits.push(BlockerPowerLimitView { attacker, minimum });
+            }
+        }
+    }
+
+    pub(super) fn restrict_blocker_colors(&mut self, recipients: &[CardId], color: ChoiceColor) {
+        let colors = 1 << color.index();
+        for &id in recipients {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let attacker = self.object_ref(id);
+            let restrictions = &mut self
+                .state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .blocker_color_prohibitions;
+            if let Some(row) = restrictions.iter_mut().find(|row| row.attacker == attacker) {
+                row.colors |= colors;
+            } else {
+                restrictions.push(BlockerColorProhibitionView { attacker, colors });
             }
         }
     }

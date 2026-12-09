@@ -333,7 +333,21 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
 ) -> u16 {
     let mut result = original_kinds(world, id, object);
     if object.zone != Zone::Battlefield {
-        return result;
+        if world
+            .roles()
+            .is_none_or(|roles| roles.characteristic_sources.is_empty())
+        {
+            return result;
+        }
+        return match object.zone {
+            Zone::Stack => add_nonland_permanent_artifact(world, object.controller, result),
+            Zone::Library | Zone::Hand | Zone::Graveyard | Zone::Exile | Zone::Command
+                if object.is_card() =>
+            {
+                add_nonland_permanent_artifact(world, object.owner, result)
+            }
+            _ => result,
+        };
     }
     if world
         .roles()
@@ -356,22 +370,64 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
     }
     changed_kinds(world, id, result)
 }
-fn original_kinds<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId, object: &Object) -> u16 {
+pub(super) fn original_kinds<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    object: &Object,
+) -> u16 {
     // CR406.3a: permission to look at a face-down exiled card does not
     // give that card characteristics in exile.
     if object.zone == Zone::Exile && world.game().exiled_face_down(world.reference(id)) {
         return 0;
     }
-    let mut result = if object.zone == Zone::Stack {
-        world.game().effective_spell_card(id).kind_mask()
+    let definition = if object.zone == Zone::Stack {
+        world.game().effective_spell_card(id)
     } else {
-        object.card.kind_mask()
+        object.card
     };
-    let recipe = world.recipe(id);
+    let mut recipe = world.recipe(id);
     if recipe.exceptions != CopyExceptions::NONE || recipe.overrides.is_some() {
-        result = recipe.kinds();
+        if object.zone == Zone::Stack {
+            recipe.definition = definition;
+        }
+        return recipe.kinds();
     }
-    result
+    definition.kind_mask()
+}
+
+fn nonland_permanent(kinds: u16) -> bool {
+    kinds & 2 == 0 && kinds & crate::cards::PERMANENT_KINDS != 0
+}
+
+fn nonland_artifact_source(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
+    )
+}
+
+fn artifact_land_source(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+    )
+}
+
+pub(super) fn add_nonland_permanent_artifact<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    kinds: u16,
+) -> u16 {
+    if kinds & 16 == 0
+        && nonland_permanent(kinds)
+        && characteristic_sources_for_controller(world, controller, nonland_artifact_source)
+            .next()
+            .is_some()
+    {
+        kinds | 16
+    } else {
+        kinds
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
@@ -380,6 +436,8 @@ enum CardTypeChange {
     Set(u16),
     Remove(u16),
     LoyaltyPlaneswalkerCreature,
+    NonlandPermanentArtifact,
+    ArtifactLand,
 }
 
 impl CardTypeChange {
@@ -388,6 +446,10 @@ impl CardTypeChange {
             Self::Add(mask) => kinds | mask,
             Self::Set(mask) => mask,
             Self::Remove(mask) => kinds & !mask,
+            Self::NonlandPermanentArtifact if nonland_permanent(kinds) => kinds | 16,
+            Self::NonlandPermanentArtifact => kinds,
+            Self::ArtifactLand if kinds & 16 != 0 => kinds | 2,
+            Self::ArtifactLand => kinds,
             Self::LoyaltyPlaneswalkerCreature => {
                 if kinds & 64 != 0 {
                     1
@@ -501,22 +563,47 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         let after = changes.partition_point(|change| change.0 <= timestamp);
         changes.insert(after, (timestamp, CardTypeChange::Add(16)));
     }
-    if !world.is_token(id)
-        && let Some(artifact_since) = kind_scope_timestamp(result, &changes, 16)
-    {
-        let prior_count = changes.len();
-        changes.extend(
-            controlled_characteristic_sources(world, id, |fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::ControlledNontokenArtifactsAreLands
-                )
-            })
-            .map(|(_, time)| (time.max(artifact_since), CardTypeChange::Add(2))),
-        );
-        if changes.len() != prior_count {
-            changes.sort_by_key(|change| change.0);
+    // An effect that changes whether this object is a nonland permanent
+    // changes the recipient set of the artifact effect in this layer.
+    let mut artifact_providers =
+        controlled_characteristic_sources(world, id, nonland_artifact_source).peekable();
+    let has_artifact_provider = artifact_providers.peek().is_some();
+    let artifact_land_time = kind_scope_timestamp(result, &changes, 16);
+    let prior_count = changes.len();
+    if has_artifact_provider {
+        let mut current = result;
+        let mut scope_since = 0;
+        for &(timestamp, change) in &changes {
+            let previous = current;
+            current = change.apply(current);
+            if nonland_permanent(previous) != nonland_permanent(current) {
+                scope_since = timestamp;
+            }
         }
+        if nonland_permanent(current) {
+            changes.extend(artifact_providers.map(|(_, time)| {
+                (
+                    time.max(scope_since),
+                    CardTypeChange::NonlandPermanentArtifact,
+                )
+            }));
+        }
+    }
+    if !world.is_token(id) && (has_artifact_provider || artifact_land_time.is_some()) {
+        // Adding artifact and making artifacts lands can change each other's
+        // recipients. Apply those two effects in timestamp order (CR 613.8b),
+        // while retaining dependencies on independent type effects.
+        changes.extend(
+            controlled_characteristic_sources(world, id, artifact_land_source).map(|(_, time)| {
+                (
+                    time.max(artifact_land_time.unwrap_or(0)),
+                    CardTypeChange::ArtifactLand,
+                )
+            }),
+        );
+    }
+    if changes.len() != prior_count {
+        changes.sort_by_key(|change| change.0);
     }
     (result, changes)
 }
@@ -625,28 +712,6 @@ pub(super) fn other_creatures_food_timestamp<W: CharacteristicWorld + ?Sized>(
         .max()
 }
 
-pub(super) fn controlled_artifacts_are_lands<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-    controller: Player,
-) -> bool {
-    world.roles().is_some_and(|roles| {
-        roles.characteristic_sources.iter().any(|&source| {
-            let provider = world.object(source.card);
-            provider.zone == Zone::Battlefield
-                && provider.controller == controller
-                && world.reference(source.card) == source
-                && provider.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::ControlledNontokenArtifactsAreLands
-                        )
-                    }) && entry_modes::group_enabled(world, source, group)
-                })
-        })
-    })
-}
-
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn loyalty_affects_entry<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -662,17 +727,42 @@ pub(super) fn loyalty_affects_entry<W: CharacteristicWorld + ?Sized>(
 pub(super) fn fast_entry_kinds<W: CharacteristicWorld + ?Sized>(
     world: &W,
     entrant: CardId,
+    controller: Player,
     mut kinds: u16,
     starting_loyalty: u64,
+    nontoken: bool,
 ) -> u16 {
     if loyalty_affects_entry(world, kinds, starting_loyalty) {
         kinds = 1;
     }
     if kinds & (1 | 16) == 1 && other_creatures_food_timestamp(world, entrant).is_some() {
-        kinds | 16
-    } else {
-        kinds
+        kinds |= 16;
     }
+    if world
+        .roles()
+        .is_none_or(|roles| roles.characteristic_sources.is_empty())
+    {
+        return kinds;
+    }
+    let artifact_since = if kinds & 16 != 0 {
+        Some(0)
+    } else if nonland_permanent(kinds) {
+        characteristic_sources_for_controller(world, controller, nonland_artifact_source)
+            .map(|(_, time)| time)
+            .min()
+    } else {
+        None
+    };
+    if let Some(since) = artifact_since {
+        kinds |= 16;
+        if nontoken
+            && characteristic_sources_for_controller(world, controller, artifact_land_source)
+                .any(|(_, time)| time >= since)
+        {
+            kinds |= 2;
+        }
+    }
+    kinds
 }
 
 /// Return the start of the uninterrupted interval containing this card type.
@@ -770,16 +860,24 @@ pub(super) fn controlled_characteristic_sources<'a, W: CharacteristicWorld + ?Si
     matches: impl Fn(&StaticAbilityFragment) -> bool + Copy + 'a,
 ) -> impl Iterator<Item = (ObjectRef, u64)> + 'a {
     let recipient = world.object(id);
+    characteristic_sources_for_controller(world, recipient.controller, matches)
+        .filter(move |_| recipient.zone == Zone::Battlefield)
+}
+
+fn characteristic_sources_for_controller<'a, W: CharacteristicWorld + ?Sized>(
+    world: &'a W,
+    controller: Player,
+    matches: impl Fn(&StaticAbilityFragment) -> bool + Copy + 'a,
+) -> impl Iterator<Item = (ObjectRef, u64)> + 'a {
     world.roles().into_iter().flat_map(move |roles| {
         roles
             .characteristic_sources
             .iter()
             .filter_map(move |&reference| {
                 let source = world.object(reference.card);
-                if recipient.zone != Zone::Battlefield
-                    || source.zone != Zone::Battlefield
+                if source.zone != Zone::Battlefield
                     || world.reference(reference.card) != reference
-                    || source.controller != recipient.controller
+                    || source.controller != controller
                     || !source.card.static_ability_groups().iter().any(|group| {
                         group.fragments.iter().any(matches)
                             && entry_modes::group_enabled(world, reference, group)

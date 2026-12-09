@@ -449,7 +449,8 @@ pub use target_library::{TargetLibraryMovement, TargetLibraryView};
 #[path = "engine_combat_allocations.rs"]
 pub mod combat_allocations;
 pub use combat_allocations::{
-    BlockerPowerLimitView, CombatDamagePlayerView, PlayerCombatDamageView,
+    BlockerColorProhibitionView, BlockerPowerLimitView, CombatDamagePlayerView,
+    PlayerCombatDamageView,
 };
 #[doc(hidden)]
 #[path = "engine_combat_schedule.rs"]
@@ -1857,6 +1858,9 @@ pub struct CastInfo {
     /// A fee captured from the exact origin permission chosen for this cast.
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub exile_play_surcharge: u32,
+    /// The chosen exile allowance gives this spell one instance of artifact affinity.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub artifact_affinity: bool,
     /// The paid alternative-cost declaration; spell copies retain this fact.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub evoked: bool,
@@ -4472,12 +4476,16 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sneak_entries: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_this_combat: Vec<ObjectRef>,
     /// Resolving-controller counts, expiring at each controller's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_all_attack_until_next_turn: Option<[usize; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cannot_block_this_turn: Option<[bool; 2]>,
     pub combat_damaged_players: Vec<combat_allocations::CombatDamagePlayerView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub player_combat_damage_this_turn: Option<PlayerCombatDamageView>,
@@ -6414,6 +6422,7 @@ impl Game {
                             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
                             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+                            | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                             | EffectChoiceKind::TapAnyUntappedPermanents
                             | EffectChoiceKind::MeldPartner(_) => {
@@ -11247,8 +11256,10 @@ impl Game {
         let kinds = characteristic_layers::fast_entry_kinds(
             self,
             CardId::MAX,
+            controller,
             card.kind_mask(),
             card.starting_loyalty(),
+            true,
         );
         self.external_entry_kinds_require_tapped(kinds, controller, card.is_basic_land())
     }
@@ -11272,18 +11283,19 @@ impl Game {
 
     fn enters_tapped_for(&self, id: CardId, controller: Player) -> bool {
         let object = &self.state.objects[id as usize];
-        let mut kinds = characteristic_layers::fast_entry_kinds(
+        let kinds = if object.zone == Zone::Battlefield {
+            self.current_kinds(id)
+        } else {
+            characteristic_layers::original_kinds(self, id, object)
+        };
+        let kinds = characteristic_layers::fast_entry_kinds(
             self,
             id,
-            self.current_kinds(id),
+            controller,
+            kinds,
             object.card.starting_loyalty(),
+            !object.is_token(),
         );
-        if kinds & 16 != 0
-            && !object.is_token()
-            && characteristic_layers::controlled_artifacts_are_lands(self, controller)
-        {
-            kinds |= 2;
-        }
         let basic = object.card.is_basic_land();
         if entry_tap::subtype_entry_tap_needed(self) {
             let mut movement = self.entry_move(id, Zone::Battlefield, false);
@@ -11434,7 +11446,7 @@ impl Game {
 
     /// Waiting abilities may reach the stack after their exact sources leave.
     /// Preserve event facts while retaining source targeting LKI.
-    fn capture_waiting_source_types(&mut self, before: &ObjectView) {
+    pub(super) fn capture_waiting_source_types(&mut self, before: &ObjectView) {
         let state = &mut self.state;
         for item in state
             .stack
@@ -12761,11 +12773,13 @@ impl Game {
             rules.must_be_blocked.clear();
             rules.creature_requirements.clear();
             rules.blocker_power_limits.clear();
+            rules.blocker_color_prohibitions.clear();
             rules.must_attack_this_combat.clear();
             rules.clear_phase_schedule();
             rules.attack_without_defender.clear();
             rules.player_attack_prohibitions = [0; 2];
             rules.cannot_attack_this_turn = [false; 2];
+            rules.cannot_block_this_turn = [false; 2];
         }
         self.state.casting_prohibited = false;
         self.state.damage_prevention_prohibited = false;
@@ -13830,6 +13844,9 @@ impl Game {
                 (rules.require_all_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_all_attack_until_next_turn)
             }),
+            cannot_block_this_turn: s.combat_rules.as_ref().and_then(|rules| {
+                (rules.cannot_block_this_turn != [false; 2]).then_some(rules.cannot_block_this_turn)
+            }),
             must_be_blocked: s
                 .combat_rules
                 .as_ref()
@@ -13842,6 +13859,17 @@ impl Game {
                     .filter(|limit| {
                         self.on_battlefield(limit.attacker.card)
                             && self.object_ref(limit.attacker.card) == limit.attacker
+                    })
+                    .collect()
+            }),
+            blocker_color_prohibitions: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .blocker_color_prohibitions
+                    .iter()
+                    .copied()
+                    .filter(|row| {
+                        self.on_battlefield(row.attacker.card)
+                            && self.object_ref(row.attacker.card) == row.attacker
                     })
                     .collect()
             }),

@@ -52,6 +52,9 @@ impl Game {
             .collect();
         self.capture_phased_entering_explorers(&before.iter().collect::<Vec<_>>());
         self.capture_source_quantities(&before);
+        for source in &before {
+            self.capture_waiting_source_types(source);
+        }
         let control_watch = self.freeze_control_watch();
         let phased_defenders: Vec<_> = affected
             .iter()
@@ -100,6 +103,9 @@ impl Game {
         self.state
             .first_strikers
             .retain(|&id| !affected[id as usize]);
+        // Source-bound copy effects cannot resume after their phased-out source
+        // ceased to exist for the duration condition (CR 702.26f).
+        self.prune_source_bound_copies();
         // Phased control sources cease to apply in layer two immediately,
         // although neither they nor their attachments change zones.
         self.refresh_controllers_after(Some(control_watch));

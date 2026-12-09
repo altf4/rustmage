@@ -89,6 +89,21 @@ impl Game {
         }
     }
 
+    pub(super) fn prohibit_blocks_this_turn(&mut self, item: &SpellView, players: PlayerSet) {
+        let affected = self
+            .program_players(players, item)
+            .fold([false; 2], |mut seats, player| {
+                seats[player.index()] = true;
+                seats
+            });
+        if affected != [false; 2] {
+            let rules = self.state.combat_rules.get_or_insert_with(Default::default);
+            for (prohibited, affected) in rules.cannot_block_this_turn.iter_mut().zip(affected) {
+                *prohibited |= affected;
+            }
+        }
+    }
+
     pub(super) fn require_created_attacks_this_combat(&mut self, created: &[ObjectRef]) {
         if !matches!(
             self.state.step,

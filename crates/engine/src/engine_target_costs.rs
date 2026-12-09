@@ -481,6 +481,7 @@ impl Game {
             discount,
             reduction,
             source.facts.granted_subtypes,
+            a.item.cast.is_some_and(|cast| cast.artifact_affinity),
         )
     }
     fn target_total(
@@ -490,6 +491,7 @@ impl Game {
         base: ManaCost,
         qualifies: (bool, bool),
         extra_reduction: u64,
+        artifact_affinity: bool,
     ) -> Option<ManaCost> {
         let definition = self.effective_spell_card(id);
         let discount = definition
@@ -502,7 +504,7 @@ impl Game {
                 },
                 |rule| rule.discount,
             );
-        self.spell_total_with_reductions(
+        self.spell_total_with_reductions_and_types(
             actor,
             id,
             base,
@@ -514,6 +516,8 @@ impl Game {
                 .map_or(0, |r| u64::from(r.generic)),
             discount,
             extra_reduction,
+            self.spell_cost_subtypes(id),
+            artifact_affinity,
         )
     }
     pub(super) fn target_spell_cost(
@@ -555,7 +559,14 @@ impl Game {
         });
         let increased = self.target_spell_increase(actor, id, card, targets);
         let base = Self::with_additional_target_mana(base, card, targets.len())?;
-        self.target_total(actor, id, base, (reduced, increased != 0), extra)
+        self.target_total(
+            actor,
+            id,
+            base,
+            (reduced, increased != 0),
+            extra,
+            self.announced_artifact_affinity(actor, id, card),
+        )
     }
     pub(super) fn target_spell_increase(
         &self,
@@ -599,7 +610,7 @@ impl Game {
                 finished: false,
             };
             self.completion_modifiers(&c).is_some_and(|qualifies| {
-                self.target_total(actor, id, base, qualifies, 0)
+                self.target_total(actor, id, base, qualifies, 0, false)
                     .is_some_and(|total| self.spell_can_fund_total(actor, id, total, None))
             })
         };
@@ -765,6 +776,7 @@ impl Game {
             base,
             qualifies,
             Self::announcement_optional_reduction(a),
+            a.item.cast.is_some_and(|cast| cast.artifact_affinity),
         )
         .expect("validated provisional cost")
     }

@@ -470,6 +470,11 @@ impl Purpose {
             Self::Spell(mut spell) => {
                 spell.subtypes =
                     subtypes::spell_subtypes(world, caster, spell.card, spell.subtypes);
+                spell.kinds = characteristic_layers::add_nonland_permanent_artifact(
+                    world,
+                    caster,
+                    spell.kinds,
+                );
                 Self::Spell(spell)
             }
             Self::FaceUp { object, .. } => Self::face_up(world, object),
@@ -1651,6 +1656,7 @@ impl Game {
         };
         if item.kind == StackKind::Spell {
             let mut source = Source::printed(identity.card);
+            source.kinds = self.spell_face_kinds(identity.object, identity.card);
             source.mana_value = item.mana_value();
             source.subtypes = identity.facts.granted_subtypes;
             source.foreign_stash = item.cast.is_some_and(|c| c.stash_origin);
@@ -1697,6 +1703,7 @@ impl Game {
         definition: Card,
     ) -> Purpose {
         let mut source = Source::printed(definition);
+        source.kinds = self.spell_face_kinds(self.object_ref(card), definition);
         if let Some(a) = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
                 && a.item

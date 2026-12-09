@@ -2397,9 +2397,13 @@ impl Game {
                     }
                 })
             }
-            _ => filter.matches_mana_value_with(card, card.fixed_mana_value(), |subtype| {
-                spell_traits.subtypes.has(card, subtype)
-            }),
+            _ => filter.matches_characteristics(
+                card,
+                card.fixed_mana_value(),
+                spell_traits.kinds,
+                |subtype| spell_traits.subtypes.has(card, subtype),
+                |wanted| card.keywords().intersects(wanted),
+            ),
         }
     }
 
@@ -2601,8 +2605,14 @@ impl Game {
             .map(|cast| (cast.origin, spell_owner == Some(caster)));
         let spell_source = stack.and_then(|i| self.state.stack[i].source.map(|source| source.id));
         let cast_kinds = spell_source.map_or_else(
-            || card.kind_mask(),
-            |id| self.spell_face_kinds(self.object_ref(id), card),
+            || {
+                characteristic_layers::add_nonland_permanent_artifact(
+                    self,
+                    caster,
+                    card.kind_mask(),
+                )
+            },
+            |id| self.current_kinds(id),
         );
         if let Some(index) = stack
             && let Some(source) = self.state.stack[index].source.as_mut()
@@ -7844,7 +7854,16 @@ impl Game {
                     );
                 }
                 Instruction::GrantRememberedExileSpellAllowance => {
-                    self.grant_remembered_exile_spell_allowance(&item);
+                    self.grant_remembered_exile_spell_allowance(
+                        &item,
+                        exile_allowances::ExileAllowanceKind::InstantOrSorcery,
+                    );
+                }
+                Instruction::GrantRememberedArtifactAffinityAllowance => {
+                    self.grant_remembered_exile_spell_allowance(
+                        &item,
+                        exile_allowances::ExileAllowanceKind::ArtifactWithAffinity,
+                    );
                 }
                 Instruction::GrantExiledResultCastUntilEndOfNextTurn => {
                     self.grant_remembered_exile_permission(
@@ -7956,6 +7975,14 @@ impl Game {
                 }
                 Instruction::ExileTargetCopyCastFree => {
                     if self.exile_target_copy_offer_free_cast(&item) {
+                        return;
+                    }
+                }
+                Instruction::ExileRandomGraveyardRemember(amount) => {
+                    self.exile_random_graveyard_remember(item.controller, amount);
+                }
+                Instruction::CopyRememberedExileCastFree { excluded_kinds } => {
+                    if self.choose_remembered_exile_to_copy(&item, excluded_kinds) {
                         return;
                     }
                 }
@@ -9997,6 +10024,9 @@ impl Game {
                 Instruction::ProhibitAttacksThisTurn(players) => {
                     self.prohibit_attacks_this_turn(&item, players);
                 }
+                Instruction::ProhibitBlocksThisTurn(players) => {
+                    self.prohibit_blocks_this_turn(&item, players);
+                }
                 Instruction::RestrictBlockerPower { group, minimum } => {
                     self.restrict_blocker_power(&item, group, minimum);
                 }
@@ -11114,7 +11144,7 @@ impl Game {
                     self.state.resolving.as_mut().unwrap().search_result = None;
                 }
                 Instruction::RevealTopDrawIfArtifact => {
-                    self.reveal_top_draw_if(&item, |_, _, card| card.is_artifact());
+                    self.reveal_top_draw_if(&item, |game, id, _| game.current_kinds(id) & 16 != 0);
                 }
                 Instruction::RevealTopDrawIf(filter) => {
                     let chosen_type = self.source_chosen_creature_type(&item);
@@ -12334,6 +12364,7 @@ impl Game {
                 | Instruction::MayTransformSource { skip }
                 | Instruction::MayIfSourceInZone { skip, .. }
                 | Instruction::MayIfEventPermanentOnBattlefield { skip }
+                | Instruction::MayIfAttachmentEventLive { skip }
                 | Instruction::MayIfCombatDamageDealerOnBattlefield { skip }
                 | Instruction::MayIfRememberedExiledCreature { skip }
                 | Instruction::MayDraw { skip }
@@ -12357,6 +12388,10 @@ impl Game {
                         Instruction::MayIfEventPermanentOnBattlefield { .. } => {
                             self.entering_subject(&item).is_some()
                         }
+                        Instruction::MayIfAttachmentEventLive { .. } => item
+                            .attachment_trigger
+                            .as_deref()
+                            .is_some_and(|event| self.exact_attachment_event_is_live(event)),
                         Instruction::MayIfCombatDamageDealerOnBattlefield { .. } => {
                             self.live_combat_damage_dealer(&item).is_some()
                         }
@@ -12463,6 +12498,13 @@ impl Game {
                     self.exile_and_capture_attached_copy(&item)
                 }
                 Instruction::ApplyCapturedAttachedCopy => self.apply_captured_attached_copy(),
+                Instruction::CopyTargetUntilAttachmentEnds => {
+                    if let Some(event) = item.attachment_trigger.as_deref()
+                        && let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets)
+                    {
+                        self.apply_attachment_event_copy(event, recipe);
+                    }
+                }
                 Instruction::ExileGraveyard(set) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let ids: Vec<_> = self
@@ -13802,6 +13844,21 @@ impl Game {
                             .object,
                         keywords,
                     );
+                }
+                Instruction::GrantChosenColorHexproof(subject) => {
+                    let color = self
+                        .resolution_chosen_color()
+                        .expect("hexproof color chosen");
+                    let ids = self.keyword_subjects(&item, subject);
+                    let source = item.source.expect("hexproof grant source").object;
+                    self.grant_keyword_effects(&ids, source, Keywords::hexproof_from_color(color));
+                }
+                Instruction::CannotBeBlockedByChosenColor(subject) => {
+                    let color = self
+                        .resolution_chosen_color()
+                        .expect("blocker color chosen");
+                    let ids = self.keyword_subjects(&item, subject);
+                    self.restrict_blocker_colors(&ids, color);
                 }
                 Instruction::GrantToxic {
                     subject,

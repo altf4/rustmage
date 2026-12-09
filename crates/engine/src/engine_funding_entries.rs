@@ -288,6 +288,7 @@ impl EntryProjection {
                             | F::OtherCreaturesFood(_)
                             | F::ControlledLandsAllBasicTypes
                             | F::ControlledNontokenArtifactsAreLands
+                            | F::ControlledNonlandPermanentsAreArtifacts
                             | F::NonbasicLandTypeWhileCounter { .. }
                             | F::ControlledNonlandAllColors
                     )

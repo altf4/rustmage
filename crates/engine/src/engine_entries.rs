@@ -322,14 +322,14 @@ impl EntryMove {
             || self.as_entry_skeleton_source().is_some()
             || self.as_entry_treasure_source().is_some()
             || self.before.copy_recipe.is_some()
-            || characteristic_layers::loyalty_affects_entry(
+            || characteristic_layers::fast_entry_kinds(
                 world,
+                self.before.id,
+                self.controller,
                 self.entry_kinds(),
                 self.counters.loyalty,
-            )
-            || (self.entry_kinds() & 16 != 0
-                && !self.before.is_token()
-                && characteristic_layers::controlled_artifacts_are_lands(world, self.controller))
+                !self.before.is_token(),
+            ) != self.entry_kinds()
             || (self.entry_kinds() & 1 != 0
                 && characteristic_layers::other_creatures_food_timestamp(world, self.before.id)
                     .is_some())

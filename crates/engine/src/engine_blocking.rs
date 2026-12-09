@@ -27,6 +27,9 @@ impl Game {
                     StaticAbilityFragment::CannotBeBlockedByArtifactCreatures => {
                         active() && self.current_kinds(blocker) & 16 != 0
                     }
+                    StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(keyword) => {
+                        active() && self.keywords(blocker).contains(keyword)
+                    }
                     _ => false,
                 }
             })
@@ -77,6 +80,11 @@ impl Game {
         self.state.objects.get(id as usize).is_some_and(|b| {
             b.zone == Zone::Battlefield
                 && b.controller == self.state.active.other()
+                && !self
+                    .state
+                    .combat_rules
+                    .as_ref()
+                    .is_some_and(|rules| rules.cannot_block_this_turn[b.controller.index()])
                 && self.is_creature(id)
                 && self.current_kinds(id) & crate::cards::BATTLE_KIND == 0
                 && !b.tapped
@@ -127,6 +135,7 @@ impl Game {
             || self.blocker_subtype_excluded(attacker, blocker)
             || self.live_static_forbids_block(blocker, attacker)
             || self.blocker_power_forbidden(attacker, blocker)
+            || self.blocker_color_forbidden(attacker, blocker)
             || keywords.contains(Keywords::CANT_BE_BLOCKED)
             || keywords.contains(Keywords::ONLY_HASTE_BLOCKERS)
                 && !self.keywords(blocker).contains(Keywords::HASTE)
@@ -191,6 +200,16 @@ impl Game {
                 StaticAbilityFragment::CannotBeBlockedByCreaturesWithPowerAtLeast(minimum)
                     if self.stats(blocker).power >= *minimum
             )
+        })
+    }
+
+    fn blocker_color_forbidden(&self, attacker: CardId, blocker: CardId) -> bool {
+        self.state.combat_rules.as_ref().is_some_and(|rules| {
+            let attacker = self.object_ref(attacker);
+            rules.blocker_color_prohibitions.iter().any(|row| {
+                row.attacker == attacker
+                    && row.colors & ability_world::CharacteristicWorld::colors(self, blocker) != 0
+            })
         })
     }
 

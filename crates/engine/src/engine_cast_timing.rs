@@ -74,12 +74,18 @@ impl Game {
                         object.tapped,
                     )
                     && object.card.cast_timing_grants().iter().any(|filter| {
-                        filter.matches_mana_value_with(
+                        filter.matches_characteristics(
                             chosen,
                             chosen.fixed_mana_value(),
+                            characteristic_layers::add_nonland_permanent_artifact(
+                                self,
+                                actor,
+                                chosen.kind_mask(),
+                            ),
                             |subtype| {
                                 additional_types.contains(&subtype) || subtypes.has(chosen, subtype)
                             },
+                            |wanted| chosen.keywords().intersects(wanted),
                         )
                     })
             })

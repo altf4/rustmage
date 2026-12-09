@@ -2147,12 +2147,14 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     let object = world.object(target.card);
     let recipient = target.card;
     let same_controller = object.controller == controller;
+    let kinds =
+        characteristic_layers::add_nonland_permanent_artifact(world, controller, aura.kind_mask());
     let source_subtypes = std::cell::OnceCell::new();
     object.zone == Zone::Battlefield
         && world.reference(recipient) == target
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(recipient)
-            .protects_from_controller(colors, aura.kind_mask(), !same_controller)
+            .protects_from_controller(colors, kinds, !same_controller)
         && !world.protected_from_subtype(recipient, |subtype| {
             source_subtypes.get_or_init(&subtypes).has(aura, subtype)
         })

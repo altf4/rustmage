@@ -1280,6 +1280,7 @@ struct TargetSourceCharacteristics<'a> {
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
     attachment: Option<ObjectRef>,
+    attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
     source_quantities: Option<&'a SourceQuantityView>,
     event_object: Option<&'a EventObjectView>,
@@ -1294,6 +1295,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             snapshot: None,
             target_lki: None,
             attachment: None,
+            attachment_event_recipient: None,
             spell: Some(definition),
             source_quantities: None,
             event_object: None,
@@ -1311,6 +1313,10 @@ impl<'a> TargetSourceCharacteristics<'a> {
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
             attachment: item.source_attachment,
+            attachment_event_recipient: item
+                .attachment_trigger
+                .as_ref()
+                .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
             source_quantities: item.source_quantity_lki.as_deref(),
             event_object: item.event_object.as_deref(),
@@ -2370,57 +2376,100 @@ impl Game {
         }
     }
 
-    fn opposing_artifact_ability_blocks<W: CharacteristicWorld + ?Sized>(
+    fn ability_source_controller<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> Option<Player> {
+        let source = qualification.map_or(source, |q| q.reference);
+        if self.state.objects.get(source.card as usize).is_some()
+            && world.reference(source.card) == source
+            && world.object(source.card).zone != Zone::PhasedOut
+        {
+            let current = world.object(source.card);
+            (matches!(current.zone, Zone::Battlefield | Zone::Stack)
+                || current.zone == Zone::Command && current.card.is_emblem())
+            .then_some(current.controller)
+        } else {
+            qualification.and_then(|q| {
+                q.target_lki.map(|facts| facts.controller).or_else(|| {
+                    q.snapshot.and_then(|facts| {
+                        (facts.battlefield || facts.card.is_emblem()).then_some(facts.controller)
+                    })
+                })
+            })
+        }
+    }
+
+    fn opposing_source_blocks<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         id: CardId,
-        _controller: Player,
+        controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
+        use crate::cards::StaticAbilityFragment::{
+            CannotBeTargetedByOpposingArtifactAbilities,
+            CannotBeTargetedByOpposingSourcesWithoutColor,
+        };
         let object = world.object(id);
         if object.zone != Zone::Battlefield {
             return false;
         }
-        if !object.card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(fragment,
-                    crate::cards::StaticAbilityFragment::CannotBeTargetedByOpposingArtifactAbilities)
-            })
-        }) {
-            return false;
-        }
-        let query = characteristic_query::CharacteristicQuery::in_world(world);
-        if !query.continuous_fragment_available(id, |fragment| {
-            matches!(
-                fragment,
-                crate::cards::StaticAbilityFragment::CannotBeTargetedByOpposingArtifactAbilities
-            )
-        }) {
+        let restrictions = || {
+            world
+                .recipe(id)
+                .definition
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+                .filter(|fragment| {
+                    matches!(
+                        fragment,
+                        CannotBeTargetedByOpposingArtifactAbilities
+                            | CannotBeTargetedByOpposingSourcesWithoutColor(_)
+                    )
+                })
+        };
+        if restrictions().next().is_none() {
             return false;
         }
         let qualification = self.target_source_context(source, qualification);
-        let source_controller = if self.state.objects.get(source.card as usize).is_some()
-            && world.reference(source.card) == source
-        {
-            let current = world.object(source.card);
-            matches!(current.zone, Zone::Battlefield | Zone::Stack).then_some(current.controller)
+        let spell = qualification.is_some_and(|q| q.spell.is_some());
+        let opposing_controller = if spell {
+            Some(controller)
         } else {
-            qualification.and_then(|source| {
-                source.target_lki.map(|facts| facts.controller).or_else(|| {
-                    source
-                        .snapshot
-                        .and_then(|facts| facts.battlefield.then_some(facts.controller))
-                })
-            })
+            self.ability_source_controller(world, source, qualification)
         };
-        if source_controller.is_none_or(|controller| object.controller == controller) {
+        let Some(opposing_controller) =
+            opposing_controller.filter(|&controller| object.controller != controller)
+        else {
             return false;
-        }
-        qualification.is_some_and(|source| source.snapshot.is_some() && source.spell.is_none())
-            && self
-                .target_source_qualities(world, source, qualification)
-                .is_some_and(|(_, kinds)| kinds & 16 != 0)
+        };
+        let ability = qualification.is_some_and(|q| q.snapshot.is_some() && q.spell.is_none());
+        let qualities = std::cell::OnceCell::new();
+        let source_qualities =
+            || self.target_source_qualities(world, opposing_controller, source, qualification);
+        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        restrictions().any(|fragment| {
+            let blocks = match *fragment {
+                CannotBeTargetedByOpposingArtifactAbilities if ability => qualities
+                    .get_or_init(source_qualities)
+                    .is_some_and(|(_, kinds)| kinds & 16 != 0),
+                CannotBeTargetedByOpposingSourcesWithoutColor(color) if spell || ability => {
+                    qualities
+                        .get_or_init(source_qualities)
+                        .is_some_and(|(colors, _)| colors & (1 << color.index()) == 0)
+                }
+                _ => false,
+            };
+            blocks
+                && query.continuous_fragment_available(id, |candidate| {
+                    std::ptr::eq(candidate, fragment)
+                })
+        })
     }
 
     /// Only qualified recipients inspect source facts; ordinary targets keep their fast path.
@@ -2468,7 +2517,8 @@ impl Game {
         {
             return false;
         }
-        let Some((colors, kinds)) = self.target_source_qualities(world, source, qualification)
+        let Some((colors, kinds)) =
+            self.target_source_qualities(world, controller, source, qualification)
         else {
             return false;
         };
@@ -2639,16 +2689,30 @@ impl Game {
     fn target_source_qualities<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
+        controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> Option<(u8, u16)> {
         let qualification = self.target_source_context(source, qualification);
         let source = qualification.map_or(source, |q| q.reference);
         if let Some(definition) = qualification.and_then(|q| q.spell) {
-            // A spell uses its chosen face even in preflight, before it reaches the stack.
-            Some((definition.colors(), definition.kind_mask()))
+            // Preflight uses the chosen face before the proposed spell is on the stack.
+            if self.state.objects.get(source.card as usize).is_some()
+                && world.reference(source.card) == source
+                && world.object(source.card).zone == Zone::Stack
+                && self.effective_spell_card(source.card) == definition
+            {
+                Some((world.colors(source.card), world.kinds(source.card)))
+            } else {
+                let kinds = self.spell_face_kinds(source, definition);
+                Some((
+                    definition.colors(),
+                    characteristic_layers::add_nonland_permanent_artifact(world, controller, kinds),
+                ))
+            }
         } else if self.state.objects.get(source.card as usize).is_some()
             && world.reference(source.card) == source
+            && world.object(source.card).zone != Zone::PhasedOut
         {
             Some((world.colors(source.card), world.kinds(source.card)))
         } else {
@@ -2937,6 +3001,9 @@ impl Game {
                         }),
                     TargetPredicate::OtherThanSource => self.object_ref(id) != source,
                     TargetPredicate::OtherThanPhysicalSource => id != source.card,
+                    TargetPredicate::OtherThanAttachmentEventRecipient => qualification
+                        .and_then(|q| q.attachment_event_recipient)
+                        .is_some_and(|recipient| world.reference(id) != recipient),
                     TargetPredicate::OtherThanSourceAttachment
                     | TargetPredicate::OtherThanAuraAttachment => {
                         let attached = if self.on_battlefield(source.card)
@@ -3084,13 +3151,7 @@ impl Game {
                 let Some(obj) = lookup(id) else {
                     return false;
                 };
-                if self.opposing_artifact_ability_blocks(
-                    world,
-                    id,
-                    controller,
-                    source,
-                    qualification,
-                ) {
+                if self.opposing_source_blocks(world, id, controller, source, qualification) {
                     return false;
                 }
                 let battlefield_keywords =
@@ -3101,7 +3162,7 @@ impl Game {
                             && keywords.contains(Keywords::PROTECTION_OPPONENTS))
                         || keywords.has_qualified_protection()
                             && self
-                                .target_source_qualities(world, source, qualification)
+                                .target_source_qualities(world, controller, source, qualification)
                                 .is_some_and(|(colors, kinds)| {
                                     keywords.protects_from(colors, kinds)
                                 })
@@ -3480,6 +3541,7 @@ impl Game {
                 method: CastMethod::Normal,
                 granted_warp: false,
                 exile_play_surcharge: 0,
+                artifact_affinity: false,
                 evoked: false,
                 impending: false,
                 phyrexian_life: 0,
@@ -4238,6 +4300,8 @@ impl Game {
         }
         if announcement.trigger {
             self.continue_trigger_order();
+        } else if self.finish_committed_remembered_exile_copy() {
+            self.run_program();
         } else {
             self.state.pending =
                 self.state
@@ -4334,7 +4398,9 @@ impl Game {
             crate::SearchFilter::AnyOf(filters) => filters
                 .iter()
                 .any(|filter| self.object_search_filter_matches(*filter, id)),
-            filter => filter.matches(self.state.objects[id as usize].card),
+            filter => filter.matches_with_kinds(self.state.objects[id as usize].card, || {
+                self.current_kinds(id)
+            }),
         }
     }
 }

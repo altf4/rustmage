@@ -342,12 +342,13 @@ impl Game {
         }
     }
 
-    fn random_graveyard_card(
+    fn random_graveyard_cards(
         &mut self,
         player: Player,
+        amount: usize,
         eligible: impl Fn(Card) -> bool,
-    ) -> Option<CardId> {
-        let candidates: Vec<_> = self
+    ) -> Vec<CardId> {
+        let mut candidates: Vec<_> = self
             .state
             .objects
             .iter()
@@ -360,19 +361,23 @@ impl Game {
                 .then_some(id as CardId)
             })
             .collect();
-        let index = match candidates.len() {
-            0 => return None,
-            1 => 0,
-            len => self.state.rng.below(len as u64) as usize,
-        };
-        Some(candidates[index])
+        if candidates.len() > amount {
+            for index in 0..amount {
+                let remaining = candidates.len() - index;
+                let selected = index + self.state.rng.below(remaining as u64) as usize;
+                candidates.swap(index, selected);
+            }
+            candidates.truncate(amount);
+        }
+        candidates
     }
 
     pub(super) fn exile_random_graveyard_play(&mut self, player: Player) {
-        let Some(card) = self.random_graveyard_card(player, |_| true) else {
+        let cards = self.random_graveyard_cards(player, 1, |_| true);
+        if cards.is_empty() {
             return;
-        };
-        let events = self.move_objects_raw(&[card], Zone::Exile);
+        }
+        let events = self.move_objects_raw(&cards, Zone::Exile);
         for event in &events {
             if event.moved && event.destination == Zone::Exile {
                 self.grant_exile_play_permission(player, event.after, false);
@@ -382,10 +387,13 @@ impl Game {
     }
 
     pub(super) fn exile_random_graveyard_permanent(&mut self, player: Player) -> Option<Card> {
-        let card = self.random_graveyard_card(player, |card| {
+        let cards = self.random_graveyard_cards(player, 1, |card| {
             card.kind_mask() & (1 | 2 | 16 | 32 | 64 | crate::cards::BATTLE_KIND) != 0
-        })?;
-        let events = self.move_objects_raw(&[card], Zone::Exile);
+        });
+        if cards.is_empty() {
+            return None;
+        }
+        let events = self.move_objects_raw(&cards, Zone::Exile);
         self.finish_zone_events(&events, &[]);
         let event = &events[0];
         let exiled = &self.state.objects[event.after.card as usize];
@@ -395,6 +403,17 @@ impl Game {
             && exiled.zone == Zone::Exile
             && self.object_ref(event.after.card) == event.after)
             .then(|| exiled.card.front_face())
+    }
+
+    pub(super) fn exile_random_graveyard_remember(&mut self, player: Player, amount: u16) {
+        let cards = self.random_graveyard_cards(player, usize::from(amount), |_| true);
+        let events = self.move_objects_raw(&cards, Zone::Exile);
+        self.state.resolving.as_mut().unwrap().milled = events
+            .iter()
+            .filter(|event| event.moved && event.was_card && event.destination == Zone::Exile)
+            .flat_map(ZoneChange::objects_after)
+            .collect();
+        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn exile_top_play_from(

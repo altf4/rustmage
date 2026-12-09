@@ -199,9 +199,14 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
             || has_fragment_from(world, Some(player), |id, fragment| match fragment {
                 StaticAbilityFragment::CastCreatureFromLibraryTop => definition.is_creature(),
                 StaticAbilityFragment::CastFromLibraryTop(filter) => filter
-                    .matches_mana_value_with_keywords(
+                    .matches_characteristics(
                         definition,
                         mana_value,
+                        characteristic_layers::add_nonland_permanent_artifact(
+                            world,
+                            player,
+                            definition.kind_mask(),
+                        ),
                         |subtype| subtypes.has(definition, subtype),
                         |wanted| {
                             definition.keywords().intersects(wanted)
@@ -440,10 +445,16 @@ impl Game {
         has_fragment_from(self, only_controller, |id, fragment| match *fragment {
             StaticAbilityFragment::FreeSpellCast(filter) => {
                 self.state.objects[id as usize].controller == player
-                    && filter.matches_mana_value_with(
+                    && filter.matches_characteristics(
                         definition,
                         definition.fixed_mana_value(),
+                        characteristic_layers::add_nonland_permanent_artifact(
+                            self,
+                            player,
+                            definition.kind_mask(),
+                        ),
                         |subtype| subtypes.has(definition, subtype),
+                        |wanted| definition.keywords().intersects(wanted),
                     )
             }
             StaticAbilityFragment::FreeFirstSpellOnOwnTurn => first_spell,
@@ -568,7 +579,7 @@ impl Game {
                     continue;
                 }
                 let card = i as CardId;
-                let front_types = object.card.kind_mask() & !spent_types;
+                let front_types = self.current_kinds(card) & !spent_types;
                 for permanent_type in PermanentType::ALL {
                     if front_types & permanent_type.mask() == 0 {
                         continue;
@@ -669,7 +680,8 @@ impl Game {
                     else {
                         continue;
                     };
-                    let types = definition.kind_mask() & !spent_types;
+                    let types = self.spell_face_kinds_for(actor, self.object_ref(card), definition)
+                        & !spent_types;
                     if types == 0 {
                         continue;
                     }
@@ -1032,6 +1044,94 @@ impl Game {
         true
     }
 
+    pub(super) fn remembered_exile_copy_candidate(
+        &self,
+        object: ObjectRef,
+        excluded_kinds: u16,
+    ) -> bool {
+        self.is_exact_face_up_exile_card(object)
+            && self.current_kinds(object.card) & excluded_kinds == 0
+            && self
+                .state
+                .resolving
+                .as_ref()
+                .unwrap()
+                .milled
+                .contains(&object)
+    }
+
+    pub(super) fn choose_remembered_exile_to_copy(
+        &mut self,
+        item: &SpellView,
+        excluded_kinds: u16,
+    ) -> bool {
+        let mut candidates = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .milled
+            .iter()
+            .copied()
+            .filter(|&object| self.remembered_exile_copy_candidate(object, excluded_kinds));
+        let Some(first) = candidates.next() else {
+            self.state.resolving.as_mut().unwrap().milled.clear();
+            return false;
+        };
+        if candidates.next().is_none() {
+            return self.offer_remembered_exile_copy(item.controller, first, excluded_kinds);
+        }
+        self.start_effect_choice(
+            item,
+            EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds },
+            PlayerSet::Controller,
+            evidence::cost(0).filter,
+            1,
+            None,
+        )
+    }
+
+    pub(super) fn offer_remembered_exile_copy(
+        &mut self,
+        controller: Player,
+        object: ObjectRef,
+        excluded_kinds: u16,
+    ) -> bool {
+        let valid = self.remembered_exile_copy_candidate(object, excluded_kinds);
+        self.state.resolving.as_mut().unwrap().milled.clear();
+        if !valid {
+            return false;
+        }
+        let recipe = self.copiable_recipe(object);
+        let copy = self.allocate_card_copy(recipe.definition, controller);
+        self.set_copy_recipe(copy, recipe);
+        self.offer_exact_free_cast(controller, copy, Zone::Exile, None);
+        if self.visit_resolution_casts(controller, &mut |action| {
+            matches!(action, Action::CastExiledDuringResolution { .. })
+        }) {
+            return true;
+        }
+        self.finish_resolution_free_casts();
+        false
+    }
+
+    pub(super) fn finish_committed_remembered_exile_copy(&mut self) -> bool {
+        if self
+            .state
+            .resolution_free_casts
+            .as_ref()
+            .is_some_and(|offer| offer.casts_remaining == Some(0))
+            && matches!(
+                self.resolution_cast_instruction(),
+                Some(Instruction::CopyRememberedExileCastFree { .. })
+            )
+        {
+            self.finish_resolution_free_casts();
+            return true;
+        }
+        false
+    }
+
     pub(super) fn offer_first_exiled_nonland_for_discard(&mut self, player: Player) -> bool {
         let Some(object) = self.exile_until_first_nonland(player) else {
             return false;
@@ -1325,6 +1425,19 @@ impl Game {
         )
     }
 
+    pub(super) fn spell_face_kinds_for(
+        &self,
+        caster: Player,
+        object: ObjectRef,
+        face: Card,
+    ) -> u16 {
+        characteristic_layers::add_nonland_permanent_artifact(
+            self,
+            caster,
+            self.spell_face_kinds(object, face),
+        )
+    }
+
     pub(super) fn offer_paid_graveyard_cast(
         &mut self,
         item: &SpellView,
@@ -1586,11 +1699,15 @@ impl Game {
             ) => filter,
             _ => CastFilter::Any,
         };
-        let qualifies = |card: Card| {
+        let qualifies = |card: Card, kinds| {
             let types = subtypes::spell_subtypes(self, player, card, GrantedSubtypes::default());
-            filter.matches_mana_value_with(card, card.fixed_mana_value(), |kind| {
-                types.has(card, kind)
-            })
+            filter.matches_characteristics(
+                card,
+                card.fixed_mana_value(),
+                kinds,
+                |subtype| types.has(card, subtype),
+                |wanted| card.keywords().intersects(wanted),
+            )
         };
         let paid_graveyard = free.paid.is_some() && free.origin == Zone::Graveyard;
         let cast_alternatives = if !casting_prohibited
@@ -1651,10 +1768,11 @@ impl Game {
                 && (free.spell_kinds == 0 || free.spell_kinds & 1 != 0)
                 && !free.siege_transformed
                 && free.maximum_mana_value.is_none_or(|maximum| maximum > 0)
-                && (filter == CastFilter::Any
-                    || qualifies(
-                        Card::from_name("@face-down/disguise").expect("pinned catalogue identity"),
-                    ))
+                && (filter == CastFilter::Any || {
+                    let face =
+                        Card::from_name("@face-down/disguise").expect("pinned catalogue identity");
+                    qualifies(face, self.spell_face_kinds_for(player, object, face))
+                })
                 && self.disguise_mana_fundable(player, object.card)
                 && emit(Action::AnnounceDisguise { card: object.card })
             {
@@ -1669,18 +1787,17 @@ impl Game {
                 let physical = self.state.objects[object.card as usize].card;
                 let definition = face.definition(physical);
                 let eligible = definition.is_some_and(|card| {
+                    let kinds = self.spell_face_kinds_for(player, object, card);
                     !card.is_land()
-                        && matching_types
-                            .is_none_or(|kinds| self.spell_face_kinds(object, card) & kinds != 0)
-                        && (filter == CastFilter::Any || qualifies(card))
-                        && (free.spell_kinds == 0
-                            || card.kind_mask() & u16::from(free.spell_kinds) != 0)
+                        && matching_types.is_none_or(|shared| kinds & shared != 0)
+                        && (filter == CastFilter::Any || qualifies(card, kinds))
+                        && (free.spell_kinds == 0 || kinds & u16::from(free.spell_kinds) != 0)
                         && (!free.permanent_spell_only || CastFilter::Permanent.matches(card))
                         && free
                             .permanent_type
-                            .is_none_or(|kind| card.kind_mask() & kind.mask() != 0)
+                            .is_none_or(|kind| kinds & kind.mask() != 0)
                         && free.paid.is_none_or(|paid| {
-                            paid.kinds == u8::MAX || card.kind_mask() & u16::from(paid.kinds) != 0
+                            paid.kinds == u8::MAX || kinds & u16::from(paid.kinds) != 0
                         })
                         && free
                             .maximum_mana_value

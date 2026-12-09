@@ -120,6 +120,8 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::AddBasicLandType { subject, .. }
         | Instruction::SetCreatureTypes { subject, .. }
         | Instruction::GrantKeywords { subject, .. }
+        | Instruction::GrantChosenColorHexproof(subject)
+        | Instruction::CannotBeBlockedByChosenColor(subject)
         | Instruction::DoubleCounterKind { subject, .. }
         | Instruction::PutCounters { subject, .. }
         | Instruction::PutCountersMixed { subject, .. }

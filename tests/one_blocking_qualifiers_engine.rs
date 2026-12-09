@@ -1,0 +1,124 @@
+use crate::support::*;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::*;
+use rustmage_core::engine::*;
+
+const FLYING_EVASION: CardRules = CardRules {
+    effect: Effect::Creature(6, 5),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::CannotBeBlockedByCreaturesWithKeyword(Keywords::FLYING),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+const BLOCK_PROHIBITION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::DamagePlayerCreatures {
+                players: PlayerSet::Opponent,
+                amount: 1,
+            },
+            Instruction::ProhibitBlocksThisTurn(PlayerSet::Opponent),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn source_blocker_keyword_uses_effective_abilities_and_applies_only_to_that_attacker() {
+    let source = Card::from_name("Gingerbrute").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &FLYING_EVASION)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let evasion = spawn(&mut game, player, source, Zone::Battlefield);
+        let other = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let flyer = put(&mut game, player.other(), "Serra Angel", Zone::Battlefield);
+        let ground = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        assert!(!game.can_block_pair(flyer, evasion));
+        assert!(game.can_block_pair(flyer, other));
+        assert!(game.can_block_pair(ground, evasion));
+        let saved = game.snapshot();
+
+        let blank = put(&mut game, player, "Witness Protection", Zone::Hand);
+        cast(&mut game, blank, Some(Target::Card(flyer)));
+        settle(&mut game);
+        assert!(!game.keywords(flyer).contains(Keywords::FLYING));
+        assert!(game.can_block_pair(flyer, evasion));
+
+        game.restore(&saved).unwrap();
+        let blank = put(&mut game, player, "Witness Protection", Zone::Hand);
+        cast(&mut game, blank, Some(Target::Card(evasion)));
+        settle(&mut game);
+        assert!(game.keywords(flyer).contains(Keywords::FLYING));
+        assert!(game.can_block_pair(flyer, evasion));
+    }
+}
+
+#[test]
+fn turn_scoped_block_prohibition_includes_new_and_newly_controlled_creatures() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &BLOCK_PROHIBITION)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let damaged = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let transferred = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let spell = put(&mut game, player, "Shock", Zone::Hand);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert_eq!(game.state.objects[damaged as usize].damage, 1);
+        assert_eq!(game.state.objects[transferred as usize].damage, 0);
+
+        let entrant = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        game.record_control(game.object_ref(transferred), player.other(), None);
+        for blocker in [damaged, entrant, transferred] {
+            assert!(!game.can_block_pair(blocker, attacker));
+        }
+        let mut seats = [false; 2];
+        seats[player.other().index()] = true;
+        assert_eq!(game.observe(player).cannot_block_this_turn, Some(seats));
+        assert_eq!(
+            game.observe(player.other()).cannot_block_this_turn,
+            Some(seats)
+        );
+
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        act(&mut game, Action::Attack { card: attacker });
+        act(&mut game, Action::FinishAttackers);
+        for _ in 0..8 {
+            if game.state.pending == Pending::Blockers {
+                break;
+            }
+            act(&mut game, Action::Pass);
+        }
+        assert_eq!(game.state.pending, Pending::Blockers);
+        reject(
+            &mut game,
+            Action::Block {
+                blocker: entrant,
+                attacker,
+            },
+        );
+        let saved = game.snapshot();
+        let finish = Action::FinishBlockers;
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == finish)
+            .unwrap();
+        let mut branch = game.clone();
+        branch
+            .apply_index(player.other(), game.revision(), index)
+            .unwrap();
+        act(&mut game, finish);
+        assert_eq!(game.snapshot(), branch.snapshot());
+        branch.restore(&saved).unwrap();
+        branch.finish_cleanup();
+        assert_eq!(branch.observe(player).cannot_block_this_turn, None);
+    }
+}

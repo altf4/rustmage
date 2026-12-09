@@ -193,7 +193,8 @@ impl Game {
             TargetRule::YourSpellKinds { kinds } => {
                 item.kind == StackKind::Spell
                     && item.controller == controller
-                    && item.source.expect("spell source exists").card.kind_mask() & u16::from(kinds)
+                    && self.current_kinds(item.source.expect("spell source exists").id)
+                        & u16::from(kinds)
                         != 0
             }
             TargetRule::SpellTargetsControlledArtifactOrCreature => {
@@ -790,6 +791,7 @@ impl Game {
             cast.exile_on_graveyard = false;
             cast.bottom_on_graveyard = false;
             cast.spend_any_mana = false;
+            cast.artifact_affinity = false;
         }
         copy.copy_event = None;
         copy.mana_copy_sources = None;

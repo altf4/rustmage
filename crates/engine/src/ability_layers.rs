@@ -404,6 +404,9 @@ pub enum StaticAbilityFragment {
     ControlledLandsAllBasicTypes,
     /// This controller’s nontoken artifacts are also lands.
     ControlledNontokenArtifactsAreLands,
+    /// Add artifact to controlled nonland permanents, their permanent spells,
+    /// and owned nonland permanent cards in other zones.
+    ControlledNonlandPermanentsAreArtifacts,
     NonbasicLandsEnterTapped,
     OpponentNonbasicLandsEnterTapped,
     /// Set all nonbasic land subtypes while the source has the specified counter.
@@ -525,6 +528,10 @@ pub enum StaticAbilityFragment {
     },
     /// Give the exact attached creature one Toxic instance.
     AttachmentToxic(u32),
+    ControlledToxicCreatureKeywords {
+        condition: StatValue,
+        keywords: Keywords,
+    },
     GrantRiotToOtherControlledSubtype(&'static str),
     /// Live layer-six grant; virtual taps and control/subtype changes requalify recipients.
     ControlledUntappedSubtypeKeywords {
@@ -559,6 +566,8 @@ pub enum StaticAbilityFragment {
     /// This permanent cannot be the target of an ability from an artifact source
     /// controlled by an opponent; this is not hexproof and cannot be disabled as such.
     CannotBeTargetedByOpposingArtifactAbilities,
+    /// Opposing spells or opposing ability sources must have this color to target the permanent.
+    CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
@@ -934,6 +943,7 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByCreaturesWithLessPower,
     CannotBeBlockedByNamelessCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
+    CannotBeBlockedByCreaturesWithKeyword(Keywords),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.

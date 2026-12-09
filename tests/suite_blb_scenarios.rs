@@ -90,4 +90,5 @@ mod blb_village_entry_engine;
 mod blb_weaving_engine;
 mod blb_zone_batches_engine;
 mod blb_zone_receipts_engine;
+mod one_mycosynth_engine;
 mod one_wanderer_engine;
