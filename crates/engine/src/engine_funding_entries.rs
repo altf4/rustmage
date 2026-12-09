@@ -1144,6 +1144,9 @@ impl FundingState<'_> {
                 {
                     m.choose_projected_battle_protector(view.kinds, view.has_subtype("Siege"));
                 }
+                m.qualify_effect_counter(self, |m| {
+                    self.preview_entry_view(&m.replacement_preview())
+                });
                 m.counters = self.entry_counters(m);
                 if m.destination == Zone::Battlefield {
                     let effects = self.initialize_entry_tap(m);

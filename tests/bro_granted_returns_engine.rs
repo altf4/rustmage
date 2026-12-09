@@ -1,7 +1,7 @@
 //! Exact self-departure return grants on dying and exiled creatures.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardRules, one};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const GRANT: CardRules = CardRules {
@@ -125,5 +125,93 @@ fn exiled_meld_components_share_one_granted_return_and_each_moves_independently(
     settle(&mut stale);
     for id in [source, partner] {
         assert_eq!(stale.object_view(id).zone, Zone::Hand);
+    }
+}
+
+const RECOMMISSION: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds: 17,
+            relation: 0,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: 3,
+        }),
+        &[Instruction::ReturnToBattlefieldWithCounterIfKinds {
+            kind: CounterKind::PlusOne,
+            kinds: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const COPY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &CardExtras {
+        entry_copy: Some(EntryCopySpec {
+            filters: &[BattlefieldFilter {
+                kinds: 17,
+                relation: 0,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
+                subtype: None,
+                max_mana: u32::MAX,
+            }],
+            optional: true,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_return_counter_uses_the_prospective_entrant_after_the_copy_replacement() {
+    let _rules = fixture_rules::activate(&[
+        (Card::LightningBolt, &RECOMMISSION),
+        (Card::GrizzlyBears, &COPY),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let artifact = put(&mut game, p, "Cultivator's Caravan", Zone::Battlefield);
+    let creature = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let target = spawn(&mut game, p, Card::GrizzlyBears, Zone::Graveyard);
+    let spell = spawn(&mut game, p, Card::LightningBolt, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(target)));
+    let mut stale = game.clone();
+    stale.move_object(target, Zone::Exile);
+    stale.move_object(target, Zone::Graveyard);
+    settle(&mut stale);
+    assert_eq!(stale.object_view(target).zone, Zone::Graveyard);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let before = game.snapshot();
+    for (selection, expected) in [(Some(artifact), 0), (Some(creature), 1), (None, 1)] {
+        let mut direct = game.clone();
+        let mut indexed = game.clone();
+        let action = Action::ChooseEntryCopy {
+            object: selection.map(|id| direct.object_ref(id)),
+        };
+        let index = direct
+            .legal_actions()
+            .iter()
+            .position(|a| a == &action)
+            .unwrap();
+        act(&mut direct, action);
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        assert_eq!(direct.snapshot(), indexed.snapshot());
+        settle(&mut direct);
+        assert_eq!(direct.object_view(target).zone, Zone::Battlefield);
+        assert_eq!(
+            direct
+                .object_view(target)
+                .counters
+                .get(CounterKind::PlusOne),
+            expected
+        );
+        indexed.restore(&before).unwrap();
+        assert_eq!(indexed.snapshot(), game.snapshot());
     }
 }

@@ -15527,7 +15527,8 @@ impl Game {
                         true,
                     );
                 }
-                Instruction::ReturnToBattlefieldWithCounter(counter) => {
+                Instruction::ReturnToBattlefieldWithCounter(counter)
+                | Instruction::ReturnToBattlefieldWithCounterIfKinds { kind: counter, .. } => {
                     let moves = item
                         .targets
                         .iter()
@@ -15538,6 +15539,13 @@ impl Game {
                                 let mut movement = self.entry_move(id, Zone::Battlefield, false);
                                 movement.controller = item.controller;
                                 movement.effect_counter = Some((counter, 1));
+                                if let Instruction::ReturnToBattlefieldWithCounterIfKinds {
+                                    kinds,
+                                    ..
+                                } = instruction
+                                {
+                                    movement.effect_counter_kinds = kinds;
+                                }
                                 Some(movement)
                             }
                             _ => None,

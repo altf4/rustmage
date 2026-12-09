@@ -6371,6 +6371,11 @@ pub enum Instruction {
     ReturnToBattlefieldWithAttackTrigger(u16),
     /// Return legal target cards with an additional entry counter.
     ReturnToBattlefieldWithCounter(CounterKind),
+    /// Apply this entry counter only to an entrant with one of these prospective kinds.
+    ReturnToBattlefieldWithCounterIfKinds {
+        kind: CounterKind,
+        kinds: u16,
+    },
     /// One mixed pre-entry counter event, visible to entry observers.
     ReturnToBattlefieldWithCounters(&'static [(CounterKind, u64)]),
     /// Return legal graveyard targets in a new creature form, optionally with X counters.

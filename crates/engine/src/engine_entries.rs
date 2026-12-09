@@ -60,6 +60,8 @@ pub(super) struct EntryMove {
     pub life_bonus: Option<(Player, &'static str, u16)>,
     /// Counters put on this object as part of entering by the surrounding effect.
     pub effect_counter: Option<(CounterKind, u64)>,
+    /// A nonzero mask qualifies the surrounding effect's single entry counter.
+    pub effect_counter_kinds: u16,
     pub effect_counters: &'static [(CounterKind, u64)],
     /// A subsequent placement event after successful entry observers have frozen facts.
     pub post_entry_counters: Option<(Player, &'static [(CounterKind, u64)])>,
@@ -296,6 +298,24 @@ impl EntryMove {
     pub(super) fn intrinsic_entry_choice(&self) -> Option<EntryChoiceKind> {
         self.intrinsic_entry_card().and_then(Card::entry_choice)
     }
+    pub(super) fn qualify_effect_counter<W: ability_world::CharacteristicWorld + ?Sized>(
+        &mut self,
+        world: &W,
+        preview: impl FnOnce(&Self) -> Option<ObjectView>,
+    ) {
+        if self.effect_counter_kinds == 0 || self.effect_counter.is_none() {
+            return;
+        }
+        let kinds = if self.requires_characteristic_preview(world) {
+            preview(self).map_or_else(|| self.entry_kinds(), |view| view.kinds)
+        } else {
+            self.entry_kinds()
+        };
+        if kinds & self.effect_counter_kinds == 0 {
+            self.effect_counter = None;
+        }
+    }
+
     pub(super) fn abilityless_entry_counters(&self) -> Counters {
         let mut counters = Counters::default();
         if self.destination == Zone::Battlefield {
@@ -427,6 +447,7 @@ impl EntryMove {
             suspect_after: false,
             life_bonus: None,
             effect_counter: None,
+            effect_counter_kinds: 0,
             effect_counters: &[],
             post_entry_counters: None,
             keywords_after: None,
@@ -852,6 +873,9 @@ impl Game {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             movement.choose_battle_protector();
+            movement.qualify_effect_counter(self, |m| {
+                self.ghost_entry_preview(&m.replacement_preview())
+            });
             self.initialize_entry_counters(movement);
         }
         let mut tap_events = Vec::new();
