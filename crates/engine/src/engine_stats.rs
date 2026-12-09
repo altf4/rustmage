@@ -192,6 +192,9 @@ impl Game {
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
             )
+        }) || card.static_ability_groups().iter().any(|group| {
+            group.fragments.iter().any(|fragment| matches!(fragment,
+                crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }))
         }) {
             register(&mut self.state.tap_sources);
         }
@@ -513,6 +516,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
                             | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+                            | crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                             | crate::cards::StaticAbilityFragment::HarnessedTrigger(..)
                             | crate::cards::StaticAbilityFragment::SourceConditionalAttackTrigger { .. }

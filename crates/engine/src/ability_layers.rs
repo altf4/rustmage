@@ -751,6 +751,11 @@ pub enum StaticAbilityFragment {
     ControlledArtifactCreatureTrigger {
         ability: u16,
     },
+    /// Other controlled creatures with any listed color gain the self-tap trigger.
+    OtherControlledColoredCreatureTapTrigger {
+        colors: u8,
+        ability: u16,
+    },
     /// Each controlled permanent of this subtype owns the indexed cast trigger.
     ControlledSubtypeCastTrigger {
         ability: u16,

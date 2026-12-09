@@ -2,6 +2,39 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn create_remembered_copies(
+        &mut self,
+        item: &SpellView,
+        keywords: Keywords,
+        cleanup: temporary_tokens::TokenCleanup,
+    ) {
+        if let Some(recipes) = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .remembered_copy_recipes
+            .take()
+        {
+            self.stage_copy_recipes_with_completion(
+                item.controller,
+                recipes.into_iter().collect(),
+                1,
+                false,
+                replacements::TokenCompletion::TemporaryTokens(Box::new(
+                    temporary_tokens::TokenInstructions {
+                        item: item.clone(),
+                        keywords,
+                        permanent_keywords: true,
+                        post_entry_counters_from_source: None,
+                        attack: temporary_tokens::TokenAttack::None,
+                        cleanup,
+                    },
+                )),
+            );
+        }
+    }
+
     pub(super) fn exile_graveyard_target_copy_next_end_step(
         &mut self,
         item: &SpellView,

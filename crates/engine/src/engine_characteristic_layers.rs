@@ -57,6 +57,9 @@ pub struct AnimationView {
     /// The animation ends at this exact permanent's first actual untap or departure.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub while_source_tapped: Option<ObjectRef>,
+    /// A continuous duration that ends when the exact source leaves or phases out.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub while_source_on_battlefield: Option<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn is_false(value: &bool) -> bool {
@@ -80,6 +83,7 @@ enum AnimationLimit {
     AsSpecified,
     NextTurn(Player),
     WhileSourceTapped(ObjectRef),
+    WhileSourceOnBattlefield(ObjectRef),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn aura_effects<W: CharacteristicWorld + ?Sized>(
@@ -142,6 +146,10 @@ fn animations<W: CharacteristicWorld + ?Sized>(
         .flat_map(|r| &r.animations)
         .filter(move |row| {
             Some(row.object) == recipient
+                && row.while_source_on_battlefield.is_none_or(|source| {
+                    world.reference(source.card) == source
+                        && world.object(source.card).zone == Zone::Battlefield
+                })
                 && row.while_source_tapped.is_none_or(|source| {
                     let object = world.object(source.card);
                     world.reference(source.card) == source
@@ -174,9 +182,7 @@ fn source_type_forms<W: CharacteristicWorld + ?Sized>(
         .filter_map(move |row| {
             let (kinds, change) = match row.kind {
                 SourceLinkedEffectKind::LandUntilControllerNextTurn => (2, SubtypeChange::LandOnly),
-                SourceLinkedEffectKind::Treasure | SourceLinkedEffectKind::ReturnedTreasure => {
-                    (16, SubtypeChange::TreasureOnly)
-                }
+                kind if kind.grants_treasure_mana() => (16, SubtypeChange::TreasureOnly),
                 _ => return None,
             };
             (row.recipient == recipient && source_linked_effects::active(world, row))
@@ -1518,6 +1524,39 @@ impl Game {
             }
         }
     }
+    pub(super) fn animate_targets_while_source_remains(
+        &mut self,
+        item: &SpellView,
+        artifact: bool,
+        base: (i128, i128),
+    ) {
+        let Some(source) = item.source.map(|source| source.object) else {
+            return;
+        };
+        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+            return;
+        }
+        let spec = AnimationSpec {
+            artifact,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: Some(base),
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::Permanent,
+        };
+        for target in &item.targets {
+            if self.same_target_object(*target)
+                && let Some(object) = target.object
+            {
+                let _ = self.change_object_form_colored(
+                    object,
+                    spec,
+                    AnimationTypeMode::AddCreature,
+                    None,
+                    AnimationLimit::WhileSourceOnBattlefield(source),
+                );
+            }
+        }
+    }
     pub(super) fn animate_noncreature_targets(&mut self, item: &SpellView, spec: AnimationSpec) {
         for target in &item.targets {
             if self.same_target_object(*target)
@@ -1559,6 +1598,9 @@ impl Game {
             AnimationLimit::AsSpecified => {}
             AnimationLimit::NextTurn(player) => row.expires_at_next_turn_of = Some(player),
             AnimationLimit::WhileSourceTapped(source) => row.while_source_tapped = Some(source),
+            AnimationLimit::WhileSourceOnBattlefield(source) => {
+                row.while_source_on_battlefield = Some(source)
+            }
         }
         self.state
             .roles
@@ -1615,9 +1657,19 @@ impl Game {
     }
     pub(super) fn forget_animations(&mut self, object: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
-            state
-                .animations
-                .retain(|row| row.object != object && row.while_source_tapped != Some(object));
+            state.animations.retain(|row| {
+                row.object != object
+                    && row.while_source_tapped != Some(object)
+                    && row.while_source_on_battlefield != Some(object)
+            });
+        }
+    }
+    pub(super) fn end_phased_source_animations(&mut self, phased: &[ObjectRef]) {
+        if let Some(state) = &mut self.state.roles {
+            state.animations.retain(|row| {
+                row.while_source_on_battlefield
+                    .is_none_or(|source| !phased.contains(&source))
+            });
         }
     }
     pub(super) fn expire_animations(&mut self) -> bool {
@@ -1683,6 +1735,7 @@ pub(super) fn animation_view(
         },
         expires_at_next_turn_of: None,
         while_source_tapped: None,
+        while_source_on_battlefield: None,
     }
 }
 
@@ -1713,6 +1766,7 @@ pub(super) fn food_form(object: ObjectRef, timestamp: u64) -> AnimationView {
         expires_turn: None,
         expires_at_next_turn_of: None,
         while_source_tapped: None,
+        while_source_on_battlefield: None,
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1830,6 +1884,7 @@ impl AnimationView {
             expires_turn,
             expires_at_next_turn_of: None,
             while_source_tapped: None,
+            while_source_on_battlefield: None,
         }
     }
 }

@@ -1253,6 +1253,11 @@ pub(super) trait CharacteristicWorld {
                 .then_some(())
                 .filter(|_| self.kinds(id) & 16 != 0)
                 .map(|_| ability),
+            StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { colors, ability } => {
+                (self.controlled_creature_trigger_applies(source, id, true, false)
+                    && self.colors(id) & colors != 0)
+                    .then_some(ability)
+            }
             StaticAbilityFragment::ControlledSubtypeCastTrigger {
                 ability,
                 other,

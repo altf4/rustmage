@@ -3530,6 +3530,7 @@ struct State {
     #[allow(clippy::box_collection)]
     temporary_controls: Option<Box<Vec<TemporaryControlView>>>,
     casting_prohibited: bool,
+    player_casting_prohibited: [bool; 2],
     damage_prevention_prohibited: bool,
     #[allow(clippy::box_collection)]
     temporary_abilities: Option<Box<Vec<TemporaryAbilityView>>>,
@@ -5057,6 +5058,7 @@ impl Game {
                 controls: None,
                 temporary_controls: None,
                 casting_prohibited: false,
+                player_casting_prohibited: [false; 2],
                 damage_prevention_prohibited: false,
                 replacements: None,
                 objects: objects.into(),
@@ -6696,8 +6698,7 @@ impl Game {
                 if sorcery && self.visit_library_top_plots(actor, &mut emit) {
                     return true;
                 }
-                let casting_prohibited =
-                    s.casting_prohibited || self.static_casting_prohibited(actor);
+                let casting_prohibited = self.casting_prohibited_for(actor);
                 let nonhand_casting_prohibited =
                     casting_prohibited || self.nonhand_cast_prohibited(actor);
                 let opposing_graveyard_casts = !nonhand_casting_prohibited
@@ -12782,6 +12783,7 @@ impl Game {
             rules.cannot_block_this_turn = [false; 2];
         }
         self.state.casting_prohibited = false;
+        self.state.player_casting_prohibited = [false; 2];
         self.state.damage_prevention_prohibited = false;
         self.expire_source_prevention();
         if let Some(state) = &mut self.state.manifest {
@@ -13570,7 +13572,7 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.chosen_creature_links.clone()),
-            casting_prohibited: s.casting_prohibited || self.static_casting_prohibited(viewer),
+            casting_prohibited: self.casting_prohibited_for(viewer),
             prohibit_opponent_nonhand_casts: s.roles.as_ref().and_then(|roles| {
                 roles
                     .prohibit_opponent_nonhand_casts
@@ -15129,6 +15131,13 @@ impl Game {
                             std::mem::size_of::<Vec<ObjectRef>>()
                                 + rows.len() * std::mem::size_of::<ObjectRef>()
                         })
+                        + resolution
+                            .remembered_copy_recipes
+                            .as_ref()
+                            .map_or(0, |rows| {
+                                std::mem::size_of::<Vec<CopyRecipe>>()
+                                    + rows.len() * std::mem::size_of::<CopyRecipe>()
+                            })
                         + resolution
                             .choice
                             .as_ref()

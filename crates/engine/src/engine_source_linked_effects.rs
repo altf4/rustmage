@@ -8,6 +8,8 @@ pub enum SourceLinkedEffectKind {
     RemoveAbilities,
     /// Replace types and abilities with those of a Treasure while the source remains.
     Treasure,
+    /// The recipient alone anchors the Treasure type and ability replacement.
+    TreasureForIncarnation,
     /// Source-independent Treasure form and mana grant for the exact returned permanent.
     ReturnedTreasure,
     /// Type replacement and blue mana grant, ending at the captured controller's next turn.
@@ -38,18 +40,23 @@ impl SourceLinkedEffectKind {
             self,
             Self::RemoveAbilities
                 | Self::Treasure
+                | Self::TreasureForIncarnation
                 | Self::RemoveAbilitiesUntilEndOfTurn
                 | Self::RemoveAbilitiesUntilNextTurn
                 | Self::BlankLandWhileBlighted
         )
     }
     pub(super) fn grants_treasure_mana(self) -> bool {
-        matches!(self, Self::Treasure | Self::ReturnedTreasure)
+        matches!(
+            self,
+            Self::Treasure | Self::TreasureForIncarnation | Self::ReturnedTreasure
+        )
     }
     fn survives_source_departure(self) -> bool {
         matches!(
             self,
             Self::ReturnedTreasure
+                | Self::TreasureForIncarnation
                 | Self::RemoveAbilitiesUntilEndOfTurn
                 | Self::RemoveAbilitiesUntilNextTurn
                 | Self::BlankLandWhileBlighted

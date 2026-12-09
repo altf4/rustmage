@@ -1648,8 +1648,7 @@ impl Game {
         if emit(Action::FinishResolutionCasts) {
             return true;
         }
-        let casting_prohibited =
-            self.state.casting_prohibited || self.static_casting_prohibited(player);
+        let casting_prohibited = self.casting_prohibited_for(player);
         let Some(free) = &self.state.resolution_free_casts else {
             return false;
         };

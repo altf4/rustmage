@@ -114,6 +114,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::ControlledTransformedKeywordsAndWard { .. }
                         | F::ControlledCreatureTrigger { .. }
                         | F::ControlledArtifactCreatureTrigger { .. }
+                        | F::OtherControlledColoredCreatureTapTrigger { .. }
                         | F::ControlledSubtypeCastTrigger { .. }
                         | F::SourceMaxSpeedActivation(_)
                         | F::AttachmentActivation { .. }

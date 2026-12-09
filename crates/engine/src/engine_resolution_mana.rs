@@ -398,6 +398,7 @@ impl Game {
                                         | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                                         | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
                                         | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+                                        | crate::cards::StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                                 )
                             })
                         })

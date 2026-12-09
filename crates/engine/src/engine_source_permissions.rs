@@ -426,10 +426,7 @@ impl Game {
                         > self.state.continuous_land_plays_used)
                 && emit(Action::PlaySelectedOutsideLand);
         }
-        if self.state.casting_prohibited
-            || self.static_casting_prohibited(actor)
-            || self.nonhand_cast_prohibited(actor)
-        {
+        if self.casting_prohibited_for(actor) || self.nonhand_cast_prohibited(actor) {
             return false;
         }
         for face in CastFace::choices(definition) {

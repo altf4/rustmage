@@ -263,6 +263,59 @@ impl Game {
         sources
     }
 
+    pub(super) fn queue_controlled_creature_tap_grants(&mut self, changed: &[(Player, CardId)]) {
+        let mut triggered = Vec::new();
+        let query = std::cell::OnceCell::new();
+        for &id in &self.state.tap_sources {
+            let provider = &self.state.objects[id as usize];
+            if provider.zone != Zone::Battlefield {
+                continue;
+            }
+            let grantor = self.object_ref(id);
+            let granting_card = provider.card;
+            for (index, group) in granting_card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    let StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger {
+                        ability,
+                        ..
+                    } = *fragment
+                    else {
+                        continue;
+                    };
+                    let template = &granting_card.triggers()[usize::from(ability)];
+                    assert!(
+                        template.condition.is_granted()
+                            && template.condition.event() == TriggerCondition::SelfBecomesTapped,
+                        "colored tap grant requires a granted self-tap trigger"
+                    );
+                    let world = query.get_or_init(|| self.characteristic_query());
+                    if !world.continuous_group_available(grantor, index, group) {
+                        continue;
+                    }
+                    for &(_, recipient) in changed {
+                        if world.controlled_trigger_ability(grantor, recipient, *fragment)
+                            == Some(ability)
+                        {
+                            let source = world.object_view(recipient);
+                            let grant = AttachmentTriggerView {
+                                grantor,
+                                granting_card,
+                                recipient: source.reference,
+                                defender: None,
+                                granted: true,
+                                origin: self.copied_grant_origin(grantor),
+                            };
+                            triggered.push((source, grant, usize::from(ability)));
+                        }
+                    }
+                }
+            }
+        }
+        for (source, grant, index) in triggered {
+            self.queue_trigger_from(&source, index, Some(Box::new(grant)));
+        }
+    }
+
     /// A static provider is indexed once, while each live artifact creature
     /// recipient owns a separate combat-damage trigger. Evaluate the grant
     /// against the current characteristic world after the damage event.

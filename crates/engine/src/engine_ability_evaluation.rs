@@ -252,6 +252,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::ControlledCreatureTrigger { .. }
         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+        | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. } => {
             let ability = world.controlled_trigger_ability(source, id, *fragment)?;
             return Some(LayerSixGrant {
@@ -1121,6 +1122,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                         | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+                        | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                         | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                         | StaticAbilityFragment::LinkedExileKeywords(_)
@@ -1301,7 +1303,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 SourceLinkedEffectKind::RemoveAbilities
                 | SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn
                 | SourceLinkedEffectKind::RemoveAbilitiesUntilNextTurn => LayerSixAction::Remove,
-                SourceLinkedEffectKind::Treasure | SourceLinkedEffectKind::ReturnedTreasure => {
+                kind if kind.grants_treasure_mana() => {
                     let returned = row.kind == SourceLinkedEffectKind::ReturnedTreasure;
                     let grants = vec![LayerSixGrant {
                         recipient: row.recipient.card,
@@ -1310,7 +1312,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         keywords: Keywords::NONE,
                         abilities: Vec::new(),
                         mana: vec![GrantedManaAbility {
-                            source: if returned { row.recipient } else { row.source },
+                            source: if kind == SourceLinkedEffectKind::Treasure {
+                                row.source
+                            } else {
+                                row.recipient
+                            },
                             production: ManaProduction::any_color(1),
                             sacrifice: true,
                             subtype_derived: false,
@@ -1370,7 +1376,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             };
             effects.push(LayerSixEffect {
                 provider: None,
-                started_earlier: row.kind == SourceLinkedEffectKind::Treasure,
+                started_earlier: matches!(
+                    row.kind,
+                    SourceLinkedEffectKind::Treasure
+                        | SourceLinkedEffectKind::TreasureForIncarnation
+                ),
                 timestamp: row.timestamp,
                 recipients: vec![row.recipient.card],
                 action,

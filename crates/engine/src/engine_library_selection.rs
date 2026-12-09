@@ -31,6 +31,7 @@ struct AlternatingLibraryPicks {
 pub(super) enum LibrarySelectionCompletion {
     None,
     RememberHandCount,
+    RememberEnteredCount(u16),
     MayTransform,
     ReflexiveEquipment(u16),
     RememberExile,
@@ -333,6 +334,13 @@ impl Game {
             LibrarySelectionCompletion::RememberHandCount => {
                 assert_eq!(effect.destination, LibraryPickDestination::Hand);
             }
+            LibrarySelectionCompletion::RememberEnteredCount(_) => {
+                assert!(matches!(
+                    effect.destination,
+                    LibraryPickDestination::Battlefield | LibraryPickDestination::BattlefieldTapped
+                ));
+                self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            }
             LibrarySelectionCompletion::RememberExile => {
                 assert_eq!(effect.destination, LibraryPickDestination::Exile);
                 self.state.resolving.as_mut().unwrap().milled.clear();
@@ -576,6 +584,10 @@ impl Game {
                 effect.destination,
                 LibraryPickDestination::BattlefieldIfManaValueAtMostElseHand(_)
             ) || effect.destination.offers_optional_entry()
+                || matches!(
+                    completion,
+                    LibrarySelectionCompletion::RememberEnteredCount(_)
+                )
                 || matches!(
                     effect.look,
                     LibraryLook::UntilKinds(_)
@@ -1393,6 +1405,7 @@ impl Game {
                             LibrarySelectionCompletion::MayTransform
                                 | LibrarySelectionCompletion::ReflexiveEquipment(_)
                                 | LibrarySelectionCompletion::SacrificeEnteredAtNextOwnEndStep
+                                | LibrarySelectionCompletion::RememberEnteredCount(_)
                         ))
             })
         else {
@@ -1428,13 +1441,16 @@ impl Game {
                     && frame.selected.contains(&event.before.reference)
             })
             .map(|event| event.after)
-            .filter(|object| {
-                matches!(
-                    frame.completion,
-                    LibrarySelectionCompletion::MayTransform
-                        | LibrarySelectionCompletion::SacrificeEnteredAtNextOwnEndStep
-                ) || (self.current_kinds(object.card) & 16 != 0
-                    && self.has_subtype(object.card, "Equipment"))
+            .filter(|object| match frame.completion {
+                LibrarySelectionCompletion::MayTransform
+                | LibrarySelectionCompletion::SacrificeEnteredAtNextOwnEndStep => true,
+                LibrarySelectionCompletion::RememberEnteredCount(kinds) => {
+                    kinds == 0 || self.current_kinds(object.card) & kinds != 0
+                }
+                _ => {
+                    self.current_kinds(object.card) & 16 != 0
+                        && self.has_subtype(object.card, "Equipment")
+                }
             })
             .collect();
         self.state
@@ -1543,7 +1559,12 @@ impl Game {
             }
             let entered = std::mem::take(&mut frame.entered);
             self.commit_library_remainder(frame.owner, *frame);
-            if let LibrarySelectionCompletion::ReflexiveEquipment(ability) = completion
+            if matches!(
+                completion,
+                LibrarySelectionCompletion::RememberEnteredCount(_)
+            ) {
+                self.state.resolving.as_mut().unwrap().moved_count = Some(entered.len() as u64);
+            } else if let LibrarySelectionCompletion::ReflexiveEquipment(ability) = completion
                 && !entered.is_empty()
             {
                 let item = self.state.resolving.as_ref().unwrap().item.clone();

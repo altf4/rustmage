@@ -166,6 +166,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                             | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+                            | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                             | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                             | StaticAbilityFragment::AttachmentTrigger(..)
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop

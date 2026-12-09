@@ -220,17 +220,18 @@ impl Game {
                 .count()
                 as i128,
             StatValue::ControlledCreaturesWithCounter(kind)
-            | StatValue::ControlledLandsWithCounter(kind) => {
-                let required = if matches!(value, StatValue::ControlledLandsWithCounter(_)) {
-                    2
-                } else {
-                    1
+            | StatValue::ControlledLandsWithCounter(kind)
+            | StatValue::ControlledPermanentsWithCounter(kind) => {
+                let required = match value {
+                    StatValue::ControlledCreaturesWithCounter(_) => 1,
+                    StatValue::ControlledLandsWithCounter(_) => 2,
+                    _ => 0,
                 };
                 objects()
                     .filter(|&(id, object)| {
                         object.zone == Zone::Battlefield
                             && object.controller == owner
-                            && kinds(id, object) & required != 0
+                            && (required == 0 || kinds(id, object) & required != 0)
                             && counter_count(id, kind) > 0
                     })
                     .count() as i128
@@ -1171,6 +1172,7 @@ impl Game {
             }
             AmountValue::PaidSourceCounterQuantity(_)
             | AmountValue::TargetPlayerHandSize
+            | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::TargetPlayerCreatureCount
@@ -1179,6 +1181,7 @@ impl Game {
             | AmountValue::MilledCreatures
             | AmountValue::MilledSubtypeCount(_)
             | AmountValue::MovedCount
+            | AmountValue::MovedCountShortfall(_)
             | AmountValue::CapturedEntryResultCount
             | AmountValue::RememberedCount
             | AmountValue::RememberedExileManaValue

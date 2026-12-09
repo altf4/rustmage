@@ -2711,6 +2711,8 @@ impl EntryCopyOptions {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum TurnCallbackEvent {
     Attack,
+    /// One event for each creature actually declared as a blocker.
+    AnyCreatureBlocks,
     SpellCast,
     NoncreatureCast,
     CreatureEntry,
@@ -3732,6 +3734,8 @@ pub enum Instruction {
     GiveGift,
     ReturnSpellToHand,
     ProhibitCastingThisTurn,
+    /// The resolving controller cannot cast any more spells until cleanup.
+    ProhibitControllerCastingThisTurn,
     PlayerHexproofThisTurn,
     HarnessSource,
     GrantPermanentsThisTurn(Keywords),
@@ -5305,6 +5309,11 @@ pub enum Instruction {
         kind: crate::engine::SelfGrantedAbilityKind,
     },
     AnimateTargets(AnimationSpec),
+    /// Add the creature type and set base stats while the exact source remains.
+    AnimateTargetsWhileSourceRemains {
+        artifact: bool,
+        base: (i128, i128),
+    },
     /// Add creature type, base stats, and keywords until the resolving controller's next turn.
     AnimateTargetsUntilNextTurn {
         creature_types: AnimationCreatureTypes,
@@ -5560,6 +5569,11 @@ pub enum Instruction {
     },
     /// Select cards for the hand and remember the actual number that moved there.
     SelectLibraryToHandRememberCount(LibrarySelectionEffect),
+    /// Select cards to enter and remember how many actual entrants have any of these kinds.
+    SelectLibraryToRememberEntryCount {
+        effect: LibrarySelectionEffect,
+        kinds: u16,
+    },
     /// Reveal the top cards, alternating the owner's hand and the opponent's
     /// choices for the bottom of that library, starting with the hand.
     AlternateRevealedLibraryPicks(u16),
@@ -6040,6 +6054,15 @@ pub enum Instruction {
     ReturnNonlandNontokenPermanents,
     /// Destroy every surviving target role as one deduplicated event.
     DestroyAllTargets,
+    /// Destroy all legal targets together and save actual destroyed objects' copiable values at X or above.
+    DestroyTargetsRememberCopies {
+        minimum_x: u32,
+    },
+    /// Create the remembered token copies together and grant keywords to the actual entrants.
+    CreateRememberedCopiesThenCleanup {
+        keywords: Keywords,
+        cleanup: crate::engine::temporary_tokens::TokenCleanup,
+    },
     /// Return owned graveyard targets to hand, with an optional permanent entry instead.
     ReturnGraveyardTargetsToHandOrBattlefield {
         maximum_mana_value: u64,
@@ -6154,6 +6177,8 @@ pub enum Instruction {
     GainControlAndPreventCombatWhileSourceControlled,
     RemoveTargetAbilitiesUntilSourceLeaves,
     MakeTargetsTreasureWhileSourceRemains,
+    /// Replace the exact recipients' types and abilities for their battlefield incarnation.
+    MakeTargetsTreasure,
     RemoveTargetAbilitiesUntilEndOfTurn,
     /// Apply the exact land's source-independent duration after placing its blight counter.
     BlankTargetLandWhileBlighted,
@@ -6312,6 +6337,14 @@ pub enum Instruction {
         amount: AmountValue,
         tapped: bool,
     },
+    /// Remember the exact entrants of one replacement-aware token event.
+    CreateTokensScaledRememberEntrants {
+        token: Card,
+        amount: AmountValue,
+        tapped: bool,
+    },
+    /// Simultaneously destroy current creatures outside the remembered exact cohort.
+    DestroyCreaturesExceptRemembered,
     /// Create one token in each of a frozen number of consecutive events.
     CreateTokensRepeated {
         token: Card,
@@ -6725,6 +6758,11 @@ pub enum AmountValue {
     ControllerHandDeficit(u16),
     /// Current hand size of the spell's surviving targeted player.
     TargetPlayerHandSize,
+    /// The nonnegative difference between the specified total and the target's counters.
+    TargetPlayerCounterDeficit {
+        kind: PlayerCounterKind,
+        total: u64,
+    },
     /// Whether a surviving permanent target in this group was dealt damage this turn.
     TargetDamagedThisTurn(u16),
     /// Successful library-to-graveyard transitions for the surviving target this turn.
@@ -6867,6 +6905,8 @@ pub enum AmountValue {
     ReflexiveSubjectCount,
     /// Actual result of the preceding remembered zone-move instruction.
     MovedCount,
+    /// Positive difference between this threshold and the saved move count.
+    MovedCountShortfall(u16),
     /// Whether CaptureEntryResult recorded an actual battlefield entry.
     CapturedEntryResultCount,
     /// The value saved by RememberCount. Other count-producing instructions replace it.
@@ -6904,6 +6944,7 @@ pub enum ResolvedStatValue {
     ChosenX,
     /// Capture a signed scalar once, when the instruction resolves.
     Stat(StatValue),
+    ActivePlayerStat(StatValue),
     /// Evaluate before creating the fixed, until-cleanup layer-7b effect.
     Threshold {
         value: StatValue,
@@ -6965,6 +7006,7 @@ pub enum StatValue {
     CounterBearingPermanents,
     ControlledCreaturesWithCounter(CounterKind),
     ControlledLandsWithCounter(CounterKind),
+    ControlledPermanentsWithCounter(CounterKind),
     /// Total counters of this kind on the controller's lands.
     ControlledLandCounters(CounterKind),
     /// Union of positive counter kinds among current controlled creatures.

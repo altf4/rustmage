@@ -447,6 +447,7 @@ pub(super) enum TokenCompletion {
     AttackThisCombat,
     CounterOtherWizards,
     Suspect,
+    RememberEntrants,
     RecordCreatedAura,
     Counters {
         kind: CounterKind,
@@ -4567,6 +4568,7 @@ impl Game {
                                     batch.completion,
                                     TokenCompletion::CounterOtherWizards
                                         | TokenCompletion::Suspect
+                                        | TokenCompletion::RememberEntrants
                                         | TokenCompletion::RecordCreatedAura
                                         | TokenCompletion::AttackThisCombat
                                         | TokenCompletion::AnimateNoncreatures(_)
@@ -4665,6 +4667,11 @@ impl Game {
                 self.on_battlefield(object.card) && self.object_ref(object.card) == *object
             })
             .collect();
+        if matches!(completion, TokenCompletion::RememberEntrants) {
+            self.state.resolving.as_mut().unwrap().remembered_objects =
+                (!created.is_empty()).then(|| created.into());
+            return;
+        }
         if matches!(completion, TokenCompletion::Suspect) {
             for object in created {
                 self.set_suspected(object, true);

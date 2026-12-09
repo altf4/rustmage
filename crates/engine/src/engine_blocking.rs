@@ -372,6 +372,7 @@ impl Game {
         self.state.blocking.extend(declared.iter().copied());
         let first_new_block = self.state.blocks.len();
         self.state.blocks.append(&mut self.state.selected_blocks);
+        self.declared_block_turn_callbacks(&declared);
         self.attachment_block_triggers(actor);
         self.self_block_triggers(&declared, first_new_block);
         self.opponent_blocker_triggers(actor, &declared);

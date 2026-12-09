@@ -91,6 +91,7 @@ pub(super) struct Resolution {
     pub remembered_draws: Option<u64>,
     pub remembered_damage_players: Option<u8>,
     pub remembered_objects: Option<SharedVec<ObjectRef>>,
+    pub remembered_copy_recipes: Option<SharedVec<CopyRecipe>>,
     pub sacrificed_power: Option<Box<i128>>,
     pub sacrificed_mana_value: Option<u64>,
     pub discard_after: Option<discard_events::DiscardAfter>,
@@ -3001,6 +3002,7 @@ impl Game {
         if changed.is_empty() || self.state.tap_sources.is_empty() {
             return;
         }
+        self.queue_controlled_creature_tap_grants(changed);
         self.attached_tap_triggers(changed);
         let sources: Vec<_> = self
             .state
@@ -4559,6 +4561,7 @@ impl Game {
             remembered_draws: None,
             remembered_damage_players: None,
             remembered_objects: None,
+            remembered_copy_recipes: None,
             discard_after: None,
             optional_wheel: None,
             color_sequence: None,
@@ -4974,6 +4977,7 @@ impl Game {
                     | Instruction::AttachEquipmentGroupsReflexive { .. }
                     | Instruction::ReturnAllTargetsToHand
                     | Instruction::DestroyAllTargets
+                    | Instruction::DestroyTargetsRememberCopies { .. }
                     | Instruction::ReturnGraveyardTargetsToHandOrBattlefield { .. }
                     | Instruction::ReturnGraveyardTargetsAnimated { .. }
                     | Instruction::ExileAllTargetsLinkedToSource
@@ -4984,6 +4988,7 @@ impl Game {
                     | Instruction::ExchangeControlTargets
                     | Instruction::ExchangeControlTargetGroup(_)
                     | Instruction::MakeTargetsTreasureWhileSourceRemains
+                    | Instruction::MakeTargetsTreasure
                     | Instruction::BlinkFollowingPublicMove { all_groups: true }
                     | Instruction::DestroyTargetsThenSourceCountersIfOwnCreature { .. }
                     | Instruction::CopyTargetSpell { .. }
@@ -5295,7 +5300,11 @@ impl Game {
                     event,
                     ability,
                     once,
-                } => self.schedule_turn_callback(&item, event, ability, once, None),
+                } => {
+                    let expiry = (event == TurnCallbackEvent::AnyCreatureBlocks)
+                        .then_some(TurnCallbackExpiry::EndOfTurn(self.state.turn));
+                    self.schedule_turn_callback(&item, event, ability, once, expiry);
+                }
                 Instruction::ScheduleCastTriggerUntilEndOfNextTurn { ability } => {
                     self.schedule_turn_callback(
                         &item,
@@ -5500,6 +5509,9 @@ impl Game {
                 Instruction::GiveGift => self.give_gift(&item),
                 Instruction::ReturnSpellToHand => self.return_targeted_spells_to_hand(&item),
                 Instruction::ProhibitCastingThisTurn => self.state.casting_prohibited = true,
+                Instruction::ProhibitControllerCastingThisTurn => {
+                    self.state.player_casting_prohibited[item.controller.index()] = true;
+                }
                 Instruction::HarnessSource => {
                     if self.on_battlefield(
                         item.source
@@ -10557,6 +10569,9 @@ impl Game {
                     spec,
                     characteristic_layers::AnimationTypeMode::AddCreature,
                 ),
+                Instruction::AnimateTargetsWhileSourceRemains { artifact, base } => {
+                    self.animate_targets_while_source_remains(&item, artifact, base)
+                }
                 Instruction::AnimateTargetsUntilNextTurn {
                     creature_types,
                     base,
@@ -11599,6 +11614,15 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::SelectLibraryToRememberEntryCount { effect, kinds } => {
+                    if self.start_library_selection_completion(
+                        &item,
+                        effect,
+                        library_selection::LibrarySelectionCompletion::RememberEnteredCount(kinds),
+                    ) {
+                        return;
+                    }
+                }
                 Instruction::SelectLibrary(spec) => {
                     if self.start_library_selection(&item, spec) {
                         return;
@@ -12027,6 +12051,24 @@ impl Game {
                 } => {
                     let amount = self.item_amount(amount, &item);
                     self.create_tokens(item.controller, token, amount, tapped);
+                }
+                Instruction::CreateTokensScaledRememberEntrants {
+                    token,
+                    amount,
+                    tapped,
+                } => {
+                    let amount = self.item_amount(amount, &item);
+                    self.state.resolving.as_mut().unwrap().remembered_objects = None;
+                    self.stage_token_creation(
+                        item.controller,
+                        token,
+                        amount,
+                        tapped,
+                        replacements::TokenCompletion::RememberEntrants,
+                    );
+                }
+                Instruction::DestroyCreaturesExceptRemembered => {
+                    self.destroy_creatures_except_remembered();
                 }
                 Instruction::CreateTokensRepeated { token, amount }
                 | Instruction::CreateTokensRepeatedEnteringWithCounters { token, amount, .. } => {
@@ -14614,13 +14656,7 @@ impl Game {
                     }
                 }
                 Instruction::Proliferate(amount) => {
-                    let count = self.amount_value(
-                        amount,
-                        item.source
-                            .expect("instruction requires an object source")
-                            .object,
-                        item.controller,
-                    );
+                    let count = self.item_amount(amount, &item);
                     self.start_proliferate(item.controller, count);
                 }
                 Instruction::RemoveAllCounters => {
@@ -14860,6 +14896,12 @@ impl Game {
                 }
                 Instruction::MakeTargetsTreasureWhileSourceRemains => {
                     self.resolve_source_linked_effect(&item, SourceLinkedEffectKind::Treasure);
+                }
+                Instruction::MakeTargetsTreasure => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::TreasureForIncarnation,
+                    );
                 }
                 Instruction::GrantTargetHexproofUntilSourceLeaves => {
                     self.resolve_source_linked_effect(&item, SourceLinkedEffectKind::GrantHexproof);
@@ -15373,6 +15415,12 @@ impl Game {
                 }
                 Instruction::DestroyAllTargets => {
                     self.destroy_targets_outcome(&item.targets);
+                }
+                Instruction::DestroyTargetsRememberCopies { minimum_x } => {
+                    self.destroy_targets_remember_copies(&item, minimum_x);
+                }
+                Instruction::CreateRememberedCopiesThenCleanup { keywords, cleanup } => {
+                    self.create_remembered_copies(&item, keywords, cleanup);
                 }
                 Instruction::ExileAllTargets => {
                     let mut seen = std::collections::BTreeSet::new();
