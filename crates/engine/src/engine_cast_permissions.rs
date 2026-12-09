@@ -1,6 +1,6 @@
 //! Exact, owned graveyard permissions and hand-only alternative casting costs.
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{CastFilter, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Default)]
@@ -14,6 +14,7 @@ pub(super) struct OriginAlternative {
     pub library_top: Option<LibraryTopCastPermission>,
     pub origin_discard: bool,
     pub exact_paid_resolution_offer: bool,
+    pub limited_free_library_top: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -44,10 +45,13 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
 impl Card {
     pub(super) fn has_own_turn_free_hand_cast(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
-            group
-                .fragments
-                .iter()
-                .any(|f| matches!(f, StaticAbilityFragment::OwnTurnFreeHandInstantSorcery))
+            group.fragments.iter().any(|f| {
+                matches!(
+                    f,
+                    StaticAbilityFragment::OwnTurnFreeHandInstantSorcery
+                        | StaticAbilityFragment::OwnTurnFreeHandOrLibraryTop
+                )
+            })
         })
     }
     pub(super) fn has_creature_count_free_hand_cast(self) -> bool {
@@ -73,21 +77,24 @@ impl Card {
 impl Game {
     /// The source is already on the stack when casting restrictions are checked.
     pub(super) fn spell_origin_prohibited(&self, card: CardId, definition: Card) -> bool {
-        if !matches!(
+        let restricted_origin = matches!(
             self.state.objects[card as usize].zone,
             Zone::Graveyard | Zone::Exile
-        ) || self.spell_face_kinds(self.object_ref(card), definition) & 1 != 0
+        );
+        if (!restricted_origin && !self.state.noncreature_casting_prohibited)
+            || self.spell_face_kinds(self.object_ref(card), definition) & 1 != 0
         {
             return false;
         }
-        self.state.static_sources.iter().any(|&source| {
-            self.active_rule_fragment(source, |fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
-                )
+        self.state.noncreature_casting_prohibited
+            || self.state.static_sources.iter().any(|&source| {
+                self.active_rule_fragment(source, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
+                    )
+                })
             })
-        })
     }
     pub(super) fn spell_graveyard_requirement_holds(
         &self,
@@ -121,7 +128,9 @@ impl Game {
             >= minimum
     }
 
-    pub(super) fn limited_free_hand_permissions(&self, player: Player) -> Vec<ObjectRef> {
+    /// Each unused permission and whether it covers all hand and library-top
+    /// spells. The narrower alternative covers only instants and sorceries in hand.
+    pub(super) fn limited_free_hand_permissions(&self, player: Player) -> Vec<(ObjectRef, bool)> {
         if player != self.state.active {
             return Vec::new();
         }
@@ -131,19 +140,88 @@ impl Game {
             .filter_map(|&id| {
                 let object = &self.state.objects[id as usize];
                 let reference = self.object_ref(id);
-                (object.controller == player
-                    && object.zone == Zone::Battlefield
-                    && object.card.has_own_turn_free_hand_cast()
-                    && self.printed_abilities_available(id)
-                    && self
+                if object.controller != player
+                    || object.zone != Zone::Battlefield
+                    || !object.card.has_own_turn_free_hand_cast()
+                    || self
                         .state
                         .used_free_hand_permissions
                         .as_ref()
-                        .is_none_or(|rows| !rows.contains(&reference)))
-                .then_some(reference)
+                        .is_some_and(|rows| rows.contains(&reference))
+                {
+                    return None;
+                }
+                let hand_or_top = self.active_rule_fragment(id, |fragment| {
+                    matches!(fragment, StaticAbilityFragment::OwnTurnFreeHandOrLibraryTop)
+                });
+                (hand_or_top
+                    || self.active_rule_fragment(id, |fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::OwnTurnFreeHandInstantSorcery
+                        )
+                    }))
+                .then_some((reference, hand_or_top))
             })
             .collect()
     }
+    pub(super) fn visit_limited_free_casts(
+        &self,
+        player: Player,
+        id: CardId,
+        sorcery: bool,
+        permissions: &[(ObjectRef, bool)],
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let card = &self.state.objects[id as usize];
+        let from_top = card.zone == Zone::Library && self.top_library_card(player) == Some(id);
+        if permissions.is_empty() || !card.is_card() || (card.zone != Zone::Hand && !from_top) {
+            return false;
+        }
+        for face in CastFace::choices(card.card) {
+            let Some(definition) = face.definition(card.card).filter(|d| !d.is_land()) else {
+                continue;
+            };
+            let narrow = !from_top && CastFilter::InstantSorcery.matches(definition);
+            if !narrow && !permissions.iter().any(|&(_, hand_or_top)| hand_or_top) {
+                continue;
+            }
+            for flash_surcharge in [false, true] {
+                if !self.permitted_cast_with_alternative(
+                    player,
+                    id,
+                    CastMethod::Free,
+                    face,
+                    sorcery,
+                    flash_surcharge,
+                    None,
+                    None,
+                    None,
+                    false,
+                    OriginAlternative {
+                        limited_free_library_top: from_top,
+                        ..OriginAlternative::default()
+                    },
+                ) {
+                    continue;
+                }
+                for &(permission, hand_or_top) in permissions {
+                    if (hand_or_top || narrow)
+                        && emit(Action::AnnounceFreeFromPermission {
+                            card: id,
+                            face,
+                            flash_surcharge,
+                            permission,
+                        })
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
     pub(super) fn use_free_hand_permission(&mut self, permission: ObjectRef) {
         let used = self
             .state
@@ -779,6 +857,7 @@ impl Game {
             library_top,
             origin_discard,
             exact_paid_resolution_offer,
+            limited_free_library_top,
         } = alternative;
         let source_alternative = method.allows_printed_alternative() && mana_base.is_some();
         let object = &self.state.objects[card as usize];
@@ -1062,6 +1141,7 @@ impl Game {
         }
         if object.zone == Zone::Library
             && library_top.is_none()
+            && !limited_free_library_top
             && method != CastMethod::LibraryLife
             && self.state.resolving.is_none()
             && !scalar_x

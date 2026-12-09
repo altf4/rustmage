@@ -1,5 +1,14 @@
 //! Exact-object target exile and independent owner/controller play permissions.
 use super::*;
+use std::num::NonZeroU32;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) enum Beneficiary {
+    Controller,
+    Owner {
+        opponent_surcharge: Option<NonZeroU32>,
+    },
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn airbend_targets(&mut self, item: &SpellView) {
@@ -59,7 +68,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         expiry: ExilePlayExpiry,
-        owners: bool,
+        beneficiary: Beneficiary,
         include_top: bool,
     ) {
         let mut ids: Vec<_> = item
@@ -91,13 +100,22 @@ impl Game {
                 && !event.before.is_token()
                 && !self.state.objects[event.after.card as usize].is_spell_copy()
             {
-                let player = if owners {
-                    event.before.owner
-                } else {
-                    item.controller
-                };
                 for exiled in event.objects_after() {
-                    self.grant_exile_play_permission_with_expiry(player, exiled, None, expiry);
+                    let (player, surcharge) = match beneficiary {
+                        Beneficiary::Controller => (item.controller, None),
+                        Beneficiary::Owner { opponent_surcharge } => {
+                            let owner = self.state.objects[exiled.card as usize].owner;
+                            (
+                                owner,
+                                opponent_surcharge.filter(|_| owner != item.controller),
+                            )
+                        }
+                    };
+                    if let Some(permission) =
+                        self.grant_exile_play_permission_with_expiry(player, exiled, None, expiry)
+                    {
+                        permission.play_surcharge = surcharge;
+                    }
                 }
             }
         }

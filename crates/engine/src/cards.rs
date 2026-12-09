@@ -3853,6 +3853,8 @@ pub enum Instruction {
     GiveGift,
     ReturnSpellToHand,
     ProhibitCastingThisTurn,
+    /// All players are barred from casting noncreature spells through cleanup.
+    ProhibitNoncreatureCastingThisTurn,
     /// The resolving controller cannot cast any more spells until cleanup.
     ProhibitControllerCastingThisTurn,
     PlayerHexproofThisTurn,
@@ -6177,6 +6179,9 @@ pub enum Instruction {
     ExileTargetsAndTopPlayForOwners,
     /// Each physical card exiled this way can be played by its owner until it leaves exile.
     ExileTargetsPlayForOwnersWhileExiled,
+    /// The owner may play each exact exiled card. Opposing owners pay the
+    /// surcharge only for spells cast using this permission.
+    ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
     ExileUntilSourceLeaves,
     /// Save the number of creatures exiled this way with last-known power at most this value.
     ExileUntilSourceLeavesRememberPowerAtMost(i32),

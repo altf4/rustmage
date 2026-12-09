@@ -311,6 +311,8 @@ pub enum StaticAbilityFragment {
         ability: u16,
     },
     OwnTurnFreeHandInstantSorcery,
+    /// One spell across hand and library top each own turn, per permanent.
+    OwnTurnFreeHandOrLibraryTop,
     HandMiracle {
         filter: CastFilter,
         ability: u16,

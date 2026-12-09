@@ -3585,6 +3585,7 @@ struct State {
     #[allow(clippy::box_collection)]
     temporary_controls: Option<Box<Vec<TemporaryControlView>>>,
     casting_prohibited: bool,
+    noncreature_casting_prohibited: bool,
     player_casting_prohibited: [bool; 2],
     damage_prevention_prohibited: bool,
     #[allow(clippy::box_collection)]
@@ -4557,6 +4558,8 @@ pub struct Observation {
     pub animations: Vec<AnimationView>,
     pub temporary_controls: Vec<TemporaryControlView>,
     pub casting_prohibited: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub noncreature_casting_prohibited: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibit_opponent_nonhand_casts: Option<[bool; 2]>,
     pub damage_prevention_prohibited: bool,
@@ -5126,6 +5129,7 @@ impl Game {
                 controls: None,
                 temporary_controls: None,
                 casting_prohibited: false,
+                noncreature_casting_prohibited: false,
                 player_casting_prohibited: [false; 2],
                 damage_prevention_prohibited: false,
                 replacements: None,
@@ -6940,6 +6944,10 @@ impl Game {
                         Zone::Library => {
                             self.has_library_spell_face(actor, card)
                                 || self.can_play_static_land(actor, card)
+                                || (limited_hand_casts
+                                    .iter()
+                                    .any(|&(_, hand_or_top)| hand_or_top)
+                                    && self.top_library_card(actor) == Some(card))
                         }
                         Zone::Exile => {
                             plotted = sorcery && self.has_plotted_permission(actor, card);
@@ -7218,38 +7226,19 @@ impl Game {
                                 }
                             }
                         }
-                        if obj.zone == Zone::Hand && obj.is_card() && !limited_hand_casts.is_empty()
-                        {
-                            for face in CastFace::choices(obj.card) {
-                                let definition = face.definition(obj.card);
-                                if !definition.is_some_and(|d| {
-                                    crate::cards::CastFilter::InstantSorcery.matches(d)
-                                }) {
-                                    continue;
-                                }
-                                for flash_surcharge in [false, true] {
-                                    if self.permitted_cast_available(
-                                        actor,
-                                        card,
-                                        CastMethod::Free,
-                                        face,
-                                        sorcery,
-                                        flash_surcharge,
-                                    ) {
-                                        for &permission in &limited_hand_casts {
-                                            if emit(Action::AnnounceFreeFromPermission {
-                                                card,
-                                                face,
-                                                flash_surcharge,
-                                                permission,
-                                            }) {
-                                                return true;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    }
+                    if !limited_hand_casts.is_empty()
+                        && self.visit_limited_free_casts(
+                            actor,
+                            card,
+                            sorcery,
+                            &limited_hand_casts,
+                            &mut emit,
+                        )
+                    {
+                        return true;
+                    }
+                    if !casting_prohibited && !obj.is_token() && !obj.card.is_land() {
                         if self.self_graveyard_cost_route_available(actor, card, sorcery)
                             && emit(Action::AnnounceGraveyardAdditionalCosts { card })
                         {
@@ -12915,6 +12904,7 @@ impl Game {
             rules.cannot_block_this_turn = [false; 2];
         }
         self.state.casting_prohibited = false;
+        self.state.noncreature_casting_prohibited = false;
         self.state.player_casting_prohibited = [false; 2];
         self.state.damage_prevention_prohibited = false;
         self.expire_source_prevention();
@@ -13705,6 +13695,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.chosen_creature_links.clone()),
             casting_prohibited: self.casting_prohibited_for(viewer),
+            noncreature_casting_prohibited: s.noncreature_casting_prohibited,
             prohibit_opponent_nonhand_casts: s.roles.as_ref().and_then(|roles| {
                 roles
                     .prohibit_opponent_nonhand_casts

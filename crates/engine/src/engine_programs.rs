@@ -5576,6 +5576,9 @@ impl Game {
                 Instruction::GiveGift => self.give_gift(&item),
                 Instruction::ReturnSpellToHand => self.return_targeted_spells_to_hand(&item),
                 Instruction::ProhibitCastingThisTurn => self.state.casting_prohibited = true,
+                Instruction::ProhibitNoncreatureCastingThisTurn => {
+                    self.state.noncreature_casting_prohibited = true;
+                }
                 Instruction::ProhibitControllerCastingThisTurn => {
                     self.state.player_casting_prohibited[item.controller.index()] = true;
                 }
@@ -12686,14 +12689,38 @@ impl Game {
                     } else {
                         ExilePlayExpiry::Turn(self.state.turn)
                     };
-                    self.exile_targets_play(&item, expiry, false, false)
+                    self.exile_targets_play(
+                        &item,
+                        expiry,
+                        target_exile_play::Beneficiary::Controller,
+                        false,
+                    )
                 }
-                Instruction::ExileTargetsAndTopPlayForOwners => {
-                    self.exile_targets_play(&item, ExilePlayExpiry::EndOfNextTurn, true, true)
-                }
-                Instruction::ExileTargetsPlayForOwnersWhileExiled => {
-                    self.exile_targets_play(&item, ExilePlayExpiry::WhileExiled, true, false)
-                }
+                Instruction::ExileTargetsAndTopPlayForOwners => self.exile_targets_play(
+                    &item,
+                    ExilePlayExpiry::EndOfNextTurn,
+                    target_exile_play::Beneficiary::Owner {
+                        opponent_surcharge: None,
+                    },
+                    true,
+                ),
+                Instruction::ExileTargetsPlayForOwnersWhileExiled => self.exile_targets_play(
+                    &item,
+                    ExilePlayExpiry::WhileExiled,
+                    target_exile_play::Beneficiary::Owner {
+                        opponent_surcharge: None,
+                    },
+                    false,
+                ),
+                Instruction::ExileTargetsPlayForOwnersWithOpponentSurcharge(surcharge) => self
+                    .exile_targets_play(
+                        &item,
+                        ExilePlayExpiry::WhileExiled,
+                        target_exile_play::Beneficiary::Owner {
+                            opponent_surcharge: Some(surcharge),
+                        },
+                        false,
+                    ),
                 Instruction::ExileDepartedSource => {
                     self.exile_departed_source(&item);
                 }
