@@ -9,6 +9,7 @@ mod mkm_cases_engine;
 mod mkm_cloak_engine;
 mod mkm_cloak_shuffle_engine;
 mod mkm_colorless_counters_engine;
+mod mkm_colorless_protection_engine;
 mod mkm_combat_events_engine;
 mod mkm_combat_requirements_engine;
 mod mkm_continuous_mana_engine;

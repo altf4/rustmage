@@ -151,6 +151,7 @@ pub enum DamagePreventionKind {
     ThisTurn,
     ControlledCreaturesThisTurn(u64),
     CreatureSourcesThisTurn(u64),
+    ProtectionColorless,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -1942,6 +1943,9 @@ impl Game {
             }
             if keywords.contains(Keywords::PROTECTION_EVERYTHING) {
                 add(DamagePreventionKind::ProtectionEverything);
+            }
+            if keywords.contains(Keywords::PROTECTION_COLORLESS) && event.source.facts.colors == 0 {
+                add(DamagePreventionKind::ProtectionColorless);
             }
             if keywords.contains(Keywords::PROTECTION_OPPONENTS)
                 && self.state.objects[id as usize].controller != event.source.controller

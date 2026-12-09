@@ -9575,6 +9575,7 @@ impl Keywords {
     pub const HEXPROOF_MULTICOLORED: Self = Self(1u64 << 51);
     /// A removable ability that uses toughness for combat damage assignment.
     pub const COMBAT_DAMAGE_BY_TOUGHNESS: Self = Self(1u64 << 52);
+    pub const PROTECTION_COLORLESS: Self = Self(1u64 << 53);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(
@@ -9603,10 +9604,15 @@ impl Keywords {
     pub(crate) const fn protection_colors(self) -> u8 {
         ((self.0 >> 32) & 31) as u8
     }
+    pub(crate) fn has_qualified_protection(self) -> bool {
+        self.protection_colors() != 0
+            || self.intersects(Self::PROTECTION_INSTANT_SORCERY.union(Self::PROTECTION_COLORLESS))
+    }
     /// CR702.16 checks the source's qualities, independently of its controller.
     pub(crate) fn protects_from(self, colors: u8, kinds: u16) -> bool {
         self.contains(Self::PROTECTION_EVERYTHING)
             || self.protection_colors() & colors != 0
+            || (self.contains(Self::PROTECTION_COLORLESS) && colors == 0)
             || (self.contains(Self::PROTECTION_INSTANT_SORCERY) && kinds & (4 | 8) != 0)
     }
     pub(crate) fn protects_from_controller(self, colors: u8, kinds: u16, opponent: bool) -> bool {

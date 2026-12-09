@@ -2459,26 +2459,21 @@ impl Game {
         }
     }
 
-    fn target_source_qualities(
+    fn target_source_qualities<W: CharacteristicWorld + ?Sized>(
         &self,
+        world: &W,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> Option<(u8, u16)> {
         let qualification = self.target_source_context(source, qualification);
         let source = qualification.map_or(source, |q| q.reference);
-        let current = self
-            .state
-            .objects
-            .get(source.card as usize)
-            .filter(|o| o.generation == source.generation);
         if let Some(definition) = qualification.and_then(|q| q.spell) {
             // A spell uses its chosen face even in preflight, before it reaches the stack.
             Some((definition.colors(), definition.kind_mask()))
-        } else if let Some(current) = current {
-            Some((
-                ability_world::CharacteristicWorld::colors(self, source.card),
-                self.object_kinds(source.card, current),
-            ))
+        } else if self.state.objects.get(source.card as usize).is_some()
+            && world.reference(source.card) == source
+        {
+            Some((world.colors(source.card), world.kinds(source.card)))
         } else {
             qualification.and_then(|q| {
                 q.target_lki
@@ -2926,10 +2921,9 @@ impl Game {
                     keywords.contains(Keywords::PROTECTION_EVERYTHING)
                         || (obj.controller != controller
                             && keywords.contains(Keywords::PROTECTION_OPPONENTS))
-                        || (keywords.protection_colors() != 0
-                            || keywords.contains(Keywords::PROTECTION_INSTANT_SORCERY))
+                        || keywords.has_qualified_protection()
                             && self
-                                .target_source_qualities(source, qualification)
+                                .target_source_qualities(world, source, qualification)
                                 .is_some_and(|(colors, kinds)| {
                                     keywords.protects_from(colors, kinds)
                                 })
