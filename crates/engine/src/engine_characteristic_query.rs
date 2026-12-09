@@ -362,12 +362,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 .capacity("scaled group toughness exhausted"),
                         };
                     }
-                    if let StaticAbilityFragment::ControlledCreaturesWithCounterBonus {
-                        kind,
-                        stats: bonus,
-                    } = *fragment
+                    let controlled_bonus = match *fragment {
+                        StaticAbilityFragment::ControlledCreaturesWithCounterBonus {
+                            kind,
+                            stats,
+                        } if self.counter_amounts(id).get(kind) != 0 => Some(stats),
+                        StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus {
+                            maximum,
+                            stats,
+                        } if self.world.mana_value(id) <= maximum => Some(stats),
+                        _ => None,
+                    };
+                    if let Some(bonus) = controlled_bonus
                         && object.controller == self.object(id).controller
-                        && self.counter_amounts(id).get(kind) != 0
                         && self.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
                         })

@@ -864,6 +864,11 @@ pub enum StaticAbilityFragment {
         filters: &'static [CreatureFilter],
         stats: Stats,
     },
+    /// A live creature anthem using the recipient's effective mana value.
+    ControlledCreaturesWithManaValueAtMostBonus {
+        maximum: u64,
+        stats: Stats,
+    },
     ControlledCreaturesWithCounterBonus {
         kind: CounterKind,
         stats: Stats,
