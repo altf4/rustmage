@@ -70,6 +70,9 @@ fn gwenna_and_battery_bearer_check_actual_cast_characteristics() {
     assert!(g.object_view(bear).tapped);
     let spell = put(&mut g, p, "Rust Goliath", Zone::Hand);
     cast(&mut g, spell, None);
+    while matches!(g.state.pending, Pending::ManaLotSpend { .. }) {
+        choose(&mut g, |a| matches!(a, Action::ChooseManaLotSpend { .. }));
+    }
     while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
         choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
     }
@@ -232,7 +235,7 @@ fn tawnos_and_urza_create_distinct_copiable_artifacts() {
         .unwrap();
     assert_eq!(copy.kinds & 17, 17);
     let urza = put(&mut g, p, "Urza, Prince of Kroog", Zone::Battlefield);
-    let pick = put(&mut g, p, "Candy Trail", Zone::Battlefield);
+    let pick = put(&mut g, p, "Goldvein Pick", Zone::Battlefield);
     activate(&mut g, urza, 0, Some(Target::Card(pick)));
     settle(&mut g);
     let soldier = g
@@ -241,11 +244,11 @@ fn tawnos_and_urza_create_distinct_copiable_artifacts() {
         .into_iter()
         .find(|o| {
             o.zone == Zone::Battlefield
-                && o.card == Card::from_name("Candy Trail").unwrap()
+                && o.card == Card::from_name("Goldvein Pick").unwrap()
                 && o.is_token()
         })
         .unwrap();
-    assert!(soldier.has_subtype("Soldier") && soldier.has_subtype("Food"));
+    assert!(soldier.has_subtype("Soldier") && soldier.has_subtype("Equipment"));
     assert_eq!(stats(&g, soldier.id), (3, 3));
     assert_eq!(
         g.copiable_recipe(g.object_ref(soldier.id)).exceptions.base,
