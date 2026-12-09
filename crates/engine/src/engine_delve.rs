@@ -132,6 +132,10 @@ impl Game {
         let Some(frame) = &mut a.convoke else {
             return;
         };
+        if !frame.selected.is_empty() {
+            a.item
+                .record_convokers(frame.selected.iter().map(|choice| choice.object).collect());
+        }
         let taps = frame
             .objects()
             .iter()

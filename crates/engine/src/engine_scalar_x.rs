@@ -594,6 +594,9 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .map_or(0, |event| u128::from(event.cave_mana_spent)),
+            AmountValue::ConvokingCreatures => {
+                u128::from(item.convokers().map_or(0, |objects| objects.len() as u64))
+            }
             AmountValue::CastSpellManaValue => item
                 .cast_event
                 .as_ref()

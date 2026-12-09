@@ -118,11 +118,16 @@ pub struct ManaSourcePayment {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub(super) struct SpellManaProvenance {
     pub sources: Vec<ManaSourcePayment>,
+    pub convokers: Option<SharedVec<ObjectRef>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellManaProvenance {
     pub(super) fn owned_bytes(&self) -> usize {
-        std::mem::size_of::<Self>() + self.sources.len() * std::mem::size_of::<ManaSourcePayment>()
+        std::mem::size_of::<Self>()
+            + self.sources.len() * std::mem::size_of::<ManaSourcePayment>()
+            + self.convokers.as_ref().map_or(0, |objects| {
+                objects.len() * std::mem::size_of::<ObjectRef>()
+            })
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

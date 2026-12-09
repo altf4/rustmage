@@ -322,6 +322,7 @@ impl Game {
                     shuffled_in_place: false,
                     revealed_by_move: false,
                     cast_event: None,
+                    convokers: None,
                     entry_counter_player: Some(controller),
                     graveyard_observers: None,
                     returned_hand_observers: None,

@@ -824,6 +824,12 @@ impl FundingState<'_> {
                 EntryCounterAmount::ManaSpent => m
                     .cast_payment
                     .map_or(0, |mana| mana.into_iter().map(u64::from).sum()),
+                EntryCounterAmount::PerConvokingCreature(n) => m
+                    .convokers
+                    .as_ref()
+                    .map_or(0, |objects| objects.len() as u64)
+                    .checked_mul(u64::from(n))
+                    .capacity("entry counter amount exhausted"),
                 EntryCounterAmount::IfNotCastOrZero(n) => {
                     if m.cast_payment.is_none_or(|p| p == [0; 6]) {
                         u64::from(n)

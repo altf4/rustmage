@@ -5787,6 +5787,8 @@ pub enum Instruction {
     DoubleCounters,
     /// Add exactly one of every currently present kind to a permanent or player.
     AddOneOfEachCounterKind,
+    /// Put one counter on each surviving exact permanent that convoked the entrant.
+    PutCountersOnConvokers(CounterKind),
     /// Give the exact source keyword counters only for current target keywords it lacks.
     GainMissingTargetKeywordCounters,
     DoubleCounterKind {
@@ -6309,6 +6311,8 @@ pub enum AmountValue {
     NoncreatureSpellsCastByCastingPlayer,
     /// Actual mana from Cave sources paid for this cast, including additional mana.
     CaveManaSpent,
+    /// Count actual creatures tapped for the event's cast.
+    ConvokingCreatures,
     /// The value of the completed discovery that caused this trigger.
     DiscoverEventAmount,
     /// The value of the most recent discovery minus its found card's mana value.
@@ -6897,6 +6901,8 @@ pub enum EntryCounterAmount {
     ColorsSpentKind(CounterKind),
     /// Actual paid mana of a cast entrant, zero for a noncast entry.
     ManaSpent,
+    /// Number of +1/+1 counters per creature that convoked the entrant.
+    PerConvokingCreature(u16),
     IfNotCastOrZero(u16),
     Fixed(u16),
     /// A mixed set of fixed counters placed as one entry event.

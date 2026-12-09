@@ -100,6 +100,7 @@ pub(super) struct EntryMove {
     pub cast_for_impending: bool,
     pub linked_cast_exile: [Option<ObjectRef>; 2],
     pub cast_event: Option<Box<CastPaymentEvent>>,
+    pub convokers: Option<SharedVec<ObjectRef>>,
     /// Additive type effect following the exact spell into the prospective entry.
     pub cast_added_creature_types: &'static [&'static str],
     /// Explicit origin of an actual spell cast; absent for reanimation/put effects.
@@ -436,6 +437,7 @@ impl EntryMove {
             cast_for_impending: false,
             linked_cast_exile: [None; 2],
             cast_event: None,
+            convokers: None,
             cast_added_creature_types: &[],
             cast_origin: None,
             warp_controller: None,
@@ -1006,13 +1008,7 @@ impl Game {
         movement.counters = self.pre_entry_counters_with_payment(
             &movement.before,
             movement.destination,
-            movement.cast_payment,
-            movement.controller,
-            movement.x,
-            movement
-                .cast_event
-                .as_ref()
-                .and_then(|cast| cast.web_slinging_return_mana_value),
+            Some(movement),
         );
         if movement.destination == Zone::Battlefield && movement.battle_protector.is_none() {
             movement
@@ -1103,20 +1099,20 @@ impl Game {
                     }))
     }
     pub(super) fn pre_entry_counters(&self, before: &ObjectView, destination: Zone) -> Counters {
-        self.pre_entry_counters_with_payment(before, destination, None, before.controller, 0, None)
+        self.pre_entry_counters_with_payment(before, destination, None)
     }
     fn pre_entry_counters_with_payment(
         &self,
         before: &ObjectView,
         destination: Zone,
-        payment: Option<Mana>,
-        controller: Player,
-        x: u32,
-        returned_mana_value: Option<u64>,
+        movement: Option<&EntryMove>,
     ) -> Counters {
         if destination != Zone::Battlefield {
             return Counters::default();
         }
+        let payment = movement.and_then(|movement| movement.cast_payment);
+        let controller = movement.map_or(before.controller, |movement| movement.controller);
+        let x = movement.map_or(0, |movement| movement.x);
         let mut counters = before.card.enters_counters();
         if let Some((kind, maximum)) = before.card.x_complement_entry_counters() {
             counters.add(kind, u64::from(maximum.saturating_sub(x)));
@@ -1157,6 +1153,11 @@ impl Game {
                     EntryCounterAmount::ManaSpent => {
                         payment.map_or(0, |mana| mana.into_iter().map(u64::from).sum())
                     }
+                    EntryCounterAmount::PerConvokingCreature(n) => movement
+                        .and_then(|movement| movement.convokers.as_ref())
+                        .map_or(0, |objects| objects.len() as u64)
+                        .checked_mul(u64::from(n))
+                        .capacity("entry counter amount exhausted"),
                     EntryCounterAmount::IfNotCastOrZero(n) => {
                         if payment.is_none_or(|p| p == [0; 6]) {
                             u64::from(n)
@@ -1175,9 +1176,10 @@ impl Game {
                         }
                         continue;
                     }
-                    EntryCounterAmount::WebSlingingReturnedManaValue => {
-                        returned_mana_value.unwrap_or(0)
-                    }
+                    EntryCounterAmount::WebSlingingReturnedManaValue => movement
+                        .and_then(|movement| movement.cast_event.as_deref())
+                        .and_then(|cast| cast.web_slinging_return_mana_value)
+                        .unwrap_or(0),
                     EntryCounterAmount::Stat(value) => {
                         u64::try_from(self.stat_value(value, before.reference, controller).max(0))
                             .capacity("entry counter amount exhausted")
@@ -1495,6 +1497,7 @@ impl Game {
                 ghost_results.push((event.after, source));
             }
             event.cast_event = movement.cast_event;
+            event.convokers = movement.convokers;
             if event.moved && event.destination == Zone::Battlefield && movement.sneak_paid {
                 self.record_sneak_entry(event.after);
             }

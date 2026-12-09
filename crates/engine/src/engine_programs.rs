@@ -1495,6 +1495,13 @@ impl Game {
                     if same {
                         self.state.pending_triggers.last_mut().unwrap().cast_event =
                             event.cast_event.clone();
+                        if let Some(convokers) = &event.convokers {
+                            self.state
+                                .pending_triggers
+                                .last_mut()
+                                .unwrap()
+                                .record_convokers(convokers.clone());
+                        }
                     }
                     self.bind_stat_subject(event.after, ability.program);
                     self.bind_entering_conniver(&entered, ability.program);
@@ -4147,6 +4154,7 @@ impl Game {
                             _ => movement.attachment = target.object,
                         }
                         movement.cast_event = item.actual_cast_event().map(Box::new);
+                        movement.convokers = item.convokers().cloned();
                         movement.cast_payment =
                             item.cast.filter(|_| !item.is_copy).map(|c| c.payment);
                         movement.cast_origin =
@@ -4183,6 +4191,7 @@ impl Game {
                             // object still has the selected half until the move.
                             self.state.objects[source.id as usize].card = source.card;
                             movement.cast_event = item.actual_cast_event().map(Box::new);
+                            movement.convokers = item.convokers().cloned();
                             movement.cast_payment =
                                 item.cast.filter(|_| !item.is_copy).map(|c| c.payment);
                             movement.cast_origin =
@@ -4211,6 +4220,7 @@ impl Game {
                                         EntryCounterAmount::ColorsSpent
                                             | EntryCounterAmount::ColorsSpentKind(_)
                                             | EntryCounterAmount::ManaSpent
+                                            | EntryCounterAmount::PerConvokingCreature(_)
                                             | EntryCounterAmount::IfNotCastOrZero(_)
                                             | EntryCounterAmount::WebSlingingReturnedManaValue
                                     )
@@ -4240,6 +4250,7 @@ impl Game {
                                 item.cast.is_some_and(|c| c.method == CastMethod::Sneak);
                             movement.warp_controller = item.delayed_warp_controller();
                             movement.cast_event = item.actual_cast_event().map(Box::new);
+                            movement.convokers = item.convokers().cloned();
                             movement.cast_payment =
                                 item.cast.filter(|_| !item.is_copy).map(|c| c.payment);
                             movement.cast_origin =
@@ -4259,6 +4270,7 @@ impl Game {
                         } else {
                             let mut event = self.move_object_raw(source.id, Zone::Battlefield);
                             event.cast_event = item.actual_cast_event().map(Box::new);
+                            event.convokers = item.convokers().cloned();
                             event.was_cast = item.cast.is_some() && !item.is_copy;
                             event.cast_origin =
                                 item.cast.filter(|_| !item.is_copy).map(|cast| cast.origin);
@@ -13816,6 +13828,19 @@ impl Game {
                             replacements::ResumeMode::Program,
                         );
                     }
+                }
+                Instruction::PutCountersOnConvokers(kind) => {
+                    let changes = item
+                        .convokers()
+                        .into_iter()
+                        .flat_map(|objects| objects.iter().copied())
+                        .map(|object| {
+                            let mut counters = Counters::default();
+                            counters.add(kind, 1);
+                            (object, counters)
+                        })
+                        .collect();
+                    self.effect_counters(changes, ResumeMode::Program);
                 }
                 Instruction::AddOneOfEachCounterKind => {
                     let mut changes = Vec::new();

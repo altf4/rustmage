@@ -98,6 +98,29 @@ pub struct CastPaymentEvent {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
+    pub(super) fn record_mana_provenance(
+        &mut self,
+        provenance: Option<Box<mana_lots::SpellManaProvenance>>,
+    ) {
+        if let Some(prior) = &mut self.mana_provenance {
+            prior.sources = provenance.map_or_else(Vec::new, |paid| paid.sources);
+        } else {
+            self.mana_provenance = provenance;
+        }
+    }
+
+    pub(super) fn convokers(&self) -> Option<&SharedVec<ObjectRef>> {
+        self.mana_provenance
+            .as_ref()
+            .and_then(|spent| spent.convokers.as_ref())
+    }
+
+    pub(super) fn record_convokers(&mut self, convokers: SharedVec<ObjectRef>) {
+        self.mana_provenance
+            .get_or_insert_with(Box::default)
+            .convokers = Some(convokers);
+    }
+
     pub(super) fn cave_mana_spent(&self) -> u64 {
         self.mana_provenance
             .iter()

@@ -147,3 +147,83 @@ fn a_paid_cast_receipt_disqualifies_the_otherwise_eligible_whole_batch() {
         );
     }
 }
+
+#[test]
+fn convoke_receipts_drive_entry_counters_and_keep_exact_trigger_recipients() {
+    use rustmage_core::cards::authored::CardExtras;
+    use rustmage_core::engine::convoke::ConvokeContribution;
+    const RECEIVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        extras: &CardExtras {
+            has_convoke: true,
+            entry_counter_rules: &[EntryCounterRule {
+                guard: StepGuard::Always,
+                amount: EntryCounterAmount::PerConvokingCreature(2),
+            }],
+            ..CardExtras::EMPTY
+        },
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ConvokingCreatures),
+                Instruction::PutCountersOnConvokers(CounterKind::Flying),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RECEIVER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let survivor = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let returning = put(&mut game, p, "Llanowar Elves", Zone::Battlefield);
+    let remaining = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::BeginConvoke);
+    for (card, contribution) in [
+        (survivor, ConvokeContribution::Generic),
+        (returning, ConvokeContribution::Green),
+    ] {
+        let object = game.object_ref(card);
+        act(
+            &mut game,
+            Action::ChooseConvoker {
+                object,
+                contribution,
+            },
+        );
+    }
+    let before_pay = game.snapshot();
+    pay(&mut game);
+    assert_eq!(
+        game.state
+            .stack
+            .last()
+            .unwrap()
+            .convokers()
+            .unwrap()
+            .as_slice(),
+        [game.object_ref(survivor), game.object_ref(returning)]
+    );
+    let after_pay = game.snapshot();
+    game.restore(&before_pay).unwrap();
+    pay(&mut game);
+    assert_eq!(game.snapshot(), after_pay);
+    let before_departure = game.object_ref(returning);
+    game.move_object(returning, Zone::Graveyard);
+    game.move_object(returning, Zone::Battlefield);
+    assert_ne!(before_departure, game.object_ref(returning));
+    settle(&mut game);
+    assert_eq!(game.counter_count(spell, CounterKind::PlusOne), 4);
+    assert_eq!(game.state.players[p.index()].life, 22);
+    assert_eq!(game.counter_count(survivor, CounterKind::Flying), 1);
+    assert_eq!(game.counter_count(returning, CounterKind::Flying), 0);
+    assert_eq!(game.counter_count(remaining, CounterKind::Flying), 0);
+
+    game.move_object(spell, Zone::Graveyard);
+    game.move_object(spell, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.counter_count(spell, CounterKind::PlusOne), 0);
+    assert_eq!(game.state.players[p.index()].life, 22);
+}

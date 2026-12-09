@@ -3197,7 +3197,7 @@ impl Game {
         cast.payment = payment;
         cast.treasure_mana_spent |= outcome.treasure_spent;
         item.mana_copy_sources = outcome.copies;
-        item.mana_provenance = outcome.provenance;
+        item.record_mana_provenance(outcome.provenance);
     }
     pub(super) fn cast_preview(
         &self,
@@ -3917,7 +3917,7 @@ impl Game {
                 announcement.item.cast.as_mut().unwrap().treasure_mana_spent =
                     outcome.treasure_spent;
                 announcement.item.mana_copy_sources = outcome.copies;
-                announcement.item.mana_provenance = outcome.provenance;
+                announcement.item.record_mana_provenance(outcome.provenance);
                 announcement.item.cast.as_mut().unwrap().payment = payment;
                 if announcement.cast_costs.is_none() {
                     self.record_spell_waterbend_costs(&announcement);

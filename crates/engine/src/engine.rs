@@ -3854,6 +3854,7 @@ pub struct ZoneChange {
     /// The replacement that moved this object also revealed its identity.
     pub(super) revealed_by_move: bool,
     pub(super) cast_event: Option<Box<CastPaymentEvent>>,
+    pub(super) convokers: Option<SharedVec<ObjectRef>>,
     /// CR122.6a: intrinsic entry counters are put on by the incoming controller.
     pub(super) entry_counter_player: Option<Player>,
     pub(super) graveyard_observers: Option<std::sync::Arc<[ObjectView]>>,
@@ -9666,7 +9667,11 @@ impl Game {
                         .unwrap()
                         .treasure_mana_spent |= outcome.treasure_spent;
                     self.state.stack.last_mut().unwrap().mana_copy_sources = outcome.copies;
-                    self.state.stack.last_mut().unwrap().mana_provenance = outcome.provenance;
+                    self.state
+                        .stack
+                        .last_mut()
+                        .unwrap()
+                        .record_mana_provenance(outcome.provenance);
                     self.state
                         .stack
                         .last_mut()
@@ -11417,6 +11422,7 @@ impl Game {
                 shuffled_in_place: false,
                 revealed_by_move: false,
                 cast_event: None,
+                convokers: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -11476,6 +11482,7 @@ impl Game {
                 shuffled_in_place: false,
                 revealed_by_move: false,
                 cast_event: None,
+                convokers: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -11510,6 +11517,7 @@ impl Game {
                 shuffled_in_place: true,
                 revealed_by_move: shuffle == zone_replacements::ZoneShuffle::Reveal,
                 cast_event: None,
+                convokers: None,
                 entry_counter_player: None,
                 graveyard_observers: None,
                 returned_hand_observers: None,
@@ -12119,6 +12127,7 @@ impl Game {
             shuffled_in_place: false,
             revealed_by_move: plan.shuffle == Some(zone_replacements::ZoneShuffle::Reveal),
             cast_event: None,
+            convokers: None,
             entry_counter_player: (destination == Zone::Battlefield).then_some(entry_identity.0),
             graveyard_observers,
             returned_hand_observers,
