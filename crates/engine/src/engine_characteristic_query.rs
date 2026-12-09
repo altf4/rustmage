@@ -1485,9 +1485,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
         let evaluation = self.evaluation.as_ref()?;
         let object = &evaluation.result.objects[id as usize];
-        if !self.on_battlefield(id)
-            && !(self.object(id).zone == Zone::Graveyard && !object.grants.is_empty())
-        {
+        let graveyard_grant = self.object(id).zone == Zone::Graveyard && !object.grants.is_empty();
+        if !self.on_battlefield(id) && !graveyard_grant {
             return None;
         }
         Some(Box::new(AbilityAvailabilityView {

@@ -40,7 +40,7 @@ fn a_live_graveyard_activation_honors_zone_owner_ability_removal_and_grantor_ide
         "Prophetic Prism",
         Zone::Graveyard,
     );
-    let on_field = put(&mut game, player, "Prophetic Prism", Zone::Battlefield);
+    let on_field = put(&mut game, player, "Short Bow", Zone::Battlefield);
     let creature = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
     for wrong in [enemy, on_field, creature] {
         let action = grant(&game, wrong, first);
