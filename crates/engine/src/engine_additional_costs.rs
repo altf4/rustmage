@@ -1459,6 +1459,7 @@ impl Game {
             | EffectChoiceKind::BlightXCost
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+            | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
