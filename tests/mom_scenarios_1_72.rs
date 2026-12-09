@@ -2167,3 +2167,78 @@ fn jin_guards_the_transform_and_saga_resolves_draw_bounce_and_free_cast() {
     assert_eq!(game.maximum_hand_size(player), Some(7));
     assert_eq!(game.object_view(free_spell).zone, Zone::Battlefield);
 }
+fn pay_loyalty(game: &mut Game, card: CardId, ability: u16, target: Option<CardId>) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+    if let Some(target) = target {
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+    settle(game);
+}
+
+#[test]
+fn archangel_elspeth_uses_all_three_loyalty_abilities() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let elspeth = put(&mut game, player, "Archangel Elspeth", Zone::Hand);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let cheap = put(&mut game, player, "Hearthborn Battler", Zone::Graveyard);
+    let gear = put(&mut game, player, "Short Bow", Zone::Graveyard);
+    let land = put(&mut game, player, "Forest", Zone::Graveyard);
+    let costly = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let foreign = put(&mut game, player.other(), "Bear Cub", Zone::Graveyard);
+    cast(&mut game, elspeth, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(elspeth, CounterKind::Loyalty), 4);
+
+    let mut create = game.clone();
+    pay_loyalty(&mut create, elspeth, 0, None);
+    assert_eq!(create.counter_count(elspeth, CounterKind::Loyalty), 5);
+    let token = named_token(&create, "@token/mom-soldier-lifelink")[0];
+    assert_eq!(stats(&create, token), (1, 1));
+    assert!(create.object_view(token).has_subtype("Soldier"));
+    assert!(create.keywords(token).contains(Keywords::LIFELINK));
+
+    let mut upgrade = game.clone();
+    pay_loyalty(&mut upgrade, elspeth, 1, Some(bear));
+    assert_eq!(upgrade.counter_count(elspeth, CounterKind::Loyalty), 2);
+    assert_eq!(upgrade.counter_count(bear, CounterKind::PlusOne), 2);
+    assert!(upgrade.object_view(bear).has_subtype("Bear"));
+    assert!(upgrade.object_view(bear).has_subtype("Angel"));
+    assert!(upgrade.keywords(bear).contains(Keywords::FLYING));
+    upgrade.state.step = Step::End;
+    pass_pair(&mut upgrade);
+    assert!(upgrade.keywords(bear).contains(Keywords::FLYING));
+
+    reject(
+        &mut game,
+        Action::AnnounceActivate {
+            card: elspeth,
+            ability: 2,
+            counter_payment: Counters::default(),
+        },
+    );
+    game.add_counter(elspeth, CounterKind::Loyalty, 2);
+    pay_loyalty(&mut game, elspeth, 2, None);
+    assert_eq!(game.object_view(elspeth).zone, Zone::Graveyard);
+    for card in [cheap, gear] {
+        assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+    }
+    for card in [land, costly, foreign] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+}
