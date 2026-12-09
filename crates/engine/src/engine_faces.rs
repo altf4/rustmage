@@ -375,7 +375,7 @@ impl Game {
         self.apply_as_transform(object, controller);
         self.refresh_controllers_after(Some(control_watch));
         self.refresh_combat_battle_types();
-        self.queue_self_transform_triggers(object);
+        self.queue_transform_triggers([object]);
     }
     pub(super) fn transform_permanents(&mut self, objects: &[ObjectRef]) {
         if objects.is_empty() {
@@ -406,9 +406,7 @@ impl Game {
         }
         self.refresh_controllers_after(Some(control_watch));
         self.refresh_combat_battle_types();
-        for (object, _, _) in changes {
-            self.queue_self_transform_triggers(object);
-        }
+        self.queue_transform_triggers(changes.into_iter().map(|(object, _, _)| object));
     }
     fn change_permanent_face(&mut self, object: ObjectRef, other: Card) {
         let serial = self
@@ -495,14 +493,59 @@ impl Game {
         // The last opponent's loss ends a two-player game immediately.
         // These observed triggers never reach a priority window (CR 104.2a).
     }
-    fn queue_self_transform_triggers(&mut self, object: ObjectRef) {
-        let source = self.object_view(object.card);
-        for (index, ability) in source.trigger_templates() {
-            if matches!(
-                ability.condition.event(),
-                TriggerCondition::SelfTransforms | TriggerCondition::SelfEntersOrTransforms
-            ) {
-                self.queue_trigger(&source, index);
+    fn queue_transform_triggers(&mut self, objects: impl IntoIterator<Item = ObjectRef>) {
+        let ids: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, source)| {
+                let id = id as CardId;
+                (source.zone == Zone::Battlefield
+                    && self.has_trigger(id, |ability| {
+                        matches!(
+                            ability.condition.event(),
+                            TriggerCondition::ControlledPermanentTransforms { .. }
+                        )
+                    }))
+                .then_some(id)
+            })
+            .collect();
+        let observers = self.indexed_trigger_sources(&ids);
+
+        for object in objects {
+            let transformed = self.object_view(object.card);
+            for (index, ability) in transformed.trigger_templates() {
+                if matches!(
+                    ability.condition.event(),
+                    TriggerCondition::SelfTransforms | TriggerCondition::SelfEntersOrTransforms
+                ) {
+                    self.queue_trigger(&transformed, index);
+                }
+            }
+            for (source, grant) in &observers {
+                if source.controller != transformed.controller {
+                    continue;
+                }
+                for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                    if let TriggerCondition::ControlledPermanentTransforms { subtype } =
+                        ability.condition.event()
+                        && subtype.is_none_or(|subtype| transformed.has_subtype(subtype))
+                        && self.queue_trigger_from(source, index, grant.map(Box::new))
+                    {
+                        self.state
+                            .pending_triggers
+                            .last_mut()
+                            .unwrap()
+                            .set_event_object(EventObjectView {
+                                object,
+                                facts: EventObjectFacts::Controller(transformed.controller),
+                                semantic_objects: None,
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            });
+                    }
+                }
             }
         }
     }

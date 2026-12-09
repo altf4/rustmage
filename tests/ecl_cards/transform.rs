@@ -1794,3 +1794,160 @@ fn ecl_transform_effect_group_waits_for_each_seat_and_observes_all_resulting_fac
         assert_eq!(game.state.players[player.index()].life, 21);
     }
 }
+
+const OBSERVE_GOLEM_TRANSFORMS: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledPermanentTransforms {
+            subtype: Some("Golem"),
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCountersOnEventPermanent {
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    ..authored::CardRules::EMPTY
+};
+const ADD_GOLEM_TYPE: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::AddCreatureTypes {
+            subject: Subject::Targets,
+            types: &["Golem"],
+        }],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const OBSERVE_TRANSFORMS_DRAW: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledPermanentTransforms { subtype: None },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::IfOptionalAbilityUnused { skip: 3 },
+            Instruction::MayDraw { skip: 2 },
+            Instruction::RecordOncePerTurn,
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    }],
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn ecl_transform_observer_checks_resulting_subtype_controller_and_incarnation() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (
+            Card::from_name("Bear Cub").unwrap(),
+            &OBSERVE_GOLEM_TRANSFORMS,
+        ),
+        (Card::Divination, &ADD_GOLEM_TYPE),
+    ]);
+    let mut game = setup(player);
+    named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enters_back = named(&mut game, player, "Inverted Iceberg", Zone::Exile);
+    let entry = game
+        .source_return_entry(game.object_ref(enters_back), Zone::Exile, true, None)
+        .unwrap();
+    game.stage_entries(vec![entry], None);
+    assert!(game.object_view(enters_back).has_subtype("Golem"));
+    assert!(game.state.pending_triggers.is_empty());
+
+    let printed = named(&mut game, player, "Inverted Iceberg", Zone::Battlefield);
+    let granted = named(&mut game, player, FRONT, Zone::Battlefield);
+    let nonmatching = named(&mut game, player, "Tithing Blade", Zone::Battlefield);
+    let opposing = named(
+        &mut game,
+        player.other(),
+        "Inverted Iceberg",
+        Zone::Battlefield,
+    );
+    let spell = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, spell, None, &[Target::Card(granted)]);
+    settle(&mut game);
+    assert!(game.object_view(granted).has_subtype("Golem"));
+    assert!(!game.object_view(printed).has_subtype("Golem"));
+
+    let objects = [printed, granted, nonmatching, opposing].map(|id| game.object_ref(id));
+    game.transform_permanents(&objects);
+    let recipients: Vec<_> = game
+        .state
+        .pending_triggers
+        .iter()
+        .map(|item| item.event_object.as_ref().unwrap().object)
+        .collect();
+    assert_eq!(recipients.as_slice(), &objects[..2]);
+
+    let mut returned = game.clone();
+    returned.move_object(printed, Zone::Hand);
+    returned.move_object(printed, Zone::Battlefield);
+    assert_ne!(returned.object_ref(printed), objects[0]);
+    settle(&mut returned);
+    assert_eq!(returned.counter_count(printed, CounterKind::PlusOne), 0);
+    assert_eq!(returned.counter_count(granted, CounterKind::PlusOne), 1);
+
+    settle(&mut game);
+    for card in [printed, granted] {
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), 1);
+    }
+    for card in [enters_back, nonmatching, opposing] {
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), 0);
+    }
+}
+
+#[test]
+fn ecl_transform_observer_limits_optional_draw_only_after_acceptance() {
+    let player = Player::P1;
+    let _fixture = fixture_rules::activate(&[(
+        Card::from_name("Bear Cub").unwrap(),
+        &OBSERVE_TRANSFORMS_DRAW,
+    )]);
+    let mut game = setup(player);
+    named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let objects = ["Inverted Iceberg", "Tithing Blade", FRONT]
+        .map(|name| named(&mut game, player, name, Zone::Battlefield))
+        .map(|id| game.object_ref(id));
+
+    let mut prohibited = game.clone();
+    let prohibition = named(&mut prohibited, player, "Mornsong Aria", Zone::Battlefield);
+    prohibited.transform_permanent(objects[0]);
+    prohibited.prepare_triggers();
+    checked(&mut prohibited, Action::Pass);
+    checked(&mut prohibited, Action::Pass);
+    assert_eq!(prohibited.state.pending, Pending::Priority);
+    assert!(prohibited.state.stack.is_empty());
+    assert_eq!(prohibited.hand_count(player), 0);
+    prohibited.move_object(prohibition, Zone::Exile);
+    prohibited.transform_permanent(objects[0]);
+    assert_eq!(prohibited.state.pending_triggers.len(), 1);
+
+    game.transform_permanents(&objects);
+    assert_eq!(game.state.pending_triggers.len(), objects.len());
+    game.prepare_triggers();
+
+    let mut offers = 0;
+    for _ in 0..30 {
+        if game.state.pending == Pending::Priority && game.state.stack.is_empty() {
+            break;
+        }
+        let action = if matches!(game.state.pending, Pending::EffectOptional { .. }) {
+            offers += 1;
+            Action::ChooseOptional {
+                accept: offers == 2,
+            }
+        } else {
+            game.legal_actions()
+                .into_iter()
+                .find(|action| matches!(action, Action::Pass | Action::PutTrigger { .. }))
+                .unwrap()
+        };
+        checked(&mut game, action);
+    }
+    assert_eq!(offers, 2);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.hand_count(player), 1);
+
+    game.transform_permanent(objects[0]);
+    assert!(game.state.pending_triggers.is_empty());
+}

@@ -125,6 +125,7 @@ impl Game {
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::AtStep { .. }
                             | TriggerCondition::OwnUntapStepUntaps
+                            | TriggerCondition::ControlledPermanentTransforms { .. }
                             | TriggerCondition::SelfTurnedFaceUp
                             | TriggerCondition::SelfEntersOrTurnsFaceUp
                             | TriggerCondition::FilteredEntersOrTurnsFaceUpYou { .. }

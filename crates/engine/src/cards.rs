@@ -8583,6 +8583,10 @@ pub enum TriggerCondition {
     /// None of the qualifying entrants were cast using mana.
     CreaturesEnterYouWithoutManaSpent,
     SelfTransforms,
+    /// Each controlled permanent that transforms and has the specified resulting subtype, if any.
+    ControlledPermanentTransforms {
+        subtype: Option<&'static str>,
+    },
     SelfOffspring,
     SelfKicked,
     CreatureExploresYou,

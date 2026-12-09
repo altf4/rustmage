@@ -1181,6 +1181,7 @@ impl Game {
                     | TriggerCondition::NontokenCreaturesEnterFromExile
                     | TriggerCondition::SelfBecomesPlotted
                     | TriggerCondition::SelfTransforms
+                    | TriggerCondition::ControlledPermanentTransforms { .. }
                     | TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
                     | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                     | TriggerCondition::OpponentTargetsControlledCreature
