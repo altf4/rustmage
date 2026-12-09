@@ -684,6 +684,71 @@ impl Game {
         }
     }
 
+    /// Freeze both controllers at the damage event, before any damage results.
+    pub(super) fn opposing_damage_to_you_or_permanent_triggers(&mut self, events: &[DamageEvent]) {
+        let condition = TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent;
+        let observers: Vec<_> = self
+            .state
+            .damage_sources
+            .iter()
+            .copied()
+            .filter(|&id| self.has_trigger(id, |ability| ability.condition.event() == condition))
+            .collect();
+        if observers.is_empty() {
+            return;
+        }
+        let mut hits = [const { std::collections::BTreeMap::new() }; 2];
+        for event in events.iter().filter(|event| event.amount > 0) {
+            let recipient_controller = match event.target {
+                Target::Player(player) => player,
+                Target::Card(id) if self.can_receive_damage(id) => {
+                    self.state.objects[id as usize].controller
+                }
+                _ => continue,
+            };
+            if recipient_controller == event.source.controller {
+                continue;
+            }
+            let (_, amount, combat) = hits[recipient_controller.index()]
+                .entry((event.target, event.source.reference))
+                .or_insert((event.source, 0u128, event.combat));
+            *amount = amount
+                .checked_add(event.amount as u128)
+                .capacity("opposing damage amount exhausted");
+            *combat &= event.combat;
+        }
+        for (source, grant) in self.indexed_trigger_sources(&observers) {
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() != condition {
+                    continue;
+                }
+                for (&(target, _), &(dealer, amount, combat)) in &hits[source.controller.index()] {
+                    if !self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                        continue;
+                    }
+                    let recipient = match target {
+                        Target::Card(id) => Some(self.object_ref(id)),
+                        _ => None,
+                    };
+                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    Self::bind_damage_dealer(packet, dealer);
+                    if let Some(recipient) = recipient {
+                        packet.damage_received =
+                            Some(Box::new(DamageReceivedView { recipient, amount }));
+                        packet.refer_objects([recipient]);
+                    } else if let Target::Player(player) = target {
+                        packet.damage_event = Some(DamageTriggerView {
+                            dealer: Some(dealer.reference),
+                            player,
+                            amount,
+                            combat,
+                        });
+                    }
+                }
+            }
+        }
+    }
+
     /// Observe hits after their results and before state-based actions. The
     /// dealer may already be gone and always uses the snapshot from the event.
     pub(super) fn per_source_damage_received_triggers(&mut self, events: &[DamageEvent]) {
@@ -779,6 +844,14 @@ impl Game {
             return;
         }
         let packet = self.state.pending_triggers.last_mut().unwrap();
+        Self::bind_damage_dealer(packet, dealer);
+        packet.damage_received = Some(Box::new(DamageReceivedView {
+            recipient: recipient.reference,
+            amount,
+        }));
+    }
+
+    fn bind_damage_dealer(packet: &mut SpellView, dealer: DamageSource) {
         packet.event_player = Some(dealer.controller);
         packet.set_event_object(EventObjectView {
             object: dealer.reference,
@@ -787,10 +860,6 @@ impl Game {
             conniver_creature: None,
             subtype_lki: None,
         });
-        packet.damage_received = Some(Box::new(DamageReceivedView {
-            recipient: recipient.reference,
-            amount,
-        }));
     }
 
     fn capture_damage_received_trigger(

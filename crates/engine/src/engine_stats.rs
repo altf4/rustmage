@@ -283,6 +283,7 @@ impl Game {
                     | TriggerCondition::SelfDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
                     | TriggerCondition::SelfDamagedBySource
+                    | TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledCombatDamageCohort(_)

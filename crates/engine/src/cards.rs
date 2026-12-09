@@ -8596,6 +8596,8 @@ pub enum TriggerCondition {
     SelfDamagedAtLeast(u16),
     /// Once per exact source that actually dealt positive damage to this permanent in the batch.
     SelfDamagedBySource,
+    /// Once per opposing source and distinct damaged recipient among you and your permanents.
+    OpposingSourceDamagesYouOrControlledPermanent,
     /// The creature this source is attached to was actually dealt damage.
     AttachedCreatureDamaged,
     CreatureDamaged {

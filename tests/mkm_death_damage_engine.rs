@@ -115,6 +115,121 @@ fn damage(game: &mut Game, events: &[DamageEvent]) {
 }
 
 #[test]
+fn opposing_damage_triggers_per_dealer_and_recipient_with_frozen_payment_actor() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::MayPayCostsFor {
+                    players: PlayerSet::EventPlayer,
+                    costs: &[ResolutionCost {
+                        mana: ManaCost {
+                            colored: [0; 6],
+                            generic: 1,
+                        },
+                        ..ResolutionCost::FREE
+                    }],
+                    skip: 1,
+                },
+                Instruction::Skip(1),
+                Instruction::LoseLife(PlayerSet::EventPlayer, 1),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(named("Impact Tremors"), &OBSERVER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let ally = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let borrowed = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+    let ally_ref = game.object_ref(ally);
+    let second_ref = game.object_ref(second);
+    let battle_ref = game.object_ref(battle);
+    let borrowed_ref = game.object_ref(borrowed);
+    game.change_controller(borrowed_ref, opponent);
+    game.set_battle_protector(battle_ref, opponent);
+    game.add_counter(battle, CounterKind::Defense, 4);
+    let protected = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    game.state.objects[protected as usize].gained_keywords = Keywords::PROTECTION_EVERYTHING;
+    let hits = [
+        (borrowed, Target::Player(player), 1, false),
+        (borrowed, Target::Player(player), 2, false),
+        (borrowed, Target::Card(ally), 2, false),
+        (borrowed, Target::Card(battle), 1, false),
+        (borrowed, Target::Card(protected), 1, false),
+        (borrowed, Target::Player(opponent), 1, false),
+        (second, Target::Card(ally), 1, true),
+        (ally, Target::Card(second), 2, true),
+    ]
+    .map(|(source, target, amount, combat)| DamageEvent {
+        source: game.damage_source(source),
+        target,
+        amount,
+        preventable: true,
+        combat,
+    });
+    damage(&mut game, &hits);
+    assert_eq!(game.object_view(ally).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(protected).damage, 0);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 3);
+    assert_eq!(game.state.ordering_triggers.len(), 4);
+    let mut rows = Vec::new();
+    for packet in &game.state.ordering_triggers {
+        assert_eq!(packet.controller, player);
+        assert_eq!(packet.event_player, Some(opponent));
+        let event = packet.event_object.as_ref().unwrap();
+        let EventObjectFacts::DamageActorAtEvent(dealer) = event.facts else {
+            panic!("expected a frozen damaging source");
+        };
+        assert_eq!(dealer.controller, opponent);
+        if let Some(receipt) = &packet.damage_received {
+            rows.push((dealer.reference, Some(receipt.recipient), receipt.amount));
+        } else {
+            let receipt = packet.damage_event.unwrap();
+            assert_eq!(receipt.player, player);
+            rows.push((dealer.reference, None, receipt.amount));
+        }
+    }
+    rows.sort_unstable();
+    assert_eq!(
+        rows,
+        [
+            (borrowed_ref, None, 3),
+            (borrowed_ref, Some(ally_ref), 2),
+            (borrowed_ref, Some(battle_ref), 1),
+            (second_ref, Some(ally_ref), 1),
+        ]
+    );
+
+    game.change_controller(borrowed_ref, player);
+    while !game.state.ordering_triggers.is_empty() {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    for number in 0..4 {
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(opponent));
+        if number == 0 {
+            choose(&mut game, |action| {
+                matches!(action, Action::PayResolutionMana { .. })
+            });
+        } else {
+            act(&mut game, Action::DeclineResolutionMana);
+        }
+    }
+    assert_eq!(game.state.players[player.index()].life, 17);
+    assert_eq!(game.state.players[opponent.index()].life, 16);
+}
+
+#[test]
 fn simultaneous_actual_damage_can_trigger_before_its_recipient_dies() {
     let _rules = fixture_rules::activate(&[(named("Bear Cub"), &DAMAGE_OBSERVER)]);
     let player = Player::P0;
