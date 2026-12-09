@@ -1,5 +1,6 @@
 //! Owned non-targeted effect choices and private resolution-cost payments.
 use super::*;
+use crate::cards::TransformationFilter;
 use ability_world::CharacteristicWorld;
 /// The chosen quantity and exact recipients survive interruptible draws.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -216,6 +217,19 @@ impl Game {
         }
         if choice.kind == EffectChoiceKind::KeepSharedCreatureTypes {
             return self.keep_shared_type_candidate(choice, object);
+        }
+        if let EffectChoiceKind::TransformPermanent(filter)
+        | EffectChoiceKind::OrderTransformations(filter) = choice.kind
+        {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return self.transformation_candidate(item, object, filter)
+                && match choice.kind {
+                    EffectChoiceKind::TransformPermanent(_) => item.controller == player,
+                    _ => {
+                        self.state.objects[object.card as usize].controller == player
+                            && !choice.selected[player.index()].contains(&object)
+                    }
+                };
         }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
             let card = &self.state.objects[object.card as usize];
@@ -1018,6 +1032,22 @@ impl Game {
             filter,
             u32::from(amount),
             optional_skip,
+            false,
+            None,
+        )
+    }
+    pub(super) fn start_transform_order(
+        &mut self,
+        item: &SpellView,
+        filter: TransformationFilter,
+    ) -> bool {
+        self.start_effect_choice_inner(
+            item,
+            EffectChoiceKind::OrderTransformations(filter),
+            PlayerSet::Each,
+            evidence::cost(0).filter,
+            u32::MAX,
+            None,
             false,
             None,
         )
@@ -2069,6 +2099,9 @@ impl Game {
                 amount.min(u32::try_from(available).capacity("choice count exhausted"))
             };
         }
+        if matches!(kind, EffectChoiceKind::OrderTransformations(_)) {
+            choice.amount = choice.required.iter().sum();
+        }
         self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
         self.advance_effect_choice()
     }
@@ -2233,6 +2266,58 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
+    fn advance_transform_order(&mut self) -> bool {
+        // CR 613.7m. The battlefield stays fixed until all controllers have
+        // ordered the timestamps of the exact objects they control.
+        let active = self.state.active;
+        for player in [active, active.other()] {
+            let choice = self
+                .state
+                .resolving
+                .as_ref()
+                .unwrap()
+                .choice
+                .as_ref()
+                .unwrap();
+            let index = player.index();
+            let remaining = choice.required[index] as usize - choice.selected[index].len();
+            if remaining > 1 {
+                self.state.pending = Pending::EffectChoice { player };
+                return true;
+            }
+            if remaining == 1 {
+                let object = (0..self.state.objects.len())
+                    .map(|id| self.object_ref(id as CardId))
+                    .find(|&object| self.effect_choice_candidate(choice, player, object))
+                    .expect("last transformation timestamp candidate");
+                self.state
+                    .resolving
+                    .as_mut()
+                    .unwrap()
+                    .choice
+                    .as_mut()
+                    .unwrap()
+                    .selected[index]
+                    .push(object);
+            }
+        }
+        let choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .take()
+            .unwrap();
+        let objects: Vec<_> = choice.selected[active.index()]
+            .iter()
+            .chain(&choice.selected[active.other().index()])
+            .copied()
+            .collect();
+        self.transform_permanents(&objects);
+        false
+    }
+
     pub(super) fn advance_effect_choice(&mut self) -> bool {
         if self
             .state
@@ -2265,6 +2350,9 @@ impl Game {
             .choice
             .as_ref()
             .unwrap();
+        if matches!(choice.kind, EffectChoiceKind::OrderTransformations(_)) {
+            return self.advance_transform_order();
+        }
         if let Some(draw) = &choice.discard_draw {
             for player in [self.state.active, self.state.active.other()] {
                 if draw.players[player.index()]
@@ -2380,6 +2468,15 @@ impl Game {
             let choice = resolution.choice.take().unwrap();
             let excluded = choice.selected[controller.other().index()].first().copied();
             return self.offer_free_casts_after_exclusion(controller, excluded, maximum_casts);
+        }
+        if matches!(choice.kind, EffectChoiceKind::TransformPermanent(_)) {
+            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let selected = choice.selected[player.index()].first().copied();
+            self.state.resolving.as_mut().unwrap().choice = None;
+            if let Some(object) = selected {
+                self.transform_permanent(object);
+            }
+            return false;
         }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
             let player = self.state.resolving.as_ref().unwrap().item.controller;

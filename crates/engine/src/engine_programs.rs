@@ -9508,6 +9508,24 @@ impl Game {
                     power_up_prohibited,
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
                 Instruction::TransformSource => self.transform_source(&item),
+                Instruction::TransformTarget => self.transform_target(&item),
+                Instruction::ChoosePermanentToTransform(filter) => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::TransformPermanent(filter),
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        None,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::TransformPermanents(filter) => {
+                    if self.start_transform_order(&item, filter) {
+                        return;
+                    }
+                }
                 Instruction::RequireBlocks(filter) => self.require_blocks(&item, filter),
                 Instruction::RequireSubjectCombat {
                     subject,

@@ -1585,6 +1585,8 @@ pub enum EffectChoiceKind {
     ExileControlledPermanentsRemember,
     CloakFromHand,
     TurnControlledCreatureFaceUp,
+    TransformPermanent(TransformationFilter),
+    OrderTransformations(TransformationFilter),
     HandCreatures {
         maximum: u16,
     },
@@ -2445,6 +2447,14 @@ pub struct BattlefieldFilter {
     pub without: Keywords,
     pub subtype: Option<&'static str>,
     pub max_mana: u32,
+}
+
+/// Select battlefield permanents for an untargeted transformation effect.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct TransformationFilter {
+    pub permanents: BattlefieldFilter,
+    pub tokens_only: bool,
 }
 
 /// One clause of a controlled permanent group. Every listed quality must match.
@@ -3894,6 +3904,12 @@ pub enum Instruction {
         power_up_prohibited: bool,
     },
     TransformSource,
+    /// Transform the legal permanent target, if possible.
+    TransformTarget,
+    /// Choose one matching permanent that can transform, if any.
+    ChoosePermanentToTransform(TransformationFilter),
+    /// Transform all matching permanents in one event.
+    TransformPermanents(TransformationFilter),
     /// Skip the optional program when this exact source cannot transform.
     MayTransformSource {
         skip: usize,
@@ -6129,6 +6145,16 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    pub(crate) fn can_transform_source(self) -> bool {
+        matches!(
+            self,
+            Self::TransformSource
+                | Self::TransformTarget
+                | Self::ChoosePermanentToTransform(_)
+                | Self::TransformPermanents(_)
+        )
+    }
+
     pub(crate) fn reads_token_entry_counter_amount(
         self,
         predicate: impl Fn(AmountValue) -> bool + Copy,

@@ -1591,3 +1591,206 @@ fn ecl_transform_grub_self_blight_freezes_simultaneous_lethal_and_legend_choices
         }
     }
 }
+
+const ALL_NONLAND_PERMANENTS: BattlefieldFilter = BattlefieldFilter {
+    kinds: 0,
+    relation: -1,
+    nonland: true,
+    tapped: None,
+    without: Keywords::NONE,
+    subtype: None,
+    max_mana: u32::MAX,
+};
+const TRANSFORM_ONE: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[
+            Instruction::TransformTarget,
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const TRANSFORM_CHOICE: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::NONE),
+        &[
+            Instruction::ChoosePermanentToTransform(TransformationFilter {
+                permanents: BattlefieldFilter {
+                    relation: 0,
+                    ..ALL_NONLAND_PERMANENTS
+                },
+                tokens_only: false,
+            }),
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const TRANSFORM_GROUP: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::NONE),
+        &[Instruction::TransformPermanents(TransformationFilter {
+            permanents: ALL_NONLAND_PERMANENTS,
+            tokens_only: false,
+        })],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const DETECT_GROUP: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(3, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::When {
+            guard: StepGuard::Threshold {
+                value: StepValue::Creatures,
+                minimum: Some(2),
+                maximum: None,
+            },
+            event: &TriggerCondition::SelfTransforms,
+        },
+        targets: TargetPlan::Single(TargetSpec::NONE),
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn ecl_transform_effect_target_uses_the_exact_legal_incarnation() {
+    let p = Player::P0;
+    let _fixture = fixture_rules::activate(&[(Card::Divination, &TRANSFORM_ONE)]);
+    let mut parent = setup(p);
+    let source = named(&mut parent, p, "Divination", Zone::Hand);
+    let victim = named(&mut parent, p.other(), FRONT, Zone::Battlefield);
+    let object = parent.object_ref(victim);
+    parent.add_counter(victim, CounterKind::PlusOne, 1);
+    cast(&mut parent, source, None, &[Target::Card(victim)]);
+
+    let mut changed = parent.clone();
+    changed.move_object(victim, Zone::Hand);
+    changed.move_object(victim, Zone::Battlefield);
+    let returned = changed.object_ref(victim);
+    assert_ne!(returned, object);
+    settle(&mut changed);
+    assert_eq!(changed.object_view(victim).reference, returned);
+    assert_eq!(changed.object_view(victim).name, FRONT);
+    assert_eq!(changed.state.players[p.index()].life, 20);
+
+    let mut flipped_in_response = parent.clone();
+    flipped_in_response.transform_permanent(object);
+    assert_eq!(flipped_in_response.object_view(victim).name, BACK);
+    settle(&mut flipped_in_response);
+    assert_eq!(flipped_in_response.object_view(victim).reference, object);
+    assert_eq!(flipped_in_response.object_view(victim).name, FRONT);
+    assert_eq!(flipped_in_response.state.players[p.index()].life, 21);
+
+    settle(&mut parent);
+    assert_eq!(parent.object_view(victim).reference, object);
+    assert_eq!(parent.object_view(victim).name, BACK);
+    assert_eq!(parent.counter_count(victim, CounterKind::PlusOne), 1);
+    assert_eq!(parent.state.players[p.index()].life, 21);
+
+    let mut single_face = setup(p);
+    let source = named(&mut single_face, p, "Divination", Zone::Hand);
+    let victim = named(&mut single_face, p, "Bear Cub", Zone::Battlefield);
+    cast(&mut single_face, source, None, &[Target::Card(victim)]);
+    settle(&mut single_face);
+    assert_eq!(single_face.object_view(victim).name, "Bear Cub");
+    assert_eq!(single_face.state.players[p.index()].life, 21);
+}
+
+#[test]
+fn ecl_transform_effect_choice_is_mandatory_untargeted_and_resumes_with_no_candidate() {
+    let p = Player::P0;
+    let _fixture = fixture_rules::activate(&[(Card::Divination, &TRANSFORM_CHOICE)]);
+    let mut game = setup(p);
+    let source = named(&mut game, p, "Divination", Zone::Hand);
+    let controlled = named(&mut game, p, FRONT, Zone::Battlefield);
+    let opposing = named(&mut game, p.other(), FRONT, Zone::Battlefield);
+    let ordinary = named(&mut game, p, "Bear Cub", Zone::Battlefield);
+    game.state.objects[controlled as usize].gained_keywords = Keywords::SHROUD;
+    let object = game.object_ref(controlled);
+    cast(&mut game, source, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(p));
+    assert!(matches!(game.state.pending, Pending::EffectChoice { .. }));
+    let legal = game.legal_actions();
+    assert!(!legal.contains(&Action::FinishEffectChoice));
+    for id in [opposing, ordinary] {
+        let choice = Action::ChooseEffectObject {
+            object: game.object_ref(id),
+        };
+        assert!(!legal.contains(&choice));
+        let before = game.snapshot();
+        assert!(game.apply(p, choice).is_err());
+        assert_eq!(game.snapshot(), before);
+    }
+    checked(&mut game, Action::ChooseEffectObject { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(controlled).reference, object);
+    assert_eq!(game.object_view(controlled).name, BACK);
+    assert_eq!(game.object_view(opposing).name, FRONT);
+    assert_eq!(game.state.players[p.index()].life, 21);
+
+    game.move_object(controlled, Zone::Graveyard);
+    let next = named(&mut game, p, "Divination", Zone::Hand);
+    cast(&mut game, next, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 22);
+}
+
+#[test]
+fn ecl_transform_effect_group_waits_for_each_seat_and_observes_all_resulting_faces() {
+    let active = Player::P1;
+    let other = active.other();
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &TRANSFORM_GROUP),
+        (Card::from_name(BACK).unwrap(), &DETECT_GROUP),
+    ]);
+    let mut game = setup(active);
+    let source = named(&mut game, active, "Divination", Zone::Hand);
+    let active_creature = named(&mut game, active, FRONT, Zone::Battlefield);
+    let active_artifact = named(&mut game, active, "Inverted Iceberg", Zone::Battlefield);
+    let other_creature = named(&mut game, other, FRONT, Zone::Battlefield);
+    let other_artifact = named(&mut game, other, "Inverted Iceberg", Zone::Battlefield);
+    let creatures = [active_creature, other_creature].map(|id| game.object_ref(id));
+    let artifacts = [active_artifact, other_artifact].map(|id| game.object_ref(id));
+    cast(&mut game, source, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+
+    for (index, player) in [active, other].into_iter().enumerate() {
+        assert_eq!(game.actor(), Some(player));
+        for (object, name) in creatures.into_iter().map(|object| (object, FRONT)).chain(
+            artifacts
+                .into_iter()
+                .map(|object| (object, "Inverted Iceberg")),
+        ) {
+            let current = game.object_view(object.card);
+            assert_eq!(current.name, name);
+            assert_eq!(current.reference, object);
+        }
+        let choose = Action::ChooseEffectObject {
+            object: creatures[index],
+        };
+        let cross_seat = Action::ChooseEffectObject {
+            object: creatures[1 - index],
+        };
+        assert!(!game.legal_actions().contains(&cross_seat));
+        checked(&mut game, choose);
+    }
+    settle(&mut game);
+    for object in creatures {
+        let result = game.object_view(object.card);
+        assert_eq!(result.name, BACK);
+        assert_eq!(result.reference, object);
+    }
+    for object in artifacts {
+        let result = game.object_view(object.card);
+        assert_eq!(result.name, "Iceberg Titan");
+        assert_eq!(result.reference, object);
+    }
+    for player in [active, other] {
+        assert_eq!(game.state.players[player.index()].life, 21);
+    }
+}

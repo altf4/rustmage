@@ -1541,6 +1541,8 @@ impl Game {
             | EffectChoiceKind::BlinkControlledCreatures
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp
+            | EffectChoiceKind::TransformPermanent(_)
+            | EffectChoiceKind::OrderTransformations(_)
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)

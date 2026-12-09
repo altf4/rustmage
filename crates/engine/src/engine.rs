@@ -6305,6 +6305,8 @@ impl Game {
                             | EffectChoiceKind::ExileControlledPermanentsRemember
                             | EffectChoiceKind::CloakFromHand
                             | EffectChoiceKind::TurnControlledCreatureFaceUp
+                            | EffectChoiceKind::TransformPermanent(_)
+                            | EffectChoiceKind::OrderTransformations(_)
                             | EffectChoiceKind::ReturnToHandCounting
                             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
