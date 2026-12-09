@@ -143,7 +143,7 @@ fn source_keeps_entry_turn_hexproof_after_a_change_of_controller() {
     game.state.step = Step::Main1;
     game.give_priority();
     assert_eq!(game.state.active, player);
-    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 1];
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 1, 1];
     let source = put(&mut game, player, "Grizzly Bears", Zone::Hand);
     assert!(!game.keywords(prior).contains(Keywords::HEXPROOF));
     cast(&mut game, source, None);
