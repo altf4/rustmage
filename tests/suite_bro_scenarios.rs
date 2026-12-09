@@ -4,6 +4,7 @@ mod support;
 
 mod bro_activation_guard_engine;
 mod bro_attached_control_engine;
+mod bro_cards_br_activations;
 mod bro_cards_br_combat;
 mod bro_cards_br_graveyards;
 mod bro_cards_br_prototypes;
