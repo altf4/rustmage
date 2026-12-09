@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const SEARCH: CardRules = CardRules {
@@ -286,4 +286,106 @@ fn optional_entry_reveals_one_creature_and_grants_haste_to_the_exact_entrant() {
         pass_end_of_turn(&mut game);
         assert!(!game.object_view(cheap).keywords.contains(Keywords::HASTE));
     }
+}
+
+const ZONE_DEPLOY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::SearchLibraryAndOrGraveyardToBattlefieldUpToX(
+            SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::NonSubtype("Human")]),
+        )],
+    }],
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn chosen_x_caps_a_search_of_selected_zones_without_adding_entry_counters() {
+    let card = Card::from_name("Goldvein Hydra").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &ZONE_DEPLOY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, card, Zone::Hand);
+    let public = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    let private = put(&mut game, player, "Gingerbrute", Zone::Library);
+    let human = put(&mut game, player, "Novice Inspector", Zone::Graveyard);
+    let expensive = put(&mut game, player, "Hill Giant", Zone::Library);
+    let foreign = put(&mut game, player.other(), "Bear Cub", Zone::Graveyard);
+    let library_before = game.state.players[player.index()].library.clone();
+
+    act(&mut game, Action::AnnounceCast { card: source });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.last().unwrap().x, Some(2));
+    game.move_object(source, Zone::Graveyard);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    let zones = |library, graveyard| Action::ChooseSearchZones { library, graveyard };
+    reject(&mut game, zones(false, false));
+
+    let mut graveyard = game.clone();
+    act(&mut graveyard, zones(false, true));
+    let view = graveyard.observe(player).zone_search.unwrap();
+    assert_eq!((view.maximum_mana_value, view.counter_amount), (2, 0));
+    reject(&mut graveyard, Action::FinishSearch);
+    for card in [private, human, foreign] {
+        reject(&mut graveyard, Action::ChooseSearch { card });
+    }
+    act(&mut graveyard, Action::ChooseSearch { card: public });
+    act(&mut graveyard, Action::FinishSearch);
+    assert_eq!(graveyard.object_view(public).zone, Zone::Battlefield);
+    assert_eq!(graveyard.counter_count(public, CounterKind::PlusOne), 0);
+    assert_eq!(
+        graveyard.state.players[player.index()].library,
+        library_before
+    );
+
+    let mut library = game.clone();
+    act(&mut library, zones(true, false));
+    assert!(
+        library
+            .observe(player.other())
+            .zone_search
+            .unwrap()
+            .cards
+            .is_none()
+    );
+    reject(&mut library, Action::ChooseSearch { card: expensive });
+    reject(&mut library, Action::ChooseSearch { card: public });
+    act(&mut library, Action::FinishSearch);
+    assert_ne!(
+        library.state.players[player.index()].library,
+        library_before
+    );
+    assert_eq!(library.object_view(private).zone, Zone::Library);
+
+    act(&mut game, zones(true, true));
+    reject(&mut game, Action::FinishSearch);
+    act(&mut game, Action::ChooseSearch { card: public });
+    let choose_private = Action::ChooseSearch { card: private };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == choose_private)
+        .unwrap();
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, choose_private.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, choose_private);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(private).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(private, CounterKind::PlusOne), 0);
+    assert_eq!(game.object_view(public).zone, Zone::Graveyard);
 }

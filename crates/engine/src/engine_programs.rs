@@ -10342,7 +10342,11 @@ impl Game {
                     counter,
                     haste_at,
                 } => {
-                    self.start_zone_search(&item, filter, counter, haste_at);
+                    self.start_zone_search(&item, filter, Some(counter), haste_at);
+                    return;
+                }
+                Instruction::SearchLibraryAndOrGraveyardToBattlefieldUpToX(filter) => {
+                    self.start_zone_search(&item, filter, None, None);
                     return;
                 }
                 Instruction::SearchLibraryAndOrGraveyardToHand(filter)

@@ -8,7 +8,7 @@ pub(super) struct ZoneSearch {
     source: ObjectRef,
     filter: SearchFilter,
     x: u32,
-    counter: CounterKind,
+    counter: Option<CounterKind>,
     haste: bool,
     zones: Option<(bool, bool)>,
     selected: Option<ObjectRef>,
@@ -41,7 +41,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         filter: SearchFilter,
-        counter: CounterKind,
+        counter: Option<CounterKind>,
         haste_at: Option<u32>,
     ) {
         let Some(source) = item.source else {
@@ -73,7 +73,7 @@ impl Game {
         filter: SearchFilter,
         may_decline_zones: bool,
     ) {
-        self.start_zone_search(item, filter, CounterKind::PlusOne, None);
+        self.start_zone_search(item, filter, None, None);
         let Some(search) = self
             .state
             .linked_choices
@@ -198,8 +198,8 @@ impl Game {
                 );
                 if s.to_hand {
                     m.reveal_hand = true;
-                } else {
-                    m.effect_counter = Some((s.counter, u64::from(s.x)));
+                } else if let Some(counter) = s.counter {
+                    m.effect_counter = Some((counter, u64::from(s.x)));
                 }
                 if s.haste {
                     m.keywords_after = Some((s.source, Keywords::HASTE));
@@ -222,8 +222,8 @@ impl Game {
             library,
             graveyard,
             maximum_mana_value: if s.to_hand { u64::MAX } else { u64::from(s.x) },
-            counter: s.counter,
-            counter_amount: if s.to_hand { 0 } else { u64::from(s.x) },
+            counter: s.counter.unwrap_or(CounterKind::PlusOne),
+            counter_amount: s.counter.map_or(0, |_| u64::from(s.x)),
             haste: s.haste,
             minimum: self.zone_search_minimum(s),
             cards: (entitled && s.zones.is_some()).then(|| {

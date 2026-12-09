@@ -5114,6 +5114,9 @@ pub enum Instruction {
         counter: CounterKind,
         haste_at: Option<u32>,
     },
+    /// Choose a nonempty subset of the two zones and deploy one matching card
+    /// with mana value at most the cost's frozen X.
+    SearchLibraryAndOrGraveyardToBattlefieldUpToX(SearchFilter),
     SearchCreatureManaValue {
         maximum: AmountValue,
         destination: SearchDestination,
