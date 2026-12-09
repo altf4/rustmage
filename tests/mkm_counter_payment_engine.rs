@@ -159,7 +159,10 @@ fn repeated_target_counter_choices_resolve_separately_on_the_surviving_targets()
     partial.move_object(second, Zone::Battlefield);
     pass_pair(&mut partial);
     for placed in [4, 8] {
-        assert_eq!(effect_actions(&partial), [on_first.clone()]);
+        assert_eq!(
+            effect_actions(&partial).as_slice(),
+            std::slice::from_ref(&on_first)
+        );
         act(&mut partial, on_first.clone());
         order_replacement(&mut partial);
         assert_eq!(partial.counter_count(first, CounterKind::Stun), placed);
