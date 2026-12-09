@@ -1149,6 +1149,7 @@ impl Game {
             | AmountValue::MovedCount
             | AmountValue::CapturedEntryResultCount
             | AmountValue::RememberedCount
+            | AmountValue::RememberedExileManaValue
             | AmountValue::PaidAdditionalCostCount
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX

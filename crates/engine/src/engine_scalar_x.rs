@@ -488,6 +488,9 @@ impl Game {
                     .moved_count
                     .expect("quantity requires a saved resolution count"),
             ),
+            AmountValue::RememberedExileManaValue => self
+                .exact_remembered_exile()
+                .map_or(0, |object| u128::from(self.object_mana_value(object.card))),
             AmountValue::CapturedEntryResultCount => u128::from(
                 self.state
                     .resolving

@@ -7797,6 +7797,11 @@ impl Game {
                     self.exile_each_top_cast_free(item.controller);
                     return;
                 }
+                Instruction::ExileEachLibraryThroughFirstNonlandCastFree => {
+                    if self.offer_each_library_first_nonland_free_cast(item.controller) {
+                        return;
+                    }
+                }
                 Instruction::ExileRandomGraveyardPlayThisTurn => {
                     self.exile_random_graveyard_play(item.controller)
                 }
@@ -10981,6 +10986,13 @@ impl Game {
                     };
                     if !matched {
                         resolution.pc += skip;
+                    }
+                }
+                Instruction::IfRememberedExileCardKind { kinds, skip } => {
+                    if !self.exact_remembered_exile().is_some_and(|object| {
+                        ability_world::CharacteristicWorld::kinds(self, object.card) & kinds != 0
+                    }) {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
                 Instruction::ExileEachTopPlayOwnAndLesserFree => {

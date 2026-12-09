@@ -2996,6 +2996,11 @@ pub enum Instruction {
         players: PlayerSet,
         amount: AmountValue,
     },
+    /// Branch on the first exact remembered exile's card types in exile.
+    IfRememberedExileCardKind {
+        kinds: u16,
+        skip: usize,
+    },
     /// Exile each library's top card and offer free plays of the controller's
     /// own result and the strictly lower mana-value results through cleanup.
     ExileEachTopPlayOwnAndLesserFree,
@@ -3347,6 +3352,9 @@ pub enum Instruction {
         next_turn: bool,
     },
     ExileEachLibraryTopCastFree,
+    /// Leave all exiled lands in exile, then offer the exact first nonland from
+    /// each library as a free spell during this resolution.
+    ExileEachLibraryThroughFirstNonlandCastFree,
     /// Uniformly exile an own graveyard card; grant normal play through cleanup.
     ExileRandomGraveyardPlayThisTurn,
     /// Exile a uniform random hand card of the specified player, retaining its exact arrival.
@@ -6578,6 +6586,8 @@ pub enum AmountValue {
     CapturedEntryResultCount,
     /// The value saved by RememberCount. Other count-producing instructions replace it.
     RememberedCount,
+    /// Mana value of the first exact remembered exile, or zero if absent.
+    RememberedExileManaValue,
     /// Actual completed departure events of this packet's additional cost.
     PaidAdditionalCostCount,
     /// Chosen cardinality for an X nonmana cost, retained even if replaced.

@@ -294,7 +294,7 @@ impl Game {
         }
     }
 
-    fn exact_remembered_exile(&self) -> Option<ObjectRef> {
+    pub(super) fn exact_remembered_exile(&self) -> Option<ObjectRef> {
         let object = *self.state.resolving.as_ref()?.milled.first()?;
         (self.object_ref(object.card) == object
             && self.state.objects[object.card as usize].zone == Zone::Exile)

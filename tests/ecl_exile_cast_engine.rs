@@ -274,6 +274,201 @@ fn qualified_exile_cast(g: &Game, id: CardId, face: CastFace) -> Action {
     }
 }
 
+const EACH_FIRST_NONLAND: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExileEachLibraryThroughFirstNonlandCastFree],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn each_first_nonland_exile_keeps_lands_and_offers_both_spells_during_one_resolution() {
+    let _rules = fixture_rules::activate(&[(card("Opt"), &EACH_FIRST_NONLAND)]);
+    let p = Player::P0;
+    let opponent = p.other();
+    let mut g = scenario(p);
+    let outside = put(&mut g, p, "Bear Cub", Zone::Exile);
+    let behind = put(&mut g, p, "Bear Cub", Zone::Library);
+    let creature = put(&mut g, p, "Hill Giant", Zone::Library);
+    let first_land = put(&mut g, p, "Mountain", Zone::Library);
+    let counter = put(&mut g, opponent, "Disdainful Stroke", Zone::Library);
+    let second_land = put(&mut g, opponent, "Island", Zone::Library);
+    let old = qualified_exile_cast(&g, creature, CastFace::Normal);
+    let source = put(&mut g, p, "Opt", Zone::Hand);
+    cast(&mut g, source, None);
+    g.state.players[p.index()].mana = [0; 6];
+    ready(&mut g, |g| {
+        g.state.pending == Pending::ResolutionCasts { player: p }
+    });
+    for viewer in [p, opponent] {
+        let observation = g.observe(viewer);
+        assert!(observation.objects.iter().all(|row| row.id != behind));
+        for id in [first_land, second_land, creature, counter] {
+            assert!(
+                observation
+                    .objects
+                    .iter()
+                    .any(|row| row.id == id && row.zone == Zone::Exile)
+            );
+        }
+    }
+    assert_eq!(g.top_library_card(p), Some(behind));
+    for id in [outside, first_land, second_land, counter] {
+        let invalid = qualified_exile_cast(&g, id, CastFace::Normal);
+        reject(&mut g, invalid);
+    }
+    reject(&mut g, old);
+    reject(&mut g, Action::Pass);
+
+    let mut declined = g.clone();
+    act(&mut declined, Action::FinishResolutionCasts);
+    drain(&mut declined);
+    for id in [first_land, second_land, creature, counter] {
+        assert_eq!(declined.object_view(id).zone, Zone::Exile);
+    }
+
+    let first = qualified_exile_cast(&g, creature, CastFace::Normal);
+    let index = g
+        .legal_actions()
+        .iter()
+        .position(|action| action == &first)
+        .unwrap();
+    let saved = g.snapshot();
+    let mut indexed = g.clone();
+    indexed.apply_index(p, g.revision(), index).unwrap();
+    act(&mut g, first);
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(indexed.snapshot(), saved);
+    costs(&mut g);
+    assert_eq!(g.object_view(creature).zone, Zone::Stack);
+    assert_eq!(g.object_view(source).zone, Zone::Stack);
+    assert_eq!(g.state.pending, Pending::ResolutionCasts { player: p });
+
+    let second = qualified_exile_cast(&g, counter, CastFace::Normal);
+    act(&mut g, second);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Spell(creature),
+        },
+    );
+    costs(&mut g);
+    assert_eq!(g.state.stack.last().unwrap().controller, p);
+    assert_eq!(g.object_view(counter).owner, opponent);
+    assert_eq!(g.object_view(creature).zone, Zone::Stack);
+    assert!(
+        g.state
+            .stack
+            .iter()
+            .all(|item| item.cast.unwrap().payment == [0; 6])
+    );
+    act(&mut g, Action::FinishResolutionCasts);
+    drain(&mut g);
+    assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(counter).zone, Zone::Graveyard);
+    for id in [first_land, second_land, outside] {
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn each_first_nonland_exile_stops_at_empty_libraries_without_a_cast_offer() {
+    let _rules = fixture_rules::activate(&[(card("Opt"), &EACH_FIRST_NONLAND)]);
+    let mut g = scenario(Player::P1);
+    let lands: Vec<_> = g
+        .state
+        .players
+        .iter()
+        .flat_map(|player| player.library.iter().copied())
+        .collect();
+    let source = put(&mut g, Player::P1, "Opt", Zone::Hand);
+    cast(&mut g, source, None);
+    drain(&mut g);
+    assert!(
+        g.state
+            .players
+            .iter()
+            .all(|player| player.library.is_empty())
+    );
+    assert!(
+        lands
+            .iter()
+            .all(|&id| g.object_view(id).zone == Zone::Exile)
+    );
+}
+
+const REMEMBER_TOP_EXILE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        &[
+            Instruction::ExileTopLibraryRemember {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(1),
+            },
+            Instruction::LoseLifeScaled(PlayerSet::Targeted, AmountValue::RememberedExileManaValue),
+            Instruction::IfRememberedExileCardKind {
+                kinds: 4 | 8,
+                skip: 1,
+            },
+            Instruction::CastRememberedExileFree,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn remembered_top_exile_prices_the_exact_card_and_checks_its_cast_permission() {
+    let _rules = fixture_rules::activate(&[(card("Divination"), &REMEMBER_TOP_EXILE)]);
+    let p = Player::P1;
+    let opponent = p.other();
+    for (revealed, loss, castable) in [
+        ("Think Twice", 2, true),
+        ("Frolicking Familiar", 3, false),
+        ("Forest", 0, false),
+    ] {
+        let mut g = scenario(p);
+        let top = put(&mut g, p, revealed, Zone::Library);
+        let unrelated = put(&mut g, p, "Think Twice", Zone::Exile);
+        let source = put(&mut g, p, "Divination", Zone::Hand);
+        cast(&mut g, source, Some(Target::Player(opponent)));
+
+        let mut illegal = g.clone();
+        illegal.state.players[opponent.index()].hexproof_until_end_turn = true;
+        drain(&mut illegal);
+        assert_eq!(illegal.object_view(top).zone, Zone::Library);
+        assert_eq!(illegal.state.players[opponent.index()].life, 20);
+
+        if castable {
+            ready(&mut g, |g| {
+                g.state.pending == Pending::ResolutionCasts { player: p }
+            });
+            assert_eq!(g.state.players[opponent.index()].life, 20 - loss);
+            let invalid = qualified_exile_cast(&g, unrelated, CastFace::Normal);
+            reject(&mut g, invalid);
+            let valid = qualified_exile_cast(&g, top, CastFace::Normal);
+            act(&mut g, valid);
+            costs(&mut g);
+            assert_eq!(g.object_view(top).zone, Zone::Stack);
+            act(&mut g, Action::FinishResolutionCasts);
+        }
+        drain(&mut g);
+        assert_eq!(g.state.players[opponent.index()].life, 20 - loss);
+        assert_eq!(
+            g.object_view(top).zone,
+            if castable {
+                Zone::Graveyard
+            } else {
+                Zone::Exile
+            }
+        );
+        assert_eq!(g.object_view(unrelated).zone, Zone::Exile);
+    }
+}
+
 #[test]
 fn qualified_library_exiles_commit_once_and_keep_the_declined_hit_in_exile() {
     let _rules = fixture_rules::activate(&[

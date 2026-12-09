@@ -248,6 +248,25 @@ impl Game {
         }
     }
 
+    pub(super) fn offer_each_library_first_nonland_free_cast(&mut self, caster: Player) -> bool {
+        let mut remaining = Vec::new();
+        for player in [self.state.active, self.state.active.other()] {
+            self.exile_library_prefix(player, |game, object, definition| {
+                game.record_zone_reveal(definition, player, Zone::Library);
+                if definition.is_land() {
+                    return false;
+                }
+                remaining.push(object);
+                true
+            });
+        }
+        if remaining.is_empty() {
+            return false;
+        }
+        self.offer_repeated_exact_free_casts(caster, remaining, Zone::Exile);
+        true
+    }
+
     pub(super) fn start_exile_nonlands_cast_one_then_hand(
         &mut self,
         player: Player,
