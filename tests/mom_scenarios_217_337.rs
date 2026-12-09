@@ -1891,3 +1891,124 @@ fn realmbreaker_returns_the_milled_land_and_exiles_it_upon_departure() {
     assert_eq!(game.object_view(land).zone, Zone::Exile);
     assert_eq!(game.object_view(land).owner, p.other());
 }
+
+#[test]
+fn orthion_pays_for_one_or_five_exact_copies_and_sacrifices_each_cohort() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(
+        &mut game,
+        p,
+        "Orthion, Hero of Lavabrink",
+        Zone::Battlefield,
+    );
+    let rider = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let hostile = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let mut five = game.clone();
+    for (case, slot, count) in [(&mut game, 0, 1), (&mut five, 1, 5)] {
+        let mut end_step = case.clone();
+        end_step.state.step = Step::End;
+        assert!(!end_step.legal_actions().iter().any(|action|
+            matches!(action, Action::AnnounceActivate { card, ability, .. } if *card == source && *ability == slot)
+        ));
+        start_activation(case, source, slot);
+        for card in [source, hostile] {
+            reject(
+                case,
+                Action::ChooseTarget {
+                    target: Target::Card(card),
+                },
+            );
+        }
+        choose_target(case, rider);
+        pay(case);
+        settle(case);
+        assert!(case.object_view(source).tapped);
+        let copies: Vec<_> = case.controlled_token_ids(p).collect();
+        assert_eq!(copies.len(), count);
+        assert!(!case.keywords(rider).contains(Keywords::HASTE));
+        for copy in copies {
+            assert_eq!(stats(case, copy), (2, 2));
+            assert!(case.keywords(copy).contains(Keywords::HASTE));
+            assert!(
+                !case
+                    .copiable_recipe(case.object_ref(copy))
+                    .intrinsic_keywords()
+                    .contains(Keywords::HASTE)
+            );
+        }
+        case.state.step = Step::Main2;
+        pass_pair(case);
+        settle(case);
+        assert!(case.controlled_token_ids(p).next().is_none());
+        assert!(case.on_battlefield(rider));
+    }
+}
+
+#[test]
+fn zurgo_coalesces_two_dragons_per_recipient_and_returns_one_exact_contributor() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Zurgo and Ojutai", Zone::Hand);
+    let dragon = put(&mut game, p.other(), "Shivan Dragon", Zone::Battlefield);
+    game.change_controller(game.object_ref(dragon), p);
+    let bystander = put(&mut game, p, "Shivan Dragon", Zone::Battlefield);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert!(
+        game.keywords(source).contains(
+            Keywords::FLYING
+                .union(Keywords::HASTE)
+                .union(Keywords::HEXPROOF)
+        )
+    );
+    let low = put(&mut game, p, "Forest", Zone::Library);
+    let kept = put(&mut game, p, "Shock", Zone::Library);
+    let top = put(&mut game, p, "Hill Giant", Zone::Library);
+    let damage = [source, dragon, bear].map(|card| DamageEvent {
+        source: game.damage_source(card),
+        target: Target::Player(p.other()),
+        amount: 2,
+        preventable: true,
+        combat: true,
+    });
+    game.apply_damage_batch(&damage);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    pass_pair(&mut game);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::SelectLibrary { card: kept })
+    );
+    assert!(game.observe(p.other()).library_selection.is_none());
+    act(&mut game, Action::SelectLibrary { card: kept });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    for card in [top, low] {
+        act(&mut game, Action::OrderLibraryBottom { card });
+    }
+    assert_eq!(game.object_view(kept).zone, Zone::Hand);
+    assert_eq!(&game.state.players[p.index()].library[..2], &[low, top]);
+    assert!(
+        !game
+            .observe(p.other())
+            .known_hand
+            .contains(&game.object_ref(kept))
+    );
+    let select = |card| Action::ChooseEffectObject {
+        object: game.object_ref(card),
+    };
+    let valid = select(dragon);
+    for card in [bear, bystander] {
+        assert!(!game.legal_actions().contains(&select(card)));
+    }
+    act(&mut game, valid);
+    assert_eq!(game.object_view(dragon).zone, Zone::Hand);
+    assert_eq!(game.object_view(dragon).owner, p.other());
+    assert!(game.on_battlefield(source));
+}
