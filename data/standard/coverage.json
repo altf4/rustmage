@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "0468c141f8370af45b18943027c3b33e6bac7a6f9ba88f1077c4d5400aba3b28",
+  "catalogue_version": "ba450c0568e678374c64f283d45019b76264babfb0dec53f1762c34843d4e5d9",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5529,
+  "implemented_total": 5535,
   "token_definitions": 244,
   "emblem_definitions": 14,
   "adventure_definitions": 75,
@@ -44978,16 +44978,16 @@
     {
       "name": "Preening Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/preening_champion.rs",
       "set": "mom"
     },
     {
       "name": "Protocol Knight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/protocol_knight.rs",
       "set": "mom"
     },
@@ -45002,8 +45002,8 @@
     {
       "name": "Saiba Cryptomancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/saiba_cryptomancer.rs",
       "set": "mom"
     },
@@ -45034,8 +45034,8 @@
     {
       "name": "Thunderhead Squadron",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/thunderhead_squadron.rs",
       "set": "mom"
     },
@@ -45050,8 +45050,8 @@
     {
       "name": "Transcendent Message",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/transcendent_message.rs",
       "set": "mom"
     },
@@ -45082,8 +45082,8 @@
     {
       "name": "Zhalfirin Shapecraft",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/zhalfirin_shapecraft.rs",
       "set": "mom"
     },

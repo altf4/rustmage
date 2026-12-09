@@ -4,7 +4,7 @@
   "oracle_id": "d74d6f6a-aff0-4a36-9a99-8b2281f5e29d",
   "facts_sha256": "fcdb73c806387d2329db3aefaa5d1b99cd87910448b97c4cc2843298faca48e4",
   "physical_metadata_sha256": "144f25cda367cdfa57d70d5e85a3ee5680bac5b90adb73e2e03421b0e8387231",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThunderheadSquadron.java",
   "java_sha256": "a1b0335cd43a668a624566a17b35bda1983f933079dd20fcea18fb8037a9cc3e",

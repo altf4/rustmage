@@ -4,7 +4,7 @@
   "oracle_id": "e1c458ca-10f6-4da8-a93d-3adfb86fe97d",
   "facts_sha256": "05b3ab78b9c68cb83db7b0df6a2d5d957acf339f1ec98e2ac6154a0859b3f10f",
   "physical_metadata_sha256": "54f57e8e1bc2a329a84a81cd3dfe7408f62462cfa8b0a555c5fd3f714134a9fd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PreeningChampion.java",
   "java_sha256": "8a0680d7322abec42fac05cc2913c014aecb4069c38dc94e40e4647cbe48f0af",

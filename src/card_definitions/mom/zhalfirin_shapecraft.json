@@ -4,7 +4,7 @@
   "oracle_id": "cf459f47-e565-4bbb-89e4-ed54da8adae1",
   "facts_sha256": "5842cca984e7d9576831f822e32f106e0e2cb63719fd15e4546a095606b65667",
   "physical_metadata_sha256": "ef3e565ba76b8f0c9aed9a7ad637bfa4c21947cf2d9a03ee73bbf024c1d4f183",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZhalfirinShapecraft.java",
   "java_sha256": "aabc6d1f175de127d1b4670715fdefb6ff2689d902f1b0f9f063489baea2e4fe",

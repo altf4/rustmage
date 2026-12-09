@@ -4,7 +4,7 @@
   "oracle_id": "1f7f7765-aeb9-4e47-a6b9-ce823bb29e33",
   "facts_sha256": "408791ed7a049165188db52bd15c3c59a72f3796d07e8e1343dc01807122b14c",
   "physical_metadata_sha256": "da321cadf67d73f92cb89cb034fdc775f1d81756380b96f6500db57e6f86a1ea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TranscendentMessage.java",
   "java_sha256": "b8995be978bca38bca86224e04d8877ac705206a839d09c3b28ebb6a5274d93b",

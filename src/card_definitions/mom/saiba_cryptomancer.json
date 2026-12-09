@@ -4,7 +4,7 @@
   "oracle_id": "15f89b06-5025-4c9f-bf51-e25bc5c2dd6b",
   "facts_sha256": "f182fc2f6371961085c580e89b06bf0ccd63cdb300b1f6ad46241c841d50731b",
   "physical_metadata_sha256": "da6cfdd18b5e8294bed15962b8131029737fb2c5f40a08ef6f80fe0aea4ea44c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SaibaCryptomancer.java",
   "java_sha256": "3ec38cbe401609ca08edbabef30a8cf563cdb59a1c4029d651d14aac5fb86fcf",
