@@ -473,3 +473,186 @@ fn searing_barb_stops_a_surviving_blocker_and_incubates() {
         .unwrap() as CardId;
     assert_eq!(game.counter_count(token, CounterKind::PlusOne), 1);
 }
+
+fn transform_with(game: &mut Game, card: CardId, route: ActivationCostRoute) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    let choice = game
+        .observe(ACTIVE)
+        .cost_choices
+        .into_iter()
+        .find(|choice| choice.activation_route == Some(route))
+        .unwrap();
+    act(game, Action::ChooseActivationCost { cost: choice.index });
+    pay(game);
+}
+
+fn finish_target_selection(game: &mut Game) {
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+}
+
+#[test]
+fn khenra_keeps_its_incarnation_and_doubles_its_prowess_after_both_payment_routes() {
+    let mut game = scenario(ACTIVE);
+    let source = put(&mut game, ACTIVE, "Khenra Spellspear", Zone::Battlefield);
+    let front = put(&mut game, ACTIVE, "Shock", Zone::Hand);
+    let back = put(&mut game, ACTIVE, "Shock", Zone::Hand);
+    let object = game.object_ref(source);
+    cast(&mut game, front, Some(Target::Player(ACTIVE.other())));
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (3, 3));
+
+    for route in [
+        ActivationCostRoute::Printed,
+        ActivationCostRoute::PhyrexianLife,
+    ] {
+        let mut branch = game.clone();
+        branch.state.players[ACTIVE.index()].mana = [0, 1, 0, 1, 0, 3];
+        transform_with(&mut branch, source, route);
+        assert_eq!(
+            branch.state.players[ACTIVE.index()].life,
+            if route == ActivationCostRoute::Printed {
+                20
+            } else {
+                18
+            }
+        );
+        settle(&mut branch);
+        assert_eq!(branch.object_ref(source), object);
+        assert_eq!(branch.object_view(source).name, "Gitaxian Spellstalker");
+        cast(&mut branch, back, Some(Target::Player(ACTIVE.other())));
+        assert_eq!(branch.state.stack.len(), 3);
+        settle(&mut branch);
+        assert_eq!(stats(&branch, source), (6, 6));
+        assert!(branch.keywords(source).contains(Keywords::TRAMPLE));
+    }
+}
+
+#[test]
+fn goremonger_death_requires_an_opposing_creature_or_artifact_to_be_sacrificed() {
+    let mut game = scenario(ACTIVE);
+    let prankster = put(&mut game, ACTIVE, "Pyretic Prankster", Zone::Battlefield);
+    let artifact = put(&mut game, ACTIVE.other(), "Short Bow", Zone::Battlefield);
+    let land = put(&mut game, ACTIVE.other(), "Forest", Zone::Battlefield);
+    let shock = put(&mut game, ACTIVE, "Shock", Zone::Hand);
+    transform_with(&mut game, prankster, ActivationCostRoute::Printed);
+    settle(&mut game);
+    assert_eq!(stats(&game, prankster), (3, 2));
+    cast(&mut game, shock, Some(Target::Card(prankster)));
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(ACTIVE.other()));
+    let object = game.object_ref(land);
+    reject(&mut game, Action::Sacrifice { object });
+    let object = game.object_ref(artifact);
+    act(&mut game, Action::Sacrifice { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+}
+
+#[test]
+fn herbology_instructor_gains_life_and_invoker_uses_its_live_power_on_transform() {
+    let mut game = scenario(ACTIVE);
+    let source = put(&mut game, ACTIVE, "Herbology Instructor", Zone::Hand);
+    let target = put(&mut game, ACTIVE.other(), "Serra Angel", Zone::Battlefield);
+    let buff = put(&mut game, ACTIVE, "Arachnoid Adaptation", Zone::Hand);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[ACTIVE.index()].life, 23);
+
+    transform_with(&mut game, source, ActivationCostRoute::PhyrexianLife);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    cast(&mut game, buff, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(game.state.players[ACTIVE.index()].life, 21);
+    assert_eq!(stats(&game, source), (5, 5));
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+}
+
+#[test]
+fn ancient_imperiosaur_counts_only_committed_convokers_for_as_entry_counters() {
+    let mut game = scenario(ACTIVE);
+    let ancient = put(&mut game, ACTIVE, "Ancient Imperiosaur", Zone::Hand);
+    let first = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let unused = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    game.state.players[ACTIVE.index()].mana = [0, 0, 0, 0, 0, 5];
+
+    act(&mut game, Action::AnnounceCast { card: ancient });
+    act(&mut game, Action::BeginConvoke);
+    for crewer in [first, second] {
+        let object = game.object_ref(crewer);
+        act(
+            &mut game,
+            Action::ChooseConvoker {
+                object,
+                contribution: ConvokeContribution::Green,
+            },
+        );
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.counter_count(ancient, CounterKind::PlusOne), 4);
+    assert_eq!(stats(&game, ancient), (10, 10));
+    assert!(!game.object_view(unused).tapped);
+}
+
+#[test]
+fn polukranos_transforms_and_creates_one_token_of_each_hydra_when_it_dies() {
+    let mut game = scenario(ACTIVE);
+    let source = put(&mut game, ACTIVE, "Polukranos Reborn", Zone::Battlefield);
+    assert!(game.keywords(source).contains(Keywords::REACH));
+    transform_with(&mut game, source, ActivationCostRoute::Printed);
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (6, 6));
+    assert!(game
+        .keywords(source)
+        .contains(Keywords::REACH.union(Keywords::LIFELINK)));
+    let shatter = put(&mut game, ACTIVE, "Shatter the Source", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: shatter });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+    finish_target_selection(&mut game);
+    pay(&mut game);
+    settle(&mut game);
+    let tokens: Vec<_> = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, object)| {
+            object.zone == Zone::Battlefield && object.card.token_info().is_some()
+        })
+        .map(|(id, _)| id as CardId)
+        .collect();
+    assert_eq!(tokens.len(), 2);
+    let mut reach = 0;
+    let mut lifelink = 0;
+    for token in tokens {
+        let view = game.object_view(token);
+        assert!(view.has_subtype("Phyrexian") && view.has_subtype("Hydra"));
+        assert_eq!(stats(&game, token), (3, 3));
+        reach += usize::from(game.keywords(token).contains(Keywords::REACH));
+        lifelink += usize::from(game.keywords(token).contains(Keywords::LIFELINK));
+    }
+    assert_eq!((reach, lifelink), (1, 1));
+}
