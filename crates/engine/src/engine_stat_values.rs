@@ -171,6 +171,7 @@ impl Game {
             StatValue::SourceEnteredUnderYourControlThisTurn => {
                 i128::from(world.entry_controller_this_turn(source) == Some(owner))
             }
+            StatValue::SourceEnteredThisTurn => i128::from(world.entered_this_turn(source)),
             StatValue::SourceClassLevelAtLeast(level) => {
                 i128::from(objects().any(|(id, object)| {
                     id == source.card

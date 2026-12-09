@@ -6856,6 +6856,8 @@ pub enum StatValue {
     ArtifactEnteredThisTurn,
     /// This exact incarnation entered under the player evaluating the ability.
     SourceEnteredUnderYourControlThisTurn,
+    /// This exact incarnation entered this turn under either player.
+    SourceEnteredThisTurn,
     SourceModified,
     ControlledModifiedCreatures,
     /// Largest number of controlled creatures with any one effective creature type.

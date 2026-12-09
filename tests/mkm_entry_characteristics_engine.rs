@@ -114,3 +114,52 @@ fn add_a_type_to_the_successful_return_only_for_its_new_incarnation() {
     assert!(!prevented.object_view(returning).has_subtype("Spirit"));
     assert!(!prevented.object_view(bystander).has_subtype("Spirit"));
 }
+
+#[test]
+fn source_keeps_entry_turn_hexproof_after_a_change_of_controller() {
+    const ENTRY_TURN_HEXPROOF: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
+                condition: StatValue::SourceEnteredThisTurn,
+                keywords: Keywords::HEXPROOF,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ENTRY_TURN_HEXPROOF)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let prior = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    assert!(!game.keywords(prior).contains(Keywords::HEXPROOF));
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert!(game.keywords(source).contains(Keywords::HEXPROOF));
+
+    let object = game.object_ref(source);
+    game.record_control(object, opponent, None);
+    assert_eq!(game.object_view(source).controller, opponent);
+    assert_eq!(game.object_ref(source), object);
+    assert!(game.keywords(source).contains(Keywords::HEXPROOF));
+    let mut attempted = game.clone();
+    let removal = put(&mut attempted, player, "Shock", Zone::Hand);
+    act(&mut attempted, Action::AnnounceCast { card: removal });
+    reject(
+        &mut attempted,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+
+    game.state.step = Step::End;
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.active, opponent);
+    assert_eq!(game.object_ref(source), object);
+    assert!(!game.keywords(source).contains(Keywords::HEXPROOF));
+}
