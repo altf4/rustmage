@@ -69,3 +69,53 @@ fn each_qualifying_controller_gets_one_bear_and_the_enchantment_witnesses_it_bef
         }
     }
 }
+
+#[test]
+fn life_and_damage_follow_the_departed_creatures_last_controller() {
+    const PLAYER: PlayerSet = PlayerSet::TargetController;
+    const POWER: AmountValue = AmountValue::TargetCreaturePower;
+    const fn removal(effect: &'static [Instruction]) -> CardRules {
+        CardRules {
+            effect: Effect::Spell(
+                TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                effect,
+            ),
+            ..CardRules::EMPTY
+        }
+    }
+    const GAIN: CardRules = removal(&[Instruction::Exile, Instruction::GainLife(PLAYER, 3)]);
+    const GAIN_POWER: CardRules = removal(&[
+        Instruction::Exile,
+        Instruction::GainLifeScaled(PLAYER, POWER),
+    ]);
+    const LOSS: CardRules = removal(&[Instruction::Exile, Instruction::LoseLife(PLAYER, 3)]);
+    const LOSS_POWER: CardRules = removal(&[
+        Instruction::Exile,
+        Instruction::LoseLifeScaled(PLAYER, POWER),
+    ]);
+    const DAMAGE: CardRules = removal(&[Instruction::Exile, Instruction::DamagePlayers(PLAYER, 3)]);
+    const DAMAGE_POWER: CardRules = removal(&[
+        Instruction::Exile,
+        Instruction::DamagePlayersScaled(PLAYER, POWER),
+    ]);
+    let p = Player::P1;
+    for (rules, expected) in [
+        (&GAIN, 23),
+        (&GAIN_POWER, 22),
+        (&LOSS, 17),
+        (&LOSS_POWER, 18),
+        (&DAMAGE, 17),
+        (&DAMAGE_POWER, 18),
+    ] {
+        let _scope = fixture_rules::activate(&[(Card::LightningBolt, rules)]);
+        let mut g = scenario(p);
+        let target = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        g.record_control(g.object_ref(target), p.other(), None);
+        let spell = spawn(&mut g, p, Card::LightningBolt, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(target)));
+        settle(&mut g);
+        assert_eq!(g.object_view(target).zone, Zone::Exile);
+        assert_eq!(g.state.players[p.index()].life, 20);
+        assert_eq!(g.state.players[p.other().index()].life, expected);
+    }
+}

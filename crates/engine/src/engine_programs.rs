@@ -4581,6 +4581,8 @@ impl Game {
                     amount: AmountValue::TargetCreaturePower,
                     ..
                 } | Instruction::DamageByTargetPower { .. }
+                    | Instruction::GainLifeScaled(_, AmountValue::TargetCreaturePower)
+                    | Instruction::DamagePlayersScaled(_, AmountValue::TargetCreaturePower)
                     | Instruction::LoseLifeScaled(_, AmountValue::TargetCreaturePower)
                     | Instruction::IfAmountAtLeast {
                         value: AmountValue::TargetCreaturePower,
@@ -4608,6 +4610,12 @@ impl Game {
                         ..
                     }
                     | Instruction::DrawIfTargetController
+                    | Instruction::GainLife(PlayerSet::TargetController, _)
+                    | Instruction::GainLifeScaled(PlayerSet::TargetController, _)
+                    | Instruction::LoseLife(PlayerSet::TargetController, _)
+                    | Instruction::LoseLifeScaled(PlayerSet::TargetController, _)
+                    | Instruction::DamagePlayers(PlayerSet::TargetController, _)
+                    | Instruction::DamagePlayersScaled(PlayerSet::TargetController, _)
                     | Instruction::Draw(PlayerSet::TargetController, _)
                     | Instruction::DrawScaled(PlayerSet::TargetController, _)
                     | Instruction::DrawPowerOfTwoChosenX(PlayerSet::TargetController)
