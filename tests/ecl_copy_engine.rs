@@ -794,8 +794,11 @@ fn target_count_counts_repeated_target_instances() {
                 &observer,
                 &targets,
                 programs::SpellCastTraits {
+                    kinds: Card::from_name("Shock").unwrap().kind_mask(),
                     subtypes: GrantedSubtypes::default(),
                     keywords: Keywords::NONE,
+                    convoke: false,
+                    source: None,
                 },
             ),
             count == 1

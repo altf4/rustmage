@@ -16,6 +16,7 @@ pub use rustmage_core::engine::ActivationTapPaymentView;
 pub use rustmage_core::engine::AdditionalCostRoute;
 pub use rustmage_core::engine::AuraPlayerAttachmentView;
 pub use rustmage_core::engine::ChosenCreatureLinkView;
+pub use rustmage_core::engine::CombinedSearchSource;
 pub use rustmage_core::engine::FaceDownCause;
 pub use rustmage_core::engine::IncarnationTriggerUse;
 pub use rustmage_core::engine::InheritedAbilityView;
@@ -93,9 +94,11 @@ pub use rustmage_core::engine::{
 pub use rustmage_core::engine::{
     CopiedSagaLoreView, DamageDoublerView, LifeGainReplacement, LifeGainReplacementChoice,
     LifeGainReplacementEffect, ManaSplitChoiceView, MeldDepartureOrder, MeldOrderingChoice,
-    MeldedPermanentView, NoncombatDamageIncreaseView,
+    MeldedPermanentView, NoncombatDamageIncreaseView, PlayerOrBattleDamageIncreaseView,
 };
-pub use rustmage_core::engine::{ExileZeroOrigin, ExileZeroUseView, PaidCastOrigin};
+pub use rustmage_core::engine::{
+    ExileZeroOrigin, ExileZeroUseView, PaidCastOrigin, PaidExileAllowance,
+};
 pub use rustmage_core::policy;
 pub use rustmage_core::protocol;
 pub use rustmage_core::{CapacityExceeded, CardName, PermanentType};

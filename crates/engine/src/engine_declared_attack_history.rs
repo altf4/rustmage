@@ -13,23 +13,36 @@ pub struct DeclaredAttackHistoryView {
     pub definition: Card,
     pub granted_subtypes: GrantedSubtypes,
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct DeclaredAttackRow {
+    view: DeclaredAttackHistoryView,
+    attacked_battle: bool,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct DeclaredAttackHistory {
     queried: Vec<&'static str>,
-    rows: Vec<DeclaredAttackHistoryView>,
+    rows: Vec<DeclaredAttackRow>,
     combat_start: usize,
     /// Actual player and planeswalker controller seats attacked by each player this turn.
     player_or_planeswalker_defenders: [u8; 2],
 }
 
 impl DeclaredAttackHistory {
-    fn combat_rows(&self) -> &[DeclaredAttackHistoryView] {
+    fn combat_rows(&self) -> &[DeclaredAttackRow] {
         &self.rows[self.combat_start..]
     }
 
     pub(super) fn combat_view(&self) -> Option<Vec<DeclaredAttackHistoryView>> {
-        (!self.queried.is_empty()).then(|| self.combat_rows().to_vec())
+        (!self.queried.is_empty()).then(|| {
+            self.combat_rows()
+                .iter()
+                .map(|row| row.view.clone())
+                .collect()
+        })
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -65,7 +78,8 @@ fn collect(condition: TriggerCondition, result: &mut Vec<&'static str>) {
         | TriggerCondition::CastFromExile(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
-        | TriggerCondition::ManaSpent { event, .. } => collect(*event, result),
+        | TriggerCondition::ManaSpent { event, .. }
+        | TriggerCondition::CreatureManaSpent { event, .. } => collect(*event, result),
         _ => (),
     }
 }
@@ -131,16 +145,19 @@ impl Game {
                 {
                     defenders |= 1 << defender.index();
                 }
-                DeclaredAttackHistoryView {
-                    object: self.object_ref(attack.card),
-                    player,
-                    subtypes: queried
-                        .iter()
-                        .copied()
-                        .filter(|typ| self.has_subtype(attack.card, typ))
-                        .collect(),
-                    definition: self.state.objects[attack.card as usize].card,
-                    granted_subtypes: self.granted_subtypes(attack.card),
+                DeclaredAttackRow {
+                    view: DeclaredAttackHistoryView {
+                        object: self.object_ref(attack.card),
+                        player,
+                        subtypes: queried
+                            .iter()
+                            .copied()
+                            .filter(|typ| self.has_subtype(attack.card, typ))
+                            .collect(),
+                        definition: self.state.objects[attack.card as usize].card,
+                        granted_subtypes: self.granted_subtypes(attack.card),
+                    },
+                    attacked_battle: self.is_battle_defender(attack.defender),
                 }
             })
             .collect::<Vec<_>>();
@@ -179,7 +196,7 @@ impl Game {
                 history
                     .rows
                     .iter()
-                    .filter(|row| row.player == player)
+                    .filter(|row| row.view.player == player)
                     .count()
             })
     }
@@ -188,8 +205,8 @@ impl Game {
         let Some(history) = &self.state.declared_attack_history else {
             return 0;
         };
-        let matches = |row: &DeclaredAttackHistoryView| {
-            row.player == player && row.granted_subtypes.has(row.definition, subtype)
+        let matches = |row: &DeclaredAttackRow| {
+            row.view.player == player && row.view.granted_subtypes.has(row.view.definition, subtype)
         };
         history
             .rows
@@ -197,9 +214,9 @@ impl Game {
             .enumerate()
             .filter(|(index, row)| {
                 matches(row)
-                    && !history.rows[..*index]
-                        .iter()
-                        .any(|previous| previous.object == row.object && matches(previous))
+                    && !history.rows[..*index].iter().any(|previous| {
+                        previous.view.object == row.view.object && matches(previous)
+                    })
             })
             .count()
     }
@@ -207,7 +224,24 @@ impl Game {
         self.state
             .declared_attack_history
             .as_ref()
-            .is_some_and(|history| history.combat_rows().iter().any(|row| row.object == object))
+            .is_some_and(|history| {
+                history
+                    .combat_rows()
+                    .iter()
+                    .any(|row| row.view.object == object)
+            })
+    }
+
+    pub(super) fn declared_attack_against_battle_this_turn(&self, object: ObjectRef) -> bool {
+        self.state
+            .declared_attack_history
+            .as_ref()
+            .is_some_and(|history| {
+                history
+                    .rows
+                    .iter()
+                    .any(|row| row.view.object == object && row.attacked_battle)
+            })
     }
 
     pub(super) fn declared_attack_subtypes_all(&self, player: Player, subtypes: &[&str]) -> bool {
@@ -218,7 +252,7 @@ impl Game {
                 .is_some_and(|h| {
                     h.combat_rows()
                         .iter()
-                        .any(|row| row.player == player && row.subtypes.contains(wanted))
+                        .any(|row| row.view.player == player && row.view.subtypes.contains(wanted))
                 })
         })
     }
@@ -232,8 +266,8 @@ pub(super) fn owned_bytes(rows: &Option<Box<DeclaredAttackHistory>>) -> usize {
                 .rows
                 .iter()
                 .map(|row| {
-                    std::mem::size_of::<DeclaredAttackHistoryView>()
-                        + row.subtypes.len() * std::mem::size_of::<&str>()
+                    std::mem::size_of::<DeclaredAttackRow>()
+                        + row.view.subtypes.len() * std::mem::size_of::<&str>()
                 })
                 .sum::<usize>()
     })

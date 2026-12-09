@@ -144,6 +144,23 @@ impl Game {
         self.forget_library_top(owner);
         self.shuffle_library_cards(owner);
     }
+
+    pub(super) fn shuffle_discarded_source_into_library(&mut self, item: &SpellView) {
+        let discarded = item.source_move.as_deref().and_then(|movement| {
+            let object = movement.after;
+            let card = &self.state.objects[object.card as usize];
+            (movement.origin == Zone::Hand
+                && movement.destination == Zone::Graveyard
+                && item
+                    .source
+                    .is_some_and(|source| source.object == movement.before)
+                && self.object_ref(object.card) == object
+                && card.zone == Zone::Graveyard
+                && card.owner == item.controller)
+                .then_some(object.card)
+        });
+        self.shuffle_cards_into_library(item.controller, discarded.as_slice());
+    }
     pub(super) fn shuffle_source_and_target_into_libraries(&mut self, item: &SpellView) {
         let mut ids = Vec::new();
         if let Some(source) = item.source

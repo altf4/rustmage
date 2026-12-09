@@ -2,15 +2,11 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn amount(value: AmountValue, cave_only: bool) -> bool {
-    match value {
+    value.any_leaf(|value| match value {
         AmountValue::CaveManaSpent => true,
         AmountValue::CastSpellManaValue | AmountValue::CastSpellManaSymbols(_) => !cave_only,
-        AmountValue::Multiple { value, .. } | AmountValue::Divided { value, .. } => {
-            amount(*value, cave_only)
-        }
-        AmountValue::Sum(values) => values.iter().any(|v| amount(*v, cave_only)),
         _ => false,
-    }
+    })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn selected(program: &[Instruction]) -> bool {
@@ -48,6 +44,18 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::GrantCastSpellHaste
         | Instruction::GrantCastSpellKeywords(_)
         | Instruction::GrantCastPlotOnResolution => !cave_only,
+        Instruction::CreateTokensEnteringWithCounters { counters, .. } => {
+            counters.any_leaf(|value| match value {
+                AmountValue::CaveManaSpent => true,
+                AmountValue::ManaSpent
+                | AmountValue::ColorsSpent
+                | AmountValue::SpellColors
+                | AmountValue::NoncreatureSpellsCastByCastingPlayer
+                | AmountValue::CastSpellManaValue
+                | AmountValue::CastSpellManaSymbols(_) => !cave_only,
+                _ => false,
+            })
+        }
         Instruction::UpToTargets(value)
         | Instruction::DiscoverScaled(value)
         | Instruction::CastLibraryTopBelowManaValue(value)
@@ -87,6 +95,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::Mobilize { amount: value, .. }
         | Instruction::CounterUnlessPayScaled { amount: value, .. }
         | Instruction::PutCountersScaled { amount: value, .. }
+        | Instruction::PutPlayerCountersScaled { amount: value, .. }
         | Instruction::PutPermanentCountersScaled { amount: value, .. }
         | Instruction::PutPermanentCountersWithColors { amount: value, .. }
         | Instruction::PutLegendaryPermanentCountersScaled { amount: value, .. }

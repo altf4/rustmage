@@ -89,6 +89,8 @@ impl Game {
             group.amount != 0
                 && (self.has_entry_counter_replacements(card)
                     || self.may_enter_with_riot(card)
+                    || card.kind_mask() & crate::cards::BATTLE_KIND != 0
+                        && (card.aura().is_some() || card.enchants_player())
                     || card.enters_counters().total() != 0
                     || !card.entry_counter_rules().is_empty()
                     || card.x_complement_entry_counters().is_some()
@@ -99,7 +101,9 @@ impl Game {
                     || card.entry_tapped() != EntryTapped::Never)
         }) || self.state.static_sources.iter().any(|&id| {
             let source = &self.state.objects[id as usize];
-            source.zone == Zone::Battlefield && source.card.controlled_entry_untapped() != 0
+            source.zone == Zone::Battlefield
+                && (source.card.controlled_entry_untapped() != 0
+                    || entry_tap::subtype_entry_tap_provider(self, id, None))
         })
     }
     #[allow(clippy::too_many_arguments)] // Bindings preserve the allocation-free ordinary token path.
@@ -320,6 +324,7 @@ impl Game {
                     shuffled_in_place: false,
                     revealed_by_move: false,
                     cast_event: None,
+                    convokers: None,
                     entry_counter_player: Some(controller),
                     graveyard_observers: None,
                     returned_hand_observers: None,

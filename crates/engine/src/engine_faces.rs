@@ -1,5 +1,6 @@
 //! In-place face changes and exact physical-card entry effects.
 use super::*;
+use crate::cards::{PERMANENT_KINDS, TransformationFilter};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct FaceChange {
@@ -70,11 +71,14 @@ impl Game {
         let tracks_transform = item
             .triggered_ability()
             .program
-            .contains(&Instruction::TransformSource)
+            .iter()
+            .any(|instruction| instruction.can_transform_source())
             || item.modes().is_some_and(|modes| {
-                modes
-                    .iter()
-                    .any(|mode| mode.program.contains(&Instruction::TransformSource))
+                modes.iter().any(|mode| {
+                    mode.program
+                        .iter()
+                        .any(|instruction| instruction.can_transform_source())
+                })
             });
         item.source_transform = item
             .source
@@ -92,8 +96,12 @@ impl Game {
             // A delayed transform uses its creation timestamp (CR 701.27g).
             false
         } else {
-            item.program()
-                .is_some_and(|(_, program)| program.contains(&Instruction::TransformSource))
+            item.kind != StackKind::Spell
+                && item.program().is_some_and(|(_, program)| {
+                    program
+                        .iter()
+                        .any(|instruction| instruction.can_transform_source())
+                })
         };
         if tracks_transform {
             item.source_transform = item
@@ -131,7 +139,7 @@ impl Game {
         let o = &self.state.objects[id as usize];
         let allowed = match o.zone {
             Zone::Hand => o.owner == actor && o.is_card(),
-            Zone::Graveyard => self.has_graveyard_cast(actor, id, GraveyardCastKind::Cast),
+            Zone::Graveyard => self.has_graveyard_cast_face(actor, id, CastFace::Back),
             Zone::Exile => self.can_play_exiled(actor, id),
             Zone::Library => o
                 .card
@@ -294,7 +302,7 @@ impl Game {
         } else {
             front
         };
-        if face.kind_mask() & (1 | 2 | 16 | 32 | 64 | crate::cards::BATTLE_KIND) == 0 {
+        if face.kind_mask() & PERMANENT_KINDS == 0 {
             return None;
         }
 
@@ -317,27 +325,100 @@ impl Game {
             self.transform_permanent(object);
         }
     }
-    pub(super) fn can_transform_permanent(&self, object: ObjectRef) -> bool {
+    pub(super) fn transform_target(&mut self, item: &SpellView) {
+        if let Some(object) = item.targets.iter().find_map(|bound| match bound.target {
+            Target::Card(_) => bound.object,
+            _ => None,
+        }) && self.can_transform_in_resolution(item, object)
+        {
+            self.transform_permanent(object);
+        }
+    }
+    pub(super) fn transformation_candidate(
+        &self,
+        item: &SpellView,
+        object: ObjectRef,
+        filter: TransformationFilter,
+    ) -> bool {
+        self.can_transform_in_resolution(item, object)
+            && self.transformation_filter_matches(item, object, filter)
+    }
+    pub(super) fn transformation_filter_matches(
+        &self,
+        item: &SpellView,
+        object: ObjectRef,
+        filter: TransformationFilter,
+    ) -> bool {
         self.on_battlefield(object.card)
             && self.object_ref(object.card) == object
-            && !self.is_face_down(object)
-            && self
-                .physical_copy_faces(object)
-                .turned()
-                .is_some_and(|(_, other)| other.kind_mask() & (1 | 2 | 16 | 32 | 64 | 128) != 0)
+            && self.battlefield_filter_matches(filter.permanents, item.controller, object.card)
+            && (!filter.tokens_only || self.state.objects[object.card as usize].is_token())
+    }
+    pub(super) fn can_transform_in_resolution(&self, item: &SpellView, object: ObjectRef) -> bool {
+        // CR 701.27g applies only when the transforming permanent is the
+        // ability's source. Other targets may have transformed in response.
+        self.can_transform_permanent(object)
+            && (item.kind == StackKind::Spell
+                || item.source.is_none_or(|source| source.object != object)
+                || item.source_transform == Some(self.transform_serial(object)))
+    }
+    pub(super) fn can_transform_permanent(&self, object: ObjectRef) -> bool {
+        self.permanent_transform_face(object).is_some()
+    }
+    fn permanent_transform_face(&self, object: ObjectRef) -> Option<Card> {
+        if !self.on_battlefield(object.card)
+            || self.object_ref(object.card) != object
+            || self.is_face_down(object)
+        {
+            return None;
+        }
+        let (_, other) = self.physical_copy_faces(object).turned()?;
+        (other.kind_mask() & PERMANENT_KINDS != 0).then_some(other)
     }
     pub(super) fn transform_permanent(&mut self, object: ObjectRef) {
-        if !self.can_transform_permanent(object) {
-            return;
-        }
-        let Some((_, other)) = self.physical_copy_faces(object).turned() else {
+        let Some(other) = self.permanent_transform_face(object) else {
             return;
         };
-        if other.kind_mask() & (1 | 2 | 16 | 32 | 64 | 128) == 0 {
-            return;
-        }
         let controller = self.state.objects[object.card as usize].controller;
         let control_watch = self.freeze_control_watch();
+        self.change_permanent_face(object, other);
+        self.apply_as_transform(object, controller);
+        self.refresh_controllers_after(Some(control_watch));
+        self.refresh_combat_battle_types();
+        self.queue_transform_triggers([object]);
+    }
+    pub(super) fn transform_permanents(&mut self, objects: &[ObjectRef]) {
+        if objects.is_empty() {
+            return;
+        }
+        if let [object] = objects {
+            self.transform_permanent(*object);
+            return;
+        }
+
+        // Eligibility and each opposite face are fixed before any flip.
+        // Every recipient acquires its new face before transform observers
+        // see the resulting battlefield.
+        let changes: Vec<_> = objects
+            .iter()
+            .filter_map(|&object| {
+                let other = self.permanent_transform_face(object)?;
+                let controller = self.state.objects[object.card as usize].controller;
+                Some((object, other, controller))
+            })
+            .collect();
+        let control_watch = self.freeze_control_watch();
+        for &(object, other, _) in &changes {
+            self.change_permanent_face(object, other);
+        }
+        for &(object, _, controller) in &changes {
+            self.apply_as_transform(object, controller);
+        }
+        self.refresh_controllers_after(Some(control_watch));
+        self.refresh_combat_battle_types();
+        self.queue_transform_triggers(changes.into_iter().map(|(object, _, _)| object));
+    }
+    fn change_permanent_face(&mut self, object: ObjectRef, other: Card) {
         let serial = self
             .transform_serial(object)
             .checked_add(1)
@@ -362,7 +443,9 @@ impl Game {
             self.register_battlefield_providers(object.card);
             self.retimestamp_self_granted_statics(object);
         }
-        // CR 712.20 uses the resulting characteristics within this event,
+    }
+    fn apply_as_transform(&mut self, object: ObjectRef, controller: Player) {
+        // CR 701.27i uses the resulting characteristics within this event,
         // before publishing the transform to observers.
         let definition = self.state.objects[object.card as usize].card;
         if let Some(effect) = definition.as_transform_effect()
@@ -391,8 +474,6 @@ impl Game {
                 }
             }
         }
-        self.refresh_controllers_after(Some(control_watch));
-        self.queue_self_transform_triggers(object);
     }
     pub(super) fn chosen_player_loss_triggers(&mut self, lost: [bool; 2]) {
         let loser = match lost {
@@ -422,14 +503,63 @@ impl Game {
         // The last opponent's loss ends a two-player game immediately.
         // These observed triggers never reach a priority window (CR 104.2a).
     }
-    fn queue_self_transform_triggers(&mut self, object: ObjectRef) {
-        let source = self.object_view(object.card);
-        for (index, ability) in source.trigger_templates() {
-            if matches!(
-                ability.condition.event(),
-                TriggerCondition::SelfTransforms | TriggerCondition::SelfEntersOrTransforms
-            ) {
-                self.queue_trigger(&source, index);
+    fn queue_transform_triggers(&mut self, objects: impl IntoIterator<Item = ObjectRef>) {
+        let ids: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, source)| {
+                let id = id as CardId;
+                (source.zone == Zone::Battlefield
+                    && self.has_trigger(id, |ability| {
+                        matches!(
+                            ability.condition.event(),
+                            TriggerCondition::ControlledPermanentTransforms { .. }
+                                | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
+                        )
+                    }))
+                .then_some(id)
+            })
+            .collect();
+        let observers = self.indexed_trigger_sources(&ids);
+
+        for object in objects {
+            let transformed = self.object_view(object.card);
+            for (index, ability) in transformed.trigger_templates() {
+                if matches!(
+                    ability.condition.event(),
+                    TriggerCondition::SelfTransforms | TriggerCondition::SelfEntersOrTransforms
+                ) {
+                    self.queue_trigger(&transformed, index);
+                }
+            }
+            for (source, grant) in &observers {
+                if source.controller != transformed.controller {
+                    continue;
+                }
+                for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                    let matched = match ability.condition.event() {
+                        TriggerCondition::ControlledPermanentTransforms { subtype } => {
+                            subtype.is_none_or(|subtype| transformed.has_subtype(subtype))
+                        }
+                        TriggerCondition::ControlledPermanentTransformsOrEntersTransformed => true,
+                        _ => false,
+                    };
+                    if matched && self.queue_trigger_from(source, index, grant.map(Box::new)) {
+                        self.state
+                            .pending_triggers
+                            .last_mut()
+                            .unwrap()
+                            .set_event_object(EventObjectView {
+                                object,
+                                facts: EventObjectFacts::Controller(transformed.controller),
+                                semantic_objects: None,
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            });
+                    }
+                }
             }
         }
     }

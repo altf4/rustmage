@@ -69,13 +69,7 @@ impl Game {
     pub(super) fn teamwork_intent_fundable(&self, announcement: &Announcement, pay: bool) -> bool {
         let mut a = announcement.clone();
         a.item.cast.as_mut().unwrap().teamwork = Some(pay);
-        a.initialize_cast_costs(convoke::cost_potential(
-            self,
-            a.item
-                .source
-                .expect("cost announcement has object source")
-                .card,
-        ));
+        a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         if let Some(modes) = a.item.modes() {
             return modes.iter().enumerate().any(|(i, m)| {
                 if !self.item_mode_eligible(&a.item, i)

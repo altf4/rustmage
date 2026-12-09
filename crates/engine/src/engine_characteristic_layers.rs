@@ -51,6 +51,9 @@ pub struct AnimationView {
     pub base: Option<(i128, i128)>,
     pub keywords: Keywords,
     pub expires_turn: Option<u32>,
+    /// Expire at the beginning of this player's next actual turn.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expires_at_next_turn_of: Option<Player>,
     /// The animation ends at this exact permanent's first actual untap or departure.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub while_source_tapped: Option<ObjectRef>,
@@ -71,10 +74,27 @@ pub(super) enum AnimationTypeMode {
     ReplaceWithCreature,
     AddLegendary,
 }
+
+#[derive(Clone, Copy)]
+enum AnimationLimit {
+    AsSpecified,
+    NextTurn(Player),
+    WhileSourceTapped(ObjectRef),
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn aura_effects<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
+) -> Vec<(u64, &'static AttachedCharacteristics)> {
+    aura_effects_for_groups(world, id, |source, _, group| {
+        entry_modes::group_enabled(world, source, group)
+    })
+}
+
+fn aura_effects_for_groups<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    available: impl Fn(ObjectRef, usize, &crate::cards::StaticAbilityGroup) -> bool,
 ) -> Vec<(u64, &'static AttachedCharacteristics)> {
     let target = world.object(id);
     if target.zone != Zone::Battlefield {
@@ -92,8 +112,8 @@ fn aura_effects<W: CharacteristicWorld + ?Sized>(
         {
             continue;
         }
-        for group in object.card.static_ability_groups() {
-            if !entry_modes::group_enabled(world, reference, group) {
+        for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+            if !available(reference, index, group) {
                 continue;
             }
             for fragment in group.fragments {
@@ -197,6 +217,9 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                             let change =
                                 (!subtypes.is_empty()).then_some(SubtypeChange::Add(subtypes));
                             Some((1, true, change))
+                        }
+                        StaticAbilityFragment::SourceAdditionalCardTypes(kinds) => {
+                            Some((kinds, true, None))
                         }
                         StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed {
                             name,
@@ -849,7 +872,7 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[inline]
 pub(super) fn base_changes<W: CharacteristicWorld + ?Sized>(
-    world: &W,
+    world: &characteristic_query::CharacteristicQuery<'_, W>,
     id: CardId,
 ) -> Vec<(u64, (i128, i128))> {
     if world
@@ -863,13 +886,18 @@ pub(super) fn base_changes<W: CharacteristicWorld + ?Sized>(
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn changed_base<W: CharacteristicWorld + ?Sized>(
-    world: &W,
+    world: &characteristic_query::CharacteristicQuery<'_, W>,
     id: CardId,
 ) -> Vec<(u64, (i128, i128))> {
-    let mut changes: Vec<_> = aura_effects(world, id)
-        .into_iter()
-        .filter_map(|(t, s)| s.base.map(|b| (t, b)))
-        .collect();
+    // Earlier characteristic layers cannot depend on the ability evaluator.
+    // Layer 7b can use its exact group result, including effects that began in
+    // an earlier layer and remain applicable under CR 613.6.
+    let mut changes: Vec<_> = aura_effects_for_groups(world, id, |source, index, group| {
+        world.continuous_group_available(source, index, group)
+    })
+    .into_iter()
+    .filter_map(|(t, s)| s.base.map(|b| (t, b)))
+    .collect();
     changes.extend(animations(world, id).filter_map(|r| r.base.map(|b| (r.timestamp, b))));
     if let Some(timestamp) = loyalty_creature_applications(world, id).last() {
         let loyalty = i128::from(world.counter_count(id, CounterKind::Loyalty));
@@ -1198,7 +1226,7 @@ impl Game {
             spec,
             AnimationTypeMode::AddCreature,
             Some(colors),
-            None,
+            AnimationLimit::AsSpecified,
         )
     }
     pub(super) fn change_source_form(
@@ -1278,11 +1306,41 @@ impl Game {
         spec: AnimationSpec,
         type_mode: AnimationTypeMode,
     ) {
+        self.change_targets_form_with_limit(item, spec, type_mode, AnimationLimit::AsSpecified);
+    }
+    pub(super) fn animate_targets_until_next_turn(
+        &mut self,
+        item: &SpellView,
+        creature_types: AnimationCreatureTypes,
+        base: (i128, i128),
+        keywords: Keywords,
+    ) {
+        let spec = AnimationSpec {
+            artifact: false,
+            creature_types,
+            base: Some(base),
+            keywords,
+            duration: AnimationDuration::Permanent,
+        };
+        self.change_targets_form_with_limit(
+            item,
+            spec,
+            AnimationTypeMode::AddCreature,
+            AnimationLimit::NextTurn(item.controller),
+        );
+    }
+    fn change_targets_form_with_limit(
+        &mut self,
+        item: &SpellView,
+        spec: AnimationSpec,
+        type_mode: AnimationTypeMode,
+        limit: AnimationLimit,
+    ) {
         for target in &item.targets {
             if self.same_target_object(*target)
                 && let Some(object) = target.object
             {
-                self.change_object_form(object, spec, type_mode);
+                self.change_object_form_colored(object, spec, type_mode, None, limit);
             }
         }
     }
@@ -1357,7 +1415,7 @@ impl Game {
                     spec,
                     AnimationTypeMode::AddCreature,
                     Some(colors),
-                    Some(source),
+                    AnimationLimit::WhileSourceTapped(source),
                 );
             }
         }
@@ -1378,7 +1436,13 @@ impl Game {
         spec: AnimationSpec,
         type_mode: AnimationTypeMode,
     ) {
-        let _ = self.change_object_form_colored(object, spec, type_mode, None, None);
+        let _ = self.change_object_form_colored(
+            object,
+            spec,
+            type_mode,
+            None,
+            AnimationLimit::AsSpecified,
+        );
     }
     fn change_object_form_colored(
         &mut self,
@@ -1386,16 +1450,18 @@ impl Game {
         spec: AnimationSpec,
         type_mode: AnimationTypeMode,
         colors: Option<u8>,
-        while_source_tapped: Option<ObjectRef>,
+        limit: AnimationLimit,
     ) -> Option<AnimationView> {
         if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
             return None;
         }
         let timestamp = self.next_role_timestamp();
-        let row = AnimationView {
-            while_source_tapped,
-            ..animation_view(object, timestamp, spec, type_mode, colors, self.state.turn)
-        };
+        let mut row = animation_view(object, timestamp, spec, type_mode, colors, self.state.turn);
+        match limit {
+            AnimationLimit::AsSpecified => {}
+            AnimationLimit::NextTurn(player) => row.expires_at_next_turn_of = Some(player),
+            AnimationLimit::WhileSourceTapped(source) => row.while_source_tapped = Some(source),
+        }
         self.state
             .roles
             .get_or_insert_with(Default::default)
@@ -1418,7 +1484,7 @@ impl Game {
             },
             AnimationTypeMode::PreserveCardTypes,
             Some(1 << color.index()),
-            None,
+            AnimationLimit::AsSpecified,
         );
     }
     pub(super) fn change_target_forms_scaled(
@@ -1445,7 +1511,7 @@ impl Game {
                 spec,
                 type_mode,
                 Some(colors),
-                None,
+                AnimationLimit::AsSpecified,
             );
         }
     }
@@ -1463,6 +1529,13 @@ impl Game {
         let before = state.animations.len();
         state.animations.retain(|r| r.expires_turn.is_none());
         state.animations.len() != before
+    }
+    pub(super) fn expire_next_turn_animations(&mut self, player: Player) {
+        if let Some(state) = &mut self.state.roles {
+            state
+                .animations
+                .retain(|row| row.expires_at_next_turn_of != Some(player));
+        }
     }
 }
 
@@ -1510,6 +1583,7 @@ pub(super) fn animation_view(
             AnimationDuration::EndOfTurn => Some(turn),
             AnimationDuration::Permanent => None,
         },
+        expires_at_next_turn_of: None,
         while_source_tapped: None,
     }
 }
@@ -1539,6 +1613,7 @@ pub(super) fn food_form(object: ObjectRef, timestamp: u64) -> AnimationView {
         base: None,
         keywords: Keywords::NONE,
         expires_turn: None,
+        expires_at_next_turn_of: None,
         while_source_tapped: None,
     }
 }
@@ -1655,6 +1730,7 @@ impl AnimationView {
             base: None,
             keywords: Keywords::NONE,
             expires_turn,
+            expires_at_next_turn_of: None,
             while_source_tapped: None,
         }
     }

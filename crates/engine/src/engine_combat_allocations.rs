@@ -1,6 +1,6 @@
 //! Cold combat history, resolved requirements and exact damage accounting.
 use super::*;
-use crate::cards::{CombatRequirement, CombatRequirementDuration};
+use crate::cards::{CombatRequirement, CombatRequirementDuration, StaticAbilityFragment};
 
 #[path = "engine_block_requirements.rs"]
 mod block_requirements;
@@ -112,6 +112,21 @@ impl CombatRulesState {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn may_assign_combat_damage_as_unblocked(&self, attacker: CardId) -> bool {
+        let controller = self.state.objects[attacker as usize].controller;
+        self.state.static_sources.iter().copied().any(|source| {
+            self.state.objects[source as usize].controller == controller
+                && self.active_rule_fragment(source, |fragment| match fragment {
+                    StaticAbilityFragment::ControlledCombatDamageAsUnblocked {
+                        excluded_subtype,
+                    } => {
+                        excluded_subtype.is_none_or(|subtype| !self.has_subtype(attacker, subtype))
+                    }
+                    _ => false,
+                })
+        })
+    }
+
     pub(super) fn distribute_counters(&mut self, item: &SpellView, kind: CounterKind) {
         let changes = item
             .target_allocations
@@ -129,18 +144,31 @@ impl Game {
     }
     pub(super) fn damage_by_group(&mut self, item: &SpellView, first: i32, other: i32) {
         let source = self.program_damage_source(item);
-        let events: Vec<_> = item
+        let mut events: Vec<DamageEvent> = Vec::new();
+        for bound in item
             .targets
             .iter()
-            .filter(|b| self.same_target_object(**b))
-            .map(|bound| DamageEvent {
-                source,
-                target: bound.target,
-                amount: i128::from(if bound.group == 0 { first } else { other }),
-                combat: false,
-                preventable: true,
-            })
-            .collect();
+            .filter(|bound| self.same_target_object(**bound))
+        {
+            let amount = if bound.group == 0 { first } else { other };
+            if amount <= 0 {
+                continue;
+            }
+            if let Some(event) = events.iter_mut().find(|event| event.target == bound.target) {
+                event.amount = event
+                    .amount
+                    .checked_add(i128::from(amount))
+                    .capacity("damage quantity exhausted");
+            } else {
+                events.push(DamageEvent {
+                    source,
+                    target: bound.target,
+                    amount: i128::from(amount),
+                    combat: false,
+                    preventable: true,
+                });
+            }
+        }
         self.apply_damage_batch(&events);
     }
     pub(super) fn damage_for_excess(&mut self, item: &SpellView, amount: AmountValue) {

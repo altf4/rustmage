@@ -163,7 +163,7 @@ impl Game {
         };
         let source = item.source.expect("activated ability has an object source");
         let mut definition = *source.card.activation(ability);
-        if route != ActivationCostRoute::Printed {
+        if route.replaces_printed_cost() {
             assert!(definition.is_equip());
             definition.cost = ActivationCost::ZERO;
         }
@@ -470,7 +470,11 @@ impl Game {
                 self.printed_abilities_available(card)
             }
             && (ability.mana_production().is_some()
-                || (!self.nonmana_actions_prohibited() && !self.named_activation_prohibited(card)))
+                || (!self.nonmana_actions_prohibited()
+                    && !self.named_activation_prohibited(card)
+                    && !ability_world::CharacteristicWorld::attached_nonmana_activation_prohibited(
+                        self, card,
+                    )))
             && self.activation_guard_available(ability.guard, card, actor)
             && self.power_up_available(
                 self.object_ref(card),
@@ -754,6 +758,7 @@ impl Game {
                                     Counters::default(),
                                     object.card,
                                     None,
+                                    ActivationCostRoute::Printed,
                                 )),
                             },
                             ability.targets,
@@ -789,6 +794,7 @@ impl Game {
                                             counter_payment.clone(),
                                             object.card,
                                             None,
+                                            ActivationCostRoute::Printed,
                                         )),
                                     },
                                     ability.targets,
@@ -836,7 +842,8 @@ impl Game {
                     }
                     // A direct action cannot declare which optional whole-cost
                     // route it pays; expose the explicit announcement instead.
-                    if ability.equip_discard_alternative()
+                    if ability.phyrexian_activation_mana().is_some()
+                        || ability.equip_discard_alternative()
                         || self.first_equip_zero_available(actor, ability)
                     {
                         return false;
@@ -889,6 +896,7 @@ impl Game {
                             self,
                             actor,
                             self.object_ref(card),
+                            None,
                             cost,
                         );
                         payments(
@@ -1030,6 +1038,7 @@ impl Game {
                 .filter(|r| r.needs_source_snapshot())
                 .map(Box::new),
             source_ability_origin: self.copy_ability_origin(self.object_ref(card)),
+            backup: None,
             mana_copy_sources: None,
             mana_provenance: None,
             is_copy: false,
@@ -1129,12 +1138,12 @@ impl Game {
         };
         let source = item.source.expect("activated ability has an object source");
         let mut definition = *source.card.activation(ability);
-        if route != ActivationCostRoute::Printed {
+        if route.replaces_printed_cost() {
             assert!(definition.is_equip());
             assert_eq!(counter_payment, Counters::default());
             definition.cost = ActivationCost::ZERO;
         }
-        self.pay_activation_definition(item, payment, counter_payment, ability, &definition)
+        self.pay_activation_definition(item, payment, counter_payment, route, &definition)
     }
 
     // The same committed payment routine handles both ordinary authored abilities
@@ -1144,14 +1153,14 @@ impl Game {
         item: &mut SpellView,
         payment: Mana,
         counter_payment: Counters,
-        _ability: u16,
+        route: ActivationCostRoute,
         definition: &ActivatedAbility,
     ) -> Option<ActivationPaymentPhase> {
         self.bind_activation_source_quantities(item, definition.program);
         if definition.guard.reveals_secret_creature_type() {
             self.reveal_chosen_creature_type_for_payment(item);
         }
-        if !self.start_activation_payment(item, payment, counter_payment, definition) {
+        if !self.start_activation_payment(item, payment, counter_payment, route, definition) {
             self.pay_attachment_departure_cost(item);
             return None;
         }
@@ -1193,6 +1202,7 @@ impl Game {
         item: &mut SpellView,
         payment: Mana,
         counter_payment: Counters,
+        route: ActivationCostRoute,
         definition: &ActivatedAbility,
     ) -> bool {
         let source = item.source.expect("activated ability has an object source");
@@ -1205,7 +1215,10 @@ impl Game {
         ) {
             self.record_bend(item.controller, bending::BendKind::Water);
         }
-        self.pay_life(item.controller, i128::from(cost.life));
+        self.pay_life(
+            item.controller,
+            i128::from(cost.life) + i128::from(route.extra_life()),
+        );
         let object = &mut self.state.objects[source.id as usize];
         if object.generation != source.object.generation || object.zone != definition.source_zone()
         {
@@ -1406,6 +1419,11 @@ impl Game {
         } else if cost.discard {
             if definition.cycling {
                 self.discard_cycling(source.object, item.x);
+            } else if definition
+                .program
+                .contains(&Instruction::ShuffleDiscardedSourceIntoLibrary)
+            {
+                item.source_move = self.discard_source_movement(source.object).map(Box::new);
             } else {
                 self.discard_batch(&[source.id], None);
             }

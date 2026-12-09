@@ -1,0 +1,40 @@
+{
+  "name": "Eyes of Gitaxias",
+  "catalogue_id": 6137,
+  "oracle_id": "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d",
+  "facts_sha256": "defbaf9a68fdaec0afaea7abc169145f592bec5d6ad990e6357b696229b59bf4",
+  "physical_metadata_sha256": "4da24a0596a82e79682c0b92d20c2b4eb2fbac1b440d4584cc51ac72019d8faa",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EyesOfGitaxias.java",
+  "java_sha256": "605cb616c653f04350730a1ebc42ae3c57bbaa87468253f44e3d383a4b3dac88",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/IncubateEffect.java",
+      "sha256": "95f1848c8c10e59085ae827db39030e6969bc1bb2904d26b403f6c42bb8737ed"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/march-of-the-machine-release-notes",
+  "rules_tests": "tests/mom_scenarios_1_72.rs"
+}

@@ -295,3 +295,156 @@ fn damage_batch_replacement_choices_branch_and_restore_with_actual_source() {
     finish_damage(&mut indexed, None);
     assert_eq!(indexed.snapshot(), sibling.snapshot());
 }
+
+#[test]
+fn creature_group_uses_separate_live_sources_against_a_planeswalker_or_battle() {
+    const GROUP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[
+                TargetSpec {
+                    rule: TargetRule::creature_you_control(),
+                    min: 1,
+                    max: 2,
+                },
+                TargetSpec::one(TargetRule::Filtered {
+                    base: &TargetRule::Any,
+                    predicate: &TargetPredicate::Kinds(64),
+                }),
+            ]),
+            &[
+                Instruction::SelectGroup(0),
+                Instruction::Grow {
+                    subject: Subject::Targets,
+                    power: 1,
+                    toughness: 0,
+                },
+                Instruction::GroupPowerDamageAny {
+                    source: 0,
+                    recipient: 1,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const BATTLE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[
+                TargetSpec {
+                    rule: TargetRule::creature_you_control(),
+                    min: 1,
+                    max: 2,
+                },
+                TargetSpec::one(TargetRule::Filtered {
+                    base: &TargetRule::Any,
+                    predicate: &TargetPredicate::Kinds(256),
+                }),
+            ]),
+            match GROUP.effect {
+                Effect::Spell(_, program) => program,
+                _ => panic!("missing group damage program"),
+            },
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(card("Opt"), &GROUP), (card("Divination"), &BATTLE)]);
+    let player = Player::P0;
+
+    for (spell_name, recipient_name, counter) in [
+        ("Opt", "Ajani, Caller of the Pride", CounterKind::Loyalty),
+        ("Divination", "@fixture/siege-front", CounterKind::Defense),
+    ] {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, spell_name, Zone::Hand);
+        let hawk = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+        let giant = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let recipient = put(&mut game, player.other(), recipient_name, Zone::Battlefield);
+        game.add_counter(recipient, counter, 10);
+        if counter == CounterKind::Defense {
+            let object = game.object_ref(recipient);
+            game.set_battle_protector(object, player);
+        }
+        announce(
+            &mut game,
+            spell,
+            &[
+                Target::Card(hawk),
+                Target::Card(giant),
+                Target::Card(recipient),
+            ],
+        );
+        let mut vanished = game.clone();
+        vanished.move_object(hawk, Zone::Graveyard);
+        settle(&mut vanished);
+        assert_eq!(vanished.counter_count(recipient, counter), 6);
+        assert_eq!(vanished.state.players[player.index()].life, 20);
+        settle(&mut game);
+        assert_eq!(game.counter_count(recipient, counter), 4);
+        assert_eq!(game.state.players[player.index()].life, 22);
+    }
+}
+
+#[test]
+fn disjoint_target_groups_reject_an_incomplete_spell_and_dead_end_first_choice() {
+    const DISJOINT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[
+                TargetSpec::one(TargetRule::creature_you_control()),
+                TargetSpec {
+                    rule: TargetRule::Grouped {
+                        base: &TargetRule::Filtered {
+                            base: &TargetRule::Creature,
+                            predicate: &TargetPredicate::Subtype("Bear"),
+                        },
+                        constraint: TargetGroupConstraint::OtherThanGroup(0),
+                    },
+                    min: 2,
+                    max: 2,
+                },
+            ]),
+            &[Instruction::DamageByGroup { first: 0, other: 1 }],
+        ),
+        ..CardRules::EMPTY
+    };
+
+    let _rules = fixture_rules::activate(&[(card("Opt"), &DISJOINT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let second = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let announce = Action::AnnounceCast { card: spell };
+        reject(&mut game, announce.clone());
+
+        let witness = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        act(&mut game, announce);
+        let target = |card| Action::ChooseTarget {
+            target: Target::Card(card),
+        };
+        reject(&mut game, target(first));
+        act(&mut game, target(witness));
+        act(&mut game, target(first));
+        reject(&mut game, target(first));
+        act(&mut game, target(second));
+        pay(&mut game);
+        settle(&mut game);
+        for target in [first, second] {
+            assert_eq!(game.object_view(target).damage, 1);
+        }
+        assert_eq!(game.object_view(witness).damage, 0);
+    }
+}
+
+#[test]
+fn disjoint_target_groups_can_use_players_without_permanents() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Boulder Dash", Zone::Hand);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Player(player.other()), Target::Player(player)],
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 19);
+    assert_eq!(game.state.players[player.other().index()].life, 18);
+}

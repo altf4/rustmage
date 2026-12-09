@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const RETURN: CardRules = CardRules {
@@ -30,6 +30,45 @@ const RETURN: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+
+const TAP_OPPOSING_ENTRY: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::OpponentEntryTapped(0, 1),
+            StaticAbilityFragment::OpponentNonbasicLandsEnterTapped,
+        ],
+    }],
+    extras: &CardExtras {
+        opponent_entry_tapped: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opposing_creatures_and_nonbasic_lands_enter_tapped_but_ordinary_basics_do_not() {
+    let provider = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &TAP_OPPOSING_ENTRY)]);
+    let p = Player::P0;
+    for entrant in [p, p.other()] {
+        let mut game = scenario(entrant);
+        spawn(&mut game, p, provider, Zone::Battlefield);
+        let basic = put(&mut game, entrant, "Island", Zone::Hand);
+        let nonbasic = put(&mut game, entrant, "Botanical Sanctum", Zone::Hand);
+        let creature = put(&mut game, entrant, "Grizzly Bears", Zone::Hand);
+        let mut nonbasic_branch = game.clone();
+        act(&mut game, Action::PlayLand { card: basic });
+        assert!(!game.object_view(basic).tapped);
+        act(&mut nonbasic_branch, Action::PlayLand { card: nonbasic });
+        assert_eq!(nonbasic_branch.object_view(nonbasic).tapped, entrant != p);
+        cast(&mut game, creature, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(creature).tapped, entrant != p);
+    }
+}
 
 struct ResetPrevention;
 
@@ -74,4 +113,63 @@ fn add_a_type_to_the_successful_return_only_for_its_new_incarnation() {
     assert_eq!(prevented.object_view(returning).zone, Zone::Graveyard);
     assert!(!prevented.object_view(returning).has_subtype("Spirit"));
     assert!(!prevented.object_view(bystander).has_subtype("Spirit"));
+}
+
+#[test]
+fn source_keeps_entry_turn_hexproof_after_a_change_of_controller() {
+    const ENTRY_TURN_HEXPROOF: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
+                condition: StatValue::SourceEnteredThisTurn,
+                keywords: Keywords::HEXPROOF,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ENTRY_TURN_HEXPROOF)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let prior = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    for _ in 0..2 {
+        game.state.step = Step::End;
+        game.give_priority();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+    }
+    game.state.step = Step::Main1;
+    game.give_priority();
+    assert_eq!(game.state.active, player);
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 1, 1];
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    assert!(!game.keywords(prior).contains(Keywords::HEXPROOF));
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert!(game.keywords(source).contains(Keywords::HEXPROOF));
+
+    let object = game.object_ref(source);
+    game.record_control(object, opponent, None);
+    assert_eq!(game.object_view(source).controller, opponent);
+    assert_eq!(game.object_ref(source), object);
+    assert!(game.keywords(source).contains(Keywords::HEXPROOF));
+    let mut attempted = game.clone();
+    let removal = put(&mut attempted, player, "Shock", Zone::Hand);
+    act(&mut attempted, Action::AnnounceCast { card: removal });
+    reject(
+        &mut attempted,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+
+    game.state.step = Step::End;
+    game.give_priority();
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.active, opponent);
+    assert_eq!(game.object_ref(source), object);
+    assert!(!game.keywords(source).contains(Keywords::HEXPROOF));
 }

@@ -3,6 +3,8 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::engine::ability_world::CharacteristicWorld;
+use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
 const CONTROL: CardRules = CardRules {
@@ -191,6 +193,132 @@ fn equipment_triggers_only_when_its_exact_attachment_changes() {
         settle(&mut game);
     }
     assert_eq!(game.state.players[player.index()].life, 22);
+}
+
+fn battle_attachment_recipe(card: Card) -> CopyRecipe {
+    let battle = Card::from_name("@fixture/siege-front").unwrap();
+    let mut recipe = CopyRecipe::new(card);
+    recipe.overrides = Some(CopyOverrides {
+        kinds: Some(card.kind_mask() | battle.kind_mask()),
+        ..CopyOverrides::NONE
+    });
+    recipe
+}
+
+#[test]
+fn battle_attachment_equipment_pays_for_equip_without_attaching_or_triggering() {
+    let bow = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(bow, &EQUIPMENT)]);
+    let player = Player::P0;
+    let mut root = scenario(player);
+    let source = put(&mut root, player, "Short Bow", Zone::Battlefield);
+    let target = put(&mut root, player, "Bear Cub", Zone::Battlefield);
+    let mana_before: u32 = root.state.players[player.index()].mana.iter().sum();
+    for is_battle in [false, true] {
+        let mut game = root.clone();
+        if is_battle {
+            let object = game.object_ref(source);
+            game.apply_temporary_copy(
+                object,
+                battle_attachment_recipe(bow),
+                CopyDeadline::EndOfTurn,
+            );
+            game.add_counter(source, CounterKind::Defense, 2);
+        }
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+        settle(&mut game);
+
+        let mana_after: u32 = game.state.players[player.index()].mana.iter().sum();
+        assert_eq!(mana_after, mana_before - 1);
+        let equipment = game.object_view(source);
+        assert_eq!(equipment.zone, Zone::Battlefield);
+        assert_eq!(
+            equipment.attached_to,
+            (!is_battle).then_some(game.object_ref(target))
+        );
+        assert_eq!(
+            game.state.players[player.index()].life,
+            if is_battle { 20 } else { 21 }
+        );
+    }
+}
+
+#[test]
+fn battle_attachment_aura_copy_cannot_enter_with_or_without_a_preselected_target() {
+    let player = Player::P1;
+    let mut root = scenario(player);
+    let entrant = put(&mut root, player, "Grizzly Bears", Zone::Exile);
+    let recipient = put(&mut root, player, "Bear Cub", Zone::Battlefield);
+    let aura = Card::from_name("Pacifism").unwrap();
+    let recipient = root.object_ref(recipient);
+    let goal = FundingGoal {
+        actor: player,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    for recipe in [CopyRecipe::new(aura), battle_attachment_recipe(aura)] {
+        let is_battle = recipe != CopyRecipe::new(aura);
+        for preselected in [false, true] {
+            let mut game = root.clone();
+            let mut movement = game.entry_move(entrant, Zone::Battlefield, false);
+            entry_copies::apply_blueprint(&mut movement, recipe);
+            movement.attachment = preselected.then_some(recipient);
+            let zone = if is_battle {
+                Zone::Exile
+            } else {
+                Zone::Battlefield
+            };
+            let attachment = (!is_battle).then_some(recipient);
+
+            let mut funding = FundingState::from_game(&game, &goal);
+            // Entry projection retains attachment candidates with no mana abilities.
+            funding.prepare_entry_projection();
+            let mut projected = Vec::new();
+            funding.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+                let object = next.object(entrant);
+                projected.push((object.zone, object.attached_to));
+                false
+            });
+            assert_eq!(
+                projected,
+                [(zone, attachment)],
+                "battle: {is_battle}, preselected: {preselected}"
+            );
+            game.stage_entries(vec![movement], None);
+            assert_eq!(game.advance_entries(), !preselected && !is_battle);
+            if !preselected && !is_battle {
+                act(
+                    &mut game,
+                    Action::ChooseAuraAttachment { object: recipient },
+                );
+            }
+            settle(&mut game);
+            let actual = game.object_view(entrant);
+            assert_eq!((actual.zone, actual.attached_to), (zone, attachment));
+            if is_battle {
+                assert_eq!(actual.reference, root.object_ref(entrant));
+            }
+        }
+    }
 }
 
 const ATTACHED_COPY: CardRules = CardRules {

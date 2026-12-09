@@ -184,6 +184,21 @@ impl Game {
         card: CardId,
         kind: GraveyardCastKind,
     ) -> bool {
+        self.has_graveyard_cast_with_definition(
+            player,
+            card,
+            kind,
+            self.state.objects[card as usize].card,
+        )
+    }
+
+    pub(super) fn has_graveyard_cast_with_definition(
+        &self,
+        player: Player,
+        card: CardId,
+        kind: GraveyardCastKind,
+        spell: Card,
+    ) -> bool {
         let object = &self.state.objects[card as usize];
         object.zone == Zone::Graveyard
             && object.owner == player
@@ -194,6 +209,10 @@ impl Game {
                 && self.discarded_to_graveyard_this_turn(card))
                 || (kind == GraveyardCastKind::Cast
                     && self.turn_graveyard_spells_and_exile_cards(player))
+                || (kind == GraveyardCastKind::Cast
+                    && !spell.is_land()
+                    && crate::cards::CastFilter::Permanent.matches(spell)
+                    && cast_origins::emblem_permanent_graveyard_origin_available(self, player))
                 || (kind == GraveyardCastKind::Cast
                     && object.card.static_ability_groups().iter().any(|group| {
                         group.fragments.iter().any(|fragment| {
@@ -230,7 +249,15 @@ impl Game {
         card: CardId,
         face: CastFace,
     ) -> bool {
-        self.has_graveyard_cast(player, card, GraveyardCastKind::Cast)
+        face.definition(self.state.objects[card as usize].card)
+            .is_some_and(|spell| {
+                self.has_graveyard_cast_with_definition(
+                    player,
+                    card,
+                    GraveyardCastKind::Cast,
+                    spell,
+                )
+            })
             || (face == CastFace::Adventure
                 && self.has_graveyard_cast(player, card, GraveyardCastKind::Adventure))
     }
@@ -878,6 +905,19 @@ impl Game {
         if let Some(permission) = paid_graveyard {
             item.add_cast_creature_types(permission.additional_types);
         }
+        if !self.spell_creature_type_limit_allows(actor, definition, || {
+            let mut types = if method == CastMethod::Disguise {
+                GrantedSubtypes::default()
+            } else {
+                subtypes::initial_subtypes(self, card)
+            };
+            if let Some(permission) = paid_graveyard {
+                types.add_creature_types(permission.additional_types);
+            }
+            types
+        }) {
+            return false;
+        }
         if method == CastMethod::Airbend {
             Self::configure_airbend_cast(&mut item, flash_surcharge);
         }
@@ -1078,7 +1118,7 @@ impl Game {
             || life.is_some() && warp.is_none()
             || origin_discard
         {
-            a.initialize_cast_costs(convoke::cost_potential(self, definition));
+            a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }
         if scalar_x
             || (!source_alternative

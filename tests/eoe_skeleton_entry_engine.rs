@@ -203,3 +203,162 @@ fn skeleton_return_suppresses_intrinsic_entry_rules_in_the_actual_and_projected_
     assert!(!game.object_view(returned).has_subtype("Skeleton"));
     assert!(game.observe(p).resolved_ability_modifications.is_none());
 }
+
+const ADDITIONAL_SUBTYPE: &[&str] = &["Phyrexian"];
+const RETURN_TWO_WITH_TYPE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Object {
+                zone: TargetZone::Graveyard,
+                kinds: 1,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            min: 2,
+            max: 2,
+        }),
+        &[Instruction::ReturnGraveyardTargetsWithCreatureTypes(
+            ADDITIONAL_SUBTYPE,
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+const OBSERVE_PEER_RETURN: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OtherSubtypeEntersYou("Phyrexian"),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+const OBSERVE_TYPED_ENTRY_BATCH: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControlledSubtypeEntryCounters {
+            subtype: "Phyrexian",
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::FilteredEntersBatchYou {
+            predicate: EntryPredicate::SubtypeAny(ADDITIONAL_SUBTYPE),
+            other: false,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn reanimation_adds_subtypes_for_entry_observers_and_keeps_printed_types() {
+    let observer = Card::from_name("Impact Tremors").unwrap();
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &RETURN_TWO_WITH_TYPE),
+        (Card::GrizzlyBears, &OBSERVE_PEER_RETURN),
+        (observer, &OBSERVE_TYPED_ENTRY_BATCH),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    spawn(&mut game, player, observer, Zone::Battlefield);
+    let bear = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    let elf = put(&mut game, player, "Llanowar Elves", Zone::Graveyard);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+
+    let projected_entries = [bear, elf]
+        .into_iter()
+        .map(|card| {
+            let mut movement = game.entry_move(card, Zone::Battlefield, false);
+            movement.return_modification = Some((
+                ReturnKind::AdditionalCreatureTypes(ADDITIONAL_SUBTYPE),
+                game.object_ref(spell),
+            ));
+            movement
+        })
+        .collect();
+    let funding = FundingState::from_game(
+        &game,
+        &FundingGoal {
+            actor: player,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        },
+    );
+    assert!(
+        funding.visit_entry_moves(projected_entries, true, None, &mut |world| {
+            for (card, printed_subtype) in [(bear, "Bear"), (elf, "Elf")] {
+                let definition = world.object(card).card;
+                let subtypes = world.subtypes(card);
+                assert!(subtypes.has(definition, "Phyrexian"));
+                assert!(subtypes.has(definition, printed_subtype));
+                assert_eq!(world.counter_count(card, CounterKind::PlusOne), 0);
+            }
+            true
+        })
+    );
+
+    announce(&mut game, spell, &[Target::Card(bear), Target::Card(elf)]);
+    let mut stale = game.clone();
+    stale.move_object(elf, Zone::Exile);
+    stale.move_object(elf, Zone::Graveyard);
+    settle(&mut stale);
+    assert_eq!(stale.object_view(elf).zone, Zone::Graveyard);
+    assert!(stale.object_view(bear).has_subtype("Phyrexian"));
+    assert_eq!(stale.observe(player).players[player.index()].life, 23);
+
+    act(&mut game, Action::Pass);
+    let finish = Action::Pass;
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == finish)
+        .unwrap();
+    let revision = game.revision();
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    act(&mut game, finish);
+    indexed
+        .apply_index(player.other(), revision, index)
+        .unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    while matches!(game.state.pending, Pending::EntryTimestamp { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseEntryTimestamp { .. })
+        });
+    }
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    settle(&mut game);
+    assert_eq!(game.observe(player).players[player.index()].life, 24);
+
+    // CR 611.2e adds the type to the entrant. CR 614.12 evaluates the
+    // replacement before the return's continuous effect exists.
+    for (card, printed_subtype) in [(bear, "Bear"), (elf, "Elf")] {
+        let entered = game.object_view(card);
+        assert_eq!(entered.zone, Zone::Battlefield);
+        assert!(entered.has_subtype("Phyrexian"));
+        assert!(entered.has_subtype(printed_subtype));
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), 0);
+
+        game.move_object(card, Zone::Graveyard);
+        game.move_object(card, Zone::Battlefield);
+        assert_ne!(game.object_ref(card), entered.reference);
+        assert!(!game.object_view(card).has_subtype("Phyrexian"));
+    }
+}

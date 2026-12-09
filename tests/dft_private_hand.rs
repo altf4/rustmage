@@ -14,6 +14,21 @@ const LOOK: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const REVEALED_CHOICE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        &[
+            Instruction::RevealTargetHandMayDiscard {
+                kinds: 1 | 256,
+                skip_if_chosen: 1,
+            },
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
 const EXILE: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -41,6 +56,120 @@ fn pick(g: &mut Game, id: CardId) {
             object: Some(object),
         },
     );
+}
+
+#[test]
+fn public_optional_kind_discard_branches_on_the_exact_choice_before_movement() {
+    let _scope = fixture_rules::activate(&[(Card::Divination, &REVEALED_CHOICE)]);
+    for player in [Player::P0, Player::P1] {
+        let victim = player.other();
+        let mut initial = scenario(player);
+        let creature = put(&mut initial, victim, "Grizzly Bears", Zone::Hand);
+        let land = put(&mut initial, victim, "Forest", Zone::Hand);
+        let own = put(&mut initial, player, "Hill Giant", Zone::Hand);
+        let battle = spawn(
+            &mut initial,
+            victim,
+            Card::from_name("@fixture/siege-front").unwrap(),
+            Zone::Hand,
+        );
+
+        let mut game = initial.clone();
+        start(&mut game, player, victim);
+        let state = game.observe(player);
+        let choice = state.hand_choice.unwrap();
+        let creature_ref = game.object_ref(creature);
+        let battle_ref = game.object_ref(battle);
+        assert_eq!(choice.actor, player);
+        assert_eq!(choice.victim, Some(victim));
+        assert!(choice.optional);
+        assert_eq!(choice.required, 0);
+        assert_eq!(choice.candidates.len(), 2);
+        for reference in [creature_ref, battle_ref] {
+            assert!(choice.candidates.contains(&reference));
+        }
+        for id in [creature, battle, land] {
+            assert!(state.known_hand.contains(&game.object_ref(id)));
+            assert!(state.objects.iter().any(|object| object.id == id));
+        }
+        let victim_view = game.observe(victim);
+        assert!(victim_view.hand_choice.is_none());
+        assert!(victim_view.actions.is_empty());
+        for id in [land, own] {
+            let object = game.object_ref(id);
+            reject(
+                &mut game,
+                Action::ChooseHandCard {
+                    object: Some(object),
+                },
+            );
+        }
+
+        let mut declined = game.clone();
+        act(&mut declined, Action::ChooseHandCard { object: None });
+        assert_eq!(declined.state.players[player.index()].life, 21);
+        assert_eq!(declined.object_view(creature).zone, Zone::Hand);
+        assert_eq!(declined.object_view(battle).zone, Zone::Hand);
+
+        let mut stale = game.clone();
+        stale.move_object(creature, Zone::Exile);
+        stale.move_object(creature, Zone::Hand);
+        reject(
+            &mut stale,
+            Action::ChooseHandCard {
+                object: Some(creature_ref),
+            },
+        );
+
+        let saved = game.snapshot();
+        let selected = Action::ChooseHandCard {
+            object: Some(creature_ref),
+        };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == selected)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, selected);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&saved).unwrap();
+        assert_eq!(indexed.snapshot(), saved);
+        assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[player.index()].life, 20);
+
+        put(&mut initial, player, "Rest in Peace", Zone::Battlefield);
+        start(&mut initial, player, victim);
+        pick(&mut initial, battle);
+        assert_eq!(initial.object_view(battle).zone, Zone::Exile);
+        assert_eq!(initial.object_view(creature).zone, Zone::Hand);
+        assert_eq!(initial.state.players[player.index()].life, 20);
+    }
+}
+
+#[test]
+fn no_eligible_revealed_card_falls_through_and_a_nonempty_hand_is_still_revealed() {
+    let _scope = fixture_rules::activate(&[(Card::Divination, &REVEALED_CHOICE)]);
+    let player = Player::P0;
+    let victim = player.other();
+    for with_land in [false, true] {
+        let mut game = scenario(player);
+        let land = with_land.then(|| put(&mut game, victim, "Forest", Zone::Hand));
+        let source = put(&mut game, player, "Divination", Zone::Hand);
+        cast(&mut game, source, Some(Target::Player(victim)));
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 21);
+        assert!(game.observe(player).hand_choice.is_none());
+        if let Some(land) = land {
+            assert!(
+                game.observe(player)
+                    .known_hand
+                    .contains(&game.object_ref(land))
+            );
+            assert_eq!(game.object_view(land).zone, Zone::Hand);
+        }
+    }
 }
 
 #[test]

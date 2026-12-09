@@ -218,7 +218,7 @@ impl Game {
             && reuse_available(self, item.controller)
     }
     pub(super) fn exhaust_reuse_authorized_for_goal(&self, goal: &funding::FundingGoal) -> bool {
-        let Some((source, ability, _, definition, slot)) = goal.source.as_ref() else {
+        let Some((source, ability, _, definition, slot, ..)) = goal.source.as_ref() else {
             return false;
         };
         if !definition.activation(*ability).exhaust {

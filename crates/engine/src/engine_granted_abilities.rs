@@ -120,11 +120,16 @@ impl Game {
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                             | TriggerCondition::SelfDamaged
                             | TriggerCondition::SelfDamagedAtLeast(_)
+                            | TriggerCondition::SelfDamagedBySource
+                            | TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent
                             | TriggerCondition::AttachedCreatureDamaged
                             | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
+                            | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::AtStep { .. }
                             | TriggerCondition::OwnUntapStepUntaps
+                            | TriggerCondition::ControlledPermanentTransforms { .. }
+                            | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
                             | TriggerCondition::SelfTurnedFaceUp
                             | TriggerCondition::SelfEntersOrTurnsFaceUp
                             | TriggerCondition::FilteredEntersOrTurnsFaceUpYou { .. }

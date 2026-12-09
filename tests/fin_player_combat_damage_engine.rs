@@ -276,3 +276,71 @@ fn totals_ignore_other_damage_and_keep_recipients_separate() {
         game.object_ref(quest)
     );
 }
+
+#[test]
+fn a_damage_receipt_places_scaled_poison_as_one_replaceable_event_after_the_source_leaves() {
+    const ATTACKER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::PlayerDamaged {
+                subject: DamageSubject::Source,
+                combat_only: true,
+                opponent_only: false,
+                one_or_more: false,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::PutPlayerCountersScaled {
+                players: PlayerSet::DamagedPlayer,
+                kind: PlayerCounterKind::Poison,
+                amount: AmountValue::DamageEventAmount,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    const ADD_POISON: ReplacementSpec = ReplacementSpec::PlayerCounters {
+        kind: PlayerCounterKind::Poison,
+        relation: CastRelation::You,
+        placed_by: None,
+        effects_only: false,
+        factor: 1,
+        add: 1,
+    };
+    const INCREASE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, ADD_POISON)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[ADD_POISON],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &ATTACKER),
+        (Card::from_name("Short Bow").unwrap(), &INCREASE),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    put(&mut game, opponent, "Short Bow", Zone::Battlefield);
+    combat(&mut game, attacker);
+    assert_eq!(game.state.players[opponent.index()].life, 17);
+    assert_eq!(
+        game.state.players[opponent.index()].player_counter(PlayerCounterKind::Poison),
+        0
+    );
+    game.move_object(attacker, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].player_counter(PlayerCounterKind::Poison),
+        4
+    );
+    assert_eq!(
+        game.state.players[player.index()].player_counter(PlayerCounterKind::Poison),
+        0
+    );
+}

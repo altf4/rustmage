@@ -515,6 +515,7 @@ fn absent_external_tap_witness_prunes_many_meek_attacks_but_fresh_creature_funds
                 Counters::default(),
                 g.state.objects[meek as usize].card,
                 None,
+                ActivationCostRoute::Printed,
             )),
         };
         let world = FundingState::from_game(&g, &goal);

@@ -71,6 +71,50 @@ const ARTIFACT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const AIRBORNE_TOP: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[
+        LOOK,
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CastFromLibraryTop(
+                CastFilter::HasAnyKeyword(Keywords::FLYING.union(Keywords::FLASH)),
+            )],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+const CONDITIONAL_FLASH: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &CardExtras {
+        self_cast_timing: Some(SelfCastTiming::FlashWhileControlSubtype("Bear")),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const AS_THOUGH_FLASH: CardRules = CardRules {
+    extras: &CardExtras {
+        self_cast_timing: Some(SelfCastTiming::ControlSubtype("Bear")),
+        ..CardExtras::EMPTY
+    },
+    ..CONDITIONAL_FLASH
+};
+
+const STACK_FLYING: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledInstantSorceryKeywords(
+            Keywords::FLYING,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
 fn can_cast(g: &Game, id: CardId) -> bool {
     g.legal_actions().iter().any(|action| {
         matches!(action, Action::Cast { card, .. } | Action::AnnounceCast { card } if *card == id)
@@ -165,6 +209,59 @@ fn a_matching_modal_back_can_be_cast_without_permission_for_its_front() {
     let cast = g.state.announcing.as_ref().unwrap().item.cast.unwrap();
     assert_eq!(cast.face, CastFace::Back);
     assert_eq!(cast.origin, Zone::Library);
+}
+
+#[test]
+fn spell_keyword_permission_uses_the_chosen_face_and_prospective_abilities() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Llanowar Elves").unwrap(), &AIRBORNE_TOP),
+        (Card::from_name("Hill Giant").unwrap(), &CONDITIONAL_FLASH),
+        (Card::from_name("Bear Cub").unwrap(), &AS_THOUGH_FLASH),
+        (Card::from_name("Short Bow").unwrap(), &STACK_FLYING),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Llanowar Elves", Zone::Battlefield);
+    let modal = put(&mut game, p, "Tony Stark", Zone::Library);
+    assert!(!can_cast(&game, modal));
+    assert_eq!(
+        game.observe(p).known_library_top[p.index()].unwrap().object,
+        game.object_ref(modal)
+    );
+    assert!(game.observe(p.other()).known_library_top[p.index()].is_none());
+    let back = Action::AnnounceBack { card: modal };
+    let mut off_turn = game.clone();
+    off_turn.state.active = p.other();
+    reject(&mut off_turn, back.clone());
+    act(&mut game, back);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(modal).name, "The Invincible Iron Man");
+
+    let conditional = put(&mut off_turn, p, "Hill Giant", Zone::Library);
+    assert!(!can_cast(&off_turn, conditional));
+    put(&mut off_turn, p, "Bear Cub", Zone::Battlefield);
+    assert!(can_cast(&off_turn, conditional));
+    cast(&mut off_turn, conditional, None);
+    settle(&mut off_turn);
+    assert_eq!(off_turn.object_view(conditional).zone, Zone::Battlefield);
+    if off_turn.actor() != Some(p) {
+        act(&mut off_turn, Action::Pass);
+    }
+    let timing_only = put(&mut off_turn, p, "Bear Cub", Zone::Library);
+    assert!(off_turn.cast_timing_granted(p, off_turn.object_view(timing_only).card));
+    assert!(!can_cast(&off_turn, timing_only));
+
+    let sorcery = put(&mut game, p, "Divination", Zone::Library);
+    assert!(!can_cast(&game, sorcery));
+    let grantor = put(&mut game, p, "Short Bow", Zone::Battlefield);
+    let mut no_grant = game.clone();
+    no_grant.move_object(grantor, Zone::Graveyard);
+    assert!(!can_cast(&no_grant, sorcery));
+    cast(&mut game, sorcery, None);
+    assert!(game.keywords(sorcery).contains(Keywords::FLYING));
+    settle(&mut game);
+    assert_eq!(game.object_view(sorcery).zone, Zone::Graveyard);
 }
 
 #[test]

@@ -100,6 +100,7 @@ pub(super) struct EntryMove {
     pub cast_for_impending: bool,
     pub linked_cast_exile: [Option<ObjectRef>; 2],
     pub cast_event: Option<Box<CastPaymentEvent>>,
+    pub convokers: Option<SharedVec<ObjectRef>>,
     /// Additive type effect following the exact spell into the prospective entry.
     pub cast_added_creature_types: &'static [&'static str],
     /// Explicit origin of an actual spell cast; absent for reanimation/put effects.
@@ -170,6 +171,7 @@ struct EntryCleanupPacket {
 enum EntryCompletion {
     Cleanup(Box<EntryCleanupPacket>),
     RememberMovesTo(Zone),
+    RememberMovedObjectsTo(Zone),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -244,6 +246,30 @@ impl EntryMove {
             && !self.enchantment_return
             && (self.before.card.aura().is_some() && self.attachment.is_none()
                 || self.before.card.enchants_player() && self.player_attachment.is_none())
+    }
+    pub(super) fn reject_aura_entry(&mut self) {
+        self.attachment = None;
+        self.player_attachment = None;
+        if self.before.zone == Zone::Stack {
+            self.destination = Zone::Graveyard;
+        } else {
+            self.skipped = true;
+        }
+    }
+    pub(super) fn prevent_battle_entry_attachment(&mut self) {
+        let kinds = self.entry_kinds();
+        if self.destination != Zone::Battlefield || kinds & crate::cards::BATTLE_KIND == 0 {
+            return;
+        }
+        // CR310.10 and CR303.4g/i apply even to an already selected attachment.
+        if kinds & 32 != 0
+            && (self.before.card.aura().is_some() || self.before.card.enchants_player())
+        {
+            self.reject_aura_entry();
+        } else {
+            self.attachment = None;
+            self.player_attachment = None;
+        }
     }
     pub(super) fn intrinsic_entry_tapped(&self) -> EntryTapped {
         self.intrinsic_entry_card()
@@ -412,6 +438,7 @@ impl EntryMove {
             cast_for_impending: false,
             linked_cast_exile: [None; 2],
             cast_event: None,
+            convokers: None,
             cast_added_creature_types: &[],
             cast_origin: None,
             warp_controller: None,
@@ -660,6 +687,20 @@ impl Game {
             Some(EntryCompletion::RememberMovesTo(destination)),
         );
     }
+    pub(super) fn stage_entries_remembering_objects(
+        &mut self,
+        moves: Vec<EntryMove>,
+        destination: Zone,
+    ) {
+        self.stage_entries_inner(
+            moves,
+            None,
+            None,
+            None,
+            None,
+            Some(EntryCompletion::RememberMovedObjectsTo(destination)),
+        );
+    }
     pub(super) fn stage_discard_entries(
         &mut self,
         moves: Vec<EntryMove>,
@@ -782,6 +823,10 @@ impl Game {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
         for movement in &mut moves {
+            movement.prevent_battle_entry_attachment();
+            if movement.skipped {
+                continue;
+            }
             movement.refresh_printed_land_abilities(self, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
@@ -790,6 +835,9 @@ impl Game {
         }
         let mut tap_events = Vec::new();
         for (index, movement) in moves.iter_mut().enumerate() {
+            if movement.skipped {
+                continue;
+            }
             movement.choose_battle_protector();
             if movement.before.kinds & crate::cards::BATTLE_KIND != 0
                 && let Some(view) = self.preview_battle_entry(movement)
@@ -887,7 +935,8 @@ impl Game {
             .iter()
             .enumerate()
             .filter(|(i, m)| {
-                m.destination == Zone::Battlefield
+                !m.skipped
+                    && m.destination == Zone::Battlefield
                     && (m.choose_attacking_defender
                         || m.intrinsic_entry_choice().is_some()
                         || m.needs_aura_attachment()
@@ -903,7 +952,9 @@ impl Game {
         let mut counter_order = moves
             .iter()
             .enumerate()
-            .filter(|(_, m)| m.destination == Zone::Battlefield && m.counters.has_any())
+            .filter(|(_, m)| {
+                !m.skipped && m.destination == Zone::Battlefield && m.counters.has_any()
+            })
             .map(|(i, _)| i)
             .collect::<Vec<_>>();
         counter_order.sort_by_key(|&i| (moves[i].controller != self.state.active, i));
@@ -972,13 +1023,7 @@ impl Game {
         movement.counters = self.pre_entry_counters_with_payment(
             &movement.before,
             movement.destination,
-            movement.cast_payment,
-            movement.controller,
-            movement.x,
-            movement
-                .cast_event
-                .as_ref()
-                .and_then(|cast| cast.web_slinging_return_mana_value),
+            Some(movement),
         );
         if movement.destination == Zone::Battlefield && movement.battle_protector.is_none() {
             movement
@@ -1069,20 +1114,20 @@ impl Game {
                     }))
     }
     pub(super) fn pre_entry_counters(&self, before: &ObjectView, destination: Zone) -> Counters {
-        self.pre_entry_counters_with_payment(before, destination, None, before.controller, 0, None)
+        self.pre_entry_counters_with_payment(before, destination, None)
     }
     fn pre_entry_counters_with_payment(
         &self,
         before: &ObjectView,
         destination: Zone,
-        payment: Option<Mana>,
-        controller: Player,
-        x: u32,
-        returned_mana_value: Option<u64>,
+        movement: Option<&EntryMove>,
     ) -> Counters {
         if destination != Zone::Battlefield {
             return Counters::default();
         }
+        let payment = movement.and_then(|movement| movement.cast_payment);
+        let controller = movement.map_or(before.controller, |movement| movement.controller);
+        let x = movement.map_or(0, |movement| movement.x);
         let mut counters = before.card.enters_counters();
         if let Some((kind, maximum)) = before.card.x_complement_entry_counters() {
             counters.add(kind, u64::from(maximum.saturating_sub(x)));
@@ -1123,6 +1168,11 @@ impl Game {
                     EntryCounterAmount::ManaSpent => {
                         payment.map_or(0, |mana| mana.into_iter().map(u64::from).sum())
                     }
+                    EntryCounterAmount::PerConvokingCreature(n) => movement
+                        .and_then(|movement| movement.convokers.as_ref())
+                        .map_or(0, |objects| objects.len() as u64)
+                        .checked_mul(u64::from(n))
+                        .capacity("entry counter amount exhausted"),
                     EntryCounterAmount::IfNotCastOrZero(n) => {
                         if payment.is_none_or(|p| p == [0; 6]) {
                             u64::from(n)
@@ -1141,9 +1191,10 @@ impl Game {
                         }
                         continue;
                     }
-                    EntryCounterAmount::WebSlingingReturnedManaValue => {
-                        returned_mana_value.unwrap_or(0)
-                    }
+                    EntryCounterAmount::WebSlingingReturnedManaValue => movement
+                        .and_then(|movement| movement.cast_event.as_deref())
+                        .and_then(|cast| cast.web_slinging_return_mana_value)
+                        .unwrap_or(0),
                     EntryCounterAmount::Stat(value) => {
                         u64::try_from(self.stat_value(value, before.reference, controller).max(0))
                             .capacity("entry counter amount exhausted")
@@ -1291,9 +1342,15 @@ impl Game {
         for (movement, counters) in moves {
             let chosen_riot_haste = movement.has_riot_haste();
             let entering_face = movement
-                .source_before
+                .copy_preparation
                 .as_ref()
-                .map(|_| movement.before.card);
+                .and_then(|copy| copy.entering_face)
+                .or_else(|| {
+                    movement
+                        .source_before
+                        .as_ref()
+                        .map(|_| movement.before.card)
+                });
             let before_battle = movement.before.kinds & crate::cards::BATTLE_KIND != 0;
             let manifest_face = movement.before.card;
             let mut before = movement.source_before.map_or(movement.before, |v| *v);
@@ -1461,6 +1518,7 @@ impl Game {
                 ghost_results.push((event.after, source));
             }
             event.cast_event = movement.cast_event;
+            event.convokers = movement.convokers;
             if event.moved && event.destination == Zone::Battlefield && movement.sneak_paid {
                 self.record_sneak_entry(event.after);
             }
@@ -1754,6 +1812,13 @@ impl Game {
             self.state.resolving.as_mut().unwrap().moved_count =
                 Some(u64::try_from(count).capacity("move count exhausted"));
         }
+        if let Some(EntryCompletion::RememberMovedObjectsTo(destination)) = batch.completion {
+            self.state.resolving.as_mut().unwrap().milled = events
+                .iter()
+                .filter(|event| event.moved && event.destination == destination)
+                .map(|event| event.after)
+                .collect();
+        }
         if let Some(EntryCompletion::Cleanup(packet)) = &batch.completion {
             let recipients = events
                 .iter()
@@ -1800,16 +1865,10 @@ impl Game {
         // attachment. Packets cannot be stacked until the surrounding resolution ends.
         for (recipient, source, keywords, permanent) in keyword_results {
             if self.object_ref(recipient.card) == recipient && self.on_battlefield(recipient.card) {
-                self.grant_keyword_effects(&[recipient.card], source, keywords);
                 if permanent {
-                    self.state
-                        .roles
-                        .as_mut()
-                        .unwrap()
-                        .keyword_effects
-                        .last_mut()
-                        .unwrap()
-                        .expires_turn = None;
+                    self.grant_keyword_effects_for_incarnation(&[recipient.card], source, keywords);
+                } else {
+                    self.grant_keyword_effects(&[recipient.card], source, keywords);
                 }
             }
         }
@@ -2003,11 +2062,7 @@ impl Game {
                 // No object moves for an impossible entry, except an Aura on the
                 // stack goes to its owner's graveyard (CR303.4g).
                 let batch = self.state.entry_batch.as_mut().unwrap();
-                if batch.moves[index].before.zone == Zone::Stack {
-                    batch.moves[index].destination = Zone::Graveyard;
-                } else {
-                    batch.moves[index].skipped = true;
-                }
+                batch.moves[index].reject_aura_entry();
                 batch.next += 1;
             }
             if self.advance_entry_riot() {

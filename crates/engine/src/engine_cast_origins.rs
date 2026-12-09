@@ -37,6 +37,7 @@ impl Card {
                         | StaticAbilityFragment::PlayLandFromLibraryTop
                         | StaticAbilityFragment::PlayLandFromGraveyard
                         | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
+                        | StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
                         | StaticAbilityFragment::CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality
                         | StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
                         | StaticAbilityFragment::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
@@ -89,6 +90,28 @@ fn has_fragment_from<W: ability_world::CharacteristicWorld + ?Sized>(
             && world.fragment_available(id, matches)
     })
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn emblem_permanent_graveyard_origin_available<
+    W: ability_world::CharacteristicWorld + ?Sized,
+>(
+    world: &W,
+    player: Player,
+) -> bool {
+    world.static_sources().iter().any(|&id| {
+        let object = world.object(id);
+        object.zone == Zone::Command
+            && object.controller == player
+            && object.card.is_emblem()
+            && object.card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
+                    )
+                })
+            })
+    })
+}
 fn source_attacked<W: ability_world::CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
     world
         .game()
@@ -106,6 +129,9 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
 ) -> bool {
     let state = &world.game().state.players[player.index()];
     if origin == Zone::Library && (state.library_top_life_play || state.library_top_play) {
+        return true;
+    }
+    if origin == Zone::Graveyard && emblem_permanent_graveyard_origin_available(world, player) {
         return true;
     }
     if origin == Zone::Graveyard
@@ -167,14 +193,26 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
     mana_value: u64,
 ) -> bool {
     let subtypes = subtypes::spell_subtypes(world, player, definition, GrantedSubtypes::default());
+    let keywords = std::cell::OnceCell::new();
     !definition.is_land()
         && (world.game().state.players[player.index()].library_top_play
             || has_fragment_from(world, Some(player), |id, fragment| match fragment {
                 StaticAbilityFragment::CastCreatureFromLibraryTop => definition.is_creature(),
                 StaticAbilityFragment::CastFromLibraryTop(filter) => filter
-                    .matches_mana_value_with(definition, mana_value, |subtype| {
-                        subtypes.has(definition, subtype)
-                    }),
+                    .matches_mana_value_with_keywords(
+                        definition,
+                        mana_value,
+                        |subtype| subtypes.has(definition, subtype),
+                        |wanted| {
+                            definition.keywords().intersects(wanted)
+                                || keywords
+                                    .get_or_init(|| {
+                                        characteristic_query::CharacteristicQuery::in_world(world)
+                                            .proposed_spell_keywords(player, definition, subtypes)
+                                    })
+                                    .intersects(wanted)
+                        },
+                    ),
                 StaticAbilityFragment::PlayFromLibraryTopAfterAttacking => {
                     source_attacked(world, id)
                 }
@@ -300,18 +338,20 @@ fn activation_spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     source: ObjectRef,
+    slot: Option<u64>,
 ) -> bool {
     let object = world.object(source.card);
     object.zone == Zone::Battlefield
         && object.controller == player
         && world.reference(source.card) == source
-        && has_fragment(world, player, |f| {
-            matches!(
-                f,
-                StaticAbilityFragment::SpendAnyColorForCreatureActivations
-            )
-        })
-        && world.kinds(source.card) & 1 != 0
+        && (slot.is_some_and(|slot| inherited_activations::spends_any_color(world, source, slot))
+            || (world.kinds(source.card) & 1 != 0
+                && has_fragment(world, player, |f| {
+                    matches!(
+                        f,
+                        StaticAbilityFragment::SpendAnyColorForCreatureActivations
+                    )
+                })))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -327,9 +367,9 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
             subtypes::spell_subtypes(world, player, source.card, source.subtypes)
                 .has(source.card, subtype)
         }),
-        mana_lots::Purpose::Activation(source) => source
-            .activation_object
-            .is_some_and(|object| activation_spends_any_color(world, player, object)),
+        mana_lots::Purpose::Activation(source) => source.activation_object.is_some_and(|object| {
+            activation_spends_any_color(world, player, object, source.activation_slot)
+        }),
         _ => false,
     }
 }
@@ -346,9 +386,10 @@ pub(super) fn activation_payment_cost<W: ability_world::CharacteristicWorld + ?S
     world: &W,
     player: Player,
     source: ObjectRef,
+    slot: Option<u64>,
     cost: ManaCost,
 ) -> ManaCost {
-    if cost.colored[..5] != [0; 5] && activation_spends_any_color(world, player, source) {
+    if cost.colored[..5] != [0; 5] && activation_spends_any_color(world, player, source, slot) {
         let (colored, generic) = substitute_mana(cost.colored, cost.generic, 5);
         ManaCost { colored, generic }
     } else {
@@ -1145,7 +1186,7 @@ impl Game {
         self.offer_bounded_exact_free_casts(player, remaining, origin, count);
     }
 
-    fn offer_bounded_exact_free_casts(
+    pub(super) fn offer_bounded_exact_free_casts(
         &mut self,
         player: Player,
         remaining: Vec<ObjectRef>,
@@ -1198,16 +1239,7 @@ impl Game {
         permanent_type: Option<PermanentType>,
         permanent_spell_only: bool,
     ) {
-        let remaining = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter(|(_, object)| {
-                object.zone == Zone::Hand && object.owner == player && object.is_card()
-            })
-            .map(|(id, _)| self.object_ref(id as CardId))
-            .collect();
+        let remaining = self.resolution_hand_cards(player);
         // An empty choice still uses the same public resolution step.
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             discard_instead_of_mana: false,
@@ -1230,6 +1262,68 @@ impl Game {
         }));
         self.state.pending = Pending::ResolutionCasts { player };
     }
+
+    fn resolution_hand_cards(&self, player: Player) -> Vec<ObjectRef> {
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| {
+                object.zone == Zone::Hand && object.owner == player && object.is_card()
+            })
+            .map(|(id, _)| self.object_ref(id as CardId))
+            .collect()
+    }
+
+    pub(super) fn offer_any_number_from_hand_free(&mut self, player: Player) {
+        self.offer_exact_free_casts(player, Vec::new(), Zone::Hand, None, false);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .casts_remaining = None;
+    }
+
+    pub(super) fn resolution_cast_candidates<'a>(
+        &self,
+        offer: &'a ResolutionFreeCasts,
+    ) -> std::borrow::Cow<'a, [ObjectRef]> {
+        if offer.origin == Zone::Hand
+            && self.resolution_cast_instruction() == Some(Instruction::CastAnyNumberFromHandFree)
+        {
+            // Casting costs and mana abilities can change this hand between choices.
+            std::borrow::Cow::Owned(self.resolution_hand_cards(offer.player))
+        } else {
+            std::borrow::Cow::Borrowed(&offer.remaining)
+        }
+    }
+
+    pub(super) fn offer_hand_free_cast_sharing_type(&mut self, item: &SpellView) -> bool {
+        self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+        let Some(event) = item.cast_event.as_deref() else {
+            return false;
+        };
+        self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .maximum_mana_value = Some(event.mana_value);
+        true
+    }
+
+    /// Apply any copiable type exceptions to the chosen face without looking up
+    /// the card's current zone or substituting the physical front face.
+    pub(super) fn spell_face_kinds(&self, object: ObjectRef, face: Card) -> u16 {
+        self.copy_recipe(object).map_or_else(
+            || face.kind_mask(),
+            |mut recipe| {
+                recipe.definition = face;
+                recipe.kinds()
+            },
+        )
+    }
+
     pub(super) fn offer_paid_graveyard_cast(
         &mut self,
         item: &SpellView,
@@ -1274,26 +1368,43 @@ impl Game {
             player: item.controller,
         };
     }
-    pub(super) fn offer_opponent_graveyard_free_cast(&mut self, player: Player) -> bool {
+    pub(super) fn offer_graveyard_free_cast_then_exile(
+        &mut self,
+        player: Player,
+        owners: impl IntoIterator<Item = Player>,
+        spell_kinds: u8,
+        maximum_mana_value: Option<u64>,
+    ) -> bool {
+        let owner_mask = owners
+            .into_iter()
+            .fold(0u8, |mask, owner| mask | (1 << owner.index()));
         let remaining: Vec<_> = self
             .state
             .objects
             .iter()
             .enumerate()
             .filter(|(_, object)| {
-                object.owner == player.other() && object.zone == Zone::Graveyard && object.is_card()
+                owner_mask & (1 << object.owner.index()) != 0
+                    && object.zone == Zone::Graveyard
+                    && object.is_card()
             })
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect();
         if remaining.is_empty() {
             return false;
         }
-        self.offer_exact_free_casts(player, remaining, Zone::Graveyard, None, false);
-        self.state
-            .resolution_free_casts
-            .as_mut()
-            .unwrap()
-            .exile_on_graveyard = true;
+        // This instruction allows one cast. The existing inclusive budget
+        // imposes the per-face mana-value ceiling on that one cast.
+        self.offer_exact_free_casts(
+            player,
+            remaining,
+            Zone::Graveyard,
+            maximum_mana_value,
+            false,
+        );
+        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        offer.spell_kinds = spell_kinds;
+        offer.exile_on_graveyard = true;
         true
     }
 
@@ -1454,6 +1565,19 @@ impl Game {
         };
         let exact_paid_resolution_offer =
             matches!(instruction, Some(Instruction::CastOneOwnedLinkedPaid(_)));
+        let matching_types = if instruction == Some(Instruction::CastHandFreeSharingCastType) {
+            let Some(event) = self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|resolution| resolution.item.cast_event.as_deref())
+            else {
+                return false;
+            };
+            Some(event.kinds)
+        } else {
+            None
+        };
         let filter = match instruction {
             Some(
                 Instruction::CastFilteredHandFree(filter)
@@ -1488,7 +1612,7 @@ impl Game {
         } else {
             Vec::new()
         };
-        for &object in &free.remaining {
+        for &object in self.resolution_cast_candidates(free).iter() {
             if self.object_ref(object.card) != object
                 || self.state.objects[object.card as usize].zone != free.origin
             {
@@ -1541,6 +1665,8 @@ impl Game {
                 let definition = face.definition(physical);
                 let eligible = definition.is_some_and(|card| {
                     !card.is_land()
+                        && matching_types
+                            .is_none_or(|kinds| self.spell_face_kinds(object, card) & kinds != 0)
                         && (filter == CastFilter::Any || qualifies(card))
                         && (free.spell_kinds == 0
                             || card.kind_mask() & u16::from(free.spell_kinds) != 0)

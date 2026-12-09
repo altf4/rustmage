@@ -144,6 +144,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::CastHandPermanentFreeUpTo(value)
             | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
             | Instruction::PutCountersScaled { amount: value, .. }
+            | Instruction::PutPlayerCountersScaled { amount: value, .. }
             | Instruction::PutPermanentCountersScaled { amount: value, .. }
             | Instruction::PutPermanentCountersWithColors { amount: value, .. }
             | Instruction::PutLegendaryPermanentCountersScaled { amount: value, .. }
@@ -159,6 +160,9 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::EndureScaled { amount: value, .. }
             | Instruction::CreateSizedToken { size: value, .. }
             | Instruction::CreateTokensWithCounters {
+                counters: value, ..
+            }
+            | Instruction::CreateTokensEnteringWithCounters {
                 counters: value, ..
             }
             | Instruction::CreateTokensThenCounters {

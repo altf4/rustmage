@@ -488,6 +488,9 @@ impl Game {
                     .moved_count
                     .expect("quantity requires a saved resolution count"),
             ),
+            AmountValue::RememberedExileManaValue => self
+                .exact_remembered_exile()
+                .map_or(0, |object| u128::from(self.object_mana_value(object.card))),
             AmountValue::CapturedEntryResultCount => u128::from(
                 self.state
                     .resolving
@@ -594,6 +597,9 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .map_or(0, |event| u128::from(event.cave_mana_spent)),
+            AmountValue::ConvokingCreatures => {
+                u128::from(item.convokers().map_or(0, |objects| objects.len() as u64))
+            }
             AmountValue::CastSpellManaValue => item
                 .cast_event
                 .as_ref()
@@ -754,46 +760,32 @@ impl Game {
                     _ => unreachable!("mana ability output requires its frozen event"),
                 }
             }
-            AmountValue::DepartureCounterCount(kind) => {
-                item.event_object.as_ref().map_or(0, |event| {
-                    if let EventObjectFacts::DeathCounters(counters) = &event.facts {
-                        u128::from(counters.get(kind))
-                    } else {
-                        0
-                    }
-                })
-            }
-            AmountValue::DeathEventPower => item.event_object.as_ref().map_or(0, |event| {
-                if let EventObjectFacts::CreatureComparison(facts) = event.facts {
-                    if facts.creature {
-                        facts.power.max(0) as u128
-                    } else {
-                        0
-                    }
-                } else {
-                    0
-                }
-            }),
-            AmountValue::SacrificeEventManaValue => {
-                match item.event_object.as_deref().map(|event| &event.facts) {
-                    Some(EventObjectFacts::DepartureManaValue(value)) => u128::from(*value),
-                    _ => 0,
-                }
-            }
-            AmountValue::DeathEventCounterTotal => item.event_object.as_ref().map_or(0, |event| {
-                if let EventObjectFacts::DeathCounters(counters) = &event.facts {
-                    counters.total()
-                } else {
-                    0
-                }
-            }),
-            AmountValue::DeathEventToughness => item.event_object.as_ref().map_or(0, |event| {
-                if let EventObjectFacts::CreatureComparison(facts) = event.facts {
-                    facts.toughness.max(0) as u128
-                } else {
-                    0
-                }
-            }),
+            AmountValue::DepartureCounterCount(kind) => item
+                .event_object
+                .as_ref()
+                .and_then(|event| event.facts.departure_counters())
+                .map_or(0, |counters| u128::from(counters.get(kind))),
+            AmountValue::DeathEventPower => item
+                .event_object
+                .as_ref()
+                .and_then(|event| event.facts.departure_creature())
+                .filter(|facts| facts.creature)
+                .map_or(0, |facts| facts.power.max(0) as u128),
+            AmountValue::SacrificeEventManaValue => item
+                .event_object
+                .as_ref()
+                .and_then(|event| event.facts.sacrifice_mana_value())
+                .map_or(0, u128::from),
+            AmountValue::DeathEventCounterTotal => item
+                .event_object
+                .as_ref()
+                .and_then(|event| event.facts.departure_counters())
+                .map_or(0, Counters::total),
+            AmountValue::DeathEventToughness => item
+                .event_object
+                .as_ref()
+                .and_then(|event| event.facts.departure_creature())
+                .map_or(0, |facts| facts.toughness.max(0) as u128),
             AmountValue::DamageReceivedAmount => {
                 item.damage_received
                     .as_ref()
@@ -802,8 +794,19 @@ impl Game {
             }
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
-                    Some(EventObjectFacts::DamageDealt { amount }) => *amount,
-                    _ => item.damage_event.expect("saved damage event").amount,
+                    Some(
+                        EventObjectFacts::DamageDealt { amount }
+                        | EventObjectFacts::CombatDamageCohort { amount, .. },
+                    ) => *amount,
+                    _ => item
+                        .damage_event
+                        .map(|event| event.amount)
+                        .or_else(|| {
+                            item.creature_combat_event
+                                .as_ref()
+                                .map(|event| event.amount)
+                        })
+                        .expect("saved damage event"),
                 }
             }
             AmountValue::CreatureCombatDamageAmount => {

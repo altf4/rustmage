@@ -41,12 +41,22 @@ pub(super) struct VisibilityOperation {
 type PrivateKnownTop = [Option<(ObjectRef, u8)>; 2];
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct TopManaOffer {
+    player: Player,
+    object: ObjectRef,
+    amount: u32,
+    revealed: bool,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct LibraryTopState {
     pub operation: Option<VisibilityOperation>,
     pub reveal: Option<LibraryRevealEvent>,
     /// Private exact current-top knowledge, indexed by library owner.
     pub private_known_top: Option<Box<PrivateKnownTop>>,
+    mana_offer: Option<TopManaOffer>,
     pub cast_uses: Vec<LibraryTopCastUse>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -444,7 +454,14 @@ impl Game {
             })
     }
     fn reveal_top_for(&mut self, item: &SpellView) -> Option<LibraryRevealEvent> {
-        let player = item.controller;
+        self.reveal_top_for_source(item.controller, item.source.map(|source| source.object))
+    }
+
+    fn reveal_top_for_source(
+        &mut self,
+        player: Player,
+        source: Option<ObjectRef>,
+    ) -> Option<LibraryRevealEvent> {
         let id = self.top_library_card(player)?;
         let revealed = RevealedLibraryCard {
             object: self.object_ref(id),
@@ -461,11 +478,114 @@ impl Game {
             .capacity("library reveal sequence exhausted");
         Some(LibraryRevealEvent {
             sequence,
-            source: item.source.expect("library effect requires source").object,
+            source: source.expect("library effect requires source"),
             player,
             revealed,
             drawn: None,
         })
+    }
+
+    pub(super) fn start_top_mana_offer(
+        &mut self,
+        player: Player,
+        minimum_colored_symbols: u16,
+        amount: u32,
+    ) -> bool {
+        let Some(card) = self.top_library_card(player) else {
+            return false;
+        };
+        let object = self.object_ref(card);
+        self.remember_private_library_top(player, player, object);
+        let offer = TopManaOffer {
+            player,
+            object,
+            amount,
+            revealed: false,
+        };
+        if self.state.objects[card as usize]
+            .card
+            .colored_mana_symbol_count()
+            < usize::from(minimum_colored_symbols)
+        {
+            self.put_top_mana_offer_in_hand(offer);
+            return false;
+        }
+        self.state.library_top.as_mut().unwrap().mana_offer = Some(offer);
+        let skip_to = self.state.resolving.as_ref().unwrap().pc;
+        self.state.pending = Pending::EffectOptional { player, skip_to };
+        true
+    }
+
+    pub(super) fn complete_top_mana_offer(&mut self, accept: bool) -> bool {
+        let Some(mut offer) = self
+            .state
+            .library_top
+            .as_mut()
+            .and_then(|state| state.mana_offer.take())
+        else {
+            return false;
+        };
+        if accept && self.top_mana_offer_current(offer) {
+            let source = self
+                .state
+                .resolving
+                .as_ref()
+                .unwrap()
+                .item
+                .source
+                .expect("library effect requires source")
+                .object;
+            let reveal = self.reveal_top_for_source(offer.player, Some(source));
+            self.state.library_top.as_mut().unwrap().reveal = reveal;
+            offer.revealed = true;
+            let mask = ability_world::CharacteristicWorld::colors(self, offer.object.card) & 31;
+            if mask != 0 && offer.amount != 0 {
+                let production = ManaProduction::Combination {
+                    mask,
+                    amount: offer.amount,
+                };
+                let item = &self.state.resolving.as_ref().unwrap().item;
+                let quality = self.item_mana_quality(item, production).map(|quality| {
+                    quality.with_definition(item.source.expect("library effect source").card)
+                });
+                self.state.library_top.as_mut().unwrap().mana_offer = Some(offer);
+                self.offer_effect_mana(
+                    offer.player,
+                    production,
+                    [offer.player == Player::P0, offer.player == Player::P1],
+                    quality,
+                );
+                return true;
+            }
+        }
+        self.put_top_mana_offer_in_hand(offer);
+        self.run_program();
+        true
+    }
+
+    pub(super) fn finish_top_mana_offer(&mut self) {
+        if let Some(offer) = self
+            .state
+            .library_top
+            .as_mut()
+            .and_then(|state| state.mana_offer.take())
+        {
+            self.put_top_mana_offer_in_hand(offer);
+        }
+    }
+
+    fn top_mana_offer_current(&self, offer: TopManaOffer) -> bool {
+        self.top_library_card(offer.player) == Some(offer.object.card)
+            && self.object_ref(offer.object.card) == offer.object
+    }
+
+    fn put_top_mana_offer_in_hand(&mut self, offer: TopManaOffer) {
+        if self.top_mana_offer_current(offer) {
+            let mut movement = self.entry_move(offer.object.card, Zone::Hand, false);
+            movement.reveal_hand = offer.revealed;
+            movement.public_origin = offer.revealed;
+            self.stage_entries(vec![movement], None);
+        }
     }
 
     fn move_revealed_top_to_hand(&mut self, id: CardId) {
@@ -572,12 +692,16 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    pub(super) fn reveal_top_draw_if_artifact(&mut self, item: &SpellView) {
+    pub(super) fn reveal_top_draw_if(
+        &mut self,
+        item: &SpellView,
+        qualifies: impl FnOnce(&Game, CardId, Card) -> bool,
+    ) {
         let Some(mut event) = self.reveal_top_for(item) else {
             return;
         };
         let id = event.revealed.object.card;
-        if event.revealed.card.kind_mask() & 16 != 0 {
+        if qualifies(self, id, event.revealed.card) {
             self.draw_many(event.player, 1);
             let result = self.object_ref(id);
             if result != event.revealed.object && self.state.objects[id as usize].zone == Zone::Hand

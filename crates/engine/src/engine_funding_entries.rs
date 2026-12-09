@@ -193,6 +193,9 @@ impl EntryProjection {
             w.reference(row.source.card) == row.source
                 && w.object(row.source.card).zone == Zone::Battlefield
         });
+        hand_size
+            .linked
+            .retain(|row| row.active(w.object(row.source.card)));
         Self {
             copy_origins: Vec::new(),
             provided_origins: Vec::new(),
@@ -494,6 +497,9 @@ impl FundingState<'_> {
                 .count()
         };
         match guard {
+            StepGuard::OpponentCastSpellWithAnyColorThisTurn(colors) => {
+                self.game.opponent_cast_spell_with_any_color(player, colors)
+            }
             StepGuard::SourceUnprepared => {
                 let object = ability_world::CharacteristicWorld::object(self, source.card);
                 object.zone == Zone::Battlefield
@@ -532,6 +538,9 @@ impl FundingState<'_> {
             StepGuard::NoExtraTurnBegunThisGame => !state.has_begun_extra_turn_this_game,
             StepGuard::SecondMainPhase => self.game.second_main_phase(),
             StepGuard::SourceSneakedThisTurn => self.game.source_sneaked_this_turn(source),
+            StepGuard::PermanentPutIntoGraveyardThisTurn => {
+                self.zone_change_turn_history.permanent_put_into_graveyard
+            }
             StepGuard::PermanentLeftBattlefieldThisTurn => {
                 self.permanent_left_battlefield[player.index()]
             }
@@ -578,6 +587,7 @@ impl FundingState<'_> {
             StepGuard::OpponentNoncombatDamageLastTurn => {
                 self.game.state.players[player.other().index()].noncombat_damage_last_turn
             }
+            StepGuard::NoCombatDamageSinceLastOwnTurn => !state.combat_damage_since_last_own_turn,
             StepGuard::GainedOrLostLife => self.gained_life(player) || self.lost_life(player),
             StepGuard::GainedAndLostLife => self.gained_life(player) && self.lost_life(player),
             StepGuard::Attacked => state.attacked_this_turn,
@@ -651,6 +661,9 @@ impl FundingState<'_> {
                 source,
                 player,
             ),
+            StepGuard::ReceivedPlusOneCounterOnPermanentThisTurn => {
+                self.plus_one_counter_recipients[player.index()]
+            }
             StepGuard::PutCounterOnCreatureThisTurn => {
                 counter_placement_history::placed_on_creature(
                     &self.counter_placement_history,
@@ -824,6 +837,12 @@ impl FundingState<'_> {
                 EntryCounterAmount::ManaSpent => m
                     .cast_payment
                     .map_or(0, |mana| mana.into_iter().map(u64::from).sum()),
+                EntryCounterAmount::PerConvokingCreature(n) => m
+                    .convokers
+                    .as_ref()
+                    .map_or(0, |objects| objects.len() as u64)
+                    .checked_mul(u64::from(n))
+                    .capacity("entry counter amount exhausted"),
                 EntryCounterAmount::IfNotCastOrZero(n) => {
                     if m.cast_payment.is_none_or(|p| p == [0; 6]) {
                         u64::from(n)
@@ -960,12 +979,15 @@ impl FundingState<'_> {
     }
     fn initialize_entry_tap(&self, m: &mut entries::EntryMove) -> Vec<entry_tap::EntryTapEffect> {
         let mut effects = Vec::new();
-        let kinds = if m.requires_characteristic_preview(self) {
+        let subtype_rules = entry_tap::subtype_entry_tap_needed(self);
+        let preview = if subtype_rules || m.requires_characteristic_preview(self) {
             self.preview_entry_view(&m.replacement_preview())
-                .map_or_else(|| m.entry_kinds(), |view| view.kinds)
         } else {
-            m.entry_kinds()
+            None
         };
+        let kinds = preview
+            .as_ref()
+            .map_or_else(|| m.entry_kinds(), |view| view.kinds);
         for source in
             entry_tap::controlled_creature_attacking_entry_sources(self, m.controller, kinds)
         {
@@ -1009,7 +1031,10 @@ impl FundingState<'_> {
                     m.controller,
                     kinds,
                     m.before.card.is_basic_land(),
-                )
+                ) || (subtype_rules
+                    && preview.as_ref().is_some_and(|view| {
+                        entry_tap::subtype_entry_tap_provider(self, id, Some(view))
+                    }))
             })
             .collect::<Vec<_>>();
         if effects.is_empty() && !matches!(m.intrinsic_entry_tapped(), EntryTapped::UnlessBehold(_))
@@ -1082,6 +1107,10 @@ impl FundingState<'_> {
         let mut taps = actual.map_or_else(Vec::new, |b| b.tap_events[b.tap_next..].to_vec());
         if initial {
             for (index, m) in moves.iter_mut().enumerate() {
+                m.prevent_battle_entry_attachment();
+                if m.skipped {
+                    continue;
+                }
                 m.choose_battle_protector();
                 if m.before.kinds & crate::cards::BATTLE_KIND != 0
                     && let Some(view) = self.preview_entry_view(m)
@@ -1425,11 +1454,7 @@ impl FundingState<'_> {
             }
             if !any {
                 let mut next = moves.clone();
-                if m.before.zone == Zone::Stack {
-                    next[at].destination = Zone::Graveyard
-                } else {
-                    next[at].skipped = true
-                }
+                next[at].reject_aura_entry();
                 return self.visit_entry_values(next, at + 1, actual, emit);
             }
             return false;
@@ -1785,6 +1810,8 @@ impl FundingState<'_> {
             }
             if m.before.zone == Zone::Battlefield && m.destination != Zone::Battlefield {
                 next.permanent_left_battlefield[m.before.controller.index()] = true;
+                next.zone_change_turn_history.permanent_put_into_graveyard |=
+                    m.destination == Zone::Graveyard;
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
             }
             let mut entering_meld = m.meld.as_deref().copied();
@@ -1911,6 +1938,7 @@ impl FundingState<'_> {
                         controller: o.controller,
                         zombie: false,
                         equipment_or_spacecraft: false,
+                        creature_types: Default::default(),
                     });
                 if let Some(protector) = m.battle_protector {
                     next.entry_projection
@@ -1940,8 +1968,13 @@ impl FundingState<'_> {
             }
             next.project_copy_departure(m.before.reference, source);
             if m.destination == Zone::Battlefield
-                && let Some(recipe) = m.copy_preparation.as_ref().and_then(|copy| copy.recipe)
+                && let Some(copy) = &m.copy_preparation
+                && let Some(recipe) = copy.recipe
             {
+                let physical_card = copy
+                    .entering_face
+                    .filter(|face| face.front_face() == physical_card.front_face())
+                    .unwrap_or(physical_card);
                 next.install_projected_entry_copy(source, physical_card, recipe);
             }
         }
@@ -2310,6 +2343,15 @@ impl FundingState<'_> {
             let source = next.reference(m.before.id);
             let kinds = CharacteristicWorld::kinds(&next, source.card);
             let controller = next.object(source.card).controller;
+            let creature_types = if kinds & (1 | 128) != 0 {
+                entry_history::EntryCreatureTypes::capture(
+                    next.definition(source.card),
+                    next.subtypes(source.card),
+                )
+                .0
+            } else {
+                Default::default()
+            };
             let projection = next.entry_projection.as_mut().unwrap();
             // The final control layer may differ from the movement's initial controller.
             let entry = projection
@@ -2319,6 +2361,7 @@ impl FundingState<'_> {
                 .find(|entry| entry.object == source)
                 .expect("projected battlefield entry");
             entry.controller = controller;
+            entry.creature_types = creature_types;
             if kinds & 2 != 0 {
                 let count = &mut projection.lands_entered[controller.index()];
                 *count = count
@@ -2328,6 +2371,7 @@ impl FundingState<'_> {
             if !m.counters.has_any() {
                 continue;
             }
+            next.plus_one_counter_recipients[controller.index()] |= m.counters.plus_one > 0;
             let on_creature = kinds & 1 != 0;
             counter_placement_history::record(
                 &mut next.counter_placement_history,
@@ -2381,6 +2425,8 @@ impl FundingState<'_> {
                     None,
                 );
                 if amount.has_any() {
+                    let controller = next.object(object.card).controller;
+                    next.plus_one_counter_recipients[controller.index()] |= amount.plus_one > 0;
                     let on_creature = CharacteristicWorld::kinds(&next, object.card) & 1 != 0;
                     counter_placement_history::record(
                         &mut next.counter_placement_history,
@@ -2516,15 +2562,7 @@ impl Game {
                 self,
                 &goal,
                 parent.announcement.item.kind == StackKind::Spell
-                    && convoke::potential(
-                        self,
-                        parent
-                            .announcement
-                            .item
-                            .source
-                            .expect("cost announcement has object source")
-                            .card,
-                    ),
+                    && convoke::item_potential(self, &parent.announcement.item),
             );
             world.set_purpose(self.purpose_for_item(&parent.announcement.item));
             world.set_payment_context(&parent.announcement);
@@ -2539,14 +2577,7 @@ impl Game {
             let mut world = FundingState::from_game_with_convoke(
                 self,
                 &goal,
-                a.item.kind == StackKind::Spell
-                    && convoke::potential(
-                        self,
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .card,
-                    ),
+                a.item.kind == StackKind::Spell && convoke::item_potential(self, &a.item),
             );
             world.set_purpose(self.purpose_for_item(&a.item));
             world.set_payment_context(a);
@@ -2805,6 +2836,8 @@ impl<'g> FundingState<'g> {
                     None,
                 );
                 if placed.has_any() {
+                    let controller = next.object(object.card).controller;
+                    next.plus_one_counter_recipients[controller.index()] |= placed.plus_one > 0;
                     counter_placement_history::record(
                         &mut next.counter_placement_history,
                         object,
@@ -3270,7 +3303,7 @@ impl<'g> FundingState<'g> {
             if found {
                 return;
             }
-            mana_lots::visit_allocations(self.mana, &self.lots, purpose, payment, |allocation| {
+            let visit_allocation = |allocation: Vec<[u64; 6]>| {
                 if found {
                     return;
                 }
@@ -3342,15 +3375,7 @@ impl<'g> FundingState<'g> {
                         next.continuation_memo = query.continuation_memo.clone();
                         next.set_purpose(self.game.purpose_for_item(&parent.announcement.item));
                         next.convoke = parent.announcement.item.kind == StackKind::Spell
-                            && convoke::potential(
-                                self,
-                                parent
-                                    .announcement
-                                    .item
-                                    .source
-                                    .expect("cost announcement has object source")
-                                    .card,
-                            );
+                            && convoke::item_potential(self, &parent.announcement.item);
                         next.set_payment_context(&parent.announcement);
                         next.reachable_with_evidence(
                             parent_goal.as_ref().expect("parent goal"),
@@ -3418,7 +3443,15 @@ impl<'g> FundingState<'g> {
                         });
                     found = finish(external);
                 }
-            });
+            };
+            mana_lots::visit_allocations(
+                self.game,
+                self.mana,
+                &self.lots,
+                purpose,
+                payment,
+                visit_allocation,
+            );
         });
         found
     }

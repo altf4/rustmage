@@ -63,6 +63,7 @@ impl Game {
         // long as this remains tapped" duration ends here and never resumes
         // when that exact incarnation phases in.
         self.forget_phased_tapped_source_effects(&phased_defenders);
+        self.end_linked_hand_size_effects(&phased_defenders);
         for (index, object) in self.state.objects.iter_mut().enumerate() {
             if affected[index] {
                 object.zone = Zone::PhasedOut;

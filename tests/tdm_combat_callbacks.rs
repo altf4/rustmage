@@ -991,6 +991,127 @@ fn copied_exile_triggers_link_multiple_cards_and_copy_each_in_one_replacement_ev
     );
     assert_eq!(g.observe(Player::P0).delayed_sacrifices[0].tokens.len(), 4);
 }
+
+const ATTACKING_SOURCE_COPY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateAttackingSourceCopyWithCounters(
+            CounterKind::PlusOne,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+const SMALL_ENTRANT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreaturePowerAtMost(2)),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn source_copies_enter_attacking_before_counters_and_sacrifice_the_exact_replaced_batch() {
+    let front = Card::from_name("Inverted Iceberg").unwrap();
+    let back = front.back_face().unwrap();
+    let _rules = fixture_rules::activate(&[
+        (back, &ATTACKING_SOURCE_COPY),
+        (Card::HillGiant, &SMALL_ENTRANT),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, front, Zone::Battlefield);
+    let source_ref = game.object_ref(source);
+    game.transform_permanent(source_ref);
+    assert_eq!(game.object_view(source).card, back);
+    put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    doubler(&mut game, player);
+    game.set_counters(source, Counters::of(CounterKind::PlusOne, 1));
+    attack(&mut game, player, &[source]);
+    game.set_counters(source, Counters::of(CounterKind::PlusOne, 3));
+
+    let mut departed = game.clone();
+    let different = Card::from_name("Bear Cub").unwrap();
+    departed.apply_temporary_copy(
+        source_ref,
+        CopyRecipe::new(different),
+        CopyDeadline::EndOfTurn,
+    );
+    departed.move_object(source, Zone::Exile);
+    departed.move_object(source, Zone::Battlefield);
+    departed.set_counters(source, Counters::of(CounterKind::PlusOne, 7));
+    drain(&mut departed);
+    let copied_lki = tokens(&departed);
+    assert_eq!(copied_lki.len(), 2);
+    for token in copied_lki {
+        assert_eq!(departed.object_view(token).card, different);
+        assert_eq!(departed.counter_count(token, CounterKind::PlusOne), 3);
+    }
+
+    let walker = put(
+        &mut game,
+        opponent,
+        "Kaito, Cunning Infiltrator",
+        Zone::Battlefield,
+    );
+    game.set_counters(walker, Counters::of(CounterKind::Loyalty, 4));
+    let walker_defender = CombatDefender::Planeswalker(game.object_ref(walker));
+    wait(&mut game, |g| {
+        g.state.pending == Pending::EntryAttackingDefender { player }
+    });
+    let defend_walker = Action::ChooseEntryAttackingDefender {
+        defender: walker_defender,
+    };
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == defend_walker)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, defend_walker);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(indexed.snapshot(), saved);
+    let player_defender = CombatDefender::Player(opponent);
+    act(
+        &mut game,
+        Action::ChooseEntryAttackingDefender {
+            defender: player_defender,
+        },
+    );
+    drain(&mut game);
+
+    let copies = tokens(&game);
+    assert_eq!(copies.len(), 2);
+    assert_eq!(game.observe(player).delayed_sacrifices[0].tokens.len(), 2);
+    for (&token, defender) in copies.iter().zip([walker_defender, player_defender]) {
+        let entrant = game.object_view(token);
+        assert!(entrant.tapped && entrant.attacking);
+        assert!(entrant.face.unwrap().back);
+        assert_eq!(stats(&game, token), (5, 5));
+        assert_eq!(game.counter_count(token, CounterKind::PlusOne), 3);
+        assert!(
+            game.state
+                .attackers
+                .iter()
+                .any(|attack| { attack.card == token && attack.defender == Some(defender) })
+        );
+    }
+    assert_eq!(game.declared_attackers_this_turn(player), 1);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    game.move_object(source, Zone::Graveyard);
+    end(&mut game, player);
+    assert!(tokens(&game).is_empty());
+    assert!(game.observe(player).delayed_sacrifices.is_empty());
+}
+
 #[test]
 fn exiled_noncreature_physical_card_makes_tapped_nonattacking_copy_even_if_previously_animated() {
     let _s = fixture_rules::activate(&[

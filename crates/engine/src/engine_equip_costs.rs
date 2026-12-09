@@ -166,6 +166,11 @@ impl Game {
             proposal.select_cost(index);
             return self.announcement_cost_fundable(&proposal, cost);
         }
+        if a.phyrexian_spell_mana().is_some() {
+            let mut proposal = a.clone();
+            proposal.select_cost(index);
+            return self.announcement_cost_fundable(&proposal, cost);
+        }
         if matches!(a.item.kind, StackKind::ActivatedAbility { .. }) {
             let mut proposal = a.clone();
             proposal.select_cost(index);

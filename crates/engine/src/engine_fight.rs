@@ -59,8 +59,14 @@ impl Game {
         self.track_excess_damage(self.damage_source(source), self.object_ref(recipient), None);
         self.creatures_deal_power_damage(source, recipient, true, 1);
     }
-    pub(super) fn group_power_damage(&mut self, item: &SpellView, sources: &[u16], recipient: u16) {
-        let Some(recipient) = self.damage_permanent_target(item, recipient, 1) else {
+    pub(super) fn group_power_damage(
+        &mut self,
+        item: &SpellView,
+        sources: &[u16],
+        recipient: u16,
+        recipient_kinds: u16,
+    ) {
+        let Some(recipient) = self.damage_permanent_target(item, recipient, recipient_kinds) else {
             return;
         };
         let events: Vec<_> = item

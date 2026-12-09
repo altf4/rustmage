@@ -341,7 +341,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     0
                 }
             }
-            Action::ChooseSearchZones { .. } | Action::ChooseHandLibrarySearchZones { .. } => 50,
+            Action::ChooseSearchZones { .. }
+            | Action::ChooseHandLibrarySearchZones { .. }
+            | Action::OpenCombinedSearchSource { .. } => 50,
             Action::ChooseGraveyardHandLibrarySearchZones {
                 graveyard,
                 hand,
@@ -358,7 +360,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }
             }
             Action::Concede => -1000,
-            Action::ChooseZoneReplacement { .. } | Action::ChooseMeldOrder { .. } => 50,
+            Action::ChooseZoneReplacement { .. }
+            | Action::ChooseManaExpiryReplacement { .. }
+            | Action::ChooseMeldOrder { .. } => 50,
             Action::Sacrifice { .. } => 50,
             Action::DeclineEffectPayment => -1,
             Action::AnnounceFreeCounterGraveyard {
@@ -428,8 +432,10 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceLibraryLife { .. }
             | Action::AnnounceLibraryTop { .. }
             | Action::AnnounceExileFree { .. }
+            | Action::AnnounceExileFreeWithBottomReplacement { .. }
             | Action::AnnounceLinkedFree { .. }
             | Action::AnnounceLinkedPaid { .. }
+            | Action::AnnounceExileAllowance { .. }
             | Action::AnnounceLinkedWaterbend { .. }
             | Action::AnnounceLinkedExileCounterCost { .. }
             | Action::AnnounceFlashback { .. }
@@ -493,6 +499,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseOutsideSelfReplacement { .. } => 60,
             Action::CancelOutsideCard | Action::DeclineOutsideCards => -1,
             Action::ChooseSearch { .. }
+            | Action::ChooseCombinedOutsideCard { .. }
             | Action::ChooseSearchBattlefield { .. }
             | Action::ChooseSearchGraveyard { .. }
             | Action::ChooseLegendaryFound { .. } => 60,
@@ -512,6 +519,10 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     .hand_library_search
                     .as_ref()
                     .is_some_and(|search| search.selected.is_some())
+                    || observation.zone_search.as_ref().is_some_and(|search| {
+                        search.outside_open.is_some()
+                            && (search.selected.is_some() || search.selected_outside.is_some())
+                    })
                 {
                     70
                 } else {
@@ -761,6 +772,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AttackPlaneswalker { .. }
             | Action::AttackBattle { .. }
             | Action::Block { .. } => 60,
+            Action::ChooseDamageAsUnblocked { accept, .. } => 50 + i128::from(*accept),
             Action::AssignDamage { amount, .. } => 50 + *amount,
             Action::Bottom { .. } | Action::Discard { .. } => 50,
             Action::PutTrigger { .. } => 50,

@@ -11,6 +11,37 @@ pub(super) fn affected_player(before: &ObjectView) -> Player {
     }
 }
 
+/// Check the granted ability in the live or projected pre-move world.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn exile_on_battlefield_exit<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+    requested: Zone,
+) -> bool {
+    if matches!(requested, Zone::Battlefield | Zone::Exile | Zone::PhasedOut)
+        || world.object(object.card).zone != Zone::Battlefield
+    {
+        return false;
+    }
+    let Some(rows) = &world.game().state.self_granted_abilities else {
+        return false;
+    };
+    let mut grants = rows.iter().filter(|grant| {
+        grant.recipient == object
+            && grant.kind == SelfGrantedAbilityKind::ExileOnLeavingBattlefield
+            && grant
+                .expires_turn
+                .is_none_or(|turn| turn == world.game().state.turn)
+    });
+    let Some(first) = grants.next() else {
+        return false;
+    };
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    std::iter::once(first)
+        .chain(grants)
+        .any(|grant| query.self_grant_available(object, grant.timestamp))
+}
+
 /// CR 400.3 and 108.4: the graveyard belongs to the owner, while only
 /// spells and permanents have a distinct former controller.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -112,11 +143,17 @@ pub(super) enum Request {
     Zone(ZoneRequest),
     LifeGain(LifeGainReplacementChoice),
     MeldOrder(MeldOrderingChoice),
+    ManaExpiry { player: Player, mask: u8 },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Pick {
     Zone(ZonePick),
+    ManaExpiry {
+        player: Player,
+        mask: u8,
+        color: ChoiceColor,
+    },
     MeldOrder {
         permanent: ObjectRef,
         destination: Zone,
@@ -133,6 +170,7 @@ enum Pick {
 #[derive(Clone, Copy)]
 enum Selection {
     Zone(ZoneReplacementKind),
+    ManaExpiry(ChoiceColor),
     LifeGain { source: ObjectRef, ability: u16 },
     MeldOrder { first: ObjectRef },
 }
@@ -211,6 +249,7 @@ pub(super) struct FrozenRules {
     pub shuffle_self: bool,
     pub shuffle_spell: bool,
     pub exile_spell: bool,
+    pub exile_on_battlefield_exit: bool,
     pub bottom_spell: bool,
     pub discard_to_battlefield: bool,
     pub madness: bool,
@@ -340,7 +379,7 @@ impl ZoneState {
                         Request::LifeGain(request) => {
                             request.effects.len() * std::mem::size_of::<LifeGainReplacementEffect>()
                         }
-                        Request::MeldOrder(_) => 0,
+                        Request::MeldOrder(_) | Request::ManaExpiry { .. } => 0,
                     }
             })
             + self
@@ -383,20 +422,24 @@ impl Game {
         if source.card.keywords().contains(Keywords::REBOUND) {
             self.state.zone_rules.get_or_insert_default();
         }
-        if self
-            .state
-            .resolution_free_casts
-            .as_ref()
-            .is_some_and(|offer| {
-                offer.pending_cast == Some(item.id)
-                    && offer.paid.is_some_and(|paid| paid.bottom_on_graveyard)
-            })
+        if cast.bottom_on_graveyard
+            || self
+                .state
+                .resolution_free_casts
+                .as_ref()
+                .is_some_and(|offer| {
+                    offer.pending_cast == Some(item.id)
+                        && offer.paid.is_some_and(|paid| paid.bottom_on_graveyard)
+                })
         {
-            self.state
+            let rows = &mut self
+                .state
                 .zone_rules
                 .get_or_insert_default()
-                .graveyard_bottom_spells
-                .push(source.object);
+                .graveyard_bottom_spells;
+            if !rows.contains(&source.object) {
+                rows.push(source.object);
+            }
         }
         if cast.exile_on_graveyard {
             let rows = &mut self
@@ -432,7 +475,7 @@ impl Game {
             }
         }
     }
-    fn stack_graveyard_exile(&self, object: ObjectRef) -> bool {
+    pub(super) fn stack_graveyard_exile(&self, object: ObjectRef) -> bool {
         self.state
             .zone_rules
             .as_ref()
@@ -547,6 +590,10 @@ impl Game {
                 .components
                 .into_iter()
                 .any(|first| emit(Action::ChooseMeldOrder { first })),
+            Request::ManaExpiry { mask, .. } => ChoiceColor::ALL.into_iter().any(|color| {
+                mask & (1 << color.index()) != 0
+                    && emit(Action::ChooseManaExpiryReplacement { color })
+            }),
             Request::LifeGain(request) => request.effects.iter().any(|effect| {
                 emit(Action::ChooseReplacement {
                     source: effect.source,
@@ -593,6 +640,26 @@ impl Game {
         });
         std::panic::resume_unwind(Box::new(request));
     }
+    pub(super) fn select_mana_expiry_replacement(
+        &mut self,
+        player: Player,
+        mask: u8,
+    ) -> ChoiceColor {
+        if let Some(pick) = self.next_ordered_pick() {
+            let Pick::ManaExpiry {
+                player: chooser,
+                mask: choices,
+                color,
+            } = pick
+            else {
+                unreachable!("exact mana expiry replacement replay prefix");
+            };
+            assert_eq!((chooser, choices), (player, mask));
+            return color;
+        }
+        std::panic::resume_unwind(Box::new(Request::ManaExpiry { player, mask }));
+    }
+
     pub(super) fn select_life_gain_replacement(
         &mut self,
         player: Player,
@@ -632,9 +699,12 @@ impl Game {
         discard_cause: Option<Player>,
     ) -> FrozenRules {
         let prevent = self.zone_move_prevented(before.reference, requested);
+        let exile_on_battlefield_exit =
+            exile_on_battlefield_exit(self, before.reference, requested);
         if requested != Zone::Graveyard {
             return FrozenRules {
                 prevent,
+                exile_on_battlefield_exit,
                 ..FrozenRules::default()
             };
         }
@@ -723,7 +793,11 @@ impl Game {
             shuffle_self: own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf),
             exile_spell: self.turn_exiles_graveyard_card(object)
                 || (before.zone == Zone::Stack && self.stack_graveyard_exile(before.reference))
+                || (creature_departure
+                    && own_available
+                    && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath))
                 || exile_from_providers,
+            exile_on_battlefield_exit,
             madness: false,
             discard_to_battlefield: before.zone == Zone::Hand
                 && own == Some(ZoneReplacementRule::OpponentDiscardToBattlefield)
@@ -915,12 +989,12 @@ impl Game {
         };
         #[cfg(not(feature = "test-support"))]
         let test_replacement = None;
-        let exile_on_stack_exit =
-            before.zone == Zone::Stack && self.state.objects[before.id as usize].flashback;
+        let exile_on_exit = rules.exile_on_battlefield_exit
+            || (before.zone == Zone::Stack && self.state.objects[before.id as usize].flashback);
         if !rules.prevent
             && test_replacement.is_none()
             && requested != Zone::Graveyard
-            && !exile_on_stack_exit
+            && !exile_on_exit
         {
             return Plan {
                 completion: None,
@@ -954,7 +1028,7 @@ impl Game {
         if let Some(effect) = test_replacement {
             choices.push(effect);
         }
-        if exile_on_stack_exit
+        if exile_on_exit
             || rules.exile_spell
             || self.death_exile_destination(before, requested) != requested
         {
@@ -1012,7 +1086,7 @@ impl Game {
                         choices.contains(&pick.effect),
                         "live zone replacement choice"
                     );
-                    return Self::zone_plan(pick.effect, &rules, exile_on_stack_exit);
+                    return Self::zone_plan(pick.effect, &rules, exile_on_exit);
                 }
                 let affected = affected_player(before);
                 let can_view_card = match before.zone {
@@ -1043,13 +1117,9 @@ impl Game {
                 std::panic::resume_unwind(Box::new(request));
             }
         };
-        Self::zone_plan(effect, &rules, exile_on_stack_exit)
+        Self::zone_plan(effect, &rules, exile_on_exit)
     }
-    fn zone_plan(
-        effect: ZoneReplacementKind,
-        rules: &FrozenRules,
-        exile_on_stack_exit: bool,
-    ) -> Plan {
+    fn zone_plan(effect: ZoneReplacementKind, rules: &FrozenRules, exile_on_exit: bool) -> Plan {
         let shuffle = match effect {
             ZoneReplacementKind::Shuffle | ZoneReplacementKind::OmenShuffle => {
                 Some(ZoneShuffle::Plain)
@@ -1068,7 +1138,7 @@ impl Game {
                 ZoneReplacementKind::AdventureExile => Some(ZoneMoveCompletion::Adventure(
                     rules.resolution_face.expect("resolving adventure").0,
                 )),
-                ZoneReplacementKind::LibraryBottom if !exile_on_stack_exit => {
+                ZoneReplacementKind::LibraryBottom if !exile_on_exit => {
                     Some(ZoneMoveCompletion::LibraryBottom)
                 }
                 ZoneReplacementKind::ExileLinked { source } => {
@@ -1088,9 +1158,9 @@ impl Game {
                 | ZoneReplacementKind::RevealShuffle
                 | ZoneReplacementKind::OmenShuffle
                 | ZoneReplacementKind::LibraryBottom => {
-                    // An exile-on-stack-exit replacement still applies to the
+                    // An exile-on-exit replacement still applies to the
                     // move within the shuffle. CR 701.24c retains the shuffle.
-                    if exile_on_stack_exit {
+                    if exile_on_exit {
                         Zone::Exile
                     } else {
                         Zone::Library
@@ -1184,11 +1254,17 @@ impl Game {
             Request::MeldOrder(order) => Pending::MeldOrdering {
                 player: order.player,
             },
+            Request::ManaExpiry { player, .. } => {
+                Pending::ManaExpiryReplacement { player: *player }
+            }
         };
         self.state.zone_rules.get_or_insert_default().choice =
             Some(Box::new(Choice { base, request }));
         self.revision = next_revision;
         Ok(())
+    }
+    pub(super) fn choose_mana_expiry_replacement(&mut self, color: ChoiceColor) {
+        self.choose_ordered_event(Selection::ManaExpiry(color));
     }
     pub(super) fn choose_zone_replacement(&mut self, effect: ZoneReplacementKind) {
         self.choose_ordered_event(Selection::Zone(effect));
@@ -1224,6 +1300,13 @@ impl Game {
                     amount: request.amount,
                     source,
                     ability,
+                }
+            }
+            (Request::ManaExpiry { player, mask }, Selection::ManaExpiry(color)) => {
+                Pick::ManaExpiry {
+                    player,
+                    mask,
+                    color,
                 }
             }
             (Request::MeldOrder(request), Selection::MeldOrder { first }) => Pick::MeldOrder {

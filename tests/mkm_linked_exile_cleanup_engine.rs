@@ -131,6 +131,68 @@ fn advance_until(game: &mut Game, ready: impl Fn(&Game) -> bool) {
 }
 
 #[test]
+fn face_down_search_permission_outlasts_its_source_and_expires_on_zone_change() {
+    const PRIVATE_TUTOR: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::CaptureSearchResult,
+                Instruction::SearchRequired(SearchSpec {
+                    filter: SearchFilter::Any,
+                    maximum: 1,
+                    destination: SearchDestination::ExileFaceDown,
+                    tapped: false,
+                    reveal: false,
+                }),
+                Instruction::GrantFaceDownSearchResultPlay,
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Soul-Guide Lantern"), &PRIVATE_TUTOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Soul-Guide Lantern", Zone::Hand);
+    let land = put(&mut game, player, "Mountain", Zone::Library);
+    let decoy = put(&mut game, player, "Island", Zone::Library);
+    cast(&mut game, source, None);
+    for _ in 0..4 {
+        act(&mut game, Action::Pass);
+    }
+    reject(&mut game, Action::FinishSearch);
+    act(&mut game, Action::ChooseSearch { card: land });
+    act(&mut game, Action::FinishSearch);
+
+    let exact = game.object_ref(land);
+    assert!(game.exiled_face_down(exact));
+    assert!(
+        game.observe(player)
+            .objects
+            .iter()
+            .any(|row| row.id == land)
+    );
+    assert!(
+        game.observe(player.other())
+            .objects
+            .iter()
+            .all(|row| row.id != land)
+    );
+    game.move_object(source, Zone::Graveyard);
+    game.state.turn += 2;
+
+    let play = Action::PlayLand { card: land };
+    let mut moved = game.clone();
+    moved.move_object(land, Zone::Graveyard);
+    moved.move_object(land, Zone::Exile);
+    reject(&mut moved, play.clone());
+    reject(&mut game, Action::PlayLand { card: decoy });
+    act(&mut game, play);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+}
+
+#[test]
 fn face_down_library_exiles_are_private_and_linked_to_exact_source_incarnations() {
     let _rules = fixture_rules::activate(&[(named("Soul-Guide Lantern"), &BLIND_EXILE)]);
     let player = Player::P0;

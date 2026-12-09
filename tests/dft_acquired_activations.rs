@@ -100,6 +100,328 @@ fn use_acquired(g: &mut Game, action: Action) {
 }
 
 #[test]
+fn a_chapter_gives_only_its_current_creature_group_the_exact_temporary_activation() {
+    const FIGHT: ActivatedAbility = ActivatedAbility {
+        cost: ActivationCost {
+            generic: 1,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: 1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        program: &[Instruction::FightSource],
+        ..activation(false, false, 1)
+    };
+    const CHAPTER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 3 },
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::GrantControlledCreatureActivationUntilEndOfTurn(1),
+                Instruction::ExileBattlefieldSourceReturn {
+                    transformed: true,
+                    under_owner: true,
+                },
+            ],
+        }],
+        activated: &[activation(false, false, 2), FIGHT],
+        extras: &CardExtras {
+            self_granted_activation_templates: &[0, 1],
+            transforming_double_face: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const RETURNED: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        ..CardRules::EMPTY
+    };
+    const REMOVE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    let saga_name = "The Legend of Roku // Avatar Roku";
+    let saga_def = Card::from_name(saga_name).unwrap();
+    let returned = Card::from_name("Avatar Roku").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (saga_def, &CHAPTER),
+        (returned, &RETURNED),
+        (Card::from_name("Opt").unwrap(), &REMOVE),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let saga = put(&mut game, player, saga_name, Zone::Battlefield);
+    let fighter = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let ally = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, opponent, "Llanowar Elves", Zone::Battlefield);
+    let saga_ref = game.object_ref(saga);
+    let fighter_ref = game.object_ref(fighter);
+    let ally_ref = game.object_ref(ally);
+    game.change_controller(ally_ref, player);
+    game.add_counter(saga, CounterKind::Lore, 2);
+    game.begin_step(Step::Main1);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].source.unwrap().object, saga_ref);
+    assert!(game.state.stack[0].targets.is_empty());
+
+    let mut absent = game.clone();
+    absent.move_object(saga, Zone::Exile);
+    settle(&mut absent);
+    assert_eq!(absent.object_view(saga).zone, Zone::Exile);
+    assert_eq!(
+        absent.observe(player).self_granted_abilities.unwrap().len(),
+        2
+    );
+
+    settle(&mut game);
+    assert_ne!(game.object_ref(saga), saga_ref);
+    assert_eq!(game.object_view(saga).card, returned);
+    let rows = game.observe(player).self_granted_abilities.unwrap();
+    assert_eq!(
+        rows.iter().map(|row| row.recipient).collect::<Vec<_>>(),
+        [fighter_ref, ally_ref]
+    );
+    let stamp = rows[0].timestamp;
+    for row in rows {
+        assert_eq!(row.timestamp, stamp);
+        assert_eq!(row.granting_card, saga_def);
+        assert_eq!(row.kind, SelfGrantedAbilityKind::Activated { ability: 1 });
+        assert_eq!(row.expires_turn, Some(game.state.turn));
+    }
+    let late = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let grant_action = |source| Action::AnnounceSelfGrantedAbility {
+        source,
+        grant_timestamp: stamp,
+        counter_payment: Counters::default(),
+    };
+    assert!(
+        !game
+            .legal_actions()
+            .contains(&grant_action(game.object_ref(late)))
+    );
+    assert!(
+        !game
+            .legal_actions()
+            .contains(&grant_action(game.object_ref(saga)))
+    );
+
+    let mut suppressed = game.clone();
+    let spell = put(&mut suppressed, player, "Opt", Zone::Hand);
+    cast(&mut suppressed, spell, Some(Target::Card(fighter)));
+    settle(&mut suppressed);
+    reject(&mut suppressed, grant_action(fighter_ref));
+    assert!(suppressed.legal_actions().contains(&grant_action(ally_ref)));
+
+    let mut returned_ally = game.clone();
+    returned_ally.move_object(ally, Zone::Exile);
+    returned_ally.move_object(ally, Zone::Battlefield);
+    assert!(
+        returned_ally
+            .observe(player)
+            .self_granted_abilities
+            .unwrap()
+            .iter()
+            .all(|row| row.recipient != ally_ref)
+    );
+
+    game.change_controller(fighter_ref, opponent);
+    reject(&mut game, grant_action(fighter_ref));
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(opponent));
+    let action = grant_action(fighter_ref);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|row| *row == action)
+        .unwrap();
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(opponent, game.revision(), index)
+        .unwrap();
+    act(&mut game, action.clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, action);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert_eq!(game.observe(opponent).targeting_group, Some(0));
+    assert_eq!(game.observe(player).targeting_group, None);
+    let target = |id| Action::ChooseTarget {
+        target: Target::Card(id),
+    };
+    reject(&mut game, target(other));
+    act(&mut game, target(ally));
+    let before = game.state.players[opponent.index()]
+        .mana
+        .iter()
+        .sum::<u32>();
+    pay(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()]
+            .mana
+            .iter()
+            .sum::<u32>(),
+        before - 1
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(ally).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(fighter).damage, 2);
+
+    game.state.step = Step::End;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(opponent).self_granted_abilities.is_none());
+}
+
+#[test]
+fn temporary_target_activation_keeps_the_donor_slot_and_uses_the_recipients_controller() {
+    const DONOR: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[
+            ActivatedAbility {
+                cost: ActivationCost {
+                    generic: 1,
+                    mana_component: true,
+                    ..ActivationCost::ZERO
+                },
+                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                program: &[
+                    Instruction::PutCounters {
+                        subject: Subject::Targets,
+                        kind: CounterKind::Charge,
+                        amount: 1,
+                    },
+                    Instruction::IfSubject {
+                        subject: Subject::Targets,
+                        filter: CreatureFilter {
+                            relation: -1,
+                            other: true,
+                            subtype: None,
+                            keyword: Keywords::NONE,
+                            attacking: false,
+                            tokens: None,
+                            artifact: false,
+                        },
+                        skip: 1,
+                    },
+                    Instruction::GrantTargetActivationUntilEndOfTurn(1),
+                ],
+                ..activation(false, false, 1)
+            },
+            ActivatedAbility {
+                cost: ActivationCost {
+                    generic: 2,
+                    mana_component: true,
+                    ..ActivationCost::ZERO
+                },
+                ..activation(false, false, 2)
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &DONOR)]);
+    let mut parent = scenario(Player::P0);
+    let donor = put(&mut parent, Player::P0, "Grizzly Bears", Zone::Battlefield);
+    let target = put(&mut parent, Player::P1, "Goblin Piker", Zone::Battlefield);
+    let recipient = parent.object_ref(target);
+    for choice in [donor, target] {
+        act(
+            &mut parent,
+            Action::AnnounceActivate {
+                card: donor,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut parent,
+            Action::ChooseTarget {
+                target: Target::Card(choice),
+            },
+        );
+        pay(&mut parent);
+        settle(&mut parent);
+        assert_eq!(parent.counter_count(choice, CounterKind::Charge), 1);
+        if choice == donor {
+            assert!(parent.observe(Player::P0).self_granted_abilities.is_none());
+        }
+    }
+
+    let grants = parent.observe(Player::P0).self_granted_abilities.unwrap();
+    assert_eq!(grants.len(), 1);
+    assert_eq!(grants[0].recipient, recipient);
+    assert_eq!(grants[0].granting_card, Card::GrizzlyBears);
+    assert_eq!(grants[0].expires_turn, Some(parent.state.turn));
+    let action = Action::AnnounceSelfGrantedAbility {
+        source: recipient,
+        grant_timestamp: grants[0].timestamp,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut parent, action.clone());
+    act(
+        &mut parent,
+        Action::AnnounceActivate {
+            card: donor,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut parent);
+    settle(&mut parent);
+    assert_eq!(parent.counter_count(donor, CounterKind::PlusOne), 2);
+    assert_eq!(parent.counter_count(target, CounterKind::PlusOne), 0);
+
+    act(&mut parent, Action::Pass);
+    assert_eq!(parent.actor(), Some(Player::P1));
+    let index = parent
+        .legal_actions()
+        .iter()
+        .position(|candidate| *candidate == action)
+        .unwrap();
+    let revision = parent.revision();
+    let saved = parent.snapshot();
+    let mut raw = parent.clone();
+    let mut indexed = parent;
+    use_acquired(&mut raw, action.clone());
+    indexed.apply_index(Player::P1, revision, index).unwrap();
+    pay(&mut indexed);
+    settle(&mut indexed);
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    assert_eq!(raw.counter_count(target, CounterKind::PlusOne), 2);
+    assert_eq!(raw.counter_count(donor, CounterKind::PlusOne), 2);
+    assert_eq!(raw.state.players[0].mana.iter().sum::<u32>(), 44);
+    assert_eq!(raw.state.players[1].mana.iter().sum::<u32>(), 46);
+
+    indexed.restore(&saved).unwrap();
+    use_acquired(&mut indexed, action.clone());
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    indexed.move_object(donor, Zone::Graveyard);
+    use_acquired(&mut indexed, action);
+    assert_eq!(indexed.counter_count(target, CounterKind::PlusOne), 2);
+    raw.state.step = Step::End;
+    act(&mut raw, Action::Pass);
+    act(&mut raw, Action::Pass);
+    assert!(raw.observe(Player::P1).self_granted_abilities.is_none());
+    assert_eq!(raw.object_ref(target), recipient);
+    assert_eq!(raw.counter_count(target, CounterKind::PlusOne), 2);
+}
+
+#[test]
 fn once_per_turn_grants_fund_independently_of_used_printed_slot_and_each_other() {
     let _scope = fixture_rules::activate(&[
         (Card::GrizzlyBears, &PRINTED_ONCE),

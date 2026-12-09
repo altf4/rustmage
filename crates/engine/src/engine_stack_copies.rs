@@ -215,14 +215,11 @@ impl Game {
                             .is_legendary())
             }
             TargetRule::SpellKinds { kinds, excluded } => {
-                item.kind == StackKind::Spell
-                    && (kinds == 0
-                        || item.source.expect("spell source exists").card.kind_mask()
-                            & u16::from(kinds)
-                            != 0)
-                    && item.source.expect("spell source exists").card.kind_mask()
-                        & u16::from(excluded)
-                        == 0
+                if item.kind != StackKind::Spell {
+                    return false;
+                }
+                let current = self.current_kinds(item.source.expect("spell source exists").id);
+                (kinds == 0 || current & kinds != 0) && current & excluded == 0
             }
             TargetRule::SpellKindsControlled {
                 kinds,
@@ -236,8 +233,7 @@ impl Game {
                 }
                 let source = item.source.expect("spell source exists");
                 let current = self.current_kinds(source.id);
-                (kinds == 0 || current & u16::from(kinds) != 0)
-                    && current & u16::from(excluded) == 0
+                (kinds == 0 || current & kinds != 0) && current & excluded == 0
             }
             TargetRule::SpellCharacteristics {
                 colors,
@@ -792,6 +788,7 @@ impl Game {
             cast.behold_exiled = None;
             // The permission-created replacement is external to copiable values.
             cast.exile_on_graveyard = false;
+            cast.bottom_on_graveyard = false;
             cast.spend_any_mana = false;
         }
         copy.copy_event = None;

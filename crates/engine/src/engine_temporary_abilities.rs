@@ -18,7 +18,7 @@ pub struct TemporaryAbilityView {
 }
 
 impl TemporaryAbilityView {
-    fn context(self) -> AttachmentTriggerView {
+    pub(super) fn context(self) -> AttachmentTriggerView {
         AttachmentTriggerView {
             grantor: self.grantor,
             granting_card: self.granting_card,
@@ -128,22 +128,7 @@ impl Game {
             return;
         };
         let rows = rows.to_vec();
-        let event = stack.and_then(|index| {
-            let item = &self.state.stack[index];
-            item.cast
-                .zip(item.source)
-                .map(|(cast, source)| CastPaymentEvent {
-                    mana_value: item.mana_value(),
-                    stack_id: item.id,
-                    object: source.object,
-                    card: source.card,
-                    controller: item.controller,
-                    payment: cast.payment,
-                    treasure_mana_spent: cast.treasure_mana_spent,
-                    cave_mana_spent: item.cave_mana_spent(),
-                    web_slinging_return_mana_value: cast.web_slinging_return_mana_value,
-                })
-        });
+        let event = stack.and_then(|index| self.state.stack[index].actual_cast_event());
         let owner = event
             .as_ref()
             .map(|e| self.state.objects[e.object.card as usize].owner);
@@ -250,34 +235,63 @@ impl Game {
         ability: u16,
         ids: &[CardId],
     ) {
-        let Some(source) = item.source else {
+        if item.source.is_none() {
             return;
-        };
-        let granting_card = item.trigger_definition();
+        }
         assert!(
-            granting_card.triggers()[usize::from(ability)]
+            item.trigger_definition().triggers()[usize::from(ability)]
                 .condition
                 .is_granted()
         );
         let timestamp = self.next_role_timestamp();
         for &id in ids {
-            let grant = TemporaryAbilityView {
-                recipient: self.object_ref(id),
-                grantor: source.object,
-                granting_card,
-                ability,
-                grantor_controller: item.controller,
-                expires_turn: self.state.turn,
-                permanent: false,
-                timestamp,
-                origin: Some(timestamp),
-            };
-            self.state
-                .temporary_abilities
-                .get_or_insert_with(|| Box::new(Vec::new()))
-                .push(grant);
+            self.record_temporary_trigger(item, ability, self.object_ref(id), timestamp);
         }
     }
+
+    pub(super) fn record_temporary_trigger(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+        recipient: ObjectRef,
+        timestamp: u64,
+    ) {
+        let grant = TemporaryAbilityView {
+            recipient,
+            grantor: item.source.expect("temporary trigger has a source").object,
+            granting_card: item.trigger_definition(),
+            ability,
+            grantor_controller: item.controller,
+            expires_turn: self.state.turn,
+            permanent: false,
+            timestamp,
+            origin: Some(timestamp),
+        };
+        self.state
+            .temporary_abilities
+            .get_or_insert_with(|| Box::new(Vec::new()))
+            .push(grant);
+    }
+    pub(super) fn has_temporary_trigger(
+        &self,
+        context: &AttachmentTriggerView,
+        ability: u16,
+    ) -> bool {
+        self.state
+            .temporary_abilities
+            .as_deref()
+            .is_some_and(|rows| {
+                rows.iter().any(|row| {
+                    row.ability == ability
+                        && row.recipient == context.recipient
+                        && row.grantor == context.grantor
+                        && row.granting_card == context.granting_card
+                        && row.origin == context.origin
+                        && (row.permanent || row.expires_turn == self.state.turn)
+                })
+            })
+    }
+
     pub(super) fn temporary_land_entry_triggers(
         &mut self,
         event: &ZoneChange,
@@ -335,7 +349,11 @@ impl Game {
             }
         }
     }
-    pub(super) fn temporary_attack_triggers(&mut self, actor: Player) {
+    pub(super) fn temporary_attack_triggers(
+        &mut self,
+        actor: Player,
+        declared: &[AttackDeclaration],
+    ) {
         let grants = self
             .state
             .temporary_abilities
@@ -348,15 +366,19 @@ impl Game {
                     && self.on_battlefield(grant.recipient.card)
                     && self.object_ref(grant.recipient.card) == grant.recipient
                     && self.state.objects[grant.recipient.card as usize].controller == actor
-                    && self
-                        .state
-                        .attackers
-                        .iter()
-                        .any(|a| a.card == grant.recipient.card)
-                    && grant.granting_card.triggers()[usize::from(grant.ability)]
-                        .condition
-                        .event()
-                        == TriggerCondition::SelfAttacks
+                    && declared.iter().any(|attack| {
+                        attack.card == grant.recipient.card
+                            && match grant.granting_card.triggers()[usize::from(grant.ability)]
+                                .condition
+                                .event()
+                            {
+                                TriggerCondition::SelfAttacks => true,
+                                TriggerCondition::SelfAttacksBattle => {
+                                    self.is_battle_defender(attack.defender)
+                                }
+                                _ => false,
+                            }
+                    })
             })
             .collect::<Vec<_>>();
         for grant in grants {
@@ -484,11 +506,13 @@ impl Game {
             ) {
                 continue;
             }
+            let captured = self.capture_token_entry_departure_facts(event, ability.program);
             if let Some(filter) = return_death {
                 self.capture_return_death(event, filter);
-            } else if ability
-                .program
-                .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
+            } else if !captured
+                && ability
+                    .program
+                    .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
             {
                 self.state
                     .pending_triggers

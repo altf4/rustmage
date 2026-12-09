@@ -173,8 +173,12 @@ pub enum StaticAbilityFragment {
     ControlledTreasureTokensCannotBeSacrificed,
     /// No player may activate abilities of matching battlefield permanent kinds.
     ActivatedPermanentKindsProhibited(u16),
+    /// Permanents of matching kinds controlled by an opponent cannot activate any ability.
+    OpponentActivatedPermanentKindsProhibited(u16),
     /// The exact attached permanent's activated abilities cannot be activated.
     AttachedActivationsProhibited,
+    /// The exact attached permanent can still activate mana abilities.
+    AttachedNonmanaActivationsProhibited,
     /// The exact attached permanent cannot be turned face up.
     AttachedFaceUpProhibited,
     /// During your turn, opposing permanents cannot be turned face up.
@@ -217,6 +221,8 @@ pub enum StaticAbilityFragment {
     BorrowGraveyardActivations(&'static str),
     /// Gain the activated abilities of controlled creatures with no name in common.
     InheritControlledCreatureActivations,
+    /// Gain opposing creatures' activations and spend mana as any color on those instances.
+    InheritOpposingCreatureActivationsWithAnyColor,
     /// Controlled creatures with this counter gain activated abilities from linked exiled creatures.
     GrantLinkedExileCreatureActivationsWithCounter(CounterKind),
     /// This creature can attack despite defender after its controller scries or surveils.
@@ -231,6 +237,10 @@ pub enum StaticAbilityFragment {
     AttachedCreaturePreventsSourceAttack,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
+    /// Controlled attackers may assign their combat damage as though unblocked.
+    ControlledCombatDamageAsUnblocked {
+        excluded_subtype: Option<&'static str>,
+    },
     /// Controlled creatures with greater toughness use it when station resolves.
     ControlledStationWithGreaterToughness,
     /// Attached creature assigns combat damage with toughness only when greater.
@@ -255,6 +265,11 @@ pub enum StaticAbilityFragment {
     OpponentGraveyardOrExileSpellTax(u32),
     /// Each player can cast at most this many spells per turn.
     SpellCastLimit(u64),
+    /// Each player can cast only this many spells without the stated creature type.
+    SpellCastLimitExceptCreatureType {
+        maximum: std::num::NonZeroU64,
+        subtype: &'static str,
+    },
     /// Each opponent spell targeting this permanent costs an additional life payment.
     OpponentSpellsTargetingSourceLifeCost(u32),
     /// Increase both players' spell costs for the type chosen as this source entered.
@@ -314,6 +329,9 @@ pub enum StaticAbilityFragment {
     PlayLandFromLibraryTop,
     PlayLandFromGraveyard,
     PlayFromGraveyardDuringOwnTurn,
+    /// This command-zone emblem lets its controller play their graveyard lands
+    /// and cast their permanent spells subject to ordinary timing and costs.
+    EmblemPlayPermanentFromGraveyard,
     /// One artifact creature spell from this source controller's graveyard each own turn;
     /// the cast permanent enters with a finality counter.
     CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality,
@@ -380,6 +398,7 @@ pub enum StaticAbilityFragment {
     /// This controller’s nontoken artifacts are also lands.
     ControlledNontokenArtifactsAreLands,
     NonbasicLandsEnterTapped,
+    OpponentNonbasicLandsEnterTapped,
     /// Set all nonbasic land subtypes while the source has the specified counter.
     NonbasicLandTypeWhileCounter {
         kind: BasicLandType,
@@ -512,6 +531,11 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         ability: u16,
     },
+    /// Grant this source a dies trigger while its layer-six condition holds.
+    SourceConditionalDeathTrigger {
+        condition: StatValue,
+        ability: u16,
+    },
     CantLoseGameAndOpponentsCantWin,
     /// The controller does not lose the state-based action for life at or below zero.
     CantLoseFromNonpositiveLife,
@@ -530,6 +554,8 @@ pub enum StaticAbilityFragment {
     /// Each instance grants a distinct optional paired-tap copy cost.
     NoncreatureConspire,
     ConvokeCreatureSpells,
+    ConvokeNoncreatureSpells,
+    ConvokeSpellsFromExile,
     ControlledSpellsCasualty {
         kinds: u16,
         minimum: u16,
@@ -552,6 +578,8 @@ pub enum StaticAbilityFragment {
     RetainManaColor(ChoiceColor),
     /// This controller's mana that would expire becomes red.
     ExpiringManaBecomesRed,
+    /// This controller's mana that would expire becomes black.
+    ExpiringManaBecomesBlack,
     NoMaximumHandSize,
     MaximumHandSize(u16),
     /// While the controller has at least this many card types in their graveyard,
@@ -618,6 +646,8 @@ pub enum StaticAbilityFragment {
         subtypes: &'static [&'static str],
         keywords: Keywords,
     },
+    /// Add card types to this battlefield source while retaining its other characteristics.
+    SourceAdditionalCardTypes(u16),
     /// Add artifact and creature while controlling enough permanents with this name.
     SourceArtifactCreatureWhileControlNamed {
         name: &'static str,
@@ -657,6 +687,11 @@ pub enum StaticAbilityFragment {
     AttachmentStats(Stats),
     /// For each Aura or Equipment attached to the same recipient.
     AttachmentStatsPerAttachment(Stats),
+    /// Sample the stat using the exact attachment recipient and its controller.
+    AttachmentStatsByRecipientStat {
+        value: StatValue,
+        factor: Stats,
+    },
     AttachmentTurnStats(Stats),
     AttachmentKeywords(Keywords),
     AttachmentEntryTurnKeywords(Keywords),
@@ -712,6 +747,12 @@ pub enum StaticAbilityFragment {
     /// During the provider's turn, grant both abilities to it and controlled creatures of these kinds.
     OwnTurnSourceAndKindCreatureWard {
         kinds: u16,
+        keywords: Keywords,
+        ward: u16,
+    },
+    /// Grant keywords and one indexed ward to each matching back-face-up permanent.
+    ControlledTransformedKeywordsAndWard {
+        other: bool,
         keywords: Keywords,
         ward: u16,
     },
@@ -876,6 +917,8 @@ pub enum StaticAbilityFragment {
     },
     EntryTriggerSuppression(u16, u16),
     OpponentEntryTapped(u16, u16),
+    /// Creatures enter tapped for either player unless they have this subtype.
+    CreaturesEnterTappedExceptSubtype(&'static str),
     ControlledEntryUntapped,
     /// Controlled creatures enter tapped and attacking while you control an attacker.
     ControlledCreatureEntryTappedAttacking,

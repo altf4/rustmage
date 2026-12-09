@@ -66,13 +66,7 @@ impl Game {
     pub(super) fn blight_intent_fundable(&self, pay: bool) -> bool {
         let mut a = self.state.announcing.as_ref().unwrap().clone();
         a.item.cast.as_mut().unwrap().blight = Some(pay);
-        a.initialize_cast_costs(convoke::cost_potential(
-            self,
-            a.item
-                .source
-                .expect("cost announcement has object source")
-                .card,
-        ));
+        a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         let available = if let Some(modes) = a.item.modes() {
             modes.iter().enumerate().any(|(i, m)| {
                 self.item_mode_eligible(&a.item, i)
@@ -150,7 +144,7 @@ impl Game {
         goal: FundingGoal,
         _spec: AdditionalCost,
     ) -> bool {
-        let (source, index, counters, definition, slot) =
+        let (source, index, counters, definition, slot, route) =
             goal.source.as_ref().expect("blight activation");
         let mut packet = self.activation_packet(goal.actor, source.card, *index);
         packet.set_source_definition(*definition);
@@ -161,6 +155,7 @@ impl Game {
             generic: goal.generic,
         });
         proposal.total_cost = proposal.cost;
+        proposal.activation_cost_route = *route;
         self.activation_packet_fundable(&proposal)
     }
     pub(super) fn blight_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {

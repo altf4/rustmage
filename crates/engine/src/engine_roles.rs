@@ -80,6 +80,7 @@ pub(super) struct RoleState {
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
     pub damage_doublers: Vec<DamageDoublerView>,
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
+    pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
     pub creature_counter_increases: Vec<CreatureCounterIncreaseView>,
     pub permanent_counter_increases: Vec<PermanentCounterIncreaseView>,
     pub chosen_creature_links: Vec<ChosenCreatureLinkView>,
@@ -131,6 +132,8 @@ impl RoleState {
             + self.damage_doublers.len() * std::mem::size_of::<DamageDoublerView>()
             + self.noncombat_damage_increases.len()
                 * std::mem::size_of::<NoncombatDamageIncreaseView>()
+            + self.player_or_battle_damage_increases.len()
+                * std::mem::size_of::<PlayerOrBattleDamageIncreaseView>()
             + self.creature_counter_increases.len()
                 * std::mem::size_of::<CreatureCounterIncreaseView>()
             + self.permanent_counter_increases.len()
@@ -336,10 +339,14 @@ impl Game {
                 additional_objects: subjects.collect(),
             })
         });
-        if reflexive
-            .program()
-            .is_some_and(|(_, program)| program.contains(&Instruction::EventObjectPowerDamage))
-            && let Some(object) = subject
+        if reflexive.program().is_some_and(|(_, program)| {
+            program.iter().any(|instruction| {
+                matches!(
+                    instruction,
+                    Instruction::EventObjectPowerDamage | Instruction::EventObjectDamageTargets(_)
+                )
+            })
+        }) && let Some(object) = subject
         {
             reflexive.set_event_object(EventObjectView {
                 object,

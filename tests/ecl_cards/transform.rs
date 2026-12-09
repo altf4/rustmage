@@ -3,6 +3,161 @@ use crate::ecl_scenarios::{cast, checked, named, settle, setup};
 use rustmage_core::cards::*;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::*;
+
+const INCUBATOR: Card = Card::from_catalogue_id(6068);
+const CREATE_INCUBATORS: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::CreateTokensEnteringWithCounters {
+                token: INCUBATOR,
+                amount: 1,
+                kind: CounterKind::PlusOne,
+                counters: AmountValue::Fixed(3),
+            },
+            Instruction::CreateTokensEnteringWithCounters {
+                token: INCUBATOR,
+                amount: 1,
+                kind: CounterKind::PlusOne,
+                counters: AmountValue::Fixed(0),
+            },
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const COPY_INCUBATOR_TEST: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        authored::one(authored::object(16)),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const OBSERVE_INCUBATOR_CREATURE_ENTRY: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OtherCreatureEntersYou,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn ecl_incubator_factory_creates_and_copies_both_transforming_faces() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &CREATE_INCUBATORS),
+        (Card::from_name("Opt").unwrap(), &COPY_INCUBATOR_TEST),
+        (
+            Card::from_name("Bear Cub").unwrap(),
+            &OBSERVE_INCUBATOR_CREATURE_ENTRY,
+        ),
+    ]);
+    let back = Card::from_name("@token/incubator-phyrexian").unwrap();
+    assert_eq!(Card::from_name("@token/incubator"), Some(INCUBATOR));
+    assert_eq!(INCUBATOR.back_face(), Some(back));
+    assert_eq!(back.face_parent(), Some(INCUBATOR));
+    for (face, name, subtype) in [
+        (INCUBATOR, "Incubator Token", "Incubator"),
+        (back, "Phyrexian Token", "Phyrexian"),
+    ] {
+        let metadata = face.token_info().unwrap();
+        assert_eq!(metadata.name, name);
+        assert_eq!(metadata.subtypes, subtype);
+        assert_eq!(metadata.colors, 0);
+    }
+
+    let mut game = setup(player);
+    named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let create = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, create, None, &[]);
+    settle(&mut game);
+    let originals: Vec<_> = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, object)| object.zone == Zone::Battlefield && object.card == INCUBATOR)
+        .map(|(id, _)| game.object_ref(id as CardId))
+        .collect();
+    let [original, empty] = originals.as_slice() else {
+        panic!("expected exactly two created Incubators");
+    };
+    assert_eq!(game.counter_count(original.card, CounterKind::PlusOne), 3);
+    assert_eq!(game.counter_count(empty.card, CounterKind::PlusOne), 0);
+    let front = game.object_view(original.card);
+    assert!(front.is_token() && front.has_subtype("Incubator"));
+    assert_eq!(front.kinds, 16);
+    assert_eq!(front.colors, 0);
+
+    let copy_front = named(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, copy_front, None, &[Target::Card(original.card)]);
+    settle(&mut game);
+    let front_copy = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .find_map(|(id, object)| {
+            let reference = game.object_ref(id as CardId);
+            (object.zone == Zone::Battlefield
+                && object.card == INCUBATOR
+                && !originals.contains(&reference))
+            .then_some(reference)
+        })
+        .unwrap();
+    assert_eq!(game.counter_count(front_copy.card, CounterKind::PlusOne), 0);
+
+    for object in [*original, front_copy] {
+        checked(
+            &mut game,
+            Action::Activate {
+                card: object.card,
+                ability: 0,
+                target: None,
+                payment: [0, 0, 0, 0, 0, 2],
+                counter_payment: Counters::default(),
+            },
+        );
+        settle(&mut game);
+    }
+    assert_ne!(
+        game.state.objects[front_copy.card as usize].zone,
+        Zone::Battlefield
+    );
+    let transformed = game.object_view(original.card);
+    assert_eq!(transformed.reference, *original);
+    assert_eq!(transformed.card, back);
+    assert!(transformed.is_token() && transformed.has_subtype("Phyrexian"));
+    assert_eq!(transformed.kinds, 17);
+    assert_eq!(transformed.colors, 0);
+    assert_eq!((transformed.power, transformed.toughness), (3, 3));
+    assert!(!game.legal_actions().iter().any(|action| matches!(
+        action,
+        Action::Activate { card, .. } | Action::AnnounceActivate { card, .. }
+            if *card == original.card
+    )));
+
+    let copy_back = named(&mut game, player, "Opt", Zone::Hand);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    cast(&mut game, copy_back, None, &[Target::Card(original.card)]);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 21);
+    let living_faces: Vec<_> = game
+        .state
+        .objects
+        .iter()
+        .filter(|object| {
+            object.zone == Zone::Battlefield && [INCUBATOR, back].contains(&object.card)
+        })
+        .map(|object| object.card)
+        .collect();
+    assert_eq!(living_faces, [back, INCUBATOR]);
+}
+
 const ALL_COLOR_PROTECTION: Keywords = Keywords::PROTECTION_WHITE
     .union(Keywords::PROTECTION_BLUE)
     .union(Keywords::PROTECTION_BLACK)
@@ -838,17 +993,20 @@ fn ecl_transform_eirdu_grant_excludes_noncreatures_opponents_and_blanked_provide
         assert!(rustmage_core::engine::convoke::available(
             &g,
             p,
-            Card::from_name("Great Forest Druid").unwrap()
+            Card::from_name("Great Forest Druid").unwrap(),
+            false,
         ));
         assert!(!rustmage_core::engine::convoke::available(
             &g,
             p.other(),
-            Card::from_name("Great Forest Druid").unwrap()
+            Card::from_name("Great Forest Druid").unwrap(),
+            false,
         ));
         assert!(!rustmage_core::engine::convoke::available(
             &g,
             p,
-            Card::from_name("Divination").unwrap()
+            Card::from_name("Divination").unwrap(),
+            false,
         ));
         let aura = named(&mut g, p, "Noggle the Mind", Zone::Hand);
         cast(&mut g, aura, None, &[Target::Card(god)]);
@@ -856,7 +1014,8 @@ fn ecl_transform_eirdu_grant_excludes_noncreatures_opponents_and_blanked_provide
         assert!(!rustmage_core::engine::convoke::available(
             &g,
             p,
-            Card::from_name("Great Forest Druid").unwrap()
+            Card::from_name("Great Forest Druid").unwrap(),
+            false,
         ));
         let creature = named(&mut g, p, "Great Forest Druid", Zone::Hand);
         g.state.players[p.index()].mana = [0; 6];
@@ -868,7 +1027,8 @@ fn ecl_transform_eirdu_grant_excludes_noncreatures_opponents_and_blanked_provide
             rustmage_core::engine::convoke::available(
                 &g,
                 p,
-                Card::from_name("Harmonized Crescendo").unwrap()
+                Card::from_name("Harmonized Crescendo").unwrap(),
+                false,
             ),
             "intrinsic convoke remains"
         );
@@ -1590,4 +1750,455 @@ fn ecl_transform_grub_self_blight_freezes_simultaneous_lethal_and_legend_choices
             assert_eq!(g.on_battlefield(token), !keep_original);
         }
     }
+}
+
+const ALL_NONLAND_PERMANENTS: BattlefieldFilter = BattlefieldFilter {
+    kinds: 0,
+    relation: -1,
+    nonland: true,
+    tapped: None,
+    without: Keywords::NONE,
+    subtype: None,
+    max_mana: u32::MAX,
+};
+const TRANSFORM_ONE: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[
+            Instruction::TransformTarget,
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const TRANSFORM_CHOICE: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::NONE),
+        &[
+            Instruction::ChoosePermanentToTransform(TransformationFilter {
+                permanents: BattlefieldFilter {
+                    relation: 0,
+                    ..ALL_NONLAND_PERMANENTS
+                },
+                tokens_only: false,
+            }),
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const TRANSFORM_GROUP: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::NONE),
+        &[Instruction::TransformPermanents(TransformationFilter {
+            permanents: ALL_NONLAND_PERMANENTS,
+            tokens_only: false,
+        })],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const DETECT_GROUP: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(3, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::When {
+            guard: StepGuard::Threshold {
+                value: StepValue::Creatures,
+                minimum: Some(2),
+                maximum: None,
+            },
+            event: &TriggerCondition::SelfTransforms,
+        },
+        targets: TargetPlan::Single(TargetSpec::NONE),
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn ecl_transform_effect_target_uses_the_exact_legal_incarnation() {
+    let p = Player::P0;
+    let _fixture = fixture_rules::activate(&[(Card::Divination, &TRANSFORM_ONE)]);
+    let mut parent = setup(p);
+    let source = named(&mut parent, p, "Divination", Zone::Hand);
+    let victim = named(&mut parent, p.other(), FRONT, Zone::Battlefield);
+    let object = parent.object_ref(victim);
+    parent.add_counter(victim, CounterKind::PlusOne, 1);
+    cast(&mut parent, source, None, &[Target::Card(victim)]);
+
+    let mut changed = parent.clone();
+    changed.move_object(victim, Zone::Hand);
+    changed.move_object(victim, Zone::Battlefield);
+    let returned = changed.object_ref(victim);
+    assert_ne!(returned, object);
+    settle(&mut changed);
+    assert_eq!(changed.object_view(victim).reference, returned);
+    assert_eq!(changed.object_view(victim).name, FRONT);
+    assert_eq!(changed.state.players[p.index()].life, 20);
+
+    let mut flipped_in_response = parent.clone();
+    flipped_in_response.transform_permanent(object);
+    assert_eq!(flipped_in_response.object_view(victim).name, BACK);
+    settle(&mut flipped_in_response);
+    assert_eq!(flipped_in_response.object_view(victim).reference, object);
+    assert_eq!(flipped_in_response.object_view(victim).name, FRONT);
+    assert_eq!(flipped_in_response.state.players[p.index()].life, 21);
+
+    settle(&mut parent);
+    assert_eq!(parent.object_view(victim).reference, object);
+    assert_eq!(parent.object_view(victim).name, BACK);
+    assert_eq!(parent.counter_count(victim, CounterKind::PlusOne), 1);
+    assert_eq!(parent.state.players[p.index()].life, 21);
+
+    let mut single_face = setup(p);
+    let source = named(&mut single_face, p, "Divination", Zone::Hand);
+    let victim = named(&mut single_face, p, "Bear Cub", Zone::Battlefield);
+    cast(&mut single_face, source, None, &[Target::Card(victim)]);
+    settle(&mut single_face);
+    assert_eq!(single_face.object_view(victim).name, "Bear Cub");
+    assert_eq!(single_face.state.players[p.index()].life, 21);
+}
+
+#[test]
+fn ecl_transform_effect_choice_is_mandatory_untargeted_and_resumes_with_no_candidate() {
+    let p = Player::P0;
+    let _fixture = fixture_rules::activate(&[(Card::Divination, &TRANSFORM_CHOICE)]);
+    let mut game = setup(p);
+    let source = named(&mut game, p, "Divination", Zone::Hand);
+    let controlled = named(&mut game, p, FRONT, Zone::Battlefield);
+    let opposing = named(&mut game, p.other(), FRONT, Zone::Battlefield);
+    let ordinary = named(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let object = game.object_ref(controlled);
+    cast(&mut game, source, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(p));
+    assert!(matches!(game.state.pending, Pending::EffectChoice { .. }));
+    let legal = game.legal_actions();
+    assert!(!legal.contains(&Action::FinishEffectChoice));
+    for id in [opposing, ordinary] {
+        let choice = Action::ChooseEffectObject {
+            object: game.object_ref(id),
+        };
+        assert!(!legal.contains(&choice));
+        let before = game.snapshot();
+        assert!(game.apply(p, choice).is_err());
+        assert_eq!(game.snapshot(), before);
+    }
+    checked(&mut game, Action::ChooseEffectObject { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(controlled).reference, object);
+    assert_eq!(game.object_view(controlled).name, BACK);
+    assert_eq!(game.object_view(opposing).name, FRONT);
+    assert_eq!(game.state.players[p.index()].life, 21);
+
+    game.move_object(controlled, Zone::Graveyard);
+    let next = named(&mut game, p, "Divination", Zone::Hand);
+    cast(&mut game, next, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 22);
+}
+
+#[test]
+fn ecl_transform_effect_group_waits_for_each_seat_and_observes_all_resulting_faces() {
+    let active = Player::P1;
+    let other = active.other();
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &TRANSFORM_GROUP),
+        (Card::from_name(BACK).unwrap(), &DETECT_GROUP),
+    ]);
+    let mut game = setup(active);
+    let source = named(&mut game, active, "Divination", Zone::Hand);
+    let active_creature = named(&mut game, active, FRONT, Zone::Battlefield);
+    let active_artifact = named(&mut game, active, "Inverted Iceberg", Zone::Battlefield);
+    let other_creature = named(&mut game, other, FRONT, Zone::Battlefield);
+    let other_artifact = named(&mut game, other, "Inverted Iceberg", Zone::Battlefield);
+    let creatures = [active_creature, other_creature].map(|id| game.object_ref(id));
+    let artifacts = [active_artifact, other_artifact].map(|id| game.object_ref(id));
+    cast(&mut game, source, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+
+    for (index, player) in [active, other].into_iter().enumerate() {
+        assert_eq!(game.actor(), Some(player));
+        for (object, name) in creatures.into_iter().map(|object| (object, FRONT)).chain(
+            artifacts
+                .into_iter()
+                .map(|object| (object, "Inverted Iceberg")),
+        ) {
+            let current = game.object_view(object.card);
+            assert_eq!(current.name, name);
+            assert_eq!(current.reference, object);
+        }
+        let choose = Action::ChooseEffectObject {
+            object: creatures[index],
+        };
+        let cross_seat = Action::ChooseEffectObject {
+            object: creatures[1 - index],
+        };
+        assert!(!game.legal_actions().contains(&cross_seat));
+        checked(&mut game, choose);
+    }
+    settle(&mut game);
+    for object in creatures {
+        let result = game.object_view(object.card);
+        assert_eq!(result.name, BACK);
+        assert_eq!(result.reference, object);
+    }
+    for object in artifacts {
+        let result = game.object_view(object.card);
+        assert_eq!(result.name, "Iceberg Titan");
+        assert_eq!(result.reference, object);
+    }
+    for player in [active, other] {
+        assert_eq!(game.state.players[player.index()].life, 21);
+    }
+}
+
+const OBSERVE_GOLEM_TRANSFORMS: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledPermanentTransforms {
+            subtype: Some("Golem"),
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCountersOnEventPermanent {
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    ..authored::CardRules::EMPTY
+};
+const ADD_GOLEM_TYPE: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::AddCreatureTypes {
+            subject: Subject::Targets,
+            types: &["Golem"],
+        }],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const OBSERVE_TRANSFORMS_DRAW: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledPermanentTransforms { subtype: None },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::IfOptionalAbilityUnused { skip: 3 },
+            Instruction::MayDraw { skip: 2 },
+            Instruction::RecordOncePerTurn,
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    }],
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn ecl_transform_observer_checks_resulting_subtype_controller_and_incarnation() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (
+            Card::from_name("Bear Cub").unwrap(),
+            &OBSERVE_GOLEM_TRANSFORMS,
+        ),
+        (Card::Divination, &ADD_GOLEM_TYPE),
+    ]);
+    let mut game = setup(player);
+    named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enters_back = named(&mut game, player, "Inverted Iceberg", Zone::Exile);
+    let entry = game
+        .source_return_entry(game.object_ref(enters_back), Zone::Exile, true, None)
+        .unwrap();
+    game.stage_entries(vec![entry], None);
+    assert!(game.object_view(enters_back).has_subtype("Golem"));
+    assert!(game.state.pending_triggers.is_empty());
+
+    let printed = named(&mut game, player, "Inverted Iceberg", Zone::Battlefield);
+    let granted = named(&mut game, player, FRONT, Zone::Battlefield);
+    let nonmatching = named(&mut game, player, "Tithing Blade", Zone::Battlefield);
+    let opposing = named(
+        &mut game,
+        player.other(),
+        "Inverted Iceberg",
+        Zone::Battlefield,
+    );
+    let spell = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, spell, None, &[Target::Card(granted)]);
+    settle(&mut game);
+    assert!(game.object_view(granted).has_subtype("Golem"));
+    assert!(!game.object_view(printed).has_subtype("Golem"));
+
+    let objects = [printed, granted, nonmatching, opposing].map(|id| game.object_ref(id));
+    game.transform_permanents(&objects);
+    let recipients: Vec<_> = game
+        .state
+        .pending_triggers
+        .iter()
+        .map(|item| item.event_object.as_ref().unwrap().object)
+        .collect();
+    assert_eq!(recipients.as_slice(), &objects[..2]);
+
+    let mut returned = game.clone();
+    returned.move_object(printed, Zone::Hand);
+    returned.move_object(printed, Zone::Battlefield);
+    assert_ne!(returned.object_ref(printed), objects[0]);
+    settle(&mut returned);
+    assert_eq!(returned.counter_count(printed, CounterKind::PlusOne), 0);
+    assert_eq!(returned.counter_count(granted, CounterKind::PlusOne), 1);
+
+    settle(&mut game);
+    for card in [printed, granted] {
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), 1);
+    }
+    for card in [enters_back, nonmatching, opposing] {
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), 0);
+    }
+}
+
+#[test]
+fn ecl_transform_observer_limits_optional_draw_only_after_acceptance() {
+    let player = Player::P1;
+    let _fixture = fixture_rules::activate(&[(
+        Card::from_name("Bear Cub").unwrap(),
+        &OBSERVE_TRANSFORMS_DRAW,
+    )]);
+    let mut game = setup(player);
+    named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let objects = ["Inverted Iceberg", "Tithing Blade", FRONT]
+        .map(|name| named(&mut game, player, name, Zone::Battlefield))
+        .map(|id| game.object_ref(id));
+
+    let mut prohibited = game.clone();
+    let prohibition = named(&mut prohibited, player, "Mornsong Aria", Zone::Battlefield);
+    prohibited.transform_permanent(objects[0]);
+    prohibited.prepare_triggers();
+    checked(&mut prohibited, Action::Pass);
+    checked(&mut prohibited, Action::Pass);
+    assert_eq!(prohibited.state.pending, Pending::Priority);
+    assert!(prohibited.state.stack.is_empty());
+    assert_eq!(prohibited.hand_count(player), 0);
+    prohibited.move_object(prohibition, Zone::Exile);
+    prohibited.transform_permanent(objects[0]);
+    assert_eq!(prohibited.state.pending_triggers.len(), 1);
+
+    game.transform_permanents(&objects);
+    assert_eq!(game.state.pending_triggers.len(), objects.len());
+    game.prepare_triggers();
+
+    let mut offers = 0;
+    for _ in 0..30 {
+        if game.state.pending == Pending::Priority && game.state.stack.is_empty() {
+            break;
+        }
+        let action = if matches!(game.state.pending, Pending::EffectOptional { .. }) {
+            offers += 1;
+            Action::ChooseOptional {
+                accept: offers == 2,
+            }
+        } else {
+            game.legal_actions()
+                .into_iter()
+                .find(|action| matches!(action, Action::Pass | Action::PutTrigger { .. }))
+                .unwrap()
+        };
+        checked(&mut game, action);
+    }
+    assert_eq!(offers, 2);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.hand_count(player), 1);
+
+    game.transform_permanent(objects[0]);
+    assert!(game.state.pending_triggers.is_empty());
+}
+
+const TRANSFORM_ATTEMPT: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ChoosePermanentToAttemptTransform(TransformationFilter {
+                permanents: BattlefieldFilter {
+                    relation: 0,
+                    subtype: Some("Incubator"),
+                    ..ALL_NONLAND_PERMANENTS
+                },
+                tokens_only: true,
+            }),
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn ecl_transform_attempt_offers_a_single_faced_incubator_token() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &CREATE_INCUBATORS),
+        (Card::from_name("Opt").unwrap(), &COPY_INCUBATOR_TEST),
+        (Card::from_name("Shock").unwrap(), &TRANSFORM_ATTEMPT),
+    ]);
+    let mut game = setup(player);
+    let creation = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, creation, None, &[]);
+    settle(&mut game);
+    let original = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .find_map(|(id, object)| (object.card == INCUBATOR).then(|| game.object_ref(id as CardId)))
+        .unwrap();
+    let clone = named(&mut game, player, "Waxen Shapethief", Zone::Hand);
+    cast(&mut game, clone, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    checked(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(original),
+        },
+    );
+    settle(&mut game);
+    assert!(game.object_view(clone).has_subtype("Incubator"));
+    assert!(game.object_view(clone).face.is_none());
+
+    let copy = named(&mut game, player, "Opt", Zone::Hand);
+    let token = game.state.objects.len() as CardId;
+    cast(&mut game, copy, None, &[Target::Card(clone)]);
+    settle(&mut game);
+    let token = game.object_view(token);
+    assert!(token.is_token() && token.has_subtype("Incubator"));
+    assert!(token.face.is_none());
+
+    let spell = named(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, spell, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    let action = Action::ChooseEffectObject {
+        object: token.reference,
+    };
+    let legal = game.legal_actions();
+    assert!(legal.contains(&action));
+    assert!(!legal.contains(&Action::ChooseEffectObject {
+        object: game.object_ref(clone),
+    }));
+
+    let mut live = game.clone();
+    checked(&mut live, Action::ChooseEffectObject { object: original });
+    settle(&mut live);
+    assert!(live.object_view(original.card).has_subtype("Phyrexian"));
+    assert_eq!(live.state.players[player.index()].life, 21);
+
+    checked(&mut game, action);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(token.reference.card).reference,
+        token.reference
+    );
+    assert!(
+        game.object_view(token.reference.card)
+            .has_subtype("Incubator")
+    );
+    assert!(game.object_view(original.card).has_subtype("Incubator"));
+    assert_eq!(game.state.players[player.index()].life, 21);
 }

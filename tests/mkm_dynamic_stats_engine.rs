@@ -1,0 +1,325 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::{cards::*, engine::*};
+
+const RECIPIENT_STAT: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: -1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::AttachmentStatsByRecipientStat {
+            value: StatValue::GraveyardCards,
+            factor: Stats {
+                power: -1,
+                toughness: 0,
+            },
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const BASE_AND_DEFENDER: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::AddCreatureSubtypes,
+                creature_types: &[],
+                colors: &[],
+                base: Some((0, 2)),
+            }),
+            StaticAbilityFragment::RemoveAttachedAbilities,
+            StaticAbilityFragment::AttachmentKeywords(Keywords::DEFENDER),
+        ],
+    }],
+    ..RECIPIENT_STAT
+};
+const TYPE_AND_BASE: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[
+            StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::AddCreatureSubtypes,
+                creature_types: &["Wombat"],
+                colors: &[],
+                base: Some((0, 2)),
+            }),
+            StaticAbilityFragment::RemoveAttachedAbilities,
+            StaticAbilityFragment::AttachmentKeywords(Keywords::DEFENDER),
+        ],
+    }],
+    ..RECIPIENT_STAT
+};
+const BLANK_AURA: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 32,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attachment_base_stats_follow_the_same_static_groups_layer_six_availability() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Pacifism").unwrap(), &BASE_AND_DEFENDER),
+        (
+            Card::from_name("Witness Protection").unwrap(),
+            &TYPE_AND_BASE,
+        ),
+        (Card::from_name("Opt").unwrap(), &BLANK_AURA),
+    ]);
+    let player = Player::P0;
+    for (aura_name, started_earlier) in [("Pacifism", false), ("Witness Protection", true)] {
+        let mut game = scenario(player);
+        let recipient = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+        let aura = put(&mut game, player, aura_name, Zone::Hand);
+        let blank = put(&mut game, player, "Opt", Zone::Hand);
+        game.add_counter(recipient, CounterKind::PlusOne, 1);
+        cast(&mut game, aura, Some(Target::Card(recipient)));
+        settle(&mut game);
+        assert_eq!(stats(&game, recipient), (1, 3));
+        assert!(game.keywords(recipient).contains(Keywords::DEFENDER));
+        reject(&mut game, Action::TapMana { card: recipient });
+
+        cast(&mut game, blank, Some(Target::Card(aura)));
+        // Observe inside resolution, before state-based actions check the blanked Aura.
+        game.resolve_top();
+        let removal = game
+            .state
+            .roles
+            .as_ref()
+            .unwrap()
+            .source_linked_effects
+            .iter()
+            .find(|row| row.recipient == game.object_ref(aura));
+        assert_eq!(
+            removal.map(|row| row.kind),
+            Some(SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn),
+            "ability removal must follow {aura_name}",
+        );
+        assert!(
+            !game.printed_abilities_available(aura),
+            "{aura_name} at {:?}",
+            game.state.step
+        );
+        assert_eq!(
+            game.object_view(aura).attached_to,
+            Some(game.object_ref(recipient))
+        );
+        assert_eq!(
+            stats(&game, recipient),
+            if started_earlier { (1, 3) } else { (2, 2) }
+        );
+        assert_eq!(
+            game.keywords(recipient).contains(Keywords::DEFENDER),
+            started_earlier
+        );
+        assert_eq!(
+            game.legal_actions()
+                .contains(&Action::TapMana { card: recipient }),
+            !started_earlier
+        );
+        game.state_based_actions();
+        assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+        assert_eq!(stats(&game, recipient), (2, 2));
+        assert!(!game.keywords(recipient).contains(Keywords::DEFENDER));
+    }
+}
+
+const ENTRANT_THRESHOLD: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CreatureEntersYou,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::IfResolvedStatAtLeast {
+                value: ResolvedStatValue::EnteringPower,
+                minimum: 3,
+                skip: 2,
+            },
+            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::Skip(1),
+            Instruction::PutCountersOnEventPermanent {
+                kind: CounterKind::PlusOne,
+                amount: 2,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attachment_scaling_follows_the_attached_creatures_current_controller() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Pacifism").unwrap(), &RECIPIENT_STAT)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let own_card = put(&mut game, p, "Forest", Zone::Graveyard);
+    let opposite_card = put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    let creature = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let aura = put(&mut game, p, "Pacifism", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(stats(&game, creature), (0, 2));
+    game.move_object(opposite_card, Zone::Exile);
+    assert_eq!(stats(&game, creature), (1, 2));
+    put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    assert_eq!(stats(&game, creature), (-1, 2));
+    game.change_controller(game.object_ref(creature), p);
+    assert_eq!(stats(&game, creature), (1, 2));
+    game.move_object(own_card, Zone::Hand);
+    assert_eq!(stats(&game, creature), (2, 2));
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(creature))
+    );
+}
+
+#[test]
+fn exact_entrant_threshold_uses_live_power_or_departure_power() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Impact Tremors").unwrap(),
+        &ENTRANT_THRESHOLD,
+    )]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Impact Tremors", Zone::Battlefield);
+    let creature = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, creature, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.on_battlefield(creature));
+    assert_eq!(game.state.stack.len(), 1);
+
+    let mut small = game.clone();
+    settle(&mut small);
+    assert_eq!(small.counter_count(creature, CounterKind::PlusOne), 2);
+    assert_eq!(small.state.players[p.index()].cards_drawn_this_turn, 0);
+
+    game.add_counter(creature, CounterKind::PlusOne, 1);
+    let mut big = game.clone();
+    settle(&mut big);
+    assert_eq!(big.counter_count(creature, CounterKind::PlusOne), 1);
+    assert_eq!(big.state.players[p.index()].cards_drawn_this_turn, 1);
+
+    game.move_object(creature, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
+}
+
+const ALL_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
+    kinds: 1,
+    relation: -1,
+    nonland: false,
+    tapped: None,
+    without: Keywords::NONE,
+    subtype: None,
+    max_mana: u32::MAX,
+}];
+
+const CREATURE_COLOR_SWEEP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::GrowPermanentGroup {
+                filters: ALL_CREATURES,
+                power: -1,
+                toughness: -1,
+            },
+            Instruction::GrowColoredPermanentGroup {
+                filters: ALL_CREATURES,
+                colors: 1 | 16,
+                power: -2,
+                toughness: -2,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn colored_growth_freezes_the_live_union_once_for_each_matching_creature() {
+    let card = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &CREATURE_COLOR_SWEEP)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let green = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let white = put(&mut game, opponent, "Serra Angel", Zone::Battlefield);
+    let both = put(
+        &mut game,
+        opponent,
+        "Trostani, Three Whispers",
+        Zone::Battlefield,
+    );
+    let red = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let recolored = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let colorless = put(&mut game, player, "Gingerbrute", Zone::Battlefield);
+    let enchantment = put(&mut game, player, "Banishing Light", Zone::Battlefield);
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    game.add_counter(green, CounterKind::PlusOne, 2);
+    for creature in [recolored, colorless] {
+        game.add_counter(creature, CounterKind::PlusOne, 1);
+    }
+    let add_green = CharacteristicAddition {
+        card_types: 0,
+        creature_types: &[],
+        colors: 16,
+        duration: AnimationDuration::Permanent,
+    };
+    cast(&mut game, spell, None);
+    game.add_characteristics_to(&[game.object_ref(recolored)], add_green);
+    settle(&mut game);
+    for creature in [green, white, both, recolored, colorless] {
+        assert_eq!(
+            stats(&game, creature),
+            (1, 1),
+            "{}",
+            game.object_view(creature).name
+        );
+    }
+    assert_eq!(stats(&game, red), (2, 2));
+    assert_eq!(
+        game.state.objects[enchantment as usize].growth,
+        Stats::default()
+    );
+    game.add_characteristics_to(&[game.object_ref(red)], add_green);
+    assert_eq!(stats(&game, red), (2, 2));
+    let late = put(&mut game, opponent, "Serra Angel", Zone::Battlefield);
+    assert_eq!(stats(&game, late), (4, 4));
+
+    game.finish_cleanup();
+    for creature in [green, white, both, recolored, late] {
+        assert_eq!(stats(&game, creature), (4, 4));
+    }
+    assert_eq!(stats(&game, red), (3, 3));
+    assert_eq!(stats(&game, colorless), (2, 2));
+}

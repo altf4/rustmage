@@ -188,10 +188,17 @@ impl Game {
         &mut self,
         item: &SpellView,
         filters: &[BattlefieldFilter],
+        colors: Option<u8>,
         power: i32,
         toughness: i32,
     ) {
-        for id in self.battlefield_group(item, filters) {
+        let mut recipients = self.battlefield_group(item, filters);
+        if let Some(colors) = colors {
+            let query = self.characteristic_query();
+            recipients
+                .retain(|&id| ability_world::CharacteristicWorld::colors(&query, id) & colors != 0);
+        }
+        for id in recipients {
             self.state.objects[id as usize].growth += Stats {
                 power: i128::from(power),
                 toughness: i128::from(toughness),
@@ -381,6 +388,31 @@ impl Game {
         self.move_battlefield_ids(ids, exile);
     }
 
+    pub(super) fn destroy_other_permanents_except(
+        &mut self,
+        item: &SpellView,
+        kinds: u16,
+        subtype: &'static str,
+    ) {
+        let source = item.source.map(|source| source.object);
+        let query = self.characteristic_query();
+        let ids = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && Some(query.object_ref(id)) != source
+                    && query.current_kinds(id) & kinds == 0
+                    && !query.granted_subtypes(id).has(object.card, subtype))
+                .then_some(id)
+            })
+            .collect();
+        self.move_battlefield_ids(ids, false);
+    }
+
     pub(super) fn destroy_battlefield_mana_value(&mut self, kinds: u16, amount: u128) {
         let ids = self
             .state
@@ -524,6 +556,42 @@ impl Game {
         }
         self.apply_damage_batch(&events);
     }
+    pub(super) fn damage_players_and_protected_battles(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        amount: i32,
+    ) {
+        let players: Vec<_> = self.program_players(players, item).collect();
+        let source = self.program_damage_source(item);
+        let battle_targets = self
+            .state
+            .battle_protectors
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .filter_map(|&(object, protector)| {
+                (players.contains(&protector)
+                    && self.on_battlefield(object.card)
+                    && self.object_ref(object.card) == object
+                    && self.current_kinds(object.card) & crate::cards::BATTLE_KIND != 0)
+                    .then_some(Target::Card(object.card))
+            });
+        let events: Vec<_> = players
+            .iter()
+            .copied()
+            .map(Target::Player)
+            .chain(battle_targets)
+            .map(|target| DamageEvent {
+                preventable: true,
+                source,
+                target,
+                amount: i128::from(amount),
+                combat: false,
+            })
+            .collect();
+        self.apply_damage_batch(&events);
+    }
+
     pub(super) fn damage_battlefield_group(
         &mut self,
         item: &SpellView,
@@ -576,12 +644,14 @@ impl Game {
     }
 
     pub(super) fn damage_each_creature_by_departure_mana_value(&mut self, item: &SpellView) {
-        let Some(EventObjectFacts::DepartureManaValue(amount)) =
-            item.event_object.as_deref().map(|event| &event.facts)
+        let Some(amount) = item
+            .event_object
+            .as_ref()
+            .and_then(|event| event.facts.departure_mana_value())
         else {
             unreachable!("departure damage requires the saved battlefield mana value");
         };
-        if *amount == 0 {
+        if amount == 0 {
             return;
         }
         self.damage_battlefield_group(
@@ -596,7 +666,7 @@ impl Game {
                 max_mana: u32::MAX,
             }],
             None,
-            i128::from(*amount),
+            i128::from(amount),
             None,
             None,
         );

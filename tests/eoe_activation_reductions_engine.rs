@@ -168,6 +168,7 @@ fn positive_creature_counter_reduction_stays_locked_when_its_funder_leaves() {
                 Counters::default(),
                 Card::GoblinPiker,
                 None,
+                ActivationCostRoute::Printed,
             )),
         },
     );

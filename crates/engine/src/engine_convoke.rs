@@ -1,5 +1,6 @@
-//! Intrinsic convoke: exact matching, a closed mana window, and atomic tap costs.
+//! Convoke: exact matching, a closed mana window, and atomic tap costs.
 use super::*;
+use crate::cards::StaticAbilityFragment;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -195,18 +196,21 @@ pub(super) fn payable_in<W: ability_world::CharacteristicWorld + ?Sized>(
     true
 }
 
-fn is_convoke_grant(fragment: &crate::cards::StaticAbilityFragment) -> bool {
-    matches!(
-        fragment,
-        crate::cards::StaticAbilityFragment::ConvokeCreatureSpells
-    )
+fn grants_convoke(fragment: &StaticAbilityFragment, spell: Card, from_exile: bool) -> bool {
+    match fragment {
+        StaticAbilityFragment::ConvokeCreatureSpells => spell.is_creature(),
+        StaticAbilityFragment::ConvokeNoncreatureSpells => !spell.is_creature(),
+        StaticAbilityFragment::ConvokeSpellsFromExile => from_exile,
+        _ => false,
+    }
 }
 
-fn provides_convoke(card: Card) -> bool {
-    card.static_ability_groups()
+fn provides_convoke(provider: Card, spell: Card, from_exile: bool) -> bool {
+    provider
+        .static_ability_groups()
         .iter()
         .flat_map(|group| group.fragments)
-        .any(is_convoke_grant)
+        .any(|fragment| grants_convoke(fragment, spell, from_exile))
 }
 
 /// Public battlefield providers can regain abilities during payment; a public
@@ -217,44 +221,66 @@ fn provides_convoke(card: Card) -> bool {
 pub(super) fn potential<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     card: Card,
+    from_exile: bool,
 ) -> bool {
     card.has_convoke()
-        || card.kind_mask() & 1 != 0
-            && (0..world.game().state.objects.len()).any(|id| {
-                let id = id as CardId;
-                let object = world.object(id);
-                let reference = world.reference(id);
-                let public_route = object.zone == Zone::Battlefield && !world.face_down(id)
-                    || object.zone == Zone::Exile
-                        && !world.game().exiled_face_down(reference)
-                        && world.game().state.exile_links.iter().any(|link| {
-                            link.exiled == reference && link.return_zone == Zone::Battlefield
-                        });
-                public_route && provides_convoke(world.definition(id))
-            })
+        || world.static_sources().iter().any(|&id| {
+            world.object(id).zone == Zone::Battlefield
+                && !world.face_down(id)
+                && provides_convoke(world.definition(id), card, from_exile)
+        })
+        || world.game().state.exile_links.iter().any(|link| {
+            let id = link.exiled.card;
+            link.return_zone == Zone::Battlefield
+                && world.object(id).zone == Zone::Exile
+                && world.reference(id) == link.exiled
+                && !world.game().exiled_face_down(link.exiled)
+                && provides_convoke(world.definition(id), card, from_exile)
+        })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn available<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     card: Card,
+    from_exile: bool,
 ) -> bool {
     card.has_convoke()
-        || card.kind_mask() & 1 != 0
-            && world.static_sources().iter().any(|&id| {
-                let object = world.object(id);
-                object.zone == Zone::Battlefield
-                    && object.controller == player
-                    && provides_convoke(world.definition(id))
-                    && world.fragment_available(id, is_convoke_grant)
-            })
+        || world.static_sources().iter().any(|&id| {
+            let object = world.object(id);
+            object.zone == Zone::Battlefield
+                && object.controller == player
+                && provides_convoke(world.definition(id), card, from_exile)
+                && world
+                    .fragment_available(id, |fragment| grants_convoke(fragment, card, from_exile))
+        })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn cost_potential<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     card: Card,
+    from_exile: bool,
 ) -> bool {
-    potential(world, card) || improvise::potential(world, card)
+    potential(world, card, from_exile) || improvise::potential(world, card)
+}
+fn from_exile(item: &SpellView) -> bool {
+    item.cast.is_some_and(|cast| cast.origin == Zone::Exile)
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn item_potential<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    item: &SpellView,
+) -> bool {
+    item.source
+        .is_some_and(|source| potential(world, source.card, from_exile(item)))
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn item_cost_potential<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    item: &SpellView,
+) -> bool {
+    item.source
+        .is_some_and(|source| cost_potential(world, source.card, from_exile(item)))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -262,7 +288,7 @@ impl Game {
         item.kind == StackKind::Spell
             && item
                 .source
-                .is_some_and(|s| available(self, item.controller, s.card))
+                .is_some_and(|s| available(self, item.controller, s.card, from_exile(item)))
     }
 }
 

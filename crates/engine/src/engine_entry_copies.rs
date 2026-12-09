@@ -15,6 +15,8 @@ pub(super) struct EntryCopyExile {
 pub(super) struct Preparation {
     pub done: bool,
     pub recipe: Option<CopyRecipe>,
+    /// Face of the actual entrant before applying its entry copy replacement.
+    pub entering_face: Option<Card>,
     pub exile: Option<EntryCopyExile>,
     /// Donor counters chosen by an as-entry effect; not part of the copy recipe.
     pub copied_counters: Counters,
@@ -56,8 +58,9 @@ pub(super) fn needs_copy(movement: &entries::EntryMove) -> bool {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn apply_blueprint(movement: &mut entries::EntryMove, mut recipe: CopyRecipe) {
-    let options = movement.before.card.entry_copy_options();
-    let added = movement.before.card.entry_copy_keywords();
+    let original = movement.before.card;
+    let options = original.entry_copy_options();
+    let added = original.entry_copy_keywords();
     if added != Keywords::NONE || options.name.is_some() {
         let overrides = recipe.overrides.unwrap_or(CopyOverrides::NONE);
         recipe.overrides = Some(CopyOverrides {
@@ -105,6 +108,9 @@ pub(super) fn apply_blueprint(movement: &mut entries::EntryMove, mut recipe: Cop
     movement.before.toughness = base.toughness;
     // A subsequent entry copy displaces the first copy's linked trigger (CR707.9g).
     let preparation = movement.copy_preparation.get_or_insert_default();
+    if preparation.recipe.is_none() && original.other_face().is_some() {
+        preparation.entering_face = Some(original);
+    }
     preparation.done = false;
     preparation.recipe = Some(recipe);
     preparation.exile = None;
@@ -151,7 +157,8 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
             object.zone == Zone::Graveyard
                 && object.is_card()
                 && match source {
-                    EntryCopySource::GraveyardCreature { .. } => {
+                    EntryCopySource::GraveyardCreature { .. }
+                    | EntryCopySource::GraveyardCreatureUnlinked => {
                         object.card.front_face().is_creature()
                     }
                     EntryCopySource::GraveyardLand { .. } => object.card.front_face().is_land(),
@@ -190,7 +197,7 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
             }),
             None,
         ),
-        EntryCopySource::GraveyardLand { .. } => (
+        EntryCopySource::GraveyardLand { .. } | EntryCopySource::GraveyardCreatureUnlinked => (
             CopyRecipe::new(world.definition(object.card).front_face()),
             None,
             None,
@@ -225,16 +232,17 @@ pub(super) fn apply_choice(
     // replacement copied from another exact object can still apply (CR707.5).
     if recipe.definition.entry_copy().is_some() {
         let used = preparation.origin.replace(object).unwrap_or(entrant);
-        if matches!(
-            definition.entry_copy_options().source,
-            EntryCopySource::GraveyardLand { .. }
-        ) {
+        let tracks_replacement = |card: Card| {
+            matches!(
+                card.entry_copy_options().source,
+                EntryCopySource::GraveyardLand { .. } | EntryCopySource::GraveyardCreatureUnlinked
+            )
+        };
+        if tracks_replacement(definition) {
             preparation.applied.push(used);
         }
-        preparation.done = matches!(
-            recipe.definition.entry_copy_options().source,
-            EntryCopySource::GraveyardLand { .. }
-        ) && preparation.applied.contains(&object);
+        preparation.done =
+            tracks_replacement(recipe.definition) && preparation.applied.contains(&object);
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

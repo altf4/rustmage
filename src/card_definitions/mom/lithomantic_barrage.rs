@@ -1,0 +1,20 @@
+// Directly authored from the pinned Oracle and XMage implementation.
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(object(1 | 64)),
+        &[
+            Instruction::IfLiveTarget {
+                predicate: LiveTargetPredicate::Colors(1 | 2),
+                skip: 2,
+            },
+            Instruction::Damage(5),
+            Instruction::Skip(1),
+            Instruction::Damage(1),
+        ],
+    ),
+    extras: &CardExtras {
+        uncounterable: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

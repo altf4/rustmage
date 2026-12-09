@@ -283,3 +283,127 @@ fn tapped_status_is_sampled_before_the_exact_target_returns_to_its_owner() {
         );
     }
 }
+
+#[test]
+fn private_library_picks_commit_hand_then_graveyard_then_bottom() {
+    const PICK: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionSpec {
+                look: 3,
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Any,
+                optional: false,
+                reveal: false,
+                remainder: LibraryRemainder::OneToGraveyardThenLastToBottom,
+            })],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = opt_rules(&PICK);
+    for (length, player) in [
+        (0, Player::P0),
+        (1, Player::P1),
+        (2, Player::P0),
+        (4, Player::P1),
+    ] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let library = game.state.players[player.index()].library.clone();
+        for &card in library.iter() {
+            game.move_object(card, Zone::Exile);
+        }
+        let cards = ["Forest", "Negate", "Shock", "Disenchant"][..length]
+            .iter()
+            .map(|name| put(&mut game, player, name, Zone::Library))
+            .collect::<Vec<_>>();
+        opt(&mut game, player);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        if length < 2 {
+            assert!(game.observe(player).library_selection.is_none());
+            if let Some(&only) = cards.first() {
+                assert_eq!(game.object_view(only).zone, Zone::Hand);
+                assert!(
+                    !game
+                        .observe(opponent)
+                        .known_hand
+                        .contains(&game.object_ref(only))
+                );
+            }
+            assert!(game.state.players[player.index()].library.is_empty());
+            continue;
+        }
+
+        let held = cards[length - 2];
+        let next = cards[length - 1];
+        let own = game.observe(player).library_selection.unwrap();
+        assert_eq!(own.destination, "hand");
+        assert_eq!(own.remaining.len(), length.min(3));
+        assert!(game.observe(opponent).library_selection.is_none());
+        assert!(game.observe(opponent).actions.is_empty());
+        reject(&mut game, Action::FinishLibrarySelection);
+        if length == 4 {
+            reject(&mut game, Action::SelectLibrary { card: cards[0] });
+        }
+        act(&mut game, Action::SelectLibrary { card: held });
+        act(&mut game, Action::FinishLibrarySelection);
+        assert_eq!(game.object_view(held).zone, Zone::Hand);
+        assert!(
+            !game
+                .observe(opponent)
+                .known_hand
+                .contains(&game.object_ref(held))
+        );
+        if length == 2 {
+            assert_eq!(game.object_view(next).zone, Zone::Graveyard);
+            assert!(game.observe(player).library_selection.is_none());
+            assert!(game.state.players[player.index()].library.is_empty());
+            continue;
+        }
+
+        let own = game.observe(player).library_selection.unwrap();
+        assert_eq!(own.destination, "graveyard");
+        assert_eq!(
+            own.candidates,
+            [next, cards[1]].map(|id| game.object_ref(id))
+        );
+        assert!(game.observe(opponent).library_selection.is_none());
+        assert!(game.observe(opponent).actions.is_empty());
+        reject(&mut game, Action::FinishLibrarySelection);
+        for card in [held, cards[0]] {
+            reject(&mut game, Action::SelectLibrary { card });
+        }
+        act(&mut game, Action::SelectLibrary { card: next });
+        let saved = game.snapshot();
+        let revision = game.revision();
+        let finish = Action::FinishLibrarySelection;
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| action == &finish)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, index).unwrap();
+        act(&mut game, finish.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.object_view(next).zone, Zone::Graveyard);
+        assert_eq!(
+            &game.state.players[player.index()].library[..],
+            [cards[1], cards[0]]
+        );
+        assert!(
+            !game
+                .observe(opponent)
+                .known_hand
+                .contains(&game.object_ref(held))
+        );
+        indexed.restore(&saved).unwrap();
+        assert_eq!(
+            indexed.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+        act(&mut indexed, finish);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}

@@ -80,6 +80,15 @@ pub struct NoncombatDamageIncreaseView {
     pub controller: Player,
     pub amount: u32,
 }
+/// Add to positive damage from any source to players or Battles through this turn.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct PlayerOrBattleDamageIncreaseView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    pub amount: u16,
+}
 /// A source-independent replacement for counters placed by the controller on their creatures.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -118,6 +127,7 @@ pub struct CreatureDamageShieldView {
 pub enum CreatureDamageShieldScope {
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
+    ControlledCreaturesFromColors(u8),
 }
 impl CreatureDamageShieldScope {
     fn is_default(&self) -> bool {
@@ -142,6 +152,7 @@ pub enum DamagePreventionKind {
     ThisTurn,
     ControlledCreaturesThisTurn(u64),
     CreatureSourcesThisTurn(u64),
+    ProtectionColorless,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -186,6 +197,8 @@ pub struct ReplacementChoiceView {
     pub resolved_damage_effects: Vec<DamageDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_preventions: Vec<DamagePreventionView>,
     /// Exact pending heals applied before the simultaneous final damage batch.
@@ -436,6 +449,11 @@ pub(super) enum TokenCompletion {
         kind: CounterKind,
         amount: u64,
     },
+    /// The creation instruction supplies counters to all resulting tokens on entry.
+    EntryCounters {
+        kind: CounterKind,
+        amount: u64,
+    },
     PostEntryCounters {
         kind: CounterKind,
         amount: AmountValue,
@@ -594,6 +612,7 @@ enum DamageReplacement {
     Printed(ReplacementEffectView),
     Resolved(DamageDoublerView),
     Increase(NoncombatDamageIncreaseView),
+    IncreaseToPlayerOrBattle(PlayerOrBattleDamageIncreaseView),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl DamageReplacement {
@@ -602,6 +621,7 @@ impl DamageReplacement {
             Self::Printed(effect) => DamageReplacementId::Printed(effect.source, effect.ability),
             Self::Resolved(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Increase(effect) => DamageReplacementId::Resolved(effect.id),
+            Self::IncreaseToPlayerOrBattle(effect) => DamageReplacementId::Resolved(effect.id),
         }
     }
 }
@@ -956,6 +976,7 @@ fn matches_filter_values(
     match filter {
         ReplacementFilter::CreaturePowerAtMost(maximum) => kinds & 1 != 0 && power <= maximum,
         ReplacementFilter::Permanent => true,
+        ReplacementFilter::PermanentWithAnyKinds(mask) => kinds & mask != 0,
         ReplacementFilter::BattleProtectedByOpponent => {
             kinds & crate::cards::BATTLE_KIND != 0 && protector == Some(controller.other())
         }
@@ -1482,6 +1503,23 @@ impl Game {
             recipient: event.player,
         });
     }
+    pub(super) fn increase_damage_to_players_or_battles_this_turn(
+        &mut self,
+        item: &SpellView,
+        amount: u16,
+    ) {
+        let source = item.source.expect("resolved damage replacement source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .player_or_battle_damage_increases
+            .push(PlayerOrBattleDamageIncreaseView {
+                id,
+                source: source.object,
+                source_card: source.card,
+                amount,
+            });
+    }
     pub(super) fn increase_controlled_noncombat_damage_this_turn(&mut self, item: &SpellView) {
         let source = item.source.expect("resolved damage replacement source");
         let roles = self.state.roles.get_or_insert_default();
@@ -1605,6 +1643,25 @@ impl Game {
                                 .iter()
                                 .any(|subtype| event.source.facts.has_subtype(subtype))
                     }
+                    ReplacementSpec::MultiplyControlledDamage(_) => {
+                        event.source.controller == object.controller
+                    }
+                    ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(
+                        _,
+                    ) => {
+                        event.source.controller == object.controller
+                            && !event.source.facts.is_creature()
+                            && match event.target {
+                                Target::Player(player) => player != object.controller,
+                                Target::Card(target) => {
+                                    self.on_battlefield(target)
+                                        && self.current_kinds(target)
+                                            & (1 | crate::cards::BATTLE_KIND)
+                                            != 0
+                                }
+                                _ => false,
+                            }
+                    }
                     ReplacementSpec::DoubleCreatureDamage => {
                         event.source.facts.battlefield
                             && event.source.facts.is_creature()
@@ -1722,6 +1779,27 @@ impl Game {
                     .then_some(DamageReplacement::Resolved(effect))
                 }));
             }
+            if !roles.player_or_battle_damage_increases.is_empty()
+                && match event.target {
+                    Target::Player(_) => true,
+                    Target::Card(target) => {
+                        self.on_battlefield(target)
+                            && self.current_kinds(target) & crate::cards::BATTLE_KIND != 0
+                    }
+                    _ => false,
+                }
+            {
+                out.extend(
+                    roles
+                        .player_or_battle_damage_increases
+                        .iter()
+                        .copied()
+                        .filter_map(|effect| {
+                            (!used.contains(&DamageReplacementId::Resolved(effect.id)))
+                                .then_some(DamageReplacement::IncreaseToPlayerOrBattle(effect))
+                        }),
+                );
+            }
             if !event.combat {
                 out.extend(
                     roles
@@ -1800,6 +1878,10 @@ impl Game {
                             controlled_creature,
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::ControlledCreaturesFromColors(colors) => (
+                            controlled_creature && event.source.facts.colors & colors != 0,
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures => (
                             creature_source
                                 && (controlled_creature
@@ -1868,6 +1950,9 @@ impl Game {
             if keywords.contains(Keywords::PROTECTION_EVERYTHING) {
                 add(DamagePreventionKind::ProtectionEverything);
             }
+            if keywords.contains(Keywords::PROTECTION_COLORLESS) && event.source.facts.colors == 0 {
+                add(DamagePreventionKind::ProtectionColorless);
+            }
             if keywords.contains(Keywords::PROTECTION_OPPONENTS)
                 && self.state.objects[id as usize].controller != event.source.controller
             {
@@ -1915,7 +2000,14 @@ impl Game {
             | ReplacementSpec::DoubleOpponentDamage
             | ReplacementSpec::ConditionalDoubleControlledNoncombatDamage { .. }
             | ReplacementSpec::DoubleEquippedDamage => Self::double_damage(event),
-            ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
+            ReplacementSpec::MultiplyControlledDamage(factor) => {
+                event.amount = event
+                    .amount
+                    .checked_mul(i128::from(factor))
+                    .capacity("damage replacement quantity exhausted");
+            }
+            ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(amount)
+            | ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
             | ReplacementSpec::ControlledSubtypeDamagePlus { amount, .. }
             | ReplacementSpec::ConditionalNoncombatDamageToOpponentPlus { amount, .. }
             | ReplacementSpec::ConditionalControlledDamageToOpponentPlus { amount, .. } => {
@@ -1982,6 +2074,12 @@ impl Game {
             _ => unreachable!(),
         }
     }
+    fn add_damage(event: &mut DamageEvent, amount: u64) {
+        event.amount = event
+            .amount
+            .checked_add(i128::from(amount))
+            .capacity("damage replacement quantity exhausted");
+    }
     fn double_damage(event: &mut DamageEvent) {
         event.amount = event
             .amount
@@ -1994,11 +2092,10 @@ impl Game {
             DamageReplacement::Printed(effect) => self.modify_damage(effect, batch),
             DamageReplacement::Resolved(_) => Self::double_damage(&mut batch.events[batch.next]),
             DamageReplacement::Increase(effect) => {
-                let event = &mut batch.events[batch.next];
-                event.amount = event
-                    .amount
-                    .checked_add(i128::from(effect.amount))
-                    .capacity("damage replacement quantity exhausted");
+                Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
+            }
+            DamageReplacement::IncreaseToPlayerOrBattle(effect) => {
+                Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
         }
         // A redirected packet may now share a recipient with another row.
@@ -2518,7 +2615,11 @@ impl Game {
         // event without redispatching observers in the reconstructed world.
         for placement in placements {
             for kind in CounterKind::ALL {
-                self.add_counter(object.card, kind, placement.amount.get(kind));
+                let amount = placement.amount.get(kind);
+                if amount > 0 {
+                    self.add_counter(object.card, kind, amount);
+                    self.record_counter_kind_placement(object, kind);
+                }
             }
             if placement.amount.has_any() {
                 self.record_counter_placement(
@@ -3197,6 +3298,15 @@ impl Game {
     pub(super) fn stage_copy_creation(&mut self, player: Player, recipe: CopyRecipe, amount: u128) {
         self.stage_copy_creation_inner(player, recipe, amount, TokenCompletion::None);
     }
+    pub(super) fn stage_attacking_token_recipe(&mut self, player: Player, recipe: CopyRecipe) {
+        let completion = if self.attacking_return_combat(player) {
+            TokenCompletion::Attacking
+        } else {
+            TokenCompletion::None
+        };
+        self.stage_copy_token_batch(TokenBatch::copy(player, recipe, 1, true, completion));
+    }
+
     pub(super) fn stage_tapped_copy_creation(
         &mut self,
         player: Player,
@@ -3234,7 +3344,12 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch::copy(player, recipe, amount, false, completion));
     }
 
-    pub(super) fn stage_tapped_attacking_copy(&mut self, item: &SpellView, recipe: CopyRecipe) {
+    pub(super) fn stage_tapped_attacking_copy(
+        &mut self,
+        item: &SpellView,
+        recipe: CopyRecipe,
+        post_entry_counters_from_source: Option<CounterKind>,
+    ) {
         self.stage_copy_token_batch(TokenBatch::copy(
             item.controller,
             recipe,
@@ -3246,6 +3361,7 @@ impl Game {
                 permanent_keywords: false,
                 attack: temporary_tokens::TokenAttack::ChooseDefender,
                 cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                post_entry_counters_from_source,
             })),
         ));
     }
@@ -3280,6 +3396,7 @@ impl Game {
                 item: item.clone(),
                 keywords: Keywords::NONE,
                 permanent_keywords: false,
+                post_entry_counters_from_source: None,
                 attack: temporary_tokens::TokenAttack::DefendingPlayer,
                 cleanup: temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
             })),
@@ -3302,6 +3419,7 @@ impl Game {
                 item: item.clone(),
                 keywords: Keywords::NONE,
                 permanent_keywords: false,
+                post_entry_counters_from_source: None,
                 attack: temporary_tokens::TokenAttack::None,
                 cleanup: temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
             })),
@@ -4117,7 +4235,7 @@ impl Game {
                                 } else {
                                     batch.recipes.clone()
                                 };
-                                self.create_copy_groups_with_instructions(
+                                let created = self.create_copy_groups_with_instructions(
                                     batch.player,
                                     &batch.groups,
                                     &recipes,
@@ -4125,6 +4243,20 @@ impl Game {
                                     Some(context),
                                 );
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
+                                    if let Some(kind) = context.post_entry_counters_from_source {
+                                        state.work.push_front(Work::CreatedTokens {
+                                            player: batch.player,
+                                            created,
+                                            completion: Box::new(
+                                                TokenCompletion::PostEntryCounters {
+                                                    kind,
+                                                    amount: AmountValue::SourceCounterQuantity(
+                                                        kind,
+                                                    ),
+                                                },
+                                            ),
+                                        });
+                                    }
                                     assert!(entry.replacement_resume.is_none());
                                     entry.replacement_resume = Some(state);
                                     return self.advance_entries_with_resume(resume_program);
@@ -4132,8 +4264,10 @@ impl Game {
 
                                 continue;
                             }
-                            if !batch.recipes.is_empty() {
-                                let created = self.create_replacement_copy_groups(&batch);
+                            if !batch.recipes.is_empty()
+                                || matches!(batch.completion, TokenCompletion::EntryCounters { .. })
+                            {
+                                let created = self.create_replacement_token_entries(&batch);
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
                                     let repeats = matches!(
                                         state.work.front(),
@@ -4901,6 +5035,7 @@ impl Game {
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
+                player_or_battle_damage_increases: Vec::new(),
                 kind: "Proliferate",
                 object: None,
                 counters: None,
@@ -4926,6 +5061,7 @@ impl Game {
                 let mut effects = Vec::new();
                 let mut resolved_damage_effects = Vec::new();
                 let mut noncombat_damage_increases = Vec::new();
+                let mut player_or_battle_damage_increases = Vec::new();
                 if choosing_replacement {
                     for choice in self.damage_replacements(&batch.events[batch.next], &batch.used) {
                         match choice {
@@ -4935,6 +5071,9 @@ impl Game {
                             }
                             DamageReplacement::Increase(effect) => {
                                 noncombat_damage_increases.push(effect)
+                            }
+                            DamageReplacement::IncreaseToPlayerOrBattle(effect) => {
+                                player_or_battle_damage_increases.push(effect)
                             }
                         }
                     }
@@ -4958,6 +5097,7 @@ impl Game {
                     effects,
                     resolved_damage_effects,
                     noncombat_damage_increases,
+                    player_or_battle_damage_increases,
                     damage: choosing_replacement.then_some(batch.events[batch.next]),
                     damage_preventions: if choosing_replacement {
                         self.damage_preventions(&batch.events[batch.next], &batch.used_preventions)
@@ -4977,6 +5117,7 @@ impl Game {
                 Some(ReplacementChoiceView {
                     resolved_damage_effects: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    player_or_battle_damage_increases: Vec::new(),
                     resolved_counter_effects: Vec::new(),
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: batch
@@ -5064,6 +5205,7 @@ impl Game {
                     resolved_permanent_counter_effects,
                     resolved_damage_effects: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    player_or_battle_damage_increases: Vec::new(),
                     damage: None,
                     damage_preventions: Vec::new(),
                     heals_before_damage: Vec::new(),
@@ -5087,6 +5229,7 @@ impl Game {
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
+                player_or_battle_damage_increases: Vec::new(),
                 damage: None,
                 damage_preventions: Vec::new(),
                 heals_before_damage: Vec::new(),
@@ -5335,9 +5478,21 @@ impl Game {
         self.state.replacements = Some(state);
         self.advance_replacements(true);
     }
-    fn create_replacement_copy_groups(&mut self, batch: &TokenBatch) -> Vec<ObjectRef> {
-        let mut moves =
-            self.allocate_copy_group_entries(batch.player, &batch.groups, &batch.recipes);
+    fn create_replacement_token_entries(&mut self, batch: &TokenBatch) -> Vec<ObjectRef> {
+        let fixed_recipes;
+        let recipes = if batch.recipes.is_empty() {
+            fixed_recipes = vec![None; batch.groups.len()];
+            &fixed_recipes
+        } else {
+            &batch.recipes
+        };
+        let mut moves = self.allocate_copy_group_entries(batch.player, &batch.groups, recipes);
+        // Entry instructions still apply when a replacement adds or substitutes tokens.
+        if let TokenCompletion::EntryCounters { kind, amount } = batch.completion {
+            for movement in &mut moves {
+                movement.effect_counter = Some((kind, amount));
+            }
+        }
         if matches!(batch.completion, TokenCompletion::CopiedSagaLore { .. }) {
             let source = self
                 .state

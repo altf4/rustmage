@@ -13,6 +13,8 @@ else:
     from inventory_standard import name_key
 
 SUPPLEMENT = Path('data/supplemental/card-oracle-facts.json')
+DOUBLE_FACE_LAYOUTS = ('transform', 'modal_dfc')
+RULES_BODY_HASH = 'oracle_text_sha256'
 
 
 def digest(value):
@@ -25,6 +27,39 @@ def is_meld_result(card):
         part['component'] == 'meld_result' and part['name'] == card['name']
         for part in card.get('all_parts', ())
     )
+
+
+def valid_rules_body_hash(value):
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) is not None
+
+
+def validate_supplemental_rules_body(card, standard_status):
+    layout = card.get('layout')
+    faces = card.get('card_faces')
+    if layout in DOUBLE_FACE_LAYOUTS and not (
+            isinstance(faces, list) and len(faces) == 2
+            and all(isinstance(face, dict) for face in faces)):
+        raise ValueError('supplemental double-faced card requires two Oracle faces: ' + card['name'])
+
+    top_level_pin = RULES_BODY_HASH in card
+    face_pins = isinstance(faces, list) and any(
+        isinstance(face, dict) and RULES_BODY_HASH in face for face in faces)
+    if not top_level_pin and not face_pins:
+        validate_rules_text(card)
+        return
+
+    # Nonlegal supplemental records can pin separately reviewed rules bodies.
+    if standard_status == 'not_legal' and 'oracle_text' not in card:
+        if (layout == 'normal' and 'card_faces' not in card
+                and valid_rules_body_hash(card.get(RULES_BODY_HASH))):
+            return
+        if (layout in DOUBLE_FACE_LAYOUTS and not top_level_pin
+                and all(isinstance(face.get('name'), str) and face['name']
+                        and 'oracle_text' not in face
+                        and valid_rules_body_hash(face.get(RULES_BODY_HASH)) for face in faces)
+                and card['name'] == ' // '.join(face['name'] for face in faces)):
+            return
+    raise ValueError('invalid archived Oracle body pin: ' + card['name'])
 
 
 def load(root):
@@ -43,14 +78,7 @@ def load(root):
     standard_ids = frozenset(cards)
     aliases = {}
 
-    def add_aliases(card, *, archived_body=False):
-        if archived_body:
-            if (card.get('layout') != 'normal'
-                    or 'card_faces' in card or 'oracle_text' in card
-                    or not re.fullmatch(r'[0-9a-f]{64}', card['oracle_text_sha256'])):
-                raise ValueError('invalid archived Oracle body pin: ' + card['name'])
-        else:
-            validate_rules_text(card)
+    def add_aliases(card):
         for name in {card['name'], card['name'].split(' // ')[0]}:
             key = name_key(name)
             if key in aliases and aliases[key] != card['oracle_id']:
@@ -58,6 +86,7 @@ def load(root):
             aliases[key] = card['oracle_id']
 
     for card in cards.values():
+        validate_rules_text(card)
         add_aliases(card)
     path = root/SUPPLEMENT
     if path.is_file():
@@ -90,10 +119,7 @@ def load(root):
                 raise ValueError('invalid supplemental Oracle source')
             if not re.fullmatch(r'[0-9a-f]{64}', entry['source_response_sha256']):
                 raise ValueError('invalid supplemental response artifact digest')
-            # Rotated single-face printings can pin the externally reviewed
-            # Oracle body without storing a second copy of the card text.
-            archived_body = (entry['standard_status'] == 'not_legal'
-                             and 'oracle_text_sha256' in card)
-            add_aliases(card, archived_body=archived_body)
+            validate_supplemental_rules_body(card, entry['standard_status'])
+            add_aliases(card)
             cards[card['oracle_id']] = card
     return cards, standard_ids

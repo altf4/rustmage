@@ -94,6 +94,7 @@ impl Game {
         if self.nonmana_actions_prohibited()
             || self.state.objects[id as usize].controller != actor
             || ability_world::CharacteristicWorld::activation_prohibited(self, actor, id)
+            || ability_world::CharacteristicWorld::attached_nonmana_activation_prohibited(self, id)
             || self.named_activation_prohibited(id)
             || !self.printed_abilities_available(id)
             || !self.activation_guard_available(rules.guard, id, actor)

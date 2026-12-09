@@ -66,6 +66,7 @@ impl Game {
         self.remember_face_down_controller(object, controller);
         self.end_source_bound_exile_permissions(object);
         self.end_control_linked_effects(object);
+        self.end_linked_hand_size_effects(&[object]);
         self.remember_hideaway_controller(object, controller);
         self.remove_from_combat(object.card, object);
         let target = &mut self.state.objects[object.card as usize];
@@ -285,6 +286,7 @@ impl Game {
         required_kinds: u16,
         excluded_kinds: u16,
         tapped: bool,
+        maximum_mana_value: Option<u64>,
     ) {
         let moves = self
             .state
@@ -297,12 +299,14 @@ impl Game {
                     && object.owner == item.controller
                     && object.is_card()
                     && kinds & required_kinds != 0
-                    && kinds & excluded_kinds == 0)
-                    .then(|| {
-                        let mut movement = self.entry_move(id as CardId, Zone::Battlefield, tapped);
-                        movement.controller = item.controller;
-                        movement
-                    })
+                    && kinds & excluded_kinds == 0
+                    && maximum_mana_value
+                        .is_none_or(|maximum| object.card.fixed_mana_value() <= maximum))
+                .then(|| {
+                    let mut movement = self.entry_move(id as CardId, Zone::Battlefield, tapped);
+                    movement.controller = item.controller;
+                    movement
+                })
             })
             .collect();
         self.stage_entries(moves, None);

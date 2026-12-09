@@ -1,0 +1,20 @@
+// Directly authored from the pinned Oracle and XMage implementation.
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::creature_you_control(),
+            min: 0,
+            max: 4,
+        }),
+        &[
+            Instruction::DistributeCounters {
+                total: 4,
+                kind: CounterKind::PlusOne,
+            },
+            Instruction::GrantControlledCreaturesThisTurn(
+                Keywords::VIGILANCE.union(Keywords::TRAMPLE),
+            ),
+        ],
+    ),
+    ..CardRules::EMPTY
+};

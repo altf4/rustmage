@@ -365,7 +365,7 @@ pub(super) fn can_attach_as<W: ability_world::CharacteristicWorld + ?Sized>(
     source != target
         && world.reference(source.card) == source
         && world.is_equipment(source.card)
-        && world.kinds(source.card) & 1 == 0
+        && world.kinds(source.card) & (1 | crate::cards::BATTLE_KIND) == 0
         && world.object(target.card).zone == Zone::Battlefield
         && world.reference(target.card) == target
         && world.kinds(target.card) & 1 != 0

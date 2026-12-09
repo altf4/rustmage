@@ -5,6 +5,7 @@ use super::ability_order::{
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
+use crate::cards::StaticAbilityFragment;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -37,6 +38,7 @@ enum DonorAbility {
 pub(super) struct Acquisition {
     borrower_origin: Option<u64>,
     line: u16,
+    spend_any_color: bool,
     donor: ObjectRef,
     ability: DonorAbility,
 }
@@ -124,7 +126,11 @@ impl Template {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn donors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Vec<CardId> {
+pub(super) fn donors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    opposing: bool,
+) -> Vec<CardId> {
     let recipient = world.object(id);
     let name = world.name(id);
     (0..world.game().state.objects.len())
@@ -133,10 +139,14 @@ pub(super) fn donors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> 
             let donor = world.object(candidate);
             candidate != id
                 && donor.zone == Zone::Battlefield
-                && donor.controller == recipient.controller
                 && world.kinds(candidate) & 1 != 0
-                // CR201.2a: a nameless creature does not share a name.
-                && !crate::card_names::same_name(world.name(candidate), name)
+                && if opposing {
+                    donor.controller != recipient.controller
+                } else {
+                    donor.controller == recipient.controller
+                        // CR201.2a: a nameless creature does not share a name.
+                        && !crate::card_names::same_name(world.name(candidate), name)
+                }
         })
         .collect()
 }
@@ -160,6 +170,50 @@ pub(super) fn abilities<W: CharacteristicWorld + ?Sized>(
     }
     let mut evaluation = ability_evaluation::evaluate_inherited(world);
     std::mem::take(&mut evaluation.result.objects[id as usize].inherited)
+}
+
+/// Spend as any color only on an instance granted by this exact, active line.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn spends_any_color<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    slot: u64,
+) -> bool {
+    let object = world.object(source.card);
+    let groups = object.card.static_ability_groups();
+    let matching_group = |group: &crate::cards::StaticAbilityGroup| {
+        group.fragments.iter().any(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
+            )
+        })
+    };
+    if !groups.iter().any(matching_group) {
+        return false;
+    }
+    // Announced instances keep their exact slot even if their donor has since
+    // left. Projected or as-yet-unannounced slots can be rebuilt from layer six.
+    let acquired = world
+        .borrowed_slots()
+        .iter()
+        .find(|row| row.source == source && row.slot == slot)
+        .and_then(|row| row.inherited)
+        .or_else(|| descriptor(world, source, slot).and_then(|ability| ability.inherited));
+    acquired.is_some_and(|row| {
+        row.spend_any_color
+            && row.borrower_origin == world.ability_origin(source.card)
+            && groups.iter()
+                .find(|group| group.line == row.line && matching_group(group))
+                .is_some_and(|group| {
+                    world.fragment_available(source.card, |fragment| {
+                        group.fragments.iter().any(|candidate| {
+                            std::ptr::eq(fragment, candidate)
+                                && matches!(candidate, StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor)
+                        })
+                    })
+                })
+    })
 }
 
 /// Find an actual activated template other than the recipient's flattened tap
@@ -530,8 +584,8 @@ impl DonorInventories {
         &self,
         world: &W,
         recipient: CardId,
-        line: u16,
         donors: &[CardId],
+        (line, spend_any_color): (u16, bool),
         objects: &mut [LayerSixObject],
         slots: &mut Vec<borrowed_activations::SlotRow>,
     ) {
@@ -556,6 +610,7 @@ impl DonorInventories {
                     inherited: Some(Acquisition {
                         borrower_origin,
                         line,
+                        spend_any_color,
                         donor,
                         ability: template.origin,
                     }),

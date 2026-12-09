@@ -121,6 +121,7 @@ pub(super) struct ChoiceState {
     pub free_cast_approvals: Vec<LinkedFreeCastApprovalView>,
     pub exile_zero_uses: Option<Box<exile_zero::ExileZeroUses>>,
     pub graveyard_paid_permissions: Vec<PaidGraveyardCastPermission>,
+    pub paid_exile_allowances: Vec<PaidExileAllowance>,
     pub linked_exile_mode: Option<linked_exile_effects::LinkedExileMode>,
     pub linked_exile_selected: Option<ObjectRef>,
     pub legendary_search: Option<Box<legendary_split_search::LegendarySplitSearch>>,
@@ -163,6 +164,12 @@ impl ChoiceState {
             + self.exile_zero_uses.as_ref().map_or(0, |uses| uses.bytes())
             + self.graveyard_paid_permissions.len()
                 * std::mem::size_of::<PaidGraveyardCastPermission>()
+            + std::mem::size_of_val(self.paid_exile_allowances.as_slice())
+            + self
+                .paid_exile_allowances
+                .iter()
+                .map(|grant| std::mem::size_of_val(grant.objects.as_slice()))
+                .sum::<usize>()
             + self
                 .legendary_search
                 .as_ref()

@@ -310,6 +310,7 @@ impl Game {
 
     pub(super) fn target_becomes_bound(&mut self, item: &SpellView, bound: BoundTarget) {
         self.controlled_ability_target_acquired(item, bound);
+        self.backup_target_acquired(item, bound);
         self.opponent_targets_controlled_creature(item, bound);
         let Target::Card(id) = bound.target else {
             return;
@@ -379,8 +380,10 @@ impl Game {
             // Keep blank providers in this conservative gate: restored abilities
             // must work without reacquiring or rebuilding a derived ward cache.
             let has_static_ward = self.state.static_sources.iter().any(|&provider| {
-                self.on_battlefield(provider)
-                    && self.state.objects[provider as usize]
+                let provider = &self.state.objects[provider as usize];
+                (provider.zone == Zone::Battlefield
+                    || provider.zone == Zone::Command && provider.card.is_emblem())
+                    && provider
                         .card
                         .static_ability_groups()
                         .iter()
@@ -392,6 +395,7 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }
                                         | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
+                                        | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                                         | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
                                         | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
                                 )
@@ -518,7 +522,7 @@ impl Game {
             .expect("ward stack association");
         if accept {
             let mut selected = Vec::new();
-            self.select_random_discards(related.controller, 1, &mut selected);
+            self.select_random_hand_cards(related.controller, 1, &mut selected);
             self.discard_batch_caused(&selected, None, Some(cause));
         } else {
             self.counter_stack_item(related.id, false);

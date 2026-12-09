@@ -9,6 +9,7 @@ pub(super) struct TokenInstructions {
     pub permanent_keywords: bool,
     pub attack: TokenAttack,
     pub cleanup: TokenCleanup,
+    pub post_entry_counters_from_source: Option<CounterKind>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

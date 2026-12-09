@@ -160,6 +160,9 @@ impl Game {
         let Some(identity) = item.source else {
             return;
         };
+        if matches!(item.kind, StackKind::ActivatedAbility { .. }) && !item.is_copy {
+            self.record_permanent_activation(identity.object);
+        }
         if let StackKind::ActivatedAbility { ability } = item.kind
             && !item.is_copy
             && identity.card.activation(ability).cost.loyalty.is_some()

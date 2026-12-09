@@ -13,6 +13,8 @@ pub enum SelfGrantedAbilityKind {
     ControllerArtifactBonus,
     /// Source-independent granted attack requirement while this exact permanent remains.
     AttacksEachCombat,
+    /// Replace this permanent's departure from the battlefield with exile.
+    ExileOnLeavingBattlefield,
     /// This permanent has first strike on its current controller's turn.
     OwnTurnFirstStrike,
     /// Other creatures controlled by the current controller of this exact permanent.
@@ -119,6 +121,79 @@ pub(super) fn owned_bytes(rows: &Option<Box<Vec<Row>>>) -> usize {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn grant_target_activation(&mut self, item: &SpellView, ability: u16) {
+        let definition = item.trigger_definition();
+        let mut timestamp = None;
+        for (index, &target) in item.targets.iter().enumerate() {
+            if let (Target::Card(id), Some(recipient)) = (target.target, target.object)
+                && self.on_battlefield(id)
+                && self.same_target_object(target)
+                && !item.targets[..index]
+                    .iter()
+                    .any(|earlier| earlier.object == Some(recipient))
+            {
+                let timestamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
+                self.grant_printed_activation(recipient, definition, ability, timestamp);
+            }
+        }
+    }
+
+    pub(super) fn grant_controlled_creature_activation(&mut self, item: &SpellView, ability: u16) {
+        // CR611.2c: lock in the complete group before changing any abilities.
+        let world = self.characteristic_query();
+        let recipients: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == item.controller
+                    && world.kinds(id) & 1 != 0)
+                    .then(|| self.object_ref(id))
+            })
+            .collect();
+        if recipients.is_empty() {
+            return;
+        }
+        let definition = item.trigger_definition();
+        let timestamp = self.next_role_timestamp();
+        let kind = SelfGrantedAbilityKind::Activated { ability };
+        for recipient in recipients {
+            self.grant_recipient_ability(
+                recipient,
+                definition,
+                kind,
+                timestamp,
+                Some(self.state.turn),
+            );
+        }
+    }
+
+    pub(super) fn grant_printed_activation(
+        &mut self,
+        recipient: ObjectRef,
+        definition: Card,
+        ability: u16,
+        timestamp: u64,
+    ) {
+        assert!(
+            usize::from(ability) < definition.activations().len()
+                && !definition.self_granted_activation_template(ability)
+                && !definition.grants_activation(ability)
+                && !definition.legacy_subtype_mana_activation(ability),
+            "target activation grant requires an ordinary printed activation"
+        );
+        self.record_recipient_ability(
+            recipient,
+            definition,
+            SelfGrantedAbilityKind::Activated { ability },
+            timestamp,
+            Some(self.state.turn),
+        );
+    }
+
     pub(super) fn grant_self_ability(&mut self, item: &SpellView, kind: SelfGrantedAbilityKind) {
         let Some(source) = item.source else {
             return;
@@ -188,6 +263,18 @@ impl Game {
         }
         if let Some(ability) = kind.activation() {
             assert!(definition.self_granted_activation_template(ability));
+        }
+        self.record_recipient_ability(recipient, definition, kind, timestamp, expires_turn);
+    }
+    fn record_recipient_ability(
+        &mut self,
+        recipient: ObjectRef,
+        definition: Card,
+        kind: SelfGrantedAbilityKind,
+        timestamp: u64,
+        expires_turn: Option<u32>,
+    ) {
+        if let Some(ability) = kind.activation() {
             let rules = definition.activation(ability);
             assert!(
                 rules.origin == ActivationOrigin::Battlefield
@@ -213,6 +300,7 @@ impl Game {
                     kind,
                     SelfGrantedAbilityKind::Activated { .. }
                         | SelfGrantedAbilityKind::AttacksEachCombat
+                        | SelfGrantedAbilityKind::ExileOnLeavingBattlefield
                 ) {
                     None
                 } else {

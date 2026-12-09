@@ -51,6 +51,17 @@ impl Game {
         source: ObjectRef,
         owner: Player,
     ) -> i128 {
+        if value == StatValue::OtherAttackingCreatureCount {
+            return (0..self.state.objects.len())
+                .map(|id| id as CardId)
+                .filter(|&id| {
+                    world.object(id).zone == Zone::Battlefield
+                        && world.reference(id) != source
+                        && world.kinds(id) & 1 != 0
+                        && world.attacking(id)
+                })
+                .count() as i128;
+        }
         if value == StatValue::CreaturesDiedThisTurn {
             return i128::from(world.creatures_died());
         }
@@ -130,6 +141,9 @@ impl Game {
             StatValue::CreatureEntriesThisTurn { other } => {
                 self.creature_entries_this_turn(owner, source, other)
             }
+            StatValue::OtherSubtypeEnteredThisTurn(subtype) => {
+                i128::from(world.another_permanent_of_subtype_entered(owner, source, subtype))
+            }
             StatValue::DeclaredAttackersThisTurn => {
                 self.declared_attackers_this_turn(owner) as i128
             }
@@ -145,6 +159,9 @@ impl Game {
             StatValue::DeclaredSubtypeAttackersThisTurn(subtype) => {
                 self.declared_subtype_attackers(owner, subtype) as i128
             }
+            StatValue::SourceAttackedBattleThisTurn => {
+                i128::from(self.declared_attack_against_battle_this_turn(source))
+            }
             StatValue::LandsEnteredThisTurn => i128::from(world.lands_entered_this_turn(owner)),
             StatValue::ArtifactEnteredThisTurn => i128::from(
                 self.state.players[owner.index()]
@@ -154,6 +171,7 @@ impl Game {
             StatValue::SourceEnteredUnderYourControlThisTurn => {
                 i128::from(world.entry_controller_this_turn(source) == Some(owner))
             }
+            StatValue::SourceEnteredThisTurn => i128::from(world.entered_this_turn(source)),
             StatValue::SourceClassLevelAtLeast(level) => {
                 i128::from(objects().any(|(id, object)| {
                     id == source.card
@@ -230,6 +248,9 @@ impl Game {
                 }
                 present.into_iter().filter(|present| *present).count() as i128
             }
+            StatValue::ControlledTransformedPermanents => objects()
+                .filter(|&(id, object)| object.controller == owner && world.is_transformed(id))
+                .count() as i128,
             StatValue::ControlledTwoColorPairs => {
                 let pairs = objects()
                     .filter(|(_, object)| {
@@ -489,6 +510,9 @@ impl Game {
             StatValue::CardsDrawnThisTurn => {
                 i128::from(self.state.players[owner.index()].cards_drawn_this_turn)
             }
+            StatValue::OpponentCardsDrawnThisTurn => {
+                i128::from(self.state.players[owner.other().index()].cards_drawn_this_turn)
+            }
             StatValue::CardsDrawnAfterFirstThisTurn => i128::from(
                 self.state.players[owner.index()]
                     .cards_drawn_this_turn
@@ -669,6 +693,9 @@ impl Game {
                         .checked_sub(player.creature_spells_cast_this_turn)
                         .expect("creature spell count cannot exceed total spell count"),
                 )
+            }
+            StatValue::OtherAttackingCreatureCount => {
+                unreachable!("attacker stats use the effective world")
             }
             StatValue::CreaturesDiedThisTurn => i128::from(self.state.creatures_died_this_turn),
             StatValue::LifeGainOccurredThisTurn => {
@@ -1123,6 +1150,7 @@ impl Game {
             | AmountValue::MovedCount
             | AmountValue::CapturedEntryResultCount
             | AmountValue::RememberedCount
+            | AmountValue::RememberedExileManaValue
             | AmountValue::PaidAdditionalCostCount
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX
@@ -1134,6 +1162,7 @@ impl Game {
             | AmountValue::OtherSpellsCastThisTurn
             | AmountValue::NoncreatureSpellsCastByCastingPlayer
             | AmountValue::CaveManaSpent
+            | AmountValue::ConvokingCreatures
             | AmountValue::DiscoverEventAmount
             | AmountValue::DiscoverManaValueShortfall
             | AmountValue::CastSpellManaSymbols(_)

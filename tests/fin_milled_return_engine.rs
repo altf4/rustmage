@@ -152,3 +152,95 @@ fn preventing_a_selected_towns_hand_move_prevents_the_life_gain() {
     assert_eq!(game.state.players[player.index()].life, 20);
     assert!(!game.observe(player.other()).known_hand.contains(&object));
 }
+
+#[test]
+fn optional_graveyard_top_choice_includes_an_older_battle_but_not_other_legendary_cards() {
+    const RECOVERY: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(2)),
+                Instruction::CollectGraveyard,
+                Instruction::SelectMilled(MilledSelectionSpec {
+                    filter: MilledFilter::WideKinds(4 | 8 | 256),
+                    count: MilledCount::Range {
+                        minimum: 0,
+                        maximum: 1,
+                    },
+                    destination: MilledDestination::LibraryTop,
+                }),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RECOVERY)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let battle = put(&mut game, player, "@fixture/siege-front", Zone::Graveyard);
+        let legendary = put(
+            &mut game,
+            player,
+            "Ajani, Caller of the Pride",
+            Zone::Graveyard,
+        );
+        let foreign = put(&mut game, opponent, "@fixture/siege-front", Zone::Graveyard);
+        let bottom = put(&mut game, player, "Forest", Zone::Library);
+        let milled = put(&mut game, player, "Negate", Zone::Library);
+        let bad_milled = put(&mut game, player, "Bear Cub", Zone::Library);
+        let foreign_milled = put(&mut game, opponent, "Opt", Zone::Library);
+
+        await_greeter(&mut game, player);
+        assert_eq!(game.object_view(milled).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(bad_milled).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(foreign_milled).zone, Zone::Graveyard);
+        let original = game.object_ref(battle);
+        let choice = game.observe(player).milled_choice.unwrap();
+        assert_eq!(choice.candidates, [original, game.object_ref(milled)]);
+        assert!(game.observe(opponent).milled_choice.is_none());
+        assert!(game.observe(opponent).actions.is_empty());
+        for invalid in [legendary, foreign, foreign_milled, bad_milled, bottom] {
+            let object = game.object_ref(invalid);
+            reject(&mut game, Action::SelectMilled { object });
+        }
+
+        let mut declined = game.clone();
+        act(&mut declined, Action::FinishMilledSelection);
+        assert_eq!(declined.object_ref(battle), original);
+        assert_eq!(declined.object_view(battle).zone, Zone::Graveyard);
+        assert_eq!(
+            declined.state.players[player.index()].library.last(),
+            Some(&bottom)
+        );
+
+        let action = Action::SelectMilled { object: original };
+        let revision = game.revision();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|candidate| candidate == &action)
+            .unwrap();
+        let saved = game.snapshot();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, index).unwrap();
+        act(&mut game, action.clone());
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        assert_ne!(game.object_ref(battle), original);
+        assert_eq!(game.object_view(battle).zone, Zone::Library);
+        assert_eq!(
+            game.state.players[player.index()].library.last(),
+            Some(&battle)
+        );
+        assert_eq!(game.object_view(milled).zone, Zone::Graveyard);
+        indexed.restore(&saved).unwrap();
+        assert_eq!(
+            indexed.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+        act(&mut indexed, action);
+        assert_eq!(indexed.snapshot(), game.snapshot());
+    }
+}

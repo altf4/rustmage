@@ -165,6 +165,18 @@ const CREATE: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const CREATE_WITH_ENTRY_COUNTERS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokensEnteringWithCounters {
+            token: DRAGON,
+            amount: 1,
+            kind: CounterKind::PlusOne,
+            counters: AmountValue::TokensYouControl,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -532,6 +544,280 @@ fn entry_counters_are_visible_to_entry_observers_before_separate_completion_coun
         g.state.players[0].life, 27,
         "the exact-one entry guard freezes before the later second counter"
     );
+}
+
+#[test]
+fn scaled_token_entry_counters_apply_to_each_result_of_creation_replacements() {
+    const ADD_SPIRIT: ReplacementSpec = ReplacementSpec::AddToken(SPIRIT);
+    const SPIRIT_ADDER: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, ADD_SPIRIT)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[ADD_SPIRIT],
+            ..CardExtras::EMPTY
+        },
+        ..TOKEN_ADDER
+    };
+    let _scope = fixture_rules::activate(&[
+        (card("Short Bow"), &TOKEN_DOUBLER),
+        (card("Goldvein Pick"), &SPIRIT_ADDER),
+        (card("Opt"), &CREATE_WITH_ENTRY_COUNTERS),
+        (DRAGON, &OBSERVER),
+    ]);
+    let player = Player::P0;
+    let mut root = scenario(player);
+    create(&mut root, player, SPIRIT, 1);
+    let seed = tokens(&root, player)[0];
+    let double = put(&mut root, player, "Short Bow", Zone::Battlefield);
+    let add = put(&mut root, player, "Goldvein Pick", Zone::Battlefield);
+    let source = put(&mut root, player, "Opt", Zone::Hand);
+    cast(&mut root, source, None);
+    ready(&mut root, |g| {
+        matches!(g.state.pending, Pending::Replacement { .. })
+    });
+    assert_eq!(tokens(&root, player).len(), 1);
+    let action = Action::ChooseReplacement {
+        source: root.object_ref(add),
+        ability: 0,
+    };
+    let index = root
+        .legal_actions()
+        .iter()
+        .position(|candidate| *candidate == action)
+        .unwrap();
+    let saved = root.snapshot();
+    let mut indexed = root.clone();
+    let mut raw = root.clone();
+    indexed.apply_index(player, root.revision(), index).unwrap();
+    assert_eq!(
+        raw.apply(player.other(), action.clone()),
+        Err(Error::WrongActor)
+    );
+    assert_eq!(raw.snapshot(), saved);
+    act(&mut raw, action.clone());
+    drain(&mut raw);
+    drain(&mut indexed);
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, action);
+    drain(&mut indexed);
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+
+    choose_replacement(&mut root, double);
+    drain(&mut root);
+    for (game, expected_added) in [(&raw, 2), (&root, 1)] {
+        let mut dragons = 0;
+        let mut spirits = 0;
+        for id in tokens(game, player).into_iter().filter(|id| *id != seed) {
+            assert_eq!(game.counter_count(id, CounterKind::PlusOne), 1);
+            match game.object_view(id).card {
+                DRAGON => dragons += 1,
+                SPIRIT => spirits += 1,
+                token => panic!("unexpected fixture token {token:?}"),
+            }
+        }
+        assert_eq!(dragons, 2);
+        assert_eq!(spirits, expected_added);
+        assert_eq!(game.counter_count(seed, CounterKind::PlusOne), 0);
+        assert_eq!(game.state.players[player.index()].life, 34);
+    }
+}
+
+#[test]
+fn scaled_token_entry_counters_receive_counter_replacements_before_entry() {
+    let _scope = fixture_rules::activate(&[
+        (card("Short Bow"), &COUNTER_DOUBLE),
+        (card("Goldvein Pick"), &COUNTER_ADD),
+        (card("Opt"), &CREATE_WITH_ENTRY_COUNTERS),
+    ]);
+    let player = Player::P1;
+    let mut g = scenario(player);
+    create(&mut g, player, SPIRIT, 1);
+    let double = put(&mut g, player, "Short Bow", Zone::Battlefield);
+    put(&mut g, player, "Goldvein Pick", Zone::Battlefield);
+    let source = put(&mut g, player, "Opt", Zone::Hand);
+    cast(&mut g, source, None);
+    ready(&mut g, |g| {
+        matches!(g.state.pending, Pending::Replacement { .. })
+    });
+    assert_eq!(tokens(&g, player).len(), 1);
+    let pending = g.observe(player).replacement_choice.unwrap();
+    assert_eq!(pending.kind, "Counters");
+    assert_eq!(pending.counters.unwrap().get(CounterKind::PlusOne), 1);
+    choose_replacement(&mut g, double);
+    drain(&mut g);
+    let token = tokens(&g, player)
+        .into_iter()
+        .find(|id| g.object_view(*id).card == DRAGON)
+        .unwrap();
+    assert_eq!(g.counter_count(token, CounterKind::PlusOne), 3);
+}
+
+#[test]
+fn scaled_token_entry_counters_use_the_committed_value_after_the_spell_is_countered() {
+    const CAST_OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SpellCast {
+                relation: CastRelation::You,
+                filter: CastFilter::Noncreature,
+                ordinal: None,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CreateTokensEnteringWithCounters {
+                token: SPIRIT,
+                amount: 1,
+                kind: CounterKind::Charge,
+                counters: AmountValue::CastSpellManaValue,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(card("Swiftfoot Boots"), &CAST_OBSERVER)]);
+    let player = Player::P0;
+    let mut g = scenario(player);
+    put(&mut g, player, "Swiftfoot Boots", Zone::Battlefield);
+    let creature = put(&mut g, player, "Bear Cub", Zone::Hand);
+    cast(&mut g, creature, None);
+    drain(&mut g);
+    assert!(tokens(&g, player).is_empty());
+
+    let spell = put(&mut g, player, "Exsanguinate", Zone::Hand);
+    let counter = put(&mut g, player.other(), "Negate", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, Action::ChooseX { value: 3 });
+    pay(&mut g);
+    act(&mut g, Action::Pass);
+    cast(&mut g, counter, Some(Target::Spell(spell)));
+    ready(&mut g, |g| g.object_view(spell).zone == Zone::Graveyard);
+    assert!(tokens(&g, player).is_empty());
+
+    drain(&mut g);
+    let created = tokens(&g, player);
+    assert_eq!(created.len(), 1);
+    assert_eq!(g.object_view(created[0]).card, SPIRIT);
+    assert_eq!(g.counter_count(created[0], CounterKind::Charge), 5);
+    assert_eq!(g.state.players[player.other().index()].life, 20);
+}
+
+#[test]
+fn scaled_token_entry_counters_retain_target_and_departure_amounts() {
+    const CREATE_FROM_TARGET: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[
+                Instruction::Destroy,
+                Instruction::CreateTokensEnteringWithCounters {
+                    token: DRAGON,
+                    amount: 1,
+                    kind: CounterKind::PlusOne,
+                    counters: AmountValue::Multiple {
+                        value: &AmountValue::TargetCreaturePower,
+                        factor: 2,
+                    },
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const CREATE_FROM_DEATH: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfDies,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CreateTokensEnteringWithCounters {
+                token: SPIRIT,
+                amount: 1,
+                kind: CounterKind::PlusOne,
+                counters: AmountValue::Sum(&[
+                    AmountValue::DeathEventPower,
+                    AmountValue::DepartureCounterCount(CounterKind::Charge),
+                ]),
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (card("Opt"), &CREATE_FROM_TARGET),
+        (card("Bear Cub"), &CREATE_FROM_DEATH),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let target = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    game.add_counter(target, CounterKind::Charge, 3);
+    let source = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, source, Some(Target::Card(target)));
+    drain(&mut game);
+
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+    for (controller, token, expected) in [(player, DRAGON, 4), (player.other(), SPIRIT, 5)] {
+        let created = tokens(&game, controller);
+        assert_eq!(created.len(), 1);
+        assert_eq!(game.object_view(created[0]).card, token);
+        assert_eq!(
+            game.counter_count(created[0], CounterKind::PlusOne),
+            expected
+        );
+    }
+}
+
+#[test]
+fn scaled_token_entry_counters_retain_printed_and_granted_self_leave_amounts() {
+    const LEAVES: TriggeredAbility = TriggeredAbility {
+        condition: TriggerCondition::SelfLeaves,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateTokensEnteringWithCounters {
+            token: SPIRIT,
+            amount: 1,
+            kind: CounterKind::PlusOne,
+            counters: AmountValue::DepartureCounterCount(CounterKind::Charge),
+        }],
+    };
+    const CREATURE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[LEAVES],
+        ..CardRules::EMPTY
+    };
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
+        ),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
+            ..LEAVES
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(card("Bear Cub"), &CREATURE), (card("Opt"), &GRANT)]);
+    let player = Player::P0;
+    let owner = player.other();
+    for (name, grant) in [("Bear Cub", false), ("Grizzly Bears", true)] {
+        let mut game = scenario(player);
+        let target = put(&mut game, owner, name, Zone::Battlefield);
+        game.add_counter(target, CounterKind::Charge, 3);
+        if grant {
+            let spell = put(&mut game, player, "Opt", Zone::Hand);
+            cast(&mut game, spell, Some(Target::Card(target)));
+            drain(&mut game);
+        }
+        let bounce = put(&mut game, player, "Unsummon", Zone::Hand);
+        cast(&mut game, bounce, Some(Target::Card(target)));
+        drain(&mut game);
+
+        assert_eq!(game.object_view(target).zone, Zone::Hand);
+        let created = tokens(&game, owner);
+        assert_eq!(created.len(), 1, "{name}");
+        assert_eq!(game.object_view(created[0]).card, SPIRIT);
+        assert_eq!(
+            game.counter_count(created[0], CounterKind::PlusOne),
+            3,
+            "{name}"
+        );
+    }
 }
 
 #[test]

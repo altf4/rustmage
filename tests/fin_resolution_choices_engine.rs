@@ -1,7 +1,7 @@
 //! Exact non-targeted resolution choices for zone moves and counters.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const ANY: SacrificeFilter = SacrificeFilter {
@@ -83,6 +83,265 @@ fn await_choice(game: &mut Game, player: Player) {
         act(game, Action::Pass);
     }
     panic!("no effect choice");
+}
+
+fn defeat_battle(game: &mut Game, player: Player, battle: CardId) {
+    let damage = put(game, player, "Shock", Zone::Hand);
+    cast(game, damage, Some(Target::Card(battle)));
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 0);
+    assert_eq!(game.object_view(battle).zone, Zone::Battlefield);
+    assert_eq!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::SiegeDefeat
+    );
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    assert_eq!(game.object_view(battle).zone, Zone::Exile);
+}
+
+fn defeated_siege_copy(name: &str) -> (Game, ObjectView) {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let siege = Card::from_name("@fixture/siege-front").unwrap();
+    let copy = put(&mut game, player, name, Zone::Battlefield);
+    let physical = game.object_view(copy).card;
+    let object = game.object_ref(copy);
+    game.apply_temporary_copy(object, CopyRecipe::new(siege), CopyDeadline::EndOfTurn);
+    game.add_counter(copy, CounterKind::Defense, 2);
+    defeat_battle(&mut game, player, copy);
+
+    let exiled = game.object_view(copy);
+    assert_eq!(exiled.card, physical);
+    assert_ne!(exiled.reference, object);
+    (game, exiled)
+}
+
+#[test]
+fn siege_defeat_casts_the_physical_modal_cards_back_face() {
+    let (mut game, exiled) = defeated_siege_copy("Gwen Stacy // Ghost-Spider");
+    let object = exiled.reference;
+    reject(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Back,
+        },
+    );
+    pay(&mut game);
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    let transformed = game.object_view(exiled.id);
+    assert_eq!(transformed.card, exiled.card.back_face().unwrap());
+    assert_eq!(transformed.zone, Zone::Battlefield);
+}
+
+#[test]
+fn siege_defeat_leaves_a_single_faced_copy_in_exile() {
+    let (mut game, exiled) = defeated_siege_copy("Bear Cub");
+    assert_eq!(game.state.pending, Pending::Priority);
+    reject(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object: exiled.reference,
+            face: CastFace::Normal,
+        },
+    );
+}
+
+#[test]
+fn siege_defeat_offers_a_transforming_back_face_in_owned_branches() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let siege = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+    let back = game.object_view(siege).card.back_face().unwrap();
+    game.add_counter(siege, CounterKind::Defense, 2);
+    defeat_battle(&mut game, player, siege);
+
+    let object = game.object_ref(siege);
+    let cast = Action::CastExiledDuringResolution {
+        object,
+        face: CastFace::Back,
+    };
+    reject(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == cast)
+        .unwrap();
+    let mut indexed = game.clone();
+    let saved = game.snapshot();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, cast);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    pay(&mut game);
+    let receipt = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (receipt.method, receipt.payment),
+        (CastMethod::Free, [0; 6])
+    );
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    let transformed = game.object_view(siege);
+    assert_eq!(
+        (transformed.card, transformed.zone),
+        (back, Zone::Battlefield)
+    );
+
+    game.restore(&saved).unwrap();
+    act(&mut game, Action::FinishResolutionCasts);
+    assert_eq!(game.object_view(siege).zone, Zone::Exile);
+}
+
+const PAID_TRANSFORM: &[ActivatedAbility] = &[ActivatedAbility {
+    origin: ActivationOrigin::Battlefield,
+    cycling: false,
+    exhaust: false,
+    guard: ActivationGuard::Always,
+    cost: ActivationCost {
+        generic: 1,
+        mana_component: true,
+        ..ActivationCost::ZERO
+    },
+    targets: TargetPlan::NONE,
+    program: &[Instruction::TransformSource],
+    sorcery: false,
+    once_per_turn: false,
+}];
+const TRANSFORM_BATTLE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: PAID_TRANSFORM,
+    extras: &CardExtras {
+        battle_defense: 5,
+        transforming_double_face: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const TRANSFORM_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: PAID_TRANSFORM,
+    ..CardRules::EMPTY
+};
+
+fn pay_for_transform(game: &mut Game, player: Player, card: CardId) {
+    let remaining_mana =
+        |game: &Game| -> u32 { game.state.players[player.index()].mana.iter().sum() };
+    let before = remaining_mana(game);
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(game);
+    settle(game);
+    assert_eq!(remaining_mana(game), before - 1);
+}
+
+#[test]
+fn transform_copy_round_trips_between_battle_and_creature_faces() {
+    let front = Card::from_name("@fixture/siege-front").unwrap();
+    let back = front.back_face().unwrap();
+    let _scope =
+        fixture_rules::activate(&[(front, &TRANSFORM_BATTLE), (back, &TRANSFORM_CREATURE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.stage_copy_creation(player, CopyRecipe::new(front), 1);
+    assert!(!game.advance_entries());
+    let original = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| object.is_token())
+        .unwrap();
+    let object = original.reference;
+    assert_eq!((original.card, original.zone), (front, Zone::Battlefield));
+    assert_eq!(original.battle_protector, Some(player.other()));
+    assert_eq!(game.counter_count(object.card, CounterKind::Defense), 5);
+
+    for (card, transforms, back_up) in [(back, 1, true), (front, 2, false)] {
+        if !back_up {
+            game.state.objects[object.card as usize].summoning_sick = false;
+            game.state.step = Step::Attackers;
+            game.state.pending = Pending::Attackers;
+            act(&mut game, Action::Attack { card: object.card });
+            act(&mut game, Action::FinishAttackers);
+            assert!(
+                game.state
+                    .attackers
+                    .iter()
+                    .any(|row| row.card == object.card)
+            );
+        }
+        pay_for_transform(&mut game, player, object.card);
+        let view = game.object_view(object.card);
+        assert_eq!((view.card, view.zone), (card, Zone::Battlefield));
+        assert_eq!((view.reference, view.owner), (object, player));
+        assert!(view.is_token());
+        assert_eq!(game.counter_count(view.id, CounterKind::Defense), 5);
+        let face = view.face.unwrap();
+        assert_eq!(
+            (face.physical_card, face.back, face.transforms),
+            (front, back_up, transforms)
+        );
+    }
+    assert!(game.state.attackers.is_empty());
+    assert_eq!(
+        game.object_view(object.card).battle_protector,
+        Some(player.other())
+    );
+}
+
+#[test]
+fn transform_copy_cannot_turn_to_a_kindred_instant_face() {
+    let front = Card::from_name("@fixture/siege-front").unwrap();
+    let kindred_instant = Card::from_name("Crib Swap").unwrap();
+    let _scope = fixture_rules::activate(&[(front, &TRANSFORM_BATTLE)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let recipe = CopyRecipe::new(front).with_faces(copies::CopyFaces::Double {
+        physical_front: front,
+        front,
+        back: kindred_instant,
+        back_up: false,
+    });
+    game.stage_copy_creation(player, recipe, 1);
+    assert!(!game.advance_entries());
+    let original = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| object.is_token())
+        .unwrap();
+
+    pay_for_transform(&mut game, player, original.id);
+    let view = game.object_view(original.id);
+    assert_eq!(
+        (view.card, view.reference, view.zone),
+        (front, original.reference, Zone::Battlefield)
+    );
+    assert_eq!(view.face.unwrap().transforms, 0);
 }
 
 #[test]

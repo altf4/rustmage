@@ -128,7 +128,7 @@ pub struct EntryTransformChoiceView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn library_selection_matches(
+    pub(super) fn library_selection_matches(
         &self,
         filter: LibrarySelectionFilter,
         id: CardId,
@@ -139,6 +139,10 @@ impl Game {
             LibrarySelectionFilter::SourceChosenCreatureType => {
                 chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
             }
+            LibrarySelectionFilter::Legendary => {
+                ability_world::CharacteristicWorld::legendary(self, id)
+            }
+            LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
             LibrarySelectionFilter::HasX => c.x_symbols() > 0,
             LibrarySelectionFilter::Any => true,
             LibrarySelectionFilter::NonlandPermanent => {
@@ -150,6 +154,9 @@ impl Game {
             LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
             LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
             LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+            LibrarySelectionFilter::ColorCount(count) => {
+                count.matches(ability_world::CharacteristicWorld::colors(self, id))
+            }
             LibrarySelectionFilter::AnyOf(filters) => filters
                 .iter()
                 .any(|filter| self.library_selection_matches(*filter, id, chosen_type)),
@@ -413,6 +420,13 @@ impl Game {
                 .position(|&id| self.state.objects[id as usize].card.kind_mask() & kinds != 0)
                 .map_or(usize::MAX, |at| at + 1),
         };
+        if spec.remainder == LibraryRemainder::OneToGraveyardThenLastToBottom {
+            assert!(limit <= 3);
+            assert_eq!(effect.destination, LibraryPickDestination::Hand);
+            assert_eq!(spec.count, LibrarySelectionCount::Fixed(1));
+            assert_eq!(spec.filter, LibrarySelectionFilter::Any);
+            assert!(!spec.optional && effect.maximum_mana_value.is_none());
+        }
         let maximum_mana_value = effect.maximum_mana_value.map(|v| self.item_amount(v, item));
         if remembers_hand {
             self.state.resolving.as_mut().unwrap().moved_count = Some(0);
@@ -871,6 +885,11 @@ impl Game {
         let resolution = self.state.resolving.as_mut().unwrap();
         let chooser = resolution.item.controller;
         let f = resolution.selection.as_mut().unwrap();
+        if f.spec.remainder == LibraryRemainder::OneToGraveyardThenLastToBottom
+            && f.destination == LibraryPickDestination::Hand
+        {
+            return self.continue_library_graveyard_then_bottom(chooser);
+        }
         if f.top_land == Some(TopLandStage::HandThenLands) {
             let owner = f.owner;
             self.continue_top_hand_then_lands(owner);
@@ -984,6 +1003,42 @@ impl Game {
         }
         true
     }
+    fn continue_library_graveyard_then_bottom(&mut self, chooser: Player) -> bool {
+        let mut frame = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .selection
+            .take()
+            .unwrap();
+        self.library_selected_to_hand(&frame);
+        frame
+            .remaining
+            .retain(|&card| exact_library_card(&self.state.objects, frame.owner, card));
+        if frame.remaining.is_empty() {
+            return false;
+        }
+
+        frame.selected.clear();
+        frame.destination = LibraryPickDestination::Graveyard;
+        frame.eligible.clone_from(&frame.remaining);
+        frame.minimum = 1;
+        frame.maximum = 1;
+        let forced = frame.remaining.len() == 1;
+        if forced {
+            frame.selected.append(&mut frame.remaining);
+        }
+        self.state.resolving.as_mut().unwrap().selection = Some(frame);
+        if forced {
+            self.commit_library_selection();
+            false
+        } else {
+            self.state.pending = Pending::EffectLibrarySelection { player: chooser };
+            true
+        }
+    }
+
     fn continue_top_hand_then_lands(&mut self, owner: Player) {
         let mut frame = self
             .state
@@ -1095,6 +1150,8 @@ impl Game {
             LibraryPickDestination::Exile
             | LibraryPickDestination::ExilePlotted
             | LibraryPickDestination::ExileCastThisTurn
+            | LibraryPickDestination::ExilePlayThisTurn
+            | LibraryPickDestination::ExileCastFreeThisTurn
             | LibraryPickDestination::ExileFaceDownPlay { .. } => {
                 self.move_objects_raw(&ids, Zone::Exile)
             }
@@ -1108,16 +1165,28 @@ impl Game {
             self.state.resolving.as_mut().unwrap().moved_count =
                 Some(u64::try_from(count).capacity("selected hand count exhausted"));
         }
-        if f.destination == LibraryPickDestination::ExileCastThisTurn {
+        if matches!(
+            f.destination,
+            LibraryPickDestination::ExileCastThisTurn | LibraryPickDestination::ExilePlayThisTurn
+        ) {
             for event in &events {
                 if event.moved && event.destination == Zone::Exile {
                     self.grant_exile_play_permission(owner, event.after, false);
-                    self.state
-                        .exile_permissions
-                        .iter_mut()
-                        .find(|p| p.object == event.after && p.player == owner && !p.cast_only)
-                        .unwrap()
-                        .cast_only = true;
+                    if f.destination == LibraryPickDestination::ExileCastThisTurn {
+                        self.state
+                            .exile_permissions
+                            .iter_mut()
+                            .find(|p| p.object == event.after && p.player == owner && !p.cast_only)
+                            .unwrap()
+                            .cast_only = true;
+                    }
+                }
+            }
+        }
+        if f.destination == LibraryPickDestination::ExileCastFreeThisTurn {
+            for event in &events {
+                if event.moved && event.destination == Zone::Exile {
+                    self.grant_exile_free_permission_until_end(chooser, event.after);
                 }
             }
         }
@@ -1267,6 +1336,11 @@ impl Game {
             }));
         }
         match f.spec.remainder {
+            LibraryRemainder::OneToGraveyardThenLastToBottom => {
+                if !f.remaining.is_empty() {
+                    self.place_library_bottom(owner, &f.remaining);
+                }
+            }
             LibraryRemainder::OptionalGraveyard => {
                 let ids: Vec<_> = f.bottom.iter().map(|r| r.card).collect();
                 let events = self.move_objects_raw(&ids, Zone::Graveyard);
@@ -1590,9 +1664,14 @@ impl Game {
                 LibraryPickDestination::Exile => "exile",
                 LibraryPickDestination::ExilePlotted => "exile_plotted",
                 LibraryPickDestination::ExileCastThisTurn => "exile_cast_this_turn",
+                LibraryPickDestination::ExilePlayThisTurn => "exile_play_this_turn",
+                LibraryPickDestination::ExileCastFreeThisTurn => "exile_cast_free_this_turn",
                 LibraryPickDestination::ExileFaceDownPlay { .. } => "exile_face_down_play",
             },
             remainder: match f.spec.remainder {
+                LibraryRemainder::OneToGraveyardThenLastToBottom => {
+                    "one_to_graveyard_then_last_to_bottom"
+                }
                 LibraryRemainder::Keep => "keep",
                 LibraryRemainder::OptionalGraveyard => "optional_graveyard",
                 LibraryRemainder::OptionalBottom => "optional_bottom",

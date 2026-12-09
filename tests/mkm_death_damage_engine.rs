@@ -2,10 +2,61 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const CLUE: Card = Card::from_catalogue_id(5296);
+const RED: Mana = [0, 0, 0, 1, 0, 0];
+const GRAVEYARD_SPELL_DAMAGE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InZone {
+            zone: TargetZone::Graveyard,
+            event: &TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::MayPayCosts {
+                costs: &[ResolutionCost {
+                    mana: ManaCost {
+                        colored: RED,
+                        generic: 0,
+                    },
+                    ..ResolutionCost::FREE
+                }],
+                skip: 3,
+            },
+            Instruction::CaptureEntryResult,
+            Instruction::ReturnSourceToBattlefield { tapped: false },
+            Instruction::GrantEntryResultKeywords {
+                keywords: Keywords::HASTE,
+                permanent: false,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const SWEEP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DamagePlayersAndTheirCreatures {
+            players: PlayerSet::Each,
+            amount: AmountValue::Fixed(2),
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const FORK: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
 const DAMAGE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
@@ -16,6 +67,19 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
             amount: 1,
             tapped: false,
         }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const PER_SOURCE_DAMAGE_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfDamagedBySource,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ExileRandomHandCardRemember(PlayerSet::EventPlayer),
+            Instruction::MayDeployRememberedExileLandOrCastFree,
+        ],
     }],
     ..CardRules::EMPTY
 };
@@ -88,6 +152,84 @@ fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
 }
 
+#[test]
+fn graveyard_spell_damage_observes_only_its_controllers_opponents_and_battles() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GRAVEYARD_SPELL_DAMAGE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let graveyard = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let opposing_graveyard = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    let walker = put(
+        &mut game,
+        p.other(),
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 6);
+    game.set_battle_protector(game.object_ref(battle), p.other());
+
+    for (target, triggers) in [
+        (Target::Player(p), false),
+        (Target::Card(walker), false),
+        (Target::Player(p.other()), true),
+        (Target::Card(battle), true),
+    ] {
+        let mut branch = game.clone();
+        let shock = put(&mut branch, p, "Shock", Zone::Hand);
+        cast(&mut branch, shock, Some(target));
+        pass_pair(&mut branch);
+        assert_eq!(branch.state.stack.len(), usize::from(triggers));
+        if triggers {
+            let trigger = branch.state.stack.last().unwrap();
+            assert_eq!(
+                trigger.source().unwrap().object,
+                branch.object_ref(graveyard)
+            );
+            pass_pair(&mut branch);
+            act(&mut branch, Action::PayResolutionMana { payment: RED });
+            settle(&mut branch);
+            assert!(branch.on_battlefield(graveyard));
+            assert!(branch.keywords(graveyard).contains(Keywords::HASTE));
+        }
+        assert_eq!(branch.object_view(opposing_graveyard).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn copied_spell_damage_triggers_but_simultaneous_death_does_not_register_in_time() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &GRAVEYARD_SPELL_DAMAGE),
+        (named("Opt"), &SWEEP),
+        (named("Negate"), &FORK),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let observer = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let sweep = put(&mut game, p, "Opt", Zone::Hand);
+    cast(&mut game, sweep, None);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(observer).zone, Zone::Graveyard);
+    assert!(game.state.stack.is_empty());
+
+    let shock = put(&mut game, p, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(p.other())));
+    if game.actor() != Some(p) {
+        act(&mut game, Action::Pass);
+    }
+    let fork = put(&mut game, p, "Negate", Zone::Hand);
+    cast(&mut game, fork, Some(Target::Spell(shock)));
+    pass_pair(&mut game);
+    assert!(game.state.stack.last().unwrap().is_copy);
+    pass_pair(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    assert_eq!(
+        game.state.stack.last().unwrap().source().unwrap().id,
+        observer
+    );
+}
+
 fn kill(game: &mut Game, player: Player, victim: CardId) {
     let murder = put(game, player, "Murder", Zone::Hand);
     cast(game, murder, Some(Target::Card(victim)));
@@ -99,6 +241,121 @@ fn damage(game: &mut Game, events: &[DamageEvent]) {
     assert!(!game.advance_replacements(false));
     game.state_based_actions();
     game.prepare_triggers();
+}
+
+#[test]
+fn opposing_damage_triggers_per_dealer_and_recipient_with_frozen_payment_actor() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::MayPayCostsFor {
+                    players: PlayerSet::EventPlayer,
+                    costs: &[ResolutionCost {
+                        mana: ManaCost {
+                            colored: [0; 6],
+                            generic: 1,
+                        },
+                        ..ResolutionCost::FREE
+                    }],
+                    skip: 1,
+                },
+                Instruction::Skip(1),
+                Instruction::LoseLife(PlayerSet::EventPlayer, 1),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(named("Impact Tremors"), &OBSERVER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let ally = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let borrowed = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+    let ally_ref = game.object_ref(ally);
+    let second_ref = game.object_ref(second);
+    let battle_ref = game.object_ref(battle);
+    let borrowed_ref = game.object_ref(borrowed);
+    game.change_controller(borrowed_ref, opponent);
+    game.set_battle_protector(battle_ref, opponent);
+    game.add_counter(battle, CounterKind::Defense, 4);
+    let protected = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    game.state.objects[protected as usize].gained_keywords = Keywords::PROTECTION_EVERYTHING;
+    let hits = [
+        (borrowed, Target::Player(player), 1, false),
+        (borrowed, Target::Player(player), 2, false),
+        (borrowed, Target::Card(ally), 2, false),
+        (borrowed, Target::Card(battle), 1, false),
+        (borrowed, Target::Card(protected), 1, false),
+        (borrowed, Target::Player(opponent), 1, false),
+        (second, Target::Card(ally), 1, true),
+        (ally, Target::Card(second), 2, true),
+    ]
+    .map(|(source, target, amount, combat)| DamageEvent {
+        source: game.damage_source(source),
+        target,
+        amount,
+        preventable: true,
+        combat,
+    });
+    damage(&mut game, &hits);
+    assert_eq!(game.object_view(ally).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(protected).damage, 0);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 3);
+    assert_eq!(game.state.ordering_triggers.len(), 4);
+    let mut rows = Vec::new();
+    for packet in &game.state.ordering_triggers {
+        assert_eq!(packet.controller, player);
+        assert_eq!(packet.event_player, Some(opponent));
+        let event = packet.event_object.as_ref().unwrap();
+        let EventObjectFacts::DamageActorAtEvent(dealer) = event.facts else {
+            panic!("expected a frozen damaging source");
+        };
+        assert_eq!(dealer.controller, opponent);
+        if let Some(receipt) = &packet.damage_received {
+            rows.push((dealer.reference, Some(receipt.recipient), receipt.amount));
+        } else {
+            let receipt = packet.damage_event.unwrap();
+            assert_eq!(receipt.player, player);
+            rows.push((dealer.reference, None, receipt.amount));
+        }
+    }
+    rows.sort_unstable();
+    assert_eq!(
+        rows,
+        [
+            (borrowed_ref, None, 3),
+            (borrowed_ref, Some(ally_ref), 2),
+            (borrowed_ref, Some(battle_ref), 1),
+            (second_ref, Some(ally_ref), 1),
+        ]
+    );
+
+    game.change_controller(borrowed_ref, player);
+    while !game.state.ordering_triggers.is_empty() {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    for number in 0..4 {
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(opponent));
+        if number == 0 {
+            choose(&mut game, |action| {
+                matches!(action, Action::PayResolutionMana { .. })
+            });
+        } else {
+            act(&mut game, Action::DeclineResolutionMana);
+        }
+    }
+    assert_eq!(game.state.players[player.index()].life, 17);
+    assert_eq!(game.state.players[opponent.index()].life, 16);
 }
 
 #[test]
@@ -145,6 +402,219 @@ fn simultaneous_actual_damage_can_trigger_before_its_recipient_dies() {
             .count(),
         1,
     );
+}
+
+#[test]
+fn each_actual_damage_source_uses_its_frozen_controller_and_an_exact_exile_result() {
+    let _rules = fixture_rules::activate(&[(named("Bear Cub"), &PER_SOURCE_DAMAGE_OBSERVER)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(other);
+    let observer = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let first = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.state.objects[first as usize].controller = other;
+    let second = put(&mut game, other, "Goblin Piker", Zone::Battlefield);
+    let friendly = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let zero = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let prevented = put(&mut game, other, "Savannah Lions", Zone::Battlefield);
+    game.state.objects[observer as usize].gained_keywords = Keywords::PROTECTION_WHITE;
+    let exact_recipient = game.object_ref(observer);
+    let land = put(&mut game, other, "Island", Zone::Hand);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    let other_exile = put(&mut game, player, "Divination", Zone::Exile);
+    game.state.land_played = true;
+    game.state.players[player.index()].mana = [0; 6];
+    let hit = |id, amount| DamageEvent {
+        source: game.damage_source(id),
+        target: Target::Card(observer),
+        amount,
+        combat: false,
+        preventable: true,
+    };
+    let first_hit = hit(first, 1);
+    let events = [
+        first_hit,
+        hit(second, 1),
+        hit(first, 2),
+        hit(friendly, 1),
+        hit(zero, 0),
+        hit(prevented, 3),
+    ];
+    game.apply_damage_batch(&events);
+    assert!(!game.advance_replacements(false));
+    game.state.objects[first as usize].controller = player;
+    game.move_object(first, Zone::Graveyard);
+    game.state_based_actions();
+    game.prepare_triggers();
+    assert_eq!(game.object_view(observer).zone, Zone::Graveyard);
+    assert_eq!(game.state.ordering_triggers.len(), 3);
+    let find_trigger = |dealer, triggering_player, amount| {
+        let exact_dealer = events
+            .iter()
+            .find(|event| event.source.object == dealer)
+            .unwrap()
+            .source;
+        let trigger = game
+            .state
+            .ordering_triggers
+            .iter()
+            .find(|trigger| trigger.event_object.as_ref().unwrap().object == exact_dealer.reference)
+            .unwrap();
+        assert_eq!(trigger.event_player, Some(triggering_player));
+        let facts = &trigger.event_object.as_ref().unwrap().facts;
+        assert_eq!(*facts, EventObjectFacts::DamageActorAtEvent(exact_dealer));
+        let damage = trigger.damage_received.as_ref().unwrap();
+        assert_eq!((damage.recipient, damage.amount), (exact_recipient, amount));
+        trigger.id
+    };
+    let first_trigger = find_trigger(first, other, 3);
+    let second_trigger = find_trigger(second, other, 1);
+    let friendly_trigger = find_trigger(friendly, player, 1);
+    act(&mut game, Action::PutTrigger { id: second_trigger });
+    act(
+        &mut game,
+        Action::PutTrigger {
+            id: friendly_trigger,
+        },
+    );
+    assert_eq!(game.state.stack.last().unwrap().id, first_trigger);
+    pass_pair(&mut game);
+
+    assert_eq!(game.actor(), Some(player));
+    assert_eq!(game.object_view(land).zone, Zone::Exile);
+    let saved = game.snapshot();
+    let put_land = Action::ChooseOptional { accept: true };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == put_land)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, put_land);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(land).controller, player);
+    assert_eq!(game.object_view(land).owner, other);
+    assert!(game.state.land_played);
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::ChooseOptional { accept: false });
+    assert_eq!(indexed.object_view(land).zone, Zone::Exile);
+    assert_eq!(game.state.active, other);
+
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(player));
+    let unrelated = game.object_ref(other_exile);
+    reject(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object: unrelated,
+            face: CastFace::Normal,
+        },
+    );
+    let exiled = game.object_ref(spell);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object: exiled,
+            face: CastFace::Normal,
+        },
+    );
+    pay(&mut game);
+    let receipt = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (
+            receipt.caster,
+            receipt.origin,
+            receipt.method,
+            receipt.payment
+        ),
+        (player, Zone::Exile, CastMethod::Free, [0; 6])
+    );
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other_exile).zone, Zone::Exile);
+}
+
+#[test]
+fn random_hand_exile_replays_the_selected_card_without_showing_the_rest_of_the_hand() {
+    let _rules = fixture_rules::activate(&[(named("Bear Cub"), &PER_SOURCE_DAMAGE_OBSERVER)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let observer = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let dealer = put(&mut game, other, "Hill Giant", Zone::Battlefield);
+    let hand = [
+        put(&mut game, other, "Divination", Zone::Hand),
+        put(&mut game, other, "Opt", Zone::Hand),
+    ];
+    let hit = DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Card(observer),
+        amount: 1,
+        combat: false,
+        preventable: true,
+    };
+    damage(&mut game, &[hit]);
+    for card in hand {
+        assert!(
+            !game
+                .observe(player)
+                .objects
+                .iter()
+                .any(|object| object.id == card)
+        );
+    }
+    act(&mut game, Action::Pass);
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(other, game.revision(), index).unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    let [selected] = hand
+        .iter()
+        .copied()
+        .filter(|&card| game.object_view(card).zone == Zone::Exile)
+        .collect::<Vec<_>>()[..]
+    else {
+        panic!("exactly one hand card must be exiled");
+    };
+    let hidden = hand.into_iter().find(|&card| card != selected).unwrap();
+    let observation = game.observe(player);
+    assert!(
+        observation
+            .objects
+            .iter()
+            .any(|object| object.id == selected)
+    );
+    assert!(!observation.objects.iter().any(|object| object.id == hidden));
+    let cast_selected = Action::CastExiledDuringResolution {
+        object: game.object_ref(selected),
+        face: CastFace::Normal,
+    };
+    assert!(game.legal_actions().contains(&cast_selected));
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(selected).zone, Zone::Exile);
+    assert_eq!(decline.object_view(hidden).zone, Zone::Hand);
+
+    act(&mut game, cast_selected);
+    pay(&mut game);
+    let receipt = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!((receipt.caster, receipt.method), (player, CastMethod::Free));
+    assert_eq!(game.object_view(selected).owner, other);
 }
 
 #[test]
@@ -312,4 +782,330 @@ fn a_death_receipt_excludes_and_exiles_both_meld_fronts() {
     assert_eq!(game.object_view(front).zone, Zone::Exile);
     assert_eq!(game.object_view(companion).zone, Zone::Exile);
     assert_eq!(game.object_view(spare).zone, Zone::Battlefield);
+}
+
+const DAMAGE_MULTIPLIER: ReplacementSpec = ReplacementSpec::MultiplyControlledDamage(3);
+const DAMAGE_INCREASE: ReplacementSpec =
+    ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(2);
+
+const INCREASE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_INCREASE)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[DAMAGE_INCREASE],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn mom_damage_replacement_checks_the_dealer_and_recipient() {
+    const MULTIPLIER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_MULTIPLIER)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[DAMAGE_MULTIPLIER],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &MULTIPLIER),
+        (named("Doubling Season"), &INCREASE),
+    ]);
+    let p = Player::P0;
+    for (name, to_self, to_walker, from_creature) in
+        [("Short Bow", 3, 3, 3), ("Doubling Season", 1, 1, 1)]
+    {
+        let mut game = scenario(p);
+        put(&mut game, p, name, Zone::Battlefield);
+        let creature = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+        let battle = put(
+            &mut game,
+            p.other(),
+            "@fixture/siege-front",
+            Zone::Battlefield,
+        );
+        let walker = put(
+            &mut game,
+            p.other(),
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        game.add_counter(battle, CounterKind::Defense, 10);
+        game.set_battle_protector(game.object_ref(battle), p);
+        game.add_counter(walker, CounterKind::Loyalty, 10);
+        let spell = put(&mut game, p, "Shock", Zone::Stack);
+        let source = game.damage_source(spell);
+        for target in [
+            Target::Card(creature),
+            Target::Card(battle),
+            Target::Card(walker),
+            Target::Player(p),
+            Target::Player(p.other()),
+        ] {
+            game.apply_damage_batch(&[DamageEvent {
+                source,
+                target,
+                amount: 1,
+                combat: false,
+                preventable: true,
+            }]);
+            assert!(!game.advance_replacements(false));
+        }
+        assert_eq!(game.object_view(creature).damage, 3);
+        assert_eq!(game.counter_count(battle, CounterKind::Defense), 7);
+        assert_eq!(
+            game.counter_count(walker, CounterKind::Loyalty),
+            10 - to_walker
+        );
+        assert_eq!(game.state.players[p.index()].life, 20 - to_self);
+        assert_eq!(game.state.players[p.other().index()].life, 17);
+
+        let source = game.damage_source(creature);
+        game.apply_damage_batch(&[DamageEvent {
+            source,
+            target: Target::Player(p.other()),
+            amount: 1,
+            combat: true,
+            preventable: true,
+        }]);
+        assert!(!game.advance_replacements(false));
+        assert_eq!(
+            game.state.players[p.other().index()].life,
+            17 - from_creature
+        );
+    }
+}
+
+#[test]
+fn mom_creature_or_battle_spell_can_be_countered() {
+    const COUNTER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
+                kinds: 1 | BATTLE_KIND,
+                excluded: 0,
+            })),
+            &[Instruction::Counter],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Negate"), &COUNTER)]);
+    let p = Player::P0;
+    for (name, legal) in [
+        ("Grizzly Bears", true),
+        ("@fixture/siege-front", true),
+        ("Short Bow", false),
+    ] {
+        let mut game = scenario(p);
+        let spell = put(&mut game, p, name, Zone::Hand);
+        let counter = put(&mut game, p.other(), "Negate", Zone::Hand);
+        cast(&mut game, spell, None);
+        if game.actor() != Some(p.other()) {
+            act(&mut game, Action::Pass);
+        }
+        if legal {
+            cast(&mut game, counter, Some(Target::Spell(spell)));
+            settle(&mut game);
+            assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+        } else {
+            reject(&mut game, Action::AnnounceCast { card: counter });
+        }
+    }
+}
+
+#[test]
+fn mom_damage_from_two_groups_to_one_recipient_is_one_event() {
+    const TARGET: TargetSpec = TargetSpec::one(TargetRule::Player {
+        opponent_only: true,
+    });
+    const DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[TARGET, TARGET]),
+            &[Instruction::DamageByGroup { first: 4, other: 1 }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (named("Doubling Season"), &INCREASE),
+        (named("Opt"), &DAMAGE),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Doubling Season", Zone::Battlefield);
+    let spell = put(&mut game, p, "Opt", Zone::Hand);
+    announce(&mut game, spell, &[Target::Player(p.other()); 2]);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 13);
+}
+
+#[test]
+fn mom_turn_damage_increase_applies_to_both_players_and_battles() {
+    const TURN_DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::IncreaseDamageToPlayersOrBattlesThisTurn(2)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Opt"), &TURN_DAMAGE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Opt", Zone::Hand);
+    let attacker = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let ordinary = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let battle = put(
+        &mut game,
+        p.other(),
+        "@fixture/siege-front",
+        Zone::Battlefield,
+    );
+    game.add_counter(battle, CounterKind::Defense, 10);
+    game.set_battle_protector(game.object_ref(battle), p);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(
+        game.observe(p.other())
+            .player_or_battle_damage_increases
+            .len(),
+        1
+    );
+
+    for target in [
+        Target::Player(p),
+        Target::Player(p.other()),
+        Target::Card(battle),
+        Target::Card(ordinary),
+    ] {
+        game.apply_damage_batch(&[DamageEvent {
+            source: game.damage_source(attacker),
+            target,
+            amount: 1,
+            combat: true,
+            preventable: true,
+        }]);
+        assert!(!game.advance_replacements(false));
+    }
+    assert_eq!(game.state.players[p.index()].life, 17);
+    assert_eq!(game.state.players[p.other().index()].life, 17);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 7);
+    assert_eq!(game.object_view(ordinary).damage, 1);
+
+    let turn = game.state.turn;
+    for _ in 0..32 {
+        if game.state.turn != turn {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    assert_ne!(game.state.turn, turn);
+    assert!(game.observe(p).player_or_battle_damage_increases.is_empty());
+}
+
+#[test]
+fn color_filtered_shield_tracks_live_creatures_and_expires_at_cleanup() {
+    const SHIELD: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::PlayerHexproofThisTurn,
+                Instruction::GrantPermanentsThisTurn(Keywords::HEXPROOF),
+                Instruction::PreventControlledCreatureDamageFromColorsThisTurn(4 | 8),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &SHIELD)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let creature = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let to_lose = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let to_gain = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+        let walker = put(
+            &mut game,
+            player,
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 10);
+        let red = put(&mut game, opponent, "Shock", Zone::Exile);
+        let black = put(&mut game, player, "Corrupted Conviction", Zone::Exile);
+        let blue = put(&mut game, opponent, "Negate", Zone::Exile);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        let shields = game.observe(opponent).creature_damage_shields;
+        assert_eq!(shields.len(), 1);
+        assert_eq!(
+            shields[0].scope,
+            CreatureDamageShieldScope::ControlledCreaturesFromColors(4 | 8)
+        );
+        let gained = game.object_ref(to_gain);
+        let lost = game.object_ref(to_lose);
+        game.change_controller(gained, player);
+        game.change_controller(lost, opponent);
+        assert!(game.keywords(creature).contains(Keywords::HEXPROOF));
+        assert!(!game.keywords(to_gain).contains(Keywords::HEXPROOF));
+
+        let hit = |game: &mut Game, source, target, preventable| {
+            game.apply_damage_batch(&[DamageEvent {
+                source: game.damage_source(source),
+                target,
+                amount: 1,
+                combat: false,
+                preventable,
+            }]);
+            assert!(!game.advance_replacements(false));
+        };
+        for (source, target, preventable) in [
+            (red, Target::Card(creature), true),
+            (black, Target::Card(to_gain), true),
+            (blue, Target::Card(creature), true),
+            (red, Target::Card(to_lose), true),
+            (red, Target::Card(to_gain), false),
+            (red, Target::Card(walker), true),
+            (red, Target::Player(player), true),
+        ] {
+            hit(&mut game, source, target, preventable);
+        }
+        for card in [creature, to_lose, to_gain] {
+            assert_eq!(game.object_view(card).damage, 1);
+        }
+        assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 9);
+        assert_eq!(game.state.players[player.index()].life, 19);
+
+        let turn = game.state.turn;
+        for _ in 0..32 {
+            if game.state.turn != turn {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(
+                    action,
+                    Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+                )
+            });
+        }
+        assert_ne!(game.state.turn, turn);
+        assert!(game.observe(player).creature_damage_shields.is_empty());
+        assert!(!game.keywords(creature).contains(Keywords::HEXPROOF));
+        hit(&mut game, red, Target::Card(creature), true);
+        assert_eq!(game.object_view(creature).damage, 1);
+    }
 }

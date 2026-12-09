@@ -10,6 +10,7 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) creature_card_arrivals: [u64; 2],
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
+    pub(super) permanent_put_into_graveyard: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -50,6 +51,8 @@ impl ZoneChangeTurnHistory {
 pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
     damage_sources: [Vec<ObjectRef>; 2],
+    activated_permanents: Vec<ObjectRef>,
+    plus_one_counter_recipients: [bool; 2],
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -61,11 +64,23 @@ impl TurnEventHistory {
                 .iter()
                 .map(|rows| std::mem::size_of_val(rows.as_slice()))
                 .sum::<usize>()
+            + std::mem::size_of_val(self.activated_permanents.as_slice())
     }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn opponent_cast_spell_with_any_color(
+        &self,
+        player: Player,
+        colors: &[crate::cards::ChoiceColor],
+    ) -> bool {
+        let cast = self.state.players[player.other().index()]
+            .turn_facts
+            .cast_spell_colors;
+        colors.iter().any(|color| cast & (1 << color.index()) != 0)
+    }
+
     fn turn_event_history_mut(&mut self) -> &mut TurnEventHistory {
         Arc::make_mut(
             self.state
@@ -96,9 +111,11 @@ impl Game {
         let owner = card.owner;
         let creature_card =
             before.zone != Zone::Graveyard && card.is_card() && self.is_creature(id);
-        let artifact_permanent = before.zone == Zone::Battlefield && before.kinds & 16 != 0;
-        if creature_card || artifact_permanent {
+        let permanent = before.zone == Zone::Battlefield;
+        let artifact_permanent = permanent && before.kinds & 16 != 0;
+        if creature_card || permanent {
             let history = &mut self.turn_event_history_mut().zone_changes;
+            history.permanent_put_into_graveyard |= permanent;
             if creature_card {
                 history.record_creature_card_arrival(owner);
             }
@@ -106,6 +123,44 @@ impl Game {
                 history.record_artifact_permanent_arrival();
             }
         }
+    }
+
+    pub(super) fn plus_one_counter_recipients(&self) -> [bool; 2] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or([false; 2], |history| history.plus_one_counter_recipients)
+    }
+
+    pub(super) fn record_plus_one_counter_recipient(&mut self, player: Player) {
+        if !self.plus_one_counter_recipients()[player.index()] {
+            self.turn_event_history_mut().plus_one_counter_recipients[player.index()] = true;
+        }
+    }
+
+    pub(super) fn record_permanent_activation(&mut self, object: ObjectRef) {
+        if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+            return;
+        }
+        let position = self
+            .state
+            .turn_event_history
+            .as_ref()
+            .map_or(Err(0), |history| {
+                history.activated_permanents.binary_search(&object)
+            });
+        if let Err(position) = position {
+            self.turn_event_history_mut()
+                .activated_permanents
+                .insert(position, object);
+        }
+    }
+
+    pub(super) fn permanent_activated_this_turn(&self, object: ObjectRef) -> bool {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .is_some_and(|history| history.activated_permanents.binary_search(&object).is_ok())
     }
 
     pub(super) fn record_damage_source_this_turn(&mut self, source: DamageSource) {
@@ -148,6 +203,9 @@ pub struct TurnFactsView {
     pub main_phases_started: u8,
     #[serde(skip_serializing_if = "is_zero_kinds")]
     pub cast_card_kinds: u16,
+    /// Union of the effective colors of spells this player finished casting.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub cast_spell_colors: u8,
     /// Human and legendary creature casts, each capped at two.
     #[serde(skip_serializing_if = "no_qualified_creature_casts")]
     pub qualified_creature_casts: [u8; 2],
@@ -275,6 +333,23 @@ impl Game {
                 })
     }
 
+    pub(super) fn spells_cast_with_creature_type(&self, player: Player, subtype: &str) -> u64 {
+        self.state
+            .creature_type_casts
+            .iter()
+            .flat_map(|casts| casts.iter())
+            .filter(|cast| {
+                cast.controller == player
+                    && cast
+                        .subtypes
+                        .as_deref()
+                        .copied()
+                        .unwrap_or_default()
+                        .has(cast.card, subtype)
+            })
+            .count() as u64
+    }
+
     pub(super) fn record_creature_type_cast(
         &mut self,
         event: &CastPaymentEvent,
@@ -334,7 +409,8 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
         | TriggerCondition::ManaSpentBelowValue(event)
-        | TriggerCondition::ManaSpent { event, .. } => condition_uses_facts(*event),
+        | TriggerCondition::ManaSpent { event, .. }
+        | TriggerCondition::CreatureManaSpent { event, .. } => condition_uses_facts(*event),
         _ => false,
     }
 }
@@ -375,6 +451,12 @@ impl Game {
             let controller = object.controller;
             let subtypes = self.granted_subtypes(id);
             let zombie = subtypes.has(object.card, "Zombie");
+            let kinds = self.current_kinds(id);
+            let (creature_types, entered_creature_types) = if kinds & (1 | 128) != 0 {
+                entry_history::EntryCreatureTypes::capture(object.card, subtypes)
+            } else {
+                Default::default()
+            };
             facts[controller.index()].hero_entered |= subtypes.has(object.card, "Hero");
             // Registration predates the full simultaneous entry. Freeze the
             // actual controller now that continuous control has settled.
@@ -386,16 +468,14 @@ impl Game {
             {
                 entry.controller = controller;
                 entry.zombie = zombie;
+                entry.creature_types = creature_types;
                 entry.equipment_or_spacecraft = subtypes.has(object.card, "Equipment")
                     || subtypes.has(object.card, "Spacecraft");
             }
-            let kinds = self.current_kinds(id);
             let face_down = self.is_face_down(event.after);
             facts[controller.index()].face_down_entry_or_turn_up |= face_down;
             facts[controller.index()].face_down_creature_entered |= face_down && kinds & 1 != 0;
-            if kinds & (1 | 128) != 0 {
-                entered_types[controller.index()].union(subtypes.creature_type_set(object.card));
-            }
+            entered_types[controller.index()].union(entered_creature_types);
             facts[controller.index()].artifact_entered |= kinds & 16 != 0;
             if kinds & 2 != 0 {
                 let count = &mut self.state.players[controller.index()].lands_entered_this_turn;

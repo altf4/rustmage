@@ -1,5 +1,6 @@
 //! Owned non-targeted effect choices and private resolution-cost payments.
 use super::*;
+use crate::cards::TransformationFilter;
 use ability_world::CharacteristicWorld;
 /// The chosen quantity and exact recipients survive interruptible draws.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -216,6 +217,37 @@ impl Game {
         }
         if choice.kind == EffectChoiceKind::KeepSharedCreatureTypes {
             return self.keep_shared_type_candidate(choice, object);
+        }
+        if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return item.controller == player
+                && self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && item.event_object.as_ref().is_some_and(|event| {
+                    matches!(event.facts, EventObjectFacts::CombatDamageCohort { .. })
+                        && (event.object == object
+                            || event.semantic_objects.as_ref().is_some_and(|objects| {
+                                objects.contains(&DamageSourceRef::Object(object))
+                            }))
+                });
+        }
+        if let EffectChoiceKind::TransformPermanent(filter)
+        | EffectChoiceKind::OrderTransformations(filter) = choice.kind
+        {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return self.transformation_candidate(item, object, filter)
+                && match choice.kind {
+                    EffectChoiceKind::TransformPermanent(_) => item.controller == player,
+                    _ => {
+                        self.state.objects[object.card as usize].controller == player
+                            && !choice.selected[player.index()].contains(&object)
+                    }
+                };
+        }
+        if let EffectChoiceKind::AttemptTransformPermanent(filter) = choice.kind {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return item.controller == player
+                && self.transformation_filter_matches(item, object, filter);
         }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
             let card = &self.state.objects[object.card as usize];
@@ -458,6 +490,12 @@ impl Game {
             }
             _ => None,
         };
+        if let EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds } = choice.kind {
+            return self.graveyard_return_kind_matches(object, kinds)
+                && !choice.selected[player.index()]
+                    .iter()
+                    .any(|prior| self.state.objects[prior.card as usize].owner == o.owner);
+        }
         if let Some((kinds, subtype)) = graveyard_filter {
             return o.zone == Zone::Graveyard
                 && o.owner == player
@@ -599,7 +637,7 @@ impl Game {
                     .is_some_and(|receipts| receipts.binary_search(&object).is_ok());
         }
         if let EffectChoiceKind::LandCards { maximum, .. } = choice.kind.payment_kind() {
-            return o.owner == player
+            return self.land_selection_owner(player) == Some(o.owner)
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && self.land_selection_zone(o.zone)
@@ -1022,6 +1060,22 @@ impl Game {
             None,
         )
     }
+    pub(super) fn start_transform_order(
+        &mut self,
+        item: &SpellView,
+        filter: TransformationFilter,
+    ) -> bool {
+        self.start_effect_choice_inner(
+            item,
+            EffectChoiceKind::OrderTransformations(filter),
+            PlayerSet::Each,
+            evidence::cost(0).filter,
+            u32::MAX,
+            None,
+            false,
+            None,
+        )
+    }
     pub(super) fn start_counter_distribution(
         &mut self,
         item: &SpellView,
@@ -1272,6 +1326,42 @@ impl Game {
         )
     }
 
+    fn graveyard_return_kind_matches(&self, object: ObjectRef, kinds: u16) -> bool {
+        let o = &self.state.objects[object.card as usize];
+        self.object_ref(object.card) == object
+            && o.zone == Zone::Graveyard
+            && o.is_card()
+            && self.current_kinds(object.card) & kinds != 0
+    }
+
+    pub(super) fn start_graveyard_return_from_each(
+        &mut self,
+        item: &SpellView,
+        kinds: u16,
+    ) -> bool {
+        let kinds = kinds & crate::cards::PERMANENT_KINDS;
+        let mut eligible = [false; 2];
+        for (id, object) in self.state.objects.iter().enumerate() {
+            if !eligible[object.owner.index()]
+                && self.graveyard_return_kind_matches(self.object_ref(id as CardId), kinds)
+            {
+                eligible[object.owner.index()] = true;
+            }
+        }
+        let amount: u32 = eligible.into_iter().map(u32::from).sum();
+        amount != 0
+            && self.start_effect_choice_inner(
+                item,
+                EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds },
+                PlayerSet::Controller,
+                evidence::cost(0).filter,
+                amount,
+                None,
+                false,
+                None,
+            )
+    }
+
     fn graveyard_return_allows_either_owner(&self) -> bool {
         self.state.resolving.as_ref().is_some_and(|resolution| {
             matches!(
@@ -1414,6 +1504,9 @@ impl Game {
         let movements = choice.selected[player.index()]
             .iter()
             .filter(|r| {
+                if let EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds } = choice.kind {
+                    return self.graveyard_return_kind_matches(**r, kinds);
+                }
                 self.object_ref(r.card) == **r
                     && self.state.objects[r.card as usize].zone == Zone::Graveyard
                     && (self.state.objects[r.card as usize].owner == player || either_owner)
@@ -1437,6 +1530,7 @@ impl Game {
             matches!(
                 resolution.program.get(resolution.pc.saturating_sub(1)),
                 Some(Instruction::ChooseOwnGraveyardLandReturn { .. })
+                    | Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. })
             )
         })
     }
@@ -1444,16 +1538,42 @@ impl Game {
     fn land_selection_zone(&self, zone: Zone) -> bool {
         let resolution = self.state.resolving.as_ref().unwrap();
         match resolution.program.get(resolution.pc.saturating_sub(1)) {
-            Some(Instruction::ChooseOwnGraveyardLandReturn { .. }) => zone == Zone::Graveyard,
+            Some(Instruction::ChooseOwnGraveyardLandReturn { .. })
+            | Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. }) => {
+                zone == Zone::Graveyard
+            }
             Some(Instruction::PutHandLands { .. }) => zone == Zone::Hand,
             _ => matches!(zone, Zone::Hand | Zone::Graveyard),
         }
     }
 
+    fn land_selection_owner(&self, player: Player) -> Option<Player> {
+        let resolution = self.state.resolving.as_ref().unwrap();
+        if matches!(
+            resolution.program.get(resolution.pc.saturating_sub(1)),
+            Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. })
+        ) {
+            resolution.item.targets.iter().find_map(|bound| {
+                if bound.group == resolution.target_group
+                    && let Target::Player(owner) = bound.target
+                {
+                    Some(owner)
+                } else {
+                    None
+                }
+            })
+        } else {
+            Some(player)
+        }
+    }
+
     pub(super) fn start_graveyard_land_return(&mut self, item: &SpellView, tapped: bool) -> bool {
+        let Some(owner) = self.land_selection_owner(item.controller) else {
+            return false;
+        };
         if !self.state.objects.iter().any(|object| {
             object.zone == Zone::Graveyard
-                && object.owner == item.controller
+                && object.owner == owner
                 && object.is_card()
                 && object.card.is_land()
         }) {
@@ -1573,7 +1693,7 @@ impl Game {
                     choice.discarded.as_ref().unwrap().contains(reference)
                         && self.current_kinds(reference.card) & 2 != 0
                 } else {
-                    object.owner == player
+                    self.land_selection_owner(player) == Some(object.owner)
                         && self.land_selection_zone(object.zone)
                         && object.card.is_land()
                 });
@@ -1852,6 +1972,7 @@ impl Game {
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                 | EffectChoiceKind::TapAnyUntappedPermanents
+                | EffectChoiceKind::BottomHandRememberCount
                 | EffectChoiceKind::SacrificeAsCost
         ) {
             self.state.resolving.as_mut().unwrap().moved_count = Some(0);
@@ -2069,6 +2190,9 @@ impl Game {
                 amount.min(u32::try_from(available).capacity("choice count exhausted"))
             };
         }
+        if matches!(kind, EffectChoiceKind::OrderTransformations(_)) {
+            choice.amount = choice.required.iter().sum();
+        }
         self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
         self.advance_effect_choice()
     }
@@ -2233,6 +2357,58 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
+    fn advance_transform_order(&mut self) -> bool {
+        // CR 613.7m. The battlefield stays fixed until all controllers have
+        // ordered the timestamps of the exact objects they control.
+        let active = self.state.active;
+        for player in [active, active.other()] {
+            let choice = self
+                .state
+                .resolving
+                .as_ref()
+                .unwrap()
+                .choice
+                .as_ref()
+                .unwrap();
+            let index = player.index();
+            let remaining = choice.required[index] as usize - choice.selected[index].len();
+            if remaining > 1 {
+                self.state.pending = Pending::EffectChoice { player };
+                return true;
+            }
+            if remaining == 1 {
+                let object = (0..self.state.objects.len())
+                    .map(|id| self.object_ref(id as CardId))
+                    .find(|&object| self.effect_choice_candidate(choice, player, object))
+                    .expect("last transformation timestamp candidate");
+                self.state
+                    .resolving
+                    .as_mut()
+                    .unwrap()
+                    .choice
+                    .as_mut()
+                    .unwrap()
+                    .selected[index]
+                    .push(object);
+            }
+        }
+        let choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .take()
+            .unwrap();
+        let objects: Vec<_> = choice.selected[active.index()]
+            .iter()
+            .chain(&choice.selected[active.other().index()])
+            .copied()
+            .collect();
+        self.transform_permanents(&objects);
+        false
+    }
+
     pub(super) fn advance_effect_choice(&mut self) -> bool {
         if self
             .state
@@ -2265,6 +2441,9 @@ impl Game {
             .choice
             .as_ref()
             .unwrap();
+        if matches!(choice.kind, EffectChoiceKind::OrderTransformations(_)) {
+            return self.advance_transform_order();
+        }
         if let Some(draw) = &choice.discard_draw {
             for player in [self.state.active, self.state.active.other()] {
                 if draw.players[player.index()]
@@ -2307,7 +2486,12 @@ impl Game {
             };
             return true;
         }
-        if let EffectChoiceKind::GraveyardCreatures { maximum, .. } = choice.kind.payment_kind() {
+        let graveyard_return_limit = match choice.kind.payment_kind() {
+            EffectChoiceKind::GraveyardCreatures { maximum, .. } => Some(maximum),
+            EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. } => Some(choice.amount),
+            _ => None,
+        };
+        if let Some(maximum) = graveyard_return_limit {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[player.index()].len() >= maximum as usize {
                 self.finish_graveyard_return_selection();
@@ -2381,6 +2565,22 @@ impl Game {
             let excluded = choice.selected[controller.other().index()].first().copied();
             return self.offer_free_casts_after_exclusion(controller, excluded, maximum_casts);
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::TransformPermanent(_)
+                | EffectChoiceKind::AttemptTransformPermanent(_)
+        ) {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            let selected = choice.selected[item.controller.index()]
+                .first()
+                .copied()
+                .filter(|&object| self.can_transform_in_resolution(item, object));
+            self.state.resolving.as_mut().unwrap().choice = None;
+            if let Some(object) = selected {
+                self.transform_permanent(object);
+            }
+            return false;
+        }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             let selected = choice.selected[player.index()].first().copied();
@@ -2450,48 +2650,7 @@ impl Game {
             choice.kind.payment_kind(),
             EffectChoiceKind::HandToTop | EffectChoiceKind::BottomHand
         ) {
-            let choice = self
-                .state
-                .resolving
-                .as_mut()
-                .unwrap()
-                .choice
-                .take()
-                .unwrap();
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
-            let ids: Vec<_> = choice.selected[player.index()]
-                .iter()
-                .map(|r| r.card)
-                .collect();
-            if !ids.is_empty() {
-                self.obscure_private_hand_selection(player);
-            }
-            let bottom = choice.kind == EffectChoiceKind::BottomHand;
-            let prior_top = bottom.then(|| self.public_library_top(player)).flatten();
-            self.forget_library_top(player);
-            let events = self.move_objects_raw(&ids, Zone::Library);
-            if bottom {
-                let library = &mut self.state.players[player.index()].library;
-                for event in events
-                    .iter()
-                    .rev()
-                    .filter(|e| e.moved && e.destination == Zone::Library)
-                {
-                    let position = library
-                        .iter()
-                        .position(|&id| id == event.after.card)
-                        .unwrap();
-                    let id = library.remove(position);
-                    library.insert(0, id);
-                }
-                if let Some(prior) = prior_top
-                    && self.top_library_card(player) == Some(prior.card)
-                    && self.object_ref(prior.card) == prior
-                {
-                    self.remember_library_top(player, prior);
-                }
-            }
-            self.finish_zone_events(&events, &[]);
+            self.finish_hand_library_choice();
             return false;
         }
         if matches!(
@@ -2846,6 +3005,7 @@ impl Game {
         if matches!(
             choice.kind.payment_kind(),
             EffectChoiceKind::ReturnToHand
+                | EffectChoiceKind::ReturnCombatDamageContributor
                 | EffectChoiceKind::ReturnToHandCounting
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHand { .. }
@@ -3365,6 +3525,57 @@ impl Game {
             }
             self.finish_zone_events(&events, &[]);
         }
+    }
+
+    pub(super) fn finish_hand_library_choice(&mut self) {
+        let choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .take()
+            .unwrap();
+        let player = self.state.resolving.as_ref().unwrap().item.controller;
+        let ids: Vec<_> = choice.selected[player.index()]
+            .iter()
+            .map(|r| r.card)
+            .collect();
+        if ids.is_empty() {
+            return;
+        }
+        self.obscure_private_hand_selection(player);
+        let bottom = choice.kind.payment_kind() == EffectChoiceKind::BottomHand;
+        let prior_top = bottom.then(|| self.public_library_top(player)).flatten();
+        self.forget_library_top(player);
+        let events = self.move_objects_raw(&ids, Zone::Library);
+        if bottom {
+            let library = &mut self.state.players[player.index()].library;
+            let mut moved = 0;
+            for event in events
+                .iter()
+                .rev()
+                .filter(|e| e.moved && e.destination == Zone::Library)
+            {
+                let position = library
+                    .iter()
+                    .position(|&id| id == event.after.card)
+                    .unwrap();
+                let id = library.remove(position);
+                library.insert(0, id);
+                moved += 1;
+            }
+            if choice.kind == EffectChoiceKind::BottomHandRememberCount {
+                self.state.resolving.as_mut().unwrap().moved_count = Some(moved);
+            }
+            if let Some(prior) = prior_top
+                && self.top_library_card(player) == Some(prior.card)
+                && self.object_ref(prior.card) == prior
+            {
+                self.remember_library_top(player, prior);
+            }
+        }
+        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn finish_sacrifice_selection(&mut self) {

@@ -53,6 +53,44 @@ const OPPOSING_ENTRY: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const EXILE_CARD_CHECK_KIND: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost::ZERO,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds: 0,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        program: &[
+            Instruction::IfTargetCardKinds {
+                group: 0,
+                kinds: 1,
+                skip: 3,
+            },
+            Instruction::ExileAllTargets,
+            Instruction::CreateTokens {
+                token: Card::from_catalogue_id(5255),
+                amount: 1,
+                tapped: false,
+            },
+            Instruction::Skip(1),
+            Instruction::ExileAllTargets,
+        ],
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
@@ -65,6 +103,98 @@ fn copies(game: &Game, player: Player) -> Vec<ObjectView> {
         .into_iter()
         .filter(|object| object.is_token() && object.zone == Zone::Battlefield)
         .collect()
+}
+
+#[test]
+fn a_graveyard_target_keeps_its_kind_when_the_exile_is_redirected_or_prevented() {
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+            zone_replacements::TEST_REDIRECT_EXILE_TO_BATTLEFIELD.with(|rule| rule.set(None));
+        }
+    }
+
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &EXILE_CARD_CHECK_KIND)]);
+    let player = Player::P0;
+    let mut start = scenario(player);
+    let source = put(&mut start, player, "Hill Giant", Zone::Battlefield);
+    let bear = put(&mut start, player.other(), "Grizzly Bears", Zone::Graveyard);
+    let land = put(&mut start, player, "Forest", Zone::Graveyard);
+
+    let activate = |game: &mut Game, target| {
+        act(
+            game,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(game);
+        }
+        assert_eq!(game.state.stack.len(), 1);
+    };
+
+    let mut noncreature = start.clone();
+    activate(&mut noncreature, land);
+    pass_pair(&mut noncreature);
+    assert_eq!(noncreature.object_view(land).zone, Zone::Exile);
+    assert!(copies(&noncreature, player).is_empty());
+
+    activate(&mut start, bear);
+    let expected = start.object_ref(bear);
+    let mut stale = start.clone();
+    stale.move_object(bear, Zone::Exile);
+    stale.move_object(bear, Zone::Graveyard);
+    assert_ne!(stale.object_ref(bear), expected);
+    pass_pair(&mut stale);
+    assert_eq!(stale.object_view(bear).zone, Zone::Graveyard);
+    assert!(copies(&stale, player).is_empty());
+
+    for destination in [Zone::Exile, Zone::Battlefield, Zone::Graveyard] {
+        let _reset = Reset;
+        let mut game = start.clone();
+        match destination {
+            Zone::Battlefield => {
+                zone_replacements::TEST_REDIRECT_EXILE_TO_BATTLEFIELD
+                    .with(|rule| rule.set(Some(expected)));
+            }
+            Zone::Graveyard => {
+                zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(Some(expected)));
+            }
+            Zone::Exile => (),
+            _ => unreachable!(),
+        }
+        game.state.zone_rules.get_or_insert_default();
+        act(&mut game, Action::Pass);
+        let saved = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(player.other(), game.revision(), index)
+            .unwrap();
+        act(&mut game, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&saved).unwrap();
+        assert_eq!(indexed.snapshot(), saved);
+        assert_eq!(game.object_view(bear).zone, destination);
+        assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+        let tokens = copies(&game, player);
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0].controller, player);
+    }
 }
 
 #[test]

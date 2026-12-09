@@ -34,6 +34,44 @@ const MUTANT_OBSERVER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const SELF_OR_GOBLIN: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies("Goblin"),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+const EXCLUSION_SWEEP: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::End,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DestroyOtherPermanentsExcept {
+            kinds: 2 | 16,
+            subtype: "Elf",
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const EXCLUSION_OBSERVER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::PermanentDiesBatch {
+            kinds: 1 | 32,
+            relation: CastRelation::Any,
+            other: false,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -95,6 +133,179 @@ fn change_type(g: &mut Game, id: CardId, kinds: AnimationTypeMode, types: Animat
         },
         kinds,
     );
+}
+
+#[test]
+fn a_dying_source_observes_itself_and_each_other_currently_controlled_nontoken_subtype() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SELF_OR_GOBLIN),
+        (Card::from_name("Day of Judgment").unwrap(), &SWEEP),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let controlled_creature = put(&mut game, player, "Goblin Boarders", Zone::Battlefield);
+    let controlled_kindred = put(&mut game, opponent, "Firdoch Core", Zone::Battlefield);
+    let opposed_creature = put(&mut game, player, "Goblin Boarders", Zone::Battlefield);
+    game.change_controller(game.object_ref(controlled_kindred), player);
+    game.change_controller(game.object_ref(opposed_creature), opponent);
+    let kindred = game.object_view(controlled_kindred);
+    assert!(!kindred.is_creature() && kindred.has_subtype("Goblin"));
+    assert_ne!(kindred.owner, kindred.controller);
+
+    let goblin = game.object_view(controlled_creature).card;
+    let groups = [Card::GrizzlyBears, goblin].map(|token| TokenGroupView {
+        token,
+        amount: 1,
+        tapped: false,
+    });
+    let recipes = groups.map(|group| Some(CopyRecipe::new(group.token)));
+    let copies = game.create_copy_groups_inner(player, &groups, &recipes, None);
+    assert_eq!(copies.len(), 2);
+    assert!(!game.advance_entries());
+    let source_token = copies[0];
+    let goblin_token = copies[1];
+    assert!(game.object_view(source_token.card).is_token());
+    assert!(game.object_view(goblin_token.card).is_token());
+    assert!(game.object_view(goblin_token.card).has_subtype("Goblin"));
+    assert!(!game.object_view(source).has_subtype("Goblin"));
+    assert!(!game.object_view(source_token.card).has_subtype("Goblin"));
+
+    let source_refs = [game.object_ref(source), source_token];
+    let other_refs = [game.object_ref(controlled_creature), kindred.reference];
+    let sweep = put(&mut game, player, "Day of Judgment", Zone::Hand);
+    cast(&mut game, sweep, None);
+    act(&mut game, Action::Pass);
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(opponent, game.revision(), index)
+        .unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(indexed.snapshot(), saved);
+
+    for source_ref in source_refs {
+        let packets = packets(&game, source_ref.card);
+        assert_eq!(packets.len(), 3);
+        for reference in [source_ref, other_refs[0], other_refs[1]] {
+            assert_eq!(
+                packets
+                    .iter()
+                    .filter(|packet| {
+                        packet.controller == player
+                            && packet.source.unwrap().object == source_ref
+                            && packet.event_object.as_ref().unwrap().object == reference
+                    })
+                    .count(),
+                1,
+                "exact departure {reference:?}",
+            );
+        }
+    }
+    drain(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 26);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+}
+
+#[test]
+fn destroy_exclusions_use_live_types_and_only_spare_the_original_source() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Impact Tremors").unwrap(), &EXCLUSION_SWEEP),
+        (
+            Card::from_name("Phyrexian Arena").unwrap(),
+            &EXCLUSION_OBSERVER,
+        ),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let source_ref = game.object_ref(source);
+    let observer = put(&mut game, player, "Phyrexian Arena", Zone::Battlefield);
+    let creature = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let shielded = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    game.set_counters(shielded, Counters::of(CounterKind::Shield, 1));
+    let artifact_creature = put(&mut game, player, "Gingerbrute", Zone::Battlefield);
+    let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    let elf = put(&mut game, opponent, "Llanowar Elves", Zone::Battlefield);
+    let kindred = put(&mut game, player, "Morcant's Eyes", Zone::Battlefield);
+    assert!(!game.object_view(kindred).is_creature());
+    assert!(game.object_view(kindred).has_subtype("Elf"));
+    let new_artifact = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    game.change_object_form(
+        game.object_ref(new_artifact),
+        AnimationSpec {
+            artifact: true,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: None,
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::EndOfTurn,
+        },
+        AnimationTypeMode::AddCreature,
+    );
+    assert_eq!(game.object_view(new_artifact).kinds & 16, 16);
+
+    let mut returned = game.clone();
+    returned.move_object(source, Zone::Exile);
+    returned.move_object(source, Zone::Battlefield);
+    assert_ne!(returned.object_ref(source), source_ref);
+    for (mut branch, source_survives) in [(game, true), (returned, false)] {
+        let mut destroyed = vec![branch.object_ref(observer), branch.object_ref(creature)];
+        if !source_survives {
+            destroyed.push(branch.object_ref(source));
+        }
+        act(&mut branch, Action::Pass);
+        let saved = branch.snapshot();
+        let index = branch
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = branch.clone();
+        indexed
+            .apply_index(opponent, branch.revision(), index)
+            .unwrap();
+        act(&mut branch, Action::Pass);
+        assert_eq!(branch.snapshot(), indexed.snapshot());
+        indexed.restore(&saved).unwrap();
+        assert_eq!(indexed.snapshot(), saved);
+
+        let packets = packets(&branch, observer);
+        assert_eq!(packets.len(), 1);
+        let event = packets[0].event_object.as_ref().unwrap();
+        let subjects = event.semantic_objects.as_ref().unwrap();
+        for reference in destroyed {
+            assert!(
+                event.object == reference || subjects.contains(&DamageSourceRef::Object(reference))
+            );
+            assert_eq!(branch.object_view(reference.card).zone, Zone::Graveyard);
+        }
+        assert_eq!(branch.on_battlefield(source), source_survives);
+        for id in [
+            shielded,
+            artifact_creature,
+            land,
+            elf,
+            kindred,
+            new_artifact,
+        ] {
+            assert!(branch.on_battlefield(id));
+        }
+        assert_eq!(branch.counter_count(shielded, CounterKind::Shield), 0);
+        drain(&mut branch);
+        assert_eq!(branch.state.players[player.index()].life, 21);
+    }
 }
 
 #[test]

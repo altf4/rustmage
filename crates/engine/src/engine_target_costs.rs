@@ -222,7 +222,7 @@ impl Game {
                 if let Some(threshold) = self.target_evidence_threshold(&choice) {
                     choice.lock_target_evidence(threshold);
                 }
-                choice.initialize_cast_costs(convoke::cost_potential(self, source.card));
+                choice.initialize_cast_costs(convoke::item_cost_potential(self, &choice.item));
                 choice.add_target_life_costs(providers.iter().filter_map(|&(provider, amount)| {
                     Self::applies_target_life_cost(targets, provider).then_some(amount)
                 }));

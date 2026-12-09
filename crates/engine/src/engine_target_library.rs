@@ -46,14 +46,14 @@ pub struct TargetLibraryMovement {
     pub destination: LibraryDestination,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-struct LibraryTopKnowledge {
+pub(super) struct LibraryTopKnowledge {
     public: Option<ObjectRef>,
     private: Option<(ObjectRef, u8)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn capture_library_top_knowledge(&self, owner: Player) -> LibraryTopKnowledge {
+    pub(super) fn capture_library_top_knowledge(&self, owner: Player) -> LibraryTopKnowledge {
         LibraryTopKnowledge {
             public: self.public_library_top(owner),
             private: self
@@ -64,7 +64,11 @@ impl Game {
                 .and_then(|tops| tops[owner.index()]),
         }
     }
-    fn restore_library_top_knowledge(&mut self, owner: Player, prior: LibraryTopKnowledge) {
+    pub(super) fn restore_library_top_knowledge(
+        &mut self,
+        owner: Player,
+        prior: LibraryTopKnowledge,
+    ) {
         let still_top = |game: &Game, object: ObjectRef| {
             game.top_library_card(owner) == Some(object.card)
                 && game.object_ref(object.card) == object

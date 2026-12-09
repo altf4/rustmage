@@ -32,8 +32,8 @@ pub(super) struct SlotRow {
     graveyard: bool,
     pub(super) definition: Option<Card>,
     ability: u16,
-    slot: u64,
-    inherited: Option<inherited_activations::Acquisition>,
+    pub(super) slot: u64,
+    pub(super) inherited: Option<inherited_activations::Acquisition>,
     link: Option<LinkCohort>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -992,7 +992,8 @@ impl Game {
                 || !self.activation_guard_available(ability.guard, card, actor)
                 || (descriptor.mana_production().is_none()
                     && (self.nonmana_actions_prohibited()
-                        || self.named_activation_prohibited(card)))
+                        || self.named_activation_prohibited(card)
+                        || CharacteristicWorld::attached_nonmana_activation_prohibited(self, card)))
                 || !Self::object_activation_available_with_kinds(
                     &ready_object,
                     self.counter_amounts(card),

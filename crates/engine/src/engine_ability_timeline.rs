@@ -78,6 +78,7 @@ impl Card {
                         fragment,
                         StaticAbilityFragment::BorrowGraveyardActivations(..)
                             | StaticAbilityFragment::InheritControlledCreatureActivations
+                            | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                             | StaticAbilityFragment::LinkedExileKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedAbilities
@@ -90,6 +91,7 @@ impl Card {
                             | StaticAbilityFragment::SourceCounterSubtype { .. }
                             | StaticAbilityFragment::SourceCounterCreature { .. }
                             | StaticAbilityFragment::SourceAdditionalCreature { .. }
+                            | StaticAbilityFragment::SourceAdditionalCardTypes(_)
                             | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                             | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                             | StaticAbilityFragment::SourceOffTurnCreature
@@ -146,10 +148,12 @@ impl Card {
                             | StaticAbilityFragment::AttachmentTurnChoiceKeywords { .. }
                             | StaticAbilityFragment::HarnessedTrigger(..)
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
+                            | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::ConditionalWard { .. }
                             | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                             | StaticAbilityFragment::ControlledPermanentWard { .. }
                             | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
+                            | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                             | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
@@ -312,7 +316,22 @@ impl Game {
         keywords: Keywords,
     ) {
         let rules = keywords.resolution_rules();
-        self.record_keyword_grants(ids, source, keywords.without(rules), rules);
+        self.record_keyword_grants(
+            ids,
+            source,
+            keywords.without(rules),
+            rules,
+            Some(self.state.turn),
+        );
+    }
+    pub(super) fn grant_keyword_effects_for_incarnation(
+        &mut self,
+        ids: &[CardId],
+        source: ObjectRef,
+        keywords: Keywords,
+    ) {
+        let rules = keywords.resolution_rules();
+        self.record_keyword_grants(ids, source, keywords.without(rules), rules, None);
     }
     pub(super) fn grant_keyword_abilities(
         &mut self,
@@ -320,7 +339,7 @@ impl Game {
         source: ObjectRef,
         keywords: Keywords,
     ) {
-        self.record_keyword_grants(ids, source, keywords, Keywords::NONE);
+        self.record_keyword_grants(ids, source, keywords, Keywords::NONE, Some(self.state.turn));
     }
     fn record_keyword_grants(
         &mut self,
@@ -328,6 +347,7 @@ impl Game {
         source: ObjectRef,
         keywords: Keywords,
         rules: Keywords,
+        expires_turn: Option<u32>,
     ) {
         let granted = keywords.union(rules);
         if ids.is_empty() || granted == Keywords::NONE {
@@ -335,6 +355,21 @@ impl Game {
         }
         // One instruction is one effect, including every simultaneous recipient.
         let timestamp = self.next_role_timestamp();
+        self.record_keyword_grants_at(ids, source, keywords, rules, timestamp, expires_turn);
+    }
+    pub(super) fn record_keyword_grants_at(
+        &mut self,
+        ids: &[CardId],
+        source: ObjectRef,
+        keywords: Keywords,
+        rules: Keywords,
+        timestamp: u64,
+        expires_turn: Option<u32>,
+    ) {
+        let granted = keywords.union(rules);
+        if granted == Keywords::NONE {
+            return;
+        }
         for &id in ids {
             let recipient = self.object_ref(id);
             let object = &mut self.state.objects[id as usize];
@@ -350,7 +385,7 @@ impl Game {
                     keywords,
                     rules,
                     timestamp,
-                    expires_turn: Some(self.state.turn),
+                    expires_turn,
                 });
         }
     }

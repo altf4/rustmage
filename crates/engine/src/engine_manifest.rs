@@ -443,7 +443,12 @@ impl Game {
         let object = &self.state.objects[id as usize];
         let origin_permitted = match object.zone {
             Zone::Hand => object.owner == player,
-            Zone::Graveyard => self.has_graveyard_cast(player, id, GraveyardCastKind::Cast),
+            Zone::Graveyard => self.has_graveyard_cast_with_definition(
+                player,
+                id,
+                GraveyardCastKind::Cast,
+                Card::from_name("@face-down/disguise").expect("pinned catalogue identity"),
+            ),
             Zone::Exile => !object.is_spell_copy() && self.can_play_exiled(player, id),
             Zone::Library => self.can_cast_library_face(
                 player,
@@ -486,17 +491,18 @@ impl Game {
         let Some(definition) = self.disguise_cast_definition(id) else {
             return false;
         };
-        3u32.checked_add(surcharge).is_some_and(|generic| {
-            self.spell_can_fund_for_definition(
-                player,
-                id,
-                ManaCost {
-                    colored: [0; 6],
-                    generic,
-                },
-                definition,
-            )
-        })
+        self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
+            && 3u32.checked_add(surcharge).is_some_and(|generic| {
+                self.spell_can_fund_for_definition(
+                    player,
+                    id,
+                    ManaCost {
+                        colored: [0; 6],
+                        generic,
+                    },
+                    definition,
+                )
+            })
     }
 
     /// Begin a face-down spell with only its public copiable values on the
@@ -1172,8 +1178,10 @@ impl Game {
     }
 
     pub(super) fn return_departed_permanent_face_down(&mut self, item: &SpellView) {
-        let Some(EventObjectFacts::DepartureArrival(object)) =
-            item.event_object.as_ref().map(|event| &event.facts)
+        let Some(object) = item
+            .event_object
+            .as_ref()
+            .and_then(|event| event.facts.departure_arrival())
         else {
             return;
         };
@@ -1184,7 +1192,7 @@ impl Game {
             return;
         }
         if let Some(movement) =
-            self.face_down_entry(*object, current.owner, FaceDownCause::OtherEffect, true)
+            self.face_down_entry(object, current.owner, FaceDownCause::OtherEffect, true)
         {
             self.stage_entries(vec![movement], None);
         }

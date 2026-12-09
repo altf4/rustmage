@@ -210,6 +210,25 @@ impl Game {
         self.destroy_objects_outcome(objects);
     }
 
+    pub(super) fn destroy_creatures_by_legendary_status(&mut self, legendary: bool) {
+        use ability_world::CharacteristicWorld;
+        let world = self.characteristic_query();
+        let objects = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && world.kinds(id) & 1 != 0
+                    && world.legendary(id) == legendary)
+                    .then(|| world.reference(id))
+            })
+            .collect::<Vec<_>>();
+        self.destroy_objects_outcome(objects);
+    }
+
     pub(super) fn destroy_creatures_recording_graveyard(
         &mut self,
         maximum_toughness: Option<i128>,

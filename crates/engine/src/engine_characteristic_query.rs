@@ -560,6 +560,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         let mut stats = self.self_granted_equipment_bonus(id);
         let evaluation = self.evaluation.as_ref();
+        let scale = |value: Stats, count: i128| Stats {
+            power: value
+                .power
+                .checked_mul(count)
+                .capacity("attachment power bonus exhausted"),
+            toughness: value
+                .toughness
+                .checked_mul(count)
+                .capacity("attachment toughness bonus exhausted"),
+        };
         let scale_by_attachments = |value: Stats| {
             let recipient = self.reference(id);
             let count = self
@@ -571,16 +581,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         && (self.is_aura(attachment) || self.is_equipment(attachment))
                 })
                 .count() as i128;
-            Stats {
-                power: value
-                    .power
-                    .checked_mul(count)
-                    .capacity("attachment power bonus exhausted"),
-                toughness: value
-                    .toughness
-                    .checked_mul(count)
-                    .capacity("attachment toughness bonus exhausted"),
-            }
+            scale(value, count)
+        };
+        let scale_for_recipient = |value, factor| {
+            scale(
+                factor,
+                self.stat_value(value, self.reference(id), self.object(id).controller),
+            )
         };
         for &source in self.attachment_sources() {
             let object = self.object(source);
@@ -598,6 +605,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 StaticAbilityFragment::AttachmentStats(value) => stats += value,
                                 StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                     stats += scale_by_attachments(value);
+                                }
+                                StaticAbilityFragment::AttachmentStatsByRecipientStat {
+                                    value,
+                                    factor,
+                                } => {
+                                    stats += scale_for_recipient(value, factor);
                                 }
                                 StaticAbilityFragment::AttachmentTurnStats(value)
                                     if object.controller == self.state.active =>
@@ -636,6 +649,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                 stats += scale_by_attachments(value);
                             }
+                            StaticAbilityFragment::AttachmentStatsByRecipientStat {
+                                value,
+                                factor,
+                            } => {
+                                stats += scale_for_recipient(value, factor);
+                            }
                             StaticAbilityFragment::AttachmentTurnChoiceKeywords {
                                 own_turn,
                                 other_turn,
@@ -656,30 +675,57 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         (stats, keywords)
     }
     pub(super) fn keywords(&self, id: CardId) -> Keywords {
-        let mut keywords = self.base_keywords(id);
+        let keywords = self.base_keywords(id);
         let target = self.object(id);
         if target.zone != Zone::Stack {
             return keywords;
         }
+        let definition = self.effective_spell_card(id);
+        self.stack_spell_keywords(
+            target.controller,
+            definition,
+            keywords,
+            self.kinds(id) & (4 | 8) != 0,
+            |subtype| CharacteristicWorld::subtypes(self, id).has(definition, subtype),
+        )
+    }
+    pub(super) fn proposed_spell_keywords(
+        &self,
+        controller: Player,
+        definition: Card,
+        subtypes: GrantedSubtypes,
+    ) -> Keywords {
+        self.stack_spell_keywords(
+            controller,
+            definition,
+            definition.keywords(),
+            definition.kind_mask() & (4 | 8) != 0,
+            |subtype| subtypes.has(definition, subtype),
+        )
+    }
+    fn stack_spell_keywords(
+        &self,
+        controller: Player,
+        definition: Card,
+        mut keywords: Keywords,
+        instant_or_sorcery: bool,
+        has_subtype: impl Fn(&str) -> bool,
+    ) -> Keywords {
         // The ability that grants this spell flash functions on the stack (CR 113.6e).
         if let Some(
             condition @ (crate::cards::SelfCastTiming::FlashAfterCrime
             | crate::cards::SelfCastTiming::FlashWhileControlSubtype(_)),
-        ) = self.effective_spell_card(id).self_cast_timing()
-            && super::cast_timing::self_cast_timing_applies(
-                self.world,
-                target.controller,
-                condition,
-            )
+        ) = definition.self_cast_timing()
+            && super::cast_timing::self_cast_timing_applies(self.world, controller, condition)
         {
             keywords = keywords.union(Keywords::FLASH);
         }
-        if self.kinds(id) & (4 | 8) == 0 {
+        if !instant_or_sorcery {
             return keywords;
         }
         for &source in self.static_sources() {
             let object = self.object(source);
-            if object.zone != Zone::Battlefield || object.controller != target.controller {
+            if object.zone != Zone::Battlefield || object.controller != controller {
                 continue;
             }
             for fragment in object
@@ -696,11 +742,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords {
                         subtype,
                         keywords: grant,
-                    } if CharacteristicWorld::subtypes(self, id)
-                        .has(self.effective_spell_card(id), subtype) =>
-                    {
-                        grant
-                    }
+                    } if has_subtype(subtype) => grant,
                     _ => continue,
                 };
                 if !keywords.contains(grant)
@@ -778,6 +820,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             kinds,
                         ) =>
                         {
+                            keywords = keywords.union(grant);
+                        }
+                        StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
+                            other,
+                            keywords: grant,
+                            ..
+                        } if self.world.controlled_transformed_matches(
+                            self.object_ref(source), id, other,
+                        ) => {
                             keywords = keywords.union(grant);
                         }
                         StaticAbilityFragment::ControlledPermanentKeywords {
@@ -1234,7 +1285,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn static_ward_grants(&self, recipient: CardId) -> Vec<GrantedAbilityView> {
         let mut grants = Vec::new();
         for &id in self.world.static_sources() {
-            if !self.on_battlefield(id) {
+            let provider = self.object(id);
+            if !(provider.zone == Zone::Battlefield
+                || provider.zone == Zone::Command && provider.card.is_emblem())
+            {
                 continue;
             }
             let source = self.reference(id);
@@ -1261,6 +1315,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         } if self.world.own_turn_source_or_controlled_creature_kind(
                             source, recipient, kinds,
                         ) =>
+                        {
+                            Some(ward)
+                        }
+                        StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
+                            other,
+                            ward,
+                            ..
+                        } if self
+                            .world
+                            .controlled_transformed_matches(source, recipient, other) =>
                         {
                             Some(ward)
                         }
@@ -1308,6 +1372,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             granting_card: self.object(id).card,
                             ability: Some(ability),
                             static_rule: None,
+                            conditional_self_death: false,
                             grantor_controller: self.object(id).controller,
                             timestamp,
                         });
@@ -1369,6 +1434,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let object = &evaluation.result.objects[id as usize];
         Some(Box::new(AbilityAvailabilityView {
             printed: object.printed,
+            printed_keywords: object.printed_keywords,
             grants: object
                 .grants
                 .iter()
@@ -1380,9 +1446,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     granting_card: grant.granting_card,
                     ability: match grant.kind {
                         ability_order::GrantedAbilityKind::ActivatedTemplate(index)
-                        | ability_order::GrantedAbilityKind::TriggeredTemplate(index) => {
-                            Some(index)
-                        }
+                        | ability_order::GrantedAbilityKind::TriggeredTemplate(index)
+                        | ability_order::GrantedAbilityKind::ConditionalSelfDeathTemplate(index) => Some(index),
                         _ => None,
                     },
                     static_rule: match grant.kind {
@@ -1397,6 +1462,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                         _ => None,
                     },
+                    conditional_self_death: matches!(
+                        grant.kind,
+                        ability_order::GrantedAbilityKind::ConditionalSelfDeathTemplate(_)
+                    ),
                     grantor_controller: grant.grantor_controller,
                     timestamp: grant.timestamp,
                 })
@@ -1603,6 +1672,15 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.world.entry_controller_this_turn(source)
+    }
+    fn another_permanent_of_subtype_entered(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        subtype: &str,
+    ) -> bool {
+        self.world
+            .another_permanent_of_subtype_entered(player, source, subtype)
     }
     fn lands_entered_this_turn(&self, player: Player) -> u64 {
         self.world.lands_entered_this_turn(player)

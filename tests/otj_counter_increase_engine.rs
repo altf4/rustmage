@@ -188,3 +188,71 @@ fn printed_and_resolved_effects_share_ordering_on_real_and_projected_entry() {
     assert_eq!(game.snapshot(), indexed.snapshot());
     assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 5);
 }
+
+#[test]
+fn counter_replacement_matches_the_union_of_current_recipient_types_on_board_and_at_entry() {
+    const INCREASE: ReplacementSpec = ReplacementSpec::Counters {
+        filter: ReplacementFilter::PermanentWithAnyKinds(1 | 16),
+        kind: Some(CounterKind::PlusOne),
+        factor: 1,
+        add: 1,
+        effects_only: false,
+    };
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, INCREASE)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[INCREASE],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &PROVIDER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Short Bow", Zone::Battlefield);
+
+    for (owner, name, expected) in [
+        (player, "Bear Cub", 2),
+        (player, "Goldvein Pick", 2),
+        (player, "Gingerbrute", 2),
+        (player, "Forest", 1),
+        (opponent, "Gingerbrute", 1),
+    ] {
+        let id = put(&mut game, owner, name, Zone::Battlefield);
+        place(&mut game, id, opponent, CounterKind::PlusOne, 1);
+        assert_eq!(
+            game.counter_count(id, CounterKind::PlusOne),
+            expected,
+            "{name}"
+        );
+        place(&mut game, id, player, CounterKind::Charge, 1);
+        assert_eq!(game.counter_count(id, CounterKind::Charge), 1);
+    }
+
+    let entrant = put(&mut game, player, "Goldvein Pick", Zone::Graveyard);
+    let mut movement = game.entry_move(entrant, Zone::Battlefield, false);
+    movement.effect_counter = Some((CounterKind::PlusOne, 2));
+    let goal = FundingGoal {
+        actor: player,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let world = FundingState::from_game(&game, &goal);
+    let mut projected = Vec::new();
+    world.visit_entry_moves(vec![movement.clone()], true, None, &mut |next| {
+        projected.push(next.counter_count(entrant, CounterKind::PlusOne));
+        false
+    });
+    assert_eq!(projected, [3]);
+    game.stage_entries(vec![movement], None);
+    assert!(!game.advance_entries());
+    assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 3);
+}

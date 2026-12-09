@@ -212,6 +212,7 @@ impl Game {
             captured_artifact_copy: None,
             source_copy_recipe: None,
             source_ability_origin: None,
+            backup: None,
             target_allocations: None,
             announced_division: None,
             mana_copy_sources: None,
@@ -286,6 +287,7 @@ impl Game {
             | TriggerCondition::TreasureManaSpent(event)
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }
+            | TriggerCondition::CreatureManaSpent { event, .. }
             | TriggerCondition::InterveningIf { event, .. } => {
                 self.trigger_time_guards_hold(*event, source)
             }
@@ -308,7 +310,8 @@ impl Game {
             | TriggerCondition::DuringOpponentsTurn(event)
             | TriggerCondition::TreasureManaSpent(event)
             | TriggerCondition::ManaSpentBelowValue(event)
-            | TriggerCondition::ManaSpent { event, .. } => {
+            | TriggerCondition::ManaSpent { event, .. }
+            | TriggerCondition::CreatureManaSpent { event, .. } => {
                 self.trigger_guards_hold(*event, player, source, tapped)
             }
             TriggerCondition::InterveningIf { guard, event } => {
@@ -497,6 +500,9 @@ impl Game {
         };
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let (value, minimum, maximum) = match guard {
+            StepGuard::OpponentCastSpellWithAnyColorThisTurn(colors) => {
+                return self.opponent_cast_spell_with_any_color(player, colors);
+            }
             StepGuard::SourceUnprepared => {
                 return self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source
@@ -535,6 +541,9 @@ impl Game {
             }
             StepGuard::SecondMainPhase => return self.second_main_phase(),
             StepGuard::SourceSneakedThisTurn => return self.source_sneaked_this_turn(source),
+            StepGuard::PermanentPutIntoGraveyardThisTurn => {
+                return self.zone_change_turn_history().permanent_put_into_graveyard;
+            }
             StepGuard::PermanentLeftBattlefieldThisTurn => {
                 return p.turn_facts.permanent_left_battlefield;
             }
@@ -621,6 +630,9 @@ impl Game {
             StepGuard::SourceReceivedCounterThisTurn => {
                 return self.put_counter_on_source_this_turn(source, player);
             }
+            StepGuard::ReceivedPlusOneCounterOnPermanentThisTurn => {
+                return self.plus_one_counter_recipients()[player.index()];
+            }
             StepGuard::PutCounterOnCreatureThisTurn => {
                 return counter_placement_history::placed_on_creature(
                     &self.state.counter_placement_history,
@@ -684,6 +696,9 @@ impl Game {
             }
             StepGuard::OpponentNoncombatDamageLastTurn => {
                 return self.state.players[player.other().index()].noncombat_damage_last_turn;
+            }
+            StepGuard::NoCombatDamageSinceLastOwnTurn => {
+                return !p.combat_damage_since_last_own_turn;
             }
             StepGuard::GainedOrLostLife => {
                 return world.gained_life(player) || world.lost_life(player);

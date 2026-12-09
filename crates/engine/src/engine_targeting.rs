@@ -1,6 +1,80 @@
 //! Shared target predicates, binding, and owned incremental announcements.
 use super::*;
 use ability_world::CharacteristicWorld;
+use std::collections::BTreeSet;
+
+// Disjoint target groups need enough candidates in each pool and in their union.
+// Count only remaining slots and exclude exact choices already made in either group.
+fn disjoint_target_groups_available(
+    groups: &[TargetSpec],
+    selected: &[BoundTarget],
+    proposed: Option<(u16, Target)>,
+    mut visit: impl FnMut(TargetRule, &mut dyn FnMut(Target) -> bool) -> bool,
+) -> bool {
+    groups.iter().enumerate().all(|(right_index, right)| {
+        let TargetRule::Grouped {
+            constraint: TargetGroupConstraint::OtherThanGroup(left),
+            ..
+        } = right.rule
+        else {
+            return true;
+        };
+        if right.min == 0 || usize::from(left) >= right_index {
+            return true;
+        }
+
+        let right_group = u16::try_from(right_index).expect("target group index");
+        let left_spec = groups[usize::from(left)];
+        let locked = |group| {
+            selected
+                .iter()
+                .filter(move |bound| bound.group == group)
+                .count()
+                + usize::from(proposed.is_some_and(|(chosen_group, _)| chosen_group == group))
+        };
+        let left_remaining = usize::from(left_spec.min).saturating_sub(locked(left));
+        let right_remaining = usize::from(right.min).saturating_sub(locked(right_group));
+        if right_remaining == 0 {
+            return true;
+        }
+
+        let mut excluded: BTreeSet<_> = selected
+            .iter()
+            .filter(|target| target.group == left || target.group == right_group)
+            .map(|target| target.target)
+            .collect();
+        if let Some((group, target)) = proposed
+            && (group == left || group == right_group)
+        {
+            excluded.insert(target);
+        }
+
+        let required = left_remaining + right_remaining;
+        let mut left_candidates = BTreeSet::new();
+        if left_remaining != 0 {
+            visit(left_spec.rule, &mut |target| {
+                if !excluded.contains(&target) {
+                    left_candidates.insert(target);
+                }
+                left_candidates.len() == required
+            });
+            if left_candidates.len() < left_remaining {
+                return false;
+            }
+        }
+        let mut right_count = 0;
+        let mut union = left_candidates.len();
+        visit(right.rule, &mut |target| {
+            if !excluded.contains(&target) {
+                right_count += 1;
+                if !left_candidates.contains(&target) {
+                    union += 1;
+                }
+            }
+            right_count >= right_remaining && union >= required
+        })
+    })
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,6 +88,7 @@ pub(super) struct ActivationCostChoice {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SpellAlternative {
     None,
+    PhyrexianLife,
     Evoke,
     Impending,
 }
@@ -230,7 +305,7 @@ impl Announcement {
         match self.activation_cost_route {
             ActivationCostRoute::FirstEquipZero => return None,
             ActivationCostRoute::DiscardCard => return Some(equip_costs::discard_cost()),
-            ActivationCostRoute::Printed => {}
+            ActivationCostRoute::Printed | ActivationCostRoute::PhyrexianLife => {}
         }
         if let Some((_, additional)) = self.self_graveyard_cast_cost() {
             return Some(additional);
@@ -503,6 +578,38 @@ impl Announcement {
         }
     }
 
+    pub(super) fn phyrexian_activation_mana(&self) -> Option<ManaCost> {
+        let StackKind::ActivatedAbility { ability } = self.item.kind else {
+            return None;
+        };
+        self.item
+            .source?
+            .card
+            .activation(ability)
+            .phyrexian_activation_mana()
+    }
+
+    pub(super) fn phyrexian_spell_mana(&self) -> Option<ManaCost> {
+        if self.source_mana_alternative().is_some() || self.waterbend_alternative().is_some() {
+            return None;
+        }
+        match self.item.cast?.method {
+            CastMethod::Normal
+            | CastMethod::GrantedFlashback
+            | CastMethod::GraveyardCounterCost
+            | CastMethod::GraveyardAdditionalCosts
+            | CastMethod::LinkedExileCounterCost => {}
+            _ => return None,
+        }
+        let card = self.item.source?.card;
+        let color = card.phyrexian_spell_symbol()?;
+        let (mut colored, generic) = card.cost();
+        colored[color.index()] = colored[color.index()]
+            .checked_sub(1)
+            .expect("Phyrexian spell base must include its printed color");
+        Some(ManaCost { colored, generic })
+    }
+
     fn cost_route_options(&self) -> impl Iterator<Item = AnnouncementCostChoice> + '_ {
         let source_mana_alternative = self.source_mana_alternative();
         let options = match self.item.kind {
@@ -746,6 +853,20 @@ impl Announcement {
                 (cost, ActivationCostRoute::Printed, alternative)
             })
             .chain(impending)
+            .chain(self.phyrexian_spell_mana().map(|cost| {
+                (
+                    cost,
+                    ActivationCostRoute::Printed,
+                    SpellAlternative::PhyrexianLife,
+                )
+            }))
+            .chain(self.phyrexian_activation_mana().map(|cost| {
+                (
+                    cost,
+                    ActivationCostRoute::PhyrexianLife,
+                    SpellAlternative::None,
+                )
+            }))
             .chain(self.equip_zero_available.then_some((
                 ManaCost {
                     colored: [0; 6],
@@ -809,10 +930,12 @@ impl Announcement {
                         })
                     })
             })
-            .filter(|(cost, _, _, _)| {
-                self.item
-                    .cast
-                    .is_none_or(|cast| cast.method != CastMethod::GrantedFlashback)
+            .filter(|(cost, _, _, alternative)| {
+                *alternative == SpellAlternative::PhyrexianLife
+                    || self
+                        .item
+                        .cast
+                        .is_none_or(|cast| cast.method != CastMethod::GrantedFlashback)
                     || (self
                         .item
                         .source
@@ -895,9 +1018,7 @@ impl Announcement {
         increase: u32,
     ) -> [Option<ManaCost>; 2] {
         let x = match self.item.kind {
-            StackKind::ActivatedAbility { ability }
-                if choice.route == ActivationCostRoute::Printed =>
-            {
+            StackKind::ActivatedAbility { ability } if !choice.route.replaces_printed_cost() => {
                 u64::from(self.item.x.unwrap_or(0))
                     * u64::from(
                         self.item
@@ -953,8 +1074,18 @@ impl Announcement {
         self.independent_additional_mana()?;
         self.cost_route_options().nth(index)?.additional_cost_route
     }
+    pub(super) fn phyrexian_spell_life_for_index(&self, index: usize) -> Option<u32> {
+        self.phyrexian_spell_mana()?;
+        self.cost_route_options()
+            .nth(index)
+            .filter(|choice| choice.spell_alternative == SpellAlternative::PhyrexianLife)
+            .map(|_| 2)
+    }
     pub(super) fn select_cost(&mut self, index: usize) {
         let choice = self.cost_route_options().nth(index).expect("cost option");
+        if choice.spell_alternative == SpellAlternative::PhyrexianLife {
+            self.add_target_life_costs(std::iter::once(2));
+        }
         if let Some(cast) = &mut self.item.cast {
             cast.evoked = choice.spell_alternative == SpellAlternative::Evoke;
             cast.impending = choice.spell_alternative == SpellAlternative::Impending;
@@ -1226,13 +1357,19 @@ impl Game {
             spec.max = usize::try_from(item.x.unwrap_or(0)).unwrap_or(usize::MAX);
             return TargetPlan::Single(spec);
         }
-        if let TargetPlan::Single(mut spec) = plan
-            && matches!(spec.rule, TargetRule::LinkedExileCreature { .. })
-        {
-            spec.rule = TargetRule::LinkedExileCreature {
-                ability_origin: Some(item.source_ability_origin),
-            };
-            return TargetPlan::Single(spec);
+        if let TargetPlan::Single(mut spec) = plan {
+            let ability_origin = Some(item.source_ability_origin);
+            match spec.rule {
+                TargetRule::LinkedExileCreature { .. } => {
+                    spec.rule = TargetRule::LinkedExileCreature { ability_origin };
+                    return TargetPlan::Single(spec);
+                }
+                TargetRule::LinkedExileCard { .. } => {
+                    spec.rule = TargetRule::LinkedExileCard { ability_origin };
+                    return TargetPlan::Single(spec);
+                }
+                _ => {}
+            }
         }
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::OtherThanEventObject { base, .. } = spec.rule
@@ -1488,7 +1625,15 @@ impl Game {
                         ..
                     }
                 );
-                let bucket = if matches!(spec.rule, TargetRule::Grouped { .. }) {
+                let bucket = if matches!(
+                    spec.rule,
+                    TargetRule::Grouped {
+                        constraint: TargetGroupConstraint::OtherThanGroup(_),
+                        ..
+                    }
+                ) {
+                    0
+                } else if matches!(spec.rule, TargetRule::Grouped { .. }) {
                     let Target::Card(id) = target else {
                         return false;
                     };
@@ -1511,8 +1656,39 @@ impl Game {
         };
         match plan {
             TargetPlan::Single(spec) => available(spec),
-            TargetPlan::Groups(groups) => groups.iter().copied().all(available),
+            TargetPlan::Groups(groups) => {
+                groups.iter().copied().all(available)
+                    && disjoint_target_groups_available(groups, &[], None, |rule, emit| {
+                        self.visit_targets_in_world(
+                            world,
+                            rule,
+                            actor,
+                            source,
+                            qualification,
+                            |target| {
+                                (!exclude_source || target != Target::Card(source.card))
+                                    && emit(target)
+                            },
+                        )
+                    })
+            }
         }
+    }
+
+    pub(super) fn disjoint_announcement_targets_available(
+        &self,
+        announcement: &Announcement,
+        proposed: Option<Target>,
+    ) -> bool {
+        let TargetPlan::Groups(groups) = announcement.plan else {
+            return true;
+        };
+        disjoint_target_groups_available(
+            groups,
+            &announcement.item.targets,
+            proposed.map(|target| (announcement.group, target)),
+            |rule, emit| self.visit_item_targets(&announcement.item, rule, emit),
+        )
     }
 
     /// Graveyard identity is its owner's player, never the battlefield controller.
@@ -2105,17 +2281,8 @@ impl Game {
             self.state.pending = Pending::Harmonize { player };
         } else {
             self.capture_announcement_division();
-            let improvise = convoke::cost_potential(
-                self,
-                self.state
-                    .announcing
-                    .as_ref()
-                    .unwrap()
-                    .item
-                    .source
-                    .expect("announcement has object source")
-                    .card,
-            );
+            let improvise =
+                convoke::item_cost_potential(self, &self.state.announcing.as_ref().unwrap().item);
             if self.state.announcing.as_ref().unwrap().item.kind == StackKind::Spell
                 && delve::potential(self)
             {
@@ -2230,7 +2397,7 @@ impl Game {
         }
         qualification.is_some_and(|source| source.snapshot.is_some() && source.spell.is_none())
             && self
-                .target_source_qualities(source, qualification)
+                .target_source_qualities(world, source, qualification)
                 .is_some_and(|(_, kinds)| kinds & 16 != 0)
     }
 
@@ -2279,7 +2446,8 @@ impl Game {
         {
             return false;
         }
-        let Some((colors, kinds)) = self.target_source_qualities(source, qualification) else {
+        let Some((colors, kinds)) = self.target_source_qualities(world, source, qualification)
+        else {
             return false;
         };
         if (monocolored && colors.count_ones() == 1)
@@ -2446,26 +2614,21 @@ impl Game {
         }
     }
 
-    fn target_source_qualities(
+    fn target_source_qualities<W: CharacteristicWorld + ?Sized>(
         &self,
+        world: &W,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> Option<(u8, u16)> {
         let qualification = self.target_source_context(source, qualification);
         let source = qualification.map_or(source, |q| q.reference);
-        let current = self
-            .state
-            .objects
-            .get(source.card as usize)
-            .filter(|o| o.generation == source.generation);
         if let Some(definition) = qualification.and_then(|q| q.spell) {
             // A spell uses its chosen face even in preflight, before it reaches the stack.
             Some((definition.colors(), definition.kind_mask()))
-        } else if let Some(current) = current {
-            Some((
-                ability_world::CharacteristicWorld::colors(self, source.card),
-                self.object_kinds(source.card, current),
-            ))
+        } else if self.state.objects.get(source.card as usize).is_some()
+            && world.reference(source.card) == source
+        {
+            Some((world.colors(source.card), world.kinds(source.card)))
         } else {
             qualification.and_then(|q| {
                 q.target_lki
@@ -2549,9 +2712,11 @@ impl Game {
                 return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)))
                     && self.target_matches_in_world(world, *base, controller, source, target, qualification);
             }
-            TargetRule::LinkedExileCreature { ability_origin } => {
+            TargetRule::LinkedExileCreature { ability_origin }
+            | TargetRule::LinkedExileCard { ability_origin } => {
                 return matches!(target,Target::Card(id) if lookup(id).is_some_and(|o|
-                    o.zone==Zone::Exile && o.is_card() && world.kinds(id) & 1 != 0
+                    o.zone==Zone::Exile && o.is_card()
+                    && (!matches!(rule, TargetRule::LinkedExileCreature { .. }) || world.kinds(id) & 1 != 0)
                     && self.linked_exile_for_cohort(
                         source,
                         ability_origin.unwrap_or_else(||self.copy_ability_origin(source)),
@@ -2796,6 +2961,10 @@ impl Game {
                         world.kinds(id) & 1 != 0 && world.has_modification(id)
                     }
                     TargetPredicate::Attacking => world.attacking(id),
+                    TargetPredicate::ActivatedThisTurn => {
+                        object.zone == Zone::Battlefield
+                            && self.permanent_activated_this_turn(world.reference(id))
+                    }
                     TargetPredicate::AttackedThisTurn => {
                         self.state.attacked_this_turn.contains(&self.object_ref(id))
                     }
@@ -2820,6 +2989,10 @@ impl Game {
                     TargetPredicate::PowerAtLeast(n) => {
                         characteristics().stats(id).power >= i128::from(n)
                     }
+                    TargetPredicate::PowerAtMostStat(value) => {
+                        world.power(id)
+                            <= self.stat_value_in_world(world, value, source, controller)
+                    }
                     TargetPredicate::PowerAtMost(n) => {
                         characteristics().stats(id).power <= i128::from(n)
                     }
@@ -2834,6 +3007,7 @@ impl Game {
                         stats.power >= i128::from(n) || stats.toughness >= i128::from(n)
                     }
                     TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
+                    TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
                     TargetPredicate::Keyword(keyword) => {
                         characteristics().keywords(id).contains(keyword)
                     }
@@ -2902,10 +3076,9 @@ impl Game {
                     keywords.contains(Keywords::PROTECTION_EVERYTHING)
                         || (obj.controller != controller
                             && keywords.contains(Keywords::PROTECTION_OPPONENTS))
-                        || (keywords.protection_colors() != 0
-                            || keywords.contains(Keywords::PROTECTION_INSTANT_SORCERY))
+                        || keywords.has_qualified_protection()
                             && self
-                                .target_source_qualities(source, qualification)
+                                .target_source_qualities(world, source, qualification)
                                 .is_some_and(|(colors, kinds)| {
                                     keywords.protects_from(colors, kinds)
                                 })
@@ -2957,6 +3130,17 @@ impl Game {
                         obj.zone == Zone::Battlefield
                             && (world.kinds(id) & 1 != 0
                                 || world.kinds(id) & (64 | crate::cards::BATTLE_KIND) != 0)
+                    }
+                    TargetRule::DamagedPlayerPlaneswalkerOrProtectedBattle => {
+                        let Some(player) = qualification.and_then(|facts| facts.damaged_player)
+                        else {
+                            return false;
+                        };
+                        let kinds = world.kinds(id);
+                        obj.zone == Zone::Battlefield
+                            && (kinds & 64 != 0 && obj.controller == player
+                                || kinds & crate::cards::BATTLE_KIND != 0
+                                    && world.battle_protector(world.reference(id)) == Some(player))
                     }
                     TargetRule::Object {
                         zone,
@@ -3197,7 +3381,7 @@ impl Game {
         cast.payment = payment;
         cast.treasure_mana_spent |= outcome.treasure_spent;
         item.mana_copy_sources = outcome.copies;
-        item.mana_provenance = outcome.provenance;
+        item.record_mana_provenance(outcome.provenance);
     }
     pub(super) fn cast_preview(
         &self,
@@ -3240,6 +3424,7 @@ impl Game {
             captured_artifact_copy: None,
             source_copy_recipe: None,
             source_ability_origin: None,
+            backup: None,
             target_allocations: None,
             announced_division: None,
             mana_copy_sources: None,
@@ -3258,6 +3443,7 @@ impl Game {
                 spend_any_mana: self.exile_cast_modifiers(actor, card).0
                     || self.resolution_offer_spends_any_mana(actor, card),
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).1,
+                bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
                 gift: None,
@@ -3331,7 +3517,10 @@ impl Game {
 
     /// Returns true only when a decision suspends the enclosing ordering/cast work.
     pub(super) fn start_announcement(&mut self, mut item: SpellView, trigger: bool) -> bool {
-        if trigger && item.observes_trigger() {
+        if trigger {
+            self.freeze_backup_abilities(&mut item);
+        }
+        if trigger && item.copies_related_trigger() {
             self.capture_observed_trigger(&mut item);
         }
         let needs_mode = item.modes().is_some() && item.mode.is_none();
@@ -3746,8 +3935,8 @@ impl Game {
                 let fees = self.locked_target_life_costs(announcement);
                 let evidence = self.target_evidence_threshold(announcement);
                 let initialize = !fees.is_empty() || evidence.is_some();
-                let can_contribute = initialize
-                    && convoke::cost_potential(self, announcement.item.source.unwrap().card);
+                let can_contribute =
+                    initialize && convoke::item_cost_potential(self, &announcement.item);
                 let announcement = self.state.announcing.as_mut().unwrap();
                 if let Some(threshold) = evidence {
                     announcement.lock_target_evidence(threshold);
@@ -3917,7 +4106,7 @@ impl Game {
                 announcement.item.cast.as_mut().unwrap().treasure_mana_spent =
                     outcome.treasure_spent;
                 announcement.item.mana_copy_sources = outcome.copies;
-                announcement.item.mana_provenance = outcome.provenance;
+                announcement.item.record_mana_provenance(outcome.provenance);
                 announcement.item.cast.as_mut().unwrap().payment = payment;
                 if announcement.cast_costs.is_none() {
                     self.record_spell_waterbend_costs(&announcement);
@@ -4008,6 +4197,9 @@ impl Game {
                         self.consume_paid_graveyard_permission(&announcement.item, permission);
                     }
                     LimitedCastPermission::LinkedExilePaid(permission) => {
+                        if let Some(allowance) = permission.allowance {
+                            self.use_exile_allowance(allowance, announcement.item.controller);
+                        }
                         if let Some(kind) = permission.entry_counter {
                             let spell = announcement.item.source.expect("paid spell").object;
                             self.record_cast_entry_counters(spell, kind, 1);

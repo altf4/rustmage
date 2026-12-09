@@ -278,6 +278,7 @@ impl Game {
             | Action::AnnounceExileLife { card, .. }
             | Action::AnnounceLibraryLife { card, .. }
             | Action::AnnounceExileFree { card, .. }
+            | Action::AnnounceExileFreeWithBottomReplacement { card, .. }
             | Action::AnnounceLinkedFree { card, .. }
             | Action::AnnounceLinkedExileCounterCost { card, .. }
             | Action::AnnounceFlashSurcharge { card }
@@ -326,6 +327,7 @@ impl Game {
             | Action::AnnounceCastWithManaAlternative { object, .. }
             | Action::AnnounceCastWithEvidenceAlternative { object, .. }
             | Action::AnnounceLinkedPaid { object, .. }
+            | Action::AnnounceExileAllowance { object, .. }
             | Action::AnnounceLinkedWaterbend { object, .. }
             | Action::AnnounceGraveyardPaid { object, .. }
             | Action::AnnounceJumpStart { object, .. }

@@ -183,3 +183,109 @@ fn countered_paid_artifact_never_gives_a_later_cast_finality() {
     assert_eq!(g.counter_amounts(artifact).get(CounterKind::Finality), 0);
     assert_eq!(g.state.players[p.index()].life, 17);
 }
+
+const PHYREXIAN_PAYMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        phyrexian_spell_symbol: Some(ChoiceColor::Black),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn printed_phyrexian_spell_pays_exactly_one_symbol_with_life_or_mana() {
+    let card = Card::from_name("Phyrexian Arena").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &PHYREXIAN_PAYMENT)]);
+    let mana_route = Action::ChooseSpellCost { cost: 0 };
+    let life_route = Action::ChooseSpellCost { cost: 1 };
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Phyrexian Arena", Zone::Hand);
+        let announce = Action::AnnounceCast { card: spell };
+        let full_mana = [0, 0, 2, 0, 0, 1];
+        let one_black = [0, 0, 1, 0, 0, 1];
+
+        let mut short = game.clone();
+        short.state.players[player.index()].mana = one_black;
+        short.state.players[player.index()].life = 1;
+        reject(&mut short, announce.clone());
+        short.state.players[player.index()].life = 5;
+        short.state.players[player.index()].mana = [0, 0, 0, 0, 0, 3];
+        reject(&mut short, announce.clone());
+        short.state.players[player.index()].mana = one_black;
+        act(&mut short, announce.clone());
+        reject(&mut short, mana_route.clone());
+        assert!(short.legal_actions().contains(&life_route));
+
+        game.state.players[player.index()].mana = full_mana;
+        game.state.players[player.index()].life = 5;
+        act(&mut game, announce);
+        assert_eq!(game.state.pending, Pending::SpellCost { player });
+        let choices = game.observe(player).cost_choices;
+        assert_eq!(choices[0].cost.colored, [0, 0, 2, 0, 0, 0]);
+        assert_eq!(choices[0].phyrexian_life, None);
+        assert_eq!(choices[1].cost.colored, [0, 0, 1, 0, 0, 0]);
+        assert_eq!(choices[1].phyrexian_life, Some(2));
+        assert_eq!(choices[0].cost.generic, 1);
+        assert_eq!(choices[1].cost.generic, 1);
+        assert!(game.observe(player.other()).cost_choices.is_empty());
+        reject(&mut game, Action::ChooseSpellCost { cost: 2 });
+
+        let before_choice = game.snapshot();
+        let mut mana = game.clone();
+        act(&mut mana, mana_route.clone());
+        act(&mut mana, Action::PayCosts { payment: full_mana });
+        assert_eq!(mana.state.players[player.index()].life, 5);
+        assert_eq!(mana.state.stack.last().unwrap().mana_value(), 3);
+
+        let mut indexed = game.clone();
+        let slot = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == life_route)
+            .unwrap();
+        indexed.apply_index(player, game.revision(), slot).unwrap();
+        act(&mut game, life_route.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.players[player.index()].life, 5);
+        act(&mut game, Action::BeginOrderedCosts);
+        choose_cost(&mut game, CastCostClause::Life(2));
+        assert_eq!(game.state.players[player.index()].life, 3);
+        choose_cost(&mut game, CastCostClause::Mana);
+        act(&mut game, Action::PayCosts { payment: one_black });
+        assert_eq!(game.state.stack.last().unwrap().mana_value(), 3);
+        assert_eq!(game.state.players[player.index()].mana, [0, 0, 1, 0, 0, 0]);
+        settle(&mut game);
+        assert!(game.on_battlefield(spell));
+
+        indexed.restore(&before_choice).unwrap();
+        assert_eq!(indexed.state.players[player.index()].life, 5);
+        assert!(indexed.legal_actions().contains(&life_route));
+        assert!(indexed.legal_actions().contains(&mana_route));
+    }
+}
+
+#[test]
+fn phyrexian_spell_cost_still_applies_when_played_normally_from_exile() {
+    let card = Card::from_name("Phyrexian Arena").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &PHYREXIAN_PAYMENT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Phyrexian Arena", Zone::Exile);
+    let action = Action::AnnounceExile { card: spell };
+    reject(&mut game, action.clone());
+    game.grant_exile_play_permission(player, game.object_ref(spell), false);
+    game.state.players[player.index()].mana = [0, 0, 1, 0, 0, 1];
+    game.state.players[player.index()].life = 4;
+    act(&mut game, action);
+    reject(&mut game, Action::ChooseSpellCost { cost: 0 });
+    act(&mut game, Action::ChooseSpellCost { cost: 1 });
+    act(&mut game, Action::BeginOrderedCosts);
+    choose_cost(&mut game, CastCostClause::Mana);
+    pay(&mut game);
+    choose_cost(&mut game, CastCostClause::Life(2));
+    settle(&mut game);
+    assert!(game.on_battlefield(spell));
+    assert_eq!(game.state.players[player.index()].life, 2);
+}

@@ -47,6 +47,7 @@ impl Game {
             || ability_world::CharacteristicWorld::activation_prohibited(self, actor, card)
             || self.nonmana_actions_prohibited()
             || self.named_activation_prohibited(card)
+            || CharacteristicWorld::attached_nonmana_activation_prohibited(self, card)
         {
             return false;
         }
@@ -92,6 +93,7 @@ impl Game {
                                     Counters::default(),
                                     object.card,
                                     None,
+                                    ActivationCostRoute::Printed,
                                 )),
                             },
                             ability.targets,
@@ -218,12 +220,14 @@ impl Game {
                     }
                     _ => continue,
                 };
+                let ability = giver.card.activation(index);
                 if CharacteristicWorld::activation_prohibited(self, actor, card)
                     || self.named_activation_prohibited(card)
+                    || (ability.mana_production().is_none()
+                        && CharacteristicWorld::attached_nonmana_activation_prohibited(self, card))
                 {
                     return false;
                 }
-                let ability = giver.card.activation(index);
                 let Some(readiness) = self
                     .external_exhaust_readiness(source, grantor, giver.card, index, actor, ability)
                 else {
@@ -264,6 +268,7 @@ impl Game {
                                         Counters::default(),
                                         giver.card,
                                         None,
+                                        ActivationCostRoute::Printed,
                                     )),
                                 },
                                 ability.targets,
@@ -406,7 +411,11 @@ impl Game {
                 || !source.grant_available(grantor, giver.card, index as u16, None)
                 || (ability.mana_production().is_none()
                     && (self.nonmana_actions_prohibited()
-                        || self.named_activation_prohibited(recipient.card)))
+                        || self.named_activation_prohibited(recipient.card)
+                        || CharacteristicWorld::attached_nonmana_activation_prohibited(
+                            self,
+                            recipient.card,
+                        )))
                 || (ability.cost.sacrifice
                     && CharacteristicWorld::sacrifice_prohibited(self, recipient.card))
                 || !self.activation_guard_available(ability.guard, recipient.card, actor)

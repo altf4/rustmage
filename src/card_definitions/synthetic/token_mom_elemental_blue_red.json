@@ -1,0 +1,19 @@
+{
+  "name": "@token/mom-elemental-blue-red",
+  "catalogue_id": 6071,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "complete": true,
+  "physical_metadata_sha256": "913da4ffa23d29eb05101567aeb5967eaa61161721de17ad097d5c56f59570d3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/Elemental11BlueRedToken.java",
+  "java_sha256": "c4d4582516268d2abe3a20822f3649738dea171306d3e114a17016be4d6d8685",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/march-of-the-machine-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ]
+}

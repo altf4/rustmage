@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "f8e0a8bb0b25e0b7ec3e0278063f82938db86177d0be09a853578f1606d3526c",
+  "catalogue_version": "8217903cfaa76d4cbe97d5e1981eb76dc870ab2286c8ec4e7a39f445f7337f2d",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5529,
-  "token_definitions": 232,
-  "emblem_definitions": 12,
+  "implemented_total": 5805,
+  "token_definitions": 244,
+  "emblem_definitions": 14,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -44414,6 +44414,2214 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/mat/drannith_ruins.rs",
       "set": "mat"
+    },
+    {
+      "name": "Invasion of Ravnica // Guildpact Paragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_ravnica_guildpact_paragon.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Aerial Boost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/aerial_boost.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Alabaster Host Intercessor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/alabaster_host_intercessor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Alabaster Host Sanctifier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/alabaster_host_sanctifier.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Angelic Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/angelic_intervention.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Archangel Elspeth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/archangel_elspeth.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Attentive Skywarden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/attentive_skywarden.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Bola Slinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/bola_slinger.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Boon-Bringer Valkyrie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/boon_bringer_valkyrie.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Cut Short",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/cut_short.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Dusk Legion Duelist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/dusk_legion_duelist.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Elesh Norn // The Argent Etchings",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/elesh_norn_the_argent_etchings.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Enduring Bondwarden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/enduring_bondwarden.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Golden-Scale Aeronaut",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/golden_scale_aeronaut.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Guardian of Ghirapur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/guardian_of_ghirapur.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Heliod, the Radiant Dawn // Heliod, the Warped Eclipse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/heliod_the_radiant_dawn_heliod_the_warped_eclipse.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Infected Defector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/infected_defector.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Inspired Charge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/inspired_charge.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Belenon // Belenon War Anthem",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_belenon_belenon_war_anthem.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Dominaria // Serra Faithkeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_dominaria_serra_faithkeeper.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Gobakhan // Lightshield Array",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_gobakhan_lightshield_array.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Theros // Ephara, Ever-Sheltering",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_theros_ephara_ever_sheltering.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Kithkin Billyrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/kithkin_billyrider.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Knight of the New Coalition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/knight_of_the_new_coalition.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Knight-Errant of Eos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/knight_errant_of_eos.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Kor Halberd",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/kor_halberd.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Monastery Mentor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/monastery_mentor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Norn's Inquisitor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/norn_s_inquisitor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Phyrexian Awakening",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/phyrexian_awakening.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Phyrexian Censor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/phyrexian_censor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Progenitor Exarch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/progenitor_exarch.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Realmbreaker's Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/realmbreaker_s_grasp.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Scrollshift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/scrollshift.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Seal from Existence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/seal_from_existence.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Seraph of New Capenna // Seraph of New Phyrexia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/seraph_of_new_capenna_seraph_of_new_phyrexia.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Sigiled Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/sigiled_sentinel.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Sun-Blessed Guardian // Furnace-Blessed Conqueror",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/sun_blessed_guardian_furnace_blessed_conqueror.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Sunder the Gateway",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/sunder_the_gateway.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Sunfall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/sunfall.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Surge of Salvation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/surge_of_salvation.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Swordsworn Cavalier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/swordsworn_cavalier.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Tarkir Duneshaper // Burnished Dunestomper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/tarkir_duneshaper_burnished_dunestomper.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Tiller of Flesh",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/tiller_of_flesh.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Zhalfirin Lancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/zhalfirin_lancer.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Artistic Refusal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/artistic_refusal.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Assimilate Essence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/assimilate_essence.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Astral Wingspan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/astral_wingspan.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Captive Weird // Compleated Conjurer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/captive_weird_compleated_conjurer.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Change the Equation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/change_the_equation.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Chrome Host Seedshark",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/chrome_host_seedshark.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Complete the Circuit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/complete_the_circuit.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Corruption of Towashi",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/corruption_of_towashi.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Disturbing Conversion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/disturbing_conversion.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ephara's Dispersal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ephara_s_dispersal.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Expedition Lookout",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/expedition_lookout.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Eyes of Gitaxias",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/eyes_of_gitaxias.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Faerie Mastermind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/faerie_mastermind.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Furtive Analyst",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/furtive_analyst.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Halo-Charged Skaab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/halo_charged_skaab.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Arcavios // Invocation of the Founders",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_arcavios_invocation_of_the_founders.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Kamigawa // Rooftop Saboteurs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_kamigawa_rooftop_saboteurs.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_segovia_caetus_sea_tyrant_of_segovia.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Vryn // Overloaded Mage-Ring",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_vryn_overloaded_mage_ring.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Jin-Gitaxias // The Great Synthesis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/jin_gitaxias_the_great_synthesis.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Meeting of Minds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/meeting_of_minds.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Moment of Truth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/moment_of_truth.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Oculus Whelp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/oculus_whelp.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Omen Hawker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/omen_hawker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Oracle of Tragedy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/oracle_of_tragedy.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Order of the Mirror // Order of the Alabaster Host",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/order_of_the_mirror_order_of_the_alabaster_host.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Preening Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/preening_champion.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Protocol Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/protocol_knight.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Rona, Herald of Invasion // Rona, Tolarian Obliterator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/rona_herald_of_invasion_rona_tolarian_obliterator.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Saiba Cryptomancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/saiba_cryptomancer.rs",
+      "set": "mom"
+    },
+    {
+      "name": "See Double",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/see_double.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Skyclave Aerialist // Skyclave Invader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/skyclave_aerialist_skyclave_invader.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Stasis Field",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/stasis_field.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Thunderhead Squadron",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/thunderhead_squadron.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Tidal Terror",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/tidal_terror.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Transcendent Message",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/transcendent_message.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Wicked Slumber",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/wicked_slumber.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Xerex Strobe-Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/xerex_strobe_knight.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Zephyr Singer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/zephyr_singer.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Zhalfirin Shapecraft",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/zhalfirin_shapecraft.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Aetherblade Agent // Gitaxian Mindstinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/aetherblade_agent_gitaxian_mindstinger.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Archpriest of Shadows",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/archpriest_of_shadows.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ayara, Widow of the Realm // Ayara, Furnace Queen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ayara_widow_of_the_realm_ayara_furnace_queen.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Bladed Battle-Fan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/bladed_battle_fan.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Blightreaper Thallid // Blightsower Thallid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/blightreaper_thallid_blightsower_thallid.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Bloated Processor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/bloated_processor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Breach the Multiverse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/breach_the_multiverse.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Collective Nightmare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/collective_nightmare.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Compleated Huntmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/compleated_huntmaster.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Consuming Aetherborn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/consuming_aetherborn.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Deadly Derision",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/deadly_derision.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Dreg Recycler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/dreg_recycler.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Etched Familiar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/etched_familiar.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Etched Host Doombringer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/etched_host_doombringer.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Failed Conversion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/failed_conversion.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Final Flourish",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/final_flourish.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Flitting Guerrilla",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/flitting_guerrilla.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Gift of Compleation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/gift_of_compleation.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Glistening Deluge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/glistening_deluge.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Gloomfang Mauler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/gloomfang_mauler.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Grafted Butcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/grafted_butcher.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Hoarding Broodlord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/hoarding_broodlord.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ichor Drinker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ichor_drinker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ichor Shade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ichor_shade.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Eldraine // Prickle Faeries",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_eldraine_prickle_faeries.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Fiora // Marchesa, Resolute Monarch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_fiora_marchesa_resolute_monarch.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Innistrad // Deluge of the Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_innistrad_deluge_of_the_dead.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Ulgrotha // Grandmother Ravi Sengir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_ulgrotha_grandmother_ravi_sengir.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Merciless Repurposing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/merciless_repurposing.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Mirrodin Avenged",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/mirrodin_avenged.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Nezumi Freewheeler // Hideous Fleshwheeler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/nezumi_freewheeler_hideous_fleshwheeler.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Nezumi Informant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/nezumi_informant.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Phyrexian Gargantua",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/phyrexian_gargantua.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Pile On",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/pile_on.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Render Inert",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/render_inert.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Scorn-Blade Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/scorn_blade_berserker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Sheoldred // The True Scriptures",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/sheoldred_the_true_scriptures.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Tenured Oilcaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/tenured_oilcaster.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Traumatic Revelation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/traumatic_revelation.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Unseal the Necropolis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/unseal_the_necropolis.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Vanquish the Weak",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/vanquish_the_weak.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Akki Scrapchomper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/akki_scrapchomper.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Beamtown Beatstick",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/beamtown_beatstick.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Bloodfeather Phoenix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/bloodfeather_phoenix.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Burning Sun's Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/burning_sun_s_fury.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Chandra, Hope's Beacon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/chandra_hope_s_beacon.rs",
+      "set": "mom"
+    },
+    {
+      "name": "City on Fire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/city_on_fire.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Coming In Hot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/coming_in_hot.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Etali, Primal Conqueror // Etali, Primal Sickness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/etali_primal_conqueror_etali_primal_sickness.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Fearless Skald",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/fearless_skald.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Furnace Gremlin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/furnace_gremlin.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Furnace Host Charger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/furnace_host_charger.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Furnace Reins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/furnace_reins.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Hangar Scrounger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/hangar_scrounger.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Harried Artisan // Phyrexian Skyflayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/harried_artisan_phyrexian_skyflayer.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Into the Fire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/into_the_fire.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Kaldheim // Pyre of the World Tree",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_kaldheim_pyre_of_the_world_tree.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Karsus // Refraction Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_karsus_refraction_elemental.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Mercadia // Kyren Flamewright",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_mercadia_kyren_flamewright.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Regatha // Disciples of the Inferno",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_regatha_disciples_of_the_inferno.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Tarkir // Defiant Thundermaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_tarkir_defiant_thundermaw.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Karsus Depthguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/karsus_depthguard.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Khenra Spellspear // Gitaxian Spellstalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/khenra_spellspear_gitaxian_spellstalker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Lithomantic Barrage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/lithomantic_barrage.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Marauding Dreadship",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/marauding_dreadship.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Mirran Banesplitter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/mirran_banesplitter.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Nahiri's Warcrafting",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/nahiri_s_warcrafting.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Onakke Javelineer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/onakke_javelineer.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Pyretic Prankster // Glistening Goremonger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/pyretic_prankster_glistening_goremonger.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ral's Reinforcements",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ral_s_reinforcements.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ramosian Greatsword",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ramosian_greatsword.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Rampaging Raptor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/rampaging_raptor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Redcap Heelslasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/redcap_heelslasher.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Scrappy Bruiser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/scrappy_bruiser.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Searing Barb",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/searing_barb.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Shatter the Source",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/shatter_the_source.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Shivan Branch-Burner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/shivan_branch_burner.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Stoke the Flames",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/stoke_the_flames.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Thrashing Frontliner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/thrashing_frontliner.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Trailblazing Historian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/trailblazing_historian.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Urabrask // The Great Work",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/urabrask_the_great_work.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Volcanic Spite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/volcanic_spite.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Voldaren Thrillseeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/voldaren_thrillseeker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "War-Trained Slasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/war_trained_slasher.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Wrenn's Resolve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/wrenn_s_resolve.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ancient Imperiosaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ancient_imperiosaur.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Arachnoid Adaptation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/arachnoid_adaptation.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Atraxa's Fall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/atraxa_s_fall.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Blighted Burgeoning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/blighted_burgeoning.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Bonded Herdbeast // Plated Kilnbeast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/bonded_herdbeast_plated_kilnbeast.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Chomping Kavu",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/chomping_kavu.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Converter Beast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/converter_beast.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Copper Host Crusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/copper_host_crusher.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Cosmic Hunger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/cosmic_hunger.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Crystal Carapace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/crystal_carapace.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Deeproot Wayfinder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/deeproot_wayfinder.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Doomskar Warrior",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/doomskar_warrior.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Fertilid's Favor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/fertilid_s_favor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Glistening Dawn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/glistening_dawn.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Gnottvold Hermit // Chrome Host Hulk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/gnottvold_hermit_chrome_host_hulk.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Herbology Instructor // Malady Invoker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/herbology_instructor_malady_invoker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_ikoria_zilortha_apex_of_ikoria.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Ixalan // Belligerent Regisaur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_ixalan_belligerent_regisaur.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Muraganda // Primordial Plasm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_muraganda_primordial_plasm.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Shandalar // Leyline Surge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_shandalar_leyline_surge.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Zendikar // Awakened Skyclave",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_zendikar_awakened_skyclave.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Iridescent Blademaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/iridescent_blademaster.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Kami of Whispered Hopes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/kami_of_whispered_hopes.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Overgrown Pest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/overgrown_pest.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ozolith, the Shattered Spire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ozolith_the_shattered_spire.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Placid Rottentail",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/placid_rottentail.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Polukranos Reborn // Polukranos, Engine of Ruin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/polukranos_reborn_polukranos_engine_of_ruin.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Portent Tracker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/portent_tracker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ravenous Sailback",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ravenous_sailback.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Sandstalker Moloch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/sandstalker_moloch.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Seed of Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/seed_of_hope.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Serpent-Blade Assailant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/serpent_blade_assailant.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Storm the Seedcore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/storm_the_seedcore.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Streetwise Negotiator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/streetwise_negotiator.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Tandem Takedown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/tandem_takedown.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Tangled Skyline",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/tangled_skyline.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Timberland Ancient",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/timberland_ancient.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Tribute to the World Tree",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/tribute_to_the_world_tree.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Vengeant Earth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/vengeant_earth.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Vorinclex // The Grand Evolution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/vorinclex_the_grand_evolution.rs",
+      "set": "mom"
+    },
+    {
+      "name": "War Historian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/war_historian.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Wildwood Escort",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/wildwood_escort.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Wrenn and Realmbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/wrenn_and_realmbreaker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Baral and Kari Zev",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/baral_and_kari_zev.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Borborygmos and Fblthp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/borborygmos_and_fblthp.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Botanical Brawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/botanical_brawler.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Djeru and Hazoret",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/djeru_and_hazoret.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Drana and Linvala",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/drana_and_linvala.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Elvish Vatkeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/elvish_vatkeeper.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Errant and Giada",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/errant_and_giada.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ghalta and Mavren",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ghalta_and_mavren.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Glissa, Herald of Predation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/glissa_herald_of_predation.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Halo Forager",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/halo_forager.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Hidetsugu and Kairi",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/hidetsugu_and_kairi.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Inga and Esika",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/inga_and_esika.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Alara // Awaken the Maelstrom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_alara_awaken_the_maelstrom.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Amonkhet // Lazotep Convert",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_amonkhet_lazotep_convert.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Azgol // Ashen Reaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_azgol_ashen_reaper.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Ergamon // Truga Cliffcharger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_ergamon_truga_cliffcharger.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Kaladesh // Aetherwing, Golden-Scale Flagship",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_kaladesh_aetherwing_golden_scale_flagship.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Kylem // Valor's Reach Tag Team",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_kylem_valor_s_reach_tag_team.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Lorwyn // Winnowing Forces",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_lorwyn_winnowing_forces.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Moag // Bloomwielder Dryads",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_moag_bloomwielder_dryads.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of New Capenna // Holy Frazzle-Cannon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_new_capenna_holy_frazzle_cannon.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_new_phyrexia_teferi_akosa_of_zhalfir.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Pyrulea // Gargantuan Slabhorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_pyrulea_gargantuan_slabhorn.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Tolvada // The Broken Sky",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_tolvada_the_broken_sky.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Invasion of Xerex // Vertex Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/invasion_of_xerex_vertex_paladin.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Joyful Stormsculptor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/joyful_stormsculptor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Kogla and Yidaro",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/kogla_and_yidaro.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Kroxa and Kunoros",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/kroxa_and_kunoros.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Marshal of Zhalfir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/marshal_of_zhalfir.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Mirror-Shield Hoplite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/mirror_shield_hoplite.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Mutagen Connoisseur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/mutagen_connoisseur.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Omnath, Locus of All",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/omnath_locus_of_all.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Quintorius, Loremaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/quintorius_loremaster.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Rampaging Geoderm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/rampaging_geoderm.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Rankle and Torbran",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/rankle_and_torbran.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Sculpted Perfection",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/sculpted_perfection.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Stormclaw Rager",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/stormclaw_rager.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Thalia and The Gitrog Monster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/thalia_and_the_gitrog_monster.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Yargle and Multani",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/yargle_and_multani.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Zimone and Dina",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/zimone_and_dina.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Zurgo and Ojutai",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/zurgo_and_ojutai.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Flywheel Racer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/flywheel_racer.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Halo Hopper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/halo_hopper.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Kitesail",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/kitesail.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Phyrexian Archivist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/phyrexian_archivist.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Realmbreaker, the Invasion Tree",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/realmbreaker_the_invasion_tree.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Skittering Surveyor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/skittering_surveyor.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Sword of Once and Future",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/sword_of_once_and_future.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Urn of Godfire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/urn_of_godfire.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Essence of Orthodoxy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/essence_of_orthodoxy.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Phyrexian Pegasus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/phyrexian_pegasus.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Seedpod Caretaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/seedpod_caretaker.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Interdisciplinary Mascot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/interdisciplinary_mascot.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Referee Squad",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/referee_squad.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Zephyr Winder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/zephyr_winder.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Injector Crocodile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/injector_crocodile.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Seer of Stolen Sight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/seer_of_stolen_sight.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Terror of Towashi",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/terror_of_towashi.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Axgard Artisan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/axgard_artisan.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Cragsmasher Yeti",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/cragsmasher_yeti.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Orthion, Hero of Lavabrink",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/orthion_hero_of_lavabrink.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Fairgrounds Trumpeter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/fairgrounds_trumpeter.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Ruins Recluse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/ruins_recluse.rs",
+      "set": "mom"
+    },
+    {
+      "name": "Surrak and Goreclaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mom/surrak_and_goreclaw.rs",
+      "set": "mom"
     }
   ]
 }

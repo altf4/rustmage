@@ -237,6 +237,21 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
+        StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
+            other,
+            keywords,
+            ward,
+        } => {
+            if !world.controlled_transformed_matches(source, id, other) {
+                return None;
+            }
+            return Some(LayerSixGrant {
+                recipient: id,
+                keywords,
+                abilities: vec![triggered(ward)],
+                mana: Vec::new(),
+            });
+        }
         StaticAbilityFragment::SourceCelebrationCreatureForm {
             keywords,
             activation,
@@ -291,14 +306,21 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::SourceConditionalAttackTrigger { condition, ability } => {
+        StaticAbilityFragment::SourceConditionalAttackTrigger { condition, ability }
+        | StaticAbilityFragment::SourceConditionalDeathTrigger { condition, ability } => {
             if world.reference(id) != source || world.value(condition, source.card) == 0 {
                 return None;
             }
+            let instance = match fragment {
+                StaticAbilityFragment::SourceConditionalDeathTrigger { .. } => {
+                    key(GrantedAbilityKind::ConditionalSelfDeathTemplate(ability))
+                }
+                _ => triggered(ability),
+            };
             return Some(LayerSixGrant {
                 recipient: id,
                 keywords: Keywords::NONE,
-                abilities: vec![triggered(ability)],
+                abilities: vec![instance],
                 mana: Vec::new(),
             });
         }
@@ -737,6 +759,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledCreatureCounterRule { .. }
                             | StaticAbilityFragment::SourceMaxSpeedActivation(_)
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
+                            | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
@@ -858,6 +881,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             };
             LayerSixObject {
                 printed: true,
+                printed_keywords: intrinsic,
                 granted_keywords: Keywords::NONE,
                 keywords: intrinsic.union(copied),
                 decayed_instances: usize::from(intrinsic.contains(Keywords::DECAYED))
@@ -999,10 +1023,12 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::SourceEntryModeActivation { .. }
                         | StaticAbilityFragment::HarnessedTrigger(..)
                         | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
+                        | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                         | StaticAbilityFragment::ConditionalWard { .. }
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                         | StaticAbilityFragment::ControlledPermanentWard { .. }
                         | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
+                        | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                         | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
                         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
@@ -1051,14 +1077,18 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 )
             });
             let removes_keywords = removed_keywords != Keywords::NONE;
-            let inherits = include_inheritance
-                && origin.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::InheritControlledCreatureActivations
-                    )
-                });
-            let inherited = if enabled && inherits {
+            let inheritance = include_inheritance
+                .then(|| {
+                    origin.fragments.iter().find_map(|fragment| match fragment {
+                        StaticAbilityFragment::InheritControlledCreatureActivations => Some(false),
+                        StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor => {
+                            Some(true)
+                        }
+                        _ => None,
+                    })
+                })
+                .flatten();
+            let inherited = if enabled && let Some(opposing) = inheritance {
                 let index = effects.len();
                 effects.push(LayerSixEffect {
                     provider: Some(id),
@@ -1067,7 +1097,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     recipients: vec![id],
                     action: LayerSixAction::InheritCreatureActivations {
                         line: origin.line,
-                        donors: inherited_activations::donors(world, id),
+                        donors: inherited_activations::donors(world, id, opposing),
+                        spend_any_color: opposing,
                     },
                 });
                 Some(index)
@@ -1486,6 +1517,9 @@ pub struct GrantedAbilityView {
     pub ability: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub static_rule: Option<GrantedStaticRule>,
+    /// An active self-death trigger granted by a conditional static ability.
+    #[serde(skip_serializing_if = "is_false")]
+    pub conditional_self_death: bool,
     pub grantor_controller: Player,
     pub timestamp: u64,
 }
@@ -1493,6 +1527,8 @@ pub struct GrantedAbilityView {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct AbilityAvailabilityView {
     pub printed: bool,
+    #[serde(skip)]
+    pub(crate) printed_keywords: Keywords,
     pub grants: Vec<GrantedAbilityView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

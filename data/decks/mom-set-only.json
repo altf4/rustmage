@@ -1,0 +1,486 @@
+{
+  "decks": [
+    {
+      "id": "backup",
+      "name": "Red-white Backup",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Wind-Scarred Crag",
+          "oracle_id": "b0af0c54-2a59-4075-8543-d41ff20c4c87",
+          "count": 4
+        },
+        {
+          "name": "Enduring Bondwarden",
+          "oracle_id": "c17d4818-5825-4bff-8fc5-5fd740cc0c70",
+          "count": 4
+        },
+        {
+          "name": "Thrashing Frontliner",
+          "oracle_id": "e75f1834-10b8-4362-adbe-847ad9909dee",
+          "count": 4
+        },
+        {
+          "name": "Mirror-Shield Hoplite",
+          "oracle_id": "23f01235-b5a5-4b2e-a90b-b49fc0c7b18d",
+          "count": 4
+        },
+        {
+          "name": "Sigiled Sentinel",
+          "oracle_id": "79c90a68-1c31-4e16-be53-1304132da80f",
+          "count": 4
+        },
+        {
+          "name": "Hangar Scrounger",
+          "oracle_id": "d1b74fb9-8ef3-40be-bc79-45ffb4c597eb",
+          "count": 3
+        },
+        {
+          "name": "Voldaren Thrillseeker",
+          "oracle_id": "b3cc2ed9-1da3-4ad2-a9a7-de7665d800ff",
+          "count": 2
+        },
+        {
+          "name": "Bola Slinger",
+          "oracle_id": "6ff995f9-080d-4316-8fbe-39bf195db91b",
+          "count": 2
+        },
+        {
+          "name": "Invasion of Kylem // Valor's Reach Tag Team",
+          "oracle_id": "fee0aa18-5103-4814-94e3-87ad3eaf5a6f",
+          "count": 3
+        },
+        {
+          "name": "Beamtown Beatstick",
+          "oracle_id": "035e33ab-adfe-4831-bdbc-52f4ddc7ffe8",
+          "count": 3
+        },
+        {
+          "name": "Volcanic Spite",
+          "oracle_id": "10426070-2e6f-47a5-bc8d-16dcfb058b26",
+          "count": 4
+        },
+        {
+          "name": "Aerial Boost",
+          "oracle_id": "d7fa5c42-7cd5-42e7-a42e-724c1a3df96a",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "convoke",
+      "name": "Blue-red Convoke",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Swiftwater Cliffs",
+          "oracle_id": "2f4ad084-2062-44c0-9975-15f100204531",
+          "count": 4
+        },
+        {
+          "name": "Captive Weird // Compleated Conjurer",
+          "oracle_id": "ac5487ba-6d6e-47ee-ae29-776e186789cc",
+          "count": 4
+        },
+        {
+          "name": "Khenra Spellspear // Gitaxian Spellstalker",
+          "oracle_id": "f08d8fc5-c7fb-4913-92fc-06a0d4311d71",
+          "count": 4
+        },
+        {
+          "name": "Ral's Reinforcements",
+          "oracle_id": "e7fa2fc2-8542-4069-b75f-5520dd30f74d",
+          "count": 4
+        },
+        {
+          "name": "Preening Champion",
+          "oracle_id": "e1c458ca-10f6-4da8-a93d-3adfb86fe97d",
+          "count": 4
+        },
+        {
+          "name": "Meeting of Minds",
+          "oracle_id": "3b91dc3e-46ef-4a68-829f-ef7d79598cf7",
+          "count": 4
+        },
+        {
+          "name": "Zephyr Singer",
+          "oracle_id": "1800ae74-0b54-4547-ab8f-ea61418d73e8",
+          "count": 3
+        },
+        {
+          "name": "Stoke the Flames",
+          "oracle_id": "2249001c-08d5-4c0a-86f8-d97519a39f37",
+          "count": 4
+        },
+        {
+          "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
+          "oracle_id": "7b3c0d89-55ed-43d7-a00a-7b060857ec4e",
+          "count": 3
+        },
+        {
+          "name": "Invasion of Kaladesh // Aetherwing, Golden-Scale Flagship",
+          "oracle_id": "bc6f4f73-e10c-44ae-926d-9e5f6ddc14be",
+          "count": 2
+        },
+        {
+          "name": "Volcanic Spite",
+          "oracle_id": "10426070-2e6f-47a5-bc8d-16dcfb058b26",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "transform",
+      "name": "Blue-black Transform",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 9
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 11
+        },
+        {
+          "name": "Dismal Backwater",
+          "oracle_id": "865a2194-fca0-446e-aae3-ca475cd66e00",
+          "count": 4
+        },
+        {
+          "name": "Ichor Drinker",
+          "oracle_id": "470a8ee9-1870-44d8-8ade-64ec8084b9f7",
+          "count": 4
+        },
+        {
+          "name": "Aetherblade Agent // Gitaxian Mindstinger",
+          "oracle_id": "80ecb069-36e2-490d-9f6c-ef553c00e997",
+          "count": 4
+        },
+        {
+          "name": "Saiba Cryptomancer",
+          "oracle_id": "15f89b06-5025-4c9f-bf51-e25bc5c2dd6b",
+          "count": 4
+        },
+        {
+          "name": "Rona, Herald of Invasion // Rona, Tolarian Obliterator",
+          "oracle_id": "cf5bd3a4-3899-4c25-ad1f-f1778c1d9c60",
+          "count": 3
+        },
+        {
+          "name": "Final Flourish",
+          "oracle_id": "63a85361-56bc-4209-aea8-b49319bc7b92",
+          "count": 4
+        },
+        {
+          "name": "Oculus Whelp",
+          "oracle_id": "89ff1b0a-0cf3-455e-a381-1d93ef86a41b",
+          "count": 3
+        },
+        {
+          "name": "Halo Forager",
+          "oracle_id": "210d1077-6e60-4f06-a8a4-10b842979ac5",
+          "count": 3
+        },
+        {
+          "name": "Invasion of Amonkhet // Lazotep Convert",
+          "oracle_id": "fd9b8889-a78a-4cda-9a6b-39f5536c3a0b",
+          "count": 4
+        },
+        {
+          "name": "Chrome Host Seedshark",
+          "oracle_id": "837c5d0e-0a33-4f9d-ae25-68a687bdf640",
+          "count": 2
+        },
+        {
+          "name": "Assimilate Essence",
+          "oracle_id": "a24d3d60-2bd7-40cb-8002-b092943f61fe",
+          "count": 2
+        },
+        {
+          "name": "Render Inert",
+          "oracle_id": "e9ece3c6-81c2-441a-acce-c109aaa9026b",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "incubate",
+      "name": "Black-green Incubate",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 11
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Jungle Hollow",
+          "oracle_id": "6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca",
+          "count": 4
+        },
+        {
+          "name": "Ichor Drinker",
+          "oracle_id": "470a8ee9-1870-44d8-8ade-64ec8084b9f7",
+          "count": 4
+        },
+        {
+          "name": "Blightreaper Thallid // Blightsower Thallid",
+          "oracle_id": "ea405cb4-a21b-4a26-98f3-251e65ea2aef",
+          "count": 4
+        },
+        {
+          "name": "Grafted Butcher",
+          "oracle_id": "6c4a0e3d-c63c-4acf-8386-b51f1ec37463",
+          "count": 4
+        },
+        {
+          "name": "Elvish Vatkeeper",
+          "oracle_id": "b881d61c-d7cf-49af-bed7-3bc657ea1208",
+          "count": 4
+        },
+        {
+          "name": "Seed of Hope",
+          "oracle_id": "863d6607-912b-4186-9874-87d5473ec481",
+          "count": 4
+        },
+        {
+          "name": "Final Flourish",
+          "oracle_id": "63a85361-56bc-4209-aea8-b49319bc7b92",
+          "count": 4
+        },
+        {
+          "name": "Cosmic Hunger",
+          "oracle_id": "fe84ce0b-cd25-41ee-82c1-8ab03df5791b",
+          "count": 3
+        },
+        {
+          "name": "Bloated Processor",
+          "oracle_id": "d1a26310-8c14-424b-8a7f-36793769c2a7",
+          "count": 3
+        },
+        {
+          "name": "Glissa, Herald of Predation",
+          "oracle_id": "9b10e0f7-9414-4769-85d7-c1cd1c74a9a6",
+          "count": 4
+        },
+        {
+          "name": "Converter Beast",
+          "oracle_id": "7fbb9547-a805-4768-8574-e283e64600a4",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "sieges",
+      "name": "Green-white Sieges and counters",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Blossoming Sands",
+          "oracle_id": "45429b2c-be3b-4b2e-9bab-a059ccbda8cd",
+          "count": 4
+        },
+        {
+          "name": "Placid Rottentail",
+          "oracle_id": "502f8beb-0132-492f-bbfb-acf1ea532967",
+          "count": 4
+        },
+        {
+          "name": "Enduring Bondwarden",
+          "oracle_id": "c17d4818-5825-4bff-8fc5-5fd740cc0c70",
+          "count": 4
+        },
+        {
+          "name": "Botanical Brawler",
+          "oracle_id": "d8d5d0a4-9a56-404c-b459-a37dc5ae6bc1",
+          "count": 4
+        },
+        {
+          "name": "Streetwise Negotiator",
+          "oracle_id": "74b631c5-9420-496e-8845-3b050d3d5340",
+          "count": 4
+        },
+        {
+          "name": "Kami of Whispered Hopes",
+          "oracle_id": "f122624f-f30d-444e-a62a-939829241045",
+          "count": 3
+        },
+        {
+          "name": "Invasion of Moag // Bloomwielder Dryads",
+          "oracle_id": "a9855326-8958-4b03-b81b-1f9e4d1335b1",
+          "count": 3
+        },
+        {
+          "name": "Invasion of Ixalan // Belligerent Regisaur",
+          "oracle_id": "1e5a5a7d-2c34-4e56-96e9-ebcf7745a03c",
+          "count": 3
+        },
+        {
+          "name": "Doomskar Warrior",
+          "oracle_id": "7ac00312-8963-4fee-8561-1a54e533adbb",
+          "count": 3
+        },
+        {
+          "name": "Sunder the Gateway",
+          "oracle_id": "88d49309-e7d7-486d-8696-cd66bec2fe33",
+          "count": 3
+        },
+        {
+          "name": "Tandem Takedown",
+          "oracle_id": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
+          "count": 3
+        },
+        {
+          "name": "Storm the Seedcore",
+          "oracle_id": "ae7643ea-ef1c-43a3-9605-4e8585239ea3",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "backup",
+      "p1": "convoke",
+      "runs": [
+        {
+          "seed": 7,
+          "starting_player": 0
+        },
+        {
+          "seed": 7,
+          "starting_player": 1
+        },
+        {
+          "seed": 41,
+          "starting_player": 0
+        },
+        {
+          "seed": 41,
+          "starting_player": 1
+        }
+      ]
+    },
+    {
+      "p0": "convoke",
+      "p1": "transform",
+      "runs": [
+        {
+          "seed": 7,
+          "starting_player": 0
+        },
+        {
+          "seed": 7,
+          "starting_player": 1
+        },
+        {
+          "seed": 41,
+          "starting_player": 0
+        },
+        {
+          "seed": 41,
+          "starting_player": 1
+        }
+      ]
+    },
+    {
+      "p0": "transform",
+      "p1": "incubate",
+      "runs": [
+        {
+          "seed": 7,
+          "starting_player": 0
+        },
+        {
+          "seed": 7,
+          "starting_player": 1
+        },
+        {
+          "seed": 41,
+          "starting_player": 0
+        },
+        {
+          "seed": 41,
+          "starting_player": 1
+        }
+      ]
+    },
+    {
+      "p0": "incubate",
+      "p1": "sieges",
+      "runs": [
+        {
+          "seed": 7,
+          "starting_player": 0
+        },
+        {
+          "seed": 7,
+          "starting_player": 1
+        },
+        {
+          "seed": 41,
+          "starting_player": 0
+        },
+        {
+          "seed": 41,
+          "starting_player": 1
+        }
+      ]
+    },
+    {
+      "p0": "sieges",
+      "p1": "backup",
+      "runs": [
+        {
+          "seed": 7,
+          "starting_player": 0
+        },
+        {
+          "seed": 7,
+          "starting_player": 1
+        },
+        {
+          "seed": 41,
+          "starting_player": 0
+        },
+        {
+          "seed": 41,
+          "starting_player": 1
+        }
+      ]
+    }
+  ]
+}

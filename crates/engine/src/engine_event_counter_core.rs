@@ -25,7 +25,111 @@ pub(super) struct PermanentDamageRecord {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum CombatDamageRecipient {
+    Player(Player),
+    Battle(ObjectRef),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn controlled_spell_player_or_battle_damage_triggers(
+        &mut self,
+        events: &[DamageEvent],
+    ) {
+        if self.state.damage_sources.is_empty() {
+            return;
+        }
+        let Some(spell) = self
+            .state
+            .resolving
+            .as_ref()
+            .map(|resolution| &resolution.item)
+            .filter(|item| item.kind == StackKind::Spell)
+        else {
+            return;
+        };
+        let Some(source) = spell
+            .source
+            .filter(|source| source.facts.kinds & (4 | 8) != 0)
+        else {
+            return;
+        };
+        let spell_id = spell.id;
+        let controller = spell.controller;
+        let mut hits = std::collections::BTreeMap::<_, u128>::new();
+        for event in events.iter().filter(|event| {
+            !event.combat && event.amount > 0 && event.source.reference == source.object
+        }) {
+            let Some(recipient) = self.combat_damage_recipient(event.target) else {
+                continue;
+            };
+            if recipient == CombatDamageRecipient::Player(controller) {
+                continue;
+            }
+            let amount = hits.entry(recipient).or_default();
+            *amount = amount
+                .checked_add(event.amount as u128)
+                .capacity("spell damage amount exhausted");
+        }
+        if hits.is_empty() {
+            return;
+        }
+        let condition = TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle;
+        for (observer, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
+            if observer.controller != controller {
+                continue;
+            }
+            for (index, ability) in observer.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() != condition {
+                    continue;
+                }
+                for (&recipient, &amount) in &hits {
+                    if !self.queue_trigger_from(&observer, index, grant.map(Box::new)) {
+                        continue;
+                    }
+                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    packet.refer_sources([DamageSourceRef::StackObject {
+                        stack_object: spell_id,
+                    }]);
+                    match recipient {
+                        CombatDamageRecipient::Player(player) => {
+                            packet.event_player = Some(player);
+                            packet.damage_event = Some(DamageTriggerView {
+                                dealer: Some(source.object),
+                                player,
+                                amount,
+                                combat: false,
+                            });
+                        }
+                        CombatDamageRecipient::Battle(object) => {
+                            packet.set_event_object(EventObjectView {
+                                object,
+                                facts: EventObjectFacts::DamageDealt { amount },
+                                semantic_objects: None,
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            })
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn combat_damage_recipient(&self, target: Target) -> Option<CombatDamageRecipient> {
+        match target {
+            Target::Player(player) => Some(CombatDamageRecipient::Player(player)),
+            Target::Card(id)
+                if self.on_battlefield(id)
+                    && self.current_kinds(id) & crate::cards::BATTLE_KIND != 0 =>
+            {
+                Some(CombatDamageRecipient::Battle(self.object_ref(id)))
+            }
+            _ => None,
+        }
+    }
+
     pub(super) fn damage_received_this_turn(&self, object: ObjectRef) -> u128 {
         self.state
             .permanent_damage_history
@@ -38,6 +142,265 @@ impl Game {
                     .checked_add(row.view.amount)
                     .capacity("permanent damage amount exhausted")
             })
+    }
+
+    pub(super) fn source_combat_damage_player_or_battle_triggers(
+        &mut self,
+        events: &[DamageEvent],
+    ) {
+        let qualifies = |event: &DamageEvent| {
+            event.combat
+                && event.amount > 0
+                && event.source.facts.battlefield
+                && event.source.facts.is_creature()
+        };
+        if !events.iter().any(qualifies) {
+            return;
+        }
+        let condition = TriggerCondition::SourceCombatDamagePlayerOrBattle;
+        let grants: Vec<_> = self
+            .state
+            .temporary_abilities
+            .iter()
+            .flat_map(|rows| rows.iter().copied())
+            .filter(|grant| {
+                (grant.permanent || grant.expires_turn == self.state.turn)
+                    && grant.granting_card.triggers()[usize::from(grant.ability)]
+                        .condition
+                        .event()
+                        == condition
+            })
+            .collect();
+        let mut hits = std::collections::BTreeMap::<_, u128>::new();
+        for event in events.iter().filter(|event| qualifies(event)) {
+            let dealer = event.source.reference;
+            if !self.on_battlefield(dealer.card)
+                || self.object_ref(dealer.card) != dealer
+                || !(self.has_trigger(dealer.card, |ability| {
+                    !ability.condition.is_granted() && ability.condition.event() == condition
+                }) || grants.iter().any(|grant| grant.recipient == dealer))
+            {
+                continue;
+            }
+            // CR120.4b: the actual recipient is observed after prevention and
+            // before removing defense counters or applying other damage results.
+            let Some(recipient) = self.combat_damage_recipient(event.target) else {
+                continue;
+            };
+            let amount = hits.entry((dealer, recipient)).or_default();
+            *amount = amount
+                .checked_add(event.amount as u128)
+                .capacity("combat damage amount exhausted");
+        }
+        for ((dealer, recipient), amount) in hits {
+            let source = self.object_view(dealer.card);
+            let receipt = CreatureCombatEventView { dealer, amount };
+            for (index, ability) in source.trigger_templates() {
+                if !ability.condition.is_granted() && ability.condition.event() == condition {
+                    self.queue_combat_damage_recipient(&source, index, None, recipient, receipt);
+                }
+            }
+            for grant in grants
+                .iter()
+                .copied()
+                .filter(|grant| grant.recipient == dealer)
+            {
+                if source.grant_available(
+                    grant.grantor,
+                    grant.granting_card,
+                    grant.ability,
+                    Some(grant.timestamp),
+                ) {
+                    self.queue_combat_damage_recipient(
+                        &source,
+                        usize::from(grant.ability),
+                        Some(Box::new(grant.context())),
+                        recipient,
+                        receipt,
+                    );
+                }
+            }
+        }
+    }
+
+    pub(super) fn attached_combat_damage_player_or_battle_triggers(
+        &mut self,
+        events: &[DamageEvent],
+    ) {
+        if !events.iter().any(|event| event.combat && event.amount > 0) {
+            return;
+        }
+        let condition = TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle;
+        let observes = |ability: &crate::cards::TriggeredAbility| {
+            !ability.condition.is_granted() && ability.condition.event() == condition
+        };
+        let observers: Vec<_> = self
+            .state
+            .damage_sources
+            .iter()
+            .copied()
+            .filter_map(|id| {
+                let bearer = self.state.objects[id as usize].attached_to?;
+                (self.on_battlefield(id)
+                    && self.on_battlefield(bearer.card)
+                    && self.object_ref(bearer.card) == bearer
+                    && self.has_trigger(id, observes))
+                .then_some((id, bearer))
+            })
+            .collect();
+        for (id, dealer) in observers {
+            let mut hits = std::collections::BTreeMap::<_, u128>::new();
+            for event in events.iter().filter(|event| {
+                event.combat
+                    && event.amount > 0
+                    && event.source.reference == dealer
+                    && event.source.facts.battlefield
+                    && event.source.facts.is_creature()
+            }) {
+                let Some(recipient) = self.combat_damage_recipient(event.target) else {
+                    continue;
+                };
+                let amount = hits.entry(recipient).or_default();
+                *amount = amount
+                    .checked_add(event.amount as u128)
+                    .capacity("equipped combat damage exhausted");
+            }
+            if hits.is_empty() {
+                continue;
+            }
+            let source = self.object_view(id);
+            for (index, ability) in source.trigger_templates() {
+                if observes(ability) {
+                    for (&recipient, &amount) in &hits {
+                        let receipt = CreatureCombatEventView { dealer, amount };
+                        self.queue_combat_damage_recipient(
+                            &source, index, None, recipient, receipt,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    pub(super) fn controlled_combat_damage_cohort_triggers(&mut self, events: &[DamageEvent]) {
+        if !events.iter().any(|event| event.combat) {
+            return;
+        }
+        let observers: Vec<_> = self
+            .state
+            .damage_sources
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.on_battlefield(id)
+                    && self.has_trigger(id, |ability| {
+                        matches!(
+                            ability.condition.event(),
+                            TriggerCondition::ControlledCombatDamageCohort(_)
+                        )
+                    })
+            })
+            .collect();
+        if observers.is_empty() {
+            return;
+        }
+        let hits: Vec<_> = events
+            .iter()
+            .filter(|event| {
+                event.combat
+                    && event.amount > 0
+                    && event.source.facts.battlefield
+                    && event.source.facts.is_creature()
+            })
+            .filter_map(|event| {
+                self.combat_damage_recipient(event.target)
+                    .map(|recipient| (recipient, event))
+            })
+            .collect();
+        if hits.is_empty() {
+            return;
+        }
+        for id in observers {
+            let source = self.object_view(id);
+            for (index, ability) in source.trigger_templates() {
+                let TriggerCondition::ControlledCombatDamageCohort(subtype) =
+                    ability.condition.event()
+                else {
+                    continue;
+                };
+                let mut cohorts = std::collections::BTreeMap::<_, (u128, Vec<_>)>::new();
+                for &(recipient, event) in &hits {
+                    if event.source.controller == source.controller
+                        && event.source.facts.has_subtype(subtype)
+                    {
+                        let (amount, contributors) = cohorts.entry(recipient).or_default();
+                        *amount = amount
+                            .checked_add(event.amount as u128)
+                            .capacity("combat damage amount exhausted");
+                        contributors.push(event.source.reference);
+                    }
+                }
+                for (recipient, (amount, contributors)) in cohorts {
+                    if !self.queue_trigger(&source, index) {
+                        continue;
+                    }
+                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    packet.refer_objects(contributors);
+                    let battle = match recipient {
+                        CombatDamageRecipient::Player(player) => {
+                            packet.event_player = Some(player);
+                            packet.damage_event = Some(DamageTriggerView {
+                                dealer: None,
+                                player,
+                                amount,
+                                combat: true,
+                            });
+                            None
+                        }
+                        CombatDamageRecipient::Battle(battle) => Some(battle),
+                    };
+                    packet.event_object.as_mut().unwrap().facts =
+                        EventObjectFacts::CombatDamageCohort { battle, amount };
+                }
+            }
+        }
+    }
+
+    fn queue_combat_damage_recipient(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        grant: Option<Box<AttachmentTriggerView>>,
+        recipient: CombatDamageRecipient,
+        receipt: CreatureCombatEventView,
+    ) {
+        if !self.queue_trigger_from(source, index, grant) {
+            return;
+        }
+        let trigger = self.state.pending_triggers.last_mut().unwrap();
+        trigger.creature_combat_event = Some(Box::new(receipt));
+        match recipient {
+            CombatDamageRecipient::Player(player) => {
+                trigger.event_player = Some(player);
+                trigger.damage_event = Some(DamageTriggerView {
+                    dealer: Some(receipt.dealer),
+                    player,
+                    amount: receipt.amount,
+                    combat: true,
+                });
+            }
+            CombatDamageRecipient::Battle(object) => {
+                trigger.set_event_object(EventObjectView {
+                    object,
+                    facts: EventObjectFacts::Controller(
+                        self.state.objects[object.card as usize].controller,
+                    ),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+            }
+        }
     }
 
     pub(super) fn creature_damage_events(&mut self, events: &[DamageEvent]) {

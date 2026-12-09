@@ -1,5 +1,6 @@
 //! Private subset revelation, captured-controller choices and exact temporary exile.
 use super::*;
+use crate::cards::SearchFilter;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum HandChoiceKind {
@@ -12,6 +13,10 @@ pub enum HandChoiceKind {
     RevealOptional {
         subtype: &'static str,
     },
+    RevealSubtypeReflexive {
+        subtype: &'static str,
+        ability: u16,
+    },
     DeployCreatures,
     DeployPermanents,
     RevealSubset,
@@ -20,6 +25,9 @@ pub enum HandChoiceKind {
     DiscardRevealed,
     /// Mandatory one-card choice from a publicly revealed hand, using a positive kind union.
     DiscardRevealedKinds {
+        kinds: u16,
+    },
+    MayDiscardRevealedKinds {
         kinds: u16,
     },
     /// Permanent unlinked exile; source departure cannot revoke the choice or its result.
@@ -64,11 +72,13 @@ impl HandChoiceKind {
                 | Self::BeholdOptional { .. }
                 | Self::LookDiscardDraw
                 | Self::LookDiscardNonland
+                | Self::MayDiscardRevealedKinds { .. }
                 | Self::DiscardRevealedNonlandOrMoveExile
                 | Self::LookMayExileUntilSourceLeaves
                 | Self::LookMayExileNonlandWithPlaySurcharge(_)
                 | Self::LookMayExileNonlandThenVictimDraw
                 | Self::RevealOptional { .. }
+                | Self::RevealSubtypeReflexive { .. }
         )
     }
 }
@@ -440,7 +450,17 @@ impl Game {
         item: &SpellView,
         ability: u16,
         any_number: bool,
-    ) {
+        filter: Option<SearchFilter>,
+    ) -> bool {
+        let mut candidates = self.exact_hand(item.controller);
+        if let Some(filter) = filter {
+            candidates.retain(|object| {
+                self.card_search_filter_matches(filter, item.controller, object.card)
+            });
+            if candidates.is_empty() {
+                return false;
+            }
+        }
         self.set_hand_interaction(HandInteraction {
             kind: if any_number {
                 HandChoiceKind::DiscardAnyReflexive { ability }
@@ -453,7 +473,28 @@ impl Game {
             source: item.source.expect("object-backed discard").object,
             required: 0,
             selected: Vec::new(),
-            candidates: self.exact_hand(item.controller),
+            candidates,
+        });
+        true
+    }
+    pub(super) fn start_reflexive_hand_reveal(
+        &mut self,
+        item: &SpellView,
+        subtype: &'static str,
+        ability: u16,
+    ) {
+        let controller = item.controller;
+        let mut candidates = self.exact_hand(controller);
+        candidates.retain(|object| self.has_subtype(object.card, subtype));
+        self.set_hand_interaction(HandInteraction {
+            kind: HandChoiceKind::RevealSubtypeReflexive { subtype, ability },
+            actor: controller,
+            controller,
+            victim: Some(controller),
+            source: item.source.expect("object-backed hand reveal").object,
+            required: 0,
+            selected: Vec::new(),
+            candidates,
         });
     }
     pub(super) fn start_revealed_hand_exile_linked(&mut self, item: &SpellView) -> bool {
@@ -494,9 +535,14 @@ impl Game {
     pub(super) fn start_revealed_hand_kind_choice(
         &mut self,
         item: &SpellView,
-        kinds: u16,
-        exile: bool,
+        kind: HandChoiceKind,
     ) -> bool {
+        let kinds = match kind {
+            HandChoiceKind::DiscardRevealedKinds { kinds }
+            | HandChoiceKind::MayDiscardRevealedKinds { kinds }
+            | HandChoiceKind::ExileRevealedKinds { kinds } => kinds,
+            _ => unreachable!("revealed hand kind choice"),
+        };
         let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
         };
@@ -511,11 +557,7 @@ impl Game {
             return false;
         }
         self.set_hand_interaction(HandInteraction {
-            kind: if exile {
-                HandChoiceKind::ExileRevealedKinds { kinds }
-            } else {
-                HandChoiceKind::DiscardRevealedKinds { kinds }
-            },
+            kind,
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
@@ -523,7 +565,7 @@ impl Game {
                 .source
                 .expect("object-backed revealed hand choice")
                 .object,
-            required: 1,
+            required: usize::from(!kind.optional()),
             selected: Vec::new(),
             candidates,
         });
@@ -616,7 +658,8 @@ impl Game {
                     && self.on_battlefield(interaction.source.card)
                     && self.object_ref(interaction.source.card) == interaction.source
             }
-            HandChoiceKind::RevealOptional { subtype } => {
+            HandChoiceKind::RevealOptional { subtype }
+            | HandChoiceKind::RevealSubtypeReflexive { subtype, .. } => {
                 in_hand && self.has_subtype(reference.card, subtype)
             }
             HandChoiceKind::DeployCreatures | HandChoiceKind::DeployPermanents => unreachable!(),
@@ -634,6 +677,7 @@ impl Game {
             | HandChoiceKind::ExileRevealedForControlledCast
             | HandChoiceKind::DiscardRevealed => in_hand,
             HandChoiceKind::DiscardRevealedKinds { kinds }
+            | HandChoiceKind::MayDiscardRevealedKinds { kinds }
             | HandChoiceKind::ExileRevealedKinds { kinds } => {
                 o.zone == Zone::Hand
                     && Some(o.owner) == interaction.victim
@@ -718,6 +762,20 @@ impl Game {
             .hand
             .take()
             .unwrap();
+        if let HandChoiceKind::RevealSubtypeReflexive { ability, .. } = interaction.kind {
+            if let Some(object) = object {
+                interaction.selected.push(object);
+                self.set_hand_interaction(*interaction);
+                return;
+            }
+            let mut revealed = std::mem::take(&mut interaction.selected);
+            revealed.retain(|&object| self.hand_choice_candidate(&interaction, object));
+            self.reveal_hand_refs(&revealed);
+            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            self.queue_reflexive_objects(&item, ability, revealed);
+            self.run_program();
+            return;
+        }
         if let HandChoiceKind::DiscardAnyReflexive { ability } = interaction.kind {
             if let Some(object) = object {
                 interaction.selected.push(object);
@@ -810,6 +868,16 @@ impl Game {
                 | HandChoiceKind::DiscardRevealedKinds { .. }
                 | HandChoiceKind::DiscardRevealedNonlandOrMoveExile => {
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller))
+                }
+                HandChoiceKind::MayDiscardRevealedKinds { .. } => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let Instruction::RevealTargetHandMayDiscard { skip_if_chosen, .. } =
+                        resolution.program[resolution.pc - 1]
+                    else {
+                        unreachable!("optional revealed discard continuation");
+                    };
+                    resolution.pc += skip_if_chosen;
+                    self.discard_batch_caused(&[object.card], None, Some(interaction.controller));
                 }
                 HandChoiceKind::ExileRevealedKinds { .. }
                 | HandChoiceKind::ExileOwn
@@ -930,6 +998,7 @@ impl Game {
                 }
                 HandChoiceKind::RevealSubset
                 | HandChoiceKind::RevealSubsetForControlledCast
+                | HandChoiceKind::RevealSubtypeReflexive { .. }
                 | HandChoiceKind::DiscardAnyReflexive { .. }
                 | HandChoiceKind::DeployCreatures
                 | HandChoiceKind::DeployPermanents => unreachable!(),

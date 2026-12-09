@@ -85,7 +85,7 @@ impl CostContext {
         let mut source_tap_reserved = false;
         let mut source_counter_reservation = Counters::default();
         if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && a.activation_cost_route == ActivationCostRoute::Printed
+            && !a.activation_cost_route.replaces_printed_cost()
         {
             let cost = a
                 .item
@@ -231,7 +231,7 @@ impl FundingState<'_> {
         if goal
             .source
             .as_ref()
-            .is_some_and(|(object, index, _, card, _)| {
+            .is_some_and(|(object, index, _, card, ..)| {
                 *object == source && {
                     let cost = card.activation(*index).cost;
                     cost.sacrifice || cost.exile_self
@@ -549,6 +549,7 @@ impl FundingState<'_> {
                                 | OpponentNoncreatureSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
+                                | SpellCastLimitExceptCreatureType { .. }
                                 | ChosenCardTypeSpellTax(_)
                                 | AdditionalTriggers { .. }
                                 | AttachedChosenColor
@@ -668,7 +669,7 @@ impl FundingState<'_> {
         if a.cast_costs.is_none() && a.additional_cost().is_some() {
             let mut shadow = a.clone();
             shadow.cast_costs = Some(Box::default());
-            shadow.initialize_cast_costs(matches!(self.purpose, mana_lots::Purpose::Spell(spell) if convoke::cost_potential(self, spell.card)));
+            shadow.initialize_cast_costs(matches!(self.purpose, mana_lots::Purpose::Spell(spell) if convoke::cost_potential(self, spell.card, spell.cast_from_exile)));
             self.set_cost_context(Some(&shadow));
         } else {
             self.set_cost_context(Some(a));
@@ -883,14 +884,20 @@ impl FundingState<'_> {
             .map(|(r, &(_, _, _, kinds, _, _, _, _))| {
                 let o = self.object(r.card);
                 let prevented = self.zone_move_prevented(*r, requested);
+                let exile_on_exit = zone_replacements::exile_on_battlefield_exit(self, *r, requested);
                 if requested != Zone::Graveyard {
+                    let destination = if exile_on_exit { Zone::Exile } else { requested };
                     let cannot_exile =
-                        requested == Zone::Exile && self.graveyard_exile_prohibited(r.card);
-                    return vec![((!prevented && !cannot_exile).then_some(requested), None)];
+                        destination == Zone::Exile && self.graveyard_exile_prohibited(r.card);
+                    return vec![((!prevented && !cannot_exile).then_some(destination), None)];
                 }
                 let own = o.card.zone_replacement();
                 let shuffle = own == Some(ZoneReplacementRule::RevealShuffleSelf)
                     && (o.zone != Zone::Battlefield || self.printed_abilities_available(r.card));
+                let exile_self = own == Some(ZoneReplacementRule::ExileSelfCreatureDeath)
+                    && o.zone == Zone::Battlefield
+                    && kinds & 1 != 0
+                    && self.printed_abilities_available(r.card);
                 let exile = self.static_sources().iter().any(|&id| {
                     let p = self.object(id);
                     p.zone == Zone::Battlefield
@@ -935,10 +942,10 @@ impl FundingState<'_> {
                                 })
                             })));
                 let mut choices = Vec::new();
-                if shuffle {
+                if shuffle && !exile_on_exit {
                     choices.push((Some(Zone::Library), None));
                 }
-                if exile || self.game.turn_exiles_graveyard_card(o) {
+                if exile_self || exile_on_exit || exile || self.game.turn_exiles_graveyard_card(o) {
                     choices.push((Some(Zone::Exile), None));
                 }
                 if o.zone == Zone::Battlefield && kinds & 1 != 0 && !o.is_token() {
@@ -1002,6 +1009,8 @@ impl FundingState<'_> {
                     };
                     if before_zone == Zone::Battlefield && zone != Zone::Battlefield {
                         n.permanent_left_battlefield[controller.index()] = true;
+                        n.zone_change_turn_history.permanent_put_into_graveyard |=
+                            zone == Zone::Graveyard;
                         n.void_active_this_turn |= kinds & 2 == 0;
                     }
                     if before_zone == Zone::Battlefield && zone == Zone::Graveyard && kinds & 1 != 0
@@ -2447,7 +2456,7 @@ impl Game {
         spec: AdditionalCost,
         craft: bool,
     ) -> bool {
-        let Some((source, _, _, _, _)) = goal.source.as_ref() else {
+        let Some((source, ..)) = goal.source.as_ref() else {
             return false;
         };
         let purpose = self.funding_purpose(&goal);
@@ -2503,14 +2512,7 @@ impl Game {
             let mut world = FundingState::from_game_with_convoke(
                 self,
                 &goal,
-                convoke::potential(
-                    self,
-                    choice
-                        .item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card,
-                ),
+                convoke::item_potential(self, &choice.item),
             );
             world.set_purpose(self.purpose_for_item(&choice.item));
             world.set_cost_context(Some(&choice));
@@ -2553,13 +2555,7 @@ impl Game {
         let mut world = FundingState::from_game_with_convoke(
             self,
             &goal,
-            convoke::potential(
-                self,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ),
+            convoke::item_potential(self, &a.item),
         );
         world.set_purpose(self.purpose_for_item(&a.item));
         world.set_tap_payment(a.tap_payment());
@@ -2778,22 +2774,10 @@ impl Game {
             .unwrap();
         row.pay = pay;
         row.declared = true;
-        a.initialize_cast_costs(convoke::cost_potential(
-            self,
-            a.item
-                .source
-                .expect("cost announcement has object source")
-                .card,
-        ));
+        a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         if a.cast_costs.is_none() {
             a.cast_costs = Some(Box::default());
-            a.initialize_cast_costs(convoke::cost_potential(
-                self,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ));
+            a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }
         if a.item.cast.is_some_and(|c| c.method.is_harmonize()) {
             return self.harmonize_choice_fundable(&a, None)
@@ -2811,14 +2795,7 @@ impl Game {
                 let mut world = FundingState::from_game_with_convoke(
                     self,
                     &goal,
-                    convoke::potential(
-                        self,
-                        choice
-                            .item
-                            .source
-                            .expect("cost announcement has object source")
-                            .card,
-                    ),
+                    convoke::item_potential(self, &choice.item),
                 );
                 world.set_purpose(self.purpose_for_item(&choice.item));
                 world.set_cost_context(Some(&choice));
@@ -2836,22 +2813,10 @@ impl Game {
             .unwrap();
         row.pay = pay;
         row.declared = true;
-        a.initialize_cast_costs(convoke::cost_potential(
-            self,
-            a.item
-                .source
-                .expect("cost announcement has object source")
-                .card,
-        ));
+        a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         if a.cast_costs.is_none() {
             a.cast_costs = Some(Box::default());
-            a.initialize_cast_costs(convoke::cost_potential(
-                self,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ));
+            a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }
         if a.item.cast.is_some_and(|c| c.method.is_harmonize()) {
             return self.harmonize_choice_fundable(&a, None)
@@ -2866,14 +2831,7 @@ impl Game {
             let mut world = FundingState::from_game_with_convoke(
                 self,
                 &goal,
-                convoke::potential(
-                    self,
-                    choice
-                        .item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card,
-                ),
+                convoke::item_potential(self, &choice.item),
             );
             world.set_purpose(self.purpose_for_item(&choice.item));
             world.set_cost_context(Some(&choice));
@@ -2982,7 +2940,7 @@ impl Game {
                     || matches!(a.kind.payment_kind(), EffectChoiceKind::BlightCost(_))
             })
             || additional.is_some()
-                && (convoke::potential(self, spell.card)
+                && (convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
                     || delve::potential(self));
         if !ordered_additional
@@ -3092,7 +3050,7 @@ impl Game {
                             | EffectChoiceKind::ChooseControlledOrWarpedCreature
                             | EffectChoiceKind::ChooseControlledOrRevealCreature
                     )
-                }) || convoke::potential(self, spell.card)
+                }) || convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
                     || delve::potential(self)
                 {
@@ -3135,7 +3093,7 @@ impl Game {
                                 .as_deref()
                                 .is_some_and(|rows| rows.iter().any(|r| r.pay))
                         })
-                        || convoke::potential(self, spell.card)
+                        || convoke::potential(self, spell.card, spell.cast_from_exile)
                         || improvise::potential(self, spell.card)
                         || delve::potential(self))
                     .then_some(ManaCost {
@@ -3164,7 +3122,7 @@ impl Game {
                 let mut world = FundingState::from_game_with_convoke(
                     self,
                     &attempt,
-                    convoke::potential(self, spell.card),
+                    convoke::potential(self, spell.card, spell.cast_from_exile),
                 );
                 world.set_purpose(purpose);
                 world.install_cost_context(Some(Box::new(context)));

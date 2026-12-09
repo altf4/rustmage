@@ -145,6 +145,9 @@ impl Game {
                 } | Instruction::GrowResolved {
                     value: ResolvedStatValue::EnteringPower,
                     ..
+                } | Instruction::IfResolvedStatAtLeast {
+                    value: ResolvedStatValue::EnteringPower,
+                    ..
                 } | Instruction::DamageByEnteringPower
             )
         });
@@ -238,6 +241,24 @@ impl Game {
                 } else {
                     None
                 }
+            }
+            ResolvedStatValue::GreatestOtherAttackingCreaturePower => {
+                let source = item.source?.object;
+                let query = self.characteristic_query();
+                Some(
+                    self.state
+                        .attackers
+                        .iter()
+                        .map(|attacker| attacker.card)
+                        .filter(|&id| {
+                            self.on_battlefield(id)
+                                && self.object_ref(id) != source
+                                && self.is_creature(id)
+                        })
+                        .map(|id| query.stats(id).power)
+                        .max()
+                        .unwrap_or(0),
+                )
             }
         }
     }

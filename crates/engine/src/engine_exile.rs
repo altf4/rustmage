@@ -17,6 +17,8 @@ pub struct ExilePlayPermission {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_only: bool,
     pub exile_on_graveyard: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub bottom_on_graveyard: bool,
     /// This permission requires life instead of the chosen spell face's mana cost.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub life_instead_of_mana: bool,
@@ -60,6 +62,14 @@ impl ExilePlayExpiry {
             Self::Turn(deadline) => deadline >= turn,
             _ => true,
         }
+    }
+    pub(super) fn reach_next_turn(&mut self, turn: u32) {
+        if *self == Self::EndOfNextTurn {
+            *self = Self::Turn(turn);
+        }
+    }
+    pub(super) fn ends_in_cleanup(self, turn: u32) -> bool {
+        matches!(self, Self::Turn(deadline) if deadline <= turn)
     }
 }
 /// Exact top-card selection, bounded only by the finite library's length.
@@ -279,6 +289,59 @@ impl Game {
     pub(super) fn exile_top_play(&mut self, player: Player, amount: u128, next_turn: bool) {
         self.exile_top_play_from(player, player, amount, next_turn);
     }
+    pub(super) fn exile_random_hand_card_remember(&mut self, players: PlayerSet, item: &SpellView) {
+        self.state.resolving.as_mut().unwrap().milled.clear();
+        let Some(player) = self.program_players(players, item).next() else {
+            return;
+        };
+        let mut selected = Vec::new();
+        self.select_random_hand_cards(player, 1, &mut selected);
+        if let Some(card) = selected.pop() {
+            let movement = self.entry_move(card, Zone::Exile, false);
+            self.stage_entries_remembering_objects(vec![movement], Zone::Exile);
+        }
+    }
+
+    pub(super) fn exact_remembered_exile(&self) -> Option<ObjectRef> {
+        let object = *self.state.resolving.as_ref()?.milled.first()?;
+        (self.object_ref(object.card) == object
+            && self.state.objects[object.card as usize].zone == Zone::Exile)
+            .then_some(object)
+    }
+
+    pub(super) fn offer_remembered_exile_land_or_free_cast(&mut self, player: Player) -> bool {
+        let Some(object) = self.exact_remembered_exile() else {
+            return false;
+        };
+        if self.state.objects[object.card as usize].card.is_land() {
+            let skip_to = self.state.resolving.as_ref().unwrap().pc;
+            self.state.pending = Pending::EffectOptional { player, skip_to };
+        } else {
+            self.state.resolving.as_mut().unwrap().milled.clear();
+            self.offer_exact_free_cast(player, object, Zone::Exile, None);
+        }
+        true
+    }
+
+    pub(super) fn complete_optional_remembered_exile_land(&mut self, accept: bool) {
+        let resolution = self.state.resolving.as_ref().unwrap();
+        if resolution.program.get(resolution.pc.saturating_sub(1))
+            != Some(&Instruction::MayDeployRememberedExileLandOrCastFree)
+        {
+            return;
+        }
+        let player = resolution.item.controller;
+        let land = self
+            .exact_remembered_exile()
+            .filter(|&object| self.state.objects[object.card as usize].card.is_land());
+        self.state.resolving.as_mut().unwrap().milled.clear();
+        if accept && let Some(land) = land {
+            let mut movement = self.entry_move(land.card, Zone::Battlefield, false);
+            movement.controller = player;
+            self.stage_entries(vec![movement], None);
+        }
+    }
+
     fn random_graveyard_card(
         &mut self,
         player: Player,
@@ -440,6 +503,7 @@ impl Game {
                         event.after,
                         ExilePlayExpiry::Turn(self.state.turn),
                         false,
+                        false,
                     );
                 }
             }
@@ -512,6 +576,7 @@ impl Game {
                 spend_any_mana: false,
                 cast_only: false,
                 exile_on_graveyard: false,
+                bottom_on_graveyard: false,
                 life_instead_of_mana: false,
                 without_paying_mana_cost: false,
                 free_cast_subtype: None,
@@ -1245,6 +1310,7 @@ impl Game {
         cast.flash_surcharge = flash_surcharge;
         cast.spend_any_mana = false;
         cast.exile_on_graveyard = false;
+        cast.bottom_on_graveyard = false;
         cast.stash_origin = false;
         if item.source.expect("cast spell has source").card.x_symbols() > 0 {
             item.x = Some(0);
@@ -1275,6 +1341,7 @@ impl Game {
             object,
             ExilePlayExpiry::WhileExiled,
             true,
+            false,
         );
     }
     pub(super) fn grant_exile_free_permission_until_end(
@@ -1287,14 +1354,35 @@ impl Game {
             object,
             ExilePlayExpiry::Turn(self.state.turn),
             true,
+            false,
         );
     }
+    pub(super) fn grant_exiled_target_free_cast_with_bottom_replacement(
+        &mut self,
+        item: &SpellView,
+    ) {
+        for target in &item.targets {
+            if let Some(object) = target.object
+                && self.same_target_object(*target)
+            {
+                self.grant_exile_free_permission_with_expiry(
+                    item.controller,
+                    object,
+                    ExilePlayExpiry::Turn(self.state.turn),
+                    true,
+                    true,
+                );
+            }
+        }
+    }
+
     fn grant_exile_free_permission_with_expiry(
         &mut self,
         player: Player,
         object: ObjectRef,
         expiry: ExilePlayExpiry,
         cast_only: bool,
+        bottom_on_graveyard: bool,
     ) {
         if self.object_ref(object.card) != object
             || self.state.objects[object.card as usize].zone != Zone::Exile
@@ -1307,6 +1395,7 @@ impl Game {
                 && p.player == player
                 && p.without_paying_mana_cost
                 && p.expiry == expiry
+                && p.bottom_on_graveyard == bottom_on_graveyard
         }) {
             existing.cast_only &= cast_only;
             return;
@@ -1325,6 +1414,7 @@ impl Game {
                 spend_any_mana: false,
                 cast_only,
                 exile_on_graveyard: false,
+                bottom_on_graveyard,
                 life_instead_of_mana: false,
                 without_paying_mana_cost: true,
                 free_cast_subtype: None,
@@ -1352,35 +1442,53 @@ impl Game {
             let Some(definition) = face.definition(physical) else {
                 continue;
             };
-            if definition.is_land()
-                || !self.exile_free_permissions(player, card).any(|permission| {
-                    permission.without_paying_mana_cost
-                        || permission.free_cast_subtype.is_some_and(|subtype| {
-                            subtypes::spell_subtypes(
-                                self,
-                                player,
-                                definition,
-                                GrantedSubtypes::default(),
-                            )
-                            .has(definition, subtype)
-                        })
-                })
-            {
+            if definition.is_land() {
                 continue;
             }
+            let mut routes = [false; 2];
+            for permission in self.exile_free_permissions(player, card) {
+                if permission.without_paying_mana_cost
+                    || permission.free_cast_subtype.is_some_and(|subtype| {
+                        subtypes::spell_subtypes(
+                            self,
+                            player,
+                            definition,
+                            GrantedSubtypes::default(),
+                        )
+                        .has(definition, subtype)
+                    })
+                {
+                    routes[usize::from(permission.bottom_on_graveyard)] = true;
+                }
+            }
             for flash_surcharge in [false, true] {
-                if self.permitted_exile_free_cast_available(
-                    player,
-                    card,
-                    face,
-                    sorcery,
-                    flash_surcharge,
-                ) && emit(Action::AnnounceExileFree {
-                    card,
-                    face,
-                    flash_surcharge,
-                }) {
-                    return true;
+                if (routes[0] || routes[1])
+                    && self.permitted_exile_free_cast_available(
+                        player,
+                        card,
+                        face,
+                        sorcery,
+                        flash_surcharge,
+                    )
+                {
+                    if routes[0]
+                        && emit(Action::AnnounceExileFree {
+                            card,
+                            face,
+                            flash_surcharge,
+                        })
+                    {
+                        return true;
+                    }
+                    if routes[1]
+                        && emit(Action::AnnounceExileFreeWithBottomReplacement {
+                            card,
+                            face,
+                            flash_surcharge,
+                        })
+                    {
+                        return true;
+                    }
                 }
             }
         }
@@ -1490,6 +1598,7 @@ impl Game {
                     spend_any_mana: false,
                     cast_only: false,
                     exile_on_graveyard: false,
+                    bottom_on_graveyard: false,
                     life_instead_of_mana: false,
                     without_paying_mana_cost: false,
                     free_cast_subtype: None,
@@ -1721,6 +1830,7 @@ impl Game {
                 spend_any_mana: false,
                 cast_only: true,
                 exile_on_graveyard: false,
+                bottom_on_graveyard: false,
                 life_instead_of_mana: false,
                 without_paying_mana_cost: false,
                 free_cast_subtype: None,

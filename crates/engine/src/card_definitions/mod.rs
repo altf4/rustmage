@@ -589,6 +589,8 @@ pub struct CardExtras {
     pub cast_timing_guard: StepGuard,
     pub cost_reductions: &'static [SpellReduction],
     pub cost_alternatives: &'static [ManaCost],
+    /// One printed Phyrexian symbol, included in the face's colored base cost.
+    pub phyrexian_spell_symbol: Option<ChoiceColor>,
     /// Printed evoke routes, also present among the ordinary alternative costs.
     pub evoke_costs: &'static [ManaCost],
     pub cost_alternative_guard: Option<StepGuard>,
@@ -748,6 +750,7 @@ impl CardExtras {
         cast_timing_guard: StepGuard::Always,
         cost_reductions: &[],
         cost_alternatives: &[],
+        phyrexian_spell_symbol: None,
         evoke_costs: &[],
         cost_alternative_guard: None,
         mana_alternative_replaces_additional: false,

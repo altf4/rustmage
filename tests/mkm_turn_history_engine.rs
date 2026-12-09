@@ -25,6 +25,123 @@ const SACRIFICE_DISCOUNT: SpellReduction = SpellReduction {
         maximum: None,
     },
 };
+
+const OPPOSING_COLOR_ENTRY: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    keywords: Keywords::FLASH,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InterveningIf {
+            guard: StepGuard::OpponentCastSpellWithAnyColorThisTurn(&[
+                ChoiceColor::Blue,
+                ChoiceColor::Black,
+            ]),
+            event: &TriggerCondition::SelfEnters,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+const ANOTHER_ENTRY_KEYWORD: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
+            condition: StatValue::OtherSubtypeEnteredThisTurn("Knight"),
+            keywords: Keywords::FIRST_STRIKE,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn an_entry_subtype_qualifier_excludes_only_the_current_incarnation() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Knight of Grace").unwrap(),
+        &ANOTHER_ENTRY_KEYWORD,
+    )]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Knight of Grace", Zone::Hand);
+    let other = put(&mut game, p, "Knight of Malice", Zone::Hand);
+    let has_first_strike = |game: &Game| game.keywords(source).contains(Keywords::FIRST_STRIKE);
+
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert!(!has_first_strike(&game));
+
+    let mut returned = game.clone();
+    returned.move_object(source, Zone::Hand);
+    cast(&mut returned, source, None);
+    settle(&mut returned);
+    assert!(has_first_strike(&returned));
+
+    cast(&mut game, other, None);
+    settle(&mut game);
+    assert!(has_first_strike(&game));
+    game.move_object(other, Zone::Graveyard);
+    assert!(has_first_strike(&game));
+    game.change_controller(game.object_ref(source), p.other());
+    assert!(!has_first_strike(&game));
+    game.change_controller(game.object_ref(source), p);
+    assert!(has_first_strike(&game));
+}
+
+#[test]
+fn opponent_cast_color_history_uses_only_the_chosen_completed_spell_face() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Cathar Commando").unwrap(),
+        &OPPOSING_COLOR_ENTRY,
+    )]);
+    let active = Player::P0;
+    let opponent = active.other();
+    let mut game = scenario(active);
+    let target = put(&mut game, active, "Hill Giant", Zone::Battlefield);
+    let adventure = put(&mut game, active, "Frolicking Familiar", Zone::Hand);
+    let entrant = put(&mut game, opponent, "Cathar Commando", Zone::Hand);
+
+    act(&mut game, Action::AnnounceAdventure { card: adventure });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(adventure).zone, Zone::Exile);
+    assert_eq!(
+        game.state.players[active.index()]
+            .turn_facts
+            .cast_spell_colors,
+        1 << ChoiceColor::Red.index(),
+    );
+    let mut red_only = game.clone();
+    if red_only.actor() != Some(opponent) {
+        act(&mut red_only, Action::Pass);
+    }
+    cast(&mut red_only, entrant, None);
+    settle(&mut red_only);
+    assert_eq!(
+        red_only.state.players[opponent.index()].cards_drawn_this_turn,
+        0
+    );
+
+    let blue = put(&mut game, active, "Unsummon", Zone::Hand);
+    cast(&mut game, blue, Some(Target::Card(target)));
+    settle(&mut game);
+    assert_eq!(game.object_view(blue).zone, Zone::Graveyard);
+    if game.actor() != Some(opponent) {
+        act(&mut game, Action::Pass);
+    }
+    cast(&mut game, entrant, None);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].cards_drawn_this_turn,
+        1
+    );
+}
 const REDUCED_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -135,6 +252,102 @@ fn stat(game: &Game, value: StatValue, source: CardId, owner: Player) -> i128 {
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
+}
+
+const COMBAT_UPKEEP: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::NoCombatDamageSinceLastOwnTurn,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn begin_next_turn(game: &mut Game) {
+    game.state.step = Step::End;
+    game.give_priority();
+    pass_pair(game);
+}
+
+fn deal_player_damage(game: &mut Game, dealer: CardId, recipient: Player, combat: bool) {
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Player(recipient),
+        amount: 1,
+        preventable: true,
+        combat,
+    }]);
+}
+
+#[test]
+fn upkeep_combat_history_excludes_the_previous_own_turn_and_rechecks_on_resolution() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &COMBAT_UPKEEP)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let dealer = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    // Combat damage redirected to the active player still belongs to that turn.
+    deal_player_damage(&mut game, dealer, player, true);
+    game.add_extra_turn(player, false);
+    begin_next_turn(&mut game);
+    assert_eq!((game.state.active, game.state.step), (player, Step::Upkeep));
+    assert_eq!(game.state.stack.len(), 1);
+
+    let start = game.snapshot();
+    let mut prevented = game.clone();
+    prevented.state.objects[dealer as usize].gained_keywords = Keywords::PREVENT_COMBAT_BY;
+    deal_player_damage(&mut prevented, dealer, player, true);
+    deal_player_damage(&mut prevented, dealer, player, false);
+    settle(&mut prevented);
+    assert_eq!(prevented.state.players[player.index()].life, 21);
+
+    deal_player_damage(&mut game, dealer, player, true);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 18);
+    game.restore(&start).unwrap();
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+}
+
+#[test]
+fn upkeep_combat_history_survives_opponent_extra_turns_and_skipped_own_turns() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &COMBAT_UPKEEP)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let dealer = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    begin_next_turn(&mut game);
+    assert_eq!(game.state.active, opponent);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: dealer });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 17);
+    game.add_extra_turn(opponent, false);
+    game.state.turn_skips.get_or_insert_default()[player.index()] = 1;
+    for _ in 0..2 {
+        begin_next_turn(&mut game);
+        assert_eq!(game.state.active, opponent);
+    }
+    begin_next_turn(&mut game);
+    assert_eq!((game.state.active, game.state.step), (player, Step::Upkeep));
+    assert!(game.state.stack.is_empty());
+
+    game.add_extra_turn(player, false);
+    begin_next_turn(&mut game);
+    assert_eq!(game.state.active, player);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 20);
 }
 
 fn activate(game: &mut Game, id: CardId, slot: u16) {

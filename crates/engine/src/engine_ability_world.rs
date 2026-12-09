@@ -608,6 +608,22 @@ pub(super) trait CharacteristicWorld {
         self.stored_recipe(id)
             .unwrap_or_else(|| CopyRecipe::new(self.definition(id)))
     }
+    fn is_transformed(&self, id: CardId) -> bool {
+        // CR 701.27h. Use physical face structure, including the recipe of a
+        // double-faced token. A copied back-face definition alone is insufficient.
+        self.object(id).zone == Zone::Battlefield
+            && matches!(
+                self.recipe(id).face_structure(),
+                copies::CopyFaces::Double { back_up: true, .. }
+            )
+            && !self.face_down(id)
+            && !self.roles().is_some_and(|roles| {
+                roles
+                    .melded_permanents
+                    .iter()
+                    .any(|row| row.object == self.reference(id))
+            })
+    }
     fn copiable_name(&self, id: CardId) -> &'static str {
         self.recipe(id)
             .overrides
@@ -978,6 +994,28 @@ pub(super) trait CharacteristicWorld {
             printed || synthetic
         })
     }
+    fn attached_nonmana_activation_prohibited(&self, id: CardId) -> bool {
+        let target = self.reference(id);
+        self.object(id).zone == Zone::Battlefield
+            && self.attachment_sources().iter().any(|&source| {
+                let provider = self.object(source);
+                let fragment = |fragment: &crate::cards::StaticAbilityFragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
+                    )
+                };
+                provider.attached_to == Some(target)
+                    && provider
+                        .card
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(fragment))
+                    && self.attached(self.reference(source), id)
+                    && characteristic_query::CharacteristicQuery::in_world(self)
+                        .continuous_fragment_available(source, fragment)
+            })
+    }
     fn activation_prohibited(&self, actor: Player, id: CardId) -> bool {
         let target = self.object(id);
         (target.zone == Zone::Battlefield
@@ -992,6 +1030,9 @@ pub(super) trait CharacteristicWorld {
                         crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(
                             kinds,
                         ) => self.kinds(id) & kinds != 0,
+                        crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(kinds) => {
+                            provider.controller != target.controller && self.kinds(id) & kinds != 0
+                        }
                         crate::cards::StaticAbilityFragment::AttachedActivationsProhibited => {
                             provider.attached_to == Some(self.reference(id))
                                 && self.attached(self.reference(source), id)
@@ -1419,6 +1460,15 @@ pub(super) trait CharacteristicWorld {
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.game().entry_controller_this_turn(source)
     }
+    fn another_permanent_of_subtype_entered(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        subtype: &str,
+    ) -> bool {
+        self.game()
+            .another_permanent_of_subtype_entered(player, source, subtype)
+    }
     /// Basic is a supertype; a basic land type alone is insufficient.
     /// Read this world so virtual departures and control changes take effect.
     fn controls_basic_land(&self, player: Player) -> bool {
@@ -1464,6 +1514,20 @@ pub(super) trait CharacteristicWorld {
                 .is_none_or(|subtype| self.subtypes(id).has(self.definition(id), subtype))
     }
 
+    fn controlled_transformed_matches(
+        &self,
+        source: ObjectRef,
+        recipient: CardId,
+        other: bool,
+    ) -> bool {
+        let provider = self.object(source.card);
+        provider.zone == Zone::Battlefield
+            && self.reference(source.card) == source
+            && (!other || recipient != source.card)
+            && self.object(recipient).controller == provider.controller
+            && self.is_transformed(recipient)
+    }
+
     fn conditional_ward_ability(
         &self,
         source: ObjectRef,
@@ -1472,7 +1536,10 @@ pub(super) trait CharacteristicWorld {
     ) -> Option<u16> {
         use crate::cards::StaticAbilityFragment;
         let provider = self.object(source.card);
-        if provider.zone != Zone::Battlefield || self.reference(source.card) != source {
+        if !(provider.zone == Zone::Battlefield
+            || provider.zone == Zone::Command && provider.card.is_emblem())
+            || self.reference(source.card) != source
+        {
             return None;
         }
         match fragment {

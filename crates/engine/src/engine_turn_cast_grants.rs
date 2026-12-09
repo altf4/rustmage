@@ -10,6 +10,8 @@ pub struct PlayerCastGrantsView {
     pub face_down_generic_reduction: u64,
     pub next_red_or_green_creature_free: u64,
     pub next_spell_uncounterable: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub sorcery_flash: bool,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub next_noncreature_artifact_affinity: u64,
     #[serde(skip_serializing_if = "is_false")]
@@ -70,6 +72,11 @@ impl Game {
         self.player_turn_cast_grants_mut(player)
             .ordinary
             .next_spell_uncounterable = true;
+    }
+    pub(super) fn grant_sorcery_flash_this_turn(&mut self, player: Player) {
+        self.player_turn_cast_grants_mut(player)
+            .ordinary
+            .sorcery_flash = true;
     }
     pub(super) fn grant_graveyard_spells_and_exile_cards(&mut self, player: Player) {
         self.player_turn_cast_grants_mut(player)

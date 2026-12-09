@@ -35,6 +35,28 @@ const DEMON_RULES: CardRules = CardRules {
     ],
     ..CardRules::EMPTY
 };
+const FILTERED_DISCARD: CardRules = CardRules {
+    effect: Effect::Creature(5, 4),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::MayDiscardMatchingReflexive {
+                filter: SearchFilter::Land,
+                ability: 1,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: one(TargetRule::Creature),
+            program: &[Instruction::DamageScaled(AmountValue::Multiple {
+                value: &AmountValue::ReflexiveTargetLimit,
+                factor: 2,
+            })],
+        },
+    ],
+    ..CardRules::EMPTY
+};
 const FANATIC_RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -140,6 +162,42 @@ fn choose_prevention(game: &mut Game, player: Player) {
         .apply_index(player, indexed.revision(), index)
         .unwrap();
     assert_eq!(game.snapshot(), indexed.snapshot());
+}
+
+#[test]
+fn matched_discard_uses_the_actual_size_of_the_private_land_batch() {
+    let _rules = fixture_rules::activate(&[(card(DEMON), &FILTERED_DISCARD)]);
+    let _clear = ClearPrevention;
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let lands = ["Mountain", "Island"].map(|name| put(&mut game, p, name, Zone::Hand));
+    let nonland = put(&mut game, p, "Shock", Zone::Hand);
+    let creature = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    put(&mut game, p.other(), "Rest in Peace", Zone::Battlefield);
+    creature_trigger(&mut game, p, DEMON);
+    let refs = lands.map(|land| game.object_ref(land));
+    assert_eq!(game.observe(p).hand_choice.unwrap().candidates, refs);
+    assert!(game.observe(p.other()).hand_choice.is_none());
+    let forbidden = choose_hand(Some(game.object_ref(nonland)));
+    reject(&mut game, forbidden);
+    let mut none = game.clone();
+    act(&mut none, choose_hand(None));
+    settle(&mut none);
+    assert!(none.state.stack.is_empty());
+    assert_eq!(none.hand_count(p), 3);
+
+    for land in lands {
+        pick_hand(&mut game, land);
+    }
+    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|slot| slot.set(Some(refs[1])));
+    act(&mut game, choose_hand(None));
+    choose_prevention(&mut game, p);
+    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|slot| slot.set(None));
+    assert_eq!(game.object_view(lands[0]).zone, Zone::Exile);
+    assert_eq!(game.object_view(lands[1]).zone, Zone::Hand);
+    act(&mut game, target(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).damage, 2);
 }
 
 #[test]

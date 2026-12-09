@@ -1,4 +1,5 @@
 """Portable build contracts, including real compiler handoffs, without OOM probes."""
+import errno
 import json
 import os
 from pathlib import Path
@@ -242,6 +243,25 @@ class PortableBuildTests(unittest.TestCase):
         process.is_running.return_value = True
         process.status.side_effect = portable_guard.psutil.AccessDenied(123)
         self.assertTrue(portable_guard.running(process))
+
+    def test_macos_environment_permission_error_keeps_scanning(self):
+        import portable_guard
+        if portable_guard.psutil is None:
+            self.skipTest('psutil is optional for the Linux cgroup backend')
+        denied = Mock(info={'username': 'runner'})
+        marked = Mock(info={'username': 'runner'})
+        marked.environ.return_value = {portable_guard.TOKEN: 'fixture-token'}
+        error = SystemError('<built-in function proc_environ> returned a result with an exception set')
+        error.__cause__ = PermissionError(errno.EACCES, 'force permission denied (originated from sysctl(KERN_PROCARGS2) -> errno 0)')
+        denied.environ.side_effect = error
+        with patch.object(portable_guard.sys, 'platform', 'darwin'), \
+                patch.object(portable_guard.psutil, 'Process', return_value=Mock(username=Mock(return_value='runner'))), \
+                patch.object(portable_guard.psutil, 'process_iter', return_value=[denied, marked]), \
+                patch.object(portable_guard, 'running', return_value=True):
+            self.assertEqual(portable_guard.marked_processes('fixture-token'), [marked])
+            denied.environ.side_effect = SystemError('unexpected environment reader failure')
+            with self.assertRaisesRegex(SystemError, 'unexpected environment reader failure'):
+                portable_guard.marked_processes('fixture-token')
 
     def test_one_denied_signal_does_not_prevent_cleanup_of_other_children(self):
         if managed_context()['backend'] == 'cgroup':

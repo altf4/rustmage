@@ -1,6 +1,22 @@
 //! Owned library/graveyard search with one captured X and exact entry completion.
 use super::*;
 use crate::SearchFilter;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CombinedSearchSource {
+    Library,
+    Graveyard,
+    Outside,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct CombinedOutsideSearch {
+    open: bool,
+    selected: Option<u16>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ZoneSearch {
@@ -8,12 +24,13 @@ pub(super) struct ZoneSearch {
     source: ObjectRef,
     filter: SearchFilter,
     x: u32,
-    counter: CounterKind,
+    counter: Option<CounterKind>,
     haste: bool,
     zones: Option<(bool, bool)>,
     selected: Option<ObjectRef>,
     to_hand: bool,
     may_decline_zones: bool,
+    outside: Option<CombinedOutsideSearch>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
@@ -34,6 +51,12 @@ pub struct ZoneSearchView {
     pub cards: Option<Vec<ObjectView>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected: Option<ObjectRef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outside_open: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outside_cards: Option<Vec<Card>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub selected_outside: Option<u16>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -41,7 +64,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         filter: SearchFilter,
-        counter: CounterKind,
+        counter: Option<CounterKind>,
         haste_at: Option<u32>,
     ) {
         let Some(source) = item.source else {
@@ -62,6 +85,7 @@ impl Game {
             selected: None,
             to_hand: false,
             may_decline_zones: false,
+            outside: None,
         }));
         self.state.pending = Pending::LibraryGraveyardSearch {
             player: item.controller,
@@ -73,7 +97,7 @@ impl Game {
         filter: SearchFilter,
         may_decline_zones: bool,
     ) {
-        self.start_zone_search(item, filter, CounterKind::PlusOne, None);
+        self.start_zone_search(item, filter, None, None);
         let Some(search) = self
             .state
             .linked_choices
@@ -84,6 +108,18 @@ impl Game {
         };
         search.to_hand = true;
         search.may_decline_zones = may_decline_zones;
+    }
+    pub(super) fn start_combined_hand_search(&mut self, item: &SpellView, filter: SearchFilter) {
+        self.start_zone_hand_search(item, filter, false);
+        if let Some(search) = self
+            .state
+            .linked_choices
+            .as_mut()
+            .and_then(|data| data.zone_search.as_mut())
+        {
+            search.zones = Some((false, false));
+            search.outside = Some(CombinedOutsideSearch::default());
+        }
     }
     fn zone_search(&self) -> Option<&ZoneSearch> {
         self.state.linked_choices.as_ref()?.zone_search.as_deref()
@@ -104,6 +140,25 @@ impl Game {
     fn zone_search_selected(&self, s: &ZoneSearch) -> Option<ObjectRef> {
         s.selected
             .filter(|r| self.object_ref(r.card) == *r && self.zone_search_candidate(s, r.card))
+    }
+    fn zone_search_outside_pool(&self, s: &ZoneSearch) -> &[Card] {
+        if s.outside.as_ref().is_some_and(|outside| outside.open) {
+            return self
+                .state
+                .outside_game
+                .as_ref()
+                .map_or(&[], |state| state.pools[s.player.index()].as_slice());
+        }
+        &[]
+    }
+    fn zone_search_outside_selection(&self, s: &ZoneSearch) -> Option<u16> {
+        s.outside.as_ref()?.selected.filter(|&index| {
+            self.decision_controller(s.player) == s.player
+                && self
+                    .zone_search_outside_pool(s)
+                    .get(usize::from(index))
+                    .is_some_and(|&card| s.filter.matches(card))
+        })
     }
     fn zone_search_minimum(&self, s: &ZoneSearch) -> u16 {
         // CR701.23b permits failing a hidden qualified search, not a public one.
@@ -132,7 +187,31 @@ impl Game {
             }
             return false;
         }
-        if (self.zone_search_selected(s).is_some() || self.zone_search_minimum(s) == 0)
+        let (library, graveyard) = s.zones.unwrap();
+        let may_access_outside = self.decision_controller(s.player) == s.player;
+        let outside_open = s.outside.as_ref().is_some_and(|outside| outside.open);
+        if s.outside.is_some() {
+            for (source, open, accessible) in [
+                (CombinedSearchSource::Library, library, true),
+                (CombinedSearchSource::Graveyard, graveyard, true),
+                (
+                    CombinedSearchSource::Outside,
+                    outside_open,
+                    may_access_outside,
+                ),
+            ] {
+                if accessible && !open && emit(Action::OpenCombinedSearchSource { source }) {
+                    return true;
+                }
+            }
+        }
+        let selected_outside = self.zone_search_outside_selection(s);
+        // An externally controlled player can decline the inaccessible outside choice
+        // without searching either in-game zone.
+        if (library || graveyard || outside_open || s.outside.is_none() || !may_access_outside)
+            && (self.zone_search_selected(s).is_some()
+                || selected_outside.is_some()
+                || self.zone_search_minimum(s) == 0)
             && emit(Action::FinishSearch)
         {
             return true;
@@ -143,6 +222,17 @@ impl Game {
                 && emit(Action::ChooseSearch { card: id as CardId })
             {
                 return true;
+            }
+        }
+        if may_access_outside {
+            for (index, &card) in self.zone_search_outside_pool(s).iter().enumerate() {
+                let index = u16::try_from(index).expect("outside pool bound");
+                if s.filter.matches(card)
+                    && selected_outside != Some(index)
+                    && emit(Action::ChooseCombinedOutsideCard { index })
+                {
+                    return true;
+                }
             }
         }
         false
@@ -160,19 +250,53 @@ impl Game {
     pub(super) fn has_zone_search(&self) -> bool {
         self.zone_search().is_some()
     }
-    pub(super) fn choose_zone_search_card(&mut self, id: CardId) {
-        let reference = self.object_ref(id);
-        self.state
+    pub(super) fn open_combined_search_source(&mut self, source: CombinedSearchSource) {
+        let s = self
+            .state
             .linked_choices
             .as_mut()
             .unwrap()
             .zone_search
             .as_mut()
+            .unwrap();
+        let zones = s.zones.as_mut().unwrap();
+        match source {
+            CombinedSearchSource::Library => zones.0 = true,
+            CombinedSearchSource::Graveyard => zones.1 = true,
+            CombinedSearchSource::Outside => s.outside.as_mut().unwrap().open = true,
+        }
+    }
+    pub(super) fn choose_zone_search_card(&mut self, id: CardId) {
+        let reference = self.object_ref(id);
+        let s = self
+            .state
+            .linked_choices
+            .as_mut()
             .unwrap()
-            .selected = Some(reference);
+            .zone_search
+            .as_mut()
+            .unwrap();
+        s.selected = Some(reference);
+        if let Some(outside) = &mut s.outside {
+            outside.selected = None;
+        }
+    }
+    pub(super) fn choose_combined_outside_card(&mut self, index: u16) {
+        let s = self
+            .state
+            .linked_choices
+            .as_mut()
+            .unwrap()
+            .zone_search
+            .as_mut()
+            .unwrap();
+        s.selected = None;
+        s.outside.as_mut().unwrap().selected = Some(index);
     }
     pub(super) fn finish_zone_search(&mut self) {
-        let selected = self.zone_search_selected(self.zone_search().unwrap());
+        let s = self.zone_search().unwrap();
+        let selected = self.zone_search_selected(s);
+        let selected_outside = self.zone_search_outside_selection(s);
         let s = self
             .state
             .linked_choices
@@ -181,8 +305,13 @@ impl Game {
             .zone_search
             .take()
             .unwrap();
-        if s.zones.unwrap().0 {
+        let library = s.zones.unwrap().0;
+        if library {
             self.library_searched(s.player);
+        }
+        if let Some(index) = selected_outside {
+            self.admit_combined_search_card(s.player, index, library);
+            return;
         }
         let moves = selected
             .into_iter()
@@ -198,8 +327,9 @@ impl Game {
                 );
                 if s.to_hand {
                     m.reveal_hand = true;
-                } else {
-                    m.effect_counter = Some((s.counter, u64::from(s.x)));
+                    m.public_origin = s.outside.is_some();
+                } else if let Some(counter) = s.counter {
+                    m.effect_counter = Some((counter, u64::from(s.x)));
                 }
                 if s.haste {
                     m.keywords_after = Some((s.source, Keywords::HASTE));
@@ -207,7 +337,7 @@ impl Game {
                 m
             })
             .collect();
-        self.stage_entries(moves, s.zones.unwrap().0.then_some(s.player));
+        self.stage_entries(moves, library.then_some(s.player));
         self.run_program();
     }
     pub(super) fn zone_search_view(&self, viewer: Player) -> Option<ZoneSearchView> {
@@ -222,8 +352,8 @@ impl Game {
             library,
             graveyard,
             maximum_mana_value: if s.to_hand { u64::MAX } else { u64::from(s.x) },
-            counter: s.counter,
-            counter_amount: if s.to_hand { 0 } else { u64::from(s.x) },
+            counter: s.counter.unwrap_or(CounterKind::PlusOne),
+            counter_amount: s.counter.map_or(0, |_| u64::from(s.x)),
             haste: s.haste,
             minimum: self.zone_search_minimum(s),
             cards: (entitled && s.zones.is_some()).then(|| {
@@ -241,6 +371,14 @@ impl Game {
                     .collect()
             }),
             selected: entitled.then(|| self.zone_search_selected(s)).flatten(),
+            outside_open: s.outside.as_ref().map(|outside| outside.open),
+            // CR 724.4 only shares information within the game.
+            outside_cards: (viewer == s.player
+                && s.outside.as_ref().is_some_and(|outside| outside.open))
+            .then(|| self.zone_search_outside_pool(s).to_vec()),
+            selected_outside: (viewer == s.player)
+                .then(|| self.zone_search_outside_selection(s))
+                .flatten(),
         })
     }
 }

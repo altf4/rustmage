@@ -39,7 +39,14 @@ pub(super) struct FundingGoal {
     pub required: Mana,
     pub generic: u32,
     pub reserve: Option<(ObjectRef, AdditionalCost)>,
-    pub source: Option<(ObjectRef, u16, Counters, Card, Option<u64>)>,
+    pub source: Option<(
+        ObjectRef,
+        u16,
+        Counters,
+        Card,
+        Option<u64>,
+        ActivationCostRoute,
+    )>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingGoal {
@@ -52,7 +59,7 @@ impl FundingGoal {
     fn reserves_source_tap(&self, object: ObjectRef) -> bool {
         self.source
             .as_ref()
-            .is_some_and(|(source, ability, _, definition, _)| {
+            .is_some_and(|(source, ability, _, definition, ..)| {
                 *source == object && definition.activation(*ability).cost.tap
             })
     }
@@ -72,7 +79,7 @@ fn activation_counter_placement_payable<W: CharacteristicWorld + ?Sized>(
 ) -> bool {
     goal.source
         .as_ref()
-        .is_none_or(|(source, index, _, definition, _)| {
+        .is_none_or(|(source, index, _, definition, ..)| {
             !activations::mana_loyalty_placement_prohibited(
                 world,
                 *source,
@@ -129,6 +136,7 @@ pub(super) struct FundingState<'g> {
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
     pub(super) zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
+    plus_one_counter_recipients: [bool; 2],
     sacrifice_group: Vec<ObjectRef>,
     cost_group: Option<(AdditionalCost, Vec<ObjectRef>)>,
     cast_costs: Option<Box<CostContext>>,
@@ -334,6 +342,22 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
                 .map(|entry| entry.controller)
         })
     }
+    fn another_permanent_of_subtype_entered(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        subtype: &str,
+    ) -> bool {
+        self.game
+            .another_permanent_of_subtype_entered(player, source, subtype)
+            || self.entry_projection.as_ref().is_some_and(|projection| {
+                projection.entered.iter().any(|entry| {
+                    entry.controller == player
+                        && entry.object != source
+                        && entry.creature_types.contains(subtype)
+                })
+            })
+    }
     fn lands_entered_this_turn(&self, player: Player) -> u64 {
         self.entry_projection.as_ref().map_or(
             self.game.state.players[player.index()].lands_entered_this_turn,
@@ -526,6 +550,7 @@ struct FundingKey {
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
     zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
+    plus_one_counter_recipients: [bool; 2],
     controlled_creature_deaths: [u64; 2],
     non_zombie_creature_died: bool,
     borrowed_uses: Vec<(ObjectRef, u64)>,
@@ -660,6 +685,7 @@ fn funding_cost_payments(
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn funding_allocations(
+    game: &Game,
     pool: [u128; 6],
     lots: &[mana_lots::Lot],
     purpose: mana_lots::Purpose,
@@ -670,7 +696,7 @@ fn funding_allocations(
     if deferred.is_some() {
         emit(Vec::new());
     } else {
-        mana_lots::visit_allocations(pool, lots, purpose, payment, emit);
+        mana_lots::visit_allocations(game, pool, lots, purpose, payment, emit);
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -700,7 +726,7 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     || goal
                         .source
                         .as_ref()
-                        .is_some_and(|(source, _, _, _, _)| o.attached_to == Some(*source)))
+                        .is_some_and(|(source, ..)| o.attached_to == Some(*source)))
                 && Game::additional_object_matches(
                     spec,
                     goal.actor,
@@ -725,7 +751,7 @@ fn source_exile_payable<W: ability_world::CharacteristicWorld + ?Sized>(
 ) -> bool {
     goal.source
         .as_ref()
-        .is_none_or(|(source, index, _, definition, _)| {
+        .is_none_or(|(source, index, _, definition, ..)| {
             (!definition.activation(*index).cost.exile_self
                 || !world.graveyard_exile_prohibited(source.card))
                 && (definition.activation(*index).origin
@@ -748,7 +774,7 @@ fn source_obligations(
     exhaust_reuse_authorized: bool,
     independent_use: bool,
 ) -> bool {
-    let Some((source, index, counters, definition, slot)) = goal.source.as_ref() else {
+    let Some((source, index, counters, definition, slot, route)) = goal.source.as_ref() else {
         return true;
     };
     let mut readiness = *definition.activation(*index);
@@ -766,7 +792,8 @@ fn source_obligations(
         }
     }
     let ability = &readiness;
-    if ability.cost.life != 0 && i128::from(ability.cost.life) > life {
+    let life_cost = i128::from(ability.cost.life) + i128::from(route.extra_life());
+    if life_cost != 0 && life_cost > life {
         return false;
     }
     let current = object.filter(|object| {
@@ -984,7 +1011,7 @@ impl<'g> FundingState<'g> {
 
     fn set_purpose(&mut self, purpose: mana_lots::Purpose) {
         self.purpose = purpose;
-        let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card));
+        let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile));
         self.convoke |= needs_convoke_resources;
         let needs_improvise_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if improvise::potential(self, spell.card));
         let needs_delve_resources =
@@ -1018,7 +1045,9 @@ impl<'g> FundingState<'g> {
     }
     fn convoke_available(&self) -> bool {
         match self.purpose {
-            mana_lots::Purpose::Spell(spell) => convoke::available(self, self.actor, spell.card),
+            mana_lots::Purpose::Spell(spell) => {
+                convoke::available(self, self.actor, spell.card, spell.cast_from_exile)
+            }
             _ => self.convoke,
         }
     }
@@ -1115,7 +1144,7 @@ impl<'g> FundingState<'g> {
         let activation_tap_payment =
             goal.source
                 .as_ref()
-                .and_then(|(source, index, _, definition, _)| {
+                .and_then(|(source, index, _, definition, ..)| {
                     waterbend::TapPayment::for_activation(
                         definition.activation(*index),
                         *source,
@@ -1126,7 +1155,7 @@ impl<'g> FundingState<'g> {
         // Mox Jasper). Keep only relevant owned witnesses, including removable
         // mana sources, so virtual sacrifices invalidate later guarded moves.
         let retain_permanent_counter_bearers =
-            goal.source.as_ref().is_some_and(|(_, index, _, card, _)| {
+            goal.source.as_ref().is_some_and(|(_, index, _, card, ..)| {
                 card.activation(*index).cost.additional.is_some_and(|cost| {
                     matches!(cost.kind, EffectChoiceKind::RemovePermanentCounters { .. })
                 })
@@ -1143,7 +1172,7 @@ impl<'g> FundingState<'g> {
         let mut loyalty_threshold_sensitive =
             goal.source
                 .as_ref()
-                .is_some_and(|(_, index, _, definition, _)| {
+                .is_some_and(|(_, index, _, definition, ..)| {
                     matches!(
                         definition.activation(*index).guard,
                         ActivationGuard::ControlledPlaneswalkerSubtypeLoyaltyAtLeast { .. }
@@ -1298,7 +1327,7 @@ impl<'g> FundingState<'g> {
                     .is_some_and(|(reference, _)| reference.card == *id as CardId)
                     || goal
                         .source.as_ref()
-                        .is_some_and(|(source, _, _, _, _)| source.card == *id as CardId)
+                        .is_some_and(|(source, ..)| source.card == *id as CardId)
                     || object.zone == Zone::Battlefield
                         && acquired_tap_mana_grants.clone().any(|row| row.recipient.card == *id as CardId)
                     || object.zone == Zone::Battlefield
@@ -1333,6 +1362,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::ControlledNonlandAllColors
+                                        | StaticAbilityFragment::SourceAdditionalCardTypes(_)
                                         | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledArtifactActivation(_)
@@ -1342,7 +1372,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                                 ))
                             })
-                            || object.card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_) | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_) | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_) | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_) | crate::cards::StaticAbilityFragment::ControlledLandTapManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledCreatureTapManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledLandColorlessTapManaBonus | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_) | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledPermanentKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. } | crate::cards::StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..) | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. } | crate::cards::StaticAbilityFragment::ControlledEquippedCreatureKeywords(_) | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. } | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. } | crate::cards::StaticAbilityFragment::LandMana { .. } | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_) | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_) | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_) | crate::cards::StaticAbilityFragment::ChosenCreatureType | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_) | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered | crate::cards::StaticAbilityFragment::SourceOffTurnCreature | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. } | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_) | crate::cards::StaticAbilityFragment::ChosenBasicLandType | crate::cards::StaticAbilityFragment::ChosenModifier(..) | crate::cards::StaticAbilityFragment::DeathBaronLord | crate::cards::StaticAbilityFragment::SourceCounterSubtype { .. } | crate::cards::StaticAbilityFragment::SourceCounterCreature { .. } | crate::cards::StaticAbilityFragment::SourceAdditionalCreature { .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { .. } | crate::cards::StaticAbilityFragment::SourceGraveyardAllTypes { .. } | crate::cards::StaticAbilityFragment::SourceConditionalKeywords { .. } | crate::cards::StaticAbilityFragment::SourceCounterKeywords { .. } | crate::cards::StaticAbilityFragment::SourcePlusOnePlacedKeywords(..) | crate::cards::StaticAbilityFragment::PlusOnePlacedKeywords { .. } | crate::cards::StaticAbilityFragment::CounterKeywordOwnTurn(..) | crate::cards::StaticAbilityFragment::CounterKeywordOther(..))))
+                            || object.card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_) | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_) | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_) | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_) | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_) | crate::cards::StaticAbilityFragment::ControlledLandTapManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledCreatureTapManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledLandColorlessTapManaBonus | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_) | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledPermanentKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. } | crate::cards::StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..) | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. } | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. } | crate::cards::StaticAbilityFragment::ControlledEquippedCreatureKeywords(_) | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. } | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. } | crate::cards::StaticAbilityFragment::LandMana { .. } | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_) | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_) | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_) | crate::cards::StaticAbilityFragment::ChosenCreatureType | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_) | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered | crate::cards::StaticAbilityFragment::SourceOffTurnCreature | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. } | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_) | crate::cards::StaticAbilityFragment::ChosenBasicLandType | crate::cards::StaticAbilityFragment::ChosenModifier(..) | crate::cards::StaticAbilityFragment::DeathBaronLord | crate::cards::StaticAbilityFragment::SourceCounterSubtype { .. } | crate::cards::StaticAbilityFragment::SourceCounterCreature { .. } | crate::cards::StaticAbilityFragment::SourceAdditionalCreature { .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { .. } | crate::cards::StaticAbilityFragment::SourceGraveyardAllTypes { .. } | crate::cards::StaticAbilityFragment::SourceConditionalKeywords { .. } | crate::cards::StaticAbilityFragment::SourceCounterKeywords { .. } | crate::cards::StaticAbilityFragment::SourcePlusOnePlacedKeywords(..) | crate::cards::StaticAbilityFragment::PlusOnePlacedKeywords { .. } | crate::cards::StaticAbilityFragment::CounterKeywordOwnTurn(..) | crate::cards::StaticAbilityFragment::CounterKeywordOther(..))))
                             || object.controller == goal.actor
                                 && subtypes
                                     .iter()
@@ -1455,6 +1485,7 @@ impl<'g> FundingState<'g> {
                 .each_ref()
                 .map(|p| p.food_sacrificed_this_turn),
             zone_change_turn_history: game.zone_change_turn_history(),
+            plus_one_counter_recipients: game.plus_one_counter_recipients(),
             actor: goal.actor,
             life_lost: game
                 .state
@@ -1513,7 +1544,7 @@ impl<'g> FundingState<'g> {
             && goal
                 .source
                 .as_ref()
-                .is_some_and(|(r, index, _, definition, slot)| {
+                .is_some_and(|(r, index, _, definition, slot, ..)| {
                     a.item
                         .source
                         .expect("cost announcement has object source")
@@ -1569,7 +1600,7 @@ impl<'g> FundingState<'g> {
         let source = goal
             .source
             .as_ref()
-            .and_then(|(r, _, _, _, _)| self.resources.iter().find(|s| s.id == r.card));
+            .and_then(|(r, ..)| self.resources.iter().find(|s| s.id == r.card));
         let reserve = goal
             .reserve
             .and_then(|(r, _)| self.resources.iter().find(|s| s.id == r.card));
@@ -1676,7 +1707,7 @@ impl<'g> FundingState<'g> {
             && goal
                 .source
                 .as_ref()
-                .is_none_or(|(r, index, _, definition, _)| {
+                .is_none_or(|(r, index, _, definition, ..)| {
                     !definition.activation(*index).cost.sacrifice
                         || !self.sacrifice_prohibited(r.card)
                 })
@@ -1763,6 +1794,15 @@ impl<'g> FundingState<'g> {
                     }
                     for fragment in group.fragments {
                         match *fragment {
+                            StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
+                                other,
+                                keywords: grant,
+                                ..
+                            } if self.controlled_transformed_matches(
+                                self.reference(source.id), target.id, other,
+                            ) => {
+                                keywords = keywords.union(grant);
+                            }
                             crate::cards::StaticAbilityFragment::ControlledPermanentKeywords {
                                 kinds,
                                 other,
@@ -2440,6 +2480,7 @@ impl<'g> FundingState<'g> {
                                 return;
                             }
                             funding_allocations(
+                                self.game,
                                 self.mana,
                                 &self.lots,
                                 purpose,
@@ -2535,6 +2576,7 @@ impl<'g> FundingState<'g> {
                                 return;
                             }
                             funding_allocations(
+                                self.game,
                                 self.mana,
                                 &self.lots,
                                 purpose,
@@ -2642,7 +2684,7 @@ impl<'g> FundingState<'g> {
                 // before the enclosing activation has resolved.
                 if active_mana.is_empty()
                     && goal.source.as_ref().is_some_and(
-                        |(source, pending, _, pending_definition, slot)| {
+                        |(source, pending, _, pending_definition, slot, ..)| {
                             *pending_definition == definition
                                 && *slot == borrowed.map(|a| a.slot)
                                 && source.card == entry.id
@@ -2777,6 +2819,7 @@ impl<'g> FundingState<'g> {
                             spend_any_mana: false,
                             linked_mana_source: None,
                             activation_object: Some(self.reference(entry.id)),
+                            activation_slot: borrowed.map(|row| row.slot),
                             on_battlefield: object.zone == Zone::Battlefield,
                             equip: ability.is_equip(),
                             kinds: self.kinds(entry),
@@ -2797,6 +2840,7 @@ impl<'g> FundingState<'g> {
                                     self,
                                     goal.actor,
                                     self.reference(entry.id),
+                                    borrowed.map(|row| row.slot),
                                     cost,
                                 )
                             },
@@ -2805,6 +2849,7 @@ impl<'g> FundingState<'g> {
                                     return;
                                 }
                                 funding_allocations(
+                                    self.game,
                                     self.mana,
                                     &self.lots,
                                     purpose,
@@ -2913,6 +2958,9 @@ impl<'g> FundingState<'g> {
                 resource.object.controller = row.controller;
                 resource.object.summoning_sick = true;
                 resource.attacking = false;
+                if let Some(projection) = &mut self.entry_projection {
+                    projection.hand_size.end_linked(&[row.object]);
+                }
             }
         }
         self.graveyard_borrowing = graveyard_borrowing::refreshed(self);
@@ -2963,6 +3011,7 @@ impl<'g> FundingState<'g> {
         let reference = self.reference(id);
         if let Some(p) = &mut self.entry_projection {
             p.hand_size.forget(reference);
+            p.hand_size.end_linked(&[reference]);
         }
         let is_announcement_source = |item: &SpellView| {
             matches!(item.kind, StackKind::ActivatedAbility { .. })
@@ -3166,6 +3215,8 @@ impl<'g> FundingState<'g> {
                     let controller = object.controller;
                     let kinds = CharacteristicWorld::kinds(self, id);
                     self.permanent_left_battlefield[controller.index()] = true;
+                    self.zone_change_turn_history.permanent_put_into_graveyard |=
+                        destination == Zone::Graveyard;
                     self.void_active_this_turn |= kinds & 2 == 0;
                     if destination == Zone::Graveyard && kinds & 1 != 0 {
                         self.creatures_died = self
@@ -3441,7 +3492,7 @@ impl<'g> FundingState<'g> {
                 protected: goal
                     .source
                     .as_ref()
-                    .is_some_and(|(source, _, _, _, _)| source.card == r.id),
+                    .is_some_and(|(source, ..)| source.card == r.id),
                 reserved: goal
                     .reserve
                     .is_some_and(|(reference, _)| reference.card == r.id)
@@ -3688,6 +3739,7 @@ impl<'g> FundingState<'g> {
             graveyard_left: self.graveyard_left,
             food_sacrificed: self.food_sacrificed,
             zone_change_turn_history: self.zone_change_turn_history,
+            plus_one_counter_recipients: self.plus_one_counter_recipients,
             controlled_creature_deaths: self.controlled_creatures_died,
             non_zombie_creature_died: self.non_zombie_creature_died,
             entries: self.entry_projection.as_ref().map(|p| EntryFundingKey {
@@ -4922,7 +4974,7 @@ impl<'g> FundingState<'g> {
                 if goal
                     .source
                     .as_ref()
-                    .is_some_and(|(source, pending, _, definition, slot)| {
+                    .is_some_and(|(source, pending, _, definition, slot, ..)| {
                         *definition
                             == template.map_or_else(
                                 || {
@@ -5060,14 +5112,16 @@ impl<'g> FundingState<'g> {
         if self.lots.is_empty() || !matches!(self.purpose, mana_lots::Purpose::Activation(_)) {
             return self.live_mana_purpose();
         }
-        if let Some((object, ability, _, definition, _)) = goal.source.as_ref() {
+        if let Some((object, ability, _, definition, slot, ..)) = goal.source.as_ref() {
             if let Some((_, facts, _)) = self
                 .payment_departures
                 .iter()
                 .find(|(source, _, _)| source == object)
             {
                 return mana_lots::Purpose::Activation(
-                    (*facts).with_activation(definition.activation(*ability)),
+                    (*facts)
+                        .with_activation(definition.activation(*ability))
+                        .with_activation_slot(*slot),
                 );
             }
             if self.reference(object.card) == *object
@@ -5075,7 +5129,8 @@ impl<'g> FundingState<'g> {
             {
                 return mana_lots::Purpose::Activation(
                     mana_lots::Source::in_world(self, object.card)
-                        .with_activation(definition.activation(*ability)),
+                        .with_activation(definition.activation(*ability))
+                        .with_activation_slot(*slot),
                 );
             }
         }
@@ -5302,6 +5357,7 @@ impl<'g> FundingState<'g> {
                 step.counters.clone(),
                 key.definition,
                 key.borrowed_slot,
+                ActivationCostRoute::Printed,
             )),
         };
         let mut child = self.clone();
@@ -5316,7 +5372,9 @@ impl<'g> FundingState<'g> {
         }
         keys.push(key);
         child.purpose = mana_lots::Purpose::Activation(
-            mana_lots::Source::in_world(self, key.source.card).with_activation(rules),
+            mana_lots::Source::in_world(self, key.source.card)
+                .with_activation(rules)
+                .with_activation_slot(key.borrowed_slot),
         );
         child.payment_source = Some(key.source);
         child.exhaust_source_reuse_authorized = exhaust::reuse_available(self, output.controller);
@@ -5340,6 +5398,7 @@ impl<'g> FundingState<'g> {
                     return;
                 }
                 mana_lots::visit_allocations(
+                    world.game,
                     world.mana,
                     &world.lots,
                     purpose,
@@ -5560,7 +5619,7 @@ impl Game {
             && goal
                 .source
                 .as_ref()
-                .is_some_and(|(_, ability, _, definition, _)| {
+                .is_some_and(|(_, ability, _, definition, ..)| {
                     !definition.activation(*ability).cost.mana_component
                 })
         {
@@ -5579,7 +5638,7 @@ impl Game {
                 && goal
                     .source
                     .as_ref()
-                    .is_some_and(|(source, index, _, definition, _)| {
+                    .is_some_and(|(source, index, _, definition, ..)| {
                         a.item
                             .source
                             .is_some_and(|s| s.object == *source && s.card == *definition)
@@ -5596,7 +5655,7 @@ impl Game {
                 && goal
                     .source
                     .as_ref()
-                    .is_some_and(|(source, ability, _, definition, _)| {
+                    .is_some_and(|(source, ability, _, definition, ..)| {
                         !definition.activation(*ability).cost.mana_component
                             && self.named_activation_generic_increase(source.card) == 0
                     })
@@ -5669,7 +5728,7 @@ impl Game {
         let object = goal
             .source
             .as_ref()
-            .and_then(|(r, _, _, _, _)| self.state.objects.get(r.card as usize));
+            .and_then(|(r, ..)| self.state.objects.get(r.card as usize));
         let reserve = goal
             .reserve
             .and_then(|(r, _)| self.state.objects.get(r.card as usize));
@@ -5679,7 +5738,7 @@ impl Game {
                 object,
                 goal.source
                     .as_ref()
-                    .map_or(CounterAmounts::default(), |(r, _, _, _, _)| {
+                    .map_or(CounterAmounts::default(), |(r, ..)| {
                         self.counter_amounts(r.card)
                     }),
                 object.map_or(0, |o| {
@@ -5750,7 +5809,7 @@ impl Game {
                 goal.actor,
                 match purpose {
                     mana_lots::Purpose::Spell(spell) => {
-                        convoke::available(self, goal.actor, spell.card)
+                        convoke::available(self, goal.actor, spell.card, spell.cast_from_exile)
                     }
                     _ => convoke,
                 },
@@ -5871,24 +5930,12 @@ impl Game {
         if let Some(reference) = object {
             proposal.add_cast_cost_clause(CastCostClause::Harmonize(reference));
         }
-        proposal.initialize_cast_costs(convoke::cost_potential(
-            self,
-            a.item
-                .source
-                .expect("cost announcement has object source")
-                .card,
-        ));
+        proposal.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         let goal = self.funding_goal(&proposal);
         let mut world = FundingState::from_game_with_convoke(
             self,
             &goal,
-            convoke::potential(
-                self,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ),
+            convoke::item_potential(self, &a.item),
         );
         world.set_purpose(self.purpose_for_item(&a.item));
         world.set_tap_payment(proposal.tap_payment());
@@ -5900,10 +5947,13 @@ impl Game {
         proposal.item.x = Some(x);
         proposal.cost = Some(cost);
         proposal.total_cost = None;
-        let definition = proposal.item.source.unwrap().card;
-        proposal.initialize_cast_costs(improvise::potential(self, definition));
+        proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
         let goal = self.funding_goal(&proposal);
-        let mut world = FundingState::from_game_with_convoke(self, &goal, definition.has_convoke());
+        let mut world = FundingState::from_game_with_convoke(
+            self,
+            &goal,
+            convoke::item_potential(self, &proposal.item),
+        );
         world.set_purpose(self.purpose_for_item(&proposal.item));
         world.set_cost_context(Some(&proposal));
         world.reachable(&goal, &mut HashSet::new())
@@ -5942,12 +5992,7 @@ impl Game {
         let total =
             self.provisional_target_cost(&proposal, Self::announcement_base_cost(&proposal));
         proposal.total_cost = Some(total);
-        let definition = proposal
-            .item
-            .source
-            .expect("sacrifice discount source")
-            .card;
-        let convoke = convoke::cost_potential(self, definition);
+        let convoke = convoke::item_cost_potential(self, &proposal.item);
         proposal.initialize_cast_costs(convoke);
         let goal = self.funding_goal(&proposal);
         let mut world = FundingState::from_game_with_convoke(self, &goal, convoke);
@@ -5961,6 +6006,7 @@ impl Game {
             && a.item
                 .cast
                 .is_some_and(|cast| cast.additional_cost_route.is_none())
+            || a.cost.is_none() && a.phyrexian_spell_mana().is_some()
         {
             // A total may be shared by two branches with different nonmana costs.
             return a.cost_options().enumerate().any(|(index, amount)| {
@@ -6439,24 +6485,12 @@ impl Game {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
             proposal.cast_costs = Some(Box::default());
-            proposal.initialize_cast_costs(convoke::cost_potential(
-                self,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ));
+            proposal.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
             let goal = self.funding_goal(&proposal);
             let mut world = FundingState::from_game_with_convoke(
                 self,
                 &goal,
-                convoke::potential(
-                    self,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card,
-                ),
+                convoke::item_potential(self, &a.item),
             );
             world.set_purpose(self.purpose_for_item(&a.item));
             world.set_payment_context(&proposal);
@@ -6596,6 +6630,7 @@ impl Game {
                             .expect("cost announcement has object source")
                             .card,
                         a.item.borrowed_slot,
+                        a.activation_cost_route,
                     )),
                 },
                 a.additional_cost(),
@@ -6619,7 +6654,7 @@ impl Game {
         }
     }
     pub(super) fn funding_goal(&self, announcement: &Announcement) -> FundingGoal {
-        if announcement.activation_cost_route != ActivationCostRoute::Printed {
+        if announcement.activation_cost_route.replaces_printed_cost() {
             // Preserve modifiers applied to the replacement and any selected
             // discard. The printed source costs are no longer obligations.
             let cost = announcement
@@ -6710,6 +6745,7 @@ impl Game {
                                 .expect("cost announcement has object source")
                                 .card,
                             announcement.item.borrowed_slot,
+                            announcement.activation_cost_route,
                         )),
                 }
             }
@@ -6833,14 +6869,7 @@ impl Game {
         let mut world = FundingState::from_game_with_convoke(
             self,
             &goal,
-            convoke::potential(
-                self,
-                proposal
-                    .item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ),
+            convoke::item_potential(self, &proposal.item),
         );
         world.set_purpose(self.purpose_for_item(&proposal.item));
         world.set_payment_context(&proposal);
@@ -6937,7 +6966,7 @@ impl Game {
             && goal
                 .source
                 .as_ref()
-                .is_some_and(|(_, index, _, definition, _)| {
+                .is_some_and(|(_, index, _, definition, ..)| {
                     !definition.activation(*index).cost.mana_component
                 })
         {
@@ -6965,8 +6994,7 @@ impl Game {
     ) -> bool {
         let mut proposal = announcement.clone();
         proposal.total_cost = Some(total);
-        let definition = proposal.item.source.expect("spell source").card;
-        let convoke = convoke::cost_potential(self, definition);
+        let convoke = convoke::item_cost_potential(self, &proposal.item);
         proposal.initialize_cast_costs(convoke);
         let goal = self.funding_goal(&proposal);
         let mut world = FundingState::from_game_with_convoke(self, &goal, convoke);
@@ -7180,10 +7208,7 @@ impl Game {
         // still requires a complete payment with the grant actually available.
         let deferred_convoke = !convoke
             && announcement.item.kind == StackKind::Spell
-            && announcement
-                .item
-                .source
-                .is_some_and(|source| convoke::potential(self, source.card));
+            && convoke::item_potential(self, &announcement.item);
         if (deferred_convoke
             || delve::potential(self)
             || announcement
@@ -7714,14 +7739,7 @@ impl Game {
                 let a = self.state.announcing.as_ref().unwrap();
                 (
                     self.funding_goal(a),
-                    a.item.kind == StackKind::Spell
-                        && convoke::potential(
-                            self,
-                            a.item
-                                .source
-                                .expect("cost announcement has object source")
-                                .card,
-                        ),
+                    a.item.kind == StackKind::Spell && convoke::item_potential(self, &a.item),
                     a.evidence.as_ref().map(|e| e.threshold),
                     a.tap_payment(),
                 )
@@ -7848,7 +7866,7 @@ impl FundingState<'_> {
         let reserved =
             goal.source
                 .as_ref()
-                .map_or(0u128, |(source, index, selected, definition, _)| {
+                .map_or(0u128, |(source, index, selected, definition, ..)| {
                     if !additional_costs::counter_cost_bearer(
                         &after,
                         after.actor,
@@ -8216,12 +8234,12 @@ impl Game {
         let mut proposed = a.clone();
         proposed.cost = Some(cost);
         proposed.total_cost = Some(total);
-        proposed.initialize_cast_costs(convoke::cost_potential(self, source.card));
+        proposed.initialize_cast_costs(convoke::item_cost_potential(self, &proposed.item));
         let goal = self.funding_goal(&proposed);
         let mut world = FundingState::from_game_with_convoke(
             self,
             &goal,
-            convoke::potential(self, source.card),
+            convoke::item_potential(self, &proposed.item),
         );
         world.set_purpose(self.purpose_for_item(&proposed.item));
         world.set_payment_context(&proposed);
@@ -8437,10 +8455,7 @@ impl Game {
                 self,
                 &goal,
                 parent.announcement.item.kind == StackKind::Spell
-                    && convoke::potential(
-                        self,
-                        parent.announcement.item.source.expect("parent source").card,
-                    ),
+                    && convoke::item_potential(self, &parent.announcement.item),
             );
             world.set_purpose(self.purpose_for_item(&parent.announcement.item));
             world.set_payment_context(&parent.announcement);
@@ -8549,8 +8564,7 @@ impl Game {
             let mut world = FundingState::from_game_with_convoke(
                 self,
                 &goal,
-                a.item.kind == StackKind::Spell
-                    && convoke::potential(self, a.item.source.unwrap().card),
+                a.item.kind == StackKind::Spell && convoke::item_potential(self, &a.item),
             );
             world.set_purpose(self.purpose_for_item(&a.item));
             world.set_payment_context(a);

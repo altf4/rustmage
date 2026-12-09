@@ -80,7 +80,7 @@ impl DiscardContext {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn select_random_discards(
+    pub(super) fn select_random_hand_cards(
         &mut self,
         player: Player,
         amount: u16,
@@ -142,6 +142,20 @@ impl Game {
             sacrificed_klingon: false,
             discarded_kinds: self.discarded_card_kinds(&event),
         })
+    }
+
+    pub(super) fn discard_source_movement(
+        &mut self,
+        source: ObjectRef,
+    ) -> Option<TriggerSourceMoveView> {
+        self.discard_batch_with_cycle_x(&[source.card], None, None, None, None)
+            .into_iter()
+            .find(|event| {
+                event.moved
+                    && event.before.reference == source
+                    && event.destination == Zone::Graveyard
+            })
+            .map(|event| event.source_movement())
     }
 
     pub(super) fn discarded_card_kinds(&self, event: &ZoneChange) -> Option<u16> {

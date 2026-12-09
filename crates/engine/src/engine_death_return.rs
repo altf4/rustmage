@@ -13,6 +13,45 @@ impl ZoneChange {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn conditional_self_death_triggers(&mut self, event: &ZoneChange) {
+        if !event.moved
+            || event.before.zone != Zone::Battlefield
+            || event.destination != Zone::Graveyard
+        {
+            return;
+        }
+        // CR 603.10a: the departure's frozen layer-six result contains the
+        // instances that existed before any member of the batch moved.
+        let source = &event.before;
+        let Some(abilities) = &source.abilities else {
+            return;
+        };
+        for instance in &abilities.grants {
+            if !instance.conditional_self_death {
+                continue;
+            }
+            let index = usize::from(
+                instance
+                    .ability
+                    .expect("conditional deaths have a template"),
+            );
+            let trigger = instance.granting_card.triggers()[index];
+            debug_assert!(trigger.condition.is_granted());
+            debug_assert_eq!(trigger.condition.event(), TriggerCondition::SelfDies);
+            let grant = Box::new(AttachmentTriggerView {
+                grantor: instance.grantor,
+                granting_card: instance.granting_card,
+                recipient: source.reference,
+                defender: None,
+                granted: true,
+                origin: source.copied_grant_origin(),
+            });
+            if self.queue_zone_trigger_from(source, index, event, Some(grant)) {
+                self.capture_token_entry_departure_facts(event, trigger.program);
+            }
+        }
+    }
+
     pub(super) fn death_batch_triggers(&mut self, events: &[ZoneChange], sources: &[ObjectView]) {
         for source in sources {
             for (index, ability) in source.trigger_templates() {

@@ -29,6 +29,17 @@ impl CreatureComparisonFacts {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct DepartureQuantities {
+    pub(super) creature: CreatureComparisonFacts,
+    pub(super) counters: Counters,
+    pub(super) mana_value: u64,
+    pub(super) sacrificed: bool,
+    pub(super) arrival: Option<ObjectRef>,
+    pub(super) graveyard_companion: Option<ObjectRef>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub enum EventObjectFacts {
     /// Immutable pre-death multiset; never refreshed from a live/new incarnation.
     DeathCounters(Counters),
@@ -41,10 +52,17 @@ pub enum EventObjectFacts {
     /// The other physical card from one melded permanent's actual death.
     GraveyardCompanion(ObjectRef),
     DamageActor(DamageSource),
+    /// Exact source characteristics frozen when the source dealt the damage.
+    DamageActorAtEvent(DamageSource),
     UntapStepCount(u64),
     ManaAbilityOutput(u64),
     /// Frozen amount this exact event object dealt in one simultaneous damage event.
     DamageDealt {
+        amount: u128,
+    },
+    /// The event object's primary and semantic references are its combat damage contributors.
+    CombatDamageCohort {
+        battle: Option<ObjectRef>,
         amount: u128,
     },
     /// Frozen amount of one counter kind placed in the triggering event.
@@ -52,6 +70,8 @@ pub enum EventObjectFacts {
         amount: u64,
     },
     DepartureManaValue(u64),
+    /// Frozen quantities from the same battlefield incarnation for a composed amount.
+    DepartureQuantities(Box<DepartureQuantities>),
     /// The actual spell face and its latest subtypes in the stack incarnation.
     CastSpellSubtypes {
         card: Card,
@@ -80,6 +100,49 @@ pub enum EventObjectFacts {
     /// One paid battlefield exile can yield two physical cards if it was melded.
     LinkedExileCost([Option<ObjectRef>; 2]),
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl EventObjectFacts {
+    pub(super) fn departure_counters(&self) -> Option<&Counters> {
+        match self {
+            Self::DeathCounters(counters) => Some(counters),
+            Self::DepartureQuantities(facts) => Some(&facts.counters),
+            _ => None,
+        }
+    }
+
+    pub(super) fn departure_creature(&self) -> Option<CreatureComparisonFacts> {
+        match self {
+            Self::CreatureComparison(facts) => Some(*facts),
+            Self::DepartureQuantities(facts) => Some(facts.creature),
+            _ => None,
+        }
+    }
+
+    pub(super) fn departure_mana_value(&self) -> Option<u64> {
+        match self {
+            Self::DepartureManaValue(value) => Some(*value),
+            Self::DepartureQuantities(facts) => Some(facts.mana_value),
+            _ => None,
+        }
+    }
+
+    pub(super) fn sacrifice_mana_value(&self) -> Option<u64> {
+        match self {
+            Self::DepartureQuantities(facts) if !facts.sacrificed => None,
+            _ => self.departure_mana_value(),
+        }
+    }
+
+    pub(super) fn departure_arrival(&self) -> Option<ObjectRef> {
+        match self {
+            Self::DepartureArrival(object) => Some(*object),
+            Self::DepartureQuantities(facts) => facts.arrival,
+            _ => None,
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct EventObjectView {
@@ -104,11 +167,15 @@ pub struct EventObjectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EventObjectView {
     pub(super) fn graveyard_objects(&self) -> impl Iterator<Item = ObjectRef> {
-        let companion = match self.facts {
-            EventObjectFacts::GraveyardCompanion(object) => Some(object),
-            _ => None,
+        let (object, companion) = match &self.facts {
+            EventObjectFacts::GraveyardCompanion(object) => (self.object, Some(*object)),
+            EventObjectFacts::DepartureQuantities(facts) => (
+                facts.arrival.unwrap_or(self.object),
+                facts.graveyard_companion,
+            ),
+            _ => (self.object, None),
         };
-        std::iter::once(self.object).chain(companion)
+        std::iter::once(object).chain(companion)
     }
 
     pub(super) fn target_mana_value<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -116,7 +183,6 @@ impl EventObjectView {
         world: &W,
     ) -> Option<u64> {
         match self.facts {
-            EventObjectFacts::DepartureManaValue(value) => Some(value),
             EventObjectFacts::BattlefieldManaValue(last_value) => {
                 if world.reference(self.object.card) == self.object
                     && world.object(self.object.card).zone == Zone::Battlefield
@@ -126,7 +192,7 @@ impl EventObjectView {
                     Some(last_value)
                 }
             }
-            _ => None,
+            _ => self.facts.departure_mana_value(),
         }
     }
 
@@ -138,6 +204,9 @@ impl EventObjectView {
             })
             + match &self.facts {
                 EventObjectFacts::DeathCounters(counters) => counters.owned_bytes(),
+                EventObjectFacts::DepartureQuantities(facts) => {
+                    std::mem::size_of::<DepartureQuantities>() + facts.counters.owned_bytes()
+                }
                 EventObjectFacts::CopiableGroup(rows) => {
                     rows.len() * std::mem::size_of::<EntryBatchCopyView>()
                 }
@@ -494,7 +563,10 @@ impl Game {
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
+                    | EventObjectFacts::DamageActorAtEvent(_)
+                    | EventObjectFacts::CombatDamageCohort { .. }
                     | EventObjectFacts::DepartureManaValue(_)
+                    | EventObjectFacts::DepartureQuantities(_)
                     | EventObjectFacts::DepartureArrival(_)
                     | EventObjectFacts::RevealedCreatureType(_)
                     | EventObjectFacts::DiscardedManaValue(_)
@@ -801,6 +873,57 @@ impl Game {
             });
     }
 
+    pub(super) fn put_counters_on_attack_bearer_and_shared_creature_types(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+        amount: u64,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let Some(event) = item.event_object.as_ref() else {
+            return;
+        };
+        let EventObjectFacts::DamageActor(saved) = event.facts else {
+            return;
+        };
+        let query = self.characteristic_query();
+        let bearer = event.object;
+        // The attack identifies the bearer. CR 608.2h supplies its last known
+        // types if this exact object left before the ability resolved.
+        let types = if self.on_battlefield(bearer.card) && self.object_ref(bearer.card) == bearer {
+            query
+                .subtypes(bearer.card)
+                .creature_type_set(query.definition(bearer.card))
+        } else {
+            saved
+                .facts
+                .granted_subtypes
+                .creature_type_set(saved.facts.card)
+        };
+        let changes = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, permanent)| {
+                if permanent.zone != Zone::Battlefield {
+                    return None;
+                }
+                let id = id as CardId;
+                let recipient = self.object_ref(id);
+                (recipient == bearer
+                    || (!types.is_empty()
+                        && permanent.controller == item.controller
+                        && query.kinds(id) & 1 != 0
+                        && types.intersects(
+                            query.subtypes(id).creature_type_set(query.definition(id)),
+                        )))
+                .then(|| (recipient, Counters::of(kind, amount)))
+            })
+            .collect();
+        self.effect_counters(changes, replacements::ResumeMode::Program);
+    }
+
     pub(super) fn attached_creature_power_damage(&mut self, item: &SpellView) {
         let Some(aura) = item.source else {
             return;
@@ -824,20 +947,32 @@ impl Game {
         }
     }
 
-    pub(super) fn event_object_power_damage(&mut self, item: &SpellView) {
-        let Some(e) = &item.event_object else {
-            return;
+    fn event_object_damage_source(&self, item: &SpellView) -> Option<DamageSource> {
+        let event = item.event_object.as_deref()?;
+        let EventObjectFacts::DamageActor(saved) = event.facts else {
+            return None;
         };
-        let EventObjectFacts::DamageActor(saved) = e.facts else {
-            return;
-        };
-        let source =
-            if self.on_battlefield(e.object.card) && self.object_ref(e.object.card) == e.object {
-                self.damage_source(e.object.card)
+        Some(
+            if self.on_battlefield(event.object.card)
+                && self.object_ref(event.object.card) == event.object
+            {
+                self.damage_source(event.object.card)
             } else {
                 saved
-            };
-        self.damage_targets_by_actor_power(item, source);
+            },
+        )
+    }
+
+    pub(super) fn event_object_power_damage(&mut self, item: &SpellView) {
+        if let Some(source) = self.event_object_damage_source(item) {
+            self.damage_targets_by_actor_power(item, source);
+        }
+    }
+
+    pub(super) fn event_object_damage_targets(&mut self, item: &SpellView, amount: i128) {
+        if let Some(source) = self.event_object_damage_source(item) {
+            self.damage_targets_by_actor(item, source, amount);
+        }
     }
 
     fn damage_targets_by_actor_power(&mut self, item: &SpellView, source: DamageSource) {
@@ -848,6 +983,10 @@ impl Game {
         } else {
             0
         };
+        self.damage_targets_by_actor(item, source, amount);
+    }
+
+    fn damage_targets_by_actor(&mut self, item: &SpellView, source: DamageSource, amount: i128) {
         let events = item
             .targets
             .iter()
@@ -867,18 +1006,9 @@ impl Game {
         item: &SpellView,
         players: PlayerSet,
     ) {
-        let Some(e) = &item.event_object else {
+        let Some(source) = self.event_object_damage_source(item) else {
             return;
         };
-        let EventObjectFacts::DamageActor(saved) = e.facts else {
-            return;
-        };
-        let source =
-            if self.on_battlefield(e.object.card) && self.object_ref(e.object.card) == e.object {
-                self.damage_source(e.object.card)
-            } else {
-                saved
-            };
         let amount = if source.facts.is_creature() {
             source.facts.power.max(0)
         } else {
@@ -902,19 +1032,9 @@ impl Game {
         players: PlayerSet,
         amount: i128,
     ) {
-        let e = p
-            .event_object
-            .as_ref()
+        let source = self
+            .event_object_damage_source(p)
             .expect("independent event damage actor");
-        let EventObjectFacts::DamageActor(saved) = e.facts else {
-            unreachable!("damage actor facts");
-        };
-        let source =
-            if self.on_battlefield(e.object.card) && self.object_ref(e.object.card) == e.object {
-                self.damage_source(e.object.card)
-            } else {
-                saved
-            };
         let events: Vec<_> = self
             .program_players(players, p)
             .map(|player| DamageEvent {
@@ -932,6 +1052,7 @@ impl Game {
         let saved = match event.facts {
             EventObjectFacts::Controller(controller) => controller,
             EventObjectFacts::DamageActor(source) => source.controller,
+            EventObjectFacts::DamageActorAtEvent(source) => return Some(source.controller),
             _ => return None,
         };
         let current = self

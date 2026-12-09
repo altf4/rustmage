@@ -118,11 +118,19 @@ pub struct ManaSourcePayment {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub(super) struct SpellManaProvenance {
     pub sources: Vec<ManaSourcePayment>,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub creature_mana_spent: u64,
+    #[serde(skip)]
+    pub convokers: Option<SharedVec<ObjectRef>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellManaProvenance {
     pub(super) fn owned_bytes(&self) -> usize {
-        std::mem::size_of::<Self>() + self.sources.len() * std::mem::size_of::<ManaSourcePayment>()
+        std::mem::size_of::<Self>()
+            + self.sources.len() * std::mem::size_of::<ManaSourcePayment>()
+            + self.convokers.as_ref().map_or(0, |objects| {
+                objects.len() * std::mem::size_of::<ObjectRef>()
+            })
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -147,6 +155,7 @@ pub(super) struct Quality {
     /// Frozen at production, including when a cost sacrifices the source.
     pub cave_source: bool,
     pub treasure_source: bool,
+    pub creature_source: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn quality_from_world<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -169,6 +178,7 @@ impl Quality {
         producer: None,
         cave_source: false,
         treasure_source: false,
+        creature_source: false,
     };
     pub(super) fn with_producer<W: ability_world::CharacteristicWorld + ?Sized>(
         mut self,
@@ -180,6 +190,8 @@ impl Quality {
         self.producer = Some(world.reference(source));
         self.cave_source = subtypes.has(card, "Cave");
         self.treasure_source = subtypes.has(card, "Treasure");
+        self.creature_source = world.object(source).zone == Zone::Battlefield
+            && world.kinds(source) & CREATURE_KIND != 0;
         self
     }
     pub(super) fn capture<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -298,6 +310,7 @@ impl Quality {
             && self.spell_bonus == other.spell_bonus
             && self.retention == other.retention
             && self.treasure_source == other.treasure_source
+            && self.creature_source == other.creature_source
             && self.producer == other.producer
             && self.cave_source == other.cave_source
             && identity(self.copy_source) == identity(other.copy_source)
@@ -465,6 +478,8 @@ pub(super) struct Source {
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
     /// The live rules object for an activation's spending permissions.
     pub activation_object: Option<ObjectRef>,
+    /// The exact acquired instance determines its scoped spending permission.
+    pub activation_slot: Option<u64>,
     pub on_battlefield: bool,
     pub equip: bool,
 }
@@ -472,6 +487,10 @@ pub(super) struct Source {
 impl Source {
     pub(super) fn with_activation(mut self, ability: &ActivatedAbility) -> Self {
         self.equip = ability.is_equip();
+        self
+    }
+    pub(super) fn with_activation_slot(mut self, slot: Option<u64>) -> Self {
+        self.activation_slot = slot;
         self
     }
     pub(super) fn in_world<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -489,6 +508,7 @@ impl Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: Some(world.reference(id)),
+            activation_slot: None,
             on_battlefield: world.object(id).zone == Zone::Battlefield,
             equip: false,
         }
@@ -508,6 +528,7 @@ impl Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: None,
+            activation_slot: None,
             on_battlefield: false,
             equip: false,
         }
@@ -527,6 +548,7 @@ impl From<DamageFacts> for Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: None,
+            activation_slot: None,
             on_battlefield: false,
             equip: false,
         }
@@ -553,6 +575,8 @@ pub struct ManaLotView {
     pub cave_source: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_source: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub creature_source: bool,
     pub amounts: Mana,
 }
 /// One scalar allocation domain; large pools never enumerate a Cartesian product.
@@ -626,6 +650,7 @@ pub(super) struct SpendRequest {
     /// Public spending rules can group multiple exact producer receipts.
     groups: Vec<SpendingLot>,
     group_by_lot: Vec<Option<usize>>,
+    distinguish_creature_mana: bool,
     fungible: [u128; 6],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -640,7 +665,8 @@ struct SpendGuide {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpendGuide {
     fn new(request: &SpendRequest, witnesses: Vec<Vec<Mana>>) -> Self {
-        let (classes, class_by_lot) = group_lots(&request.lots, |_| false);
+        let (classes, class_by_lot) =
+            group_lots(&request.lots, request.distinguish_creature_mana, |_| false);
         let class = |row: usize| class_by_lot[row].map_or(0, |index| index + 1);
         let group_class = request
             .groups
@@ -995,6 +1021,8 @@ impl Game {
                 .facts
                 .granted_subtypes
                 .has(source.facts.card, "Treasure");
+            quality.creature_source =
+                source.facts.battlefield && source.facts.kinds & CREATURE_KIND != 0;
         }
         (quality != Quality::ORDINARY).then_some(quality)
     }
@@ -1107,6 +1135,23 @@ impl Game {
             self.add_produced_mana_lot(actor, mana, quality);
         }
     }
+    pub(super) fn offer_effect_mana(
+        &mut self,
+        player: Player,
+        production: ManaProduction,
+        recipients: [bool; 2],
+        quality: Option<Quality>,
+    ) {
+        self.require_mana_split_capacity(player, production);
+        self.state.pending = Pending::EffectMana {
+            player,
+            production,
+            recipients,
+        };
+        if quality.is_some() {
+            self.state.mana_lots.get_or_insert_default().effect_quality = quality;
+        }
+    }
     pub(super) fn add_produced_mana_lot(&mut self, actor: Player, mana: Mana, quality: Quality) {
         if quality != Quality::ORDINARY && mana != [0; 6] {
             let state = self.state.mana_lots.get_or_insert_default();
@@ -1130,9 +1175,9 @@ impl Game {
         }
     }
 
-    fn mana_expiry_rules(&self, keep_turn: bool) -> ([u8; 2], [bool; 2]) {
+    fn mana_expiry_rules(&self, keep_turn: bool) -> ([u8; 2], [u8; 2]) {
         let mut colors = [0; 2];
-        let mut convert = [false; 2];
+        let mut convert = [0; 2];
         if self
             .state
             .players
@@ -1156,6 +1201,7 @@ impl Game {
                     fragment,
                     StaticAbilityFragment::RetainManaColor(_)
                         | StaticAbilityFragment::ExpiringManaBecomesRed
+                        | StaticAbilityFragment::ExpiringManaBecomesBlack
                 ) && self.active_rule_fragment(id, |candidate| std::ptr::eq(candidate, fragment))
                 {
                     match *fragment {
@@ -1163,7 +1209,10 @@ impl Game {
                             colors[source.controller.index()] |= 1 << color.index();
                         }
                         StaticAbilityFragment::ExpiringManaBecomesRed => {
-                            convert[source.controller.index()] = true;
+                            convert[source.controller.index()] |= 1 << ChoiceColor::Red.index();
+                        }
+                        StaticAbilityFragment::ExpiringManaBecomesBlack => {
+                            convert[source.controller.index()] |= 1 << ChoiceColor::Black.index();
                         }
                         _ => unreachable!("mana expiry fragment"),
                     }
@@ -1173,14 +1222,56 @@ impl Game {
         (colors, convert)
     }
 
+    fn has_expiring_mana(
+        &self,
+        player: Player,
+        colors: u8,
+        keep_combat: bool,
+        keep_turn: bool,
+    ) -> bool {
+        let pool = &self.state.players[player.index()];
+        let mut retained = [0u128; 6];
+        if keep_combat {
+            retained[ChoiceColor::Red.index()] = u128::from(pool.combat_red_mana);
+        }
+        if let Some(state) = &self.state.mana_lots {
+            for lot in &state.pools[player.index()] {
+                if mana_duration_survives(lot.quality.retention, keep_combat, keep_turn) {
+                    for (remaining, amount) in retained.iter_mut().zip(lot.amounts) {
+                        *remaining += amount;
+                    }
+                }
+            }
+        }
+        pool.mana.iter().enumerate().any(|(index, &amount)| {
+            colors & (1 << index) == 0 && u128::from(amount) > retained[index]
+        })
+    }
+
     pub(super) fn clear_step_mana(&mut self, keep_combat: bool, keep_turn: bool) {
-        let (retained_colors, convert) = self.mana_expiry_rules(keep_turn);
+        let (retained_colors, converters) = self.mana_expiry_rules(keep_turn);
+        let mut conversion = [None; 2];
+        // CR 101.4 and 616.1: choices for simultaneous events are made in APNAP
+        // order. Retained mana is outside the event, so it needs no choice.
+        for player in [self.state.active, self.state.active.other()] {
+            let index = player.index();
+            let mask = converters[index];
+            conversion[index] = if mask == 0 {
+                None
+            } else if mask.is_power_of_two() {
+                Some(ChoiceColor::ALL[mask.trailing_zeros() as usize])
+            } else if self.has_expiring_mana(player, retained_colors[index], keep_combat, keep_turn)
+            {
+                Some(self.select_mana_expiry_replacement(player, mask))
+            } else {
+                None
+            };
+        }
         for actor in [Player::P0, Player::P1] {
             let index = actor.index();
             let colors = retained_colors[index];
-            let convert_to_red = convert[index];
-            let mut ordinary =
-                convert_to_red.then(|| self.state.players[index].mana.map(u128::from));
+            let convert = conversion[index];
+            let mut ordinary = convert.map(|_| self.state.players[index].mana.map(u128::from));
             let mut keep = [0; 6];
             if let Some(state) = self.state.mana_lots.as_mut() {
                 let mut lost_copy_sources = Vec::new();
@@ -1191,12 +1282,10 @@ impl Game {
                             *untagged -= amount;
                         }
                     }
-                    if (lot.quality.retention == ManaRetention::Turn && keep_turn)
-                        || (lot.quality.retention == ManaRetention::Combat && keep_combat)
-                    {
+                    if mana_duration_survives(lot.quality.retention, keep_combat, keep_turn) {
                         return true;
                     }
-                    let lost_mana = expire_mana_amounts(&mut lot.amounts, colors, convert_to_red);
+                    let lost_mana = expire_mana_amounts(&mut lot.amounts, colors, convert);
                     if lost_mana && let Some(source) = lot.quality.copy_source {
                         lost_copy_sources.push(source.object);
                     }
@@ -1236,7 +1325,7 @@ impl Game {
             keep[red] += u128::from(player.combat_red_mana);
             if let Some(mut ordinary) = ordinary {
                 ordinary[red] -= u128::from(player.combat_red_mana);
-                expire_mana_amounts(&mut ordinary, colors, true);
+                expire_mana_amounts(&mut ordinary, colors, convert);
                 for (kept, amount) in keep.iter_mut().zip(ordinary) {
                     *kept += amount;
                 }
@@ -1268,17 +1357,26 @@ impl Game {
     }
 }
 
-fn expire_mana_amounts(amounts: &mut [u128; 6], retained_colors: u8, convert_to_red: bool) -> bool {
+fn mana_duration_survives(retention: ManaRetention, keep_combat: bool, keep_turn: bool) -> bool {
+    (retention == ManaRetention::Turn && keep_turn)
+        || (retention == ManaRetention::Combat && keep_combat)
+}
+
+fn expire_mana_amounts(
+    amounts: &mut [u128; 6],
+    retained_colors: u8,
+    conversion: Option<ChoiceColor>,
+) -> bool {
     let mut expiring = 0;
     for (color, amount) in amounts.iter_mut().enumerate() {
         if retained_colors & (1 << color) == 0 {
             expiring += std::mem::take(amount);
         }
     }
-    if convert_to_red {
-        amounts[ChoiceColor::Red.index()] += expiring;
+    if let Some(color) = conversion {
+        amounts[color.index()] += expiring;
     }
-    expiring != 0 && !convert_to_red
+    expiring != 0 && conversion.is_none()
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1352,7 +1450,33 @@ impl Game {
             && cast_symbol_quantities::uses_cave_mana(spell)
     }
 
-    fn spending_lots(&self, lots: &[Lot]) -> (Vec<SpendingLot>, Vec<Option<usize>>) {
+    /// The origin is always stored. Distinguish otherwise equivalent lots at
+    /// payment only if a public cast observer can use the distinction.
+    fn distinguishes_creature_mana(&self, lots: &[Lot]) -> bool {
+        lots.iter().any(|lot| lot.quality.creature_source)
+            && (self.state.cast_sources.iter().any(|&id| {
+                self.state.objects[id as usize].zone != Zone::PhasedOut
+                    && self.has_trigger(id, |ability| {
+                        ability.condition.creature_mana_spent_minimum().is_some()
+                    })
+            }) || self.state.temporary_abilities.as_ref().is_some_and(|rows| {
+                rows.iter().any(|grant| {
+                    (grant.permanent || grant.expires_turn == self.state.turn)
+                        && self.on_battlefield(grant.recipient.card)
+                        && self.object_ref(grant.recipient.card) == grant.recipient
+                        && grant.granting_card.triggers()[usize::from(grant.ability)]
+                            .condition
+                            .creature_mana_spent_minimum()
+                            .is_some()
+                })
+            }))
+    }
+
+    fn spending_lots(
+        &self,
+        lots: &[Lot],
+        distinguish_creature_mana: bool,
+    ) -> (Vec<SpendingLot>, Vec<Option<usize>>) {
         let copyable_trigger = !lots.is_empty()
             && (self.state.cast_sources.iter().any(|&id| {
                 !self.is_face_down(self.object_ref(id)) && self.observes_own_source_mana(id)
@@ -1367,14 +1491,14 @@ impl Game {
                         .turned()
                         .is_some_and(|(_, face)| Self::has_source_mana_trigger(face, false))
             }));
-        group_lots(lots, |source| {
+        group_lots(lots, distinguish_creature_mana, |source| {
             self.observes_mana_producer(source, copyable_trigger)
         })
     }
 
     /// Project only differences that can change a later funding action.
     pub(super) fn funding_lot_key(&self, lots: &[Lot]) -> Vec<Lot> {
-        group_lots(lots, |_| false)
+        group_lots(lots, self.distinguishes_creature_mana(lots), |_| false)
             .0
             .into_iter()
             .map(|group| group.lot)
@@ -1396,7 +1520,9 @@ impl Game {
             let groups = if let Some(choice) = current {
                 &choice.request.groups
             } else {
-                ordinary = self.spending_lots(lots).0;
+                ordinary = self
+                    .spending_lots(lots, self.distinguishes_creature_mana(lots))
+                    .0;
                 &ordinary
             };
             views.extend(groups.iter().map(|group| {
@@ -1415,6 +1541,7 @@ impl Game {
                     }),
                     cave_source: quality.cave_source,
                     treasure_source: quality.treasure_source,
+                    creature_source: quality.creature_source,
                     amounts: group
                         .lot
                         .amounts
@@ -1539,7 +1666,11 @@ impl Game {
             } else {
                 identity.facts.into()
             };
-            Purpose::Activation(source.with_activation(identity.card.activation(ability)))
+            Purpose::Activation(
+                source
+                    .with_activation(identity.card.activation(ability))
+                    .with_activation_slot(item.borrowed_slot),
+            )
         } else {
             // Costs of triggered abilities (including ward) are not activations.
             Purpose::Other
@@ -1657,7 +1788,8 @@ impl Game {
             selected
         } else {
             // A payment may leave Cave mana available for a later cast.
-            let (groups, group_by_lot) = self.spending_lots(&lots);
+            let distinguish_creature_mana = self.distinguishes_creature_mana(&lots);
+            let (groups, group_by_lot) = self.spending_lots(&lots, distinguish_creature_mana);
             let mut fungible = ordinary;
             for (lot, group) in lots.iter().zip(&group_by_lot) {
                 if group.is_none() {
@@ -1677,6 +1809,7 @@ impl Game {
                 ordinary,
                 groups,
                 group_by_lot,
+                distinguish_creature_mana,
                 fungible,
             };
             let selected = if let Some(witnesses) = state.prepared.take() {
@@ -1706,10 +1839,14 @@ impl Game {
                 && let Some(source) = original.quality.producer
             {
                 let amount = allocation.into_iter().map(u64::from).sum();
-                let sources = &mut outcome
-                    .provenance
-                    .get_or_insert_with(Default::default)
-                    .sources;
+                let provenance = outcome.provenance.get_or_insert_with(Default::default);
+                if original.quality.creature_source {
+                    provenance.creature_mana_spent = provenance
+                        .creature_mana_spent
+                        .checked_add(amount)
+                        .capacity("creature mana payment exhausted");
+                }
+                let sources = &mut provenance.sources;
                 if let Some(payment) = sources.iter_mut().find(|payment| {
                     payment.source == source && payment.cave == original.quality.cave_source
                 }) {
@@ -1827,7 +1964,9 @@ impl Game {
                 (
                     *payment,
                     Purpose::Activation(
-                        Source::in_world(self, source.card).with_activation(ability.rules()),
+                        Source::in_world(self, source.card)
+                            .with_activation(ability.rules())
+                            .with_activation_slot(Some(*slot)),
                     ),
                 )
             }
@@ -1857,6 +1996,7 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn group_lots(
     lots: &[Lot],
+    distinguish_creature_mana: bool,
     mut keep_producer: impl FnMut(ObjectRef) -> bool,
 ) -> (Vec<SpendingLot>, Vec<Option<usize>>) {
     let mut groups: Vec<SpendingLot> = Vec::new();
@@ -1864,6 +2004,7 @@ fn group_lots(
     for (index, lot) in lots.iter().enumerate() {
         let key = Quality {
             producer: lot.quality.producer.filter(|&source| keep_producer(source)),
+            creature_source: distinguish_creature_mana && lot.quality.creature_source,
             ..lot.quality
         };
         if key == Quality::ORDINARY {
@@ -1924,6 +2065,7 @@ fn lift_spending_allocation(
 /// spending group. The common empty-pool case emits without recursion.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn visit_allocations(
+    game: &Game,
     pool: [u128; 6],
     lots: &[Lot],
     purpose: Purpose,
@@ -1972,7 +2114,8 @@ pub(super) fn visit_allocations(
             remaining[color] += amount;
         }
     }
-    let (groups, group_by_lot) = group_lots(lots, |_| false);
+    let (groups, group_by_lot) =
+        group_lots(lots, game.distinguishes_creature_mana(lots), |_| false);
     let grouped: Vec<_> = groups.into_iter().map(|group| group.lot).collect();
     let unattributed = ordinary(pool, lots);
     let mut lift = |grouped_spend: Vec<[u64; 6]>| {
@@ -2023,7 +2166,7 @@ impl Game {
     }
 
     pub(super) fn funding_purpose(&self, goal: &FundingGoal) -> Purpose {
-        if let Some((source, ability, _, definition, slot)) = &goal.source {
+        if let Some((source, ability, _, definition, slot, ..)) = &goal.source {
             if let Some(item) = self
                 .state
                 .announcing
@@ -2053,7 +2196,8 @@ impl Game {
             {
                 Purpose::Activation(
                     Source::in_world(self, source.card)
-                        .with_activation(definition.activation(*ability)),
+                        .with_activation(definition.activation(*ability))
+                        .with_activation_slot(*slot),
                 )
             } else {
                 Purpose::Other

@@ -5,6 +5,7 @@ finds detached children; process birth times prevent signalling recycled PIDs.
 Only a live supervisor can admit a compiler. This is an accident guard, not a
 security boundary against another program running as the same user.
 """
+import errno
 import json
 import os
 from pathlib import Path
@@ -53,13 +54,22 @@ def marked_processes(token):
     username = psutil.Process().username()
     found = []
     for process in psutil.process_iter(['pid', 'username']):
-        if process.info['username'] != username:
+        if process.info['username'] != username or not running(process):
             continue
         try:
-            if running(process) and process.environ().get(TOKEN) == token:
+            if process.environ().get(TOKEN) == token:
                 found.append(process)
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
+        except SystemError as error:
+            # psutil 7.2.2 on macOS can wrap a denied environment read (upstream #2854).
+            cause = error.__cause__
+            if (sys.platform == 'darwin'
+                    and str(error) == '<built-in function proc_environ> returned a result with an exception set'
+                    and isinstance(cause, PermissionError) and cause.errno == errno.EACCES
+                    and 'sysctl(KERN_PROCARGS2)' in str(cause)):
+                continue
+            raise
     return found
 
 

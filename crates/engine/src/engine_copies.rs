@@ -172,7 +172,7 @@ impl CopyRecipe {
                 nightmare: self.exceptions.nightmare,
                 golem: self.exceptions.golem,
                 fractal: self.exceptions.fractal,
-                zombie: self.exceptions.embalm,
+                zombie: self.exceptions.embalm || self.exceptions.add_zombie_subtype,
                 ..CopyTypes::default()
             })
     }
@@ -199,7 +199,7 @@ impl CopyRecipe {
                 types.nightmare |= exceptions.nightmare;
                 types.golem |= exceptions.golem;
                 types.fractal |= exceptions.fractal;
-                types.zombie |= exceptions.embalm;
+                types.zombie |= exceptions.embalm || exceptions.add_zombie_subtype;
             }
         }
         if exceptions.base.is_some() {

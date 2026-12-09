@@ -120,6 +120,26 @@ pub(super) fn lore_placed(rows: &Rows, object: ObjectRef, player: Player) -> boo
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn record_counter_kind_placement(
+        &mut self,
+        object: ObjectRef,
+        kind: CounterKind,
+    ) -> bool {
+        if self
+            .state
+            .first_counter_kind_events
+            .as_ref()
+            .is_some_and(|rows| rows.contains(&(object, kind)))
+        {
+            return false;
+        }
+        self.state
+            .first_counter_kind_events
+            .get_or_insert_default()
+            .push((object, kind));
+        true
+    }
+
     pub(super) fn record_counter_placement(
         &mut self,
         object: ObjectRef,
@@ -127,6 +147,10 @@ impl Game {
         plus_one: bool,
         lore: bool,
     ) {
+        if plus_one {
+            let controller = self.state.objects[object.card as usize].controller;
+            self.record_plus_one_counter_recipient(controller);
+        }
         let on_creature = self.is_creature(object.card);
         record(
             &mut self.state.counter_placement_history,

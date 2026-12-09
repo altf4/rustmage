@@ -2,6 +2,8 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::engine::ability_world::CharacteristicWorld;
+use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
 const SUBTYPE_FLASH: CardRules = CardRules {
@@ -353,4 +355,216 @@ fn plotted_spree_needs_both_mode_mana_and_the_exile_tax() {
     assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
     indexed.restore(&checkpoint).unwrap();
     assert!(indexed.legal_actions().contains(&announce));
+}
+
+const WIZARD_CAST_LIMIT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SpellCastLimitExceptCreatureType {
+            maximum: std::num::NonZeroU64::MIN,
+            subtype: "Wizard",
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const WIZARD_TYPE_PROVIDER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones],
+    }],
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::CreatureType),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const WIZARD_ENTRY_RULE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CreaturesEnterTappedExceptSubtype(
+            "Wizard",
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+const KITHKIN_TOKEN: Card = Card::from_catalogue_id(5306);
+const KITHKIN_FACTORY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokens {
+            token: KITHKIN_TOKEN,
+            amount: 1,
+            tapped: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn subtype_exclusion_uses_committed_faces_before_the_provider_enters() {
+    let _rules = fixture_rules::activate(&[(fixture_card(), &WIZARD_CAST_LIMIT)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Frolicking Familiar", Zone::Hand);
+    act(&mut game, Action::AnnounceAdventure { card: spell });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    finish_targets(&mut game);
+    pay(&mut game);
+
+    let mut countered = game.clone();
+    let negate = put(&mut countered, p.other(), "Negate", Zone::Hand);
+    if countered.actor() != Some(p.other()) {
+        act(&mut countered, Action::Pass);
+    }
+    cast(&mut countered, negate, Some(Target::Spell(spell)));
+    settle(&mut countered);
+    assert_eq!(countered.object_view(spell).zone, Zone::Graveyard);
+    put(&mut countered, p, "Short Bow", Zone::Battlefield);
+    let later = put(&mut countered, p, "Opt", Zone::Hand);
+    reject(&mut countered, Action::AnnounceCast { card: later });
+
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+    let provider = put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
+    let second_adventure = put(&mut game, p, "Frolicking Familiar", Zone::Hand);
+    reject(
+        &mut game,
+        Action::AnnounceAdventure {
+            card: second_adventure,
+        },
+    );
+    act(&mut game, Action::AnnounceExile { card: spell });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+
+    let forbidden = put(&mut game, p, "Divination", Zone::Hand);
+    let announce = Action::AnnounceCast { card: forbidden };
+    reject(&mut game, announce);
+    assert!(!game.legal_actions().iter().any(|a| {
+        matches!(a, Action::Cast { card, .. } | Action::BeginCast { card, .. } if *card == forbidden)
+    }));
+    let mut released = game.clone();
+    released.move_object(provider, Zone::Graveyard);
+    cast(&mut released, forbidden, None);
+    settle(&mut released);
+    assert_eq!(released.object_view(forbidden).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(forbidden).zone, Zone::Hand);
+}
+
+#[test]
+fn subtype_exclusion_retains_cast_time_grants_and_checks_new_proposals_live() {
+    let type_provider = Card::from_name("Mazemind Tome").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (fixture_card(), &WIZARD_CAST_LIMIT),
+        (type_provider, &WIZARD_TYPE_PROVIDER),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let provider = put(&mut game, p, "Mazemind Tome", Zone::Battlefield);
+    let wizard = EntryChoiceValue::CreatureType(CreatureType::from_name("Wizard").unwrap());
+    let reference = game.object_ref(provider);
+    game.set_entry_value(reference, wizard);
+    let earlier = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, earlier, None);
+    settle(&mut game);
+    assert!(game.has_subtype(earlier, "Wizard"));
+    game.move_object(provider, Zone::Graveyard);
+    assert!(!game.has_subtype(earlier, "Wizard"));
+
+    put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
+    let first_nonwizard = put(&mut game, p, "Divination", Zone::Hand);
+    cast(&mut game, first_nonwizard, None);
+    settle(&mut game);
+    let later = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: later });
+
+    let another_provider = put(&mut game, p, "Mazemind Tome", Zone::Battlefield);
+    let reference = game.object_ref(another_provider);
+    game.set_entry_value(reference, wizard);
+    cast(&mut game, later, None);
+    settle(&mut game);
+    assert!(game.has_subtype(later, "Wizard"));
+    assert_eq!(game.object_view(later).zone, Zone::Battlefield);
+}
+
+#[test]
+fn subtype_exclusion_agrees_for_live_projected_and_token_entries() {
+    let type_provider = Card::from_name("Mazemind Tome").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (fixture_card(), &WIZARD_ENTRY_RULE),
+        (type_provider, &WIZARD_TYPE_PROVIDER),
+        (Card::Divination, &KITHKIN_FACTORY),
+    ]);
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        put(&mut game, Player::P0, "Short Bow", Zone::Battlefield);
+        for (name, extra_type, tapped) in [
+            ("Grizzly Bears", false, true),
+            ("Frolicking Familiar", false, false),
+            ("Grizzly Bears", true, false),
+        ] {
+            let provider = extra_type.then(|| {
+                let card = put(&mut game, p, "Mazemind Tome", Zone::Battlefield);
+                let object = game.object_ref(card);
+                game.set_entry_value(
+                    object,
+                    EntryChoiceValue::CreatureType(CreatureType::from_name("Wizard").unwrap()),
+                );
+                card
+            });
+            let card = put(&mut game, p, name, Zone::Hand);
+            let movement = game.entry_move(card, Zone::Battlefield, false);
+            let goal = FundingGoal {
+                actor: p,
+                required: [0; 6],
+                generic: 0,
+                reserve: None,
+                source: None,
+            };
+            let mut world = FundingState::from_game(&game, &goal);
+            world.prepare_entry_projection();
+            assert!(
+                world.visit_entry_moves(vec![movement], true, None, &mut |next| {
+                    assert_eq!(next.object(card).zone, Zone::Battlefield);
+                    assert_eq!(next.object(card).tapped, tapped);
+                    true
+                })
+            );
+            cast(&mut game, card, None);
+            settle(&mut game);
+            assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+            assert_eq!(game.object_view(card).tapped, tapped);
+            if let Some(provider) = provider {
+                game.move_object(provider, Zone::Graveyard);
+            }
+        }
+
+        let factory = put(&mut game, p, "Divination", Zone::Hand);
+        cast(&mut game, factory, None);
+        settle(&mut game);
+        let entrant = game
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .find(|(_, object)| object.card == KITHKIN_TOKEN && object.zone == Zone::Battlefield)
+            .map(|(id, _)| game.object_view(id as CardId))
+            .expect("created token");
+        assert!(entrant.tapped);
+    }
 }

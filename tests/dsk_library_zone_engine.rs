@@ -307,3 +307,96 @@ fn accepting_a_shuffle_with_zero_graveyard_targets_shuffles_the_library() {
     assert_eq!(&game.state.players[player.index()].library[..], &expected);
     assert_eq!(game.state.rng, rng);
 }
+
+#[test]
+fn capped_graveyard_return_enters_as_one_nonland_permanent_batch() {
+    const RETURN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(3)],
+        ),
+        ..CardRules::EMPTY
+    };
+    const WITNESS: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::OtherCreatureEntersYou,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Opt").unwrap(), &RETURN),
+        (Card::GrizzlyBears, &WITNESS),
+    ]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let first = put(&mut game, player, "Hearthborn Battler", Zone::Graveyard);
+    let witness = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    let equipment = put(&mut game, player, "Short Bow", Zone::Graveyard);
+    let expensive = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let land = put(&mut game, player, "Scene of the Crime", Zone::Graveyard);
+    let instant = put(&mut game, player, "Shock", Zone::Graveyard);
+    let foreign = put(&mut game, player.other(), "Bear Cub", Zone::Graveyard);
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    for card in [first, witness, equipment] {
+        assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(card).controller, player);
+    }
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    for card in [expensive, land, instant, foreign] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn keyword_grant_survives_the_source_and_cleanup_but_ends_on_blink() {
+    const GIFT: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            program: &[Instruction::GrantKeywordsForIncarnation {
+                subject: Subject::Targets,
+                keywords: Keywords::FLYING,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GIFT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let recipient = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let ordinary = put(&mut game, player, "Savannah Lions", Zone::Battlefield);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    let incarnation = game.object_ref(recipient);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    settle(&mut game);
+    assert!(game.keywords(recipient).contains(Keywords::FLYING));
+    assert!(!game.keywords(ordinary).contains(Keywords::FLYING));
+
+    game.move_object(source, Zone::Exile);
+    game.state.step = Step::End;
+    let turn = game.state.turn;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.state.turn > turn);
+    assert_eq!(game.object_ref(recipient), incarnation);
+    assert!(game.keywords(recipient).contains(Keywords::FLYING));
+
+    game.move_object(recipient, Zone::Exile);
+    game.move_object(recipient, Zone::Battlefield);
+    assert_ne!(game.object_ref(recipient), incarnation);
+    assert!(!game.keywords(recipient).contains(Keywords::FLYING));
+}

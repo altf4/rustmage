@@ -173,7 +173,7 @@ pub struct AdditionalCostView {
 fn tap_cost_reserves_source(goal: &FundingGoal, object: ObjectRef) -> bool {
     goal.source
         .as_ref()
-        .is_some_and(|(source, ability, _, definition, _)| {
+        .is_some_and(|(source, ability, _, definition, ..)| {
             *source == object && definition.activation(*ability).cost.tap
         })
 }
@@ -590,7 +590,8 @@ impl Game {
         ) {
             return result;
         }
-        if convoke::potential(self, definition) {
+        if matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile))
+        {
             return self.can_fund_convoke_for(base, purpose);
         }
         if improvise::potential(self, definition) {
@@ -796,7 +797,7 @@ impl Game {
                     && goal
                         .source
                         .as_ref()
-                        .is_some_and(|(_, index, _, definition, _)| {
+                        .is_some_and(|(_, index, _, definition, ..)| {
                             a.item.kind == StackKind::ActivatedAbility { ability: *index }
                                 && a.item.source.is_some_and(|s| s.card == *definition)
                         })
@@ -1458,6 +1459,7 @@ impl Game {
             | EffectChoiceKind::BlightXCost
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+            | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
@@ -1488,6 +1490,7 @@ impl Game {
             | EffectChoiceKind::EmpowerJace(_)
             | EffectChoiceKind::HandToTop
             | EffectChoiceKind::BottomHand
+            | EffectChoiceKind::BottomHandRememberCount
             | EffectChoiceKind::ExileCardFromAnyGraveyard
             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
             | EffectChoiceKind::ExileNoncreatureNonlandFromGraveyard { .. }
@@ -1541,6 +1544,10 @@ impl Game {
             | EffectChoiceKind::BlinkControlledCreatures
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp
+            | EffectChoiceKind::TransformPermanent(_)
+            | EffectChoiceKind::AttemptTransformPermanent(_)
+            | EffectChoiceKind::ReturnCombatDamageContributor
+            | EffectChoiceKind::OrderTransformations(_)
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
@@ -1624,15 +1631,16 @@ impl Game {
             }
             EffectChoiceKind::Sacrifice => {
                 if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::SearchSacrificedManaValue { .. }
-                                | Instruction::ExileTopPlayScaled {
-                                    amount: AmountValue::SacrificeCostManaValueWithBonus(_),
-                                    ..
-                                }
-                        )
+                    program.iter().any(|instruction| match instruction {
+                        Instruction::SearchSacrificedManaValue { .. } => true,
+                        Instruction::DamageScaled(amount)
+                        | Instruction::GainLifeScaled(_, amount)
+                        | Instruction::ExileTopPlayScaled { amount, .. } => {
+                            amount.any_leaf(|leaf| {
+                                matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))
+                            })
+                        }
+                        _ => false,
                     })
                 }) {
                     a.item.sacrificed_mana_value =
