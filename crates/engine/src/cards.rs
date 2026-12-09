@@ -2839,6 +2839,8 @@ pub enum SpellCopyCount {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CapturedSpellModification {
     None,
+    /// Add a copiable card type on the stack and the resulting permanent.
+    AddType(PermanentType),
     OriginalAndCopies(Keywords),
     Nonlegendary,
     PermanentHaste,
