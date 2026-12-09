@@ -7295,6 +7295,8 @@ pub enum StatValue {
     /// Live condition for a provider's own end step, including projected control.
     ControllerEndStep,
     ControllerTurn,
+    /// The exact source is attached to a permanent controlled by the evaluating player.
+    AttachedToYourPermanent,
     Fixed(u16),
     TappedCount(CountFilter),
     UntappedCount(CountFilter),

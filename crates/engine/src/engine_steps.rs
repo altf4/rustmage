@@ -1,12 +1,12 @@
 //! Shared live predicates, beginning-of-step events and intervening-if checks.
 use super::*;
 use ability_world::CharacteristicWorld;
-/// The relation belongs to the beginning-of-step event, not its later resolution.
+/// Check the current controller of the exact permanent carrying this attachment.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn attached_controller_turn<W: ability_world::CharacteristicWorld + ?Sized>(
+pub(super) fn attached_to_player_permanent<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
-    active: Player,
+    player: Player,
 ) -> bool {
     let attachment = world.object(source.card);
     if attachment.zone != Zone::Battlefield || world.reference(source.card) != source {
@@ -18,7 +18,7 @@ pub(super) fn attached_controller_turn<W: ability_world::CharacteristicWorld + ?
     let object = world.object(recipient.card);
     object.zone == Zone::Battlefield
         && world.reference(recipient.card) == recipient
-        && object.controller == active
+        && object.controller == player
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -612,7 +612,7 @@ impl Game {
                 return p.turn_facts.cast_mana_value_at_least_four;
             }
             StepGuard::AttachedControllerTurn => {
-                return attached_controller_turn(world, source, self.state.active);
+                return attached_to_player_permanent(world, source, self.state.active);
             }
             StepGuard::AttachedCreatureHasToxic => {
                 return attached_creature_has_toxic(world, source, None);

@@ -572,7 +572,7 @@ impl FundingState<'_> {
                 state.turn_facts.cast_mana_value_at_least_four
             }
             StepGuard::AttachedControllerTurn => {
-                steps::attached_controller_turn(self, source, self.active)
+                steps::attached_to_player_permanent(self, source, self.active)
             }
             StepGuard::AttachedCreatureHasToxic => {
                 steps::attached_creature_has_toxic(self, source, movement.attachment)
