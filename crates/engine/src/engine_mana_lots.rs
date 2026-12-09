@@ -118,6 +118,7 @@ pub struct ManaSourcePayment {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub(super) struct SpellManaProvenance {
     pub sources: Vec<ManaSourcePayment>,
+    #[serde(skip)]
     pub convokers: Option<SharedVec<ObjectRef>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
