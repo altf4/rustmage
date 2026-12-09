@@ -128,6 +128,7 @@ impl Game {
                             | TriggerCondition::AtStep { .. }
                             | TriggerCondition::OwnUntapStepUntaps
                             | TriggerCondition::ControlledPermanentTransforms { .. }
+                            | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
                             | TriggerCondition::SelfTurnedFaceUp
                             | TriggerCondition::SelfEntersOrTurnsFaceUp
                             | TriggerCondition::FilteredEntersOrTurnsFaceUpYou { .. }

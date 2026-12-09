@@ -1136,6 +1136,14 @@ impl Game {
                     TriggerCondition::ControlledPermanentEntersFrom(zone) => {
                         yours && event.before.zone == zone
                     }
+                    TriggerCondition::ControlledPermanentTransformsOrEntersTransformed => {
+                        yours
+                            && source.zone == Zone::Battlefield
+                            && ability_world::CharacteristicWorld::is_transformed(
+                                self,
+                                entered.reference.card,
+                            )
+                    }
                     TriggerCondition::SelfEntersFromGraveyard => {
                         same && event.before.zone == Zone::Graveyard
                     }
@@ -1543,6 +1551,7 @@ impl Game {
                     if matches!(
                         ability.condition.event(),
                         TriggerCondition::FilteredEntersOrTurnsFaceUpYou { .. }
+                            | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
                     ) && packet.event_object.is_none()
                     {
                         packet.set_event_object(EventObjectView {

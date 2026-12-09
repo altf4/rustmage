@@ -8854,6 +8854,8 @@ pub enum TriggerCondition {
     ControlledPermanentTransforms {
         subtype: Option<&'static str>,
     },
+    /// Each controlled permanent that transforms in either direction or enters transformed.
+    ControlledPermanentTransformsOrEntersTransformed,
     SelfOffspring,
     SelfKicked,
     CreatureExploresYou,

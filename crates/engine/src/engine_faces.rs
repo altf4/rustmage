@@ -506,6 +506,7 @@ impl Game {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::ControlledPermanentTransforms { .. }
+                                | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
                         )
                     }))
                 .then_some(id)
@@ -528,11 +529,14 @@ impl Game {
                     continue;
                 }
                 for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                    if let TriggerCondition::ControlledPermanentTransforms { subtype } =
-                        ability.condition.event()
-                        && subtype.is_none_or(|subtype| transformed.has_subtype(subtype))
-                        && self.queue_trigger_from(source, index, grant.map(Box::new))
-                    {
+                    let matched = match ability.condition.event() {
+                        TriggerCondition::ControlledPermanentTransforms { subtype } => {
+                            subtype.is_none_or(|subtype| transformed.has_subtype(subtype))
+                        }
+                        TriggerCondition::ControlledPermanentTransformsOrEntersTransformed => true,
+                        _ => false,
+                    };
+                    if matched && self.queue_trigger_from(source, index, grant.map(Box::new)) {
                         self.state
                             .pending_triggers
                             .last_mut()

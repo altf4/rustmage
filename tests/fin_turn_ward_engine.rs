@@ -328,6 +328,156 @@ fn enter_back(game: &mut Game, player: Player, front: Card) -> CardId {
     id
 }
 
+const TRANSFORM_DRAW_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledPermanentTransformsOrEntersTransformed,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::IfOptionalAbilityUnused { skip: 3 },
+            Instruction::MayDraw { skip: 2 },
+            Instruction::RecordOncePerTurn,
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn reach_transform_draw_choice(game: &mut Game, player: Player) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    assert_eq!(game.actor(), Some(player));
+    assert!(matches!(game.state.pending, Pending::EffectOptional { .. }));
+}
+
+#[test]
+fn transform_draw_choice_is_consumed_only_by_acceptance() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &TRANSFORM_DRAW_OBSERVER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let iceberg = Card::from_name("Inverted Iceberg").unwrap();
+    let from_back = enter_back(&mut game, player, iceberg);
+    let from_front = spawn(&mut game, player, iceberg, Zone::Battlefield);
+    let observer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let opponent_back = enter_back(&mut game, opponent, iceberg);
+    let ordinary = put(&mut game, player, "Hill Giant", Zone::Exile);
+    game.move_object(ordinary, Zone::Battlefield);
+    game.transform_permanent(game.object_ref(opponent_back));
+    assert!(game.state.pending_triggers.is_empty());
+
+    let front = game.object_ref(from_front);
+    let back = game.object_ref(from_back);
+    game.transform_permanents(&[front, back]);
+    assert!(game.is_transformed(from_front));
+    assert!(!game.is_transformed(from_back));
+    assert_eq!(game.state.pending_triggers.len(), 2);
+    for (packet, event) in game.state.pending_triggers.iter().zip([front, back]) {
+        assert_eq!(packet.source.unwrap().object, game.object_ref(observer));
+        assert_eq!(packet.controller, player);
+        assert_eq!(packet.event_object.as_ref().unwrap().object, event);
+    }
+    game.prepare_triggers();
+    choose(&mut game, |action| {
+        matches!(action, Action::PutTrigger { .. })
+    });
+    assert_eq!(game.state.stack.len(), 2);
+    reach_transform_draw_choice(&mut game, player);
+
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(
+        declined.state.players[player.index()].cards_drawn_this_turn,
+        0
+    );
+    reach_transform_draw_choice(&mut declined, player);
+    act(&mut declined, Action::ChooseOptional { accept: true });
+    assert_eq!(
+        declined.state.players[player.index()].cards_drawn_this_turn,
+        1
+    );
+
+    let saved = game.snapshot();
+    let accept = Action::ChooseOptional { accept: true };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == accept)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, accept);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(indexed.snapshot(), saved);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+
+    game.transform_permanent(front);
+    enter_back(&mut game, player, iceberg);
+    assert!(game.state.pending_triggers.is_empty());
+    assert!(game.state.stack.is_empty());
+}
+
+#[test]
+fn transformed_entry_and_flips_share_the_exact_observer_and_controller_limit() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &TRANSFORM_DRAW_OBSERVER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let observer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let original = game.object_ref(observer);
+    let modal = put(&mut game, player, "Gwen Stacy", Zone::Hand);
+    act(&mut game, Action::AnnounceBack { card: modal });
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.is_transformed(modal));
+    let packet = game.state.stack.last().unwrap();
+    assert_eq!(packet.source.unwrap().object, original);
+    assert_eq!(
+        packet.event_object.as_ref().unwrap().object,
+        game.object_ref(modal)
+    );
+    assert_eq!(packet.entering_object, Some(game.object_ref(modal)));
+
+    game.change_controller(original, opponent);
+    game.change_controller(game.object_ref(modal), opponent);
+    reach_transform_draw_choice(&mut game, player);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+
+    let borrowed = put(&mut game, player, "Inverted Iceberg", Zone::Battlefield);
+    let borrowed = game.object_ref(borrowed);
+    game.change_controller(borrowed, opponent);
+    game.transform_permanent(borrowed);
+    game.prepare_triggers();
+    reach_transform_draw_choice(&mut game, opponent);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(
+        game.state.players[opponent.index()].cards_drawn_this_turn,
+        1
+    );
+
+    game.change_controller(original, player);
+    game.change_controller(borrowed, player);
+    game.transform_permanent(borrowed);
+    assert!(game.state.pending_triggers.is_empty());
+    game.move_object(observer, Zone::Exile);
+    game.move_object(observer, Zone::Battlefield);
+    let returned = game.object_ref(observer);
+    assert_ne!(original, returned);
+    game.transform_permanent(borrowed);
+    assert_eq!(
+        game.state.pending_triggers[0].source.unwrap().object,
+        returned
+    );
+    game.prepare_triggers();
+    reach_transform_draw_choice(&mut game, player);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+}
+
 #[test]
 fn transformed_counts_follow_physical_faces_and_temporary_grants_freeze_recipients() {
     let front = Card::from_name("@fixture/siege-front").unwrap();
