@@ -1347,6 +1347,7 @@ fn grand_evolution_mills_and_deploys_two_creatures_then_retains_fight_after_blin
     game.begin_step(Step::Main1);
     game.prepare_triggers();
     pass_pair(&mut game);
+    pass_pair(&mut game);
     if game.legal_actions().contains(&Action::FinishSearch) {
         act(&mut game, Action::FinishSearch);
     }

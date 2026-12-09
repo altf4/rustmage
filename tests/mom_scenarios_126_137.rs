@@ -180,9 +180,9 @@ fn scrapchomper_pays_a_land_or_artifact_and_draws_on_resolution() {
         let draw = put(&mut game, PLAYER, "Island", Zone::Library);
         announce_activation(&mut game, source, 0);
         let object = game.object_ref(illegal);
-        reject(&mut game, Action::Sacrifice { object });
+        reject(&mut game, Action::ChooseAdditionalCost { object });
         let object = game.object_ref(cost);
-        act(&mut game, Action::Sacrifice { object });
+        act(&mut game, Action::ChooseAdditionalCost { object });
         pay(&mut game);
         assert_eq!(game.object_view(cost).zone, Zone::Graveyard);
         assert!(game.object_view(source).tapped);
