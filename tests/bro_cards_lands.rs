@@ -113,7 +113,7 @@ fn blast_zone_enters_charged_and_uses_its_last_charge_count_after_sacrifice() {
 fn fortified_beachhead_accepts_a_hand_reveal_and_only_pumps_its_controllers_soldiers() {
     let p = Player::P0;
     let mut game = scenario(p);
-    let soldier = put(&mut game, p, "Earth Kingdom Soldier", Zone::Hand);
+    let soldier = put(&mut game, p, "Yotian Medic", Zone::Hand);
     let land = put(&mut game, p, "Fortified Beachhead", Zone::Hand);
     act(&mut game, Action::PlayLand { card: land });
     let mut decline = game.clone();
@@ -136,7 +136,7 @@ fn fortified_beachhead_accepts_a_hand_reveal_and_only_pumps_its_controllers_sold
     let foe = put(
         &mut game,
         p.other(),
-        "Earth Kingdom Soldier",
+        "Yotian Medic",
         Zone::Battlefield,
     );
     let own = stats(&game, soldier);
@@ -210,6 +210,7 @@ fn foundry_animates_then_an_opposing_foundry_can_pump_the_attacking_worker() {
     if game.state.priority != p.other() {
         act(&mut game, Action::Pass);
     }
+    game.state.players[p.other().index()].mana[5] = 1;
     act(&mut game, announce_ability(enemy, 2));
     act(
         &mut game,
