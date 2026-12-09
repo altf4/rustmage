@@ -122,3 +122,47 @@ fn turn_scoped_block_prohibition_includes_new_and_newly_controlled_creatures() {
         assert_eq!(branch.observe(player).cannot_block_this_turn, None);
     }
 }
+
+const EXACT_BLOCK_LOCK: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::PreventTargetsBlockingThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn exact_block_lock_survives_blanking_and_source_departure_until_cleanup() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &EXACT_BLOCK_LOCK)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let blocker = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let other = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let spell = put(&mut game, player, "Shock", Zone::Hand);
+        assert!(game.can_block_pair(blocker, attacker));
+        cast(&mut game, spell, Some(Target::Card(blocker)));
+        settle(&mut game);
+        game.move_object(spell, Zone::Exile);
+        assert!(!game.can_block_pair(blocker, attacker));
+        assert!(game.can_block_pair(other, attacker));
+        assert!(!game.combat_restricted(blocker, true));
+
+        let blank = put(&mut game, player, "Witness Protection", Zone::Hand);
+        cast(&mut game, blank, Some(Target::Card(blocker)));
+        settle(&mut game);
+        assert!(!game.can_block_pair(blocker, attacker));
+        assert!(!game.keywords(blocker).contains(Keywords::CANT_BLOCK));
+
+        let checkpoint = game.snapshot();
+        let mut blinked = game.clone();
+        blinked.move_object(blocker, Zone::Exile);
+        blinked.move_object(blocker, Zone::Battlefield);
+        assert!(blinked.can_block_pair(blocker, attacker));
+
+        game.finish_cleanup();
+        assert!(!game.combat_restricted(blocker, false));
+        game.restore(&checkpoint).unwrap();
+        assert!(!game.can_block_pair(blocker, attacker));
+    }
+}

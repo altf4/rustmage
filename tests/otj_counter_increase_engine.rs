@@ -79,6 +79,7 @@ fn place(game: &mut Game, card: CardId, by: Player, kind: CounterKind, amount: u
             amount: Counters::of(kind, amount),
             effect: true,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         }],
         ResumeMode::Pending,

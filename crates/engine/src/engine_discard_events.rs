@@ -443,7 +443,9 @@ impl Game {
                 amount,
                 ability,
             }) => {
-                if amount == 0 || counts[controller.index()] != u32::from(amount) {
+                let discarded = counts[controller.index()];
+                self.state.resolving.as_mut().unwrap().moved_count = Some(u64::from(discarded));
+                if amount == 0 || discarded != u32::from(amount) {
                     return;
                 }
                 let item = self.state.resolving.as_ref().unwrap().item.clone();

@@ -35,6 +35,8 @@ pub enum SourceLinkedEffectKind {
     ControlAndCombatLockWhileControlled,
     /// Independent attack and block restriction until the captured controller's next turn.
     CombatLockUntilNextTurn,
+    /// The exact recipient cannot block until cleanup, independent of the source.
+    BlockLockUntilCleanup,
     /// Exact player-qualified attack requirement until the captured controller's next turn.
     AttackPlayerUntilNextTurn,
 }
@@ -67,6 +69,7 @@ impl SourceLinkedEffectKind {
                 | Self::GrantTwoColorlessUntilSourceCast
                 | Self::PreventActivationsUntilUntapped
                 | Self::CombatLockUntilNextTurn
+                | Self::BlockLockUntilCleanup
                 | Self::AttackPlayerUntilNextTurn
         )
     }
@@ -427,13 +430,18 @@ impl Game {
         }
         self.refresh_copy_grant_availability();
     }
-    pub(super) fn expire_temporary_ability_removals(&mut self) {
+    pub(super) fn expire_cleanup_source_effects(&mut self) {
         let changed = if let Some(roles) = &mut self.state.roles {
-            let before = roles.source_linked_effects.len();
-            roles
-                .source_linked_effects
-                .retain(|row| row.kind != SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn);
-            before != roles.source_linked_effects.len()
+            let mut abilities_changed = false;
+            roles.source_linked_effects.retain(|row| match row.kind {
+                SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn => {
+                    abilities_changed = true;
+                    false
+                }
+                SourceLinkedEffectKind::BlockLockUntilCleanup => false,
+                _ => true,
+            });
+            abilities_changed
         } else {
             false
         };

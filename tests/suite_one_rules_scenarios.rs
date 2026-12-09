@@ -14,6 +14,7 @@ mod one_color_target_rules_engine;
 mod one_combat_prevention_engine;
 mod one_combat_subtype_engine;
 mod one_countered_entry_engine;
+mod one_discard_reflexive_engine;
 mod one_equipment_costs_engine;
 mod one_equipment_effects_engine;
 mod one_graveyard_barriers_engine;

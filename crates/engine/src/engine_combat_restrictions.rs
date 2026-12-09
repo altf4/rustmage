@@ -985,11 +985,12 @@ impl Game {
     pub(super) fn combat_restricted(&self, id: CardId, attack: bool) -> bool {
         self.state.roles.as_ref().is_some_and(|roles| {
             roles.source_linked_effects.iter().any(|row| {
-                matches!(
+                (matches!(
                     row.kind,
                     SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
-                ) && row.recipient == self.object_ref(id)
+                ) || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))
+                    && row.recipient == self.object_ref(id)
                     && source_linked_effects::active(self, row)
             })
         }) || self.combat_restriction_from(id, id, attack)

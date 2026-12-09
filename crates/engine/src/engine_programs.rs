@@ -7719,8 +7719,16 @@ impl Game {
                         false,
                     );
                 }
-                Instruction::DestroyManaValueExactly { kinds, amount } => {
-                    self.destroy_battlefield_mana_value(kinds, self.item_amount(amount, &item));
+                Instruction::DestroyManaValueExactly {
+                    kinds,
+                    excluded,
+                    amount,
+                } => {
+                    self.destroy_battlefield_mana_value(
+                        kinds,
+                        excluded,
+                        self.item_amount(amount, &item),
+                    );
                 }
                 Instruction::DestroyCreaturesExceptChosenByPower(_)
                 | Instruction::SacrificeCreaturesExceptOneChosenForEachPlayer => {
@@ -15036,6 +15044,12 @@ impl Game {
                     self.resolve_source_linked_effect(
                         &item,
                         SourceLinkedEffectKind::CombatLockUntilNextTurn,
+                    );
+                }
+                Instruction::PreventTargetsBlockingThisTurn => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::BlockLockUntilCleanup,
                     );
                 }
                 Instruction::GainControlTargetsUntilSourceLeaves => {

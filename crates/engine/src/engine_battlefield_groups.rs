@@ -413,7 +413,12 @@ impl Game {
         self.move_battlefield_ids(ids, false);
     }
 
-    pub(super) fn destroy_battlefield_mana_value(&mut self, kinds: u16, amount: u128) {
+    pub(super) fn destroy_battlefield_mana_value(
+        &mut self,
+        kinds: u16,
+        excluded: u16,
+        amount: u128,
+    ) {
         let ids = self
             .state
             .objects
@@ -421,8 +426,12 @@ impl Game {
             .enumerate()
             .filter_map(|(id, object)| {
                 let id = id as CardId;
+                let eligible = || {
+                    let types = self.current_kinds(id);
+                    types & kinds != 0 && types & excluded == 0
+                };
                 (object.zone == Zone::Battlefield
-                    && self.current_kinds(id) & kinds != 0
+                    && eligible()
                     && u128::from(self.object_mana_value(id)) == amount)
                     .then_some(id)
             })

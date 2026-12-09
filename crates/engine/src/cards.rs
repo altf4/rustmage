@@ -4661,6 +4661,7 @@ pub enum Instruction {
     /// Simultaneously destroy permanents of these kinds at exactly this mana value.
     DestroyManaValueExactly {
         kinds: u16,
+        excluded: u16,
         amount: AmountValue,
     },
     /// Choose one creature of at most this power per player when possible, then destroy the rest.
@@ -6267,6 +6268,8 @@ pub enum Instruction {
     GainControlAndPreventCombatWhileSourceControlled,
     /// Exact target restriction that ends as the resolving controller's next turn starts.
     PreventTargetAttackAndBlockUntilNextTurn,
+    /// Exact target creatures cannot block through this turn’s cleanup.
+    PreventTargetsBlockingThisTurn,
     RemoveTargetAbilitiesUntilSourceLeaves,
     MakeTargetsTreasureWhileSourceRemains,
     /// Replace the exact recipients' types and abilities for their battlefield incarnation.

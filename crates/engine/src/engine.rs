@@ -12868,8 +12868,8 @@ impl Game {
             player.library_top_play = false;
             player.exile_opposing_creature_deaths = false;
         }
-        // Until-end-of-turn abilities expire before any cleanup-induced SBA death.
-        self.expire_temporary_ability_removals();
+        // Until-end-of-turn effects expire before any cleanup-induced SBA death.
+        self.expire_cleanup_source_effects();
         self.expire_mana_color_retention();
         let expired_controls = self.expire_temporary_controls();
         if let Some(rows) = &mut self.state.self_granted_abilities {
