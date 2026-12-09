@@ -337,6 +337,7 @@ fn opponent_draw_reduction_updates_the_projected_generic_cost_for_multiple_route
         &mut with_flashback,
         Action::AnnounceFlashback { card: flashback },
     );
+    act(&mut with_flashback, Action::TapMana { card: island });
     pay(&mut with_flashback);
     let receipt = with_flashback.state.stack.last().unwrap().cast.unwrap();
     assert_eq!(
@@ -374,6 +375,7 @@ fn opponent_draw_reduction_updates_the_projected_generic_cost_for_multiple_route
     indexed.restore(&saved).unwrap();
     act(&mut indexed, announce);
     assert_eq!(game.snapshot(), indexed.snapshot());
+    act(&mut game, Action::TapMana { card: island });
     pay(&mut game);
     let receipt = game.state.stack.last().unwrap().cast.unwrap();
     assert_eq!(
