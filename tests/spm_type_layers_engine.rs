@@ -747,7 +747,7 @@ fn a_source_type_addition_is_battlefield_only_and_keeps_attached_land_mana_avail
         true,
         None,
         &mut |next| {
-            projected.push(next.kinds(source));
+            projected.push(CharacteristicWorld::kinds(next, source));
             false
         },
     );
