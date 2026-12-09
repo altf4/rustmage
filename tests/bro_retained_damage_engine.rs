@@ -21,6 +21,7 @@ const fn mana(cost: ActivationCost, program: &'static [Instruction]) -> Activate
 }
 
 const PAINLAND: CardRules = CardRules {
+    keywords: Keywords::LIFELINK.union(Keywords::DEATHTOUCH),
     effect: Effect::Land,
     activated: &[mana(
         ActivationCost {
@@ -94,8 +95,6 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
     ]);
     let mut game = scenario(p);
     let source = spawn(&mut game, p, land, Zone::Battlefield);
-    game.state.objects[source as usize].gained_keywords =
-        Keywords::LIFELINK.union(Keywords::DEATHTOUCH);
     let walker = spawn(&mut game, p, walker, Zone::Battlefield);
     game.add_counter(walker, CounterKind::Loyalty, 1);
     game.add_counter(walker, CounterKind::Defense, 3);
@@ -135,13 +134,17 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
     );
     act(&mut game, activate(floor, COLORLESS));
     assert_eq!(game.loyalty_removed_by_damage(walker, 1), 1);
+    assert!(game.keywords(source).contains(PAINLAND.keywords));
     act(&mut game, activate(source, RED));
-    let assert_hit = |g: &Game| {
+    let assert_hit = |g: &Game, step: &str| {
         assert_eq!(g.object_ref(walker), recipient);
         assert_eq!(g.counter_count(walker, CounterKind::Loyalty), 0);
         assert_eq!(g.counter_count(walker, CounterKind::Defense), 2);
         assert_eq!(g.object_view(walker).damage, 1);
-        assert!(g.state.objects[walker as usize].deathtouch_since_sba);
+        assert!(
+            g.state.objects[walker as usize].deathtouch_since_sba,
+            "{step}"
+        );
         assert!(g.state.objects[walker as usize].damaged_this_turn);
         assert_eq!(g.state.players[p.index()].life, 21);
         assert_eq!(g.state.players[p.index()].life_gained_this_turn, 1);
@@ -153,7 +156,7 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
         assert_eq!(history[0].view.source, g.object_ref(source));
         assert_eq!(history[0].view.amount, 1);
     };
-    assert_hit(&game);
+    assert_hit(&game, "during payment");
     // A third independent producer leaves an observable decision after the hit
     // is kept and before the next SBA can remove the zero-loyalty permanent.
     act(&mut game, Action::TapMana { card: forest });
@@ -184,7 +187,7 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
     assert!(!changed.is_creature(walker));
     assert_eq!(changed.object_ref(walker), recipient);
     act(&mut changed, Action::ChooseManaRollback { keep: true });
-    assert_hit(&changed);
+    assert_hit(&changed, "retained after a type change");
 
     let snapshot = game.snapshot();
     let mut indexed = game.clone();
@@ -197,7 +200,7 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
     indexed.apply_index(p, indexed.revision(), index).unwrap();
     act(&mut game, keep);
     assert_eq!(indexed.snapshot(), game.snapshot());
-    assert_hit(&game);
+    assert_hit(&game, "retained with floor restored");
     indexed.restore(&snapshot).unwrap();
     act(&mut indexed, Action::ChooseManaRollback { keep: false });
     assert_eq!(indexed.counter_count(walker, CounterKind::Loyalty), 1);
