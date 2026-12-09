@@ -1111,9 +1111,13 @@ impl Game {
                             )
                         });
                         if return_tapped
-                            || ability
-                                .program
-                                .contains(&Instruction::ReturnEventCardToHand)
+                            || ability.program.iter().any(|instruction| {
+                                matches!(
+                                    instruction,
+                                    Instruction::ReturnEventCardToHand
+                                        | Instruction::ReturnEventCardToBattlefieldUnderControl
+                                )
+                            })
                         {
                             self.state.pending_triggers.last_mut().unwrap().return_link =
                                 Some(Box::new(ReturnLinkView::from_event(
@@ -7239,8 +7243,9 @@ impl Game {
                 }
                 Instruction::ReturnEventCardToBattlefieldTapped
                 | Instruction::ResolveDelayedReturn => self.resolve_delayed_return(&item),
-                Instruction::ReturnEventCardToBattlefieldTappedUnderControl => {
-                    self.return_event_card_tapped_under_control(&item)
+                Instruction::ReturnEventCardToBattlefieldTappedUnderControl
+                | Instruction::ReturnEventCardToBattlefieldUnderControl => {
+                    self.return_event_card_under_control(&item)
                 }
                 Instruction::ReturnDelayedBattlefieldObjectsToHand => {
                     self.return_delayed_battlefield_objects_to_hand(&item);

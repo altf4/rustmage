@@ -4825,6 +4825,8 @@ pub enum Instruction {
     ReturnEventCardToBattlefieldTapped,
     /// Return the exact death-event card tapped under this resolving ability's controller.
     ReturnEventCardToBattlefieldTappedUnderControl,
+    /// Return the exact death-event card under this resolving ability's controller.
+    ReturnEventCardToBattlefieldUnderControl,
     PutSourceOnLibraryTop {
         origin: TargetZone,
     },

@@ -6,6 +6,7 @@ mod one_corrupted_engine;
 
 mod one_active_player_rules_engine;
 mod one_attached_copy_engine;
+mod one_aura_death_return_engine;
 mod one_block_declaration_engine;
 mod one_blocking_qualifiers_engine;
 mod one_borrowed_lands_engine;
