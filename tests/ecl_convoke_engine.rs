@@ -321,8 +321,8 @@ fn sacrificing_public_suppressor_or_exiler_restores_convoke_for_the_same_cast() 
         let spell = put(&mut g, p, "Arbiter of Woe", Zone::Hand);
         let definition = g.state.objects[spell as usize].card;
         g.state.players[p.index()].mana = [0; 6];
-        assert!(!convoke::available(&g, p, definition));
-        assert!(convoke::potential(&g, definition));
+        assert!(!convoke::available(&g, p, definition, false));
+        assert!(convoke::potential(&g, definition, false));
         act(&mut g, Action::AnnounceCast { card: spell });
         assert!(
             g.cast_cost_world(g.state.announcing.as_ref().unwrap())
@@ -352,7 +352,7 @@ fn sacrificing_public_suppressor_or_exiler_restores_convoke_for_the_same_cast() 
         act(&mut g, Action::ChooseAdditionalCost { object });
         assert_eq!(g.object_view(binder).zone, Zone::Graveyard);
         assert_eq!(g.object_view(grant).zone, Zone::Battlefield);
-        assert!(convoke::available(&g, p, definition));
+        assert!(convoke::available(&g, p, definition, false));
         act(&mut g, Action::ChooseCastCost { clause: mana });
         for &(id, contribution) in &donors {
             let object = g.object_ref(id);

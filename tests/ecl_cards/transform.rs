@@ -838,17 +838,20 @@ fn ecl_transform_eirdu_grant_excludes_noncreatures_opponents_and_blanked_provide
         assert!(rustmage_core::engine::convoke::available(
             &g,
             p,
-            Card::from_name("Great Forest Druid").unwrap()
+            Card::from_name("Great Forest Druid").unwrap(),
+            false,
         ));
         assert!(!rustmage_core::engine::convoke::available(
             &g,
             p.other(),
-            Card::from_name("Great Forest Druid").unwrap()
+            Card::from_name("Great Forest Druid").unwrap(),
+            false,
         ));
         assert!(!rustmage_core::engine::convoke::available(
             &g,
             p,
-            Card::from_name("Divination").unwrap()
+            Card::from_name("Divination").unwrap(),
+            false,
         ));
         let aura = named(&mut g, p, "Noggle the Mind", Zone::Hand);
         cast(&mut g, aura, None, &[Target::Card(god)]);
@@ -856,7 +859,8 @@ fn ecl_transform_eirdu_grant_excludes_noncreatures_opponents_and_blanked_provide
         assert!(!rustmage_core::engine::convoke::available(
             &g,
             p,
-            Card::from_name("Great Forest Druid").unwrap()
+            Card::from_name("Great Forest Druid").unwrap(),
+            false,
         ));
         let creature = named(&mut g, p, "Great Forest Druid", Zone::Hand);
         g.state.players[p.index()].mana = [0; 6];
@@ -868,7 +872,8 @@ fn ecl_transform_eirdu_grant_excludes_noncreatures_opponents_and_blanked_provide
             rustmage_core::engine::convoke::available(
                 &g,
                 p,
-                Card::from_name("Harmonized Crescendo").unwrap()
+                Card::from_name("Harmonized Crescendo").unwrap(),
+                false,
             ),
             "intrinsic convoke remains"
         );
