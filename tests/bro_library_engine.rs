@@ -132,3 +132,30 @@ fn a_milled_card_can_acquire_the_eligible_type_in_the_graveyard() {
         }
     }
 }
+
+#[test]
+fn recoverable_mill_follows_its_public_exile_destination_and_rejects_hidden_or_stale_cards() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &RECOVER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p.other(), "Rest in Peace", Zone::Battlefield);
+    let bears = put(&mut game, p, "Grizzly Bears", Zone::Library);
+    let spell = put(&mut game, p, "Shock", Zone::Hand);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(bears).zone, Zone::Exile);
+    let object = game.object_ref(bears);
+    let choice = Action::RecoverMilled {
+        object: Some(object),
+    };
+    let mut hidden = game.clone();
+    hidden.remember_face_down_exile(object, 0, None);
+    reject(&mut hidden, choice.clone());
+    let mut stale = game.clone();
+    stale.move_object(bears, Zone::Hand);
+    stale.move_object(bears, Zone::Exile);
+    reject(&mut stale, choice.clone());
+    act(&mut game, choice);
+    assert_eq!(game.object_view(bears).zone, Zone::Hand);
+}
