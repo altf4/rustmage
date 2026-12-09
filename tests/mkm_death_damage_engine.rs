@@ -6,6 +6,57 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const CLUE: Card = Card::from_catalogue_id(5296);
+const RED: Mana = [0, 0, 0, 1, 0, 0];
+const GRAVEYARD_SPELL_DAMAGE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InZone {
+            zone: TargetZone::Graveyard,
+            event: &TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::MayPayCosts {
+                costs: &[ResolutionCost {
+                    mana: ManaCost {
+                        colored: RED,
+                        generic: 0,
+                    },
+                    ..ResolutionCost::FREE
+                }],
+                skip: 3,
+            },
+            Instruction::CaptureEntryResult,
+            Instruction::ReturnSourceToBattlefield { tapped: false },
+            Instruction::GrantEntryResultKeywords {
+                keywords: Keywords::HASTE,
+                permanent: false,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const SWEEP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DamagePlayersAndTheirCreatures {
+            players: PlayerSet::Each,
+            amount: AmountValue::Fixed(2),
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const FORK: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
 const DAMAGE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
@@ -99,6 +150,84 @@ fn named(name: &str) -> Card {
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
+}
+
+#[test]
+fn graveyard_spell_damage_observes_only_its_controllers_opponents_and_battles() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GRAVEYARD_SPELL_DAMAGE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let graveyard = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let opposing_graveyard = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    let walker = put(
+        &mut game,
+        p.other(),
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 6);
+    game.set_battle_protector(game.object_ref(battle), p.other());
+
+    for (target, triggers) in [
+        (Target::Player(p), false),
+        (Target::Card(walker), false),
+        (Target::Player(p.other()), true),
+        (Target::Card(battle), true),
+    ] {
+        let mut branch = game.clone();
+        let shock = put(&mut branch, p, "Shock", Zone::Hand);
+        cast(&mut branch, shock, Some(target));
+        pass_pair(&mut branch);
+        assert_eq!(branch.state.stack.len(), usize::from(triggers));
+        if triggers {
+            let trigger = branch.state.stack.last().unwrap();
+            assert_eq!(
+                trigger.source().unwrap().object,
+                branch.object_ref(graveyard)
+            );
+            pass_pair(&mut branch);
+            act(&mut branch, Action::PayResolutionMana { payment: RED });
+            settle(&mut branch);
+            assert!(branch.on_battlefield(graveyard));
+            assert!(branch.keywords(graveyard).contains(Keywords::HASTE));
+        }
+        assert_eq!(branch.object_view(opposing_graveyard).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn copied_spell_damage_triggers_but_simultaneous_death_does_not_register_in_time() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &GRAVEYARD_SPELL_DAMAGE),
+        (named("Opt"), &SWEEP),
+        (named("Negate"), &FORK),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let observer = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let sweep = put(&mut game, p, "Opt", Zone::Hand);
+    cast(&mut game, sweep, None);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(observer).zone, Zone::Graveyard);
+    assert!(game.state.stack.is_empty());
+
+    let shock = put(&mut game, p, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(p.other())));
+    if game.actor() != Some(p) {
+        act(&mut game, Action::Pass);
+    }
+    let fork = put(&mut game, p, "Negate", Zone::Hand);
+    cast(&mut game, fork, Some(Target::Spell(shock)));
+    pass_pair(&mut game);
+    assert!(game.state.stack.last().unwrap().is_copy);
+    pass_pair(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    assert_eq!(
+        game.state.stack.last().unwrap().source().unwrap().id,
+        observer
+    );
 }
 
 fn kill(game: &mut Game, player: Player, victim: CardId) {

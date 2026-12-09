@@ -55,6 +55,7 @@ impl Game {
                     a.condition.event(),
                     TriggerCondition::PlayerDamaged { .. }
                         | TriggerCondition::CombatDamageToController
+                        | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                 )
         }) {
             self.state.damage_sources.push(id);
@@ -286,6 +287,7 @@ impl Game {
                     | TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
+                    | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SourceDealtDamage

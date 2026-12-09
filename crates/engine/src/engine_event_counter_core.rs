@@ -33,6 +33,90 @@ enum CombatDamageRecipient {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn controlled_spell_player_or_battle_damage_triggers(
+        &mut self,
+        events: &[DamageEvent],
+    ) {
+        if self.state.damage_sources.is_empty() {
+            return;
+        }
+        let Some(spell) = self
+            .state
+            .resolving
+            .as_ref()
+            .map(|resolution| &resolution.item)
+            .filter(|item| item.kind == StackKind::Spell)
+        else {
+            return;
+        };
+        let Some(source) = spell
+            .source
+            .filter(|source| source.facts.kinds & (4 | 8) != 0)
+        else {
+            return;
+        };
+        let spell_id = spell.id;
+        let controller = spell.controller;
+        let mut hits = std::collections::BTreeMap::<_, u128>::new();
+        for event in events.iter().filter(|event| {
+            !event.combat && event.amount > 0 && event.source.reference == source.object
+        }) {
+            let Some(recipient) = self.combat_damage_recipient(event.target) else {
+                continue;
+            };
+            if recipient == CombatDamageRecipient::Player(controller) {
+                continue;
+            }
+            let amount = hits.entry(recipient).or_default();
+            *amount = amount
+                .checked_add(event.amount as u128)
+                .capacity("spell damage amount exhausted");
+        }
+        if hits.is_empty() {
+            return;
+        }
+        let condition = TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle;
+        for (observer, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
+            if observer.controller != controller {
+                continue;
+            }
+            for (index, ability) in observer.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() != condition {
+                    continue;
+                }
+                for (&recipient, &amount) in &hits {
+                    if !self.queue_trigger_from(&observer, index, grant.map(Box::new)) {
+                        continue;
+                    }
+                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    packet.refer_sources([DamageSourceRef::StackObject {
+                        stack_object: spell_id,
+                    }]);
+                    match recipient {
+                        CombatDamageRecipient::Player(player) => {
+                            packet.event_player = Some(player);
+                            packet.damage_event = Some(DamageTriggerView {
+                                dealer: Some(source.object),
+                                player,
+                                amount,
+                                combat: false,
+                            });
+                        }
+                        CombatDamageRecipient::Battle(object) => {
+                            packet.set_event_object(EventObjectView {
+                                object,
+                                facts: EventObjectFacts::DamageDealt { amount },
+                                semantic_objects: None,
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            })
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fn combat_damage_recipient(&self, target: Target) -> Option<CombatDamageRecipient> {
         match target {
             Target::Player(player) => Some(CombatDamageRecipient::Player(player)),

@@ -8596,6 +8596,8 @@ pub enum TriggerCondition {
     /// An instant or sorcery spell you control damages its sole distinct target,
     /// which must be a creature. The amount is the actual damage dealt to it.
     ControlledSpellDamagesSoleCreatureTarget,
+    /// An instant or sorcery spell you control dealt actual damage to an opponent or Battle.
+    ControlledInstantSorceryDamagesOpponentOrBattle,
     /// One occurrence per matching creature recipient in this source's damage batch.
     SourceDealtDamageToCreatureSubtype(&'static str),
     SourceDealtCombatDamage,
