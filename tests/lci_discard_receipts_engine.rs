@@ -94,13 +94,13 @@ const REUSE_DISCARDED_SOURCE: CardRules = CardRules {
 #[test]
 fn discard_cost_shuffle_moves_only_its_exact_graveyard_result() {
     #[derive(Clone, Copy, PartialEq, Eq)]
-    enum Outcome {
+    enum DiscardCase {
         KeepReceipt,
         NewIncarnation,
         ReplacedDiscard,
         IllegalTarget,
     }
-    use Outcome::*;
+    use DiscardCase::*;
 
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &REUSE_DISCARDED_SOURCE)]);
     for player in [Player::P0, Player::P1] {
