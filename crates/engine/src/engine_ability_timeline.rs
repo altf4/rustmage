@@ -335,6 +335,20 @@ impl Game {
         }
         // One instruction is one effect, including every simultaneous recipient.
         let timestamp = self.next_role_timestamp();
+        self.record_keyword_grants_at(ids, source, keywords, rules, timestamp);
+    }
+    pub(super) fn record_keyword_grants_at(
+        &mut self,
+        ids: &[CardId],
+        source: ObjectRef,
+        keywords: Keywords,
+        rules: Keywords,
+        timestamp: u64,
+    ) {
+        let granted = keywords.union(rules);
+        if granted == Keywords::NONE {
+            return;
+        }
         for &id in ids {
             let recipient = self.object_ref(id);
             let object = &mut self.state.objects[id as usize];

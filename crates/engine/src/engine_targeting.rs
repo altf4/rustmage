@@ -3247,6 +3247,7 @@ impl Game {
             captured_artifact_copy: None,
             source_copy_recipe: None,
             source_ability_origin: None,
+            backup: None,
             target_allocations: None,
             announced_division: None,
             mana_copy_sources: None,
@@ -3338,7 +3339,10 @@ impl Game {
 
     /// Returns true only when a decision suspends the enclosing ordering/cast work.
     pub(super) fn start_announcement(&mut self, mut item: SpellView, trigger: bool) -> bool {
-        if trigger && item.observes_trigger() {
+        if trigger {
+            self.freeze_backup_abilities(&mut item);
+        }
+        if trigger && item.copies_related_trigger() {
             self.capture_observed_trigger(&mut item);
         }
         let needs_mode = item.modes().is_some() && item.mode.is_none();

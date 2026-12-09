@@ -1369,6 +1369,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let object = &evaluation.result.objects[id as usize];
         Some(Box::new(AbilityAvailabilityView {
             printed: object.printed,
+            printed_keywords: object.printed_keywords,
             grants: object
                 .grants
                 .iter()

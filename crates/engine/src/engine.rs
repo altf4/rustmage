@@ -2071,6 +2071,8 @@ pub struct SpellView {
     /// blueprint. Printed abilities retain None through removal and restoration.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_ability_origin: Option<u64>,
+    #[serde(skip)]
+    pub(crate) backup: Option<Box<backup::BackupSnapshot>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub captured_artifact_copy: Option<Box<CopyRecipe>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2350,6 +2352,10 @@ impl SpellView {
             .self_granted_activation
             .as_ref()
             .map_or(0, |_| std::mem::size_of::<SelfGrantedActivationContext>())
+            + self
+                .backup
+                .as_ref()
+                .map_or(0, |_| std::mem::size_of::<backup::BackupSnapshot>())
             + self.cast_creature_subjects.as_ref().map_or(0, |event| {
                 std::mem::size_of::<CastCreatureSubjectsView>()
                     + event.objects.len() * std::mem::size_of::<ObjectRef>()
@@ -15008,6 +15014,9 @@ pub mod granted_abilities;
 pub mod death_exile;
 pub use death_exile::ExileDeathReplacementView;
 
+#[doc(hidden)]
+#[path = "engine_backup.rs"]
+pub mod backup;
 #[doc(hidden)]
 #[path = "engine_temporary_abilities.rs"]
 pub mod temporary_abilities;

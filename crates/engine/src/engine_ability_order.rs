@@ -49,6 +49,8 @@ pub(super) enum ManaGrantOrigin {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct LayerSixObject {
     pub printed: bool,
+    /// Track retained printed keywords separately from later independent grants.
+    pub printed_keywords: Keywords,
     pub keywords: Keywords,
     /// Acquired keywords retained when a type effect removes rules-text abilities.
     pub granted_keywords: Keywords,
@@ -92,6 +94,7 @@ impl LayerSixObject {
         }
     }
     fn clear_keywords(&mut self) {
+        self.printed_keywords = Keywords::NONE;
         self.keywords = Keywords::NONE;
         self.granted_keywords = Keywords::NONE;
         self.decayed_instances = 0;
@@ -336,6 +339,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             for &recipient in &effect.recipients {
                 let object = &mut objects[recipient as usize];
                 object.printed = false;
+                object.printed_keywords = Keywords::NONE;
                 object.keywords = object.granted_keywords;
                 object.decayed_instances = object.granted_decayed_instances;
                 object.riot_instances = object.granted_riot_instances;
@@ -362,6 +366,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             for &recipient in &effect.recipients {
                 let object = &mut objects[recipient as usize];
                 object.keywords = object.keywords.without(keywords);
+                object.printed_keywords = object.printed_keywords.without(keywords);
                 object.granted_keywords = object.granted_keywords.without(keywords);
                 if keywords.contains(Keywords::DECAYED) {
                     object.decayed_instances = 0;

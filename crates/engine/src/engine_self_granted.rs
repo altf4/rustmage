@@ -121,15 +121,6 @@ pub(super) fn owned_bytes(rows: &Option<Box<Vec<Row>>>) -> usize {
 impl Game {
     pub(super) fn grant_target_activation(&mut self, item: &SpellView, ability: u16) {
         let definition = item.trigger_definition();
-        assert!(
-            usize::from(ability) < definition.activations().len()
-                && !definition.self_granted_activation_template(ability)
-                && !definition.grants_activation(ability)
-                && !definition.legacy_subtype_mana_activation(ability),
-            "target activation grant requires an ordinary printed activation"
-        );
-        let expires_turn = Some(self.state.turn);
-        let kind = SelfGrantedAbilityKind::Activated { ability };
         let mut timestamp = None;
         for (index, &target) in item.targets.iter().enumerate() {
             if let (Target::Card(id), Some(recipient)) = (target.target, target.object)
@@ -140,10 +131,33 @@ impl Game {
                     .any(|earlier| earlier.object == Some(recipient))
             {
                 let timestamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
-                self.record_recipient_ability(recipient, definition, kind, timestamp, expires_turn);
+                self.grant_printed_activation(recipient, definition, ability, timestamp);
             }
         }
     }
+    pub(super) fn grant_printed_activation(
+        &mut self,
+        recipient: ObjectRef,
+        definition: Card,
+        ability: u16,
+        timestamp: u64,
+    ) {
+        assert!(
+            usize::from(ability) < definition.activations().len()
+                && !definition.self_granted_activation_template(ability)
+                && !definition.grants_activation(ability)
+                && !definition.legacy_subtype_mana_activation(ability),
+            "target activation grant requires an ordinary printed activation"
+        );
+        self.record_recipient_ability(
+            recipient,
+            definition,
+            SelfGrantedAbilityKind::Activated { ability },
+            timestamp,
+            Some(self.state.turn),
+        );
+    }
+
     pub(super) fn grant_self_ability(&mut self, item: &SpellView, kind: SelfGrantedAbilityKind) {
         let Some(source) = item.source else {
             return;

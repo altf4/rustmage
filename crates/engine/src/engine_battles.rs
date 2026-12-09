@@ -42,6 +42,7 @@ impl Game {
             captured_artifact_copy: None,
             source_copy_recipe: None,
             source_ability_origin: None,
+            backup: None,
             target_allocations: None,
             announced_division: None,
             mana_copy_sources: None,

@@ -250,34 +250,63 @@ impl Game {
         ability: u16,
         ids: &[CardId],
     ) {
-        let Some(source) = item.source else {
+        if item.source.is_none() {
             return;
-        };
-        let granting_card = item.trigger_definition();
+        }
         assert!(
-            granting_card.triggers()[usize::from(ability)]
+            item.trigger_definition().triggers()[usize::from(ability)]
                 .condition
                 .is_granted()
         );
         let timestamp = self.next_role_timestamp();
         for &id in ids {
-            let grant = TemporaryAbilityView {
-                recipient: self.object_ref(id),
-                grantor: source.object,
-                granting_card,
-                ability,
-                grantor_controller: item.controller,
-                expires_turn: self.state.turn,
-                permanent: false,
-                timestamp,
-                origin: Some(timestamp),
-            };
-            self.state
-                .temporary_abilities
-                .get_or_insert_with(|| Box::new(Vec::new()))
-                .push(grant);
+            self.record_temporary_trigger(item, ability, self.object_ref(id), timestamp);
         }
     }
+
+    pub(super) fn record_temporary_trigger(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+        recipient: ObjectRef,
+        timestamp: u64,
+    ) {
+        let grant = TemporaryAbilityView {
+            recipient,
+            grantor: item.source.expect("temporary trigger has a source").object,
+            granting_card: item.trigger_definition(),
+            ability,
+            grantor_controller: item.controller,
+            expires_turn: self.state.turn,
+            permanent: false,
+            timestamp,
+            origin: Some(timestamp),
+        };
+        self.state
+            .temporary_abilities
+            .get_or_insert_with(|| Box::new(Vec::new()))
+            .push(grant);
+    }
+    pub(super) fn has_temporary_trigger(
+        &self,
+        context: &AttachmentTriggerView,
+        ability: u16,
+    ) -> bool {
+        self.state
+            .temporary_abilities
+            .as_deref()
+            .is_some_and(|rows| {
+                rows.iter().any(|row| {
+                    row.ability == ability
+                        && row.recipient == context.recipient
+                        && row.grantor == context.grantor
+                        && row.granting_card == context.granting_card
+                        && row.origin == context.origin
+                        && (row.permanent || row.expires_turn == self.state.turn)
+                })
+            })
+    }
+
     pub(super) fn temporary_land_entry_triggers(
         &mut self,
         event: &ZoneChange,

@@ -543,3 +543,217 @@ fn a_defender_trigger_rechecks_only_the_original_attack_declaration() {
         1
     );
 }
+
+const BACKUP_DONOR: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::Backup,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            program: &[
+                Instruction::PutCounters {
+                    subject: Subject::Targets,
+                    kind: CounterKind::PlusOne,
+                    amount: 1,
+                },
+                Instruction::GrantBackupAbilities(BackupGrants {
+                    keywords: Keywords::FLYING,
+                    triggers: &[1],
+                    activations: &[0],
+                }),
+            ],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::SelfBecomesTapped,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        },
+    ],
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            generic: 1,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::TapSource,
+            Instruction::GainLife(PlayerSet::Controller, 2),
+        ],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn backup_places_counters_on_self_and_grants_other_creatures_only_the_listed_slots() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BACKUP_DONOR)]);
+    let player = Player::P0;
+    for target_self in [false, true] {
+        let mut game = scenario(player);
+        let other = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let donor = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        cast(&mut game, donor, None);
+        pass_pair(&mut game);
+        let recipient = if target_self { donor } else { other };
+        let reference = game.object_ref(recipient);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(recipient),
+            },
+        );
+        settle(&mut game);
+
+        assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+        assert!(
+            game.keywords(donor)
+                .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+        );
+        let activation = if target_self {
+            assert!(game.observe(player).temporary_abilities.is_empty());
+            assert!(game.observe(player).self_granted_abilities.is_none());
+            Action::AnnounceActivate {
+                card: donor,
+                ability: 0,
+                counter_payment: Counters::default(),
+            }
+        } else {
+            assert!(game.keywords(other).contains(Keywords::FLYING));
+            assert!(!game.keywords(other).contains(Keywords::VIGILANCE));
+            let view = game.observe(player);
+            let trigger = view.temporary_abilities[0];
+            let activation = view.self_granted_abilities.as_ref().unwrap()[0];
+            assert_eq!(trigger.recipient, reference);
+            assert_eq!(trigger.ability, 1);
+            assert_eq!(activation.timestamp, trigger.timestamp);
+            let action = Action::AnnounceSelfGrantedAbility {
+                source: reference,
+                grant_timestamp: activation.timestamp,
+                counter_payment: Counters::default(),
+            };
+            reject(&mut game, action.clone());
+            act(&mut game, Action::Pass);
+            action
+        };
+        let controller = game.actor().unwrap();
+        act(&mut game, activation);
+        pay(&mut game);
+        settle(&mut game);
+        assert!(game.object_view(recipient).tapped);
+        assert_eq!(game.state.players[controller.index()].life, 23);
+        assert_eq!(game.state.players[controller.other().index()].life, 20);
+    }
+}
+
+const BACKUP_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OncePerTurn(
+            &TriggerCondition::ControlledCreatureTargetedByBackup,
+        ),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CopyRelatedTriggeredAbility],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn backup_copy_preserves_source_and_frozen_grants_when_retargeted() {
+    const COUNTER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            &[Instruction::Counter],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &BACKUP_DONOR),
+        (Card::HillGiant, &BACKUP_OBSERVER),
+        (named("Opt"), &COUNTER),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let recipient = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let donor = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, donor, None);
+    pass_pair(&mut game);
+    let source = game.object_ref(donor);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    assert_eq!(game.state.stack.len(), 2);
+    let mut countered = game.clone();
+    let original = countered.state.stack[0].id;
+    let counter = put(&mut countered, player, "Opt", Zone::Hand);
+    cast(&mut countered, counter, Some(Target::Stack(original)));
+    pass_pair(&mut countered);
+    assert_eq!(countered.state.stack.len(), 1);
+    pass_pair(&mut countered);
+    act(&mut countered, Action::FinishStackTargets);
+    settle(&mut countered);
+    assert_eq!(countered.counter_count(recipient, CounterKind::PlusOne), 1);
+    assert_eq!(
+        countered.observe(player).temporary_abilities[0].grantor,
+        source,
+    );
+
+    pass_pair(&mut game);
+    let retarget = Action::SetStackTarget {
+        index: 0,
+        target: Target::Card(donor),
+    };
+    let revision = game.revision();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == retarget)
+        .unwrap();
+    let saved = game.snapshot();
+
+    let mut raw = game.clone();
+    let mut indexed = game.clone();
+    act(&mut raw, retarget);
+    indexed.apply_index(player, revision, index).unwrap();
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    for branch in [&mut raw, &mut indexed] {
+        act(branch, Action::FinishStackTargets);
+        settle(branch);
+        assert_eq!(branch.counter_count(donor, CounterKind::PlusOne), 1);
+        assert_eq!(branch.counter_count(recipient, CounterKind::PlusOne), 1);
+        assert_eq!(branch.observe(player).temporary_abilities.len(), 1);
+    }
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(
+        indexed.apply_index(player, revision, index),
+        Err(Error::StaleRevision)
+    );
+
+    // The unretargeted copy and the original lend distinct triggered abilities
+    // even after their common donor has left the battlefield.
+    act(&mut game, Action::FinishStackTargets);
+    let removal = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, removal, Some(Target::Card(donor)));
+    settle(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 2);
+    let grants = game.observe(player).temporary_abilities;
+    assert_eq!(grants.len(), 2);
+    assert!(
+        grants
+            .iter()
+            .all(|grant| grant.grantor == source && grant.ability == 1)
+    );
+    assert_ne!(grants[0].timestamp, grants[1].timestamp);
+}

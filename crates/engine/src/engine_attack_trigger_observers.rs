@@ -8,6 +8,16 @@ impl SpellView {
         self.trigger_event() == Some(TriggerCondition::OwnAttackerAbilityTriggered)
     }
 
+    pub(super) fn copies_related_trigger(&self) -> bool {
+        matches!(
+            self.trigger_event(),
+            Some(
+                TriggerCondition::OwnAttackerAbilityTriggered
+                    | TriggerCondition::ControlledCreatureTargetedByBackup
+            )
+        )
+    }
+
     fn trigger_event(&self) -> Option<TriggerCondition> {
         let StackKind::TriggeredAbility { ability } = self.kind else {
             return None;

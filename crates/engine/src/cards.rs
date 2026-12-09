@@ -2599,6 +2599,23 @@ pub enum CombatRequirementDuration {
     ThisCombat,
 }
 
+/// References to the printed abilities below one instance of Backup.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BackupGrants {
+    pub keywords: Keywords,
+    pub triggers: &'static [u16],
+    pub activations: &'static [u16],
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl BackupGrants {
+    pub const NONE: Self = Self {
+        keywords: Keywords::NONE,
+        triggers: &[],
+        activations: &[],
+    };
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
@@ -5484,6 +5501,8 @@ pub enum Instruction {
     GrantTargetTriggerUntilEndOfTurn(u16),
     /// Lend a printed battlefield activation from this program's definition to its targets until cleanup.
     GrantTargetActivationUntilEndOfTurn(u16),
+    /// Second instruction of Backup, after its ordinary counter placement.
+    GrantBackupAbilities(BackupGrants),
     /// Grant keywords only to targets cast for their warp cost.
     GrantWarpedTargetsKeywords(Keywords),
     /// Register the exact targets for earthbend's delayed return.
@@ -8202,6 +8221,7 @@ pub enum TriggerCondition {
     OtherControlledNonlandReturnedToOwnersHand,
     /// Global target acquisition, not a cast-completion or self-target event.
     ControlledAbilityTargetsPlayerOrPermanent,
+    ControlledCreatureTargetedByBackup,
     OpponentTargetsControlledCreatureOrSpell,
     /// An opponent's spell or ability acquires a controlled creature permanent.
     OpponentTargetsControlledCreature,
@@ -8574,6 +8594,7 @@ pub enum TriggerCondition {
         ordinal: Option<u64>,
     },
     SelfEnters,
+    Backup,
     /// Trigger only if this exact permanent entered the battlefield untapped.
     SelfEntersUntapped,
     SelfEntersOrTransforms,

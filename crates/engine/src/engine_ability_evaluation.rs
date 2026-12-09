@@ -858,6 +858,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             };
             LayerSixObject {
                 printed: true,
+                printed_keywords: intrinsic,
                 granted_keywords: Keywords::NONE,
                 keywords: intrinsic.union(copied),
                 decayed_instances: usize::from(intrinsic.contains(Keywords::DECAYED))
@@ -1493,6 +1494,8 @@ pub struct GrantedAbilityView {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct AbilityAvailabilityView {
     pub printed: bool,
+    #[serde(skip)]
+    pub(crate) printed_keywords: Keywords,
     pub grants: Vec<GrantedAbilityView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

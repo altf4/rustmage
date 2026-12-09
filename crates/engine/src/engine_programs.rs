@@ -1170,6 +1170,7 @@ impl Game {
                     | TriggerCondition::Proliferated(_)
                     | TriggerCondition::Chapter { .. } => false,
                     TriggerCondition::SelfEnters
+                    | TriggerCondition::Backup
                     | TriggerCondition::SelfEntersOrBecomesTapped
                     | TriggerCondition::SelfEntersOrTransforms
                     | TriggerCondition::SelfEntersOrTurnsFaceUp
@@ -1186,6 +1187,7 @@ impl Game {
                     | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                     | TriggerCondition::OpponentTargetsControlledCreature
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
+                    | TriggerCondition::ControlledCreatureTargetedByBackup
                     | TriggerCondition::CommittedCrime
                     | TriggerCondition::TokensEnterYou
                     | TriggerCondition::FilteredEntersBatchYou { .. }
@@ -1780,7 +1782,16 @@ impl Game {
         if !origin_matches {
             return false;
         }
-        if condition.is_granted() != event.as_ref().is_some_and(|e| e.granted) {
+        let grant_context = event.as_deref().filter(|grant| grant.granted);
+        if condition.is_granted() {
+            if grant_context.is_none() {
+                return false;
+            }
+        } else if let Some(grant) = grant_context
+            && !self.has_temporary_trigger(grant, index as u16)
+        {
+            // An ordinary printed template may also be present as an exact
+            // temporary ability. Attachment/static placeholders remain separate.
             return false;
         }
 
@@ -1900,6 +1911,12 @@ impl Game {
                 .filter(|r| r.needs_source_snapshot())
                 .map(Box::new),
             source_ability_origin: ability_origin,
+            backup: (condition.event() == TriggerCondition::Backup).then(|| {
+                Box::new(backup::BackupSnapshot::new(
+                    source,
+                    acquired.is_none() && event.as_ref().is_none_or(|grant| !grant.granted),
+                ))
+            }),
             mana_copy_sources: None,
             mana_provenance: None,
             is_copy: false,
@@ -13123,6 +13140,9 @@ impl Game {
                     if !recipients.is_empty() {
                         self.grant_temporary_ability_to(&item, ability, &recipients);
                     }
+                }
+                Instruction::GrantBackupAbilities(grants) => {
+                    self.grant_backup_abilities(&item, grants)
                 }
                 Instruction::GrantTargetActivationUntilEndOfTurn(ability) => {
                     self.grant_target_activation(&item, ability);

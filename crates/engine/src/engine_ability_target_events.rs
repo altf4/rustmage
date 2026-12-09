@@ -80,6 +80,7 @@ impl Game {
                             event,
                             TriggerCondition::CommittedCrime
                                 | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
+                                | TriggerCondition::ControlledCreatureTargetedByBackup
                                 | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                                 | TriggerCondition::OpponentTargetsControlledCreature
                         )
@@ -153,6 +154,52 @@ impl Game {
             }
         }
     }
+    pub(super) fn backup_target_acquired(&mut self, item: &SpellView, bound: BoundTarget) {
+        if !item.is_backup() || self.state.ability_target_sources.is_none() {
+            return;
+        }
+        let Some(recipient) = bound.object else {
+            return;
+        };
+        if !self.on_battlefield(recipient.card)
+            || self.object_ref(recipient.card) != recipient
+            || !self.is_creature(recipient.card)
+            || item.targets.iter().any(|old| old.object == Some(recipient))
+        {
+            return;
+        }
+        let controller = self.state.objects[recipient.card as usize].controller;
+        let sources = self
+            .state
+            .ability_target_sources
+            .iter()
+            .flat_map(|rows| rows.iter().copied())
+            .filter(|&id| {
+                self.on_battlefield(id)
+                    && self.state.objects[id as usize].controller == controller
+                    && self.has_trigger(id, |ability| {
+                        ability.condition.event()
+                            == TriggerCondition::ControlledCreatureTargetedByBackup
+                    })
+            })
+            .map(|id| self.object_view(id))
+            .collect::<Vec<_>>();
+        for source in sources {
+            for (index, ability) in source.trigger_templates() {
+                if ability.condition.event() == TriggerCondition::ControlledCreatureTargetedByBackup
+                    && self.queue_trigger(&source, index)
+                {
+                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    packet.related_stack = Some(StackLink {
+                        id: item.id,
+                        controller: item.controller,
+                    });
+                    packet.refer_objects([recipient]);
+                }
+            }
+        }
+    }
+
     /// Opponent spell/ability targeting a controlled creature permanent or spell.
     pub(super) fn opponent_targets_controlled_creature(
         &mut self,
