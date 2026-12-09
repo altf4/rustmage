@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::engine::*;
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);

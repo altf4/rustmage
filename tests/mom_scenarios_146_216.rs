@@ -2125,9 +2125,10 @@ fn chomping_kavu_lends_its_blocker_restriction_to_the_backed_up_creature() {
     );
     settle(&mut game);
     assert_eq!(game.counter_count(attacker, CounterKind::PlusOne), 1);
-    assert!(game
-        .keywords(kavu)
-        .contains(Keywords::NO_POWER_LE_TWO_BLOCKERS));
+    assert!(
+        game.keywords(kavu)
+            .contains(Keywords::NO_POWER_LE_TWO_BLOCKERS)
+    );
     begin_mom_attackers(&mut game);
     act(&mut game, Action::Attack { card: attacker });
     act(&mut game, Action::FinishAttackers);
@@ -2288,9 +2289,10 @@ fn storm_distributes_four_counters_and_grants_vigilance_and_trample_even_to_unta
     settle(&mut game);
     for (card, count) in [(first, 1), (second, 3), (reserve, 0)] {
         assert_eq!(game.counter_count(card, CounterKind::PlusOne), count);
-        assert!(game
-            .keywords(card)
-            .contains(Keywords::VIGILANCE.union(Keywords::TRAMPLE)));
+        assert!(
+            game.keywords(card)
+                .contains(Keywords::VIGILANCE.union(Keywords::TRAMPLE))
+        );
     }
     assert!(!game.keywords(opponent).contains(Keywords::VIGILANCE));
     assert!(!game.keywords(opponent).contains(Keywords::TRAMPLE));
@@ -2311,9 +2313,11 @@ fn war_historian_remembers_attacking_a_battle_even_after_it_leaves_but_only_for_
     let mut player = game.clone();
     act(&mut player, Action::Attack { card: historian });
     act(&mut player, Action::FinishAttackers);
-    assert!(!player
-        .keywords(historian)
-        .contains(Keywords::INDESTRUCTIBLE));
+    assert!(
+        !player
+            .keywords(historian)
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
 
     act(
         &mut game,

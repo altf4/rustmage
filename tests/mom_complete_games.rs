@@ -315,7 +315,7 @@ fn run_pair(workload: &Workload, pair_index: usize, overall: &mut WorkloadCovera
     let (left_name, left_cards) = &decks[pairing.p0.as_str()];
     let (right_name, right_cards) = &decks[pairing.p1.as_str()];
     assert_eq!(pairing.runs.len(), 4);
-    for seats in pairing.runs.chunks_exact(2) {
+    for seats in pairing.runs.as_chunks::<2>().0 {
         assert_eq!(seats[0].seed, seats[1].seed);
         assert_eq!((seats[0].starting_player, seats[1].starting_player), (0, 1));
     }
