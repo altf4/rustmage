@@ -303,7 +303,7 @@ fn private_legendary_selection_grants_one_exact_free_cast_for_the_turn() {
     );
     let free = |card| Action::AnnounceExileFree {
         card,
-        face: CastFace::Front,
+        face: CastFace::Normal,
         flash_surcharge: false,
     };
     game.state.players[p.index()].mana = [0; 6];
