@@ -778,6 +778,7 @@ impl Announcement {
         match self.item.kind {
             StackKind::Spell => {
                 self.blight_x_cost()
+                    || self.nonmana_x()
                     || self.payment_x_symbols() > 0
                     || self
                         .item

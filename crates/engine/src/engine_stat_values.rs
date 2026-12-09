@@ -510,6 +510,15 @@ impl Game {
                     card.zone == Zone::Graveyard && card.owner == owner && card.is_card()
                 })
                 .count() as i128,
+            StatValue::LargestGraveyard => {
+                let mut counts = [0i128; 2];
+                for (_, card) in objects() {
+                    if card.zone == Zone::Graveyard && card.is_card() {
+                        counts[card.owner.index()] += 1;
+                    }
+                }
+                counts[0].max(counts[1])
+            }
             StatValue::GraveyardInstantSorceryAdventure => {
                 adventure::graveyard_instant_sorcery_adventure_count(
                     owner,
@@ -973,7 +982,7 @@ impl Game {
                 .count_ones() as i128,
             StatValue::GraveyardCardTypes => objects()
                 .filter(|(_, o)| o.zone == Zone::Graveyard && o.is_card())
-                .fold(0u16, |mask, (_, o)| mask | o.card.kind_mask())
+                .fold(0u16, |mask, (id, o)| mask | kinds(id, o))
                 .count_ones() as i128,
             StatValue::GroupsOf { value, size } => {
                 self.stat_value_with(

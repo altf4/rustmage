@@ -1173,6 +1173,9 @@ impl Game {
                 || self.teamwork_intent_fundable(&a, true);
         }
         let fundable = |choice: &Announcement| {
+            if choice.spell_sacrifice_mana_value_x() && choice.item.x.is_none() {
+                return self.visit_spell_sacrifice_x(choice, |_| true);
+            }
             if bargain_changes_targets {
                 return self.visit_bargain_choices(choice, |_| true);
             }

@@ -761,7 +761,7 @@ impl Game {
             gained_keywords: Keywords::NONE,
             counters: InitialCounters::default(),
             used_abilities: 0,
-            loyalty_activated_this_turn: false,
+            loyalty_usage: LoyaltyUsage::UNUSED,
             class_level: 1,
             attached_to: None,
             attached_to_player: None,
@@ -791,7 +791,6 @@ impl Game {
             cast.exile_on_graveyard = false;
             cast.bottom_on_graveyard = false;
             cast.spend_any_mana = false;
-            cast.artifact_affinity = false;
         }
         copy.copy_event = None;
         copy.mana_copy_sources = None;

@@ -23,7 +23,6 @@ pub(super) struct LinkedExilePaidCast {
     pub entry_counter: Option<CounterKind>,
     pub grants_flash: bool,
     pub spend_any_mana: bool,
-    pub artifact_affinity: bool,
     pub allowance: Option<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -206,7 +205,6 @@ impl Game {
                         entry_counter,
                         grants_flash: false,
                         spend_any_mana: false,
-                        artifact_affinity: false,
                         allowance: None,
                     },
                     StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
@@ -217,7 +215,6 @@ impl Game {
                             entry_counter: None,
                             grants_flash: true,
                             spend_any_mana: true,
-                            artifact_affinity: false,
                             allowance: None,
                         }
                     }
@@ -458,7 +455,6 @@ impl Game {
     ) {
         let cast = item.cast.as_mut().expect("paid spell");
         cast.spend_any_mana = permission.is_some_and(|grant| grant.spend_any_mana);
-        cast.artifact_affinity = permission.is_some_and(|grant| grant.artifact_affinity);
         cast.exile_on_graveyard = false;
         cast.stash_origin = false;
     }

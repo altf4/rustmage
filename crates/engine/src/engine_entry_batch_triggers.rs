@@ -148,10 +148,47 @@ impl Game {
         self.run_program();
     }
     pub(super) fn capture_owned_event_object_departures(&mut self, before: &[&ObjectView]) {
+        let mut equipment_subjects = Vec::new();
         self.visit_owned_entry_packets(|item| {
             item.capture_entering_explorer_departure(before);
             item.capture_entry_group_departure(before);
             item.capture_chosen_cost_creature_departure(before);
+            for packet in item.with_captured_copies() {
+                if let Some(event) = &packet.event_object
+                    && matches!(event.facts, EventObjectFacts::AttachedEquipment(_))
+                    && before.iter().any(|view| {
+                        view.zone == Zone::Battlefield && view.reference == event.object
+                    })
+                {
+                    equipment_subjects.push(event.object);
+                }
+            }
+        });
+        if equipment_subjects.is_empty() {
+            return;
+        }
+        equipment_subjects.sort_unstable();
+        equipment_subjects.dedup();
+        let equipment: Vec<_> = equipment_subjects
+            .into_iter()
+            .map(|subject| {
+                (
+                    subject,
+                    self.source_equipment_refs(subject).collect::<Vec<_>>(),
+                )
+            })
+            .collect();
+        self.visit_owned_entry_packets(|item| {
+            item.visit_with_captured_copies_mut(|packet| {
+                if let Some(event) = &mut packet.event_object
+                    && let EventObjectFacts::AttachedEquipment(saved) = &mut event.facts
+                    && let Some((_, current)) = equipment
+                        .iter()
+                        .find(|(subject, _)| *subject == event.object)
+                {
+                    saved.clone_from(current);
+                }
+            });
         });
     }
     /// Phasing makes the entrant absent without a zone-change event. Retain its

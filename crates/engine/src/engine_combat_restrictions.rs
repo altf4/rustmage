@@ -357,7 +357,31 @@ impl Game {
     }
 
     pub(super) fn attacks_each_combat(&self, id: CardId) -> bool {
-        self.attack_requirement_count::<1>(id) != 0
+        self.attack_requirement_count::<1>(id) != 0 || self.player_attack_requirement_count(id) != 0
+    }
+
+    pub(super) fn has_player_attack_requirements(&self) -> bool {
+        self.state.roles.as_ref().is_some_and(|roles| {
+            roles.source_linked_effects.iter().any(|row| {
+                row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                    && source_linked_effects::active(self, row)
+            })
+        })
+    }
+
+    fn player_attack_requirement_count(&self, id: CardId) -> usize {
+        let recipient = self.object_ref(id);
+        self.state.roles.as_ref().map_or(0, |roles| {
+            roles
+                .source_linked_effects
+                .iter()
+                .filter(|row| {
+                    row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                        && row.recipient == recipient
+                        && source_linked_effects::active(self, row)
+                })
+                .count()
+        })
     }
 
     fn attack_requirement_count<const LIMIT: usize>(&self, id: CardId) -> usize {
@@ -614,7 +638,7 @@ impl Game {
             .map(|attack| {
                 self.attack_requirement_count::<{ usize::MAX }>(attack.card)
                     + if attack.defender == Some(CombatDefender::Player(actor.other())) {
-                        player_preference
+                        player_preference + self.player_attack_requirement_count(attack.card)
                     } else {
                         0
                     }
@@ -634,7 +658,7 @@ impl Game {
     ) -> Option<usize> {
         let fixed = if extending { chosen } else { &[] };
         let global = self.global_attack_requirements();
-        let require_all = global != [0; 2] || company;
+        let require_all = global != [0; 2] || company || self.has_player_attack_requirements();
         let all_controlled = require_all
             .then_some(&self.state.objects)
             .into_iter()
@@ -648,10 +672,11 @@ impl Game {
             .chain(all_controlled)
             .filter_map(|id| {
                 let count = self.attack_requirement_count::<{ usize::MAX }>(id);
-                ((count > 0 || company)
+                let player_count = self.player_attack_requirement_count(id);
+                ((count > 0 || player_count > 0 || company)
                     && !fixed.iter().any(|attack| attack.card == id)
                     && self.can_declare_attacker(actor, id))
-                .then_some((id, count))
+                .then_some((id, count, player_count))
             })
             .peekable();
         let fixed_score = self.attack_requirement_score(actor, fixed);
@@ -681,8 +706,8 @@ impl Game {
         let mut free_count = fixed.len();
         let mut best_single = 0;
         let mut edges = Vec::new();
-        for (id, requirements) in eligible {
-            let allowed_alone = company && fixed.is_empty() && !self.combat_requires_company(id);
+        for (id, requirements, player_requirements) in eligible {
+            let allowed_alone = company && fixed.is_empty() && !self.attack_requires_company(id);
             // A voluntarily selected taxable attack is already paid for purposes
             // of maximizing the remaining requirements; no unchosen attacker is
             // compelled to pay the tax.
@@ -696,7 +721,7 @@ impl Game {
             if player_free {
                 // In a two-player game, only creatures of the effect's
                 // controller can attack another player besides that controller.
-                let score = requirements + global[actor.index()];
+                let score = requirements + player_requirements + global[actor.index()];
                 free += score;
                 free_count += 1;
                 if allowed_alone {
@@ -777,6 +802,7 @@ impl Game {
             // its first restricted attacker. Most choices need no matching.
             if self.attack_declaration_has_company(&chosen)
                 && self.global_attack_requirements() == [0; 2]
+                && !self.has_player_attack_requirements()
                 && self.attack_requirement_sources().all(|id| {
                     self.state.objects[id as usize].controller != actor
                         || !self.attacks_each_combat(id)
@@ -901,7 +927,11 @@ impl Game {
         }
         let global = self.global_attack_requirements();
         let company = self.has_combat_company_rule(actor);
-        if !company && global == [0; 2] && !self.has_planeswalker_attack_limit_provider() {
+        if !company
+            && global == [0; 2]
+            && !self.has_player_attack_requirements()
+            && !self.has_planeswalker_attack_limit_provider()
+        {
             let taxes = std::cell::OnceCell::new();
             return self.attack_requirement_sources().all(|id| {
                 !self.attacks_each_combat(id)
@@ -955,8 +985,11 @@ impl Game {
     pub(super) fn combat_restricted(&self, id: CardId, attack: bool) -> bool {
         self.state.roles.as_ref().is_some_and(|roles| {
             roles.source_linked_effects.iter().any(|row| {
-                row.kind == SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-                    && row.recipient == self.object_ref(id)
+                matches!(
+                    row.kind,
+                    SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
+                        | SourceLinkedEffectKind::CombatLockUntilNextTurn
+                ) && row.recipient == self.object_ref(id)
                     && source_linked_effects::active(self, row)
             })
         }) || self.combat_restriction_from(id, id, attack)

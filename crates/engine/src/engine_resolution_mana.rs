@@ -960,15 +960,13 @@ impl Game {
         }
     }
     pub(super) fn can_pay_resolution_life(&self) -> bool {
-        let request = self
-            .state
-            .resolving
-            .as_ref()
-            .unwrap()
-            .mana_payment
-            .as_ref()
-            .unwrap();
+        let resolution = self.state.resolving.as_ref().unwrap();
+        let request = resolution.mana_payment.as_ref().unwrap();
         self.resolution_life_available(request.payer, request.life)
+            && (!matches!(
+                resolution.program.get(resolution.pc.saturating_sub(1)),
+                Some(Instruction::MayPayLifeExileDeathAndCopy { .. })
+            ) || self.can_exile_death_copy_cards(&resolution.item))
     }
     pub(super) fn finish_resolution_life(&mut self, pay: bool) {
         let request = self
@@ -980,7 +978,15 @@ impl Game {
             .take()
             .unwrap();
         if pay {
-            self.pay_life(request.payer, request.life.unwrap());
+            let resolution = self.state.resolving.as_ref().unwrap();
+            if let Some(Instruction::MayPayLifeExileDeathAndCopy { exceptions, .. }) =
+                resolution.program.get(resolution.pc.saturating_sub(1))
+            {
+                let item = resolution.item.clone();
+                self.pay_life_exile_death_and_copy(&item, request.life.unwrap(), **exceptions);
+            } else {
+                self.pay_life(request.payer, request.life.unwrap());
+            }
         } else {
             self.decline_resolution_payment(&request);
         }

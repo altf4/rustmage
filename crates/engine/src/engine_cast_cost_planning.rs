@@ -1146,7 +1146,7 @@ impl FundingState<'_> {
         object.deathtouch_since_sba = false;
         object.gained_keywords = Keywords::NONE;
         object.used_abilities = 0;
-        object.loyalty_activated_this_turn = false;
+        object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;
         object.cast_for_warp = false;
         object.cast_for_impending = false;

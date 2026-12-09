@@ -1540,11 +1540,62 @@ struct Object {
     counters: InitialCounters,
     used_abilities: u64,
     // Loyalty use belongs to the permanent incarnation, independent of copied abilities.
-    loyalty_activated_this_turn: bool,
+    loyalty_usage: LoyaltyUsage,
     // Class levels belong to this permanent incarnation, not its copiable values.
     class_level: u8,
     attached_to: Option<ObjectRef>,
     attached_to_player: Option<Player>,
+}
+
+/// Exact permanent use count with separate two-use permissions for each seat.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct LoyaltyUsage(u8);
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl LoyaltyUsage {
+    const UNUSED: Self = Self(0);
+    const USES_MASK: u8 = 0b11;
+    const PERMISSION_SHIFT: usize = 2;
+
+    fn can_activate(self, player: Player) -> bool {
+        match self.count() {
+            0 => true,
+            1 => self.0 & Self::permission(player) != 0,
+            _ => false,
+        }
+    }
+
+    fn count(self) -> u8 {
+        self.0 & Self::USES_MASK
+    }
+
+    fn used(self) -> bool {
+        self.count() != 0
+    }
+
+    fn permission(player: Player) -> u8 {
+        1 << (Self::PERMISSION_SHIFT + player.index())
+    }
+
+    fn enable_two(&mut self, player: Player) {
+        self.0 |= Self::permission(player);
+    }
+
+    fn record_use(&mut self) {
+        if self.count() < 2 {
+            self.0 += 1;
+        }
+    }
+
+    fn uses_with_extra_permission(self) -> Option<u8> {
+        (self.0 & !Self::USES_MASK != 0).then(|| self.count())
+    }
+
+    fn twice_allowed_for(self) -> Option<[bool; 2]> {
+        self.uses_with_extra_permission()
+            .map(|_| [Player::P0, Player::P1].map(|player| self.0 & Self::permission(player) != 0))
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1858,9 +1909,6 @@ pub struct CastInfo {
     /// A fee captured from the exact origin permission chosen for this cast.
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub exile_play_surcharge: u32,
-    /// The chosen exile allowance gives this spell one instance of artifact affinity.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub artifact_affinity: bool,
     /// The paid alternative-cost declaration; spell copies retain this fact.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub evoked: bool,
@@ -3802,6 +3850,12 @@ pub struct ObjectView {
     /// Loyalty use is shared by all of this exact permanent's abilities.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub loyalty_activated_this_turn: bool,
+    /// Number used when this exact permanent has the two-activation limit.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub loyalty_uses_with_two_allowed: Option<u8>,
+    /// P0/P1 permissions to activate twice, each still subject to the shared use count.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub loyalty_twice_allowed_for: Option<[bool; 2]>,
     /// Current Class level on the battlefield.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub class_level: Option<u8>,
@@ -5022,7 +5076,7 @@ impl Game {
                     gained_keywords: Keywords::NONE,
                     counters: InitialCounters::default(),
                     used_abilities: 0,
-                    loyalty_activated_this_turn: false,
+                    loyalty_usage: LoyaltyUsage::UNUSED,
                     class_level: 1,
                     attached_to: None,
                     attached_to_player: None,
@@ -6396,6 +6450,7 @@ impl Game {
                             }
                             EffectChoiceKind::ReturnToHand
                             | EffectChoiceKind::ReturnCombatDamageContributor
+                            | EffectChoiceKind::DrawChosenCreatureToxic
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
@@ -7348,6 +7403,7 @@ impl Game {
                     }
                     if obj.card.behold_cast().is_some()
                         || obj.card.has_phyrexian_spell_cost()
+                        || obj.card.spell_sacrifice_mana_value_x()
                         || obj.card.waterbend_additional().is_some()
                         || obj.card.explicit_additional_mana().is_some()
                         || obj.card.kicked_targets().is_some()
@@ -7709,16 +7765,19 @@ impl Game {
                 }
                 if !s.selected_attackers.is_empty()
                     && (self.global_attack_requirements() != [0; 2]
+                        || self.has_player_attack_requirements()
                         || self.has_attack_tax_provider()
                         || self.has_planeswalker_attack_limit_provider())
                     && emit(Action::CancelAttackDeclaration)
                 {
                     return true;
                 }
-                let company = self.has_combat_company_rule(actor);
+                let check_completion =
+                    self.has_combat_company_rule(actor) || self.has_player_attack_requirements();
                 let can_add = |card, defender| {
                     self.can_attack_defender(card, defender)
-                        && (!company || self.attack_choice_extendable(actor, card, defender))
+                        && (!check_completion
+                            || self.attack_choice_extendable(actor, card, defender))
                 };
                 // Freeze the small defending set once, not one arena scan per
                 // candidate attacker. No allocation occurs when there are none.
@@ -12175,7 +12234,7 @@ impl Game {
         obj.gained_keywords = Keywords::NONE;
         obj.counters = counters.hot();
         obj.used_abilities = 0;
-        obj.loyalty_activated_this_turn = false;
+        obj.loyalty_usage = LoyaltyUsage::UNUSED;
         obj.class_level = 1;
         obj.attached_to = None;
         obj.attached_to_player = None;
@@ -12621,7 +12680,7 @@ impl Game {
             }
         }
         for obj in &mut self.state.objects {
-            obj.loyalty_activated_this_turn = false;
+            obj.loyalty_usage = LoyaltyUsage::UNUSED;
             if obj.used_abilities != 0 {
                 obj.used_abilities = obj.card.retain_lifetime_activation_uses(obj.used_abilities);
             }
@@ -12712,6 +12771,7 @@ impl Game {
                 self.give_priority();
             }
             Step::EndCombat => {
+                self.expire_combat_source_prevention();
                 self.finish_declared_attack_combat();
                 self.end_player_control_combat();
                 if let Some(rules) = &mut self.state.combat_rules {

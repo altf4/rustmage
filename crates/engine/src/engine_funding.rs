@@ -508,7 +508,7 @@ struct ResourceKey {
     entered: bool,
     counters: InitialCounters,
     used: u64,
-    loyalty_activated_this_turn: bool,
+    loyalty_usage: LoyaltyUsage,
     dealt_damage_this_incarnation: bool,
     dealt_combat_damage_this_incarnation: bool,
     gained: Keywords,
@@ -1362,6 +1362,7 @@ impl<'g> FundingState<'g> {
                                     fragment,
                                     StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                                         | StaticAbilityFragment::ControlledActivationReduction { .. }
+                                        | StaticAbilityFragment::OtherEquipActivationReduction(_)
                                         | StaticAbilityFragment::ControlledCreatureKindBonus { .. }
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
@@ -2839,7 +2840,9 @@ impl<'g> FundingState<'g> {
                         funding_cost_payments(
                             pool,
                             ability.cost,
-                            self.activation_generic_discount(entry.id, definition, index),
+                            self.activation_generic_discount_for_actor(
+                                goal.actor, entry.id, definition, index,
+                            ),
                             self.named_activation_generic_increase(entry.id),
                             self.activation_power_up_costs(source, definition, index)
                                 .as_deref(),
@@ -3541,7 +3544,7 @@ impl<'g> FundingState<'g> {
                 }) && self.entered_this_turn(self.reference(r.id)),
                 counters: r.object.counters,
                 used: r.object.used_abilities,
-                loyalty_activated_this_turn: r.object.loyalty_activated_this_turn,
+                loyalty_usage: r.object.loyalty_usage,
                 dealt_damage_this_incarnation: r.object.dealt_damage_this_incarnation,
                 dealt_combat_damage_this_incarnation: r.object.dealt_combat_damage_this_incarnation,
                 gained: r.object.gained_keywords,
@@ -6114,6 +6117,9 @@ impl Game {
         if a.blight_x_cost() {
             return self.blight_x_cost_fundable(a, cost, a.item.x.unwrap_or(0));
         }
+        if a.spell_sacrifice_mana_value_x() {
+            return a.item.x.is_some() && self.behold_announcement_fundable(a, cost);
+        }
         if a.nonmana_x() {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
@@ -6264,13 +6270,13 @@ impl Game {
             return self.behold_announcement_fundable(a, cost);
         }
         if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && Self::activation_target_sensitive(
+            && (Self::activation_target_sensitive(
                 a.item
                     .source
                     .expect("cost announcement has object source")
                     .card,
                 ability,
-            )
+            ) || self.item_has_equipment_activation_target_discount(&a.item))
         {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);

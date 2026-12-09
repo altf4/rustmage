@@ -212,8 +212,24 @@ pub(super) trait CharacteristicWorld {
         discounts
     }
 
+    #[cfg(feature = "test-support")]
     fn activation_generic_discount(
         &self,
+        source: CardId,
+        definition: Card,
+        ability: u16,
+    ) -> power_up::ActivationDiscounts {
+        self.activation_generic_discount_for_actor(
+            self.object(source).controller,
+            source,
+            definition,
+            ability,
+        )
+    }
+
+    fn activation_generic_discount_for_actor(
+        &self,
+        actor: Player,
         source: CardId,
         definition: Card,
         ability: u16,
@@ -307,9 +323,18 @@ pub(super) trait CharacteristicWorld {
                 0
             }
         });
+        let other_equip = if definition.activation(ability).is_equip()
+            && self.object(source).zone == Zone::Battlefield
+            && self.is_equipment(source)
+        {
+            self.other_equip_activation_reduction(actor, source)
+        } else {
+            0
+        };
         let ordinary = exhaust::generic_discount(self, source, definition, ability)
             .saturating_add(authored)
             .saturating_add(equip)
+            .saturating_add(other_equip)
             .saturating_add(power_up)
             .saturating_add(artifact_token)
             .saturating_add(subtype)
@@ -325,6 +350,37 @@ pub(super) trait CharacteristicWorld {
         self.controlled_activation_discounts(source)
             .with_ordinary(u64::from(ordinary))
     }
+    fn other_equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
+        let query = std::cell::OnceCell::new();
+        self.static_sources()
+            .iter()
+            .copied()
+            .filter(|&id| {
+                let provider = self.object(id);
+                id != source && provider.zone == Zone::Battlefield && provider.controller == actor
+            })
+            .flat_map(|id| {
+                self.definition(id)
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(move |group| {
+                        group.fragments.iter().map(move |fragment| (id, fragment))
+                    })
+            })
+            .filter_map(|(id, fragment)| {
+                let StaticAbilityFragment::OtherEquipActivationReduction(amount) = *fragment else {
+                    return None;
+                };
+                query
+                    .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                    .continuous_fragment_available(id, |candidate| {
+                        std::ptr::eq(candidate, fragment)
+                    })
+                    .then_some(amount)
+            })
+            .fold(0, u32::saturating_add)
+    }
+
     fn activation_power_up_costs(
         &self,
         object: ObjectRef,
@@ -1969,6 +2025,9 @@ pub(super) trait CharacteristicWorld {
         }
         let member = match effect.recipients {
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
+            LiveStatRecipients::EquippedCreaturesYouControl => {
+                target.controller == provider.controller && self.equipped(id)
+            }
             LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller
                     && self.reference(id) != source

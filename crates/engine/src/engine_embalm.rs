@@ -103,7 +103,7 @@ impl Game {
             return false;
         }
         if !self
-            .activation_mana_costs(id, card.card, ACTIVATION_INDEX, 0)
+            .activation_mana_costs(actor, id, card.card, ACTIVATION_INDEX, 0)
             .any(|cost| {
                 self.activation_can_fund(
                     FundingGoal {

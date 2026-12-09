@@ -33,6 +33,10 @@ pub enum SourceLinkedEffectKind {
     Control,
     /// One fixed resolving controller; losing source control ends both effects forever.
     ControlAndCombatLockWhileControlled,
+    /// Independent attack and block restriction until the captured controller's next turn.
+    CombatLockUntilNextTurn,
+    /// Exact player-qualified attack requirement until the captured controller's next turn.
+    AttackPlayerUntilNextTurn,
 }
 impl SourceLinkedEffectKind {
     pub(super) fn removes_abilities(self) -> bool {
@@ -62,6 +66,8 @@ impl SourceLinkedEffectKind {
                 | Self::BlankLandWhileBlighted
                 | Self::GrantTwoColorlessUntilSourceCast
                 | Self::PreventActivationsUntilUntapped
+                | Self::CombatLockUntilNextTurn
+                | Self::AttackPlayerUntilNextTurn
         )
     }
 }
@@ -624,6 +630,8 @@ impl Game {
                     row.kind,
                     SourceLinkedEffectKind::LandUntilControllerNextTurn
                         | SourceLinkedEffectKind::RemoveAbilitiesUntilNextTurn
+                        | SourceLinkedEffectKind::CombatLockUntilNextTurn
+                        | SourceLinkedEffectKind::AttackPlayerUntilNextTurn
                 ) || row.controller != player
             });
             before != roles.source_linked_effects.len()

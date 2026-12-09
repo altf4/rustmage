@@ -278,6 +278,7 @@ impl Game {
                 item.controller,
                 source.object,
                 item.source_tapped,
+                item.source_attachment,
             )
         {
             return;

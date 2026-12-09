@@ -140,6 +140,84 @@ impl Game {
             })
             .fold(0u32, u32::saturating_add)
     }
+    fn equipment_activation_controller(&self, source: ObjectRef) -> Option<Player> {
+        (self.on_battlefield(source.card)
+            && self.object_ref(source.card) == source
+            && ability_world::CharacteristicWorld::is_equipment(self, source.card))
+        .then(|| self.state.objects[source.card as usize].controller)
+    }
+
+    pub(super) fn item_has_equipment_activation_target_discount(&self, item: &SpellView) -> bool {
+        let (StackKind::ActivatedAbility { ability }, Some(source)) = (item.kind, item.source)
+        else {
+            return false;
+        };
+        self.active_equipment_activation_target_reduction(
+            source.object,
+            source.card.activation(ability),
+        )
+    }
+
+    pub(super) fn active_equipment_activation_target_reduction(
+        &self,
+        source: ObjectRef,
+        ability: &ActivatedAbility,
+    ) -> bool {
+        if !ability.targets.has_targets()
+            && ability
+                .modes()
+                .is_none_or(|modes| modes.iter().all(|mode| !mode.targets.has_targets()))
+        {
+            return false;
+        }
+        let Some(controller) = self.equipment_activation_controller(source) else {
+            return false;
+        };
+        self.state
+            .static_sources
+            .iter()
+            .any(|&id| self.equipment_target_reduction_for_controller(controller, id) != 0)
+    }
+
+    pub(super) fn equipment_activation_target_reduction(
+        &self,
+        source: ObjectRef,
+        target: Target,
+    ) -> u64 {
+        let (Some(controller), Target::Card(id)) =
+            (self.equipment_activation_controller(source), target)
+        else {
+            return 0;
+        };
+        self.equipment_target_reduction_for_controller(controller, id)
+    }
+
+    fn equipment_target_reduction_for_controller(&self, controller: Player, id: CardId) -> u64 {
+        let Some(object) = self.state.objects.get(id as usize) else {
+            return 0;
+        };
+        if object.zone != Zone::Battlefield || object.controller != controller {
+            return 0;
+        }
+        object
+            .card
+            .static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .filter_map(|fragment| {
+                let crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(amount) =
+                    *fragment
+                else {
+                    return None;
+                };
+                self.continuous_fragment_available(id, |candidate| {
+                    std::ptr::eq(candidate, fragment)
+                })
+                .then_some(u64::from(amount))
+            })
+            .fold(0, u64::saturating_add)
+    }
+
     pub(super) fn announcement_cost_choice_fundable(&self, a: &Announcement, index: usize) -> bool {
         if let Some(totals) = a.activation_order_costs() {
             return index < totals.len();

@@ -228,6 +228,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::ControlledCreatureAttacks
                     | TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
+                    | TriggerCondition::OtherControlledToxicCreatureAttacks
                     | TriggerCondition::ControlledSuspectedCreaturesAttack
                     | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
                     | TriggerCondition::ControlledSubtypeAttacks { .. }
@@ -241,6 +242,7 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledEquippedCreatureAttacks
+                    | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
             )
         }) {
             register(&mut self.state.attack_sources);
@@ -289,11 +291,13 @@ impl Game {
                     | TriggerCondition::SelfDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
                     | TriggerCondition::SelfDamagedBySource
+                    | TriggerCondition::SelfDamagedBySourceTrackController
                     | TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
+                    | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
@@ -337,6 +341,7 @@ impl Game {
                     | TriggerCondition::BattlefieldDepartureBatch(_)
                     | TriggerCondition::OpponentHighestPowerCreatureDies
                     | TriggerCondition::SelfOrControlledPermanentDies(_)
+                    | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
                     | TriggerCondition::ChosenCreatureLeaves
                     | TriggerCondition::ReturnDeath(_)
                     | TriggerCondition::SelfEntersOrDies
@@ -415,6 +420,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
                             | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
+                            | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)
+                            | crate::cards::StaticAbilityFragment::OtherEquipActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerDamageLoyaltyFloor
                             | crate::cards::StaticAbilityFragment::LoyaltyPlaneswalkerCreature

@@ -55,6 +55,28 @@ const SIDISI: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const NAHIRI_SACRIFICE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Creature,
+            min: 0,
+            max: usize::MAX,
+        }),
+        &[Instruction::DamageDividedScaled(AmountValue::ChosenX)],
+    ),
+    extras: &CardExtras {
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::SacrificeManaValue { value: None },
+            filter: SacrificeFilter {
+                kinds: 1 | 16,
+                other: false,
+                ..SAC.filter
+            },
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
 const GRAVE_COUNT: CountFilter = CountFilter {
     zone: CountZone::Graveyard,
     relation: 0,
@@ -193,6 +215,222 @@ fn wait_trigger(g: &mut Game) {
         choose(g, |a| matches!(a, Action::Pass | Action::PutTrigger { .. }));
     }
     panic!("trigger wait ceiling");
+}
+
+fn nahiri_fixture() -> Card {
+    Card::from_name("Obliterating Bolt").unwrap()
+}
+
+#[test]
+fn one_sacrifice_x_divides_before_costs_and_loses_a_sacrificed_targets_share() {
+    let _rules = fixture_rules::activate(&[(nahiri_fixture(), &NAHIRI_SACRIFICE)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Obliterating Bolt", Zone::Hand);
+        let material = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let wrong_value = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let survivor = put(&mut game, opponent, "Gigantosaurus", Zone::Battlefield);
+        let foreign = put(&mut game, opponent, "Hedron Archive", Zone::Battlefield);
+        put(&mut game, player, "Rest in Peace", Zone::Battlefield);
+        let payment = [0, 0, 0, 1, 0, 1];
+        game.state.players[player.index()].mana = payment;
+        act(&mut game, Action::AnnounceCast { card: spell });
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            vec![
+                XInterval {
+                    minimum: 2,
+                    maximum: 2
+                },
+                XInterval {
+                    minimum: 4,
+                    maximum: 4
+                },
+            ]
+        );
+        assert!(game.observe(opponent).x_choice.is_none());
+        reject(&mut game, Action::ChooseX { value: 3 });
+        act(&mut game, Action::ChooseX { value: 4 });
+        for card in [material, survivor] {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(card),
+                },
+            );
+        }
+        act(&mut game, Action::FinishTargets);
+        assert!(game.on_battlefield(material));
+        assert_eq!(game.state.players[player.index()].mana, payment);
+        reject(&mut game, Action::AllocateTargetAmount { amount: 0 });
+        reject(&mut game, Action::AllocateTargetAmount { amount: 4 });
+        let allocation = Action::AllocateTargetAmount { amount: 3 };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == allocation)
+            .unwrap();
+        let revision = game.revision();
+        let checkpoint = game.snapshot();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, index).unwrap();
+        act(&mut game, allocation);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        assert_eq!(
+            indexed.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+        act(&mut game, Action::AllocateTargetAmount { amount: 1 });
+        assert!(game.on_battlefield(material));
+
+        act(&mut game, Action::BeginOrderedCosts);
+        row(&mut game, CastCostClause::Additional);
+        for id in [wrong_value, foreign] {
+            let object = game.object_ref(id);
+            reject(&mut game, Action::ChooseAdditionalCost { object });
+        }
+        let paid_object = game.object_ref(material);
+        act(
+            &mut game,
+            Action::ChooseAdditionalCost {
+                object: paid_object,
+            },
+        );
+        assert_eq!(game.object_view(material).zone, Zone::Exile);
+        assert_eq!(game.state.players[player.index()].mana, payment);
+        row(&mut game, CastCostClause::Mana);
+        pay(&mut game);
+        let item = game.state.stack.last().unwrap();
+        assert_eq!(item.x, Some(4));
+        assert_eq!(item.mana_value(), 2);
+        assert_eq!(item.cast.unwrap().payment, payment);
+        let shares = item.target_allocations.as_deref().unwrap();
+        assert_eq!(
+            shares.iter().map(|share| share.amount).collect::<Vec<_>>(),
+            vec![3, 1]
+        );
+        settle(&mut game);
+        assert_eq!(game.object_view(survivor).damage, 1);
+        assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn one_sacrifice_x_free_cast_declares_nonmana_x_and_still_pays_the_matching_permanent() {
+    let _rules = fixture_rules::activate(&[(nahiri_fixture(), &NAHIRI_SACRIFICE)]);
+    let player = Player::P0;
+    let mut initial = scenario(player);
+    put(&mut initial, player, "Omniscience", Zone::Battlefield);
+    let spell = put(&mut initial, player, "Obliterating Bolt", Zone::Hand);
+    initial.state.players[player.index()].mana = [0; 6];
+    let action = Action::AnnounceFree {
+        card: spell,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    };
+    reject(&mut initial, action.clone());
+    let artifact = put(&mut initial, player, "Hedron Archive", Zone::Battlefield);
+    let token = initial.state.objects.len() as CardId;
+    initial.create_tokens(player, Card::from_catalogue_id(5302), 1, false);
+    let target = put(
+        &mut initial,
+        player.other(),
+        "Gigantosaurus",
+        Zone::Battlefield,
+    );
+
+    for (value, material) in [(0, token), (4, artifact)] {
+        let mut game = initial.clone();
+        act(&mut game, action.clone());
+        act(&mut game, Action::ChooseX { value });
+        if value == 0 {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(target),
+                },
+            );
+        } else {
+            // "Any number" permits choosing no targets with positive X.
+            act(&mut game, Action::FinishTargets);
+        }
+        finish_sacrifice(&mut game, material);
+        assert!(!game.on_battlefield(material));
+        let item = game.state.stack.last().unwrap();
+        assert_eq!(item.x, Some(value));
+        assert_eq!(item.mana_value(), 2);
+        assert_eq!(item.cast.unwrap().payment, [0; 6]);
+        assert!(item.targets.is_empty());
+        settle(&mut game);
+        assert_eq!(game.object_view(target).damage, 0);
+    }
+}
+
+#[test]
+fn one_sacrifice_x_preflights_an_exact_witness_returned_by_a_mana_ability() {
+    const PRODUCER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddMana(ManaProduction::Fixed([
+                0, 0, 0, 1, 0, 1,
+            ]))],
+            sorcery: false,
+            ..SIDISI.activated[0]
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (nahiri_fixture(), &NAHIRI_SACRIFICE),
+        (Card::from_name("Ghost Vacuum").unwrap(), &PRODUCER),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Obliterating Bolt", Zone::Hand);
+    let producer = put(&mut game, player, "Ghost Vacuum", Zone::Battlefield);
+    let archive = put(&mut game, player, "Hedron Archive", Zone::Exile);
+    game.state.players[player.index()].mana = [0; 6];
+    let action = Action::AnnounceCast { card: spell };
+    reject(&mut game, action.clone());
+    game.state.exile_links.push(ExileLink {
+        source: game.object_ref(producer),
+        exiled: game.object_ref(archive),
+        return_zone: Zone::Battlefield,
+        ability_origin: None,
+    });
+    act(&mut game, action);
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 4,
+            maximum: 4
+        }]
+    );
+    act(&mut game, Action::ChooseX { value: 4 });
+    assert_eq!(game.object_view(archive).zone, Zone::Exile);
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: producer,
+            ability: 0,
+            counter_payment: Counters::default(),
+            payment: [0; 6],
+            production: [0, 0, 0, 1, 0, 1],
+        },
+    );
+    assert_eq!(game.object_view(archive).zone, Zone::Battlefield);
+    finish_sacrifice(&mut game, archive);
+    settle(&mut game);
+    assert_eq!(game.object_view(producer).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(archive).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
 }
 
 #[test]

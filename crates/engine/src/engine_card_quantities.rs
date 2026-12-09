@@ -37,6 +37,12 @@ fn read_counter_amount(value: AmountValue, kinds: &mut Vec<CounterKind>) {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn read_target_counter_kinds(targets: TargetPlan, kinds: &mut Vec<CounterKind>) {
+    targets.visit_target_predicates(|predicate| {
+        if let TargetPredicate::ManaValueLessThanSourceCounter(kind) = predicate {
+            read_counter_amount(AmountValue::SourceCounterQuantity(kind), kinds);
+        }
+        false
+    });
     if let TargetPlan::Single(spec) = targets {
         match spec.rule {
             TargetRule::ManaValueExactly { amount, .. }
@@ -72,7 +78,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::SelectLibraryToHandRememberCount(effect)
             | Instruction::SelectLibraryThenMayTransform(effect)
             | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
-                if let Some(value) = effect.maximum_mana_value {
+                for value in effect.sampled_amounts() {
                     read_counter_amount(value, kinds);
                 }
             }
@@ -91,6 +97,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::IfAmountParity { value, .. }
             | Instruction::PutLandCards { maximum: value, .. }
             | Instruction::DestroyTargetsAtMostManaValue(value)
+            | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DiscardScaled(_, value)

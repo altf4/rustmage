@@ -572,6 +572,9 @@ impl FundingState<'_> {
             StepGuard::AttachedControllerTurn => {
                 steps::attached_controller_turn(self, source, self.active)
             }
+            StepGuard::AttachedCreatureHasToxic => {
+                steps::attached_creature_has_toxic(self, source, movement.attachment)
+            }
             StepGuard::OtherControlledCreatureWithAttachedSubtype(subtype) => {
                 steps::other_controlled_creature_with_attached_subtype(
                     self, source, player, subtype,
@@ -1889,7 +1892,7 @@ impl FundingState<'_> {
             o.growth = Stats::default();
             o.counters = m.counters.hot();
             o.used_abilities = 0;
-            o.loyalty_activated_this_turn = false;
+            o.loyalty_usage = LoyaltyUsage::UNUSED;
             o.class_level = 1;
             o.damage = 0;
             o.damaged_this_turn = false;

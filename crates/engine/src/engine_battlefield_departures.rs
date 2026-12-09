@@ -93,6 +93,7 @@ impl DepartureRule {
 pub(super) struct DepartureObservers {
     sources: Vec<DepartureObserver>,
     mana_values: Vec<(ObjectRef, u64)>,
+    equipped_creatures: Vec<(ObjectRef, Vec<ObjectRef>)>,
 }
 
 impl DepartureObservers {
@@ -203,6 +204,7 @@ impl Game {
                                 | TriggerCondition::BattlefieldDeparture(_)
                                 | TriggerCondition::BattlefieldDepartureBatch(_)
                                 | TriggerCondition::SelfOrControlledPermanentDies(_)
+                                | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
                         )
                     }))
                 .then(|| DepartureObserver {
@@ -224,20 +226,34 @@ impl Game {
                 ) && trigger.targets.reads_event_mana_value()
             })
         });
-        let mana_values = if reads_mana_value {
-            departing
-                .into_iter()
-                .filter(|&object| {
-                    self.on_battlefield(object.card) && self.object_ref(object.card) == object
-                })
-                .map(|object| (object, self.object_mana_value(object.card)))
-                .collect()
-        } else {
-            Vec::new()
-        };
+        let reads_equipment = sources.iter().any(|observer| {
+            observer.source.trigger_templates().any(|(_, trigger)| {
+                trigger.condition.event()
+                    == TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
+            })
+        });
+        let mut mana_values = Vec::new();
+        let mut equipped_creatures = Vec::new();
+        if reads_mana_value || reads_equipment {
+            for object in departing {
+                if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+                    continue;
+                }
+                if reads_mana_value {
+                    mana_values.push((object, self.object_mana_value(object.card)));
+                }
+                if reads_equipment && self.is_creature(object.card) {
+                    let equipment: Vec<_> = self.source_equipment_refs(object).collect();
+                    if !equipment.is_empty() {
+                        equipped_creatures.push((object, equipment));
+                    }
+                }
+            }
+        }
         Some(Arc::new(DepartureObservers {
             sources,
             mana_values,
+            equipped_creatures,
         }))
     }
 
@@ -246,9 +262,33 @@ impl Game {
             return;
         };
         let before = &event.before;
+        let equipment = sources
+            .equipped_creatures
+            .iter()
+            .find_map(|(subject, equipment)| (*subject == before.reference).then_some(equipment));
         for observer in &sources.sources {
             let source = &observer.source;
             for (index, ability) in source.trigger_templates() {
+                if ability.condition.event()
+                    == TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
+                {
+                    if let Some(equipment) = equipment
+                        && event.is_creature_death()
+                        && source.reference != before.reference
+                        && source.controller == before.controller
+                        && self.queue_zone_trigger(source, index, event)
+                    {
+                        self.state
+                            .pending_triggers
+                            .last_mut()
+                            .unwrap()
+                            .set_event_object(EventObjectView::with_attached_equipment(
+                                before.reference,
+                                equipment.clone(),
+                            ));
+                    }
+                    continue;
+                }
                 let matched = match ability.condition.event() {
                     TriggerCondition::PermanentLeaves(filter) => {
                         DepartureRule::from_legacy(filter).matches(source, event)

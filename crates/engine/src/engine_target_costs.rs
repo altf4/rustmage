@@ -165,6 +165,27 @@ impl Game {
         })
     }
 
+    pub(super) fn visit_costed_activation_target_completions(
+        &self,
+        a: &Announcement,
+        extra: Option<Target>,
+        finished: bool,
+        emit: &mut impl FnMut(&[BoundTarget]) -> bool,
+    ) -> bool {
+        let mut targets = a.item.targets.clone();
+        if let Some(target) = extra {
+            let mut bound = self.bind_target(target);
+            bound.group = a.group;
+            targets.push(bound);
+        }
+        let completion = CostedTargetCompletion {
+            item: &a.item,
+            plan: a.plan,
+            optional_targets_help: true,
+        };
+        self.costed_target_completion(&completion, &mut targets, a.group, finished, 0, emit)
+    }
+
     pub(super) fn target_payment_fundable(
         &self,
         a: &Announcement,
@@ -481,7 +502,6 @@ impl Game {
             discount,
             reduction,
             source.facts.granted_subtypes,
-            a.item.cast.is_some_and(|cast| cast.artifact_affinity),
         )
     }
     fn target_total(
@@ -491,7 +511,6 @@ impl Game {
         base: ManaCost,
         qualifies: (bool, bool),
         extra_reduction: u64,
-        artifact_affinity: bool,
     ) -> Option<ManaCost> {
         let definition = self.effective_spell_card(id);
         let discount = definition
@@ -504,7 +523,7 @@ impl Game {
                 },
                 |rule| rule.discount,
             );
-        self.spell_total_with_reductions_and_types(
+        self.spell_total_with_reductions(
             actor,
             id,
             base,
@@ -516,8 +535,6 @@ impl Game {
                 .map_or(0, |r| u64::from(r.generic)),
             discount,
             extra_reduction,
-            self.spell_cost_subtypes(id),
-            artifact_affinity,
         )
     }
     pub(super) fn target_spell_cost(
@@ -559,14 +576,7 @@ impl Game {
         });
         let increased = self.target_spell_increase(actor, id, card, targets);
         let base = Self::with_additional_target_mana(base, card, targets.len())?;
-        self.target_total(
-            actor,
-            id,
-            base,
-            (reduced, increased != 0),
-            extra,
-            self.announced_artifact_affinity(actor, id, card),
-        )
+        self.target_total(actor, id, base, (reduced, increased != 0), extra)
     }
     pub(super) fn target_spell_increase(
         &self,
@@ -610,7 +620,7 @@ impl Game {
                 finished: false,
             };
             self.completion_modifiers(&c).is_some_and(|qualifies| {
-                self.target_total(actor, id, base, qualifies, 0, false)
+                self.target_total(actor, id, base, qualifies, 0)
                     .is_some_and(|total| self.spell_can_fund_total(actor, id, total, None))
             })
         };
@@ -635,13 +645,13 @@ impl Game {
             return false;
         }
         if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && Self::activation_target_sensitive(
+            && (Self::activation_target_sensitive(
                 a.item
                     .source
                     .expect("cost announcement has object source")
                     .card,
                 ability,
-            )
+            ) || self.item_has_equipment_activation_target_discount(&a.item))
         {
             return self.announcement_activation_target_fundable(a, extra, finished);
         }
@@ -776,7 +786,6 @@ impl Game {
             base,
             qualifies,
             Self::announcement_optional_reduction(a),
-            a.item.cast.is_some_and(|cast| cast.artifact_affinity),
         )
         .expect("validated provisional cost")
     }

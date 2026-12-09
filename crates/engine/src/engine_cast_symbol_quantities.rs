@@ -34,8 +34,8 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::SelectLibraryToHandRememberCount(effect)
         | Instruction::SelectLibraryThenMayTransform(effect)
         | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => effect
-            .maximum_mana_value
-            .is_some_and(|value| amount(value, cave_only)),
+            .sampled_amounts()
+            .any(|value| amount(value, cave_only)),
         Instruction::AddCastEntryCounters { amount: value, .. } => {
             !cave_only || amount(value, cave_only)
         }
@@ -64,6 +64,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::IfAmountParity { value, .. }
         | Instruction::PutLandCards { maximum: value, .. }
         | Instruction::DestroyTargetsAtMostManaValue(value)
+        | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
         | Instruction::DamageBattlefieldScaled { amount: value, .. }
         | Instruction::DestroyManaValueExactly { amount: value, .. }
         | Instruction::DiscardScaled(_, value)

@@ -298,6 +298,95 @@ impl Game {
         );
         self.stage_copy_creation(item.controller, recipe, 1);
     }
+    pub(super) fn exile_target_remember_spirit_copy(&mut self, item: &SpellView) {
+        self.state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .remembered_copy_recipes = None;
+        let Some(object) = item.targets.iter().find_map(|bound| {
+            let Target::Card(id) = bound.target else {
+                return None;
+            };
+            (self.same_target_object(*bound) && self.on_battlefield(id))
+                .then(|| self.object_ref(id))
+        }) else {
+            return;
+        };
+        // The Aura clause checks the live permanent rather than its printed card in exile.
+        let was_aura = ability_world::CharacteristicWorld::is_aura(self, object.card);
+        let recipe = self.copiable_recipe(object);
+        // A noncopying effect can mask an Aura on the battlefield. Its copy
+        // would still be an Aura creature and cannot enter attached (CR303.4g).
+        let copiable_aura = recipe.kinds() & 32 != 0
+            && !recipe.copy_types().replace
+            && recipe.definition.has_subtype("Aura");
+        if !was_aura && !copiable_aura && recipe.can_create_token() {
+            let mut recipe = recipe.with_exceptions(CopyExceptions {
+                add_card_types: 1,
+                add_spirit_subtype: true,
+                add_keywords: Keywords::FLYING,
+                base: Some((1, 1)),
+                ..CopyExceptions::NONE
+            });
+            recipe.color_override = Some(1);
+            recipe.exceptions.add_colors = 0;
+            // Exile can suspend for a linked permanent's entry. Keep the copiable
+            // values in the resolution so creation begins after that entry completes.
+            self.state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .remembered_copy_recipes = Some(vec![recipe].into());
+        }
+        self.move_object(object.card, Zone::Exile);
+    }
+
+    pub(super) fn can_exile_death_copy_cards(&self, item: &SpellView) -> bool {
+        item.event_object.as_ref().is_some_and(|event| {
+            matches!(event.facts, EventObjectFacts::DeathCopy(_))
+                && event.graveyard_objects().all(|object| {
+                    self.object_ref(object.card) == object
+                        && self.state.objects[object.card as usize].zone == Zone::Graveyard
+                        && self.state.objects[object.card as usize].is_card()
+                        && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                            self,
+                            object.card,
+                        )
+                })
+        })
+    }
+
+    pub(super) fn pay_life_exile_death_and_copy(
+        &mut self,
+        item: &SpellView,
+        life: i128,
+        exceptions: CopyExceptions,
+    ) {
+        if !self.can_exile_death_copy_cards(item) {
+            return;
+        }
+        let event = item.event_object.as_ref().unwrap();
+        let EventObjectFacts::DeathCopy(facts) = &event.facts else {
+            unreachable!("death copy cost has a frozen recipe");
+        };
+        let recipe = facts.recipe;
+        let moves = event
+            .graveyard_objects()
+            .map(|object| (object, Zone::Exile))
+            .collect::<Vec<_>>();
+        let Some(plans) = self.plan_atomic_zone_cost(&moves) else {
+            return;
+        };
+        self.pay_life(item.controller, life);
+        let events = self
+            .commit_atomic_zone_cost(plans)
+            .expect("frozen exact exile cost");
+        self.finish_zone_events(&events, &[]);
+        if recipe.can_create_token() {
+            self.stage_copy_creation(item.controller, recipe.with_exceptions(exceptions), 1);
+        }
+    }
     pub(super) fn exile_other_nightmares(&mut self, player: Player) {
         let Some(cull) = self.state.nightmare_cull.take() else {
             return;

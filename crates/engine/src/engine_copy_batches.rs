@@ -5,8 +5,7 @@ impl Game {
     pub(super) fn create_remembered_copies(
         &mut self,
         item: &SpellView,
-        keywords: Keywords,
-        cleanup: temporary_tokens::TokenCleanup,
+        cleanup: Option<(Keywords, temporary_tokens::TokenCleanup)>,
     ) {
         if let Some(recipes) = self
             .state
@@ -16,21 +15,27 @@ impl Game {
             .remembered_copy_recipes
             .take()
         {
+            let completion = cleanup.map_or(
+                replacements::TokenCompletion::None,
+                |(keywords, cleanup)| {
+                    replacements::TokenCompletion::TemporaryTokens(Box::new(
+                        temporary_tokens::TokenInstructions {
+                            item: item.clone(),
+                            keywords,
+                            permanent_keywords: true,
+                            post_entry_counters_from_source: None,
+                            attack: temporary_tokens::TokenAttack::None,
+                            cleanup,
+                        },
+                    ))
+                },
+            );
             self.stage_copy_recipes_with_completion(
                 item.controller,
                 recipes.into_iter().collect(),
                 1,
                 false,
-                replacements::TokenCompletion::TemporaryTokens(Box::new(
-                    temporary_tokens::TokenInstructions {
-                        item: item.clone(),
-                        keywords,
-                        permanent_keywords: true,
-                        post_entry_counters_from_source: None,
-                        attack: temporary_tokens::TokenAttack::None,
-                        cleanup,
-                    },
-                )),
+                completion,
             );
         }
     }
@@ -39,17 +44,15 @@ impl Game {
         &mut self,
         item: &SpellView,
         keywords: Keywords,
+        cleanup: temporary_tokens::TokenCleanup,
     ) {
         let Some((id, card)) = item.targets.iter().find_map(|bound| {
             let Target::Card(id) = bound.target else {
                 return None;
             };
             let object = self.state.objects.get(id as usize)?;
-            (self.same_target_object(*bound)
-                && object.zone == Zone::Graveyard
-                && object.is_card()
-                && object.card.is_creature())
-            .then_some((id, object.card.front_face()))
+            (self.same_target_object(*bound) && object.zone == Zone::Graveyard && object.is_card())
+                .then_some((id, object.card.front_face()))
         }) else {
             return;
         };
@@ -58,9 +61,11 @@ impl Game {
             && event.was_card
             && event.destination == Zone::Exile
             && self.object_ref(id) == event.after;
-        if !exiled {
+        if cleanup == temporary_tokens::TokenCleanup::NextEndStepSacrifice && !exiled {
             return;
         }
+        // A separate copy instruction can use the chosen card's last-known
+        // characteristics even if a replacement modified the exile (CR 608.2h).
         self.stage_copy_recipes_with_completion(
             item.controller,
             vec![CopyRecipe::new(card)],
@@ -73,7 +78,7 @@ impl Game {
                     permanent_keywords: true,
                     post_entry_counters_from_source: None,
                     attack: temporary_tokens::TokenAttack::None,
-                    cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                    cleanup,
                 },
             )),
         );

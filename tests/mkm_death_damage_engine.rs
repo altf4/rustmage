@@ -1109,3 +1109,141 @@ fn color_filtered_shield_tracks_live_creatures_and_expires_at_cleanup() {
         assert_eq!(game.object_view(creature).damage, 1);
     }
 }
+
+const OBLITERATOR: CardRules = CardRules {
+    effect: Effect::Creature(5, 5),
+    keywords: Keywords::TRAMPLE,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfDamagedBySourceTrackController,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::SacrificeScaled {
+            players: PlayerSet::EventObjectController,
+            filter: SacrificeFilter {
+                kinds: 0,
+                nonland: false,
+                other: false,
+                keywords: Keywords::NONE,
+                source_only: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: AmountValue::DamageReceivedAmount,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn one_obliterator_uses_current_exact_dealer_or_its_latest_battlefield_controller() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &OBLITERATOR)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut initial = scenario(player);
+        let observer = put(&mut initial, player, "Hill Giant", Zone::Battlefield);
+        let dealer = put(&mut initial, opponent, "Bear Cub", Zone::Battlefield);
+        let ours = put(&mut initial, player, "Forest", Zone::Battlefield);
+        let theirs = put(&mut initial, opponent, "Mountain", Zone::Battlefield);
+        put(&mut initial, opponent, "Forest", Zone::Battlefield);
+        let exact_dealer = initial.object_ref(dealer);
+        let source = initial.damage_source(dealer);
+        damage(
+            &mut initial,
+            &[DamageEvent {
+                source,
+                target: Target::Card(observer),
+                amount: 1,
+                combat: false,
+                preventable: true,
+            }],
+        );
+        let trigger = initial.state.stack.last().unwrap();
+        assert_eq!(trigger.event_player, Some(opponent));
+        assert_eq!(trigger.event_object.as_ref().unwrap().object, exact_dealer);
+
+        let mut unchanged = initial.clone();
+        pass_pair(&mut unchanged);
+        assert_eq!(unchanged.actor(), Some(opponent));
+        let object = unchanged.object_ref(theirs);
+        act(&mut unchanged, Action::Sacrifice { object });
+        assert_eq!(unchanged.object_view(theirs).zone, Zone::Graveyard);
+
+        for returns in [false, true] {
+            let mut game = initial.clone();
+            game.record_control(exact_dealer, player, None);
+            if returns {
+                game.move_object(dealer, Zone::Graveyard);
+                game.move_object(dealer, Zone::Battlefield);
+                assert_eq!(game.object_view(dealer).controller, opponent);
+                assert_ne!(game.object_ref(dealer), exact_dealer);
+            }
+            pass_pair(&mut game);
+            assert_eq!(game.actor(), Some(player));
+            let theirs = game.object_ref(theirs);
+            reject(&mut game, Action::Sacrifice { object: theirs });
+            let action = Action::Sacrifice {
+                object: game.object_ref(ours),
+            };
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|a| *a == action)
+                .unwrap();
+            let checkpoint = game.snapshot();
+            let revision = game.revision();
+            let mut indexed = game.clone();
+            indexed.apply_index(player, revision, index).unwrap();
+            act(&mut game, action);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            assert_eq!(game.object_view(ours).zone, Zone::Graveyard);
+            assert_eq!(game.object_view(theirs.card).zone, Zone::Battlefield);
+            indexed.restore(&checkpoint).unwrap();
+            assert_eq!(
+                indexed.apply_index(player, revision, index),
+                Err(Error::StaleRevision)
+            );
+        }
+    }
+}
+
+#[test]
+fn one_obliterator_keeps_the_exact_damage_dealing_spell_after_it_leaves_the_stack() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &OBLITERATOR)]);
+    for caster in [Player::P0, Player::P1] {
+        let other = caster.other();
+        let mut game = scenario(caster);
+        let observer = put(&mut game, other, "Hill Giant", Zone::Battlefield);
+        let first = put(&mut game, caster, "Forest", Zone::Battlefield);
+        let second = put(&mut game, caster, "Island", Zone::Battlefield);
+        let third = put(&mut game, caster, "Mountain", Zone::Battlefield);
+        let foreign = put(&mut game, other, "Mountain", Zone::Battlefield);
+        let shock = put(&mut game, caster, "Shock", Zone::Hand);
+        cast(&mut game, shock, Some(Target::Card(observer)));
+        let exact_spell = game.state.stack.last().unwrap().source.unwrap().object;
+        pass_pair(&mut game);
+        assert_eq!(game.object_view(shock).zone, Zone::Graveyard);
+        let trigger = game.state.stack.last().unwrap();
+        assert_eq!(trigger.controller, other);
+        assert_eq!(trigger.event_object.as_ref().unwrap().object, exact_spell);
+        assert_eq!(trigger.damage_received.as_ref().unwrap().amount, 2);
+        game.move_object(shock, Zone::Hand);
+        assert_ne!(game.object_ref(shock), exact_spell);
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(caster));
+        let foreign_ref = game.object_ref(foreign);
+        reject(
+            &mut game,
+            Action::Sacrifice {
+                object: foreign_ref,
+            },
+        );
+        for id in [first, second] {
+            let object = game.object_ref(id);
+            act(&mut game, Action::Sacrifice { object });
+        }
+        assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(third).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(foreign).zone, Zone::Battlefield);
+    }
+}

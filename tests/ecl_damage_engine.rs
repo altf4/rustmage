@@ -616,3 +616,297 @@ fn toxic_counter_observer_combines_mixed_entry_and_proliferate_amounts_per_recip
         2
     );
 }
+
+const ROTPRIEST: CardRules = CardRules {
+    effect: Effect::Creature(1, 5),
+    extras: &CardExtras {
+        toxic: 2,
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::Creatures {
+                filter: CreatureFilter {
+                    relation: 0,
+                    other: false,
+                    subtype: None,
+                    keyword: Keywords::NONE,
+                    attacking: false,
+                    tokens: None,
+                    artifact: false,
+                },
+                qualification: DamageQualification::Toxic,
+            },
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: false,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddPoison(PlayerSet::DamagedPlayer, 1)],
+    }],
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            colored: [0, 0, 1, 0, 1, 0],
+            generic: 1,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 1,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            predicate: &TargetPredicate::HasToxic,
+        })),
+        program: &[Instruction::GrantKeywords {
+            subject: Subject::Targets,
+            keywords: Keywords::DEATHTOUCH,
+        }],
+        sorcery: false,
+        cycling: false,
+        once_per_turn: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+const SINGER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &CardExtras {
+        toxic: 2,
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OtherControlledToxicCreatureAttacks,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Grow {
+            subject: Subject::Entering,
+            power: 1,
+            toughness: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn one_rotpriest_counts_each_actual_toxic_combat_dealer_for_each_damaged_player() {
+    let _rules = fixture_rules::activate(&[
+        (card("Hill Giant"), &ROTPRIEST),
+        (card("Bear Cub"), &TOXIC_BODY),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let other = player.other();
+        let mut game = scenario(player);
+        let priest = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let own_toxic = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let foreign_toxic = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+        let plain = put(&mut game, player, "Gigantosaurus", Zone::Battlefield);
+        let own_facts = game.damage_source(own_toxic);
+        let make = |source, recipient, amount, combat| DamageEvent {
+            source,
+            target: Target::Player(recipient),
+            amount,
+            combat,
+            preventable: true,
+        };
+        // The exact event had toxic even when the old permanent no longer exists.
+        game.move_object(own_toxic, Zone::Exile);
+        game.move_object(own_toxic, Zone::Battlefield);
+        let events = [
+            make(game.damage_source(priest), other, 1, true),
+            make(own_facts, other, 1, true),
+            make(own_facts, other, 2, true),
+            make(own_facts, player, 1, true),
+            make(game.damage_source(plain), other, 1, true),
+            make(game.damage_source(priest), other, 1, false),
+            make(own_facts, other, 0, true),
+        ];
+        game.apply_damage_batch(&events);
+        assert!(!game.advance_replacements(false));
+        // Exercise the same dispatcher with a different dealer controller.
+        let foreign = make(game.damage_source(foreign_toxic), player, 1, true);
+        game.player_damage_triggers(&[foreign]);
+        let poison = |g: &Game, p: Player| {
+            g.state.players[p.index()].player_counter(PlayerCounterKind::Poison)
+        };
+        assert_eq!(poison(&game, other), 3);
+        assert_eq!(poison(&game, player), 1);
+        assert_eq!(game.state.pending_triggers.len(), 3);
+        let facts = game
+            .state
+            .pending_triggers
+            .iter()
+            .map(|trigger| trigger.damage_event.unwrap())
+            .collect::<Vec<_>>();
+        assert!(
+            facts
+                .iter()
+                .any(|event| event.dealer == Some(own_facts.reference)
+                    && event.player == other
+                    && event.amount == 3)
+        );
+        assert!(
+            facts
+                .iter()
+                .any(|event| event.dealer == Some(own_facts.reference)
+                    && event.player == player
+                    && event.amount == 1)
+        );
+        game.move_object(priest, Zone::Graveyard);
+        game.prepare_triggers();
+        drain(&mut game);
+        assert_eq!(poison(&game, other), 5);
+        assert_eq!(poison(&game, player), 2);
+    }
+}
+
+#[test]
+fn one_rotpriest_targets_live_controlled_toxic_and_rechecks_those_characteristics() {
+    let _rules = fixture_rules::activate(&[
+        (card("Hill Giant"), &ROTPRIEST),
+        (card("Bear Cub"), &TOXIC_BODY),
+    ]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let priest = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let target = put(&mut game, player, "Gigantosaurus", Zone::Battlefield);
+    let blanked = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let foreign = put(&mut game, other, "Bear Cub", Zone::Battlefield);
+    let origin = game.object_ref(priest);
+    let exact = game.object_ref(target);
+    let blanked_ref = game.object_ref(blanked);
+    game.remove_abilities_exact(&[blanked_ref], origin, other, AnimationDuration::EndOfTurn);
+    game.grant_toxic(&[target], origin, 1, AnimationDuration::EndOfTurn);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: priest,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    for card in [blanked, foreign] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    assert!(game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(priest)
+    }));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(&mut game);
+
+    let mut stripped = game.clone();
+    stripped.remove_abilities_exact(&[exact], origin, other, AnimationDuration::EndOfTurn);
+    drain(&mut stripped);
+    assert!(
+        !stripped
+            .object_view(target)
+            .keywords
+            .contains(Keywords::DEATHTOUCH)
+    );
+    let mut stolen = game.clone();
+    stolen.record_control(exact, other, None);
+    drain(&mut stolen);
+    assert!(
+        !stolen
+            .object_view(target)
+            .keywords
+            .contains(Keywords::DEATHTOUCH)
+    );
+    drain(&mut game);
+    assert!(
+        game.object_view(target)
+            .keywords
+            .contains(Keywords::DEATHTOUCH)
+    );
+}
+
+#[test]
+fn one_singer_names_declared_toxic_attackers_and_ignores_attacking_entrants() {
+    let _rules = fixture_rules::activate(&[
+        (card("Hill Giant"), &SINGER),
+        (card("Bear Cub"), &TOXIC_BODY),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let singer = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let regular = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let granted = put(&mut game, player, "Gigantosaurus", Zone::Battlefield);
+        let blanked = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let singer_ref = game.object_ref(singer);
+        let regular_ref = game.object_ref(regular);
+        let granted_ref = game.object_ref(granted);
+        let blanked_ref = game.object_ref(blanked);
+        game.grant_toxic(&[granted], singer_ref, 1, AnimationDuration::EndOfTurn);
+        game.remove_abilities_exact(
+            &[blanked_ref],
+            singer_ref,
+            player.other(),
+            AnimationDuration::EndOfTurn,
+        );
+        ready(&mut game, |g| g.state.pending == Pending::Attackers);
+        for card in [singer, regular, granted, blanked] {
+            act(&mut game, Action::Attack { card });
+        }
+        act(&mut game, Action::FinishAttackers);
+        let options = game
+            .state
+            .ordering_triggers
+            .iter()
+            .chain(&game.state.stack)
+            .filter_map(|item| item.entering_object)
+            .collect::<Vec<_>>();
+        assert_eq!(options.len(), 2);
+        assert!(options.contains(&regular_ref));
+        assert!(options.contains(&granted_ref));
+        ready(&mut game, |g| {
+            g.state.pending == Pending::Priority && g.state.stack.len() == 2
+        });
+
+        game.remove_abilities_exact(
+            &[granted_ref],
+            singer_ref,
+            player.other(),
+            AnimationDuration::EndOfTurn,
+        );
+        game.move_object(regular, Zone::Exile);
+        game.move_object(regular, Zone::Battlefield);
+        assert_ne!(game.object_ref(regular), regular_ref);
+        drain(&mut game);
+        assert_eq!(game.object_view(granted).power, 11);
+        assert_eq!(game.object_view(regular).power, 3);
+        assert_eq!(game.object_view(singer).power, 2);
+        assert_eq!(game.object_view(blanked).power, 3);
+
+        let entrant = game.state.objects.len() as CardId;
+        game.stage_attacking_token_recipe(player, CopyRecipe::new(card("Bear Cub")));
+        assert!(!game.advance_replacements(false));
+        assert!(
+            game.state
+                .attackers
+                .iter()
+                .any(|attacker| attacker.card == entrant)
+        );
+        assert_eq!(game.object_view(entrant).toxic, 1);
+        assert!(game.state.pending_triggers.is_empty());
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.object_view(entrant).power, 3);
+    }
+}

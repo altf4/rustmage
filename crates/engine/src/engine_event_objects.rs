@@ -85,6 +85,8 @@ pub enum EventObjectFacts {
     RevealedCreatureType(crate::cards::CreatureType),
     /// The live entrant's value, refreshed immediately before it departs.
     BattlefieldManaValue(u64),
+    /// The event subject's exact Equipment at its last battlefield departure.
+    AttachedEquipment(Vec<ObjectRef>),
     DiscardedManaValue(u64),
     /// Frozen threshold of the completed discovery, independent of its result.
     DiscoverAmount(u64),
@@ -92,6 +94,8 @@ pub enum EventObjectFacts {
     Controller(Player),
     /// Exact untargeted entrant's current or latest battlefield copiable values.
     Copiable(CopyRecipe),
+    /// Copiable battlefield values and exact additional graveyard arrival of a melded death.
+    DeathCopy(Box<DeathCopyFacts>),
     CopiableGroup(Vec<EntryBatchCopyView>),
     CreatureComparison(CreatureComparisonFacts),
     /// Current or last-known signed power of a creature chosen for a cost.
@@ -103,6 +107,13 @@ pub enum EventObjectFacts {
     },
     /// One paid battlefield exile can yield two physical cards if it was melded.
     LinkedExileCost([Option<ObjectRef>; 2]),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct DeathCopyFacts {
+    pub recipe: CopyRecipe,
+    pub companion: Option<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -170,9 +181,20 @@ pub struct EventObjectView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EventObjectView {
+    pub(super) fn with_attached_equipment(object: ObjectRef, equipment: Vec<ObjectRef>) -> Self {
+        Self {
+            object,
+            facts: EventObjectFacts::AttachedEquipment(equipment),
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
+        }
+    }
+
     pub(super) fn graveyard_objects(&self) -> impl Iterator<Item = ObjectRef> {
         let (object, companion) = match &self.facts {
             EventObjectFacts::GraveyardCompanion(object) => (self.object, Some(*object)),
+            EventObjectFacts::DeathCopy(facts) => (self.object, facts.companion),
             EventObjectFacts::DepartureQuantities(facts) => (
                 facts.arrival.unwrap_or(self.object),
                 facts.graveyard_companion,
@@ -214,6 +236,10 @@ impl EventObjectView {
                 EventObjectFacts::CopiableGroup(rows) => {
                     rows.len() * std::mem::size_of::<EntryBatchCopyView>()
                 }
+                EventObjectFacts::AttachedEquipment(equipment) => {
+                    equipment.len() * std::mem::size_of::<ObjectRef>()
+                }
+                EventObjectFacts::DeathCopy(_) => std::mem::size_of::<DeathCopyFacts>(),
                 _ => 0,
             }
     }
@@ -432,11 +458,8 @@ impl Game {
         before: impl IntoIterator<Item = &'a ObjectView>,
     ) {
         let ordinary = self.event_fact_packets().any(|p| {
-            p.event_object.is_some()
-                || p.entering_explorer.is_some()
-                || p.copy_event.as_ref().is_some_and(|event| {
-                    event.spell.event_object.is_some() || event.spell.entering_explorer.is_some()
-                })
+            p.with_captured_copies()
+                .any(|packet| packet.event_object.is_some() || packet.entering_explorer.is_some())
                 || p.source_quantity_lki
                     .as_ref()
                     .is_some_and(|q| q.creature_comparison.is_some())
@@ -564,7 +587,9 @@ impl Game {
                     EventObjectFacts::GraveyardCompanion(_)
                     | EventObjectFacts::DeathCounters(_)
                     | EventObjectFacts::DeathBatchPower(_)
+                    | EventObjectFacts::DeathCopy(_)
                     | EventObjectFacts::CopiableGroup(_)
+                    | EventObjectFacts::AttachedEquipment(_)
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }

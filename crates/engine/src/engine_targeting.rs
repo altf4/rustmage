@@ -465,11 +465,6 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
-                        EffectChoiceKind::SacrificeManaValue { value: None } => {
-                            cost.kind = EffectChoiceKind::SacrificeManaValue {
-                                value: self.item.x.map(u64::from),
-                            };
-                        }
                         EffectChoiceKind::TapXPermanents => {
                             let amount = self.item.x.filter(|&amount| amount != 0)?;
                             cost.kind = EffectChoiceKind::TapPermanents(amount);
@@ -500,6 +495,17 @@ impl Announcement {
             | StackKind::InherentRule { .. }
             | StackKind::SiegeDefeat => None,
         }
+        .map(|mut cost| {
+            if matches!(
+                cost.kind,
+                EffectChoiceKind::SacrificeManaValue { value: None }
+            ) {
+                cost.kind = EffectChoiceKind::SacrificeManaValue {
+                    value: self.item.x.map(u64::from),
+                };
+            }
+            cost
+        })
     }
 
     fn warp_cost_options(&self) -> crate::cards::ManaCostOptions {
@@ -1283,6 +1289,7 @@ struct TargetSourceCharacteristics<'a> {
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
     source_quantities: Option<&'a SourceQuantityView>,
+    source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
     damaged_player: Option<Player>,
     acquired_link_cohort: Option<u64>,
@@ -1298,6 +1305,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             attachment_event_recipient: None,
             spell: Some(definition),
             source_quantities: None,
+            source_counters: None,
             event_object: None,
             damaged_player: None,
             acquired_link_cohort: None,
@@ -1319,6 +1327,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
             source_quantities: item.source_quantity_lki.as_deref(),
+            source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
             damaged_player: item.damage_event.map(|event| event.player),
             acquired_link_cohort: item.linked_activation_cohort(),
@@ -2982,6 +2991,19 @@ impl Game {
                         };
                         power.is_some_and(|power| i128::from(world.mana_value(id)) < power)
                     }
+                    TargetPredicate::ManaValueLessThanSourceCounter(kind) => {
+                        let count = if lookup(source.card)
+                            .is_some_and(|_| world.reference(source.card) == source)
+                        {
+                            world.counter_count(source.card, kind)
+                        } else {
+                            qualification
+                                .and_then(|source| source.source_counters)
+                                .and_then(|counters| counters.iter().find(|row| row.kind == kind))
+                                .map_or(0, |row| row.count)
+                        };
+                        world.mana_value(id) < count
+                    }
                     TargetPredicate::CrewedSourceThisTurn => self
                         .crew_contributors(source)
                         .contains(&world.reference(id)),
@@ -3104,6 +3126,7 @@ impl Game {
                     TargetPredicate::WithoutKeyword(keyword) => {
                         !characteristics().keywords(id).contains(keyword)
                     }
+                    TargetPredicate::HasToxic => characteristics().toxic_value(id) != 0,
                     TargetPredicate::WithoutKinds(kinds) => world.kinds(id) & kinds == 0,
                     TargetPredicate::WithoutSubtype(subtype) => !has_subtype(id, subtype),
                     TargetPredicate::Token => object.is_token(),
@@ -3541,7 +3564,6 @@ impl Game {
                 method: CastMethod::Normal,
                 granted_warp: false,
                 exile_play_surcharge: 0,
-                artifact_affinity: false,
                 evoked: false,
                 impending: false,
                 phyrexian_life: 0,

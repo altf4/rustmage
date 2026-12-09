@@ -3,25 +3,6 @@ use super::*;
 use crate::cards::CastFilter;
 use linked_source_casts::LinkedExilePaidCast;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub enum ExileAllowanceKind {
-    InstantOrSorcery,
-    ArtifactWithAffinity,
-}
-
-impl ExileAllowanceKind {
-    fn ordinary(&self) -> bool {
-        *self == Self::InstantOrSorcery
-    }
-
-    fn filter(self) -> CastFilter {
-        match self {
-            Self::InstantOrSorcery => CastFilter::InstantSorcery,
-            Self::ArtifactWithAffinity => CastFilter::Artifact,
-        }
-    }
-}
-
 /// A source-independent right to commit one eligible spell from this exile batch.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PaidExileAllowance {
@@ -32,16 +13,10 @@ pub struct PaidExileAllowance {
     /// The original public exile incarnations, including any that have since left exile.
     pub objects: Vec<ObjectRef>,
     pub expiry: ExilePlayExpiry,
-    #[serde(skip_serializing_if = "ExileAllowanceKind::ordinary")]
-    pub kind: ExileAllowanceKind,
 }
 
 impl Game {
-    pub(super) fn grant_remembered_exile_spell_allowance(
-        &mut self,
-        item: &SpellView,
-        kind: ExileAllowanceKind,
-    ) {
+    pub(super) fn grant_remembered_exile_spell_allowance(&mut self, item: &SpellView) {
         let Some(source) = item.source else {
             return;
         };
@@ -51,10 +26,6 @@ impl Game {
             return;
         }
         let id = self.next_stack_id();
-        let expiry = match kind {
-            ExileAllowanceKind::InstantOrSorcery => ExilePlayExpiry::EndOfNextTurn,
-            ExileAllowanceKind::ArtifactWithAffinity => ExilePlayExpiry::Turn(self.state.turn),
-        };
         self.state
             .linked_choices
             .get_or_insert_default()
@@ -65,8 +36,7 @@ impl Game {
                 source: source.object,
                 player: item.controller,
                 objects,
-                expiry,
-                kind,
+                expiry: ExilePlayExpiry::EndOfNextTurn,
             });
     }
 
@@ -93,7 +63,9 @@ impl Game {
             return None;
         }
         let spell = face.definition(self.state.objects[object.card as usize].card)?;
-        if spell.is_land() || matches!(spell.effect(), Effect::Unsupported) {
+        if !CastFilter::InstantSorcery.matches(spell)
+            || matches!(spell.effect(), Effect::Unsupported)
+        {
             return None;
         }
         let grant = self
@@ -107,14 +79,12 @@ impl Game {
                     && grant.id == allowance
                     && grant.expiry.active(self.state.turn)
                     && grant.objects.contains(&object)
-                    && grant.kind.filter().matches(spell)
             })?;
         Some(LinkedExilePaidCast {
             source: grant.source,
             entry_counter: None,
             grants_flash: false,
             spend_any_mana: false,
-            artifact_affinity: grant.kind == ExileAllowanceKind::ArtifactWithAffinity,
             allowance: Some(grant.id),
         })
     }

@@ -43,6 +43,7 @@ pub enum ManaRestrictionView {
     CreatureSpell(CreatureType),
     EquipmentSpellOrEquip,
     CreatureActivation,
+    CreatureSpellsOrActivations,
     BattlefieldCreatureActivation,
     LandActivation,
     AbilityActivation,
@@ -226,6 +227,9 @@ impl Quality {
                     ManaRestrictionView::EquipmentSpellOrEquip
                 }
                 ManaRestriction::CreatureActivation => ManaRestrictionView::CreatureActivation,
+                ManaRestriction::CreatureSpellsOrActivations => {
+                    ManaRestrictionView::CreatureSpellsOrActivations
+                }
                 ManaRestriction::BattlefieldCreatureActivation => {
                     ManaRestrictionView::BattlefieldCreatureActivation
                 }
@@ -354,6 +358,13 @@ impl Quality {
             ManaRestrictionView::CreatureActivation => {
                 matches!(purpose, Purpose::Activation(facts) if facts.kinds & CREATURE_KIND != 0)
             }
+            ManaRestrictionView::CreatureSpellsOrActivations => match purpose {
+                Purpose::Spell(facts) => facts.kinds & CREATURE_KIND != 0,
+                Purpose::Activation(facts) => {
+                    facts.on_battlefield && facts.kinds & CREATURE_KIND != 0
+                }
+                _ => false,
+            },
             ManaRestrictionView::BattlefieldCreatureActivation => {
                 matches!(purpose, Purpose::Activation(facts)
                     if facts.on_battlefield && facts.kinds & CREATURE_KIND != 0)
@@ -568,7 +579,7 @@ impl From<DamageFacts> for Source {
             linked_mana_source: None,
             activation_object: None,
             activation_slot: None,
-            on_battlefield: false,
+            on_battlefield: facts.battlefield,
             equip: false,
         }
     }

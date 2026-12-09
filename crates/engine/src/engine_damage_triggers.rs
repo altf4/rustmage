@@ -142,6 +142,7 @@ impl Game {
                         DamageQualification::Counter => facts.counter,
                         DamageQualification::PlusOne => facts.plus_one,
                         DamageQualification::Modified => facts.modified,
+                        DamageQualification::Toxic => facts.toxic != 0,
                         DamageQualification::AllKinds(kinds) => facts.kinds & kinds == kinds,
                     }
             }
@@ -750,15 +751,21 @@ impl Game {
         }
     }
 
-    /// Observe hits after their results and before state-based actions. The
-    /// dealer may already be gone and always uses the snapshot from the event.
+    /// Observe hits after their results and before state-based actions.
+    /// The event preserves the exact dealer even if it has already left.
     pub(super) fn per_source_damage_received_triggers(&mut self, events: &[DamageEvent]) {
-        let condition = TriggerCondition::SelfDamagedBySource;
+        let observes = |condition: TriggerCondition| {
+            matches!(
+                condition.event(),
+                TriggerCondition::SelfDamagedBySource
+                    | TriggerCondition::SelfDamagedBySourceTrackController
+            )
+        };
         let has_printed_or_attached = self
             .state
             .damage_sources
             .iter()
-            .any(|&id| self.has_trigger(id, |ability| ability.condition.event() == condition));
+            .any(|&id| self.has_trigger(id, |ability| observes(ability.condition)));
         let grants: Vec<_> = self
             .state
             .temporary_abilities
@@ -766,10 +773,9 @@ impl Game {
             .flat_map(|rows| rows.iter().copied())
             .filter(|grant| {
                 (grant.permanent || grant.expires_turn == self.state.turn)
-                    && grant.granting_card.triggers()[usize::from(grant.ability)]
-                        .condition
-                        .event()
-                        == condition
+                    && observes(
+                        grant.granting_card.triggers()[usize::from(grant.ability)].condition,
+                    )
             })
             .collect();
         if !has_printed_or_attached && grants.is_empty() {
@@ -799,7 +805,7 @@ impl Game {
                     continue;
                 };
                 for (index, ability) in recipient.trigger_templates_from(grant.as_ref()) {
-                    if ability.condition.event() == condition {
+                    if observes(ability.condition) {
                         for &(dealer, amount) in dealers.values() {
                             self.queue_per_source_damage_received(
                                 &recipient, index, grant, dealer, amount,
@@ -846,6 +852,13 @@ impl Game {
         }
         let packet = self.state.pending_triggers.last_mut().unwrap();
         Self::bind_damage_dealer(packet, dealer);
+        if packet.triggered_ability().condition.event()
+            == TriggerCondition::SelfDamagedBySourceTrackController
+        {
+            // Keep the event player for historical consumers and let the exact
+            // event object refresh the dealer's last-known facts on departure.
+            packet.event_object.as_mut().unwrap().facts = EventObjectFacts::DamageActor(dealer);
+        }
         packet.damage_received = Some(Box::new(DamageReceivedView {
             recipient: recipient.reference,
             amount,

@@ -125,7 +125,6 @@ impl Game {
             discount,
             extra_reduction,
             self.spell_cost_subtypes(id),
-            self.announced_artifact_affinity(actor, id, definition),
         )
     }
 
@@ -141,19 +140,12 @@ impl Game {
         discount: ManaCost,
         extra_reduction: u64,
         subtypes: GrantedSubtypes,
-        artifact_affinity: bool,
     ) -> Option<ManaCost> {
         let raw = u64::from(base.generic)
             .checked_add(extra_generic)?
             .checked_add(self.spell_generic_tax(actor, id, definition))?;
-        let mut reduction = self.spell_reduction_with_subtypes(
-            actor,
-            id,
-            mana_value,
-            definition,
-            subtypes,
-            artifact_affinity,
-        );
+        let mut reduction =
+            self.spell_reduction_with_subtypes(actor, id, mana_value, definition, subtypes);
         reduction.generic = reduction
             .generic
             .saturating_add(u64::from(discount.generic))
@@ -615,33 +607,15 @@ impl Game {
             definition.fixed_mana_value(),
             definition,
             self.spell_cost_subtypes(id),
-            false,
         )
     }
 
-    pub(super) fn spell_cost_subtypes(&self, id: CardId) -> GrantedSubtypes {
+    fn spell_cost_subtypes(&self, id: CardId) -> GrantedSubtypes {
         let mut subtypes = GrantedSubtypes::default();
         if self.state.objects[id as usize].zone == Zone::Stack {
             subtypes.add_creature_types(self.cast_added_creature_types(self.object_ref(id)));
         }
         subtypes
-    }
-
-    pub(super) fn announced_artifact_affinity(
-        &self,
-        actor: Player,
-        id: CardId,
-        definition: Card,
-    ) -> bool {
-        self.state.announcing.as_ref().is_some_and(|a| {
-            a.item.controller == actor
-                && a.item.cast.is_some_and(|cast| cast.artifact_affinity)
-                && a.item.source.is_some_and(|source| {
-                    source.id == id
-                        && source.card == definition
-                        && source.object == self.object_ref(id)
-                })
-        })
     }
 
     fn spell_reduction_with_subtypes(
@@ -651,14 +625,10 @@ impl Game {
         mana_value: u64,
         definition: Card,
         subtypes: GrantedSubtypes,
-        artifact_affinity: bool,
     ) -> SpellCostReduction {
-        let affinity_grants = self
-            .affinity_grants(actor, definition)
-            .saturating_add(u64::from(artifact_affinity));
         if definition.cost_reductions().is_empty()
             && self.state.static_sources.is_empty()
-            && affinity_grants == 0
+            && self.affinity_grants(actor, definition) == 0
         {
             return SpellCostReduction {
                 generic: self.turn_spell_reduction(actor, definition, definition.kind_mask()),
@@ -666,25 +636,9 @@ impl Game {
             };
         }
         if let Some(world) = self.cast_departure(self.object_ref(id), actor) {
-            self.spell_reduction_in_world(
-                &world,
-                actor,
-                id,
-                mana_value,
-                definition,
-                subtypes,
-                affinity_grants,
-            )
+            self.spell_reduction_in_world(&world, actor, id, mana_value, definition, subtypes)
         } else {
-            self.spell_reduction_in_world(
-                self,
-                actor,
-                id,
-                mana_value,
-                definition,
-                subtypes,
-                affinity_grants,
-            )
+            self.spell_reduction_in_world(self, actor, id, mana_value, definition, subtypes)
         }
     }
 
@@ -695,7 +649,6 @@ impl Game {
         self.player_cast_grants_view(player.index())
             .map_or(0, |row| row.next_noncreature_artifact_affinity)
     }
-    #[allow(clippy::too_many_arguments)]
     fn spell_reduction_in_world<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -704,7 +657,6 @@ impl Game {
         mana_value: u64,
         definition: Card,
         subtypes: GrantedSubtypes,
-        affinity_grants: u64,
     ) -> SpellCostReduction {
         let recipient = world.object(id);
         let kinds = characteristic_layers::add_nonland_permanent_artifact(
@@ -887,6 +839,7 @@ impl Game {
             generic: self.turn_spell_reduction(actor, definition, kinds),
             ..SpellCostReduction::default()
         };
+        let affinity_grants = self.affinity_grants(actor, definition);
         if affinity_grants != 0 {
             let artifacts = (0..self.state.objects.len())
                 .map(|id| id as CardId)

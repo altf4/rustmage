@@ -20,6 +20,29 @@ pub(super) fn attached_controller_turn<W: ability_world::CharacteristicWorld + ?
         && world.reference(recipient.card) == recipient
         && object.controller == active
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn attached_creature_has_toxic<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    attachment_lki: Option<ObjectRef>,
+) -> bool {
+    let attachment = world.object(source.card);
+    let recipient =
+        if attachment.zone == Zone::Battlefield && world.reference(source.card) == source {
+            attachment.attached_to
+        } else {
+            attachment_lki
+        };
+    recipient.is_some_and(|recipient| {
+        world.reference(recipient.card) == recipient
+            && world.object(recipient.card).zone == Zone::Battlefield
+            && world.kinds(recipient.card) & 1 != 0
+            && characteristic_query::CharacteristicQuery::in_world(world)
+                .toxic_value(recipient.card)
+                != 0
+    })
+}
 /// Use the attacker's controller and exact attachment recipients. A grantor's
 /// controller need not be the controller of the creature it equips.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -301,7 +324,14 @@ impl Game {
         player: Player,
         source: ObjectRef,
         tapped: bool,
+        attachment_lki: Option<ObjectRef>,
     ) -> bool {
+        let guard_holds = |guard| match guard {
+            StepGuard::AttachedCreatureHasToxic => {
+                attached_creature_has_toxic(self, source, attachment_lki)
+            }
+            _ => self.step_guard(guard, player, source, tapped),
+        };
         match condition {
             TriggerCondition::InZone { event, .. }
             | TriggerCondition::When { event, .. }
@@ -313,15 +343,13 @@ impl Game {
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }
             | TriggerCondition::CreatureManaSpent { event, .. } => {
-                self.trigger_guards_hold(*event, player, source, tapped)
+                self.trigger_guards_hold(*event, player, source, tapped, attachment_lki)
             }
             TriggerCondition::InterveningIf { guard, event } => {
-                self.step_guard(guard, player, source, tapped)
-                    && self.trigger_guards_hold(*event, player, source, tapped)
+                guard_holds(guard)
+                    && self.trigger_guards_hold(*event, player, source, tapped, attachment_lki)
             }
-            TriggerCondition::AtStep { guard, .. } => {
-                self.step_guard(guard, player, source, tapped)
-            }
+            TriggerCondition::AtStep { guard, .. } => guard_holds(guard),
             _ => true,
         }
     }
@@ -413,6 +441,7 @@ impl Game {
                 item.controller,
                 source.object,
                 item.source_tapped,
+                item.source_attachment,
             );
         }
         if let TriggerCondition::InterveningIf {
@@ -440,6 +469,7 @@ impl Game {
                     item.controller,
                     source.object,
                     item.source_tapped,
+                    item.source_attachment,
                 );
         }
         self.trigger_guards_hold(
@@ -447,6 +477,7 @@ impl Game {
             item.controller,
             source.object,
             item.source_tapped,
+            item.source_attachment,
         )
     }
 
@@ -573,6 +604,9 @@ impl Game {
             }
             StepGuard::AttachedControllerTurn => {
                 return attached_controller_turn(world, source, self.state.active);
+            }
+            StepGuard::AttachedCreatureHasToxic => {
+                return attached_creature_has_toxic(world, source, None);
             }
             StepGuard::OtherControlledCreatureWithAttachedSubtype(subtype) => {
                 return other_controlled_creature_with_attached_subtype(

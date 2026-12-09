@@ -121,6 +121,7 @@ impl Game {
                             | TriggerCondition::SelfDamaged
                             | TriggerCondition::SelfDamagedAtLeast(_)
                             | TriggerCondition::SelfDamagedBySource
+                            | TriggerCondition::SelfDamagedBySourceTrackController
                             | TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent
                             | TriggerCondition::AttachedCreatureDamaged
                             | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget

@@ -2,6 +2,18 @@
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Card {
+    pub(super) fn spell_sacrifice_mana_value_x(self) -> bool {
+        self.additional_cost().is_some_and(|cost| {
+            matches!(
+                cost.kind,
+                EffectChoiceKind::SacrificeManaValue { value: None }
+            )
+        })
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn affine_x(value: AmountValue) -> Option<(u128, u128)> {
     match value {
         AmountValue::ChosenX => Some((1, 0)),
@@ -34,13 +46,76 @@ impl Announcement {
     }
 
     pub(super) fn nonmana_x(&self) -> bool {
-        matches!(self.item.kind, StackKind::ActivatedAbility { ability }
+        self.spell_sacrifice_mana_value_x()
+            || matches!(self.item.kind, StackKind::ActivatedAbility { ability }
             if self.item.source.expect("activation source").card.activation(ability).nonmana_x())
+    }
+
+    pub(super) fn spell_sacrifice_mana_value_x(&self) -> bool {
+        self.item.kind == StackKind::Spell
+            && self
+                .item
+                .source
+                .is_some_and(|source| source.card.spell_sacrifice_mana_value_x())
     }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn visit_spell_sacrifice_x(
+        &self,
+        a: &Announcement,
+        mut emit: impl FnMut(u32) -> bool,
+    ) -> bool {
+        // A mana ability can change control, end a copy or return a linked
+        // card. Keep both live and printed values, then require a complete
+        // funding witness in the projected payment world for each value.
+        let mut values = std::collections::BTreeSet::from([0]);
+        for (index, object) in self.state.objects.iter().enumerate() {
+            if object.zone == Zone::Outside {
+                continue;
+            }
+            let id = index as CardId;
+            for value in [
+                self.object_mana_value(id),
+                self.physical_definition(id).front_face().fixed_mana_value(),
+            ] {
+                if let Ok(value) = u32::try_from(value) {
+                    values.insert(value);
+                }
+            }
+        }
+        values.into_iter().any(|value| {
+            let mut proposal = a.clone();
+            proposal.item.x = Some(value);
+            self.capture_division(&mut proposal.item);
+            proposal.plan = self.target_spec(&proposal.item);
+            self.item_targets_available(&proposal.item, proposal.plan)
+                && proposal
+                    .cost_options()
+                    .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+                && emit(value)
+        })
+    }
+
+    pub(super) fn spell_sacrifice_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
+        let mut intervals: Vec<XInterval> = Vec::new();
+        self.visit_spell_sacrifice_x(a, |value| {
+            if let Some(last) = intervals.last_mut()
+                && last.maximum.checked_add(1) == Some(value)
+            {
+                last.maximum = value;
+            } else {
+                intervals.push(XInterval {
+                    minimum: value,
+                    maximum: value,
+                });
+            }
+            false
+        });
+        intervals
+    }
+
     pub(super) fn target_value_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!("activation X");

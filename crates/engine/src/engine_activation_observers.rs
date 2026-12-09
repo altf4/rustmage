@@ -154,6 +154,21 @@ impl Game {
         }
     }
 
+    pub(super) fn allow_source_loyalty_twice_if_returned(&mut self, item: &SpellView) {
+        if self.state.resolving.as_ref().unwrap().moved_count != Some(1) {
+            return;
+        }
+        let Some(source) = item.source else {
+            return;
+        };
+        let object = &mut self.state.objects[source.id as usize];
+        if object.generation == source.object.generation
+            && matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
+        {
+            object.loyalty_usage.enable_two(item.controller);
+        }
+    }
+
     pub(super) fn committed_activation_observers(&mut self, item: &SpellView) {
         self.commit_activation_use(item);
         self.committed_exhaust_activation(item);
@@ -172,7 +187,7 @@ impl Game {
                 && object.generation == identity.object.generation
                 && object.zone == source_zone
             {
-                object.loyalty_activated_this_turn = true;
+                object.loyalty_usage.record_use();
             }
         }
         if let StackKind::ActivatedAbility { ability } = item.kind

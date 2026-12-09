@@ -1,6 +1,7 @@
 //! Sparse, owned chronology for effects that must survive later ability removal.
 use super::*;
 use crate::cards::StaticAbilityFragment;
+use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -401,6 +402,32 @@ impl Game {
                 });
         }
     }
+    pub(super) fn grant_toxic_to_other_controlled_toxic_creatures(
+        &mut self,
+        item: &SpellView,
+        amount: u32,
+        duration: crate::cards::AnimationDuration,
+    ) {
+        let source = item.source.expect("toxic grant source").object;
+        let query = self.characteristic_query();
+        let ids: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == item.controller
+                    && self.object_ref(id) != source
+                    && query.kinds(id) & 1 != 0
+                    && query.toxic_value(id) != 0)
+                    .then_some(id)
+            })
+            .collect();
+        self.grant_toxic(&ids, source, amount, duration);
+    }
+
     pub(super) fn grant_toxic(
         &mut self,
         ids: &[CardId],

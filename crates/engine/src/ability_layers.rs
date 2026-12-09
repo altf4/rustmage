@@ -913,6 +913,10 @@ pub enum StaticAbilityFragment {
     RoomUnlockReduction(u32),
     /// Generic reduction for equip activations targeting this exact permanent.
     EquipTargetReduction(u32),
+    /// Generic reduction for a controlled Equipment's activation targeting this permanent.
+    EquipmentAbilityTargetReduction(u32),
+    /// Generic reduction for equip activations of other Equipment by this source's controller.
+    OtherEquipActivationReduction(u32),
     /// Optional replacement of the first equip activation's whole cost.
     FirstEquipZeroCost {
         condition: StatValue,

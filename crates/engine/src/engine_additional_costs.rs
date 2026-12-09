@@ -1462,6 +1462,7 @@ impl Game {
             }
             EffectChoiceKind::Blight(_)
             | EffectChoiceKind::BlightXCost
+            | EffectChoiceKind::DrawChosenCreatureToxic
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }

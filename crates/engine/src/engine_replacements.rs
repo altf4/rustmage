@@ -148,6 +148,7 @@ pub enum DamagePreventionKind {
     ProtectionSubtype,
     SourceLinkedDamage,
     ChosenSource(u64),
+    CombatSourceForTokens(u64),
     UntilNextTurn,
     ThisTurn,
     ControlledCreaturesThisTurn(u64),
@@ -551,6 +552,28 @@ struct TokenBatch {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TokenBatch {
+    fn fixed(
+        player: Player,
+        token: Card,
+        amount: u128,
+        tapped: bool,
+        completion: TokenCompletion,
+    ) -> Self {
+        Self {
+            first_this_turn: None,
+            optional: None,
+            recipes: Vec::new(),
+            player,
+            groups: vec![TokenGroupView {
+                token,
+                amount,
+                tapped,
+            }],
+            effect: true,
+            used: Vec::new(),
+            completion,
+        }
+    }
     fn copy(
         player: Player,
         recipe: CopyRecipe,
@@ -639,10 +662,18 @@ struct DamageBatch {
     damage_counters: Vec<(ObjectRef, Player, u64)>,
     damage_mills: Vec<(Player, u128)>,
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
+    prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
     used_preventions: Vec<(ObjectRef, DamagePreventionKind)>,
     ordered_event: bool,
     next: usize,
     used: Vec<DamageReplacementId>,
+}
+impl DamageBatch {
+    fn prevented_for_tokens_bytes(&self) -> usize {
+        self.prevented_for_tokens
+            .as_ref()
+            .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, u128)>())
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -846,6 +877,7 @@ impl ReplacementState {
                                 * std::mem::size_of::<(ObjectRef, Player, u64)>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
+                            + b.prevented_for_tokens_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
@@ -898,6 +930,7 @@ impl ReplacementState {
                                 * std::mem::size_of::<(ObjectRef, Player, u64)>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
+                            + b.prevented_for_tokens_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
@@ -2371,6 +2404,7 @@ impl Game {
             damage_counters: Vec::new(),
             damage_mills: Vec::new(),
             prevention_triggers: None,
+            prevented_for_tokens: None,
             used_preventions: Vec::new(),
             ordered_event: false,
             next: 0,
@@ -3869,20 +3903,8 @@ impl Game {
             return;
         }
 
-        let batch = TokenBatch {
-            first_this_turn: Some(first_this_turn),
-            optional: None,
-            recipes: Vec::new(),
-            player,
-            groups: vec![TokenGroupView {
-                token,
-                amount,
-                tapped,
-            }],
-            effect: true,
-            used: Vec::new(),
-            completion,
-        };
+        let mut batch = TokenBatch::fixed(player, token, amount, tapped, completion);
+        batch.first_this_turn = Some(first_this_turn);
         if !entry_required
             && self.state.replacements.is_none()
             && matches!(batch.completion, TokenCompletion::None)
@@ -4271,6 +4293,18 @@ impl Game {
                             state
                                 .work
                                 .push_front(Work::DamageCounters(batch.damage_counters));
+                        }
+                        if let Some(receipts) = batch.prevented_for_tokens {
+                            for (id, amount) in receipts.into_iter().rev() {
+                                let (player, token) = self.consume_combat_prevention(id);
+                                state.work.push_front(Work::Tokens(TokenBatch::fixed(
+                                    player,
+                                    token,
+                                    amount,
+                                    false,
+                                    TokenCompletion::None,
+                                )));
+                            }
                         }
                         let results = self.prepare_damage_results(&events);
                         let placements = self.wither_damage_counters(&events);
@@ -5102,8 +5136,26 @@ impl Game {
         } else {
             let event = &mut batch.events[batch.next];
             if self.damage_prevention_allowed(event) {
-                if let DamagePreventionKind::ChosenSource(id) = choice.kind {
-                    self.consume_source_prevention(id, event);
+                match choice.kind {
+                    DamagePreventionKind::ChosenSource(id) => {
+                        self.consume_source_prevention(id, event)
+                    }
+                    DamagePreventionKind::CombatSourceForTokens(id) => {
+                        let amount = u128::try_from(event.amount).expect("positive damage packet");
+                        let receipts = batch
+                            .prevented_for_tokens
+                            .get_or_insert_with(Default::default);
+                        if let Some((_, total)) =
+                            receipts.iter_mut().find(|(shield, _)| *shield == id)
+                        {
+                            *total = total
+                                .checked_add(amount)
+                                .capacity("prevented damage quantity exhausted");
+                        } else {
+                            receipts.push((id, amount));
+                        }
+                    }
+                    _ => (),
                 }
                 event.amount = 0;
             }

@@ -253,6 +253,12 @@ impl Game {
             return item.controller == player
                 && self.transformation_filter_matches(item, object, filter);
         }
+        if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].controller == player
+                && self.is_creature(object.card);
+        }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
             let card = &self.state.objects[object.card as usize];
             return card.zone == Zone::Battlefield
@@ -1319,7 +1325,8 @@ impl Game {
         &mut self,
         item: &SpellView,
         maximum: u32,
-        optional_mana_budget: Option<u64>,
+        mana_budget: u64,
+        optional: bool,
     ) -> bool {
         if maximum == 0 {
             return false;
@@ -1328,12 +1335,12 @@ impl Game {
             item,
             EffectChoiceKind::GraveyardCreatures {
                 maximum,
-                total_mana_value: optional_mana_budget.unwrap_or(u64::MAX),
+                total_mana_value: mana_budget,
             },
             PlayerSet::Controller,
             evidence::cost(0).filter,
             0,
-            optional_mana_budget.map(|_| 0),
+            optional.then_some(0),
             false,
             None,
         )
@@ -1491,10 +1498,15 @@ impl Game {
         let resolution = self.state.resolving.as_ref().unwrap();
         let item = &resolution.item;
         let player = item.controller;
-        let entry_counter = match resolution.program.get(resolution.pc.saturating_sub(1)) {
+        let instruction = resolution.program.get(resolution.pc.saturating_sub(1));
+        let entry_counter = match instruction {
             Some(Instruction::ChooseGraveyardReturnWithCounter(counter)) => Some((*counter, 1)),
             _ => None,
         };
+        let tapped = matches!(
+            instruction,
+            Some(Instruction::ChooseGraveyardCreatureReturnTappedAtMost(_))
+        );
         if matches!(
             choice.kind,
             EffectChoiceKind::ReturnUpToGraveyardToHand { .. }
@@ -1527,7 +1539,7 @@ impl Game {
                     && self.state.objects[r.card as usize].card.is_creature()
             })
             .map(|r| {
-                let mut movement = self.entry_move(r.card, Zone::Battlefield, false);
+                let mut movement = self.entry_move(r.card, Zone::Battlefield, tapped);
                 movement.controller = player;
                 movement.effect_counter = entry_counter;
                 movement
@@ -1982,6 +1994,7 @@ impl Game {
         if matches!(
             kind,
             EffectChoiceKind::ReturnToHandCounting
+                | EffectChoiceKind::ReturnCombatDamageContributor
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                 | EffectChoiceKind::TapAnyUntappedPermanents
@@ -2131,10 +2144,9 @@ impl Game {
                     PlayerSet::Controller,
                     "one exact graveyard return chooser"
                 );
-                assert_eq!(
-                    total_mana_value,
-                    u64::MAX,
-                    "exact count has no combined mana budget"
+                assert!(
+                    total_mana_value == u64::MAX || maximum == 1,
+                    "a mandatory multi-card choice cannot use a combined mana budget"
                 );
                 let count = u32::try_from(available.min(maximum as usize))
                     .capacity("choice count exhausted");
@@ -2610,6 +2622,17 @@ impl Game {
             if let Some(object) = selected {
                 self.turn_manifest_face_up(object, player);
             }
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
+            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let amount = choice.selected[controller.index()]
+                .first()
+                .map_or(0, |object| {
+                    self.characteristic_query().toxic_value(object.card)
+                });
+            self.state.resolving.as_mut().unwrap().choice = None;
+            self.draw_many(controller, u128::from(amount));
             return false;
         }
         if choice.kind == EffectChoiceKind::CloakFromHand {
@@ -3527,6 +3550,11 @@ impl Game {
             .collect();
         if !ids.is_empty() {
             let events = self.move_objects_raw(&ids, Zone::Hand);
+            if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
+                // The chosen return is a resolution cost (CR 118.11–12).
+                // A replacement can modify the move without undoing its payment.
+                self.state.resolving.as_mut().unwrap().moved_count = Some(ids.len() as u64);
+            }
             if matches!(
                 choice.kind,
                 EffectChoiceKind::ReturnToHandCounting

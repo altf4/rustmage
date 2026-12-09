@@ -95,6 +95,179 @@ fn passes(game: &mut Game) {
     act(game, Action::Pass);
 }
 
+fn resolve_x(game: &mut Game, spell: CardId, x: u32) {
+    act(game, Action::AnnounceCast { card: spell });
+    act(game, Action::ChooseX { value: x });
+    pay(game);
+    if matches!(game.state.pending, Pending::CastCosts { .. }) {
+        choose(game, |action| {
+            matches!(action, Action::ChooseCastCost { .. })
+        });
+    }
+    passes(game);
+}
+
+#[test]
+fn portent_can_assign_two_creature_cards_to_different_effective_types() {
+    let _rules = fixture_rules::activate(&[(named("Candy Trail"), &MYCOSYNTH)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+        let hidden = put(&mut game, player, "Shock", Zone::Library);
+        let giant = put(&mut game, player, "Hill Giant", Zone::Library);
+        let bear = put(&mut game, player, "Grizzly Bears", Zone::Library);
+        let spell = put(&mut game, player, "Portent of Calamity", Zone::Hand);
+        let mut absent = game.clone();
+        absent.move_object(source, Zone::Exile);
+
+        resolve_x(&mut game, spell, 2);
+        let visible = game.observe(player.other()).library_selection.unwrap();
+        assert!(visible.public);
+        assert_eq!(visible.remaining.len(), 2);
+        assert!(visible.remaining.iter().all(|view| view.kinds & 17 == 17));
+        assert!(
+            !game
+                .observe(player.other())
+                .objects
+                .iter()
+                .any(|o| o.id == hidden)
+        );
+
+        act(&mut game, Action::SelectLibrary { card: bear });
+        let second = Action::SelectLibrary { card: giant };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == second)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, second);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        act(&mut game, Action::FinishLibrarySelection);
+        assert_eq!(game.object_view(bear).zone, Zone::Hand);
+        assert_eq!(game.object_view(giant).zone, Zone::Hand);
+
+        resolve_x(&mut absent, spell, 2);
+        act(&mut absent, Action::SelectLibrary { card: bear });
+        reject(&mut absent, Action::SelectLibrary { card: giant });
+        act(&mut absent, Action::FinishLibrarySelection);
+        assert_eq!(absent.object_view(bear).zone, Zone::Hand);
+        assert_eq!(absent.object_view(giant).zone, Zone::Graveyard);
+    }
+}
+
+const fn private_artifact_look(look: LibraryLook) -> LibrarySelectionEffect {
+    LibrarySelectionEffect {
+        spec: LibrarySelectionSpec {
+            look: 0,
+            count: LibrarySelectionCount::Fixed(1),
+            filter: LibrarySelectionFilter::Kinds(16),
+            optional: true,
+            reveal: false,
+            remainder: LibraryRemainder::Keep,
+        },
+        look,
+        destination: LibraryPickDestination::Hand,
+        public: false,
+        maximum_mana_value: None,
+    }
+}
+
+#[test]
+fn private_library_looks_stop_at_effective_artifact_kinds() {
+    const UNTIL_FIRST: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::SelectLibraryTo(private_artifact_look(
+                LibraryLook::UntilKinds(16),
+            ))],
+        ),
+        ..CardRules::EMPTY
+    };
+    const UNTIL_FIXED_COUNT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::SelectLibraryTo(private_artifact_look(
+                LibraryLook::UntilKindsCount {
+                    kinds: 16,
+                    count: 2,
+                },
+            ))],
+        ),
+        ..CardRules::EMPTY
+    };
+    const UNTIL_DYNAMIC_COUNT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::SelectLibraryTo(private_artifact_look(
+                LibraryLook::UntilCount {
+                    kinds: 16,
+                    amount: AmountValue::Fixed(2),
+                },
+            ))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let opt = named("Opt");
+    for (rules, expected) in [
+        (&UNTIL_FIRST, 2),
+        (&UNTIL_FIXED_COUNT, 4),
+        (&UNTIL_DYNAMIC_COUNT, 4),
+    ] {
+        let _rules = fixture_rules::activate(&[(named("Candy Trail"), &MYCOSYNTH), (opt, rules)]);
+        let player = Player::P0;
+        let mut game = scenario(player);
+        put(&mut game, player, "Candy Trail", Zone::Battlefield);
+        put(&mut game, player, "Forest", Zone::Library);
+        put(&mut game, player, "Bear Cub", Zone::Library);
+        put(&mut game, player, "Shock", Zone::Library);
+        let first = put(&mut game, player, "Grizzly Bears", Zone::Library);
+        put(&mut game, player, "Island", Zone::Library);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        cast(&mut game, spell, None);
+        passes(&mut game);
+
+        let choice = game.observe(player).library_selection.unwrap();
+        assert_eq!(choice.remaining.len(), expected);
+        assert!(choice.candidates.contains(&game.object_ref(first)));
+        let opponent = game.observe(player.other());
+        assert!(opponent.library_selection.is_none());
+        assert!(opponent.objects.iter().all(|object| object.id != first));
+        act(&mut game, Action::SelectLibrary { card: first });
+        act(&mut game, Action::FinishLibrarySelection);
+        assert_eq!(game.object_view(first).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn current_graveyard_kinds_drive_return_and_card_type_counts() {
+    let _rules = fixture_rules::activate(&[(named("Candy Trail"), &MYCOSYNTH)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+    put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    let arena = put(&mut game, player, "Phyrexian Arena", Zone::Graveyard);
+    let opposing_arena = put(
+        &mut game,
+        player.other(),
+        "Phyrexian Arena",
+        Zone::Graveyard,
+    );
+    let tarmogoyf = put(&mut game, player.other(), "Tarmogoyf", Zone::Battlefield);
+    let spell = put(&mut game, player, "Fix What's Broken", Zone::Hand);
+    assert_eq!(stats(&game, tarmogoyf), (3, 4));
+    let mut absent = game.clone();
+    absent.move_object(source, Zone::Exile);
+    assert_eq!(stats(&absent, tarmogoyf), (2, 3));
+
+    resolve_x(&mut game, spell, 3);
+    assert_eq!(game.object_view(arena).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(opposing_arena).zone, Zone::Graveyard);
+    resolve_x(&mut absent, spell, 3);
+    assert_eq!(absent.object_view(arena).zone, Zone::Graveyard);
+}
+
 #[test]
 fn artifact_search_uses_owned_private_types_without_disclosing_them_to_opponent() {
     let _rules =

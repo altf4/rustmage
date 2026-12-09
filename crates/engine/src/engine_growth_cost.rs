@@ -79,7 +79,7 @@ impl Game {
                 || (!ability.declares_target_value_x()
                     && !self.targets_available(ability.targets, actor, source))
                 || !self
-                    .activation_mana_costs(card, object.card, index, 0)
+                    .activation_mana_costs(actor, card, object.card, index, 0)
                     .any(|cost| {
                         self.initial_activation_target_fundable(
                             FundingGoal {
@@ -254,7 +254,7 @@ impl Game {
                     || (!ability.declares_target_value_x()
                         && !self.targets_available(ability.targets, actor, source))
                     || !self
-                        .activation_mana_costs(card, giver.card, index, 0)
+                        .activation_mana_costs(actor, card, giver.card, index, 0)
                         .any(|cost| {
                             self.initial_activation_target_fundable(
                                 FundingGoal {

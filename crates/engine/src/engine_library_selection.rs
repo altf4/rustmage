@@ -62,6 +62,9 @@ impl LibraryPickDestination {
             Self::MayEnterBattlefieldOnOwnTurn | Self::MayEnterBattlefield { .. }
         )
     }
+    fn offers_common_destination(self) -> bool {
+        matches!(self, Self::HandOrBattlefieldAtAmount { .. })
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -142,6 +145,9 @@ impl Game {
             }
             LibrarySelectionFilter::Legendary => {
                 ability_world::CharacteristicWorld::legendary(self, id)
+            }
+            LibrarySelectionFilter::Nonlegendary => {
+                !ability_world::CharacteristicWorld::legendary(self, id)
             }
             LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
             LibrarySelectionFilter::HasX => c.x_symbols() > 0,
@@ -360,6 +366,16 @@ impl Game {
         );
         let spec = effect.spec;
         let chooser = item.controller;
+        let chosen_type = self.source_chosen_creature_type(item);
+        let strict_bound = match effect.look {
+            LibraryLook::UntilMatchBelowManaValue { bound, .. } => {
+                Some(self.item_amount(bound, item))
+            }
+            _ => None,
+        };
+        let within_strict_bound = |game: &Self, id| {
+            strict_bound.is_none_or(|bound| u128::from(game.object_mana_value(id)) < bound)
+        };
         let limit = match effect.look {
             LibraryLook::Fixed(n) => usize::from(n),
             LibraryLook::Amount(value) => {
@@ -378,12 +394,10 @@ impl Game {
                         .rev()
                         .filter(|&&id| self.state.objects[id as usize].is_card())
                         .position(|&id| {
-                            let card = self.state.objects[id as usize].card;
+                            let current_kinds = self.current_kinds(id);
                             let matches = match effect.look {
-                                LibraryLook::UntilCount { kinds, .. } => {
-                                    card.kind_mask() & kinds != 0
-                                }
-                                _ => !card.is_land(),
+                                LibraryLook::UntilCount { kinds, .. } => current_kinds & kinds != 0,
+                                _ => current_kinds & 2 == 0,
                             };
                             if matches {
                                 count += 1;
@@ -403,29 +417,29 @@ impl Game {
                         .rev()
                         .filter(|&&id| self.state.objects[id as usize].is_card())
                         .enumerate()
-                        .filter(|(_, id)| {
-                            self.state.objects[**id as usize].card.kind_mask() & kinds != 0
-                        })
+                        .filter(|(_, id)| self.current_kinds(**id) & kinds != 0)
                         .nth(usize::from(count - 1))
                         .map_or(usize::MAX, |(at, _)| at + 1)
                 }
             }
-            LibraryLook::UntilMatch(filter) => {
-                let chosen_type = self.source_chosen_creature_type(item);
-                self.state.players[owner.index()]
-                    .library
-                    .iter()
-                    .rev()
-                    .filter(|&&id| self.state.objects[id as usize].is_card())
-                    .position(|&id| self.library_selection_matches(filter, id, chosen_type))
-                    .map_or(usize::MAX, |at| at + 1)
-            }
+            LibraryLook::UntilMatch(filter)
+            | LibraryLook::UntilMatchBelowManaValue { filter, .. } => self.state.players
+                [owner.index()]
+            .library
+            .iter()
+            .rev()
+            .filter(|&&id| self.state.objects[id as usize].is_card())
+            .position(|&id| {
+                within_strict_bound(self, id)
+                    && self.library_selection_matches(filter, id, chosen_type)
+            })
+            .map_or(usize::MAX, |at| at + 1),
             LibraryLook::UntilKinds(kinds) => self.state.players[owner.index()]
                 .library
                 .iter()
                 .rev()
                 .filter(|&&id| self.state.objects[id as usize].is_card())
-                .position(|&id| self.state.objects[id as usize].card.kind_mask() & kinds != 0)
+                .position(|&id| self.current_kinds(id) & kinds != 0)
                 .map_or(usize::MAX, |at| at + 1),
         };
         if spec.remainder == LibraryRemainder::OneToGraveyardThenLastToBottom {
@@ -464,18 +478,24 @@ impl Game {
             .iter()
             .copied()
             .filter(|r| {
-                self.library_selection_matches(
-                    spec.filter,
-                    r.card,
-                    self.source_chosen_creature_type(item),
-                ) && match spec.count {
-                    LibrarySelectionCount::DistinctCardTypes(kinds) => {
-                        self.state.objects[r.card as usize].card.kind_mask() & kinds != 0
+                within_strict_bound(self, r.card)
+                    && self.library_selection_matches(spec.filter, r.card, chosen_type)
+                    && match effect.look {
+                        LibraryLook::UntilMatchBelowManaValue { filter, .. } => {
+                            self.library_selection_matches(filter, r.card, chosen_type)
+                        }
+                        _ => true,
                     }
-                    _ => true,
-                } && maximum_mana_value.is_none_or(|max| {
-                    u128::from(self.state.objects[r.card as usize].card.fixed_mana_value()) <= max
-                })
+                    && match spec.count {
+                        LibrarySelectionCount::DistinctCardTypes(kinds) => {
+                            self.current_kinds(r.card) & kinds != 0
+                        }
+                        _ => true,
+                    }
+                    && maximum_mana_value.is_none_or(|max| {
+                        u128::from(self.state.objects[r.card as usize].card.fixed_mana_value())
+                            <= max
+                    })
             })
             .collect();
         let destination = match effect.destination {
@@ -488,6 +508,17 @@ impl Game {
                         <= maximum
                 }) {
                     LibraryPickDestination::Battlefield
+                } else {
+                    LibraryPickDestination::Hand
+                }
+            }
+            LibraryPickDestination::HandOrBattlefieldAtAmount { value, minimum } => {
+                assert!(
+                    effect.public && spec.reveal,
+                    "common destination after a public reveal"
+                );
+                if self.item_amount(value, item) >= minimum {
+                    effect.destination
                 } else {
                     LibraryPickDestination::Hand
                 }
@@ -522,10 +553,7 @@ impl Game {
             LibrarySelectionCount::ControlledColors => {
                 available_colors.unwrap().count_ones() as usize
             }
-            LibrarySelectionCount::DistinctCardTypes(kinds) => {
-                assert!(spec.optional, "type slots are an up-to selection");
-                kinds.count_ones() as usize
-            }
+            LibrarySelectionCount::DistinctCardTypes(kinds) => kinds.count_ones() as usize,
             LibrarySelectionCount::DistinctPower => {
                 assert!(spec.optional, "distinct powers are an up-to selection");
                 let query = self.characteristic_query();
@@ -570,7 +598,13 @@ impl Game {
             }
         };
         let maximum = requested.min(eligible.len());
-        let minimum = if spec.optional { 0 } else { maximum };
+        let minimum = if spec.optional {
+            0
+        } else if matches!(spec.count, LibrarySelectionCount::DistinctCardTypes(_)) {
+            maximum.min(1)
+        } else {
+            maximum
+        };
         self.state.resolving.as_mut().unwrap().selection = Some(Box::new(LibrarySelection {
             alternating: None,
             top_land: None,
@@ -593,6 +627,7 @@ impl Game {
                     LibraryLook::UntilKinds(_)
                         | LibraryLook::UntilKindsCount { .. }
                         | LibraryLook::UntilMatch(_)
+                        | LibraryLook::UntilMatchBelowManaValue { .. }
                 ),
             public: effect.public,
             entering: false,
@@ -797,9 +832,7 @@ impl Game {
                     .selected
                     .iter()
                     .chain(std::iter::once(&object))
-                    .map(|reference| {
-                        self.state.objects[reference.card as usize].card.kind_mask() & kinds
-                    })
+                    .map(|reference| self.current_kinds(reference.card) & kinds)
                     .collect();
                 card_type_assignment::distinct_type_assignment(&masks)
             }
@@ -923,6 +956,16 @@ impl Game {
             self.state.pending = Pending::EffectLibrarySelection { player: chooser };
             return true;
         }
+        if f.destination.offers_common_destination() {
+            if !f.selected.is_empty() {
+                self.state.pending = Pending::EffectOptional {
+                    player: chooser,
+                    skip_to: resolution.pc,
+                };
+                return true;
+            }
+            f.destination = LibraryPickDestination::Hand;
+        }
         if f.destination.offers_optional_entry() {
             if let Some(&selected) = f.selected.first() {
                 let owner = f.owner;
@@ -992,11 +1035,20 @@ impl Game {
             .resolving
             .as_mut()
             .and_then(|resolution| resolution.selection.as_mut())
-            .filter(|frame| frame.destination.offers_optional_entry())
+            .filter(|frame| {
+                frame.destination.offers_optional_entry()
+                    || frame.destination.offers_common_destination()
+            })
         else {
             return false;
         };
-        if accept {
+        if frame.destination.offers_common_destination() {
+            frame.destination = if accept {
+                LibraryPickDestination::Battlefield
+            } else {
+                LibraryPickDestination::Hand
+            };
+        } else if accept {
             let (keywords, follow_public_redirect) = match frame.destination {
                 LibraryPickDestination::MayEnterBattlefieldOnOwnTurn => (Keywords::NONE, false),
                 LibraryPickDestination::MayEnterBattlefield { keywords, .. } => (keywords, true),
@@ -1672,6 +1724,9 @@ impl Game {
                     "may_enter_battlefield_on_own_turn"
                 }
                 LibraryPickDestination::MayEnterBattlefield { .. } => "may_enter_battlefield",
+                LibraryPickDestination::HandOrBattlefieldAtAmount { .. } => {
+                    "choose_hand_or_battlefield"
+                }
                 LibraryPickDestination::Hand => "hand",
                 LibraryPickDestination::Graveyard => "graveyard",
                 LibraryPickDestination::Battlefield => "battlefield",

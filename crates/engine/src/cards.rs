@@ -71,6 +71,8 @@ pub struct CopyExceptions {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub add_zombie_subtype: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub add_spirit_subtype: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub remove_legendary: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shapeshifter_rogue: bool,
@@ -128,6 +130,7 @@ impl CopyExceptions {
         add_hero_subtype: false,
         add_coward_subtype: false,
         add_zombie_subtype: false,
+        add_spirit_subtype: false,
         remove_legendary: false,
         shapeshifter_rogue: false,
         bird: false,
@@ -210,6 +213,7 @@ impl CopyExceptions {
             add_hero_subtype: self.add_hero_subtype || other.add_hero_subtype,
             add_coward_subtype: self.add_coward_subtype || other.add_coward_subtype,
             add_zombie_subtype: self.add_zombie_subtype || other.add_zombie_subtype,
+            add_spirit_subtype: self.add_spirit_subtype || other.add_spirit_subtype,
             remove_legendary: self.remove_legendary || other.remove_legendary,
             shapeshifter_rogue: self.shapeshifter_rogue || other.shapeshifter_rogue,
             bird: self.bird || other.bird,
@@ -571,6 +575,8 @@ pub enum TargetPredicate {
     ManaValueAtMostLifeGained,
     /// Compare against the exact ability source's live or last-known battlefield power.
     ManaValueLessThanSourcePower,
+    /// Compare against the exact source's live or last-known counter count.
+    ManaValueLessThanSourceCounter(CounterKind),
     /// Compare with the exact entering or departing object named by the trigger.
     /// When required, exclude the same physical card even after its zone change.
     ManaValueLessThanEvent {
@@ -624,6 +630,8 @@ pub enum TargetPredicate {
     ColorCount(ColorCount),
     Keyword(Keywords),
     WithoutKeyword(Keywords),
+    /// The exact battlefield object has a positive effective toxic value.
+    HasToxic,
     Kinds(u16),
     WithoutKinds(u16),
     WithoutSubtype(&'static str),
@@ -701,37 +709,40 @@ pub enum TargetPlan {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetPlan {
     pub(crate) fn reads_source_creature_type(self) -> bool {
-        self.reads_target_predicate(|predicate| {
+        self.visit_target_predicates(|predicate| {
             predicate == TargetPredicate::SourceChosenCreatureType
         })
     }
     pub(crate) fn reads_event_mana_value(self) -> bool {
-        self.reads_target_predicate(|predicate| {
+        self.visit_target_predicates(|predicate| {
             matches!(predicate, TargetPredicate::ManaValueLessThanEvent { .. })
         })
     }
     pub(crate) fn reads_source_power(self) -> bool {
-        self.reads_target_predicate(|predicate| {
+        self.visit_target_predicates(|predicate| {
             predicate == TargetPredicate::ManaValueLessThanSourcePower
         })
     }
-    fn reads_target_predicate(self, matches: impl Fn(TargetPredicate) -> bool + Copy) -> bool {
-        fn reads(rule: TargetRule, matches: impl Fn(TargetPredicate) -> bool + Copy) -> bool {
+    pub(crate) fn visit_target_predicates(
+        self,
+        mut visit: impl FnMut(TargetPredicate) -> bool,
+    ) -> bool {
+        fn reads(rule: TargetRule, visit: &mut impl FnMut(TargetPredicate) -> bool) -> bool {
             match rule {
                 TargetRule::Filtered { base, predicate } => {
-                    matches(*predicate) || reads(*base, matches)
+                    visit(*predicate) || reads(*base, visit)
                 }
                 TargetRule::Grouped { base, .. }
                 | TargetRule::OtherThanEventObject { base, .. }
                 | TargetRule::ManaValueExactly { base, .. }
-                | TargetRule::ManaValueAtMost { base, .. } => reads(*base, matches),
-                TargetRule::Union(rules) => rules.iter().copied().any(|rule| reads(rule, matches)),
+                | TargetRule::ManaValueAtMost { base, .. } => reads(*base, visit),
+                TargetRule::Union(rules) => rules.iter().copied().any(|rule| reads(rule, visit)),
                 _ => false,
             }
         }
         match self {
-            Self::Single(spec) => reads(spec.rule, matches),
-            Self::Groups(groups) => groups.iter().any(|spec| reads(spec.rule, matches)),
+            Self::Single(spec) => reads(spec.rule, &mut visit),
+            Self::Groups(groups) => groups.iter().any(|spec| reads(spec.rule, &mut visit)),
         }
     }
     pub const NONE: Self = Self::Single(TargetSpec::NONE);
@@ -1117,6 +1128,7 @@ pub enum ManaRestriction {
     ChosenCreatureSpell,
     EquipmentSpellOrEquip,
     CreatureActivation,
+    CreatureSpellsOrActivations,
     /// Only abilities of creature permanents on the battlefield.
     BattlefieldCreatureActivation,
     /// Only costs of activating an ability whose source is a land.
@@ -1392,6 +1404,7 @@ pub enum LibraryRemainder {
 pub enum LibrarySelectionFilter {
     SourceChosenCreatureType,
     Legendary,
+    Nonlegendary,
     /// The physical card has a second full face, including a modal double-faced card.
     DoubleFaced,
     HasX,
@@ -1469,6 +1482,11 @@ pub enum LibraryPickDestination {
         maximum_mana_value: u64,
         keywords: Keywords,
     },
+    /// Choose one common destination for the selected group at the threshold.
+    HandOrBattlefieldAtAmount {
+        value: AmountValue,
+        minimum: u128,
+    },
     BattlefieldTapped,
     BattlefieldTappedAttacking,
     Cloak,
@@ -1494,6 +1512,11 @@ pub enum LibraryLook {
     UntilKinds(u16),
     /// Include the first matching card in the looked group or the entire library on a miss.
     UntilMatch(LibrarySelectionFilter),
+    /// Stop at the first matching card with mana value strictly below the sampled bound.
+    UntilMatchBelowManaValue {
+        filter: LibrarySelectionFilter,
+        bound: AmountValue,
+    },
     UntilKindsCount {
         kinds: u16,
         count: u16,
@@ -1507,6 +1530,28 @@ pub struct LibrarySelectionEffect {
     pub destination: LibraryPickDestination,
     pub public: bool,
     pub maximum_mana_value: Option<AmountValue>,
+}
+
+impl LibrarySelectionEffect {
+    pub(crate) fn sampled_amounts(self) -> impl Iterator<Item = AmountValue> {
+        let look = match self.look {
+            LibraryLook::Amount(amount)
+            | LibraryLook::UntilNonlandCount(amount)
+            | LibraryLook::UntilCount { amount, .. }
+            | LibraryLook::UntilMatchBelowManaValue { bound: amount, .. } => Some(amount),
+            _ => None,
+        };
+        let destination = match self.destination {
+            LibraryPickDestination::BattlefieldIfManaValueAtMostElseHand(amount)
+            | LibraryPickDestination::HandOrBattlefieldAtAmount { value: amount, .. } => {
+                Some(amount)
+            }
+            _ => None,
+        };
+        [look, destination, self.maximum_mana_value]
+            .into_iter()
+            .flatten()
+    }
 }
 
 /// Fixed qualities admitted by library-search instructions.
@@ -1688,6 +1733,8 @@ pub enum SaddleRiderEffect {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum EffectChoiceKind {
+    /// Choose one controlled creature and draw equal to its effective toxic total.
+    DrawChosenCreatureToxic,
     /// Choose two controlled creatures, or as many as possible.
     PowerDifferenceBoost,
     /// Assign one counter per choice to an eligible permanent, allowing repeat assignments.
@@ -2855,6 +2902,11 @@ pub enum Instruction {
         amount: u32,
         duration: AnimationDuration,
     },
+    /// Sample other controlled creatures with toxic, then give that cohort more toxic.
+    GrantToxicToOtherControlledToxicCreatures {
+        amount: u32,
+        duration: AnimationDuration,
+    },
     /// Grant hexproof from the chosen color to the exact subjects until cleanup.
     GrantChosenColorHexproof(Subject),
     /// This turn the exact subjects cannot be blocked by creatures of the chosen color.
@@ -2909,6 +2961,7 @@ pub enum Instruction {
         amount: AmountValue,
     },
     DrawIfTargetController,
+    DrawChosenCreatureToxic,
     /// Draw for the target's controller if it was not attacking at resolution.
     DrawTargetControllerIfNotAttacking,
     /// Use the target controller and damage history captured at resolution start.
@@ -3098,8 +3151,6 @@ pub enum Instruction {
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
     /// exiles through the end of the controller's next turn.
     GrantRememberedExileSpellAllowance,
-    /// Allow one artifact spell with added affinity from the remembered exiles this turn.
-    GrantRememberedArtifactAffinityAllowance,
     /// Allow playing the preceding exact exile results with any type of mana until
     /// your next end step begins.
     GrantExiledResultFlexiblePlayUntilNextEndStep,
@@ -3679,6 +3730,8 @@ pub enum Instruction {
     PreventNextChosenSourceDamage {
         ability: u16,
     },
+    /// Replace an exact target's next combat damage to players this combat and create that many tokens.
+    PreventNextTargetCombatDamageToPlayersForTokens(Card),
     /// Copy a chosen card from the trigger's exact exile batch onto its token target.
     CopyChosenExiledTriggerCreature,
     /// The resolving controller ignores the legend rule for the rest of this turn.
@@ -3783,6 +3836,8 @@ pub enum Instruction {
     },
     AttachReflexiveSubjects,
     GrantEquippedAttackers(Keywords),
+    /// Grant these keywords through cleanup to the currently equipped creatures you control.
+    GrantControlledEquippedCreatures(Keywords),
     CreateRoleReflexive {
         token: Card,
         ability: u16,
@@ -4034,11 +4089,23 @@ pub enum Instruction {
     ExileGraveyardTargetCopyWithNextEndStepSacrifice {
         keywords: Keywords,
     },
+    /// Exile the exact graveyard target, copy it as a token, and schedule its exile.
+    ExileGraveyardTargetCopyWithNextEndStepExile {
+        keywords: Keywords,
+        ability: u16,
+    },
     /// Exile the exact creature card, then copy it only if it actually reached exile.
     ExileAndCopyCreatureAs {
         base: (i16, i16),
         color: ChoiceColor,
         subtype: &'static str,
+    },
+    /// Exile the exact permanent, remembering a 1/1 white flying Spirit copy if it was not an Aura.
+    ExileTargetRememberSpiritCopy,
+    /// Optionally pay both life and exile of the exact death arrival, then copy its battlefield recipe.
+    MayPayLifeExileDeathAndCopy {
+        life: u16,
+        exceptions: &'static CopyExceptions,
     },
     ExileOtherNightmares,
     DamageDivided {
@@ -4169,6 +4236,8 @@ pub enum Instruction {
     DestroyTargetsAtMostManaValue(AmountValue),
     /// Record 1 if this destroys a token or a permanent you controlled, otherwise 0.
     DestroyThenRememberControlledOrToken,
+    /// Destroy the target and remember whether it was controlled by the resolver, regardless of the outcome.
+    DestroyThenRememberIfControlled,
     /// Reward once if an actual destruction included a creature controlled by this packet.
     DestroyTargetsThenSourceCountersIfOwnCreature {
         kind: CounterKind,
@@ -4213,6 +4282,8 @@ pub enum Instruction {
         requirement: CombatRequirement,
         duration: CombatRequirementDuration,
     },
+    /// The exact targets must attack a player if able until your next turn.
+    RequireTargetsAttackPlayerUntilNextTurn,
     /// The exact targets cannot be blocked by creatures with this power or greater this turn.
     RestrictBlockerPower {
         group: u16,
@@ -4568,6 +4639,8 @@ pub enum Instruction {
     },
     /// Choose exactly this many of your graveyard creature cards, or all if fewer.
     ChooseGraveyardReturnCount(AmountValue),
+    /// If possible, choose one creature card within the sampled mana value to return tapped.
+    ChooseGraveyardCreatureReturnTappedAtMost(AmountValue),
     /// Choose one of your graveyard creature cards to return with an entry counter.
     ChooseGraveyardReturnWithCounter(CounterKind),
     /// Put one creature card from either graveyard onto the battlefield under your control.
@@ -5041,6 +5114,7 @@ pub enum Instruction {
         ability: u16,
     },
     AttachSourceToEntering,
+    AttachTargetEquipmentToEntering,
     UnattachEventObject,
     ExileAttached,
     /// One optional nontargeting Equipment attachment to the selected target group.
@@ -5061,10 +5135,19 @@ pub enum Instruction {
     MayDestroyAttachedEquipment {
         recipient: u16,
     },
+    MayIfTargetIsEquipped {
+        group: u16,
+        skip: usize,
+    },
+    DestroyAllEquipmentAttachedToTarget {
+        group: u16,
+    },
     /// Attach one surviving Equipment that was attached to the exact sacrificed source.
     AttachPriorSourceEquipment {
         recipient: u16,
     },
+    /// Attach every eligible Equipment from the exact event subject to the source.
+    AttachEventEquipmentToSource,
     /// Choose a legal creature of this subtype, then one Equipment from the reflexive event.
     MayAttachReflexiveEquipment {
         recipient_subtype: &'static str,
@@ -5956,6 +6039,7 @@ pub enum Instruction {
     /// Freeze all tokens controlled now as the recipients of this grant.
     GrantControlledTokenKeywordsUntilNextTurn(Keywords),
     /// Freeze current creatures controlled by the selected players until cleanup.
+    DoublePlayerCreatureStats(PlayerSet),
     GrowPlayerCreatures {
         players: PlayerSet,
         power: i32,
@@ -6045,6 +6129,8 @@ pub enum Instruction {
     ReturnToHand,
     /// Optionally return one surviving exact contributor from this combat damage cohort.
     MayReturnCombatDamageContributor,
+    /// Following a contributor return choice, raise the exact source's limit to two.
+    AllowSourceLoyaltyTwiceIfReturned,
     /// Return selected permanents, skipping a following block if none actually return.
     ReturnToHandOrSkip {
         skip: usize,
@@ -6058,6 +6144,8 @@ pub enum Instruction {
     DestroyTargetsRememberCopies {
         minimum_x: u32,
     },
+    /// Create the remembered token copies together.
+    CreateRememberedCopies,
     /// Create the remembered token copies together and grant keywords to the actual entrants.
     CreateRememberedCopiesThenCleanup {
         keywords: Keywords,
@@ -6175,6 +6263,8 @@ pub enum Instruction {
     GainControlWhileEventAuraAttached,
     /// Linked control plus combat prohibition, ending irreversibly when source control is lost.
     GainControlAndPreventCombatWhileSourceControlled,
+    /// Exact target restriction that ends as the resolving controller's next turn starts.
+    PreventTargetAttackAndBlockUntilNextTurn,
     RemoveTargetAbilitiesUntilSourceLeaves,
     MakeTargetsTreasureWhileSourceRemains,
     /// Replace the exact recipients' types and abilities for their battlefield incarnation.
@@ -6596,6 +6686,10 @@ pub enum Instruction {
     MayIfAttachmentEventLive {
         skip: usize,
     },
+    /// Offer the block when event Equipment can attach to the exact source.
+    MayIfEventEquipmentCanAttach {
+        skip: usize,
+    },
     MayIfCombatDamageDealerOnBattlefield {
         skip: usize,
     },
@@ -6669,6 +6763,7 @@ pub enum LiveStatRecipients {
         enchanted_by_controller: bool,
     },
     OtherColoredCreaturesYouControl(ChoiceColor),
+    EquippedCreaturesYouControl,
     Attached,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -7036,6 +7131,8 @@ pub enum StatValue {
     OwnExiledAdventurerCard,
     /// Physical cards currently in your graveyard.
     GraveyardCards,
+    /// Number of physical cards in the largest graveyard.
+    LargestGraveyard,
     /// Physical cards in your graveyard that are instants, sorceries, or adventurers.
     GraveyardInstantSorceryAdventure,
     /// Live condition for a provider's own end step, including projected control.
@@ -8535,6 +8632,8 @@ pub enum StepGuard {
     AnyPlayerCombatDamageAtLeast(u128),
     /// Trigger-time attachment relation; wrap the step event in When.
     AttachedControllerTurn,
+    /// The source is attached to an exact creature with positive effective toxic.
+    AttachedCreatureHasToxic,
     /// At trigger time, another controlled creature has a permanent of this subtype attached.
     OtherControlledCreatureWithAttachedSubtype(&'static str),
     PermanentLeftBattlefieldThisTurn,
@@ -8634,6 +8733,8 @@ pub enum DamageQualification {
     Modified,
     Counter,
     PlusOne,
+    /// A positive effective toxic value in this damage event.
+    Toxic,
     /// The dealer has all listed card types at the damage event.
     AllKinds(u16),
 }
@@ -8993,6 +9094,8 @@ pub enum TriggerCondition {
     SourceCombatDamagePlayerOrBattle,
     /// One occurrence per player or Battle damaged by controlled creatures of this subtype.
     ControlledCombatDamageCohort(&'static str),
+    /// One exact cohort per player damaged by one or more controlled creatures.
+    ControlledCreatureCombatDamagePlayerCohort,
     AttachedDealtCombatDamage,
     AttachedDealtCombatDamageToPlayer,
     /// One occurrence per player or Battle damaged by this attachment's creature.
@@ -9015,6 +9118,8 @@ pub enum TriggerCondition {
     SelfDamagedAtLeast(u16),
     /// Once per exact source that actually dealt positive damage to this permanent in the batch.
     SelfDamagedBySource,
+    /// The same per-source event, tracking the exact dealer's live or last-known controller.
+    SelfDamagedBySourceTrackController,
     /// Once per opposing source and distinct damaged recipient among you and your permanents.
     OpposingSourceDamagesYouOrControlledPermanent,
     /// The creature this source is attached to was actually dealt damage.
@@ -9323,6 +9428,8 @@ pub enum TriggerCondition {
     DelayedCreatureAttacksSubtypeAny(&'static [&'static str]),
     /// One event for each creature declared attacking by the source controller.
     ControlledCreatureAttacks,
+    /// One declaration event per other controlled attacker with positive effective toxic.
+    OtherControlledToxicCreatureAttacks,
     /// Once per declaration containing at least one suspected attacker.
     ControlledSuspectedCreaturesAttack,
     /// One event for each declared attacker with the live keyword.
@@ -9351,6 +9458,8 @@ pub enum TriggerCondition {
     /// Once per opponent-controlled blocker meeting either stat ceiling.
     OpponentCreatureBlocksSmall,
     ControlledEquippedCreatureAttacks,
+    /// One trigger for each other equipped creature the controller declares or that dies.
+    OtherControlledEquippedCreatureAttacksOrDies,
     EquippedAttacks,
     /// Attachment recipient was the sole creature declared in this attack event.
     EquippedAttacksAlone,

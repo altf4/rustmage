@@ -105,6 +105,12 @@ impl Game {
                 .cost_options()
                 .any(|cost| self.announcement_cost_fundable(&proposal, cost));
         }
+        if a.pay_window && self.item_has_equipment_activation_target_discount(&a.item) {
+            let mut proposal = a.clone();
+            proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+            proposal.plan = self.target_spec(&proposal.item);
+            return self.announcement_activation_target_fundable(&proposal, None, false);
+        }
         if card.tiered_costs().is_none() {
             return self.announcement_target_fundable(
                 a,
