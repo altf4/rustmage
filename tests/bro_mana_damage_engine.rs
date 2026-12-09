@@ -495,3 +495,54 @@ fn a_lifelink_painland_unlocks_a_numerical_life_gain_mana_guard_during_payment()
     settle(&mut game);
     assert_eq!(game.state.players[p.index()].life, 21);
 }
+
+#[test]
+fn redirected_mana_damage_preserves_counter_recipient_history_for_later_entries() {
+    use rustmage_core::engine::{
+        ability_world::CharacteristicWorld,
+        funding::{FundingGoal, FundingState},
+    };
+    let land = Card::from_name("Hidden Cataract").unwrap();
+    let _scope = fixture_rules::activate(&[(land, &LAND)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let pain = spawn(&mut game, p, land, Zone::Battlefield);
+    let recipient = put(
+        &mut game,
+        p,
+        "Anti-Venom, Horrifying Healer",
+        Zone::Battlefield,
+    );
+    let aura = put(&mut game, p, "With Great Power . . .", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(recipient)));
+    settle(&mut game);
+    let entrant = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let movement = game.entry_move(entrant, Zone::Battlefield, false);
+    let guard = StepGuard::ReceivedPlusOneCounterOnPermanentThisTurn;
+    let goal = FundingGoal {
+        actor: p,
+        required: RED,
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let funding = FundingState::from_game(&game, &goal);
+    let reference = game.object_ref(pain);
+    assert!(!funding.entry_guard(guard, &movement));
+    assert!(funding.visit_mana_damage(reference, None, 1, &mut |one| {
+        assert!(one.entry_guard(guard, &movement));
+        assert_eq!(one.counter_count(recipient, CounterKind::PlusOne), 1);
+        one.clone()
+            .visit_mana_damage(reference, None, 1, &mut |two| {
+                assert!(two.entry_guard(guard, &movement));
+                assert_eq!(two.counter_count(recipient, CounterKind::PlusOne), 2);
+                true
+            })
+    }));
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 0);
+    act(&mut game, mana(pain));
+    settle(&mut game);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+    assert!(game.plus_one_counter_recipients()[p.index()]);
+    assert_eq!(game.state.players[p.index()].life, 20);
+}

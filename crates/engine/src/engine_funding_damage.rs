@@ -180,6 +180,7 @@ impl FundingState<'_> {
                     }
                     next.damage_history = Some(Rc::new(DamageHistory::from_game(result)));
                     next.named_counters = result.state.named_counters.clone();
+                    next.plus_one_counter_recipients = result.plus_one_counter_recipients();
                     next.counter_placement_history = result.state.counter_placement_history.clone();
                     let projected = next.entry_projection.as_mut().unwrap();
                     projected.roles = result.state.roles.as_deref().cloned().unwrap_or_default();
