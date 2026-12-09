@@ -276,10 +276,11 @@ impl Game {
     ) {
         if let Some(ability) = kind.activation() {
             let rules = definition.activation(ability);
+            // The recipient can have a zone-restricted ability on the battlefield.
+            // Activation checks use its printed source zone, and a move ends this grant.
             assert!(
-                rules.origin == ActivationOrigin::Battlefield
-                    && !definition.power_up_abilities().contains(&ability),
-                "unsupported granted source-zone or power-up lifecycle"
+                !definition.power_up_abilities().contains(&ability),
+                "unsupported granted power-up lifecycle"
             );
             if matches!(kind, SelfGrantedAbilityKind::EquipAndBoost { .. }) {
                 assert!(

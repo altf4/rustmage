@@ -318,6 +318,13 @@ fn a_melded_permanent_with_granted_unearth_returns_both_exiled_fronts_to_hand() 
     let grant = spawn(&mut game, p, lend, Zone::Hand);
     cast(&mut game, grant, Some(Target::Card(source)));
     settle(&mut game);
+    let granted = Action::AnnounceSelfGrantedAbility {
+        source: game.object_ref(source),
+        grant_timestamp: game.state.self_granted_abilities.as_ref().unwrap()[0].timestamp,
+        counter_payment: Counters::default(),
+    };
+    assert!(!game.legal_actions().contains(&granted));
+    reject(&mut game, granted);
     let bounce = spawn(&mut game, p, Card::LightningBolt, Zone::Hand);
     cast(&mut game, bounce, Some(Target::Card(source)));
     act(&mut game, Action::Pass);
