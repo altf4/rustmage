@@ -342,6 +342,10 @@ impl Game {
             ActivationGuard::ScriedOrSurveilledThisTurn => {
                 self.state.players[actor.index()].scried_or_surveilled_this_turn
             }
+            ActivationGuard::ControlledNonSkeletonCreatureDiedThisTurn => {
+                self.zone_change_turn_history()
+                    .controlled_non_skeleton_creature_died[actor.index()]
+            }
             ActivationGuard::OpponentNoncombatDamageThisTurn => {
                 self.damage_turn_facts(actor.other()).received_noncombat
             }

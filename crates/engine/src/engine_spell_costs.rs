@@ -527,6 +527,15 @@ impl Game {
     }
 
     pub(super) fn kicker_choice_fundable(&self, a: &Announcement, slots: u8) -> bool {
+        let Some(proposal) = self.kicker_proposal(a, slots) else {
+            return false;
+        };
+        proposal
+            .cost_options()
+            .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+    }
+
+    pub(super) fn kicker_proposal(&self, a: &Announcement, slots: u8) -> Option<Announcement> {
         let mut proposal = a.clone();
         let source = proposal
             .item
@@ -546,12 +555,10 @@ impl Game {
                 source.object,
                 source.card,
             ) {
-                return false;
+                return None;
             }
         }
-        proposal
-            .cost_options()
-            .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+        Some(proposal)
     }
     pub(super) fn with_offspring_cost(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
         if pay {

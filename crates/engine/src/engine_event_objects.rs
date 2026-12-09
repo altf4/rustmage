@@ -1098,7 +1098,7 @@ impl Game {
             });
         Some(current.unwrap_or(saved))
     }
-    pub(super) fn damage_to_event_object(&mut self, item: &SpellView, amount: i32) {
+    pub(super) fn damage_to_event_object(&mut self, item: &SpellView, amount: i128) {
         let Some(event) = item.event_object.as_ref() else {
             return;
         };
@@ -1107,7 +1107,7 @@ impl Game {
             self.apply_damage_batch(&[DamageEvent {
                 source: self.program_damage_source(item),
                 target: Target::Card(object.card),
-                amount: i128::from(amount),
+                amount,
                 combat: false,
                 preventable: true,
             }]);

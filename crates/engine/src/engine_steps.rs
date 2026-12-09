@@ -768,6 +768,7 @@ impl Game {
             }
             StepGuard::Attacked => return p.attacked_this_turn,
             StepGuard::CreatureDied => return self.state.creatures_died_this_turn > 0,
+            StepGuard::AnyPlayerDiscardedThisTurn => return self.any_player_discarded_this_turn(),
             StepGuard::OpponentControlledCreatureDied => {
                 return self.state.players[player.other().index()]
                     .controlled_creature_died_this_turn;

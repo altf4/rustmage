@@ -25,8 +25,15 @@ pub(super) struct Piles {
     controller: Player,
     remaining: Vec<ObjectRef>,
     separated: [Vec<ObjectRef>; 2],
-    both_revealed: bool,
+    partition: PilePartition,
     step: PileStep,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum PilePartition {
+    Hidden,
+    Revealed,
+    RevealedByOpponent,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,8 +43,20 @@ enum PileStep {
     ChooseForHand,
 }
 impl Piles {
+    fn splitter(&self) -> Player {
+        if self.partition == PilePartition::RevealedByOpponent {
+            self.controller.other()
+        } else {
+            self.controller
+        }
+    }
+
+    fn both_revealed(&self) -> bool {
+        self.partition != PilePartition::Hidden
+    }
+
     fn labels(&self) -> [LibraryPile; 2] {
-        if self.both_revealed || self.step == PileStep::RevealOne {
+        if self.both_revealed() || self.step == PileStep::RevealOne {
             [LibraryPile::First, LibraryPile::Second]
         } else {
             [LibraryPile::FaceDown, LibraryPile::FaceUp]
@@ -233,25 +252,31 @@ impl Game {
     pub(super) fn start_library_piles(
         &mut self,
         player: Player,
-        maximum: u16,
-        both_revealed: bool,
-    ) {
-        let remaining = self.state.players[player.index()]
-            .library
-            .iter()
-            .rev()
-            .filter(|&&id| self.state.objects[id as usize].is_card())
-            .take(usize::from(maximum))
-            .map(|&id| self.object_ref(id))
-            .collect();
+        maximum: u128,
+        partition: PilePartition,
+    ) -> bool {
+        let cards = exile::top_library_cards(self, player, maximum);
+        if partition == PilePartition::RevealedByOpponent {
+            if cards.is_empty() {
+                return false;
+            }
+            for &id in &cards {
+                self.record_zone_reveal(
+                    self.state.objects[id as usize].card,
+                    player,
+                    Zone::Library,
+                );
+            }
+        }
         self.state.linked_choices.get_or_insert_default().piles = Some(Piles {
             controller: player,
-            remaining,
+            remaining: cards.into_iter().map(|id| self.object_ref(id)).collect(),
             separated: Default::default(),
-            both_revealed,
+            partition,
             step: PileStep::Partition,
         });
         self.advance_library_piles();
+        true
     }
     pub(super) fn start_exiled_piles(&mut self, player: Player, size: u16) {
         let mut separated = [Vec::new(), Vec::new()];
@@ -270,7 +295,7 @@ impl Game {
             controller: player,
             remaining: Vec::new(),
             separated,
-            both_revealed: false,
+            partition: PilePartition::Hidden,
             step: PileStep::RevealOne,
         });
         self.state.pending = Pending::LinkedChoice { player };
@@ -289,9 +314,9 @@ impl Game {
         }
         self.state.pending = Pending::LinkedChoice {
             player: if piles.step == PileStep::ChooseForHand {
-                piles.controller.other()
+                piles.splitter().other()
             } else {
-                piles.controller
+                piles.splitter()
             },
         };
     }
@@ -347,6 +372,7 @@ impl Game {
         {
             self.forget_library_top(piles.controller);
         }
+        let both_revealed = piles.both_revealed();
         let moves = piles
             .separated
             .into_iter()
@@ -359,12 +385,12 @@ impl Game {
                     Zone::Graveyard
                 };
                 let mut movement = self.entry_move(object.card, destination, false);
-                movement.reveal_hand = piles.both_revealed
+                movement.reveal_hand = both_revealed
                     || (side == LibraryPile::FaceUp.index() && destination == Zone::Hand);
                 movement
             })
             .collect();
-        if piles.both_revealed {
+        if piles.partition == PilePartition::Revealed {
             self.stage_entries_remembering_moves(moves, Zone::Graveyard);
         } else {
             self.stage_entries(moves, None);
@@ -373,7 +399,8 @@ impl Game {
     }
     pub(super) fn library_piles_view(&self, viewer: Player) -> Option<LibraryPilesView> {
         let p = self.state.linked_choices.as_ref()?.piles.as_ref()?;
-        let sees_all = p.both_revealed || self.shares_information(viewer, p.controller);
+        let both_revealed = p.both_revealed();
+        let sees_all = both_revealed || self.shares_information(viewer, p.controller);
         // A split with a hidden pile is private until both piles have been made.
         if !sees_all && p.step == PileStep::Partition {
             return None;
@@ -388,21 +415,19 @@ impl Game {
             } else {
                 Vec::new()
             },
-            face_down: (!p.both_revealed && sees_all && p.step != PileStep::RevealOne)
+            face_down: (!both_revealed && sees_all && p.step != PileStep::RevealOne)
                 .then(|| views(&p.separated[0])),
-            face_down_count: if p.both_revealed || p.step == PileStep::RevealOne {
+            face_down_count: if both_revealed || p.step == PileStep::RevealOne {
                 0
             } else {
                 p.separated[0].len()
             },
-            face_up: if p.both_revealed || p.step == PileStep::RevealOne {
+            face_up: if both_revealed || p.step == PileStep::RevealOne {
                 Vec::new()
             } else {
                 views(&p.separated[1])
             },
-            revealed_piles: p
-                .both_revealed
-                .then(|| [views(&p.separated[0]), views(&p.separated[1])]),
+            revealed_piles: both_revealed.then(|| [views(&p.separated[0]), views(&p.separated[1])]),
             concealed_pile_sizes: (p.step == PileStep::RevealOne)
                 .then(|| [p.separated[0].len(), p.separated[1].len()]),
             concealed_piles: (p.step == PileStep::RevealOne && sees_all)

@@ -31,6 +31,7 @@ pub enum ManaRestrictionView {
     ExceptNonArtifactSpells,
     SubtypeSpellOrActivation(&'static str),
     InstantSorcery,
+    InstantSorceryOrKickedSpell,
     NoncreatureSpell,
     CreatureSpells,
     SpellSubtypeAny(&'static [&'static str]),
@@ -259,6 +260,9 @@ impl Quality {
                     ManaRestrictionView::SubtypeSpellOrActivation(subtype)
                 }
                 ManaRestriction::InstantSorcery => ManaRestrictionView::InstantSorcery,
+                ManaRestriction::InstantSorceryOrKickedSpell => {
+                    ManaRestrictionView::InstantSorceryOrKickedSpell
+                }
                 ManaRestriction::NoncreatureSpell => ManaRestrictionView::NoncreatureSpell,
                 ManaRestriction::CreatureSpells => ManaRestrictionView::CreatureSpells,
                 ManaRestriction::CreatureSpellSubtype(subtype) => {
@@ -414,6 +418,9 @@ impl Quality {
             ManaRestrictionView::InstantSorcery => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0)
             }
+            ManaRestrictionView::InstantSorceryOrKickedSpell => {
+                matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 || facts.kicked)
+            }
             ManaRestrictionView::NoncreatureSpell => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND == 0)
             }
@@ -506,6 +513,7 @@ pub(super) struct Source {
     pub kinds: u16,
     /// The actual selected face and copiable legendary supertype for a spell.
     pub legendary: bool,
+    pub kicked: bool,
     pub subtypes: GrantedSubtypes,
     pub foreign_stash: bool,
     /// Frozen cast origin; irrelevant for abilities and non-cast payments.
@@ -539,6 +547,7 @@ impl Source {
             mana_value: world.mana_value(id),
             kinds: world.kinds(id),
             legendary: false,
+            kicked: false,
             subtypes: world.subtypes(id),
             foreign_stash: false,
             cast_from_hand: false,
@@ -560,6 +569,7 @@ impl Source {
             mana_value: card.fixed_mana_value(),
             kinds: card.kind_mask(),
             legendary: card.is_legendary(),
+            kicked: false,
             subtypes: GrantedSubtypes::default(),
             foreign_stash: false,
             cast_from_hand: false,
@@ -581,6 +591,7 @@ impl From<DamageFacts> for Source {
             mana_value: facts.card.fixed_mana_value(),
             kinds: facts.kinds,
             legendary: false,
+            kicked: false,
             subtypes: facts.granted_subtypes,
             foreign_stash: false,
             cast_from_hand: false,
@@ -1680,6 +1691,7 @@ impl Game {
             source.kinds = self.spell_face_kinds(identity.object, identity.card);
             source.legendary = self.spell_face_legendary(identity.object, identity.card);
             source.mana_value = item.mana_value();
+            source.kicked = item.cast.is_some_and(|cast| cast.kicker_count() != 0);
             source.subtypes = identity.facts.granted_subtypes;
             source.foreign_stash = item.cast.is_some_and(|c| c.stash_origin);
             source.cast_from_hand = item.cast.is_some_and(|c| {
@@ -1735,6 +1747,7 @@ impl Game {
                     .is_some_and(|s| s.id == card && s.card == definition)
         }) {
             source.mana_value = a.item.mana_value();
+            source.kicked = a.item.cast.is_some_and(|cast| cast.kicker_count() != 0);
             source.subtypes = a
                 .item
                 .source

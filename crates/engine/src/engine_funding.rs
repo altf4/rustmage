@@ -2042,6 +2042,10 @@ impl<'g> FundingState<'g> {
             ActivationGuard::ScriedOrSurveilledThisTurn => {
                 self.game.state.players[actor.index()].scried_or_surveilled_this_turn
             }
+            ActivationGuard::ControlledNonSkeletonCreatureDiedThisTurn => {
+                self.zone_change_turn_history
+                    .controlled_non_skeleton_creature_died[actor.index()]
+            }
             ActivationGuard::OpponentNoncombatDamageThisTurn => {
                 self.damage_turn(actor.other()).received_noncombat
             }
@@ -2871,6 +2875,7 @@ impl<'g> FundingState<'g> {
                             equip: ability.is_equip(),
                             kinds: self.kinds(entry),
                             legendary: false,
+                            kicked: false,
                             subtypes: ability_world::CharacteristicWorld::subtypes(self, entry.id),
                         });
                         let pool = mana_lots::available(self.mana, &self.lots, purpose);
@@ -3286,8 +3291,12 @@ impl<'g> FundingState<'g> {
                         *deaths = deaths
                             .checked_add(1)
                             .capacity("virtual controlled death history exhausted");
-                        self.non_zombie_creature_died |= !CharacteristicWorld::subtypes(self, id)
-                            .has(CharacteristicWorld::definition(self, id), "Zombie");
+                        let subtypes = CharacteristicWorld::subtypes(self, id);
+                        let definition = CharacteristicWorld::definition(self, id);
+                        self.non_zombie_creature_died |= !subtypes.has(definition, "Zombie");
+                        self.zone_change_turn_history
+                            .controlled_non_skeleton_creature_died[controller.index()] |=
+                            !subtypes.has(definition, "Skeleton");
                     }
                     if kinds & 16 != 0 {
                         self.zone_change_turn_history
@@ -3748,6 +3757,7 @@ impl<'g> FundingState<'g> {
                         | mana_lots::ManaRestrictionView::CastFromNonhand
                         | mana_lots::ManaRestrictionView::ArtifactSpell
                         | mana_lots::ManaRestrictionView::InstantSorcery
+                        | mana_lots::ManaRestrictionView::InstantSorceryOrKickedSpell
                         | mana_lots::ManaRestrictionView::NoncreatureSpell
                         | mana_lots::ManaRestrictionView::PlaneswalkerSpell
                         | mana_lots::ManaRestrictionView::SpellSubtype(_)
@@ -6099,6 +6109,13 @@ impl Game {
                 amount == cost && self.announcement_cost_choice_fundable(a, index)
             });
         }
+        if a.needs_kicker() {
+            let card = a.item.source.expect("spell announcement source").card;
+            return card.kicker_selections().any(|slots| {
+                self.kicker_proposal(a, slots)
+                    .is_some_and(|proposal| self.announcement_cost_fundable(&proposal, cost))
+            });
+        }
         if let Some(fundable) = self.defiler_completion_fundable(a, cost) {
             return fundable;
         }
@@ -6556,16 +6573,7 @@ impl Game {
                     self.purpose_for_item(&a.item),
                 );
             }
-            return self.spell_can_fund_total_for_definition(
-                a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
-                total,
-                None,
-                definition,
-            );
+            return self.announcement_spell_total_fundable(a, total, None);
         }
         if a.item.cast.is_some_and(|c| {
             matches!(
@@ -6611,28 +6619,20 @@ impl Game {
                 > 0
         {
             return a.item.x.is_some_and(|x| {
-                self.scalar_x_total(
+                let mut proposal = a.clone();
+                proposal.cost = Some(cost);
+                let source = a.item.source.expect("spell announcement source");
+                self.scalar_x_total_with_symbols(
                     a.item.controller,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .id,
-                    cost,
+                    source.id,
+                    Self::announcement_base_cost(&proposal),
                     x,
+                    source.card,
+                    a.payment_x_symbols(),
+                    &a.item.targets,
+                    Self::announcement_optional_reduction(a),
                 )
-                .is_some_and(|total| {
-                    self.spell_can_fund_total_at_value(
-                        a.item.controller,
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .id,
-                        total,
-                        None,
-                        a.item.source.unwrap().card,
-                        Some(a.item.mana_value()),
-                    )
-                })
+                .is_some_and(|total| self.announcement_spell_total_fundable(a, total, None))
             });
         }
         if a.item
@@ -6680,7 +6680,7 @@ impl Game {
             );
         }
         match a.item.kind {
-            StackKind::Spell => self.spell_can_fund_for_definition(
+            StackKind::Spell => self.spell_can_fund_for_purpose(
                 a.item.controller,
                 a.item
                     .source
@@ -6705,6 +6705,7 @@ impl Game {
                     .source
                     .expect("cost announcement has object source")
                     .card,
+                self.purpose_for_item(&a.item),
             ),
             StackKind::ActivatedAbility { ability } => self.activation_can_fund(
                 FundingGoal {

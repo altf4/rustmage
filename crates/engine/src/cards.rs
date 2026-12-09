@@ -1159,6 +1159,8 @@ pub enum ManaRestriction {
     /// Spells or activated abilities of any source with this subtype.
     SubtypeSpellOrActivation(&'static str),
     InstantSorcery,
+    /// Cast an instant, sorcery, or spell with at least one declared kicker cost.
+    InstantSorceryOrKickedSpell,
     /// Only the cost of casting a noncreature spell.
     NoncreatureSpell,
     /// Only creature spells, using the face actually cast.
@@ -3311,6 +3313,9 @@ pub enum Instruction {
     ExileTopInTwoPiles(u16),
     /// Reveal both piles and remember the number of cards actually moved to the graveyard.
     PartitionRevealedLibraryPiles(u16),
+    /// Reveal this many of the controller's top cards. Their opponent splits
+    /// them between two piles, then the controller chooses the hand pile.
+    OpponentPartitionsRevealedLibraryPiles(AmountValue),
     KeepOneOfEachPermanentType,
     KeepSharedCreatureTypes,
     RememberOwnSacrifice,
@@ -3400,6 +3405,11 @@ pub enum Instruction {
     TargetsAssignCombatDamageByToughness,
     CombatAndMainAfterCurrentMain(u16),
     ScheduleAttackTriggerThisTurn {
+        ability: u16,
+    },
+    /// Bind an untargeted callback to the resolving target's incarnation for
+    /// each nonempty attack by this ability's controller this turn.
+    ScheduleAttackTriggerWithTargetThisTurn {
         ability: u16,
     },
     DelayCreatureAttacksAlone {
@@ -5971,6 +5981,8 @@ pub enum Instruction {
     DamageEventObjectController(i32),
     /// Deal damage to the exact battlefield object referenced by the event, without targeting.
     DamageToEventObject(i32),
+    /// Deal a live amount of damage to the exact event object without targeting.
+    DamageToEventObjectScaled(AmountValue),
     DamagePlayersScaled(PlayerSet, AmountValue),
     CreateTokensFor {
         players: PlayerSet,
@@ -8993,6 +9005,8 @@ pub enum StepGuard {
     SourceAttackedThisTurn,
     CreatureDied,
     OpponentControlledCreatureDied,
+    /// Either player actually discarded a card this turn.
+    AnyPlayerDiscardedThisTurn,
     OpponentLostLife,
     CommittedCrimeThisTurn,
     /// The source's current designation, or the one it had as it left the battlefield.
@@ -10205,6 +10219,7 @@ pub enum ActivationGuard {
     RevealChosenSecretCreatureType,
     CastInstantSorceryThisTurn,
     ScriedOrSurveilledThisTurn,
+    ControlledNonSkeletonCreatureDiedThisTurn,
     OpponentNoncombatDamageThisTurn,
     OpponentWasDealtLegendaryCombatDamageThisTurn,
     SourceAttackedThisTurn,
@@ -10265,6 +10280,7 @@ impl ActivationGuard {
             | Self::SourceAttackedThisTurn
             | Self::CastInstantSorceryThisTurn
             | Self::ScriedOrSurveilledThisTurn
+            | Self::ControlledNonSkeletonCreatureDiedThisTurn
             | Self::OpponentNoncombatDamageThisTurn
             | Self::OpponentWasDealtLegendaryCombatDamageThisTurn
             | Self::OwnTurn

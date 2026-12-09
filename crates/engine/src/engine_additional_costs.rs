@@ -501,6 +501,22 @@ impl Game {
         cost: ManaCost,
         definition: Card,
     ) -> bool {
+        self.spell_can_fund_for_purpose(
+            actor,
+            card,
+            cost,
+            definition,
+            self.spell_mana_purpose_for_card(actor, card, definition),
+        )
+    }
+    pub(super) fn spell_can_fund_for_purpose(
+        &self,
+        actor: Player,
+        card: CardId,
+        cost: ManaCost,
+        definition: Card,
+        purpose: mana_lots::Purpose,
+    ) -> bool {
         if self.spell_origin_prohibited(card, definition) {
             return false;
         }
@@ -517,10 +533,10 @@ impl Game {
                     source: None,
                     reserve: None,
                 },
-                self.spell_mana_purpose_for_card(actor, card, definition),
+                purpose,
             );
         }
-        self.spell_can_fund_total_for_definition(actor, card, cost, None, definition)
+        self.spell_total_fundable_for_purpose(actor, card, cost, None, definition, purpose)
     }
     pub(super) fn spell_can_fund_total(
         &self,
@@ -560,6 +576,35 @@ impl Game {
         if let (mana_lots::Purpose::Spell(source), Some(value)) = (&mut purpose, mana_value) {
             source.mana_value = value;
         }
+        self.spell_total_fundable_for_purpose(actor, card, cost, route, definition, purpose)
+    }
+
+    pub(super) fn announcement_spell_total_fundable(
+        &self,
+        a: &Announcement,
+        cost: ManaCost,
+        route: Option<ForageRoute>,
+    ) -> bool {
+        let source = a.item.source.expect("spell announcement source");
+        self.spell_total_fundable_for_purpose(
+            a.item.controller,
+            source.id,
+            cost,
+            route,
+            source.card,
+            self.purpose_for_item(&a.item),
+        )
+    }
+
+    fn spell_total_fundable_for_purpose(
+        &self,
+        actor: Player,
+        card: CardId,
+        cost: ManaCost,
+        route: Option<ForageRoute>,
+        definition: Card,
+        purpose: mana_lots::Purpose,
+    ) -> bool {
         let base = FundingGoal {
             actor,
             required: cost.colored,

@@ -7518,7 +7518,7 @@ impl Game {
                         || obj.card.spell_sacrifice_mana_value_x()
                         || obj.card.waterbend_additional().is_some()
                         || obj.card.explicit_additional_mana().is_some()
-                        || obj.card.kicked_targets().is_some()
+                        || obj.card.has_kicker()
                         || obj.card.bargain_targets().is_some()
                         || self.cast_requires_target_payment(actor, obj.card)
                         || self.library_counter_choice_available(actor, card)

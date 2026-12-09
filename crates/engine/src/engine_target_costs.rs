@@ -753,12 +753,8 @@ impl Game {
                 {
                     return self.harmonize_proposal_fundable(a, a.harmonizer.flatten(), total);
                 }
-                self.spell_can_fund_total(
-                    a.item.controller,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .id,
+                self.announcement_spell_total_fundable(
+                    a,
                     total,
                     a.forage.as_ref().and_then(|f| f.route),
                 )

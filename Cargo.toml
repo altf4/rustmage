@@ -148,6 +148,10 @@ name = "dmu_defiler_engine"
 path = "tests/dmu_defiler_engine.rs"
 
 [[test]]
+name = "dmu_delayed_attack_engine"
+path = "tests/dmu_delayed_attack_engine.rs"
+
+[[test]]
 name = "dmu_destruction_engine"
 path = "tests/dmu_destruction_engine.rs"
 
@@ -160,6 +164,14 @@ name = "dmu_enlist_engine"
 path = "tests/dmu_enlist_engine.rs"
 
 [[test]]
+name = "dmu_graveyard_payments_engine"
+path = "tests/dmu_graveyard_payments_engine.rs"
+
+[[test]]
+name = "dmu_kicked_mana_engine"
+path = "tests/dmu_kicked_mana_engine.rs"
+
+[[test]]
 name = "dmu_kicker_engine"
 path = "tests/dmu_kicker_engine.rs"
 
@@ -170,6 +182,10 @@ path = "tests/dmu_legendary_exile_engine.rs"
 [[test]]
 name = "dmu_legendary_mana_engine"
 path = "tests/dmu_legendary_mana_engine.rs"
+
+[[test]]
+name = "dmu_library_piles_engine"
+path = "tests/dmu_library_piles_engine.rs"
 
 [[test]]
 name = "dmu_life_payment_engine"
@@ -202,6 +218,10 @@ path = "tests/dmu_spell_cost_filters_engine.rs"
 [[test]]
 name = "dmu_toughness_combat_engine"
 path = "tests/dmu_toughness_combat_engine.rs"
+
+[[test]]
+name = "dmu_turn_guards_engine"
+path = "tests/dmu_turn_guards_engine.rs"
 
 [[test]]
 name = "dsk_complete_games"

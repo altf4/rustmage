@@ -887,7 +887,7 @@ impl FundingState<'_> {
                         .map(|row| row.entry),
                     object.is_card(),
                     has_subtype("Food"),
-                    graveyard_move && kinds & 1 != 0 && !has_subtype("Zombie"),
+                    (!has_subtype("Zombie"), !has_subtype("Skeleton")),
                 )
             })
             .collect();
@@ -999,7 +999,16 @@ impl FundingState<'_> {
         let mut worlds = vec![(initial, Vec::new())];
         for (
             (r, choices),
-            &(before_zone, controller, owner, kinds, meld, was_card, food, non_zombie),
+            &(
+                before_zone,
+                controller,
+                owner,
+                kinds,
+                meld,
+                was_card,
+                food,
+                (non_zombie, non_skeleton),
+            ),
         ) in objects.iter().zip(destinations).zip(&before_facts)
         {
             let mut next = Vec::new();
@@ -1042,6 +1051,9 @@ impl FundingState<'_> {
                             .checked_add(1)
                             .capacity("virtual death history exhausted");
                         n.non_zombie_creature_died |= non_zombie;
+                        n.zone_change_turn_history
+                            .controlled_non_skeleton_creature_died[controller.index()] |=
+                            non_skeleton;
                     }
                     if before_zone == Zone::Graveyard && zone != Zone::Graveyard && was_card {
                         let count = &mut n.graveyard_left[owner.index()];

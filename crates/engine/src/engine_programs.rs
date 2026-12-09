@@ -4616,6 +4616,7 @@ impl Game {
                 Instruction::DamageByTargetPower { .. } => true,
                 Instruction::AmassGoblinsScaled { amount, .. }
                 | Instruction::DamageScaled(amount)
+                | Instruction::DamageToEventObjectScaled(amount)
                 | Instruction::GainLifeScaled(_, amount)
                 | Instruction::DamagePlayersScaled(_, amount)
                 | Instruction::LoseLifeScaled(_, amount)
@@ -5333,12 +5334,25 @@ impl Game {
                 }
                 Instruction::PartitionLibraryPiles(maximum)
                 | Instruction::PartitionRevealedLibraryPiles(maximum) => {
-                    self.start_library_piles(
+                    let partition = if matches!(instruction, Instruction::PartitionLibraryPiles(_))
+                    {
+                        linked_choices::PilePartition::Hidden
+                    } else {
+                        linked_choices::PilePartition::Revealed
+                    };
+                    if self.start_library_piles(item.controller, u128::from(maximum), partition) {
+                        return;
+                    }
+                }
+                Instruction::OpponentPartitionsRevealedLibraryPiles(amount) => {
+                    let amount = self.item_amount(amount, &item);
+                    if self.start_library_piles(
                         item.controller,
-                        maximum,
-                        matches!(instruction, Instruction::PartitionRevealedLibraryPiles(_)),
-                    );
-                    return;
+                        amount,
+                        linked_choices::PilePartition::RevealedByOpponent,
+                    ) {
+                        return;
+                    }
                 }
                 Instruction::KeepSharedCreatureTypes => {
                     if self.start_keep_shared_types(&item) {
@@ -5582,6 +5596,18 @@ impl Game {
                 }
                 Instruction::CombatAndMainAfterCurrentMain(count) => {
                     self.add_combat_main_pairs(count)
+                }
+                Instruction::ScheduleAttackTriggerWithTargetThisTurn { ability } => {
+                    if let Some(target) = item.targets.iter().find_map(|bound| bound.object) {
+                        self.schedule_turn_callback_referencing(
+                            &item,
+                            TurnCallbackEvent::Attack,
+                            ability,
+                            false,
+                            None,
+                            Some(target),
+                        );
+                    }
                 }
                 Instruction::ScheduleAttackTriggerThisTurn { ability }
                 | Instruction::DelayCreatureAttacksAlone { ability } => {
@@ -11036,6 +11062,11 @@ impl Game {
                     self.damage_event_object_controller(&item, amount);
                 }
                 Instruction::DamageToEventObject(amount) => {
+                    self.damage_to_event_object(&item, i128::from(amount));
+                }
+                Instruction::DamageToEventObjectScaled(amount) => {
+                    let amount = i128::try_from(self.item_amount(amount, &item))
+                        .capacity("damage amount representation exhausted");
                     self.damage_to_event_object(&item, amount);
                 }
                 Instruction::SetColors {

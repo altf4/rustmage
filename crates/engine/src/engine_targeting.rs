@@ -235,9 +235,16 @@ impl Announcement {
         card.sneak_cost_options().chain(grant)
     }
     pub(super) fn source_mana_alternative(&self) -> Option<ManaCost> {
-        self.item
+        let cast = self
+            .item
             .cast
             .filter(|cast| cast.method.allows_printed_alternative())?;
+        if cast.method == CastMethod::GraveyardAdditionalCosts {
+            let card = cast.physical_card.unwrap_or(self.item.source?.card);
+            if let Some(mana) = card.self_graveyard_alternative_mana() {
+                return Some(mana);
+            }
+        }
         self.origin_alternative_cost
     }
     pub(super) fn independent_additional_mana(&self) -> Option<ManaCost> {

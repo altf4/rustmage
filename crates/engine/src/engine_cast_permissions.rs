@@ -781,9 +781,11 @@ impl Game {
         if object.zone != Zone::Graveyard || object.owner != actor || !object.is_card() {
             return false;
         }
-        let Some(_) = object.card.self_graveyard_cast_cost() else {
+        if object.card.self_graveyard_cast_cost().is_none()
+            || object.card.self_graveyard_alternative_mana().is_some()
+        {
             return false;
-        };
+        }
         self.permitted_cast_with_origin_rules(
             actor,
             card,
@@ -859,8 +861,17 @@ impl Game {
             exact_paid_resolution_offer,
             limited_free_library_top,
         } = alternative;
-        let source_alternative = method.allows_printed_alternative() && mana_base.is_some();
         let object = &self.state.objects[card as usize];
+        let intrinsic_alternative = if method == CastMethod::GraveyardAdditionalCosts {
+            object.card.self_graveyard_alternative_mana()
+        } else {
+            None
+        };
+        if intrinsic_alternative.is_some() && mana_base.is_some() {
+            return false;
+        }
+        let mana_base = intrinsic_alternative.or(mana_base);
+        let source_alternative = method.allows_printed_alternative() && mana_base.is_some();
         if method == CastMethod::Flashback && !self.self_flashback_available(actor, card) {
             return false;
         }
@@ -1155,6 +1166,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && !definition.has_kicker()
             && !waterbend_x
             && definition.explicit_additional_mana().is_none()
             && !self.has_defiler_offer(actor, card, definition)

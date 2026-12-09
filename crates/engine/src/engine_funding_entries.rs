@@ -600,6 +600,7 @@ impl FundingState<'_> {
             StepGuard::GainedAndLostLife => self.gained_life(player) && self.lost_life(player),
             StepGuard::Attacked => state.attacked_this_turn,
             StepGuard::CreatureDied => self.creatures_died > 0,
+            StepGuard::AnyPlayerDiscardedThisTurn => self.game.any_player_discarded_this_turn(),
             StepGuard::OpponentControlledCreatureDied => {
                 self.controlled_creatures_died[player.other().index()] > 0
             }
@@ -1842,6 +1843,11 @@ impl FundingState<'_> {
                 next.zone_change_turn_history.permanent_put_into_graveyard |=
                     m.destination == Zone::Graveyard;
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
+                if m.destination == Zone::Graveyard && m.before.is_creature() {
+                    next.zone_change_turn_history
+                        .controlled_non_skeleton_creature_died[m.before.controller.index()] |=
+                        !m.before.has_subtype("Skeleton");
+                }
             }
             let mut entering_meld = m.meld.as_deref().copied();
             if m.destination == Zone::Battlefield

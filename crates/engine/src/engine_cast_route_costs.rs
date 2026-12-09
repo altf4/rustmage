@@ -5,6 +5,12 @@ use crate::cards::{CastFilter, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Card {
+    pub(super) fn self_graveyard_alternative_mana(self) -> Option<ManaCost> {
+        crate::cards::authored::rules(self)?
+            .extras
+            .self_graveyard_alternative_mana
+    }
+
     pub(super) fn self_graveyard_cast_cost(self) -> Option<(u32, AdditionalCost)> {
         self.static_ability_groups()
             .iter()
