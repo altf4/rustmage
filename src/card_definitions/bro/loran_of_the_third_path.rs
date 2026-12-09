@@ -27,10 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Player {
             opponent_only: true,
         }),
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Draw(PlayerSet::Targeted, 1),
-        ],
+        program: &[Instruction::Draw(PlayerSet::Each, 1)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,
