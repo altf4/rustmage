@@ -1264,3 +1264,116 @@ fn sailback_can_choose_a_same_turn_attack_or_destroy_an_enchantment() {
         );
     }
 }
+
+#[test]
+fn great_work_produces_treasures_then_grants_casting_after_it_returns_to_urabrask() {
+    let mut game = scenario(ACTIVE);
+    let saga = put(&mut game, ACTIVE, "The Great Work", Zone::Battlefield);
+    let threat = put(&mut game, ACTIVE.other(), "Shock", Zone::Graveyard);
+    let nonspell = put(&mut game, ACTIVE.other(), "Hill Giant", Zone::Graveyard);
+    game.add_counter(saga, CounterKind::Lore, 1);
+    game.begin_step(Step::Main1);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.counter_count(saga, CounterKind::Lore), 2);
+    assert_eq!(
+        game.state
+            .objects
+            .iter()
+            .filter(|object| {
+                object.card == Card::from_catalogue_id(5302) && object.zone == Zone::Battlefield
+            })
+            .count(),
+        3
+    );
+
+    let old = game.object_ref(saga);
+    game.begin_step(Step::Main1);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_ne!(game.object_ref(saga), old);
+    assert_eq!(game.object_view(saga).name, "Urabrask");
+    let view = game.observe(ACTIVE);
+    let permission = view.paid_graveyard_cast_permissions[0].id;
+    let spell = |game: &Game, card| Action::AnnounceGraveyardPaid {
+        object: game.object_ref(card),
+        permission,
+        face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    };
+    let illegal = spell(&game, nonspell);
+    reject(&mut game, illegal);
+    let cast = spell(&game, threat);
+    act(&mut game, cast);
+    let target = Target::Player(ACTIVE.other());
+    act(&mut game, Action::ChooseTarget { target });
+    pay(&mut game);
+    act(&mut game, Action::ChooseTarget { target });
+    settle(&mut game);
+    assert_eq!(game.object_view(threat).zone, Zone::Exile);
+    assert_eq!(game.object_view(threat).owner, ACTIVE.other());
+    assert_eq!(game.state.players[ACTIVE.other().index()].life, 17);
+}
+
+#[test]
+fn grand_evolution_mills_and_deploys_two_creatures_then_retains_fight_after_blinking() {
+    let mut game = scenario(ACTIVE);
+    let front = put(&mut game, ACTIVE, "Vorinclex", Zone::Battlefield);
+    let first = put(&mut game, ACTIVE, "Hill Giant", Zone::Library);
+    let second = put(&mut game, ACTIVE, "Bear Cub", Zone::Library);
+    let foe = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    let old = game.object_ref(front);
+    activate(&mut game, front, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    for card in [first, second] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::SelectMilled { object });
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishMilledSelection)
+    {
+        act(&mut game, Action::FinishMilledSelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(second).zone, Zone::Battlefield);
+    assert_ne!(game.object_ref(front), old);
+    assert_eq!(game.object_view(front).name, "The Grand Evolution");
+
+    game.add_counter(front, CounterKind::Lore, 1);
+    game.begin_step(Step::Main1);
+    game.prepare_triggers();
+    pass_pair(&mut game);
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(front).name, "Vorinclex");
+    let object = game.object_ref(first);
+    let rows = game.observe(ACTIVE).self_granted_abilities.unwrap();
+    let grant = rows.iter().find(|grant| grant.recipient == object).unwrap();
+    assert!(rows
+        .iter()
+        .all(|grant| grant.recipient != game.object_ref(front)));
+    act(
+        &mut game,
+        Action::AnnounceSelfGrantedAbility {
+            source: object,
+            grant_timestamp: grant.timestamp,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(foe),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(foe).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(first).damage, 2);
+}
