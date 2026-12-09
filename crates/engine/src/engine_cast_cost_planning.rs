@@ -1202,7 +1202,10 @@ impl FundingState<'_> {
                     *life = life
                         .checked_add(amount)
                         .capacity("projected life total exhausted");
-                    next.life_gained[player.index()] = true;
+                    let gained = &mut next.life_gained[player.index()];
+                    *gained = gained
+                        .checked_add(amount as u128)
+                        .capacity("life gained this turn representation exhausted");
                     next.power_sensitive = true;
                 }
                 next.visit_death_exile_gains(later, emit)

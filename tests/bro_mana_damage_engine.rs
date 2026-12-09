@@ -445,3 +445,53 @@ fn only_actual_hits_credit_the_exact_source_and_unlock_opposing_damage_guards() 
         assert_eq!(game.snapshot(), snapshot);
     }
 }
+
+#[test]
+fn a_lifelink_painland_unlocks_a_numerical_life_gain_mana_guard_during_payment() {
+    const LINK: CardRules = CardRules {
+        keywords: Keywords::LIFELINK,
+        ..LAND
+    };
+    const GATE: CardRules = CardRules {
+        activated: &[gated_mana(StatValue::LifeGainedThisTurn, 2)],
+        ..LAND
+    };
+    let gate = Card::from_name("Hidden Cataract").unwrap();
+    let fee = Card::from_name("Short Bow").unwrap();
+    let multiplier = Card::from_name("Candy Trail").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &LINK),
+        (gate, &GATE),
+        (fee, &FEE),
+        (multiplier, &MULTIPLIER),
+    ]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    let source = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let gate = spawn(&mut game, p, gate, Zone::Battlefield);
+    let fee = spawn(&mut game, p, fee, Zone::Battlefield);
+    let announce = Action::AnnounceActivate {
+        card: fee,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    let gated = Action::ActivateMana {
+        card: gate,
+        ability: 0,
+        counter_payment: Counters::default(),
+        payment: [0; 6],
+        production: WHITE,
+    };
+    reject(&mut game, announce.clone());
+    spawn(&mut game, p, multiplier, Zone::Battlefield);
+    reject(&mut game, gated.clone());
+    act(&mut game, announce);
+    act(&mut game, mana(source));
+    assert_eq!(game.state.players[p.index()].life_gained_this_turn, 3);
+    assert_eq!(game.state.players[p.index()].life_lost_this_turn, 3);
+    act(&mut game, gated);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 21);
+}

@@ -98,8 +98,8 @@ fn activation_counter_placement_payable<W: CharacteristicWorld + ?Sized>(
 pub(super) struct FundingState<'g> {
     game: &'g Game,
     actor: Player,
-    life_gained: [bool; 2],
-    life_lost: [bool; 2],
+    life_gained: [u128; 2],
+    life_lost: [u128; 2],
     damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     exhaust_activated: [bool; 2],
@@ -423,11 +423,11 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             |history| history.player(player),
         )
     }
-    fn gained_life(&self, player: Player) -> bool {
+    fn life_gained_amount(&self, player: Player) -> u128 {
         self.life_gained[player.index()]
     }
     fn lost_life(&self, player: Player) -> bool {
-        self.life_lost[player.index()]
+        self.life_lost[player.index()] > 0
     }
     fn attacking(&self, id: CardId) -> bool {
         self.resources
@@ -546,7 +546,8 @@ struct EntryFundingKey {
 #[derive(Hash, PartialEq, Eq)]
 struct FundingKey {
     mana_window_open: bool,
-    life_lost: [bool; 2],
+    life_gained: [u128; 2],
+    life_lost: [u128; 2],
     damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     exhaust_activated: [bool; 2],
@@ -556,7 +557,7 @@ struct FundingKey {
     source_linked_effects: Vec<SourceLinkedEffectView>,
     resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
     entries: Option<EntryFundingKey>,
-    histories: Option<(u64, i128, [bool; 2])>,
+    histories: Option<(u64, i128)>,
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
     zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
@@ -1512,16 +1513,12 @@ impl<'g> FundingState<'g> {
             zone_change_turn_history: game.zone_change_turn_history(),
             plus_one_counter_recipients: game.plus_one_counter_recipients(),
             actor: goal.actor,
-            life_lost: game
-                .state
-                .players
-                .each_ref()
-                .map(|p| p.life_lost_this_turn > 0),
+            life_lost: game.state.players.each_ref().map(|p| p.life_lost_this_turn),
             life_gained: game
                 .state
                 .players
                 .each_ref()
-                .map(|p| p.life_gained_this_turn > 0),
+                .map(|p| p.life_gained_this_turn),
             active: game.state.active,
             mana: game.state.players[goal.actor.index()].mana.map(u128::from),
             lots: game.mana_lots(goal.actor).to_vec(),
@@ -1970,7 +1967,7 @@ impl<'g> FundingState<'g> {
                         .condition
                         .is_none_or(|value| self.stat_value(value, source) != 0)
                         && (!grant.requires_life_gain
-                            || self.life_gained[source.object.controller.index()])
+                            || self.life_gained[source.object.controller.index()] > 0)
                         && grant.matches_characteristics(
                             target.object.card,
                             target.object.is_token(),
@@ -3784,11 +3781,9 @@ impl<'g> FundingState<'g> {
             source_linked_effects: self
                 .roles()
                 .map_or_else(Vec::new, |r| r.source_linked_effects.clone()),
-            histories: self.power_sensitive.then_some((
-                self.creatures_died,
-                self.other_life,
-                self.life_gained,
-            )),
+            histories: self
+                .power_sensitive
+                .then_some((self.creatures_died, self.other_life)),
             graveyard_left: self.graveyard_left,
             food_sacrificed: self.food_sacrificed,
             zone_change_turn_history: self.zone_change_turn_history,
@@ -3862,6 +3857,7 @@ impl<'g> FundingState<'g> {
                 })
             }),
             life_lost: self.life_lost,
+            life_gained: self.life_gained,
             damage_history: self.damage_history.clone(),
             resources,
             named_counters: self.named_counters.clone(),

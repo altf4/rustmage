@@ -744,9 +744,7 @@ impl Game {
                 unreachable!("attacker stats use the effective world")
             }
             StatValue::CreaturesDiedThisTurn => i128::from(self.state.creatures_died_this_turn),
-            StatValue::LifeGainOccurredThisTurn => {
-                i128::from(self.state.players[owner.index()].life_gained_this_turn > 0)
-            }
+            StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
             StatValue::OpponentNoncombatDamageThisTurn => {
                 i128::from(world.damage_turn(owner.other()).received_noncombat)
             }
@@ -802,10 +800,8 @@ impl Game {
             }
             StatValue::CraftMaterialPower => self.craft_material_power(world, source),
             StatValue::LifeLostThisTurn => i128::from(life_lost),
-            StatValue::LifeGainedThisTurn => {
-                i128::try_from(self.state.players[owner.index()].life_gained_this_turn)
-                    .capacity("life gain count representation exhausted")
-            }
+            StatValue::LifeGainedThisTurn => i128::try_from(world.life_gained_amount(owner))
+                .capacity("life gain count representation exhausted"),
             StatValue::ControllerLife => life,
             StatValue::ControllerHasMostLife => i128::from(life >= opponent_life),
             StatValue::ControllerSpeed => i128::from(self.state.players[owner.index()].speed),

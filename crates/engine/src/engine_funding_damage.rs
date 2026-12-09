@@ -97,7 +97,10 @@ impl FundingState<'_> {
                 .life
                 .checked_sub(i128::from(amount))
                 .capacity("life representation exhausted");
-            self.life_lost[self.actor.index()] = true;
+            let lost = &mut self.life_lost[self.actor.index()];
+            *lost = lost
+                .checked_add(amount as u128)
+                .capacity("life lost this turn representation exhausted");
             return emit(&self);
         }
 
@@ -146,12 +149,8 @@ impl FundingState<'_> {
             state.turn_facts.exhaust_activated_this_turn = self.exhaust_activated[player.index()];
             state.turn_facts.permanent_left_battlefield =
                 self.permanent_left_battlefield[player.index()];
-            state.life_lost_this_turn = state
-                .life_lost_this_turn
-                .max(u128::from(self.life_lost[player.index()]));
-            state.life_gained_this_turn = state
-                .life_gained_this_turn
-                .max(u128::from(self.life_gained[player.index()]));
+            state.life_lost_this_turn = self.life_lost[player.index()];
+            state.life_gained_this_turn = self.life_gained[player.index()];
             state
                 .library
                 .retain(|&id| self.object(id).zone == Zone::Library);
@@ -190,12 +189,12 @@ impl FundingState<'_> {
                         .state
                         .players
                         .each_ref()
-                        .map(|p| p.life_lost_this_turn > 0);
+                        .map(|p| p.life_lost_this_turn);
                     next.life_gained = result
                         .state
                         .players
                         .each_ref()
-                        .map(|p| p.life_gained_this_turn > 0);
+                        .map(|p| p.life_gained_this_turn);
                     emit(&next)
                 })
             },

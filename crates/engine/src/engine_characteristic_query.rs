@@ -1772,8 +1772,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn unspent_mana(&self, player: Player) -> u128 {
         self.world.unspent_mana(player)
     }
-    fn gained_life(&self, player: Player) -> bool {
-        self.world.gained_life(player)
+    fn life_gained_amount(&self, player: Player) -> u128 {
+        self.world.life_gained_amount(player)
     }
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.world.damage_turn(player)

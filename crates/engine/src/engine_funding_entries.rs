@@ -514,7 +514,7 @@ impl FundingState<'_> {
                     && object.class_level >= level
             }
             StepGuard::UnsolvedLifeGainedAtLeast(n) => {
-                !self.game.case_solved(source) && state.life_gained_this_turn >= n
+                !self.game.case_solved(source) && self.life_gained[player.index()] >= n
             }
             StepGuard::SourceUnsolved(condition) => {
                 case::is_live(self, source)
@@ -1304,7 +1304,10 @@ impl FundingState<'_> {
             }
         }
         let amount = life_loss::replacement_amount(self, player, amount);
-        self.life_lost[player.index()] |= amount > 0;
+        let lost = &mut self.life_lost[player.index()];
+        *lost = lost
+            .checked_add(amount as u128)
+            .capacity("life lost this turn representation exhausted");
         if player == self.actor {
             self.life -= amount
         } else {
