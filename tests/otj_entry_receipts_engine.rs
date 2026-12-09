@@ -227,3 +227,145 @@ fn convoke_receipts_drive_entry_counters_and_keep_exact_trigger_recipients() {
     assert_eq!(game.counter_count(spell, CounterKind::PlusOne), 0);
     assert_eq!(game.state.players[p.index()].life, 22);
 }
+
+#[test]
+fn convoke_receipt_bounds_private_library_selection_after_departure() {
+    use rustmage_core::cards::authored::CardExtras;
+    use rustmage_core::engine::convoke::ConvokeContribution;
+
+    const RECEIVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        extras: &CardExtras {
+            has_convoke: true,
+            ..CardExtras::EMPTY
+        },
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 6,
+                    count: LibrarySelectionCount::Fixed(2),
+                    filter: LibrarySelectionFilter::Kinds(1),
+                    optional: true,
+                    reveal: true,
+                    remainder: LibraryRemainder::Shuffle,
+                },
+                look: LibraryLook::Fixed(6),
+                destination: LibraryPickDestination::Hand,
+                public: false,
+                maximum_mana_value: Some(AmountValue::ConvokingCreatures),
+            })],
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RECEIVER)]);
+    for (player, convoke) in [(Player::P0, true), (Player::P1, false)] {
+        let mut game = scenario(player);
+        let outsider = put(&mut game, player, "Savannah Lions", Zone::Library);
+        let high_front = put(
+            &mut game,
+            player,
+            "Ojer Taq, Deepest Foundation",
+            Zone::Library,
+        );
+        let one = put(&mut game, player, "Savannah Lions", Zone::Library);
+        let two = put(&mut game, player, "Bear Cub", Zone::Library);
+        let spare = put(&mut game, player, "Llanowar Elves", Zone::Library);
+        let other_kind = put(&mut game, player, "Shock", Zone::Library);
+        put(&mut game, player, "Forest", Zone::Library);
+        let generic = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let green = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+        let entrant = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        if convoke {
+            act(&mut game, Action::AnnounceCast { card: entrant });
+            act(&mut game, Action::BeginConvoke);
+            for (card, contribution) in [
+                (generic, ConvokeContribution::Generic),
+                (green, ConvokeContribution::Green),
+            ] {
+                let object = game.object_ref(card);
+                act(
+                    &mut game,
+                    Action::ChooseConvoker {
+                        object,
+                        contribution,
+                    },
+                );
+            }
+            pay(&mut game);
+        } else {
+            cast(&mut game, entrant, None);
+        }
+
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.object_view(entrant).zone, Zone::Battlefield);
+        if convoke {
+            // Neither tapped witness has to remain on the battlefield. The
+            // spell's receipt already belongs to the pending entry trigger.
+            game.move_object(green, Zone::Graveyard);
+            game.move_object(generic, Zone::Exile);
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let own = game.observe(player).library_selection.unwrap();
+        assert_eq!(own.remaining.len(), 6);
+        let opponent = player.other();
+        assert!(game.observe(opponent).library_selection.is_none());
+        assert!(game.observe(opponent).actions.is_empty());
+        for card in [outsider, high_front, other_kind] {
+            reject(&mut game, Action::SelectLibrary { card });
+        }
+
+        let rng = game.state.rng;
+        let mut decline = game.clone();
+        act(&mut decline, Action::FinishLibrarySelection);
+        settle(&mut decline);
+        assert_ne!(decline.state.rng, rng);
+        assert_eq!(decline.object_view(one).zone, Zone::Library);
+        assert_eq!(decline.object_view(two).zone, Zone::Library);
+        if !convoke {
+            assert!(own.candidates.is_empty());
+            continue;
+        }
+
+        assert_eq!(
+            own.candidates,
+            [spare, two, one].map(|id| game.object_ref(id))
+        );
+        act(&mut game, Action::SelectLibrary { card: one });
+        act(&mut game, Action::SelectLibrary { card: two });
+        reject(&mut game, Action::SelectLibrary { card: spare });
+        let saved = game.snapshot();
+        let revision = game.revision();
+        let finish = Action::FinishLibrarySelection;
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| action == &finish)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, index).unwrap();
+        act(&mut game, finish.clone());
+        settle(&mut game);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        let public = game.observe(opponent);
+        for card in [one, two] {
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+            assert!(public.known_hand.contains(&game.object_ref(card)));
+        }
+        for card in [outsider, high_front, other_kind, spare] {
+            assert_eq!(game.object_view(card).zone, Zone::Library);
+        }
+        assert_ne!(game.state.rng, rng);
+        indexed.restore(&saved).unwrap();
+        assert_eq!(
+            indexed.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+        act(&mut indexed, finish);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
