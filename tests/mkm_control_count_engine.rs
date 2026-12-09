@@ -348,3 +348,95 @@ fn revealing_a_land_or_double_faced_card_uses_the_actual_draw_event() {
         );
     }
 }
+
+#[test]
+fn reflexive_target_limit_uses_the_actual_tap_count() {
+    const TAP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::TapAnyUntappedPermanents,
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter {
+                        kinds: 1,
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                    },
+                    amount: 0,
+                    optional_skip: None,
+                },
+                Instruction::ReflexiveWithTargetLimit {
+                    ability: 0,
+                    limit: AmountValue::MovedCount,
+                },
+            ],
+        ),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
+                base: &TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    kinds: 0,
+                    relation: 1,
+                    other: false,
+                    nonland: true,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                amount: AmountValue::ReflexiveTargetLimit,
+                maximum: None,
+            })),
+            program: &[Instruction::ShuffleTargetIntoLibrary],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &TAP)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let expensive = put(&mut game, p.other(), "Doubling Season", Zone::Battlefield);
+    let eligible = put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
+    let spell = put(&mut game, p, "Opt", Zone::Hand);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let mut one = game.clone();
+    for card in [first, second] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::ChooseEffectObject { object });
+    }
+    let object = one.object_ref(first);
+    act(&mut one, Action::ChooseEffectObject { object });
+    act(&mut one, Action::FinishEffectChoice);
+    settle(&mut one);
+    assert_eq!(one.object_view(eligible).zone, Zone::Battlefield);
+
+    act(&mut game, Action::FinishEffectChoice);
+    if matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(expensive),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(eligible),
+        },
+    );
+    settle(&mut game);
+    assert!(game.object_view(first).tapped && game.object_view(second).tapped);
+    assert_eq!(game.object_view(eligible).zone, Zone::Library);
+}

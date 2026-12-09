@@ -4122,6 +4122,11 @@ pub enum Instruction {
     Reflexive {
         ability: u16,
     },
+    /// Freeze a resolving amount for the new reflexive trigger's target qualification.
+    ReflexiveWithTargetLimit {
+        ability: u16,
+        limit: AmountValue,
+    },
     /// Consume the preceding exact damage receipt and queue on positive excess.
     ReflexiveForExcessDamage {
         ability: u16,

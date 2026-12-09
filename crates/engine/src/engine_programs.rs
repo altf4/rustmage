@@ -5995,6 +5995,15 @@ impl Game {
                 Instruction::Reflexive { ability } => {
                     self.queue_reflexive_objects(&item, ability, item.reflexive_action_objects());
                 }
+                Instruction::ReflexiveWithTargetLimit { ability, limit } => {
+                    let limit = u32::try_from(self.item_amount(limit, &item))
+                        .capacity("reflexive target limit exhausted");
+                    let queued_at = self.state.pending_triggers.len();
+                    self.queue_reflexive_objects(&item, ability, item.reflexive_action_objects());
+                    if let Some(trigger) = self.state.pending_triggers.get_mut(queued_at) {
+                        trigger.reflexive_target_limit = Some(limit);
+                    }
+                }
                 Instruction::ReflexiveForExcessDamage { ability } => {
                     if self.take_tracked_excess_damage() != 0 {
                         self.queue_reflexive(&item, ability, None);
