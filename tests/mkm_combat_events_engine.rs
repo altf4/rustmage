@@ -1456,3 +1456,106 @@ fn backup_copy_preserves_source_and_frozen_grants_when_retargeted() {
     );
     assert_ne!(grants[0].timestamp, grants[1].timestamp);
 }
+
+const ATTACK_HISTORY_REWARD: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::End,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCountersOnCreaturesThatAttackedThisTurn {
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attack_history_counters_use_live_declarations_across_controllers() {
+    let _rules = fixture_rules::activate(&[
+        (named("Impact Tremors"), &ATTACK_HISTORY_REWARD),
+        (named("Opt"), &REPLACE_ATTACKER),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let repeated = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let borrowed = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let blinked = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let replacement = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let idle = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+
+    start_attackers(&mut game);
+    for card in [repeated, borrowed, blinked, replacement] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    game.state.objects[repeated as usize].tapped = false;
+    game.state.attackers.clear();
+    start_attackers(&mut game);
+    act(&mut game, Action::Attack { card: repeated });
+    act(&mut game, Action::FinishAttackers);
+
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(replacement)));
+    pass_pair(&mut game);
+    if let Some(choice) = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::ChooseEntryAttackingDefender { .. }))
+    {
+        act(&mut game, choice);
+    }
+    settle(&mut game);
+    let entering = game
+        .observe(player)
+        .objects
+        .iter()
+        .find(|object| {
+            object.zone == Zone::Battlefield && object.card == Card::from_catalogue_id(5329)
+        })
+        .unwrap()
+        .reference;
+    assert!(game.state.attackers.iter().any(|a| a.card == entering.card));
+    assert!(!game.state.attacked_this_turn.contains(&entering));
+
+    let stale = game.object_ref(blinked);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    game.move_object(blinked, Zone::Exile);
+    game.move_object(blinked, Zone::Battlefield);
+    assert_ne!(game.object_ref(blinked), stale);
+    game.change_controller(game.object_ref(borrowed), opponent);
+    act(&mut game, Action::Pass);
+    let saved = game.snapshot();
+    let revision = game.revision();
+    let actor = game.actor().unwrap();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(actor, revision, index).unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    for id in [repeated, borrowed] {
+        assert_eq!(game.counter_count(id, CounterKind::PlusOne), 1);
+    }
+    for id in [blinked, replacement, idle, entering.card] {
+        assert_eq!(game.counter_count(id, CounterKind::PlusOne), 0);
+    }
+    indexed.restore(&saved).unwrap();
+    assert_eq!(
+        indexed.apply_index(actor, revision, index),
+        Err(Error::StaleRevision)
+    );
+    act(&mut indexed, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+}

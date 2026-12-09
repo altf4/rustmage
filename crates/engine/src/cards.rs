@@ -5968,6 +5968,8 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u32,
     },
+    /// Place counters simultaneously on the current creatures declared attacking this turn.
+    PutCountersOnCreaturesThatAttackedThisTurn { kind: CounterKind, amount: u32 },
     /// Apply one simultaneous counter event to the union of the live clauses.
     ChangeControlledPermanentGroupCounters {
         filters: &'static [ControlledPermanentFilter],

@@ -13976,6 +13976,13 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
+                Instruction::PutCountersOnCreaturesThatAttackedThisTurn { kind, amount } => {
+                    let changes = self
+                        .creatures_that_attacked_this_turn()
+                        .map(|object| (object, Counters::of(kind, u64::from(amount))))
+                        .collect();
+                    self.effect_counters(changes, replacements::ResumeMode::Program);
+                }
                 Instruction::ChangeControlledPermanentGroupCounters { filters, effect }
                 | Instruction::ChangeNewlyEnteredPermanentGroupCounters { filters, effect } => {
                     self.change_controlled_permanent_group_counters(

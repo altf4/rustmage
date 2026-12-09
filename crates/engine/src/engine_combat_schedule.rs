@@ -324,11 +324,9 @@ impl Game {
             self.state.pending_triggers.push(packet);
         }
     }
-    pub(super) fn untap_creatures_that_attacked_this_turn(&mut self) {
-        // Resolve the current set after responses; control does not qualify it.
-        // Tokens put onto the battlefield attacking never enter this history.
-        let ids: Vec<_> = self
-            .state
+    pub(super) fn creatures_that_attacked_this_turn(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        // Resolve the live set of declarations across all controllers.
+        self.state
             .attacked_this_turn
             .iter()
             .copied()
@@ -337,6 +335,10 @@ impl Game {
                     && self.object_ref(object.card) == object
                     && self.is_creature(object.card)
             })
+    }
+    pub(super) fn untap_creatures_that_attacked_this_turn(&mut self) {
+        let ids: Vec<_> = self
+            .creatures_that_attacked_this_turn()
             .map(|object| object.card)
             .collect();
         self.untap_objects(&ids, untap_rules::UntapCause::Effect);
