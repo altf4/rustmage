@@ -24,6 +24,7 @@ fn elspeths_smite_marks_only_a_combat_creature_for_exile_that_turn() {
         act(&mut game, Action::Attack { card: creature });
         act(&mut game, Action::FinishAttackers);
         act(&mut game, Action::Pass);
+        game.state.players[defender.index()].mana = [1, 0, 2, 0, 0, 1];
         act(&mut game, Action::AnnounceCast { card: smite });
         reject(
             &mut game,
