@@ -169,7 +169,7 @@ fn loss_and_phasing_end_the_link_without_renewal_and_cleanup_uses_the_latest_set
 
     let later_limit = put(&mut game, player, "Short Bow", Zone::Battlefield);
     assert_eq!(game.maximum_hand_size(player), Some(4));
-    let mut overridden = game.clone();
+    let overridden = game.clone();
     game.move_object(later_limit, Zone::Graveyard);
     assert_eq!(game.maximum_hand_size(player), None);
     pass_pair(&mut game);

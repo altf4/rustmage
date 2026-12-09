@@ -2765,6 +2765,7 @@ impl Game {
                     self.state.pending_triggers.last_mut().unwrap().x = chosen_x;
                     if ability.condition.mana_spent_rule().is_some()
                             || ability.condition.requires_treasure_mana()
+                            || ability.condition.creature_mana_spent_minimum().is_some()
                             || cast_symbol_quantities::selected(ability.program)
                             || ability.program.iter().any(|instruction| {
                                 matches!(
