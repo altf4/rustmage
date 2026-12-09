@@ -7930,6 +7930,9 @@ impl Game {
                     players,
                     maximum_mana_value,
                 } => self.return_graveyard_creatures(&item, players, maximum_mana_value),
+                Instruction::ExileTargetAndItsControllersSameNameTokens => {
+                    self.exile_target_and_matching_tokens(&item)
+                }
                 Instruction::DestroyTargetNameGroup => self.destroy_target_name_group(&item),
                 Instruction::ReturnPermanentsWithoutKinds(excluded) => {
                     self.return_permanents_without_kinds(excluded);
@@ -12893,7 +12896,8 @@ impl Game {
                         self.apply_attachment_event_copy(event, recipe);
                     }
                 }
-                Instruction::ExileGraveyard(set) => {
+                Instruction::ExileGraveyard(set)
+                | Instruction::ExileGraveyardRememberCount(set) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let ids: Vec<_> = self
                         .state
@@ -12908,6 +12912,16 @@ impl Game {
                         .map(|(id, _)| id as CardId)
                         .collect();
                     let events = self.move_objects_raw(&ids, Zone::Exile);
+                    if matches!(instruction, Instruction::ExileGraveyardRememberCount(_)) {
+                        let count = events
+                            .iter()
+                            .filter(|event| {
+                                event.moved && event.destination == Zone::Exile && event.was_card
+                            })
+                            .flat_map(ZoneChange::objects_after)
+                            .count();
+                        self.state.resolving.as_mut().unwrap().moved_count = Some(count as u64);
+                    }
                     self.finish_zone_events(&events, &[]);
                 }
                 Instruction::AddCastEntryCounters { kind, amount } => {

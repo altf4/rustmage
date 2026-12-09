@@ -4811,6 +4811,7 @@ pub enum Instruction {
         maximum_mana_value: u64,
     },
     DestroyTargetNameGroup,
+    ExileTargetAndItsControllersSameNameTokens,
     /// Return all permanents with none of these live card types simultaneously.
     ReturnPermanentsWithoutKinds(u16),
     ReturnBattlefield {
@@ -6249,6 +6250,7 @@ pub enum Instruction {
     /// Copy the legal target onto the exact original attachment recipient until detachment.
     CopyTargetUntilAttachmentEnds,
     ExileGraveyard(PlayerSet),
+    ExileGraveyardRememberCount(PlayerSet),
     ReturnToHand,
     /// Optionally return one surviving exact contributor from this combat damage cohort.
     MayReturnCombatDamageContributor,

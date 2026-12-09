@@ -419,41 +419,47 @@ impl Game {
             .collect();
         self.stage_entries(moves, None);
     }
-    pub(super) fn destroy_target_name_group(&mut self, item: &SpellView) {
-        let Some(id) = item.targets.iter().find_map(|b| {
-            if self.same_target_object(*b)
-                && let Target::Card(id) = b.target
-                && self.on_battlefield(id)
-            {
-                Some(id)
-            } else {
-                None
-            }
+    fn target_name_group(
+        &self,
+        item: &SpellView,
+        include: impl Fn(&Object, Player) -> bool,
+    ) -> Vec<CardId> {
+        let Some(target) = item.targets.iter().find_map(|bound| {
+            bound.object.filter(|object| {
+                self.same_target_object(*bound) && self.on_battlefield(object.card)
+            })
         }) else {
-            return;
+            return Vec::new();
         };
-        // Token factories have stable synthetic identities; their actual names,
-        // not those factory identifiers, determine shared-name destruction.
-        let target_name = self.object_name(id);
-        let mut ids: Vec<_> = self
-            .state
+        let name = self.object_name(target.card);
+        let controller = self.state.objects[target.card as usize].controller;
+        self.state
             .objects
             .iter()
             .enumerate()
-            .filter_map(|(i, o)| {
-                (o.zone == Zone::Battlefield
-                    && (i as CardId == id
-                        || crate::card_names::same_name(
-                            self.object_name(i as CardId),
-                            target_name,
-                        ))
-                    && !self
-                        .keywords(i as CardId)
-                        .contains(Keywords::INDESTRUCTIBLE))
-                .then_some(i as CardId)
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && (id == target.card
+                        || (include(object, controller)
+                            && crate::card_names::same_name(self.object_name(id), name))))
+                .then_some(id)
             })
-            .collect();
-        ids.retain(|&id| !self.effect_destruction_prevented(id));
+            .collect()
+    }
+    pub(super) fn exile_target_and_matching_tokens(&mut self, item: &SpellView) {
+        let ids = self.target_name_group(item, |object, controller| {
+            object.is_token() && object.controller == controller
+        });
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        self.finish_zone_events(&events, &[]);
+    }
+    pub(super) fn destroy_target_name_group(&mut self, item: &SpellView) {
+        let mut ids = self.target_name_group(item, |_, _| true);
+        ids.retain(|&id| {
+            !self.keywords(id).contains(Keywords::INDESTRUCTIBLE)
+                && !self.effect_destruction_prevented(id)
+        });
         let sources = if ids.is_empty() {
             Vec::new()
         } else {
