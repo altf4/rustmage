@@ -315,7 +315,22 @@ impl Game {
         keywords: Keywords,
     ) {
         let rules = keywords.resolution_rules();
-        self.record_keyword_grants(ids, source, keywords.without(rules), rules);
+        self.record_keyword_grants(
+            ids,
+            source,
+            keywords.without(rules),
+            rules,
+            Some(self.state.turn),
+        );
+    }
+    pub(super) fn grant_keyword_effects_for_incarnation(
+        &mut self,
+        ids: &[CardId],
+        source: ObjectRef,
+        keywords: Keywords,
+    ) {
+        let rules = keywords.resolution_rules();
+        self.record_keyword_grants(ids, source, keywords.without(rules), rules, None);
     }
     pub(super) fn grant_keyword_abilities(
         &mut self,
@@ -323,7 +338,7 @@ impl Game {
         source: ObjectRef,
         keywords: Keywords,
     ) {
-        self.record_keyword_grants(ids, source, keywords, Keywords::NONE);
+        self.record_keyword_grants(ids, source, keywords, Keywords::NONE, Some(self.state.turn));
     }
     fn record_keyword_grants(
         &mut self,
@@ -331,6 +346,7 @@ impl Game {
         source: ObjectRef,
         keywords: Keywords,
         rules: Keywords,
+        expires_turn: Option<u32>,
     ) {
         let granted = keywords.union(rules);
         if ids.is_empty() || granted == Keywords::NONE {
@@ -338,7 +354,7 @@ impl Game {
         }
         // One instruction is one effect, including every simultaneous recipient.
         let timestamp = self.next_role_timestamp();
-        self.record_keyword_grants_at(ids, source, keywords, rules, timestamp);
+        self.record_keyword_grants_at(ids, source, keywords, rules, timestamp, expires_turn);
     }
     pub(super) fn record_keyword_grants_at(
         &mut self,
@@ -347,6 +363,7 @@ impl Game {
         keywords: Keywords,
         rules: Keywords,
         timestamp: u64,
+        expires_turn: Option<u32>,
     ) {
         let granted = keywords.union(rules);
         if granted == Keywords::NONE {
@@ -367,7 +384,7 @@ impl Game {
                     keywords,
                     rules,
                     timestamp,
-                    expires_turn: Some(self.state.turn),
+                    expires_turn,
                 });
         }
     }

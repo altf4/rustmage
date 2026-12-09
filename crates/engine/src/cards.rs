@@ -4479,6 +4479,8 @@ pub enum Instruction {
     PhaseOutAll(u16),
     /// Simultaneously return the controller's nonland permanent cards.
     ReturnOwnedGraveyardNonlandPermanents,
+    /// Simultaneously return the controller's nonland permanent cards up to this mana value.
+    ReturnOwnedGraveyardNonlandPermanentsAtMost(u64),
     /// Simultaneously return every land card in the controller's graveyard tapped.
     ReturnOwnedGraveyardLandsTapped,
     /// Put the still-present graveyard arrivals recorded by this trigger onto the battlefield.
@@ -5723,6 +5725,11 @@ pub enum Instruction {
     RegisterEarthbendReturn,
     AnimateEarthbendTargets,
     GrantKeywords {
+        subject: Subject,
+        keywords: Keywords,
+    },
+    /// Grant keywords to exact battlefield recipients for their current incarnations.
+    GrantKeywordsForIncarnation {
         subject: Subject,
         keywords: Keywords,
     },

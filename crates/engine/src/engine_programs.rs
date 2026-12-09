@@ -7548,11 +7548,24 @@ impl Game {
                     self.destroy_other_damaged_creatures(item.source.map(|source| source.object));
                 }
                 Instruction::PhaseOutAll(kinds) => self.phase_out_all(kinds),
-                Instruction::ReturnOwnedGraveyardNonlandPermanents => {
-                    self.return_owned_graveyard_permanents(&item, 1 | 16 | 32 | 64 | 256, 2, false);
+                Instruction::ReturnOwnedGraveyardNonlandPermanents
+                | Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(_) => {
+                    let maximum = match instruction {
+                        Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(maximum) => {
+                            Some(maximum)
+                        }
+                        _ => None,
+                    };
+                    self.return_owned_graveyard_permanents(
+                        &item,
+                        crate::cards::PERMANENT_KINDS,
+                        2,
+                        false,
+                        maximum,
+                    );
                 }
                 Instruction::ReturnOwnedGraveyardLandsTapped => {
-                    self.return_owned_graveyard_permanents(&item, 2, 0, true);
+                    self.return_owned_graveyard_permanents(&item, 2, 0, true, None);
                 }
                 Instruction::ReturnGraveyardArrivalBatch { tapped } => {
                     self.return_graveyard_arrival_batch(&item, tapped);
@@ -10835,16 +10848,14 @@ impl Game {
                     if let (Some(recipient), Some(source)) =
                         (self.captured_entry_result(), item.source)
                     {
-                        self.grant_keyword_effects(&[recipient.card], source.object, keywords);
-                        if permanent && keywords != Keywords::NONE {
-                            self.state
-                                .roles
-                                .as_mut()
-                                .unwrap()
-                                .keyword_effects
-                                .last_mut()
-                                .unwrap()
-                                .expires_turn = None;
+                        if permanent {
+                            self.grant_keyword_effects_for_incarnation(
+                                &[recipient.card],
+                                source.object,
+                                keywords,
+                            );
+                        } else {
+                            self.grant_keyword_effects(&[recipient.card], source.object, keywords);
                         }
                     }
                 }
@@ -13603,6 +13614,15 @@ impl Game {
                         item.source
                             .expect("instruction requires an object source")
                             .object,
+                        keywords,
+                    );
+                }
+                Instruction::GrantKeywordsForIncarnation { subject, keywords } => {
+                    let mut ids = self.keyword_subjects(&item, subject);
+                    ids.retain(|&id| self.on_battlefield(id));
+                    self.grant_keyword_effects_for_incarnation(
+                        &ids,
+                        item.source.expect("keyword grant has a source").object,
                         keywords,
                     );
                 }

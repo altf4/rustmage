@@ -1865,16 +1865,10 @@ impl Game {
         // attachment. Packets cannot be stacked until the surrounding resolution ends.
         for (recipient, source, keywords, permanent) in keyword_results {
             if self.object_ref(recipient.card) == recipient && self.on_battlefield(recipient.card) {
-                self.grant_keyword_effects(&[recipient.card], source, keywords);
                 if permanent {
-                    self.state
-                        .roles
-                        .as_mut()
-                        .unwrap()
-                        .keyword_effects
-                        .last_mut()
-                        .unwrap()
-                        .expires_turn = None;
+                    self.grant_keyword_effects_for_incarnation(&[recipient.card], source, keywords);
+                } else {
+                    self.grant_keyword_effects(&[recipient.card], source, keywords);
                 }
             }
         }

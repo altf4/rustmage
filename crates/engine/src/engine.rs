@@ -11773,7 +11773,10 @@ impl Game {
         if let Some(state) = &mut self.state.roles {
             state.keyword_effects.retain(|row| {
                 row.recipient != before.reference
-                    || !matches!(row.origin, KeywordEffectOrigin::Counter { .. })
+                    || !(matches!(row.origin, KeywordEffectOrigin::Counter { .. })
+                        || (before.zone == Zone::Battlefield
+                            && row.expires_turn.is_none()
+                            && matches!(row.origin, KeywordEffectOrigin::Resolution { .. })))
             });
         }
         self.forget_stack_graveyard_exile(before.reference);

@@ -103,6 +103,7 @@ impl Game {
             keywords,
             Keywords::NONE,
             timestamp,
+            Some(self.state.turn),
         );
         for &ability in grants.triggers {
             let condition = definition.triggers()[usize::from(ability)].condition;
