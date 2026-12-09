@@ -128,20 +128,25 @@ impl Game {
     }
     pub(super) fn discard_card_cost(&mut self, card: ObjectRef) -> Option<PaidAdditionalCostView> {
         assert_eq!(self.object_ref(card.card), card);
-        let event = self
-            .discard_batch_with_cycle_x(&[card.card], None, None, None, None)
-            .into_iter()
-            .find(|event| event.moved && event.before.reference == card)?;
-        Some(PaidAdditionalCostView {
-            count: 1,
-            selected: 1,
+        let paid = self.discard_cost_batch(&[card.card]);
+        (paid.count != 0).then_some(paid)
+    }
+
+    pub(super) fn discard_cost_batch(&mut self, cards: &[CardId]) -> PaidAdditionalCostView {
+        let events = self.discard_batch_with_cycle_x(cards, None, None, None, None);
+        PaidAdditionalCostView {
+            count: events.iter().filter(|event| event.moved).count() as u64,
+            selected: cards.len() as u64,
             total_mana_value: None,
             sacrificed_vehicle: false,
             sacrificed_outlaw: false,
             sacrificed_suspected: false,
             sacrificed_klingon: false,
-            discarded_kinds: self.discarded_card_kinds(&event),
-        })
+            discarded_kinds: events
+                .iter()
+                .filter_map(|event| self.discarded_card_kinds(event))
+                .reduce(|all, kinds| all | kinds),
+        }
     }
 
     pub(super) fn discard_source_movement(

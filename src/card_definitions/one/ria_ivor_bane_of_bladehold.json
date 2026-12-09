@@ -4,9 +4,35 @@
   "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f",
   "facts_sha256": "cfd59a462cd66224fb3e1b50da9d8f39d9b723efeb117243d9ed53facb605716",
   "physical_metadata_sha256": "c42be6fa0b5c8c011427735d245686203584313fae4c34f6f2ab3cf8a2958498",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiaIvorBaneOfBladehold.java",
   "java_sha256": "b57d47b3f67c4bd706c3b17499ce7205e22646f8262bfe7e0fcd1f1e64ea29a9",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfCombatTriggeredAbility.java",
+      "sha256": "c8f16a3b46db04f428d1bebc9c1ee8171d14dc9879ff0f6f825a2b49909f2f41"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/PreventionEffectImpl.java",
+      "sha256": "35c73be2ddcb40be12bc5a1ca2d11a654436c7b6b0c4ae1e37cb18383a97daf5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/BattleCryAbility.java",
+      "sha256": "38e126c75f0881bc260196c790afebdeabdb9402d038ffe08e89d5465b3d14ec"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PhyrexianMiteToken.java",
+      "sha256": "83d4772326a0b6e5fe12c0fc07c5b8cefe10c415f43785ab9e0673b19fc40086"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ]
 }

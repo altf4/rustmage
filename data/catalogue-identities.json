@@ -223234,7 +223234,7 @@
       ],
       "generic": 3,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -223344,7 +223344,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -223373,7 +223373,7 @@
       "oracle_keywords": [
         "Corrupted"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -223516,7 +223516,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -223629,7 +223629,7 @@
       ],
       "generic": 3,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -223799,7 +223799,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -224030,7 +224030,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -224118,7 +224118,7 @@
       "oracle_keywords": [
         "Corrupted"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -224234,7 +224234,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -224317,7 +224317,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -224487,7 +224487,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -224741,7 +224741,7 @@
       "oracle_keywords": [
         "Corrupted"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -224854,7 +224854,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -225078,7 +225078,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -225107,7 +225107,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -225223,7 +225223,7 @@
       "oracle_keywords": [
         "Corrupted"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -225365,7 +225365,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -225560,7 +225560,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -225732,7 +225732,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -225788,7 +225788,7 @@
       ],
       "generic": 3,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -225875,7 +225875,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -226101,7 +226101,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -226128,7 +226128,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -226952,7 +226952,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -227092,7 +227092,7 @@
       ],
       "generic": 4,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -227258,7 +227258,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -227488,7 +227488,7 @@
       ],
       "generic": 3,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -227836,7 +227836,7 @@
       "oracle_keywords": [
         "Affinity"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -227917,7 +227917,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -228060,7 +228060,7 @@
       "oracle_keywords": [
         "Affinity"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -228087,7 +228087,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -228116,7 +228116,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -228143,7 +228143,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -228318,7 +228318,7 @@
       "oracle_keywords": [
         "Fight"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -228432,7 +228432,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -228518,7 +228518,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -229448,7 +229448,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -229652,7 +229652,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -229766,7 +229766,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -229847,7 +229847,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -229876,7 +229876,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -230076,7 +230076,7 @@
       "oracle_keywords": [
         "Corrupted"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -230135,7 +230135,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -230195,7 +230195,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -230249,7 +230249,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -230367,7 +230367,7 @@
       "oracle_keywords": [
         "Proliferate"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -230394,7 +230394,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },

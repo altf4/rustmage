@@ -3,10 +3,22 @@
   "catalogue_id": 6522,
   "oracle_id": "66051196-53ea-4461-b241-205df9395b3b",
   "facts_sha256": "f3b5b6b0ce1d5193ab0ecb43045bd607fbeb5f99beefba1ad8aba508003de0a1",
-  "physical_metadata_sha256": "68fdefa7b34b4b676a17145aad7b5ecdc0833546d76eccce76c23c142365411a",
-  "complete": false,
+  "physical_metadata_sha256": "d43dda09575e5f994acbc10e115a361670eb48423ca8801d702c877be552b398",
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfectiousInquiry.java",
   "java_sha256": "088e54eeeb336d072ac310f1104cdd90f9095379a6dc669e356805d02f2ef27d",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersPlayersEffect.java",
+      "sha256": "19bec394a38bb292483813cbab76d3769454aeeadb1cfa7ecd6643ee09f5907e"
+    }
+  ]
 }

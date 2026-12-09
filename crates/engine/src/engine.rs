@@ -10021,6 +10021,11 @@ impl Game {
                 {
                     let plan = self.target_spec(&a.item);
                     self.state.announcing.as_mut().unwrap().plan = plan;
+                } else if a.item.kind == StackKind::Spell
+                    && a.plan.chosen_x_mana_ceiling().is_some()
+                {
+                    let plan = a.plan.bind_chosen_x_mana_ceiling(value);
+                    self.state.announcing.as_mut().unwrap().plan = plan;
                 }
                 self.continue_announcement_choices(false);
             }

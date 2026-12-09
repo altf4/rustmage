@@ -209,6 +209,7 @@ impl FundingState<'_> {
                                     | EffectChoiceKind::CollectEvidence(_)
                                     | EffectChoiceKind::ExileGraveyard
                                     | EffectChoiceKind::ExileGraveyardCards(_)
+                                    | EffectChoiceKind::DiscardCards(_)
                                     | EffectChoiceKind::ExileGraveyardRange { .. }
                                     | EffectChoiceKind::ExileGraveyardSymbols { .. }
                                     | EffectChoiceKind::ExileCraftNonlands(_)
@@ -403,6 +404,7 @@ impl FundingState<'_> {
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary
             | EffectChoiceKind::ExileFromHand => hand > 0,
+            EffectChoiceKind::DiscardCards(n) => hand >= usize::from(n.get()),
             EffectChoiceKind::DiscardOrLife(life) => hand > 0 || self.life >= i128::from(life),
             EffectChoiceKind::Behold
             | EffectChoiceKind::BeholdMany(_)
@@ -811,6 +813,7 @@ impl FundingState<'_> {
                 || !matches!(
                     spec.kind.payment_kind(),
                     EffectChoiceKind::Discard
+                        | EffectChoiceKind::DiscardCards(_)
                         | EffectChoiceKind::DiscardNamed(_)
                         | EffectChoiceKind::DiscardMatchingLegendary
                         | EffectChoiceKind::DiscardLegendary
@@ -2141,6 +2144,7 @@ impl FundingState<'_> {
                 destination = Zone::Exile;
                 amount = usize::from(n);
             }
+            EffectChoiceKind::DiscardCards(n) => amount = usize::from(n.get()),
             EffectChoiceKind::ReturnUnblockedAttacker | EffectChoiceKind::ReturnToHand => {
                 destination = Zone::Hand
             }

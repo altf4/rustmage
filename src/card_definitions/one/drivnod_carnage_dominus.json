@@ -4,9 +4,21 @@
   "oracle_id": "51780f71-bf60-4208-94ea-76fa84790fb6",
   "facts_sha256": "26094b09458bab29d3d267fa65a94e6992483e140da559956d9e5189c380ac65",
   "physical_metadata_sha256": "cc47c355d631c65fb493931d923345ea76ecb9c219b46f16d24b981f2c88d294",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrivnodCarnageDominus.java",
   "java_sha256": "4d108453f5a038cefce2c542d84d10587b14b50516139bceef614f60f809341e",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/ExileFromGraveCost.java",
+      "sha256": "0fbd76b0759d6ff66e0517af68a598d62dfd5fca5a520f4ee834132b0275166e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/events/NumberOfTriggersEvent.java",
+      "sha256": "09c3f80e824860142be1e3869e2e5371d331b8b4db6991f62ab33483e6d8cee6"
+    }
+  ]
 }

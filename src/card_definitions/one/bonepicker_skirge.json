@@ -4,9 +4,26 @@
   "oracle_id": "c42833e6-3e42-4bd6-acbc-d8e284e9833e",
   "facts_sha256": "adc9e8f5e0e4145fa9a85bb14c8411c9c9f7811d1138d4d366d508d25c13e81f",
   "physical_metadata_sha256": "3e7258b65e594cf3f4b04e146de90f1a1e47535829faf28dd6d6f746d1d923b1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BonepickerSkirge.java",
   "java_sha256": "d5ffc86b4902e29ee7f601baa17cf9df8fa26fd13d12d47d535671a2a5d5e950",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CorruptedCondition.java",
+      "sha256": "fc044e3134eba78a616b9b6a5338176660438e92636ca2e957e5d43c5dc05e68"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalContinuousEffect.java",
+      "sha256": "2de3c487481a015d0c657215a34d675e5c74d6acf25594afa66f92df53d4b578"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    }
+  ]
 }

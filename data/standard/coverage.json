@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "871e1f8c19f0e9a36fa5c5524b050541e990239ed0c59d6e7b0b97ee9f342f69",
+  "catalogue_version": "8dd2dc13672a0d282876a2cc96ed833cc8ca64b92c37cd8c3455d80c2e353f63",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5805,
+  "implemented_total": 6062,
   "token_definitions": 253,
   "emblem_definitions": 15,
   "adventure_definitions": 75,
@@ -46626,2056 +46626,2056 @@
     {
       "name": "Adaptive Sporesinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/adaptive_sporesinger.rs",
       "set": "one"
     },
     {
       "name": "Against All Odds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/against_all_odds.rs",
       "set": "one"
     },
     {
       "name": "All Will Be One",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/all_will_be_one.rs",
       "set": "one"
     },
     {
       "name": "Ambulatory Edifice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ambulatory_edifice.rs",
       "set": "one"
     },
     {
       "name": "Annex Sentry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/annex_sentry.rs",
       "set": "one"
     },
     {
       "name": "Annihilating Glare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/annihilating_glare.rs",
       "set": "one"
     },
     {
       "name": "Anoint with Affliction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/anoint_with_affliction.rs",
       "set": "one"
     },
     {
       "name": "Apostle of Invasion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/apostle_of_invasion.rs",
       "set": "one"
     },
     {
       "name": "Archfiend of the Dross",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/archfiend_of_the_dross.rs",
       "set": "one"
     },
     {
       "name": "Argentum Masticore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/argentum_masticore.rs",
       "set": "one"
     },
     {
       "name": "Armored Scrapgorger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/armored_scrapgorger.rs",
       "set": "one"
     },
     {
       "name": "Aspirant's Ascent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/aspirant_s_ascent.rs",
       "set": "one"
     },
     {
       "name": "Atmosphere Surgeon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/atmosphere_surgeon.rs",
       "set": "one"
     },
     {
       "name": "Atraxa's Skitterfang",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/atraxa_s_skitterfang.rs",
       "set": "one"
     },
     {
       "name": "Atraxa, Grand Unifier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/atraxa_grand_unifier.rs",
       "set": "one"
     },
     {
       "name": "Awaken the Sleeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/awaken_the_sleeper.rs",
       "set": "one"
     },
     {
       "name": "Axiom Engraver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/axiom_engraver.rs",
       "set": "one"
     },
     {
       "name": "Barbed Batterfist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/barbed_batterfist.rs",
       "set": "one"
     },
     {
       "name": "Basilica Shepherd",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/basilica_shepherd.rs",
       "set": "one"
     },
     {
       "name": "Basilica Skullbomb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/basilica_skullbomb.rs",
       "set": "one"
     },
     {
       "name": "Bilious Skulldweller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/bilious_skulldweller.rs",
       "set": "one"
     },
     {
       "name": "Black Sun's Twilight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/black_sun_s_twilight.rs",
       "set": "one"
     },
     {
       "name": "Blackcleave Cliffs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/blackcleave_cliffs.rs",
       "set": "one"
     },
     {
       "name": "Blade of Shared Souls",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/blade_of_shared_souls.rs",
       "set": "one"
     },
     {
       "name": "Bladed Ambassador",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/bladed_ambassador.rs",
       "set": "one"
     },
     {
       "name": "Bladegraft Aspirant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/bladegraft_aspirant.rs",
       "set": "one"
     },
     {
       "name": "Bladehold War-Whip",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/bladehold_war_whip.rs",
       "set": "one"
     },
     {
       "name": "Blightbelly Rat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/blightbelly_rat.rs",
       "set": "one"
     },
     {
       "name": "Bloated Contaminator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/bloated_contaminator.rs",
       "set": "one"
     },
     {
       "name": "Blue Sun's Twilight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/blue_sun_s_twilight.rs",
       "set": "one"
     },
     {
       "name": "Bonepicker Skirge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/bonepicker_skirge.rs",
       "set": "one"
     },
     {
       "name": "Branchblight Stalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/branchblight_stalker.rs",
       "set": "one"
     },
     {
       "name": "Bring the Ending",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/bring_the_ending.rs",
       "set": "one"
     },
     {
       "name": "Cacophony Scamp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/cacophony_scamp.rs",
       "set": "one"
     },
     {
       "name": "Cankerbloom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/cankerbloom.rs",
       "set": "one"
     },
     {
       "name": "Capricious Hellraiser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/capricious_hellraiser.rs",
       "set": "one"
     },
     {
       "name": "Carnivorous Canopy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/carnivorous_canopy.rs",
       "set": "one"
     },
     {
       "name": "Cephalopod Sentry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/cephalopod_sentry.rs",
       "set": "one"
     },
     {
       "name": "Charforger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/charforger.rs",
       "set": "one"
     },
     {
       "name": "Charge of the Mites",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/charge_of_the_mites.rs",
       "set": "one"
     },
     {
       "name": "Chimney Rabble",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/chimney_rabble.rs",
       "set": "one"
     },
     {
       "name": "Chittering Skitterling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/chittering_skitterling.rs",
       "set": "one"
     },
     {
       "name": "Chrome Prowler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/chrome_prowler.rs",
       "set": "one"
     },
     {
       "name": "Churning Reservoir",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/churning_reservoir.rs",
       "set": "one"
     },
     {
       "name": "Cinderslash Ravager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/cinderslash_ravager.rs",
       "set": "one"
     },
     {
       "name": "Compleat Devotion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/compleat_devotion.rs",
       "set": "one"
     },
     {
       "name": "Conduit of Worlds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/conduit_of_worlds.rs",
       "set": "one"
     },
     {
       "name": "Contagious Vorrac",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/contagious_vorrac.rs",
       "set": "one"
     },
     {
       "name": "Copper Longlegs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/copper_longlegs.rs",
       "set": "one"
     },
     {
       "name": "Copperline Gorge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/copperline_gorge.rs",
       "set": "one"
     },
     {
       "name": "Crawling Chorus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/crawling_chorus.rs",
       "set": "one"
     },
     {
       "name": "Cruel Grimnarch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/cruel_grimnarch.rs",
       "set": "one"
     },
     {
       "name": "Cutthroat Centurion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/cutthroat_centurion.rs",
       "set": "one"
     },
     {
       "name": "Darkslick Shores",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/darkslick_shores.rs",
       "set": "one"
     },
     {
       "name": "Distorted Curiosity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/distorted_curiosity.rs",
       "set": "one"
     },
     {
       "name": "Dragonwing Glider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/dragonwing_glider.rs",
       "set": "one"
     },
     {
       "name": "Drivnod, Carnage Dominus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/drivnod_carnage_dominus.rs",
       "set": "one"
     },
     {
       "name": "Dross Skullbomb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/dross_skullbomb.rs",
       "set": "one"
     },
     {
       "name": "Drown in Ichor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/drown_in_ichor.rs",
       "set": "one"
     },
     {
       "name": "Duelist of Deep Faith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/duelist_of_deep_faith.rs",
       "set": "one"
     },
     {
       "name": "Dune Mover",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/dune_mover.rs",
       "set": "one"
     },
     {
       "name": "Elesh Norn, Mother of Machines",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/elesh_norn_mother_of_machines.rs",
       "set": "one"
     },
     {
       "name": "Encroaching Mycosynth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/encroaching_mycosynth.rs",
       "set": "one"
     },
     {
       "name": "Escaped Experiment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/escaped_experiment.rs",
       "set": "one"
     },
     {
       "name": "Evolved Spinoderm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/evolved_spinoderm.rs",
       "set": "one"
     },
     {
       "name": "Evolving Adaptive",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/evolving_adaptive.rs",
       "set": "one"
     },
     {
       "name": "Expand the Sphere",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/expand_the_sphere.rs",
       "set": "one"
     },
     {
       "name": "Experimental Augury",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/experimental_augury.rs",
       "set": "one"
     },
     {
       "name": "Exuberant Fuseling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/exuberant_fuseling.rs",
       "set": "one"
     },
     {
       "name": "Eye of Malcator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/eye_of_malcator.rs",
       "set": "one"
     },
     {
       "name": "Ezuri, Stalker of Spheres",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ezuri_stalker_of_spheres.rs",
       "set": "one"
     },
     {
       "name": "Feed the Infection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/feed_the_infection.rs",
       "set": "one"
     },
     {
       "name": "Flensing Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/flensing_raptor.rs",
       "set": "one"
     },
     {
       "name": "Fleshless Gladiator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/fleshless_gladiator.rs",
       "set": "one"
     },
     {
       "name": "Font of Progress",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/font_of_progress.rs",
       "set": "one"
     },
     {
       "name": "Forgehammer Centurion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/forgehammer_centurion.rs",
       "set": "one"
     },
     {
       "name": "Free from Flesh",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/free_from_flesh.rs",
       "set": "one"
     },
     {
       "name": "Furnace Punisher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/furnace_punisher.rs",
       "set": "one"
     },
     {
       "name": "Furnace Skullbomb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/furnace_skullbomb.rs",
       "set": "one"
     },
     {
       "name": "Furnace Strider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/furnace_strider.rs",
       "set": "one"
     },
     {
       "name": "Geth, Thane of Contracts",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/geth_thane_of_contracts.rs",
       "set": "one"
     },
     {
       "name": "Gitaxian Anatomist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/gitaxian_anatomist.rs",
       "set": "one"
     },
     {
       "name": "Gitaxian Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/gitaxian_raptor.rs",
       "set": "one"
     },
     {
       "name": "Gleeful Demolition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/gleeful_demolition.rs",
       "set": "one"
     },
     {
       "name": "Glissa Sunslayer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/glissa_sunslayer.rs",
       "set": "one"
     },
     {
       "name": "Glistener Seer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/glistener_seer.rs",
       "set": "one"
     },
     {
       "name": "Goldwarden's Helm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/goldwarden_s_helm.rs",
       "set": "one"
     },
     {
       "name": "Goliath Hatchery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/goliath_hatchery.rs",
       "set": "one"
     },
     {
       "name": "Graaz, Unstoppable Juggernaut",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/graaz_unstoppable_juggernaut.rs",
       "set": "one"
     },
     {
       "name": "Green Sun's Twilight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/green_sun_s_twilight.rs",
       "set": "one"
     },
     {
       "name": "Gulping Scraptrap",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/gulping_scraptrap.rs",
       "set": "one"
     },
     {
       "name": "Hazardous Blast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/hazardous_blast.rs",
       "set": "one"
     },
     {
       "name": "Hexgold Halberd",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/hexgold_halberd.rs",
       "set": "one"
     },
     {
       "name": "Hexgold Hoverwings",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/hexgold_hoverwings.rs",
       "set": "one"
     },
     {
       "name": "Hexgold Slash",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/hexgold_slash.rs",
       "set": "one"
     },
     {
       "name": "Ichor Synthesizer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ichor_synthesizer.rs",
       "set": "one"
     },
     {
       "name": "Ichormoon Gauntlet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ichormoon_gauntlet.rs",
       "set": "one"
     },
     {
       "name": "Ichorplate Golem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ichorplate_golem.rs",
       "set": "one"
     },
     {
       "name": "Ichorspit Basilisk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ichorspit_basilisk.rs",
       "set": "one"
     },
     {
       "name": "Incisor Glider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/incisor_glider.rs",
       "set": "one"
     },
     {
       "name": "Incubation Sac",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/incubation_sac.rs",
       "set": "one"
     },
     {
       "name": "Indoctrination Attendant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/indoctrination_attendant.rs",
       "set": "one"
     },
     {
       "name": "Infectious Bite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/infectious_bite.rs",
       "set": "one"
     },
     {
       "name": "Infectious Inquiry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/infectious_inquiry.rs",
       "set": "one"
     },
     {
       "name": "Infested Fleshcutter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/infested_fleshcutter.rs",
       "set": "one"
     },
     {
       "name": "Jace, the Perfected Mind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/jace_the_perfected_mind.rs",
       "set": "one"
     },
     {
       "name": "Jawbone Duelist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/jawbone_duelist.rs",
       "set": "one"
     },
     {
       "name": "Jor Kadeen, First Goldwarden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/jor_kadeen_first_goldwarden.rs",
       "set": "one"
     },
     {
       "name": "Kaito, Dancing Shadow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/kaito_dancing_shadow.rs",
       "set": "one"
     },
     {
       "name": "Karumonix, the Rat King",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/karumonix_the_rat_king.rs",
       "set": "one"
     },
     {
       "name": "Kaya, Intangible Slayer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/kaya_intangible_slayer.rs",
       "set": "one"
     },
     {
       "name": "Kemba, Kha Enduring",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/kemba_kha_enduring.rs",
       "set": "one"
     },
     {
       "name": "Kethek, Crucible Goliath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/kethek_crucible_goliath.rs",
       "set": "one"
     },
     {
       "name": "Kinzu of the Bleak Coven",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/kinzu_of_the_bleak_coven.rs",
       "set": "one"
     },
     {
       "name": "Koth, Fire of Resistance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/koth_fire_of_resistance.rs",
       "set": "one"
     },
     {
       "name": "Kuldotha Cackler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/kuldotha_cackler.rs",
       "set": "one"
     },
     {
       "name": "Lattice-Blade Mantis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/lattice_blade_mantis.rs",
       "set": "one"
     },
     {
       "name": "Leonin Lightbringer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/leonin_lightbringer.rs",
       "set": "one"
     },
     {
       "name": "Lukka, Bound to Ruin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/lukka_bound_to_ruin.rs",
       "set": "one"
     },
     {
       "name": "Magmatic Sprinter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/magmatic_sprinter.rs",
       "set": "one"
     },
     {
       "name": "Malcator's Watcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/malcator_s_watcher.rs",
       "set": "one"
     },
     {
       "name": "Malcator, Purity Overseer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/malcator_purity_overseer.rs",
       "set": "one"
     },
     {
       "name": "Mandible Justiciar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mandible_justiciar.rs",
       "set": "one"
     },
     {
       "name": "Maze Skullbomb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/maze_skullbomb.rs",
       "set": "one"
     },
     {
       "name": "Maze's Mantle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/maze_s_mantle.rs",
       "set": "one"
     },
     {
       "name": "Meldweb Curator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/meldweb_curator.rs",
       "set": "one"
     },
     {
       "name": "Meldweb Strider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/meldweb_strider.rs",
       "set": "one"
     },
     {
       "name": "Melira, the Living Cure",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/melira_the_living_cure.rs",
       "set": "one"
     },
     {
       "name": "Mercurial Spelldancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mercurial_spelldancer.rs",
       "set": "one"
     },
     {
       "name": "Mesmerizing Dose",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mesmerizing_dose.rs",
       "set": "one"
     },
     {
       "name": "Migloz, Maze Crusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/migloz_maze_crusher.rs",
       "set": "one"
     },
     {
       "name": "Mindsplice Apparatus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mindsplice_apparatus.rs",
       "set": "one"
     },
     {
       "name": "Minor Misstep",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/minor_misstep.rs",
       "set": "one"
     },
     {
       "name": "Mirran Bardiche",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mirran_bardiche.rs",
       "set": "one"
     },
     {
       "name": "Mirran Safehouse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mirran_safehouse.rs",
       "set": "one"
     },
     {
       "name": "Mirrex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mirrex.rs",
       "set": "one"
     },
     {
       "name": "Mite Overseer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mite_overseer.rs",
       "set": "one"
     },
     {
       "name": "Molten Rebuke",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/molten_rebuke.rs",
       "set": "one"
     },
     {
       "name": "Mondrak, Glory Dominus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/mondrak_glory_dominus.rs",
       "set": "one"
     },
     {
       "name": "Monument to Perfection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/monument_to_perfection.rs",
       "set": "one"
     },
     {
       "name": "Myr Convert",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/myr_convert.rs",
       "set": "one"
     },
     {
       "name": "Myr Custodian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/myr_custodian.rs",
       "set": "one"
     },
     {
       "name": "Myr Kinsmith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/myr_kinsmith.rs",
       "set": "one"
     },
     {
       "name": "Nahiri's Sacrifice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/nahiri_s_sacrifice.rs",
       "set": "one"
     },
     {
       "name": "Nahiri, the Unforgiving",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/nahiri_the_unforgiving.rs",
       "set": "one"
     },
     {
       "name": "Necrogen Communion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/necrogen_communion.rs",
       "set": "one"
     },
     {
       "name": "Necrogen Rotpriest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/necrogen_rotpriest.rs",
       "set": "one"
     },
     {
       "name": "Necrosquito",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/necrosquito.rs",
       "set": "one"
     },
     {
       "name": "Nimraiser Paladin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/nimraiser_paladin.rs",
       "set": "one"
     },
     {
       "name": "Nissa, Ascended Animist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/nissa_ascended_animist.rs",
       "set": "one"
     },
     {
       "name": "Norn's Wellspring",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/norn_s_wellspring.rs",
       "set": "one"
     },
     {
       "name": "Noxious Assault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/noxious_assault.rs",
       "set": "one"
     },
     {
       "name": "Oil-Gorger Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/oil_gorger_troll.rs",
       "set": "one"
     },
     {
       "name": "Orthodoxy Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/orthodoxy_enforcer.rs",
       "set": "one"
     },
     {
       "name": "Ossification",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ossification.rs",
       "set": "one"
     },
     {
       "name": "Oxidda Finisher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/oxidda_finisher.rs",
       "set": "one"
     },
     {
       "name": "Paladin of Predation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/paladin_of_predation.rs",
       "set": "one"
     },
     {
       "name": "Pestilent Syphoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/pestilent_syphoner.rs",
       "set": "one"
     },
     {
       "name": "Phyrexian Atlas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/phyrexian_atlas.rs",
       "set": "one"
     },
     {
       "name": "Phyrexian Obliterator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/phyrexian_obliterator.rs",
       "set": "one"
     },
     {
       "name": "Phyrexian Vindicator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/phyrexian_vindicator.rs",
       "set": "one"
     },
     {
       "name": "Plague Nurse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/plague_nurse.rs",
       "set": "one"
     },
     {
       "name": "Planar Disruption",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/planar_disruption.rs",
       "set": "one"
     },
     {
       "name": "Plated Onslaught",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/plated_onslaught.rs",
       "set": "one"
     },
     {
       "name": "Porcelain Zealot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/porcelain_zealot.rs",
       "set": "one"
     },
     {
       "name": "Predation Steward",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/predation_steward.rs",
       "set": "one"
     },
     {
       "name": "Prologue to Phyresis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/prologue_to_phyresis.rs",
       "set": "one"
     },
     {
       "name": "Prosthetic Injector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/prosthetic_injector.rs",
       "set": "one"
     },
     {
       "name": "Quicksilver Fisher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/quicksilver_fisher.rs",
       "set": "one"
     },
     {
       "name": "Ravenous Necrotitan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ravenous_necrotitan.rs",
       "set": "one"
     },
     {
       "name": "Razorverge Thicket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/razorverge_thicket.rs",
       "set": "one"
     },
     {
       "name": "Rebel Salvo",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/rebel_salvo.rs",
       "set": "one"
     },
     {
       "name": "Red Sun's Twilight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/red_sun_s_twilight.rs",
       "set": "one"
     },
     {
       "name": "Reject Imperfection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/reject_imperfection.rs",
       "set": "one"
     },
     {
       "name": "Resistance Reunited",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/resistance_reunited.rs",
       "set": "one"
     },
     {
       "name": "Resistance Skywarden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/resistance_skywarden.rs",
       "set": "one"
     },
     {
       "name": "Rhuk, Hexgold Nabber",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/rhuk_hexgold_nabber.rs",
       "set": "one"
     },
     {
       "name": "Ria Ivor, Bane of Bladehold",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ria_ivor_bane_of_bladehold.rs",
       "set": "one"
     },
     {
       "name": "Ribskiff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ribskiff.rs",
       "set": "one"
     },
     {
       "name": "Rustvine Cultivator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/rustvine_cultivator.rs",
       "set": "one"
     },
     {
       "name": "Ruthless Predation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/ruthless_predation.rs",
       "set": "one"
     },
     {
       "name": "Sawblade Scamp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/sawblade_scamp.rs",
       "set": "one"
     },
     {
       "name": "Scheming Aspirant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/scheming_aspirant.rs",
       "set": "one"
     },
     {
       "name": "Seachrome Coast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/seachrome_coast.rs",
       "set": "one"
     },
     {
       "name": "Serum Snare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/serum_snare.rs",
       "set": "one"
     },
     {
       "name": "Serum Sovereign",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/serum_sovereign.rs",
       "set": "one"
     },
     {
       "name": "Serum-Core Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/serum_core_chimera.rs",
       "set": "one"
     },
     {
       "name": "Sheoldred's Edict",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/sheoldred_s_edict.rs",
       "set": "one"
     },
     {
       "name": "Sheoldred's Headcleaver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/sheoldred_s_headcleaver.rs",
       "set": "one"
     },
     {
       "name": "Shrapnel Slinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/shrapnel_slinger.rs",
       "set": "one"
     },
     {
       "name": "Sinew Dancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/sinew_dancer.rs",
       "set": "one"
     },
     {
       "name": "Skrelv's Hive",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/skrelv_s_hive.rs",
       "set": "one"
     },
     {
       "name": "Skrelv, Defector Mite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/skrelv_defector_mite.rs",
       "set": "one"
     },
     {
       "name": "Skyscythe Engulfer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/skyscythe_engulfer.rs",
       "set": "one"
     },
     {
       "name": "Slaughter Singer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/slaughter_singer.rs",
       "set": "one"
     },
     {
       "name": "Slobad, Iron Goblin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/slobad_iron_goblin.rs",
       "set": "one"
     },
     {
       "name": "Solphim, Mayhem Dominus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/solphim_mayhem_dominus.rs",
       "set": "one"
     },
     {
       "name": "Soulless Jailer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/soulless_jailer.rs",
       "set": "one"
     },
     {
       "name": "Staff of Compleation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/staff_of_compleation.rs",
       "set": "one"
     },
     {
       "name": "Stinging Hivemaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/stinging_hivemaster.rs",
       "set": "one"
     },
     {
       "name": "Surgical Skullbomb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/surgical_skullbomb.rs",
       "set": "one"
     },
     {
       "name": "Swooping Lookout",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/swooping_lookout.rs",
       "set": "one"
     },
     {
       "name": "Sword of Forge and Frontier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/sword_of_forge_and_frontier.rs",
       "set": "one"
     },
     {
       "name": "Sylvok Battle-Chair",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/sylvok_battle_chair.rs",
       "set": "one"
     },
     {
       "name": "Tablet of Compleation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tablet_of_compleation.rs",
       "set": "one"
     },
     {
       "name": "Tainted Observer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tainted_observer.rs",
       "set": "one"
     },
     {
       "name": "Tamiyo's Immobilizer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tamiyo_s_immobilizer.rs",
       "set": "one"
     },
     {
       "name": "Tamiyo's Logbook",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tamiyo_s_logbook.rs",
       "set": "one"
     },
     {
       "name": "Tekuthal, Inquiry Dominus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tekuthal_inquiry_dominus.rs",
       "set": "one"
     },
     {
       "name": "Testament Bearer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/testament_bearer.rs",
       "set": "one"
     },
     {
       "name": "The Autonomous Furnace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_autonomous_furnace.rs",
       "set": "one"
     },
     {
       "name": "The Dross Pits",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_dross_pits.rs",
       "set": "one"
     },
     {
       "name": "The Eternal Wanderer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_eternal_wanderer.rs",
       "set": "one"
     },
     {
       "name": "The Fair Basilica",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_fair_basilica.rs",
       "set": "one"
     },
     {
       "name": "The Filigree Sylex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_filigree_sylex.rs",
       "set": "one"
     },
     {
       "name": "The Hunter Maze",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_hunter_maze.rs",
       "set": "one"
     },
     {
       "name": "The Monumental Facade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_monumental_facade.rs",
       "set": "one"
     },
     {
       "name": "The Mycosynth Gardens",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_mycosynth_gardens.rs",
       "set": "one"
     },
     {
       "name": "The Seedcore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_seedcore.rs",
       "set": "one"
     },
     {
       "name": "The Surgical Bay",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/the_surgical_bay.rs",
       "set": "one"
     },
     {
       "name": "Thirsting Roots",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/thirsting_roots.rs",
       "set": "one"
     },
     {
       "name": "Thrummingbird",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/thrummingbird.rs",
       "set": "one"
     },
     {
       "name": "Thrun, Breaker of Silence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/thrun_breaker_of_silence.rs",
       "set": "one"
     },
     {
       "name": "Transplant Theorist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/transplant_theorist.rs",
       "set": "one"
     },
     {
       "name": "Trawler Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/trawler_drake.rs",
       "set": "one"
     },
     {
       "name": "Tyrranax Atrocity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tyrranax_atrocity.rs",
       "set": "one"
     },
     {
       "name": "Tyrranax Rex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tyrranax_rex.rs",
       "set": "one"
     },
     {
       "name": "Tyvar's Stand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tyvar_s_stand.rs",
       "set": "one"
     },
     {
       "name": "Tyvar, Jubilant Brawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/tyvar_jubilant_brawler.rs",
       "set": "one"
     },
     {
       "name": "Unctus's Retrofitter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/unctus_s_retrofitter.rs",
       "set": "one"
     },
     {
       "name": "Unctus, Grand Metatect",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/unctus_grand_metatect.rs",
       "set": "one"
     },
     {
       "name": "Unnatural Restoration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/unnatural_restoration.rs",
       "set": "one"
     },
     {
       "name": "Urabrask's Anointer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/urabrask_s_anointer.rs",
       "set": "one"
     },
     {
       "name": "Urabrask's Forge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/urabrask_s_forge.rs",
       "set": "one"
     },
     {
       "name": "Vanish into Eternity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vanish_into_eternity.rs",
       "set": "one"
     },
     {
       "name": "Vat Emergence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vat_emergence.rs",
       "set": "one"
     },
     {
       "name": "Vat of Rebirth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vat_of_rebirth.rs",
       "set": "one"
     },
     {
       "name": "Veil of Assimilation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/veil_of_assimilation.rs",
       "set": "one"
     },
     {
       "name": "Venerated Rotpriest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/venerated_rotpriest.rs",
       "set": "one"
     },
     {
       "name": "Venomous Brutalizer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/venomous_brutalizer.rs",
       "set": "one"
     },
     {
       "name": "Venser, Corpse Puppet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/venser_corpse_puppet.rs",
       "set": "one"
     },
     {
       "name": "Vindictive Flamestoker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vindictive_flamestoker.rs",
       "set": "one"
     },
     {
       "name": "Viral Spawning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/viral_spawning.rs",
       "set": "one"
     },
     {
       "name": "Vivisection Evangelist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vivisection_evangelist.rs",
       "set": "one"
     },
     {
       "name": "Vivisurgeon's Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vivisurgeon_s_insight.rs",
       "set": "one"
     },
     {
       "name": "Voidwing Hybrid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/voidwing_hybrid.rs",
       "set": "one"
     },
     {
       "name": "Volt Charge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/volt_charge.rs",
       "set": "one"
     },
     {
       "name": "Vraan, Executioner Thane",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vraan_executioner_thane.rs",
       "set": "one"
     },
     {
       "name": "Vraska's Fall",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vraska_s_fall.rs",
       "set": "one"
     },
     {
       "name": "Vraska, Betrayal's Sting",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vraska_betrayal_s_sting.rs",
       "set": "one"
     },
     {
       "name": "Vulshok Splitter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/vulshok_splitter.rs",
       "set": "one"
     },
     {
       "name": "Watchful Blisterzoa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/watchful_blisterzoa.rs",
       "set": "one"
     },
     {
       "name": "Whisper of the Dross",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/whisper_of_the_dross.rs",
       "set": "one"
     },
     {
       "name": "White Sun's Twilight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/white_sun_s_twilight.rs",
       "set": "one"
     },
     {
       "name": "Zealot's Conviction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/zealot_s_conviction.rs",
       "set": "one"
     },
     {
       "name": "Zenith Chronicler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/zenith_chronicler.rs",
       "set": "one"
     },
     {
       "name": "Zopandrel, Hunger Dominus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/one/zopandrel_hunger_dominus.rs",
       "set": "one"
     }

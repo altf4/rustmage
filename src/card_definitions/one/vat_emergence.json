@@ -3,10 +3,27 @@
   "catalogue_id": 6654,
   "oracle_id": "03e59169-d8f8-40da-b5f7-645d16365e7b",
   "facts_sha256": "94471058a879a7587d02cc0ba814394c108c1a64074b10800240201450ab1f68",
-  "physical_metadata_sha256": "a79e0c6454d263c559fc2978a3e1a6bdbb9c0e7eb2c974acd7e080d663878351",
-  "complete": false,
+  "physical_metadata_sha256": "842c02a87664220b79f39db9f4858d5f133de3869ade70a0338cacc25f12de43",
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VatEmergence.java",
   "java_sha256": "21e4998e47e9a96219161b745903308912c0836ff2699ed0be788a6c0320ff15",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToBattlefieldTargetEffect.java",
+      "sha256": "abe66ed520da230ceeb0b52a5f89f86e188e49e6606da66ff0f83b2d55747287"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInGraveyard.java",
+      "sha256": "906e86825eed8b6d1a0e9e72c0761aa181aabdc61abbf99fd526f2d3531020b7"
+    }
+  ]
 }

@@ -190,8 +190,23 @@ impl Game {
                 }) && a.library_top_cast_permission().is_none()
             },
         ) && self.state.resolving.is_none();
+        let plan = current.map_or_else(
+            || match card.effect() {
+                Effect::Spell(plan, _) | Effect::Aura(plan) => plan,
+                _ => TargetPlan::NONE,
+            },
+            |announcement| announcement.plan,
+        );
+        let Some(minimum) = self.minimum_cast_target_x(plan, actor, self.object_ref(id), card)
+        else {
+            return Vec::new();
+        };
+        let minimum = u64::from(minimum);
         let end = self.scalar_x_end(card);
-        let mut cuts = vec![0, end];
+        if minimum >= end {
+            return Vec::new();
+        }
+        let mut cuts = vec![minimum, end];
         if ordinary_library {
             cast_origins::add_library_spell_value_cuts(self, actor, card, &mut cuts);
         }
@@ -236,7 +251,7 @@ impl Game {
                 }
             }
         }
-        cuts.retain(|&cut| cut <= end);
+        cuts.retain(|&cut| (minimum..=end).contains(&cut));
         cuts.sort_unstable();
         cuts.dedup();
         let (colored, generic) = card.cost();
@@ -245,6 +260,7 @@ impl Game {
             if let Some(a) = current {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
+                candidate.plan = candidate.plan.bind_chosen_x_mana_ceiling(x);
                 return candidate
                     .cost_options()
                     .any(|cost| self.announcement_cost_fundable(&candidate, cost));

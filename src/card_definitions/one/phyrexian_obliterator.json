@@ -4,9 +4,26 @@
   "oracle_id": "41820f91-27cf-41c0-bb5e-9adf6845a6a4",
   "facts_sha256": "081a29053427332f785604e9172e65c54c69091bf226768844e5d10ec05ef3a4",
   "physical_metadata_sha256": "801620741782a09955f3e6447f0d30641b9ef896c7f5f67ae7639d532cbceefb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianObliterator.java",
   "java_sha256": "3ec7d41b980ef39c7d4724640e690af81777d08a39fa3d8f25905b95e4dc2f01",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SourceDealsDamageToThisTriggeredAbility.java",
+      "sha256": "d40ec316df91e9e671dedbf72d71332ae2bfa5386399edc192cdab7bd4716af6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/SavedDamageValue.java",
+      "sha256": "2198ea2d400af0d1b03071469d9f85f92660dbe5101725ecb428a059d4264d26"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeEffect.java",
+      "sha256": "c6d6af5f7c0f53c978e092e82dd8123b8da86ae9d5c3ec21321b28ecea0cd967"
+    }
+  ]
 }

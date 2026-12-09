@@ -4,9 +4,26 @@
   "oracle_id": "8e33d6e5-30a2-48b4-826c-09aa75bbba27",
   "facts_sha256": "d5215e1a6d7b72bf5340a37652dcac9b4c1b5c72031d078d663d704b94e5688e",
   "physical_metadata_sha256": "2645cc615b93a9b63568a4b932196895fc8312066dd339edfa8ef1910539a457",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FleshlessGladiator.java",
   "java_sha256": "9cdd35b6f223c9798a2c90bb5584cdef0dbea923dc36cf0488426e76813d5380",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ActivateIfConditionActivatedAbility.java",
+      "sha256": "9f9d45f4e624eaa78c99f720c00a3302f6936e7b5246bf76ae15f9e75ba327b0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CorruptedCondition.java",
+      "sha256": "fc044e3134eba78a616b9b6a5338176660438e92636ca2e957e5d43c5dc05e68"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnSourceFromGraveyardToBattlefieldEffect.java",
+      "sha256": "16cae19ce2e7af02a635cb76afbd5f1139e792df2170daa35f5692a12412f54b"
+    }
+  ]
 }

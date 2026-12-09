@@ -3,10 +3,16 @@
   "catalogue_id": 6508,
   "oracle_id": "0221330a-3e7a-40aa-9c78-85c88a4c1a53",
   "facts_sha256": "ce55a654862e9c82b0c641f05706644e85d692e281a0bc3bcc25eaa4a1f478cc",
-  "physical_metadata_sha256": "42de492baee83495c7753d0478e22e6ab8f65f9a4d37e343d1fd7446d8dd534e",
-  "complete": false,
+  "physical_metadata_sha256": "28c9aae90c0b43af1d9ad815962a8e9f59756dd6bdf1563d960dd34444e34c8a",
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GreenSunsTwilight.java",
   "java_sha256": "9638c785c6c8a77dc243d08edd8079c8c0f92caf4aff81550b902ad4e5aae04c",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardAndOrCardInLibrary.java",
+      "sha256": "b5b251352260d77bf27867a2ce924d35a6fcc86557600a4136e2e7de957dc21b"
+    }
+  ]
 }

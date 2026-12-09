@@ -1441,6 +1441,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::SacrificePermanents(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileGraveyardCards(_)
+                            | EffectChoiceKind::DiscardCards(_)
                     ) {
                         return None;
                     }
@@ -6323,6 +6324,7 @@ impl Game {
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
                     | EffectChoiceKind::ExileGraveyardCards(_)
+                    | EffectChoiceKind::DiscardCards(_)
                     | EffectChoiceKind::ExileGraveyardSymbols { .. }
             ) {
                 return self.group_cost_fundable(

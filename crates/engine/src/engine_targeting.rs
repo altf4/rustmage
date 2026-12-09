@@ -1530,6 +1530,23 @@ impl Game {
         source: ObjectRef,
         definition: Card,
     ) -> bool {
+        // Before an X declaration, the base cast check asks whether there is
+        // any candidate. The scalar domain then intersects the minimum X for
+        // a legal target with the affordable intervals.
+        let plan = if plan.single().is_some_and(|spec| {
+            matches!(
+                spec.rule,
+                TargetRule::ManaValueAtMost {
+                    amount: AmountValue::ChosenX,
+                    maximum: None,
+                    ..
+                }
+            )
+        }) {
+            plan.bind_chosen_x_mana_ceiling(u32::MAX)
+        } else {
+            plan
+        };
         self.target_specs_available_in_world(
             world,
             plan,
@@ -1538,6 +1555,50 @@ impl Game {
             Some(TargetSourceCharacteristics::for_spell(source, definition)),
             true,
         )
+    }
+
+    pub(super) fn minimum_cast_target_x(
+        &self,
+        plan: TargetPlan,
+        actor: Player,
+        source: ObjectRef,
+        definition: Card,
+    ) -> Option<u32> {
+        let Some((spec, base)) = plan.chosen_x_mana_ceiling() else {
+            return Some(0);
+        };
+        if spec.min == 0 {
+            return Some(0);
+        }
+        let minimum = usize::from(spec.min);
+        let qualification = TargetSourceCharacteristics::for_spell(source, definition);
+        if let Some(world) = self.cast_departure(source, actor) {
+            self.minimum_target_x_in_world(&world, *base, minimum, actor, source, qualification)
+        } else {
+            self.minimum_target_x_in_world(self, *base, minimum, actor, source, qualification)
+        }
+    }
+
+    fn minimum_target_x_in_world<W: CharacteristicWorld>(
+        &self,
+        world: &W,
+        rule: TargetRule,
+        minimum: usize,
+        actor: Player,
+        source: ObjectRef,
+        qualification: TargetSourceCharacteristics<'_>,
+    ) -> Option<u32> {
+        let mut values = Vec::new();
+        self.visit_targets_in_world(world, rule, actor, source, Some(qualification), |target| {
+            if let Target::Card(id) = target
+                && id != source.card
+                && let Ok(value) = u32::try_from(world.mana_value(id))
+            {
+                values.push(value);
+            }
+            false
+        });
+        (values.len() >= minimum).then(|| *values.select_nth_unstable(minimum - 1).1)
     }
 
     pub(super) fn targets_available(
@@ -3833,7 +3894,11 @@ impl Game {
         }
         let plan = self.target_spec(&item);
         assert!(
-            matches!(item.kind, StackKind::ActivatedAbility { ability } if item.x.is_none() && source.card.activation(ability).declares_target_value_x())
+            item.x.is_none()
+                && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
+                    || item.kind == StackKind::Spell
+                        && source.card.x_symbols() != 0
+                        && plan.chosen_x_mana_ceiling().is_some())
                 || self.item_targets_available(&item, plan)
                 || source.card.gift().is_some_and(|gift| {
                     self.item_targets_available(&item, gift.promised_targets)

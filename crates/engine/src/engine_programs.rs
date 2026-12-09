@@ -8636,6 +8636,16 @@ impl Game {
                     self.start_optional_reflexive_discard(&item, ability, any_number, None);
                     return;
                 }
+                Instruction::MayDiscardOneNonlandReflexive(ability) => {
+                    if self.start_optional_reflexive_discard(
+                        &item,
+                        ability,
+                        false,
+                        Some(crate::cards::SearchFilter::Nonland),
+                    ) {
+                        return;
+                    }
+                }
                 Instruction::MayDiscardMatchingReflexive { filter, ability } => {
                     if self.start_optional_reflexive_discard(&item, ability, true, Some(filter)) {
                         return;

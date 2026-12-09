@@ -4,9 +4,15 @@
   "oracle_id": "ae685a9b-4cb8-4a8a-935d-378102431c51",
   "facts_sha256": "b14843579ee3be94a8ef9e2e2bebc0fd8870f04191c8c1e99c9af946da24b725",
   "physical_metadata_sha256": "a8c9e509b0abf53e6f458cfaa1694c0a3b604bc28d4dcb57008f74d5353a0d33",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BranchblightStalker.java",
   "java_sha256": "9a3fed3d4bacb62c6ec912705b1fd1efd78b2d3aeaf07f8e11b2b7cf29eaeb8b",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    }
+  ]
 }

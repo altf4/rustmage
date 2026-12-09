@@ -457,7 +457,9 @@ impl Game {
             candidates.retain(|object| {
                 self.card_search_filter_matches(filter, item.controller, object.card)
             });
-            if candidates.is_empty() {
+            // The optional single discard must also offer decline when only
+            // private ineligible cards are in hand.
+            if candidates.is_empty() && any_number {
                 return false;
             }
         }

@@ -4,9 +4,30 @@
   "oracle_id": "eafd7ba5-691d-4f8d-94bb-70a5612245a1",
   "facts_sha256": "c6ac5468fc3d48c3ae98e66734e2b3baa4f63226b17c19f8f3730b14797709be",
   "physical_metadata_sha256": "83e8adc6d5c9661b6689feca1c4793a8a718df55c36ebb153ce4632e6cac64c8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VeneratedRotpriest.java",
   "java_sha256": "d2899e50df2f49236b429ec7c1c451be53bfb1191e6ab12cba149a613cc9b947",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTargetAnyTriggeredAbility.java",
+      "sha256": "40f53f591410759d2476f9d6a4ebf513c8769691b0c4f93d5f094c66cb39db51"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddPoisonCounterTargetEffect.java",
+      "sha256": "72b3c24c0e4c3f7f71a97e3a4990d066939f05be911fec8517f3bd2b073301d5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ]
 }

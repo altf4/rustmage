@@ -4,9 +4,26 @@
   "oracle_id": "cf4a3b1a-4b87-473e-be1f-3aa3da45c28e",
   "facts_sha256": "14d5dbcc2f1ae28d79c09d88967caca3ed04321858d38735ae244846f1d72fa6",
   "physical_metadata_sha256": "6009a8d9b05698f9eaa9bb56f852480f93fea798fc61426027a4062057bc8dac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SchemingAspirant.java",
   "java_sha256": "d73a9c4d3722d5c19fdb73d45af86e6e8640ca4e45aa52b3c318830bae47bd7c",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ProliferatedControllerTriggeredAbility.java",
+      "sha256": "be2c9daf15fecf2a2b27e80d3566ff53d04b2899d610400b32446a265ac19f1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeOpponentsEffect.java",
+      "sha256": "0efbab18123aec32ac502d57e9a8d9571965d09f3f4e09c448a4ed4cf10aa0e1"
+    }
+  ]
 }

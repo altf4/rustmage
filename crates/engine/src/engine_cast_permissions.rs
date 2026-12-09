@@ -993,27 +993,6 @@ impl Game {
         {
             item.x = Some(0);
         }
-        let available = |plan| {
-            self.cast_definition_targets_available(plan, actor, self.object_ref(card), definition)
-        };
-        let teamwork = definition.teamwork().is_some();
-        let kicker_changes_targets = definition.kicked_targets().is_some();
-        let bargain_changes_targets = definition.bargain_targets().is_some();
-        if !teamwork && !kicker_changes_targets && !bargain_changes_targets {
-            let targets_available = match definition.effect() {
-                Effect::Modal(modes) => modes.iter().enumerate().any(|(index, mode)| {
-                    self.item_mode_eligible(&item, index) && available(mode.targets)
-                }),
-                _ => available(self.target_spec(&item)),
-            };
-            if !targets_available
-                && !definition
-                    .gift()
-                    .is_some_and(|gift| available(gift.promised_targets))
-            {
-                return false;
-            }
-        }
         let scalar_x = warp.map_or_else(
             || {
                 definition.x_symbols() > 0
@@ -1048,6 +1027,39 @@ impl Game {
         let scalar_x = waterbend_x
             || (!source_alternative || matches!(method, CastMethod::BeamMeUpGranted(_)))
                 && scalar_x;
+        let chooses_scalar_x = scalar_x
+            || (!source_alternative
+                && definition.x_symbols() > 0
+                && matches!(
+                    method,
+                    CastMethod::LinkedExileCounterCost | CastMethod::GrantedMayhem
+                ));
+        let available = |plan| {
+            self.cast_definition_targets_available(plan, actor, self.object_ref(card), definition)
+        };
+        let teamwork = definition.teamwork().is_some();
+        let kicker_changes_targets = definition.kicked_targets().is_some();
+        let bargain_changes_targets = definition.bargain_targets().is_some();
+        if !teamwork && !kicker_changes_targets && !bargain_changes_targets {
+            let targets_available = match definition.effect() {
+                Effect::Modal(modes) => modes.iter().enumerate().any(|(index, mode)| {
+                    self.item_mode_eligible(&item, index) && available(mode.targets)
+                }),
+                Effect::Spell(plan, _) | Effect::Aura(plan)
+                    if chooses_scalar_x && plan.chosen_x_mana_ceiling().is_some() =>
+                {
+                    available(plan)
+                }
+                _ => available(self.target_spec(&item)),
+            };
+            if !targets_available
+                && !definition
+                    .gift()
+                    .is_some_and(|gift| available(gift.promised_targets))
+            {
+                return false;
+            }
+        }
         if object.zone == Zone::Library
             && library_top.is_none()
             && method != CastMethod::LibraryLife
@@ -1156,14 +1168,7 @@ impl Game {
         {
             a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }
-        if scalar_x
-            || (!source_alternative
-                && definition.x_symbols() > 0
-                && matches!(
-                    method,
-                    CastMethod::LinkedExileCounterCost | CastMethod::GrantedMayhem
-                ))
-        {
+        if chooses_scalar_x {
             return !self
                 .scalar_x_intervals_with_announcement(actor, card, definition, Some(&a))
                 .is_empty();

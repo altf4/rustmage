@@ -103,25 +103,26 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
+[Phyrexia: All Will Be One](data/sets/one.json) is complete at 271 of 271 card identities.
 [March of the Machine](data/sets/mom.json) is complete at 296 of 296 card identities.
 
-**22 / 68 sets complete · 32%**
-
-`██████░░░░░░░░░░░░░░`
-
-**5,499 / 15,079 unique Pioneer-legal cards implemented · 36%**
+**23 / 68 sets complete · 34%**
 
 `███████░░░░░░░░░░░░░`
+
+**5,756 / 15,079 unique Pioneer-legal cards implemented · 38%**
+
+`████████░░░░░░░░░░░░`
 
 Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**22 / 113 sets complete · 19%**
+**23 / 113 sets complete · 20%**
 
 `████░░░░░░░░░░░░░░░░`
 
-**5,507 / 22,711 unique Modern-legal cards implemented · 24%**
+**5,764 / 22,711 unique Modern-legal cards implemented · 25%**
 
 `█████░░░░░░░░░░░░░░░`
 

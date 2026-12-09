@@ -4,9 +4,21 @@
   "oracle_id": "1b27303b-756e-45b9-956f-6bbbd83d31ab",
   "facts_sha256": "8f1accf42a26320d7eaeae129735f2096f7f04e6f9922939af0694d6733c0f96",
   "physical_metadata_sha256": "7e181d35347312d28bf9b59f673b3519c823772c4bb3c83d47de29d2270f86a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PestilentSyphoner.java",
   "java_sha256": "c2da69021b42d03aa4a995d0d42c2c18498a734f0fb67bfc038db67c0a1a8b1e",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    }
+  ]
 }

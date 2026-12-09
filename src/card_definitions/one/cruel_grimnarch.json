@@ -4,9 +4,21 @@
   "oracle_id": "4c27b7cd-dcbf-45a7-9e15-a6d8dfd3a087",
   "facts_sha256": "bd9365c46ed8f1df9ec5ef1af9bd38cb231f81ff97ea4a9d06974ca34b83d135",
   "physical_metadata_sha256": "f40e48a5bf621114943aab98a11dc0afc5fd80cc08d174f817b4736bba8113ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CruelGrimnarch.java",
   "java_sha256": "4089394dbaa4d051777a5dc7a6d4b530cd62ab996d7fab220506c73db57d2199",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetDiscard.java",
+      "sha256": "f165d4061cca290e354f611246bf39c1157977742d5d9ae93fca883b22118668"
+    }
+  ]
 }

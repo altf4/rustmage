@@ -463,3 +463,153 @@ fn compleated_ignores_other_life_fees_and_uncast_entries() {
     assert_eq!(game.counter_amounts(spell).get(CounterKind::Finality), 1);
     assert_eq!(game.counter_amounts(spell).get(CounterKind::Loyalty), 6);
 }
+
+const COUNTED_DISCARD: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            colored: [0, 0, 0, 2, 0, 0],
+            generic: 1,
+            mana_component: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::DiscardCards(std::num::NonZeroU16::new(2).unwrap()),
+                filter: SacrificeFilter {
+                    kinds: 0,
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    nonland: false,
+                    other: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::PhyrexianActivationCost(ChoiceColor::Red),
+            Instruction::PhyrexianActivationCost(ChoiceColor::Red),
+            Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Indestructible,
+                amount: 1,
+            },
+        ],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn one_counted_discard_activation_owns_private_choices_and_pays_once() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &COUNTED_DISCARD)]);
+    for player in [Player::P0, Player::P1] {
+        let other = player.other();
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let first = put(&mut game, player, "Mountain", Zone::Hand);
+        let foreign = put(&mut game, other, "Shock", Zone::Hand);
+        let buried = put(&mut game, player, "Island", Zone::Graveyard);
+        let payment = [0, 0, 0, 0, 0, 1];
+        game.state.players[player.index()].mana = payment;
+        let announce = Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        reject(&mut game, announce.clone());
+        let second = put(&mut game, player, "Shock", Zone::Hand);
+        let retained = put(&mut game, player, "Forest", Zone::Hand);
+        let expected_kinds = game.object_view(first).kinds | game.object_view(second).kinds;
+        let destination = if player == Player::P1 {
+            put(&mut game, other, "Rest in Peace", Zone::Battlefield);
+            Zone::Exile
+        } else {
+            Zone::Graveyard
+        };
+        act(&mut game, announce);
+        if matches!(game.state.pending, Pending::ActivationCost { .. }) {
+            let cost = game
+                .observe(player)
+                .cost_choices
+                .into_iter()
+                .find(|choice| {
+                    choice.activation_route == Some(ActivationCostRoute::PhyrexianMultipleLife(4))
+                })
+                .unwrap()
+                .index;
+            act(&mut game, Action::ChooseActivationCost { cost });
+        }
+        assert_eq!(game.state.pending, Pending::AdditionalCost { player });
+        let selection = |g: &Game, card| Action::ChooseAdditionalCost {
+            object: g.object_ref(card),
+        };
+        for card in [foreign, buried, source] {
+            let action = selection(&game, card);
+            reject(&mut game, action);
+        }
+        let first_choice = selection(&game, first);
+        act(&mut game, first_choice.clone());
+        reject(&mut game, first_choice);
+        assert_eq!(game.object_view(first).zone, Zone::Hand);
+        assert_eq!(game.state.players[player.index()].life, 20);
+        assert_eq!(
+            game.observe(player).additional_cost.unwrap().selected_group,
+            [game.object_ref(first)]
+        );
+        assert!(game.observe(other).additional_cost.is_none());
+        assert!(game.observe(other).actions.is_empty());
+
+        let saved = game.snapshot();
+        let second_choice = selection(&game, second);
+        let revision = game.revision();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == second_choice)
+            .unwrap();
+        let mut restored = game.clone();
+        restored.restore(&saved).unwrap();
+        assert_eq!(
+            restored.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+        restored
+            .apply_index(player, restored.revision(), index)
+            .unwrap();
+        act(&mut game, second_choice);
+        assert_eq!(game.snapshot(), restored.snapshot());
+        assert_eq!(game.object_view(second).zone, Zone::Hand);
+        reject(&mut game, Action::PayCosts { payment: [0; 6] });
+        act(&mut game, Action::PayCosts { payment });
+        assert_eq!(game.object_view(first).zone, destination);
+        assert_eq!(game.object_view(second).zone, destination);
+        let paid = game
+            .state
+            .stack
+            .last()
+            .unwrap()
+            .paid_additional_cost
+            .as_ref()
+            .unwrap();
+        assert_eq!(paid.selected, 2);
+        assert_eq!(paid.count, 2);
+        assert_eq!(paid.discarded_kinds, Some(expected_kinds));
+        assert_eq!(game.object_view(retained).zone, Zone::Hand);
+        assert_eq!(game.object_view(foreign).zone, Zone::Hand);
+        assert_eq!(
+            game.state.players[player.index()].cards_discarded_this_turn,
+            2
+        );
+        assert_eq!(game.state.players[player.index()].life, 16);
+        assert_eq!(game.counter_count(source, CounterKind::Indestructible), 0);
+        settle(&mut game);
+        assert_eq!(game.counter_count(source, CounterKind::Indestructible), 1);
+    }
+}

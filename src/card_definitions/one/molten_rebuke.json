@@ -3,10 +3,27 @@
   "catalogue_id": 6556,
   "oracle_id": "af05cc39-725b-4535-919a-ddbcb89c2210",
   "facts_sha256": "060863880d85431507cd6c09aeb47ab1a2b1fa5a634195b26eae81f20245935d",
-  "physical_metadata_sha256": "d5cd621731e1f5c6f00317b2f7c386f2081db7834143997353d64811fb441c1d",
-  "complete": false,
+  "physical_metadata_sha256": "ed265c1636ed0435c0bde3118958551ecdc05ba668b42f3adc3a1e0bb6bb001d",
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoltenRebuke.java",
   "java_sha256": "f60e39f5914a25c0be763e2dc5ac23a41ae6d08901e484ae9deb0699e73aca7d",
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ]
 }

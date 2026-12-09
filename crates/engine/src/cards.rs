@@ -764,6 +764,31 @@ impl TargetPlan {
             Self::Groups(groups) => groups.iter().any(|spec| spec.max > 0),
         }
     }
+
+    pub(crate) fn chosen_x_mana_ceiling(self) -> Option<(TargetSpec, &'static TargetRule)> {
+        let spec = self.single()?;
+        let TargetRule::ManaValueAtMost {
+            base,
+            amount: AmountValue::ChosenX,
+            ..
+        } = spec.rule
+        else {
+            return None;
+        };
+        Some((spec, base))
+    }
+
+    pub(crate) fn bind_chosen_x_mana_ceiling(self, value: u32) -> Self {
+        let Some((mut spec, base)) = self.chosen_x_mana_ceiling() else {
+            return self;
+        };
+        spec.rule = TargetRule::ManaValueAtMost {
+            base,
+            amount: AmountValue::ChosenX,
+            maximum: Some(u64::from(value)),
+        };
+        Self::Single(spec)
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2065,6 +2090,8 @@ pub enum EffectChoiceKind {
         amount: i32,
     },
     Discard,
+    /// Discard exactly this many distinct cards as one additional cost.
+    DiscardCards(std::num::NonZeroU16),
     /// Resolution only: decline the filtered single discard to discard any cards.
     DiscardOneMatchingOr {
         filter: SearchFilter,
@@ -5039,6 +5066,8 @@ pub enum Instruction {
     ExileUntilNonlandCastBelowOrHand(AmountValue),
     /// Optional one-card discard; actual nonland discard queues this template.
     MayDiscardNonlandReflexive(u16),
+    /// Optionally discard one nonland card and queue this template.
+    MayDiscardOneNonlandReflexive(u16),
     /// Select any number of cards privately and discard them as one batch.
     /// A successful discard queues this template with its actual discard count.
     MayDiscardAnyReflexive(u16),

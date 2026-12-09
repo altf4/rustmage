@@ -1,1 +1,23 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::GrowPlayerCreatures {
+                players: PlayerSet::Controller,
+                power: 2,
+                toughness: 2,
+            },
+            Instruction::ScheduleTurnTrigger {
+                event: TurnCallbackEvent::AnyCreatureBlocks,
+                ability: 0,
+                once: false,
+            },
+        ],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Reflexive,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddPoison(PlayerSet::EventPlayer, 1)],
+    }],
+    ..CardRules::EMPTY
+};
