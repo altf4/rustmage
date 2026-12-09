@@ -13,7 +13,7 @@ const WAKE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const MULTIVERSE: CardRules = CardRules {
-    effect: Effect::Permanent,
+    effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -55,6 +55,7 @@ fn noncreature_lock_applies_to_both_players_and_expires_at_cleanup() {
     game.state.active = p;
     game.state.priority = p;
     game.state.step = Step::Main1;
+    game.state.players[p.index()].mana[3] = 1;
     cast(&mut game, own, Some(Target::Player(p.other())));
 }
 
