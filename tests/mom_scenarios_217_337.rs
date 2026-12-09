@@ -840,6 +840,7 @@ fn seer_observes_one_simultaneous_departure_while_crocodile_incubates() {
         preventable: true,
         combat: false,
     }));
+    game.state_based_actions();
     game.prepare_triggers();
     while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
         choose(&mut game, |action| {
