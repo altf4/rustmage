@@ -741,12 +741,13 @@ impl Player {
 
 /// Actual entry controller, retained even after control of the permanent changes.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EntryTurnFact {
     pub object: ObjectRef,
     pub controller: Player,
     pub zombie: bool,
     pub equipment_or_spacecraft: bool,
+    pub creature_types: entry_history::EntryCreatureTypes,
 }
 
 #[doc(hidden)]
@@ -14692,6 +14693,10 @@ impl Game {
             + s.entered_this_turn.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<EntryTurnFact>>()
                     + rows.len() * std::mem::size_of::<EntryTurnFact>()
+                    + rows
+                        .iter()
+                        .map(|entry| entry.creature_types.owned_bytes())
+                        .sum::<usize>()
             })
             + s.entered_creature_types
                 .as_ref()

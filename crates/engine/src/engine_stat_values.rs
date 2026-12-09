@@ -141,6 +141,9 @@ impl Game {
             StatValue::CreatureEntriesThisTurn { other } => {
                 self.creature_entries_this_turn(owner, source, other)
             }
+            StatValue::OtherSubtypeEnteredThisTurn(subtype) => {
+                i128::from(world.another_permanent_of_subtype_entered(owner, source, subtype))
+            }
             StatValue::DeclaredAttackersThisTurn => {
                 self.declared_attackers_this_turn(owner) as i128
             }

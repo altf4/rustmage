@@ -1937,6 +1937,7 @@ impl FundingState<'_> {
                         controller: o.controller,
                         zombie: false,
                         equipment_or_spacecraft: false,
+                        creature_types: Default::default(),
                     });
                 if let Some(protector) = m.battle_protector {
                     next.entry_projection
@@ -2341,6 +2342,15 @@ impl FundingState<'_> {
             let source = next.reference(m.before.id);
             let kinds = CharacteristicWorld::kinds(&next, source.card);
             let controller = next.object(source.card).controller;
+            let creature_types = if kinds & (1 | 128) != 0 {
+                entry_history::EntryCreatureTypes::capture(
+                    next.definition(source.card),
+                    next.subtypes(source.card),
+                )
+                .0
+            } else {
+                Default::default()
+            };
             let projection = next.entry_projection.as_mut().unwrap();
             // The final control layer may differ from the movement's initial controller.
             let entry = projection
@@ -2350,6 +2360,7 @@ impl FundingState<'_> {
                 .find(|entry| entry.object == source)
                 .expect("projected battlefield entry");
             entry.controller = controller;
+            entry.creature_types = creature_types;
             if kinds & 2 != 0 {
                 let count = &mut projection.lands_entered[controller.index()];
                 *count = count

@@ -2,6 +2,50 @@
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) enum EntryCreatureTypes {
+    #[default]
+    None,
+    Printed(Card),
+    Effective(std::sync::Arc<subtypes::CreatureTypeSet>),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl EntryCreatureTypes {
+    pub(super) fn capture(
+        card: Card,
+        effective: GrantedSubtypes,
+    ) -> (Self, subtypes::CreatureTypeSet) {
+        let types = effective.creature_type_set(card);
+        let record = if types.is_empty() {
+            Self::None
+        } else if effective == GrantedSubtypes::default()
+            || types == GrantedSubtypes::default().creature_type_set(card)
+        {
+            Self::Printed(card)
+        } else {
+            Self::Effective(types.into())
+        };
+        (record, types)
+    }
+
+    pub(super) fn contains(&self, subtype: &str) -> bool {
+        match *self {
+            Self::None => false,
+            Self::Printed(card) => GrantedSubtypes::default().has(card, subtype),
+            Self::Effective(ref types) => types.contains(subtype),
+        }
+    }
+
+    pub(super) fn owned_bytes(&self) -> usize {
+        match self {
+            Self::Effective(types) => std::mem::size_of_val(&**types),
+            _ => 0,
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct CreatureEntryHistoryView {
     pub object: ObjectRef,
@@ -10,6 +54,26 @@ pub struct CreatureEntryHistoryView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn another_permanent_of_subtype_entered(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        subtype: &str,
+    ) -> bool {
+        self.subtype_entered_under_control(player, &[subtype])
+            && self
+                .state
+                .entered_this_turn
+                .as_ref()
+                .is_some_and(|entries| {
+                    entries.iter().any(|entry| {
+                        entry.controller == player
+                            && entry.object != source
+                            && entry.creature_types.contains(subtype)
+                    })
+                })
+    }
+
     pub(super) fn record_creature_entry_history(&mut self, events: &[ZoneChange]) {
         for event in events {
             let object = event.after;

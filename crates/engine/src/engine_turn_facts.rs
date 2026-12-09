@@ -451,6 +451,12 @@ impl Game {
             let controller = object.controller;
             let subtypes = self.granted_subtypes(id);
             let zombie = subtypes.has(object.card, "Zombie");
+            let kinds = self.current_kinds(id);
+            let (creature_types, entered_creature_types) = if kinds & (1 | 128) != 0 {
+                entry_history::EntryCreatureTypes::capture(object.card, subtypes)
+            } else {
+                Default::default()
+            };
             facts[controller.index()].hero_entered |= subtypes.has(object.card, "Hero");
             // Registration predates the full simultaneous entry. Freeze the
             // actual controller now that continuous control has settled.
@@ -462,16 +468,14 @@ impl Game {
             {
                 entry.controller = controller;
                 entry.zombie = zombie;
+                entry.creature_types = creature_types;
                 entry.equipment_or_spacecraft = subtypes.has(object.card, "Equipment")
                     || subtypes.has(object.card, "Spacecraft");
             }
-            let kinds = self.current_kinds(id);
             let face_down = self.is_face_down(event.after);
             facts[controller.index()].face_down_entry_or_turn_up |= face_down;
             facts[controller.index()].face_down_creature_entered |= face_down && kinds & 1 != 0;
-            if kinds & (1 | 128) != 0 {
-                entered_types[controller.index()].union(subtypes.creature_type_set(object.card));
-            }
+            entered_types[controller.index()].union(entered_creature_types);
             facts[controller.index()].artifact_entered |= kinds & 16 != 0;
             if kinds & 2 != 0 {
                 let count = &mut self.state.players[controller.index()].lands_entered_this_turn;

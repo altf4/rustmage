@@ -116,6 +116,7 @@ impl Game {
                 controller: self.state.objects[id as usize].controller,
                 zombie: false,
                 equipment_or_spacecraft: false,
+                creature_types: Default::default(),
             });
         }
         self.register_battlefield_providers(id);

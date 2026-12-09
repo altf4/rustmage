@@ -6615,6 +6615,8 @@ pub enum SourceCharacteristicFilter {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
     OtherAttackingCreatureCount,
+    /// Another permanent of this creature type entered under this controller.
+    OtherSubtypeEnteredThisTurn(&'static str),
     CreatureEntriesThisTurn {
         other: bool,
     },

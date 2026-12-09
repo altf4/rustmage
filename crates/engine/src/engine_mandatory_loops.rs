@@ -166,7 +166,7 @@ fn normalized(mut after: State, before: &State, ids: &[CardId]) -> Option<State>
                 original
                     .iter()
                     .filter(|row| !ids.contains(&row.object.card))
-                    .copied()
+                    .cloned()
                     .collect()
             });
         if rows.as_slice() != unchanged.as_slice() {

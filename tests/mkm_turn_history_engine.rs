@@ -42,6 +42,51 @@ const OPPOSING_COLOR_ENTRY: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const ANOTHER_ENTRY_KEYWORD: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
+            condition: StatValue::OtherSubtypeEnteredThisTurn("Knight"),
+            keywords: Keywords::FIRST_STRIKE,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn an_entry_subtype_qualifier_excludes_only_the_current_incarnation() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Knight of Grace").unwrap(),
+        &ANOTHER_ENTRY_KEYWORD,
+    )]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Knight of Grace", Zone::Hand);
+    let other = put(&mut game, p, "Knight of Malice", Zone::Hand);
+    let has_first_strike = |game: &Game| game.keywords(source).contains(Keywords::FIRST_STRIKE);
+
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert!(!has_first_strike(&game));
+
+    let mut returned = game.clone();
+    returned.move_object(source, Zone::Hand);
+    cast(&mut returned, source, None);
+    settle(&mut returned);
+    assert!(has_first_strike(&returned));
+
+    cast(&mut game, other, None);
+    settle(&mut game);
+    assert!(has_first_strike(&game));
+    game.move_object(other, Zone::Graveyard);
+    assert!(has_first_strike(&game));
+    game.change_controller(game.object_ref(source), p.other());
+    assert!(!has_first_strike(&game));
+    game.change_controller(game.object_ref(source), p);
+    assert!(has_first_strike(&game));
+}
 
 #[test]
 fn opponent_cast_color_history_uses_only_the_chosen_completed_spell_face() {

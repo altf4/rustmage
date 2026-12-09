@@ -1666,6 +1666,15 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.world.entry_controller_this_turn(source)
     }
+    fn another_permanent_of_subtype_entered(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        subtype: &str,
+    ) -> bool {
+        self.world
+            .another_permanent_of_subtype_entered(player, source, subtype)
+    }
     fn lands_entered_this_turn(&self, player: Player) -> u64 {
         self.world.lands_entered_this_turn(player)
     }

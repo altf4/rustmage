@@ -342,6 +342,22 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
                 .map(|entry| entry.controller)
         })
     }
+    fn another_permanent_of_subtype_entered(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        subtype: &str,
+    ) -> bool {
+        self.game
+            .another_permanent_of_subtype_entered(player, source, subtype)
+            || self.entry_projection.as_ref().is_some_and(|projection| {
+                projection.entered.iter().any(|entry| {
+                    entry.controller == player
+                        && entry.object != source
+                        && entry.creature_types.contains(subtype)
+                })
+            })
+    }
     fn lands_entered_this_turn(&self, player: Player) -> u64 {
         self.entry_projection.as_ref().map_or(
             self.game.state.players[player.index()].lands_entered_this_turn,

@@ -1457,6 +1457,15 @@ pub(super) trait CharacteristicWorld {
     fn entry_controller_this_turn(&self, source: ObjectRef) -> Option<Player> {
         self.game().entry_controller_this_turn(source)
     }
+    fn another_permanent_of_subtype_entered(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        subtype: &str,
+    ) -> bool {
+        self.game()
+            .another_permanent_of_subtype_entered(player, source, subtype)
+    }
     /// Basic is a supertype; a basic land type alone is insufficient.
     /// Read this world so virtual departures and control changes take effect.
     fn controls_basic_land(&self, player: Player) -> bool {
