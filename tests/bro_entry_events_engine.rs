@@ -83,11 +83,16 @@ fn one_land_arrival_trigger_per_batch_across_library_hand_and_battlefield() {
     cast(&mut game, mill, None);
     settle(&mut game);
     assert_eq!(game.state.players[player.index()].life, 22);
-    put(&mut game, player, "Island", Zone::Hand);
-    put(&mut game, player, "Forest", Zone::Hand);
-    put(&mut game, player.other(), "Mountain", Zone::Hand);
+    let island = put(&mut game, player, "Island", Zone::Hand);
+    let forest = put(&mut game, player, "Forest", Zone::Hand);
+    let mountain = put(&mut game, player.other(), "Mountain", Zone::Hand);
     let discard = put(&mut game, player, "Shock", Zone::Hand);
     cast(&mut game, discard, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for card in [island, forest, mountain] {
+        act(&mut game, Action::Discard { card });
+    }
     settle(&mut game);
     assert_eq!(game.state.players[player.index()].life, 24);
     let land = put(&mut game, player, "Island", Zone::Battlefield);
