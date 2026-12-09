@@ -822,3 +822,286 @@ fn deadly_derision_targets_a_planeswalker_and_requires_a_live_target_to_create_t
     assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
     assert_eq!(count(&game), 1);
 }
+
+#[test]
+fn recycler_pays_with_itself_or_an_artifact_creature_and_familiar_drains_on_death() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let recycler = put(&mut game, player, "Dreg Recycler", Zone::Battlefield);
+    let familiar = put(&mut game, player, "Etched Familiar", Zone::Battlefield);
+    activate(&mut game, recycler, 0);
+    let mut self_sacrifice = game.clone();
+    let recycler_ref = self_sacrifice.object_ref(recycler);
+    act(
+        &mut self_sacrifice,
+        Action::ChooseAdditionalCost {
+            object: recycler_ref,
+        },
+    );
+    pay(&mut self_sacrifice);
+    settle(&mut self_sacrifice);
+    assert_eq!(self_sacrifice.object_view(recycler).zone, Zone::Graveyard);
+    assert_eq!(self_sacrifice.state.players[player.index()].life, 21);
+
+    let familiar_ref = game.object_ref(familiar);
+    act(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: familiar_ref,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(recycler).tapped);
+    assert_eq!(game.object_view(familiar).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert_eq!(game.state.players[player.other().index()].life, 17);
+}
+
+#[test]
+fn final_flourish_requires_a_paid_sacrifice_for_the_larger_reduction() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Final Flourish", Zone::Hand);
+    let material = put(&mut game, player, "Goldvein Pick", Zone::Battlefield);
+    let giant = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let mut ordinary = game.clone();
+    act(&mut ordinary, Action::ChooseKicker { pay: false });
+    target(&mut ordinary, giant);
+    pay(&mut ordinary);
+    settle(&mut ordinary);
+    assert_eq!(stats(&ordinary, giant), (1, 1));
+    assert!(ordinary.on_battlefield(material));
+
+    act(&mut game, Action::ChooseKicker { pay: true });
+    target(&mut game, giant);
+    let material_ref = game.object_ref(material);
+    act(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: material_ref,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(material).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(giant).zone, Zone::Graveyard);
+}
+
+#[test]
+fn conversion_and_gift_observe_the_same_controlled_phyrexian_death() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let gift = put(&mut game, player, "Gift of Compleation", Zone::Hand);
+    let aura = put(&mut game, player, "Failed Conversion", Zone::Hand);
+    let own = put(&mut game, player, "Etched Familiar", Zone::Battlefield);
+    cast(&mut game, gift, None);
+    settle(&mut game);
+    let incubator = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| object.zone == Zone::Battlefield && object.has_subtype("Incubator"))
+        .unwrap()
+        .id;
+    assert_eq!(game.counter_count(incubator, CounterKind::PlusOne), 3);
+
+    cast(&mut game, aura, Some(Target::Card(own)));
+    let mut graveyard_choices = 0;
+    for _ in 0..30 {
+        match game.state.pending {
+            Pending::OrderTriggers { .. } => choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            }),
+            Pending::EffectLibrary { .. } => {
+                choose(&mut game, |action| {
+                    matches!(
+                        action,
+                        Action::ArrangeLibrary {
+                            destination: LibraryDestination::Graveyard,
+                            ..
+                        }
+                    )
+                });
+                graveyard_choices += 1;
+            }
+            Pending::Priority if game.state.stack.is_empty() => break,
+            Pending::Priority => act(&mut game, Action::Pass),
+            pending => panic!("unexpected pending choice {pending:?}"),
+        }
+    }
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(graveyard_choices, 3);
+}
+
+#[test]
+fn guerrilla_mills_both_players_and_exiles_itself_before_choosing_a_battle() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let faerie = put(&mut game, player, "Flitting Guerrilla", Zone::Battlefield);
+    let spell = put(&mut game, player, "Deadly Derision", Zone::Hand);
+    let battle = put(&mut game, player, "Invasion of Segovia", Zone::Library);
+    let island = put(&mut game, player, "Island", Zone::Library);
+    let opposing = put(&mut game, player.other(), "Bear Cub", Zone::Library);
+    cast(&mut game, spell, Some(Target::Card(faerie)));
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(island).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(battle).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    settle(&mut decline);
+    assert_eq!(decline.object_view(faerie).zone, Zone::Graveyard);
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_view(faerie).zone, Zone::Exile);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opposing),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(island),
+        },
+    );
+    target(&mut game, battle);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[player.index()].library.last(),
+        Some(&battle)
+    );
+}
+
+#[test]
+fn deluge_applies_its_extra_reduction_once_to_a_green_white_creature() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let deluge = put(&mut game, player, "Glistening Deluge", Zone::Hand);
+    let both = put(
+        &mut game,
+        player,
+        "Sovereign Okinec Ahau",
+        Zone::Battlefield,
+    );
+    let unrelated = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let green = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    cast(&mut game, deluge, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, both), (0, 1));
+    assert_eq!(stats(&game, unrelated), (2, 2));
+    assert_eq!(game.object_view(green).zone, Zone::Graveyard);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, both), (3, 4));
+}
+
+#[test]
+fn mauler_swampcycles_or_gives_another_creature_two_counters_and_menace() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let mauler = put(&mut game, player, "Gloomfang Mauler", Zone::Hand);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let swamp = put(&mut game, player, "Swamp", Zone::Library);
+    let mut cycling = game.clone();
+    activate(&mut cycling, mauler, 0);
+    pay(&mut cycling);
+    pass_pair(&mut cycling);
+    act(&mut cycling, Action::ChooseSearch { card: swamp });
+    act(&mut cycling, Action::FinishSearch);
+    assert_eq!(cycling.object_view(swamp).zone, Zone::Hand);
+    assert_eq!(cycling.object_view(mauler).zone, Zone::Graveyard);
+
+    cast(&mut game, mauler, None);
+    pass_pair(&mut game);
+    target(&mut game, creature);
+    settle(&mut game);
+    assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 2);
+    assert!(game.keywords(mauler).contains(Keywords::MENACE));
+    assert!(game.keywords(creature).contains(Keywords::MENACE));
+    game.finish_cleanup();
+    assert!(!game.keywords(creature).contains(Keywords::MENACE));
+}
+
+#[test]
+fn butcher_sacrifices_an_artifact_then_grants_menace_and_boosts_other_phyrexians() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let butcher = put(&mut game, player, "Grafted Butcher", Zone::Graveyard);
+    let artifact = put(&mut game, player, "Goldvein Pick", Zone::Battlefield);
+    let familiar = put(&mut game, player, "Etched Familiar", Zone::Battlefield);
+    let opponent = put(
+        &mut game,
+        player.other(),
+        "Etched Familiar",
+        Zone::Battlefield,
+    );
+    activate(&mut game, butcher, 0);
+    let artifact_ref = game.object_ref(artifact);
+    act(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: artifact_ref,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(butcher).zone, Zone::Battlefield);
+    assert_eq!(stats(&game, butcher), (2, 2));
+    assert_eq!(stats(&game, familiar), (4, 3));
+    assert_eq!(stats(&game, opponent), (3, 2));
+    assert!(game.keywords(butcher).contains(Keywords::MENACE));
+    assert!(game.keywords(familiar).contains(Keywords::MENACE));
+    assert!(!game.keywords(opponent).contains(Keywords::MENACE));
+    game.finish_cleanup();
+    assert_eq!(stats(&game, familiar), (4, 3));
+    assert!(!game.keywords(familiar).contains(Keywords::MENACE));
+}
+
+#[test]
+fn shade_requires_a_battlefield_departure_and_drinker_exiles_to_incubate() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let shade = put(&mut game, player, "Ichor Shade", Zone::Battlefield);
+    let drinker = put(&mut game, player, "Ichor Drinker", Zone::Graveyard);
+    let material = put(
+        &mut game,
+        player.other(),
+        "Goldvein Pick",
+        Zone::Battlefield,
+    );
+    assert!(
+        game.object_view(drinker)
+            .card
+            .info()
+            .keywords
+            .contains(Keywords::LIFELINK)
+    );
+    activate(&mut game, drinker, 0);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(drinker).zone, Zone::Exile);
+    let incubator = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| object.zone == Zone::Battlefield && object.has_subtype("Incubator"))
+        .unwrap()
+        .id;
+    assert_eq!(game.counter_count(incubator, CounterKind::PlusOne), 2);
+    game.state.step = Step::Main2;
+    let mut no_departure = game.clone();
+    pass_pair(&mut no_departure);
+    settle(&mut no_departure);
+    assert_eq!(no_departure.counter_count(shade, CounterKind::PlusOne), 0);
+
+    game.move_object(material, Zone::Graveyard);
+    pass_pair(&mut game);
+    settle(&mut game);
+    assert_eq!(game.counter_count(shade, CounterKind::PlusOne), 1);
+}
