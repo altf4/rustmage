@@ -646,6 +646,8 @@ pub enum StaticAbilityFragment {
         subtypes: &'static [&'static str],
         keywords: Keywords,
     },
+    /// Add card types to this battlefield source while retaining its other characteristics.
+    SourceAdditionalCardTypes(u16),
     /// Add artifact and creature while controlling enough permanents with this name.
     SourceArtifactCreatureWhileControlNamed {
         name: &'static str,

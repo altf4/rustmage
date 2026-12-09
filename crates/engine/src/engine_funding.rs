@@ -1364,6 +1364,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::ControlledNonlandAllColors
+                                        | StaticAbilityFragment::SourceAdditionalCardTypes(_)
                                         | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledArtifactActivation(_)

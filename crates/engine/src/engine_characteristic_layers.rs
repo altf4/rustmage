@@ -218,6 +218,9 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                                 (!subtypes.is_empty()).then_some(SubtypeChange::Add(subtypes));
                             Some((1, true, change))
                         }
+                        StaticAbilityFragment::SourceAdditionalCardTypes(kinds) => {
+                            Some((kinds, true, None))
+                        }
                         StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed {
                             name,
                             minimum,

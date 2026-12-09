@@ -91,6 +91,7 @@ impl Card {
                             | StaticAbilityFragment::SourceCounterSubtype { .. }
                             | StaticAbilityFragment::SourceCounterCreature { .. }
                             | StaticAbilityFragment::SourceAdditionalCreature { .. }
+                            | StaticAbilityFragment::SourceAdditionalCardTypes(_)
                             | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                             | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                             | StaticAbilityFragment::SourceOffTurnCreature

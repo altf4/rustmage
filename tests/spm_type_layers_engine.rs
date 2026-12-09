@@ -693,3 +693,106 @@ fn changing_an_attacked_walker_to_a_creature_removes_its_defending_role() {
     assert!(game.printed_abilities_available(walker));
     assert_eq!(game.state.attackers[0].defender, None);
 }
+
+#[test]
+fn a_source_type_addition_is_battlefield_only_and_keeps_attached_land_mana_available() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+
+    const SOURCE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        keywords: Keywords::HASTE,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Type,
+            fragments: &[StaticAbilityFragment::SourceAdditionalCardTypes(2)],
+        }],
+        activated: &[ActivatedAbility {
+            exhaust: false,
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            cycling: false,
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddMana(ManaProduction::Fixed([
+                0, 1, 0, 0, 0, 0,
+            ]))],
+            sorcery: false,
+            once_per_turn: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(definition("Gingerbrute"), &SOURCE)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Gingerbrute", Zone::Hand);
+    let aura = put(&mut game, player, "Buried in the Garden", Zone::Hand);
+    let victim = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    assert_eq!(game.object_view(source).kinds, 17);
+
+    let goal = FundingGoal {
+        actor: player,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let funding = FundingState::from_game(&game, &goal);
+    let mut projected = Vec::new();
+    funding.visit_entry_moves(
+        vec![game.entry_move(source, Zone::Battlefield, false)],
+        true,
+        None,
+        &mut |next| {
+            projected.push(next.kinds(source));
+            false
+        },
+    );
+    assert_eq!(projected, [19]);
+    cast(&mut game, source, None);
+    assert_eq!(game.object_view(source).kinds, 17);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).kinds, 19);
+    assert_eq!(stats(&game, source), (2, 2));
+
+    cast(&mut game, aura, Some(Target::Card(source)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(source))
+    );
+    game.state.players[player.index()].mana = [0; 6];
+    choose(
+        &mut game,
+        |a| matches!(a, Action::ActivateMana { card, .. } if *card == source),
+    );
+    if game.legal_actions().contains(&Action::ChooseMana {
+        production: [0, 0, 0, 1, 0, 0],
+    }) {
+        act(
+            &mut game,
+            Action::ChooseMana {
+                production: [0, 0, 0, 1, 0, 0],
+            },
+        );
+    }
+    assert_eq!(
+        game.state.players[player.index()].mana.iter().sum::<u32>(),
+        2
+    );
+    assert!(game.state.players[player.index()].mana[1] >= 1);
+
+    game.move_object(source, Zone::Graveyard);
+    assert_eq!(game.object_view(source).kinds, 17);
+}
