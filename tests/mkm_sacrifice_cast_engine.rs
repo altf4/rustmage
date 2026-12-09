@@ -364,6 +364,7 @@ fn optional_sacrifice_is_chosen_before_payment_and_copied_as_kicked() {
     let exact = game.object_ref(material);
     assert_ne!(old_material, exact);
     let enchantment = put(&mut game, player, "Rest in Peace", Zone::Battlefield);
+    let before_announcement = game.snapshot();
 
     act(&mut game, Action::AnnounceCast { card: spell });
     let select_target = Action::ChooseTarget {
@@ -419,11 +420,11 @@ fn optional_sacrifice_is_chosen_before_payment_and_copied_as_kicked() {
         Some(exact)
     );
     assert!(game.on_battlefield(material));
-    let mut canceled = game.clone();
-    canceled.finish_cast_rollback(false);
-    assert_eq!(canceled.object_view(spell).zone, Zone::Hand);
-    assert_eq!(canceled.object_ref(material), exact);
-    assert!(canceled.on_battlefield(material));
+    let mut restored = game.clone();
+    restored.restore(&before_announcement).unwrap();
+    assert_eq!(restored.object_view(spell).zone, Zone::Hand);
+    assert_eq!(restored.object_ref(material), exact);
+    assert!(restored.on_battlefield(material));
 
     pay(&mut game);
     assert_eq!(game.object_view(material).zone, Zone::Exile);
@@ -479,8 +480,12 @@ fn a_treasure_needed_for_mana_cannot_also_pay_the_optional_sacrifice() {
             target: Target::Card(target),
         },
     );
-    pay(&mut game);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, production: [0, 0, 1, 0, 0, 0], .. } if *card == treasure),
+    );
     assert!(!game.on_battlefield(treasure));
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(stats(&game, target), (11, 11));
 }
