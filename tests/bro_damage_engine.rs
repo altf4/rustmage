@@ -122,3 +122,89 @@ fn combat_damage_prevention_samples_source_power_at_damage_time() {
     packet(&mut game, attacker, Target::Player(p), true, true);
     assert_eq!(game.state.players[p.index()].life, 17);
 }
+
+const RECEIPT_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        &[
+            Instruction::DamageRememberPlayersScaled(AmountValue::Fixed(2)),
+            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
+const AURA: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
+        TargetRule::creature_you_control(),
+    ))),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: 0,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[REDIRECT],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn life_gain_uses_actual_damage_to_the_final_recipient_even_above_lethal() {
+    let candy = Card::from_name("Candy Trail").unwrap();
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::Shock, &RECEIPT_SPELL),
+        (candy, &INCREASE_RULES),
+        (aura, &AURA),
+    ]);
+    let p = Player::P0;
+    for shield in [false, true] {
+        let mut game = scenario(p);
+        spawn(&mut game, p, candy, Zone::Battlefield);
+        let recipient = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+        let redirect = spawn(&mut game, p.other(), aura, Zone::Battlefield);
+        game.state.objects[redirect as usize].attached_to = Some(game.object_ref(recipient));
+        if shield {
+            game.add_counter(recipient, CounterKind::Shield, 1);
+        }
+        let spell = put(&mut game, p, "Shock", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Player(p.other())));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        // Apply the red source's increase before redirecting the event.
+        if matches!(game.state.pending, Pending::Replacement { .. }) {
+            choose(
+                &mut game,
+                |action| matches!(action,Action::ChooseReplacement { source, .. } if source.card != redirect),
+            );
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[p.index()].life,
+            if shield { 20 } else { 23 }
+        );
+        assert_eq!(game.state.players[p.other().index()].life, 20);
+        assert_eq!(
+            game.object_view(recipient).zone,
+            if shield {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+        assert_eq!(game.counter_count(recipient, CounterKind::Shield), 0);
+    }
+}

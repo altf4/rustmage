@@ -13219,25 +13219,32 @@ impl Game {
             if event.amount <= 0 {
                 continue;
             }
+            if let Some(id) = remembering {
+                let resolution = self
+                    .state
+                    .resolving
+                    .as_mut()
+                    .expect("remembered damage must have its resolution");
+                assert_eq!(
+                    resolution.item.id, id,
+                    "damage belongs to a different resolution"
+                );
+                let receipt = resolution
+                    .remembered_damage
+                    .as_mut()
+                    .expect("remembered damage result");
+                receipt.amount = receipt
+                    .amount
+                    .checked_add(event.amount as u128)
+                    .capacity("remembered damage quantity exhausted");
+                if let Target::Player(p) = event.target {
+                    receipt.players |= 1 << p.index();
+                }
+            }
             self.register_damage_death_exile(event);
             self.qualify_damage_destruction(event);
             match event.target {
                 Target::Player(p) => {
-                    if let Some(id) = remembering {
-                        let resolution = self
-                            .state
-                            .resolving
-                            .as_mut()
-                            .expect("remembered damage must have its resolution");
-                        assert_eq!(
-                            resolution.item.id, id,
-                            "damage belongs to a different resolution"
-                        );
-                        *resolution
-                            .remembered_damage_players
-                            .as_mut()
-                            .expect("remembered damage result") |= 1 << p.index();
-                    }
                     if event.combat {
                         self.state.players[p.index()].combat_damage_since_last_own_turn = true;
                     } else {
@@ -15218,6 +15225,10 @@ impl Game {
                             .sacrificed_power
                             .as_ref()
                             .map_or(0, |_| std::mem::size_of::<i128>())
+                        + resolution
+                            .remembered_damage
+                            .as_deref()
+                            .map_or(0, std::mem::size_of_val)
                         + resolution.power_difference.as_ref().map_or(0, |effect| {
                             std::mem::size_of::<effect_choices::PowerDifferenceView>()
                                 + std::mem::size_of_val(&*effect.recipients)

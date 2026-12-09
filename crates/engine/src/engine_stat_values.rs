@@ -1244,6 +1244,7 @@ impl Game {
             | AmountValue::DiscardEventAmount
             | AmountValue::DiscardedCardManaValue
             | AmountValue::DamageEventAmount
+            | AmountValue::DamageDealtThisWay
             | AmountValue::PreventedDamageAmount
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount

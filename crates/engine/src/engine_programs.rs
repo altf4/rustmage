@@ -52,6 +52,13 @@ pub(super) struct OptionalWheel {
     pub shuffle: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct RememberedDamage {
+    pub players: u8,
+    pub amount: u128,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Resolution {
     /// A battlefield assimilation's type effect follows its counter event.
@@ -89,7 +96,7 @@ pub(super) struct Resolution {
     exiled_library_land: bool,
     exiled_library_nonland: bool,
     pub remembered_draws: Option<u64>,
-    pub remembered_damage_players: Option<u8>,
+    pub remembered_damage: Option<Box<RememberedDamage>>,
     pub remembered_objects: Option<SharedVec<ObjectRef>>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub remembered_copy_recipes: Option<SharedVec<CopyRecipe>>,
@@ -4678,7 +4685,7 @@ impl Game {
             exiled_library_land: false,
             exiled_library_nonland: false,
             remembered_draws: None,
-            remembered_damage_players: None,
+            remembered_damage: None,
             remembered_objects: None,
             revealed_library_batch: None,
             remembered_copy_recipes: None,
@@ -13782,9 +13789,10 @@ impl Game {
                 | Instruction::DamagedPlayersCannotGainLifeForGame => {
                     let resolution = self.state.resolving.as_mut().unwrap();
                     let players = resolution
-                        .remembered_damage_players
+                        .remembered_damage
                         .take()
-                        .expect("remembered damage must precede its continuation");
+                        .expect("remembered damage must precede its continuation")
+                        .players;
                     for player in [Player::P0, Player::P1] {
                         if players & (1 << player.index()) == 0 {
                             continue;
@@ -13940,11 +13948,8 @@ impl Game {
                         Instruction::DamageRememberPlayers(_)
                             | Instruction::DamageRememberPlayersScaled(_)
                     ) {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .unwrap()
-                            .remembered_damage_players = Some(0);
+                        self.state.resolving.as_mut().unwrap().remembered_damage =
+                            Some(Box::default());
                         self.apply_damage_batch_recording(&events, Some(item.id));
                     } else {
                         self.apply_damage_batch(&events);

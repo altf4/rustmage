@@ -128,3 +128,63 @@ fn mana_damage_obeys_lifelink_and_damage_multipliers() {
     assert_eq!(player.life_gained_this_turn, 3);
     assert!(game.state.stack.is_empty());
 }
+
+const PAID: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::Always,
+        exhaust: false,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            colored: RED,
+            life: 2,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+const PROTECTION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::PlayerProtectionUntilNextTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn projected_funding_preserves_life_needed_for_the_enclosing_activation() {
+    let land = Card::from_name("Hidden Cataract").unwrap();
+    let fee = Card::from_name("Short Bow").unwrap();
+    let shield = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(land, &LAND), (fee, &PAID), (shield, &PROTECTION)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, land, Zone::Battlefield);
+    let paid = spawn(&mut game, p, fee, Zone::Battlefield);
+    let shield = spawn(&mut game, p, shield, Zone::Hand);
+    let mut protected = game.clone();
+    cast(&mut protected, shield, None);
+    settle(&mut protected);
+    let announce = Action::AnnounceActivate {
+        card: paid,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    for g in [&mut game, &mut protected] {
+        g.state.players[p.index()].life = 2;
+        g.state.players[p.index()].mana = [0; 6];
+    }
+    reject(&mut game, announce.clone());
+    act(&mut protected, announce);
+    act(&mut protected, mana(source));
+    assert_eq!(protected.state.players[p.index()].life, 2);
+    assert!(!protected.state.objects[source as usize].dealt_damage_this_incarnation);
+    pay(&mut protected);
+    assert_eq!(protected.state.players[p.index()].life, 0);
+}

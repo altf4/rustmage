@@ -7093,6 +7093,8 @@ pub enum AmountValue {
     DamageEventAmount,
     /// Damage actually prevented by the exact effect that produced this trigger.
     PreventedDamageAmount,
+    /// Total damage dealt by the recording instruction in this resolution.
+    DamageDealtThisWay,
     /// The number of permanents the controller actually untapped in the triggering step.
     UntapStepCount,
     DamageReceivedAmount,

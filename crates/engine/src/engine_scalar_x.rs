@@ -849,6 +849,15 @@ impl Game {
                         .expect("saved damage event"),
                 }
             }
+            AmountValue::DamageDealtThisWay => {
+                self.state
+                    .resolving
+                    .as_ref()
+                    .filter(|r| r.item.id == item.id)
+                    .and_then(|r| r.remembered_damage.as_ref())
+                    .expect("damage quantity requires a preceding damage receipt")
+                    .amount
+            }
             AmountValue::PreventedDamageAmount => {
                 let Some(EventObjectFacts::DamagePrevented { amount }) =
                     item.event_object.as_deref().map(|event| &event.facts)
