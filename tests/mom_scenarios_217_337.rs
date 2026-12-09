@@ -1354,3 +1354,542 @@ fn alara_leaves_an_unselected_hit_exiled_and_the_back_resolves_both_target_group
     assert_eq!(stats(&game, created), (3, 3));
     assert_eq!(game.object_view(target).zone, Zone::Graveyard);
 }
+
+#[test]
+fn baral_offers_a_cheaper_shared_spell_or_creates_ragavan() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Baral and Kari Zev", Zone::Battlefield);
+    let first = put(&mut game, p, "Lightning Strike", Zone::Hand);
+    let cheaper = put(&mut game, p, "Shock", Zone::Hand);
+    let different = put(&mut game, p, "Divination", Zone::Hand);
+    cast(&mut game, first, Some(Target::Player(p.other())));
+    pass_pair(&mut game);
+    let action = |card| Action::CastExiledDuringResolution {
+        object: game.object_ref(card),
+        face: CastFace::Normal,
+    };
+    let valid = action(cheaper);
+    let invalid = action(different);
+    let mut fallback = game.clone();
+    assert!(!game.legal_actions().contains(&invalid));
+    act(&mut fallback, Action::FinishResolutionCasts);
+    settle(&mut fallback);
+    let ragavan = fallback.controlled_token_ids(p).next().unwrap();
+    assert!(fallback.object_view(ragavan).has_subtype("Monkey"));
+    assert!(fallback.keywords(ragavan).contains(Keywords::HASTE));
+    act(&mut game, valid);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 15);
+    assert!(game.controlled_token_ids(p).next().is_none());
+}
+
+#[test]
+fn borborygmos_discards_a_land_before_targeting_and_tucks_exactly_third() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Borborygmos and Fblthp", Zone::Hand);
+    let enemy = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let land = put(&mut game, p, "Forest", Zone::Hand);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let object = game.object_ref(land);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ChooseHandCard { object: Some(choice) } if *choice == object),
+    );
+    act(&mut game, Action::ChooseHandCard { object: None });
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    choose_target(&mut game, enemy);
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    activate(&mut game, source, 0, None);
+    settle(&mut game);
+    let library = &game.state.players[p.index()].library;
+    assert_eq!(library[library.len() - 3], source);
+}
+
+#[test]
+fn djeru_only_offers_a_legendary_creature_to_cast_for_free() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let attacker = put(&mut game, p, "Djeru and Hazoret", Zone::Battlefield);
+    assert!(
+        game.keywords(attacker)
+            .contains(Keywords::VIGILANCE.union(Keywords::HASTE))
+    );
+    put(&mut game, p, "Shock", Zone::Hand);
+    put(&mut game, p, "Forest", Zone::Hand);
+    assert!(!game.keywords(attacker).contains(Keywords::HASTE));
+    let legend = put(&mut game, p, "Inga and Esika", Zone::Library);
+    let ordinary = put(&mut game, p, "Hill Giant", Zone::Library);
+    open_attack(&mut game, &[attacker]);
+    pass_pair(&mut game);
+    reject(&mut game, Action::SelectLibrary { card: ordinary });
+    act(&mut game, Action::SelectLibrary { card: legend });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    assert_eq!(game.object_view(legend).zone, Zone::Exile);
+    game.state.step = Step::Main2;
+    game.give_priority();
+    act(
+        &mut game,
+        Action::AnnounceExileFree {
+            card: legend,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        },
+    );
+    pay(&mut game);
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().payment,
+        [0; 6]
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(legend).zone, Zone::Battlefield);
+}
+
+#[test]
+fn ghalta_and_geoderm_use_actual_attackers_and_two_distinct_destinations() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let ghalta = put(&mut game, p, "Ghalta and Mavren", Zone::Battlefield);
+    let giant = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    open_attack(&mut game, &[ghalta, giant, bear]);
+    let mut vampires = game.clone();
+    for (case, mode) in [(&mut game, 0), (&mut vampires, 1)] {
+        act(case, Action::ChooseMode { mode });
+        settle(case);
+    }
+    let dinosaur = game.controlled_token_ids(p).next().unwrap();
+    assert_eq!(stats(&game, dinosaur), (3, 3));
+    assert!(game.object_view(dinosaur).tapped);
+    assert!(game.keywords(dinosaur).contains(Keywords::TRAMPLE));
+    let vampires_ids: Vec<_> = vampires.controlled_token_ids(p).collect();
+    assert_eq!(vampires_ids.len(), 2);
+    assert!(
+        vampires_ids
+            .into_iter()
+            .all(|id| !vampires.object_view(id).tapped
+                && vampires.keywords(id).contains(Keywords::LIFELINK))
+    );
+
+    let mut game = scenario(p);
+    let geoderm = put(&mut game, p, "Rampaging Geoderm", Zone::Battlefield);
+    let bearer = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let battle = put(&mut game, p, "Invasion of Belenon", Zone::Battlefield);
+    game.set_battle_protector(game.object_ref(battle), p.other());
+    let mut against_player = game.clone();
+    open_attack(&mut against_player, &[geoderm, bearer]);
+    choose_target(&mut against_player, bearer);
+    settle(&mut against_player);
+    assert_eq!(stats(&against_player, bearer), (3, 3));
+    assert_eq!(
+        against_player.counter_count(bearer, CounterKind::PlusOne),
+        0
+    );
+
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    choose(
+        &mut game,
+        |action| matches!(action, Action::AttackBattle { card, .. } if *card == bearer),
+    );
+    act(&mut game, Action::FinishAttackers);
+    choose_target(&mut game, bearer);
+    settle(&mut game);
+    assert_eq!(game.counter_count(bearer, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn halo_forager_binds_paid_x_before_targeting_opposing_graveyard() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Halo Forager", Zone::Hand);
+    let opposing = put(&mut game, p.other(), "Shock", Zone::Graveyard);
+    let wrong = put(&mut game, p.other(), "Divination", Zone::Graveyard);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseX { value: 1 });
+    act(
+        &mut game,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 1, 0, 0],
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(wrong),
+        },
+    );
+    choose_target(&mut game, opposing);
+    pass_pair(&mut game);
+    let object = game.object_ref(opposing);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(opposing).zone, Zone::Exile);
+    assert_eq!(game.object_view(opposing).owner, p.other());
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+}
+
+#[test]
+fn hidetsugu_reorders_two_hand_cards_then_uses_the_exact_dies_exile() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Hidetsugu and Kairi", Zone::Hand);
+    let shock = put(&mut game, p, "Shock", Zone::Hand);
+    let forest = put(&mut game, p, "Forest", Zone::Hand);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    for card in [forest, shock] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::Sacrifice { object });
+    }
+    assert_eq!(game.state.players[p.index()].library.last(), Some(&shock));
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(source),
+        target: Target::Card(source),
+        amount: 4,
+        preventable: true,
+        combat: false,
+    }]);
+    game.state_based_actions();
+    game.prepare_triggers();
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 19);
+    let object = game.object_ref(shock);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 17);
+    assert_eq!(game.object_view(shock).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(forest).zone, Zone::Library);
+}
+
+#[test]
+fn inga_and_esika_track_only_creature_source_mana_actually_spent() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let inga = put(&mut game, p, "Inga and Esika", Zone::Battlefield);
+    let creatures = [
+        put(&mut game, p, "Grizzly Bears", Zone::Battlefield),
+        put(&mut game, p, "Hill Giant", Zone::Battlefield),
+        put(&mut game, p, "Grizzly Bears", Zone::Battlefield),
+    ];
+    let spell = put(&mut game, p, "Hill Giant", Zone::Hand);
+    let draw = put(&mut game, p, "Forest", Zone::Library);
+    game.state.players[p.index()].mana = [0; 6];
+    assert!(game.keywords(creatures[0]).contains(Keywords::VIGILANCE));
+    for (card, production) in
+        creatures
+            .into_iter()
+            .zip([[0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 1, 0]])
+    {
+        choose(
+            &mut game,
+            |action| matches!(action, Action::TapGrantedMana { card: donor, grantor, production: mana } | Action::AnnounceGrantedMana { card: donor, grantor, production: mana } if *donor == card && grantor.card == inga && *mana == production),
+        );
+    }
+    put(&mut game, p, "Forest", Zone::Battlefield);
+    choose(&mut game, |action| matches!(action, Action::TapMana { .. }));
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(draw).zone, Zone::Hand);
+    assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+}
+
+#[test]
+fn kogla_resolves_a_hand_activation_with_or_without_a_legal_target() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let kogla = put(&mut game, p, "Kogla and Yidaro", Zone::Hand);
+    let artifact = put(&mut game, p.other(), "Prophetic Prism", Zone::Battlefield);
+    let ordinary = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let mut no_target = game.clone();
+    activate(&mut no_target, kogla, 0, None);
+    assert_eq!(no_target.object_view(kogla).zone, Zone::Graveyard);
+    settle(&mut no_target);
+    assert_eq!(no_target.object_view(kogla).zone, Zone::Library);
+    activate(&mut game, kogla, 0, Some(Target::Card(artifact)));
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(ordinary).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(kogla).zone, Zone::Library);
+}
+
+#[test]
+fn kroxa_selects_reanimation_only_after_committing_five_graveyard_cards() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Kroxa and Kunoros", Zone::Hand);
+    let returned = put(&mut game, p, "Hill Giant", Zone::Graveyard);
+    let other = put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    let fodder: Vec<_> = (0..5)
+        .map(|_| put(&mut game, p, "Forest", Zone::Graveyard))
+        .collect();
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let object = game.object_ref(other);
+    reject(&mut game, Action::ChooseAdditionalCost { object });
+    for card in fodder {
+        let object = game.object_ref(card);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    act(&mut game, Action::PayResolutionMana { payment: [0; 6] });
+    choose_target(&mut game, returned);
+    settle(&mut game);
+    assert_eq!(game.object_view(returned).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(other).zone, Zone::Graveyard);
+}
+
+#[test]
+fn quintorius_bottoms_only_the_spell_cast_with_its_linked_permission() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Quintorius, Loremaster", Zone::Battlefield);
+    let linked = put(&mut game, p, "Shock", Zone::Graveyard);
+    let unlinked = put(&mut game, p, "Divination", Zone::Exile);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    choose_target(&mut game, linked);
+    settle(&mut game);
+    assert_eq!(game.object_view(linked).zone, Zone::Exile);
+    let spirit = game.controlled_token_ids(p).next().unwrap();
+    assert_eq!(stats(&game, spirit), (3, 2));
+    game.state.step = Step::Main1;
+    game.give_priority();
+    start_activation(&mut game, source, 0);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(unlinked),
+        },
+    );
+    choose_target(&mut game, linked);
+    let object = game.object_ref(spirit);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    settle(&mut game);
+    let bottom_route = |card| Action::AnnounceExileFreeWithBottomReplacement {
+        card,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    };
+    reject(&mut game, bottom_route(unlinked));
+    act(&mut game, bottom_route(linked));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].library.first(), Some(&linked));
+    assert_eq!(game.object_view(unlinked).zone, Zone::Exile);
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+}
+
+#[test]
+fn rankle_chooses_all_three_and_amplifies_later_player_and_battle_damage() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let rankle = put(&mut game, p, "Rankle and Torbran", Zone::Battlefield);
+    let friendly = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let hostile = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let battle = put(&mut game, p, "Invasion of Belenon", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 6);
+    combat_hit(&mut game, rankle, p.other());
+    act(&mut game, Action::ChooseMode { mode: 7 });
+    pass_pair(&mut game);
+    for card in [friendly, hostile] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::Sacrifice { object });
+    }
+    assert_eq!(treasure_count(&game, p), 1);
+    assert_eq!(treasure_count(&game, p.other()), 1);
+    let source = game.damage_source(rankle);
+    game.apply_damage_batch(&[
+        DamageEvent {
+            source,
+            target: Target::Player(p.other()),
+            amount: 1,
+            preventable: true,
+            combat: false,
+        },
+        DamageEvent {
+            source,
+            target: Target::Card(battle),
+            amount: 1,
+            preventable: true,
+            combat: false,
+        },
+    ]);
+    assert_eq!(game.state.players[p.other().index()].life, 15);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 3);
+}
+
+#[test]
+fn thalia_changes_land_allowance_and_opposing_entry_before_attack_sacrifice() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let thalia = put(
+        &mut game,
+        p,
+        "Thalia and The Gitrog Monster",
+        Zone::Battlefield,
+    );
+    let first = put(&mut game, p, "Forest", Zone::Hand);
+    let second = put(&mut game, p, "Forest", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: first });
+    act(&mut game, Action::PlayLand { card: second });
+    let mut opponent = game.clone();
+    opponent.state.active = p.other();
+    opponent.give_priority();
+    let opposing_creature = put(&mut opponent, p.other(), "Grizzly Bears", Zone::Hand);
+    cast(&mut opponent, opposing_creature, None);
+    settle(&mut opponent);
+    assert!(opponent.object_view(opposing_creature).tapped);
+
+    let draw = put(&mut game, p, "Forest", Zone::Library);
+    open_attack(&mut game, &[thalia]);
+    pass_pair(&mut game);
+    let object = game.object_ref(second);
+    act(&mut game, Action::Sacrifice { object });
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(draw).zone, Zone::Hand);
+}
+
+#[test]
+fn zimone_repeats_after_the_first_tapped_land_enables_the_threshold() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Zimone and Dina", Zone::Battlefield);
+    let sacrifice = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    for _ in 0..7 {
+        put(&mut game, p, "Forest", Zone::Battlefield);
+    }
+    let second = put(&mut game, p, "Forest", Zone::Library);
+    let first = put(&mut game, p, "Forest", Zone::Library);
+    start_activation(&mut game, source, 0);
+    let object = game.object_ref(sacrifice);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    pass_pair(&mut game);
+    for card in [first, second] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::PutHandLand { object });
+        assert!(game.object_view(card).tapped);
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 22);
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+}
+
+#[test]
+fn realmbreaker_returns_the_milled_land_and_exiles_it_upon_departure() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(
+        &mut game,
+        p,
+        "Realmbreaker, the Invasion Tree",
+        Zone::Battlefield,
+    );
+    let old_land = put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    let land = put(&mut game, p.other(), "Forest", Zone::Library);
+    activate(&mut game, source, 0, Some(Target::Player(p.other())));
+    pass_pair(&mut game);
+    let object = game.object_ref(land);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::SelectLand { object: target } if *target == object),
+    );
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(land).controller, p);
+    assert!(game.object_view(land).tapped);
+    assert_eq!(game.object_view(old_land).zone, Zone::Graveyard);
+    let destruction = put(&mut game, p, "Demolish", Zone::Hand);
+    cast(&mut game, destruction, Some(Target::Card(land)));
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Exile);
+    assert_eq!(game.object_view(land).owner, p.other());
+}
