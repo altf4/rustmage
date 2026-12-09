@@ -5027,6 +5027,11 @@ pub enum Instruction {
         source: u16,
         recipient: u16,
     },
+    /// Each legal creature in the source group damages one creature, planeswalker, or battle together.
+    GroupPowerDamageAny {
+        source: u16,
+        recipient: u16,
+    },
     /// All still-legal creatures across these groups deal power damage in one event.
     GroupsPowerDamage {
         sources: &'static [u16],

@@ -4871,6 +4871,7 @@ impl Game {
                     | Instruction::IfTargetCardKinds { .. }
                     | Instruction::FightForExcess { .. }
                     | Instruction::GroupPowerDamage { .. }
+                    | Instruction::GroupPowerDamageAny { .. }
                     | Instruction::GroupsPowerDamage { .. }
                     | Instruction::RevealTargetHandExileUntilSourceLeaves
                     | Instruction::MayAttachControlledEquipment { .. }
@@ -10167,10 +10168,18 @@ impl Game {
                     self.fight_for_excess(&item, source, recipient);
                 }
                 Instruction::GroupPowerDamage { source, recipient } => {
-                    self.group_power_damage(&item, std::slice::from_ref(&source), recipient);
+                    self.group_power_damage(&item, std::slice::from_ref(&source), recipient, 1);
+                }
+                Instruction::GroupPowerDamageAny { source, recipient } => {
+                    self.group_power_damage(
+                        &item,
+                        std::slice::from_ref(&source),
+                        recipient,
+                        1 | 64 | crate::cards::BATTLE_KIND,
+                    );
                 }
                 Instruction::GroupsPowerDamage { sources, recipient } => {
-                    self.group_power_damage(&item, sources, recipient);
+                    self.group_power_damage(&item, sources, recipient, 1);
                 }
                 Instruction::LoyaltyDamage { source, recipient } => {
                     self.planeswalker_loyalty_damage(&item, source, recipient);
