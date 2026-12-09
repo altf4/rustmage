@@ -1337,6 +1337,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledArtifactFood(index)
                         | crate::cards::StaticAbilityFragment::OtherCreaturesFood(index)
                         | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(index)
+                        | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { ability: index, .. }

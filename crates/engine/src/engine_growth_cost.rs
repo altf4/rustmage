@@ -126,6 +126,7 @@ impl Game {
                             StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_) => {
                                 giver.controller == actor
@@ -151,6 +152,7 @@ impl Game {
             return false;
         }
         let source = self.object_ref(card);
+        let graveyard = self.state.objects[card as usize].zone == Zone::Graveyard;
         let mut view = None;
         for &provider in grantors {
             let giver = &self.state.objects[provider as usize];
@@ -161,7 +163,29 @@ impl Game {
                 .iter()
                 .flat_map(|g| g.fragments)
             {
+                if graveyard
+                    != matches!(
+                        fragment,
+                        StaticAbilityFragment::GraveyardArtifactActivation(_)
+                    )
+                {
+                    continue;
+                }
                 let (index, action) = match *fragment {
+                    StaticAbilityFragment::GraveyardArtifactActivation(index)
+                        if giver.controller == actor
+                            && kinds & 16 != 0
+                            && self.state.objects[card as usize].is_card() =>
+                    {
+                        (
+                            index,
+                            Action::AnnounceGraveyardGrant {
+                                source,
+                                grantor,
+                                ability: index,
+                            },
+                        )
+                    }
                     StaticAbilityFragment::ControlledPlaneswalkerActivation(index)
                         if giver.controller == actor && kinds & 64 != 0 =>
                     {
@@ -233,12 +257,12 @@ impl Game {
                 else {
                     continue;
                 };
-                if activations::pure_loyalty_placement_prohibited(self, source, &readiness)
+                let recipient = view.get_or_insert_with(|| self.object_view(card));
+                if (graveyard && recipient.abilities.is_none())
+                    || activations::pure_loyalty_placement_prohibited(self, source, &readiness)
                     || (ability.cost.sacrifice
                         && CharacteristicWorld::sacrifice_prohibited(self, card))
-                    || !view
-                        .get_or_insert_with(|| self.object_view(card))
-                        .grant_available(grantor, giver.card, index, None)
+                    || !recipient.grant_available(grantor, giver.card, index, None)
                     || !self.activation_guard_available(ability.guard, card, actor)
                     || !Self::object_activation_available_with_kinds(
                         &self.state.objects[card as usize],

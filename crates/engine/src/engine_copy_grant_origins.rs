@@ -122,6 +122,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::ControlledArtifactFood(_)
                         | F::OtherCreaturesFood(_)
                         | F::ControlledArtifactActivation(_)
+                        | F::GraveyardArtifactActivation(_)
                         | F::ControlledNontokenCreatureActivation(_)
                         | F::ControlledFaceDownCreatureActivation(_)
                         | F::OtherControlledSubtypeTapManaActivation { .. }

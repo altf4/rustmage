@@ -1020,6 +1020,7 @@ define_actions! {
     AnnounceAttachedAbility { grantor: ObjectRef, ability: u16 },
     AnnouncePlaneswalkerGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceArtifactFood { source: ObjectRef, grantor: ObjectRef, ability: u16 },
+    AnnounceGraveyardGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceCreatureGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceRetainedCopyAbility { source: ObjectRef },
     AnnounceEmbalm { source:ObjectRef, acquisition:u64 },
@@ -6994,7 +6995,7 @@ impl Game {
                     {
                         return true;
                     }
-                    if obj.zone == Zone::Battlefield
+                    if matches!(obj.zone, Zone::Battlefield | Zone::Graveyard)
                         && !controlled_activation_grantors.is_empty()
                         && !self.nonmana_actions_prohibited()
                         && self.visit_controlled_activation_grants(
@@ -8640,6 +8641,11 @@ impl Game {
                 self.announce_attached_ability(grantor, ability)
             }
             Action::AnnouncePlaneswalkerGrant {
+                source,
+                grantor,
+                ability,
+            }
+            | Action::AnnounceGraveyardGrant {
                 source,
                 grantor,
                 ability,

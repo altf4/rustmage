@@ -91,7 +91,11 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
 ) -> Option<LayerSixGrant> {
     let provider = world.object(source.card);
     let target = world.object(id);
-    if target.zone != Zone::Battlefield {
+    let required_zone = match fragment {
+        StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
+        _ => Zone::Battlefield,
+    };
+    if target.zone != required_zone {
         return None;
     }
     let own = provider.controller == target.controller;
@@ -508,8 +512,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         StaticAbilityFragment::ControlledPlaneswalkerActivation(ability)
         | StaticAbilityFragment::ControlledArtifactFood(ability)
         | StaticAbilityFragment::ControlledArtifactActivation(ability)
+        | StaticAbilityFragment::GraveyardArtifactActivation(ability)
         | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
+            if matches!(
+                fragment,
+                StaticAbilityFragment::GraveyardArtifactActivation(_)
+            ) && (!target.is_card() || target.owner != provider.controller)
+            {
+                return None;
+            }
             let kinds = match fragment {
                 StaticAbilityFragment::ControlledPlaneswalkerActivation(_) => 64,
                 StaticAbilityFragment::ControlledNontokenCreatureActivation(_) => {
@@ -526,7 +538,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 }
                 _ => 16,
             };
-            if !own || world.kinds(id) & kinds == 0 {
+            if (required_zone == Zone::Battlefield && !own) || world.kinds(id) & kinds == 0 {
                 return None;
             }
             return Some(LayerSixGrant {
@@ -852,6 +864,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::OtherCreaturesFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
@@ -1158,6 +1171,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledArtifactFood(_)
                         | StaticAbilityFragment::OtherCreaturesFood(_)
                         | StaticAbilityFragment::ControlledArtifactActivation(_)
+                        | StaticAbilityFragment::GraveyardArtifactActivation(_)
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit

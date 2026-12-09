@@ -456,6 +456,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceExiledCopyGrant { .. }
             | Action::AnnounceAttachedAbility { .. }
             | Action::AnnouncePlaneswalkerGrant { .. }
+            | Action::AnnounceGraveyardGrant { .. }
             | Action::AnnounceArtifactFood { .. }
             | Action::AnnounceCreatureGrant { .. }
             | Action::AnnounceSelfGrantedAbility { .. }
