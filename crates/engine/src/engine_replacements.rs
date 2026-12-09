@@ -1610,6 +1610,25 @@ impl Game {
                                 .iter()
                                 .any(|subtype| event.source.facts.has_subtype(subtype))
                     }
+                    ReplacementSpec::MultiplyControlledDamage(_) => {
+                        event.source.controller == object.controller
+                    }
+                    ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(
+                        _,
+                    ) => {
+                        event.source.controller == object.controller
+                            && !event.source.facts.is_creature()
+                            && match event.target {
+                                Target::Player(player) => player != object.controller,
+                                Target::Card(target) => {
+                                    self.on_battlefield(target)
+                                        && self.current_kinds(target)
+                                            & (1 | crate::cards::BATTLE_KIND)
+                                            != 0
+                                }
+                                _ => false,
+                            }
+                    }
                     ReplacementSpec::DoubleCreatureDamage => {
                         event.source.facts.battlefield
                             && event.source.facts.is_creature()
@@ -1920,7 +1939,14 @@ impl Game {
             | ReplacementSpec::DoubleOpponentDamage
             | ReplacementSpec::ConditionalDoubleControlledNoncombatDamage { .. }
             | ReplacementSpec::DoubleEquippedDamage => Self::double_damage(event),
-            ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
+            ReplacementSpec::MultiplyControlledDamage(factor) => {
+                event.amount = event
+                    .amount
+                    .checked_mul(i128::from(factor))
+                    .capacity("damage replacement quantity exhausted");
+            }
+            ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(amount)
+            | ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
             | ReplacementSpec::ControlledSubtypeDamagePlus { amount, .. }
             | ReplacementSpec::ConditionalNoncombatDamageToOpponentPlus { amount, .. }
             | ReplacementSpec::ConditionalControlledDamageToOpponentPlus { amount, .. } => {

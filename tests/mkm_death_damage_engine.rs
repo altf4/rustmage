@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const CLUE: Card = Card::from_catalogue_id(5296);
@@ -312,4 +312,167 @@ fn a_death_receipt_excludes_and_exiles_both_meld_fronts() {
     assert_eq!(game.object_view(front).zone, Zone::Exile);
     assert_eq!(game.object_view(companion).zone, Zone::Exile);
     assert_eq!(game.object_view(spare).zone, Zone::Battlefield);
+}
+
+const DAMAGE_MULTIPLIER: ReplacementSpec = ReplacementSpec::MultiplyControlledDamage(3);
+const DAMAGE_INCREASE: ReplacementSpec =
+    ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(2);
+
+const INCREASE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_INCREASE)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[DAMAGE_INCREASE],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn mom_damage_replacement_checks_the_dealer_and_recipient() {
+    const MULTIPLIER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_MULTIPLIER)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[DAMAGE_MULTIPLIER],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &MULTIPLIER),
+        (named("Doubling Season"), &INCREASE),
+    ]);
+    let p = Player::P0;
+    for (name, to_self, to_walker, from_creature) in
+        [("Short Bow", 3, 3, 3), ("Doubling Season", 1, 1, 1)]
+    {
+        let mut game = scenario(p);
+        put(&mut game, p, name, Zone::Battlefield);
+        let creature = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+        let battle = put(
+            &mut game,
+            p.other(),
+            "@fixture/siege-front",
+            Zone::Battlefield,
+        );
+        let walker = put(
+            &mut game,
+            p.other(),
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        game.add_counter(battle, CounterKind::Defense, 10);
+        game.set_battle_protector(game.object_ref(battle), p);
+        game.add_counter(walker, CounterKind::Loyalty, 10);
+        let spell = put(&mut game, p, "Shock", Zone::Stack);
+        let source = game.damage_source(spell);
+        for target in [
+            Target::Card(creature),
+            Target::Card(battle),
+            Target::Card(walker),
+            Target::Player(p),
+            Target::Player(p.other()),
+        ] {
+            game.apply_damage_batch(&[DamageEvent {
+                source,
+                target,
+                amount: 1,
+                combat: false,
+                preventable: true,
+            }]);
+            assert!(!game.advance_replacements(false));
+        }
+        assert_eq!(game.object_view(creature).damage, 3);
+        assert_eq!(game.counter_count(battle, CounterKind::Defense), 7);
+        assert_eq!(
+            game.counter_count(walker, CounterKind::Loyalty),
+            10 - to_walker
+        );
+        assert_eq!(game.state.players[p.index()].life, 20 - to_self);
+        assert_eq!(game.state.players[p.other().index()].life, 17);
+
+        let source = game.damage_source(creature);
+        game.apply_damage_batch(&[DamageEvent {
+            source,
+            target: Target::Player(p.other()),
+            amount: 1,
+            combat: true,
+            preventable: true,
+        }]);
+        assert!(!game.advance_replacements(false));
+        assert_eq!(
+            game.state.players[p.other().index()].life,
+            17 - from_creature
+        );
+    }
+}
+
+#[test]
+fn mom_creature_or_battle_spell_can_be_countered() {
+    const COUNTER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
+                kinds: 1 | BATTLE_KIND,
+                excluded: 0,
+            })),
+            &[Instruction::Counter],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Negate"), &COUNTER)]);
+    let p = Player::P0;
+    for (name, legal) in [
+        ("Grizzly Bears", true),
+        ("@fixture/siege-front", true),
+        ("Short Bow", false),
+    ] {
+        let mut game = scenario(p);
+        let spell = put(&mut game, p, name, Zone::Hand);
+        let counter = put(&mut game, p.other(), "Negate", Zone::Hand);
+        cast(&mut game, spell, None);
+        if game.actor() != Some(p.other()) {
+            act(&mut game, Action::Pass);
+        }
+        if legal {
+            cast(&mut game, counter, Some(Target::Spell(spell)));
+            settle(&mut game);
+            assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+        } else {
+            reject(&mut game, Action::AnnounceCast { card: counter });
+        }
+    }
+}
+
+#[test]
+fn mom_damage_from_two_groups_to_one_recipient_is_one_event() {
+    const TARGET: TargetSpec = TargetSpec::one(TargetRule::Player {
+        opponent_only: true,
+    });
+    const DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[TARGET, TARGET]),
+            &[Instruction::DamageTargetGroups(&[(0, 4), (1, 1)])],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (named("Doubling Season"), &INCREASE),
+        (named("Opt"), &DAMAGE),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Doubling Season", Zone::Battlefield);
+    let spell = put(&mut game, p, "Opt", Zone::Hand);
+    announce(&mut game, spell, &[Target::Player(p.other()); 2]);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 13);
 }

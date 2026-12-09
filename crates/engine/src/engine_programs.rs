@@ -7461,6 +7461,9 @@ impl Game {
                 Instruction::DamagePlayersAndProtectedBattles { players, amount } => {
                     self.damage_players_and_protected_battles(&item, players, amount);
                 }
+                Instruction::DamageTargetGroups(groups) => {
+                    self.damage_target_groups(&item, groups);
+                }
                 Instruction::DamageCreaturesExceptControlledTokens(amount) => {
                     self.damage_creatures_except_controlled_tokens(&item, amount);
                 }

@@ -453,13 +453,13 @@ pub enum TargetRule {
     CreatureOrLegendarySpell,
     SpellTargetsControlledArtifactOrCreature,
     SpellKinds {
-        kinds: u8,
-        excluded: u8,
+        kinds: u16,
+        excluded: u16,
     },
     /// Match a live spell's current types and controller, including spell copies.
     SpellKindsControlled {
-        kinds: u8,
-        excluded: u8,
+        kinds: u16,
+        excluded: u16,
         relation: i8,
     },
     SpellCharacteristics {
@@ -4361,6 +4361,8 @@ pub enum Instruction {
     },
     /// One damage batch to all creatures except the controller’s tokens.
     DamageCreaturesExceptControlledTokens(i32),
+    /// One simultaneous event with different fixed amounts for each chosen target group.
+    DamageTargetGroups(&'static [(u16, u16)]),
     DamageCreaturesByOutlaw {
         outlaw: bool,
         amount: i32,
@@ -6963,6 +6965,10 @@ pub enum ReplacementSpec {
         subtypes: &'static [&'static str],
         amount: u16,
     },
+    /// Multiply each positive damage event by a source controlled by the provider's controller.
+    MultiplyControlledDamage(u16),
+    /// Add to damage from a controlled noncreature source to a creature, Battle, or opponent.
+    ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(u16),
     DoubleCreatureDamage,
     DoubleEnteredCreatureDamage,
     DoubleOpponentDamage,
