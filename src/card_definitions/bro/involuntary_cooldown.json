@@ -4,7 +4,7 @@
   "oracle_id": "4640ce0e-f82f-4bfd-93fc-2d865863fc2e",
   "facts_sha256": "13882736490d2725205c9d545869cdb1291fd06ebe7ff202003d552c57fe4926",
   "physical_metadata_sha256": "52e272925dd5d0cefac414fa10099966e7745c89eaae66133f2d538bbf2952ec",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvoluntaryCooldown.java",
   "java_sha256": "4af8f0fed66a793715d0d0939cc0427cccad26279bbd8f37d62b29ad71664dd8",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/53/involuntary-cooldown",
     "card_api": "https://api.scryfall.com/cards/d4fcaf6d-6491-4459-98b0-b3c7d43df59e",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

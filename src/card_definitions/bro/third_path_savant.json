@@ -4,7 +4,7 @@
   "oracle_id": "6024cb2d-a6e7-4adc-8b34-7f4e0cac16ce",
   "facts_sha256": "ee386381977f83e717d044870d4c7d041e5cd1682507b2eeeaeb3e4eb8b39601",
   "physical_metadata_sha256": "9deaf60b3556aa298408cf47140121bc5a34fd6e15b559262366cc364facac5c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThirdPathSavant.java",
   "java_sha256": "78f9c4d3b995829cc1576f94a8dcbc29428000a8c5ee7223bd31e5033682e44d",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/67/third-path-savant",
     "card_api": "https://api.scryfall.com/cards/793a51ab-59fb-424f-a315-3f63e8990322",
     "type_line": "Creature — Human Wizard"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

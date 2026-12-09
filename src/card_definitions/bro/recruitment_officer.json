@@ -4,7 +4,7 @@
   "oracle_id": "97dfc025-afc2-42d8-a20a-f29d60754a2e",
   "facts_sha256": "1c088fad9f54daf075cd22076c000372fdfa3c0c6e7464c71534976acf9b3a60",
   "physical_metadata_sha256": "0a36e53b620000cc47f84afc3407bb18df0143ef3ec03dd9eae8f3fe322c6004",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RecruitmentOfficer.java",
   "java_sha256": "6be4c5bbaee6591abc243f5bef2fd91755c3cc5704f0390d8591c7edf9478166",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/23/recruitment-officer",
     "card_api": "https://api.scryfall.com/cards/c226656b-68d5-4df2-b313-a323a728c520",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

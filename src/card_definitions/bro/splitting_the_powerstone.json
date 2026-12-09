@@ -4,7 +4,7 @@
   "oracle_id": "178828a5-c202-4503-9755-fc6bb2390209",
   "facts_sha256": "e24b6c97ee20e9af7f71f48f85e080336c66b1eff87788320d39b51f8beebde2",
   "physical_metadata_sha256": "be4a8e416f3cdc4494ef5c9e1c1cba1540f6dc93c43c70969d5ff3c929ed6ebb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SplittingThePowerstone.java",
   "java_sha256": "0ce31efb106355dc51ef9f43d16f2ae9e3916be54cd5864411466067b5fcac00",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/63/splitting-the-powerstone",
     "card_api": "https://api.scryfall.com/cards/569dab90-a0d8-4c0a-8e32-b2cb3aec39a6",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "8315aa34-08b8-403e-a2e6-796a2d6978ad",
   "facts_sha256": "9c6feebf821d2c6bbf83261f920147f6300acea59afe3cd5c3894affc7a67506",
   "physical_metadata_sha256": "09182155b3f8deb995d4ade5dc498b778d4f8eba6a407fc4e22796b22875d4ac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SternLesson.java",
   "java_sha256": "4a02fffd074a3dee13354d4d2a5e82da07a9ec7e7e145d4bcba1d04c0a5ceb62",
@@ -48,5 +48,6 @@
     "uri": "https://scryfall.com/card/bro/64/stern-lesson",
     "card_api": "https://api.scryfall.com/cards/3151caa2-10ed-4f30-83eb-cd1bd3f642ce",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

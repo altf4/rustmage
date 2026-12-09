@@ -4,7 +4,7 @@
   "oracle_id": "75e8907d-f726-4a63-ba8b-c0fd4936734e",
   "facts_sha256": "559540eda07581d750fbb839326602fd98ee8301b6698382d8e62b9dd72f958a",
   "physical_metadata_sha256": "3d38545304438ec065d3c21dff6835f1ded7532d1cf2a61dbb9ba3f42138ffd5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/Curate.java",
   "java_sha256": "935596cde907545c2ed0401784af0f7d31a0d4dd2291a1b7c173435e615f5e82",
@@ -43,5 +43,6 @@
     "uri": "https://scryfall.com/card/bro/44/curate",
     "card_api": "https://api.scryfall.com/cards/fe8c3fc8-c1cc-4dfc-94cb-1538bff9d09a",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "b65f20de-52fa-4904-bbfe-7ba53ccd8ae5",
   "facts_sha256": "79c4e7ca12e8924e92e50fae25a07f1f0ffd635c8766d7d9e0083a4585c09fd6",
   "physical_metadata_sha256": "4f5e01ddd2d89ed717f85b61b0481c99c44540219ed481d0e3c861cdfe44ab66",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlowOfKnowledge.java",
   "java_sha256": "fe4fa1d4ce16798349056567a3c6191fc0cc19b6adc8d8de77067014c649e010",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/49/flow-of-knowledge",
     "card_api": "https://api.scryfall.com/cards/5ea316f3-4a68-4cd4-a388-da9d0455d0a9",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

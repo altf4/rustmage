@@ -4,7 +4,7 @@
   "oracle_id": "a7e7be75-646d-4c99-8388-15bb422c8e25",
   "facts_sha256": "805ab38c5889701bf3f3a071dbec370c35e5716dd27e65a82a0cbb38d02c0c94",
   "physical_metadata_sha256": "543085f42fb88f834c9f777070e141e582f79f4c081d6e8428b4200f89a4ebc6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThopterMechanic.java",
   "java_sha256": "c7b2bffdc4b8d670a229a677f32dcae9a7a90855bbe8464ec05ee5f497f69832",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/68/thopter-mechanic",
     "card_api": "https://api.scryfall.com/cards/7577b5c7-91ed-4201-bdfd-0919142124eb",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

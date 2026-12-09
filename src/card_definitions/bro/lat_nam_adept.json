@@ -4,7 +4,7 @@
   "oracle_id": "0d5a1870-6d26-47e7-a86c-f3ff15cb0707",
   "facts_sha256": "ca1bbf4980c75dccdf9557a9a4680fd087c3bf7fbb66e38ce3447ec635b30aff",
   "physical_metadata_sha256": "62a4f91df5c99f68b17614badbb63c49ebcff001cdf85400bdb3ea3be5248c78",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LatNamAdept.java",
   "java_sha256": "a5fd275f9a7cf2fbe7e371187414306f10dd06e634c7b655bb203171577d51d0",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/56/lat-nam-adept",
     "card_api": "https://api.scryfall.com/cards/a1e088de-e99f-4706-89e0-a7efdaf9403a",
     "type_line": "Creature — Human Wizard"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

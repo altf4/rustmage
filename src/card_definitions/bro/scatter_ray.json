@@ -4,7 +4,7 @@
   "oracle_id": "b515dfc6-1a1e-46d6-a7a3-0e3af8279f49",
   "facts_sha256": "d252f9fa4f3d33dc68964a6b2160158e44755c55c630c9f90d7517542056bf84",
   "physical_metadata_sha256": "34be6aceb8145d0051dd7f68255788c25d34df7df01a0f330bdc2dbef134b4b4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScatterRay.java",
   "java_sha256": "6386b12b490f623f8898c27726fe9d94f00eb73b3cf0309b331c69041616d8e6",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/61/scatter-ray",
     "card_api": "https://api.scryfall.com/cards/1c2852c9-d566-4824-836a-2f4c7a5148a1",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

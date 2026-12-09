@@ -4,7 +4,7 @@
   "oracle_id": "a2099033-42d9-47ac-90c7-b41b55b7dadd",
   "facts_sha256": "56c09115650ae3f76fe4760f19177ee8b2183ff15eca100906a6a377188d9911",
   "physical_metadata_sha256": "778f1741231151d4534aa88f9552388b868cc59a9f145066c9f84c508564ed92",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HurkylsFinalMeditation.java",
   "java_sha256": "ec44de95647dbbd5b0fd941be2c6bb8d3c1297f07731279bc5966be27479051a",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/52/hurkyls-final-meditation",
     "card_api": "https://api.scryfall.com/cards/5577f345-9577-42f8-b244-089b9a7c2e56",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

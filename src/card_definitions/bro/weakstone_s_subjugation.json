@@ -4,7 +4,7 @@
   "oracle_id": "4c3745ff-6e1e-4660-abe6-1a30611ec00c",
   "facts_sha256": "b9f5a2fb0b91ebe1be123ef395ea8ca671338a0001459570633a45d959ea8909",
   "physical_metadata_sha256": "2558b90e7f1fd4bc1aaf16ae96a7ae2e9222ba59c591b186ad45ae0e2bb9af12",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeakstonesSubjugation.java",
   "java_sha256": "14dfbfc944f5c42d278e9dc591080f2fb1ca8b97db47c417633917b266c5b8c5",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/72/weakstones-subjugation",
     "card_api": "https://api.scryfall.com/cards/ef93ac79-8575-40f8-a222-63c2ffb30f60",
     "type_line": "Enchantment — Aura"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

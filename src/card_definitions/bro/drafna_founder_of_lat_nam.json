@@ -4,7 +4,7 @@
   "oracle_id": "ed2e8718-4b20-4310-96ce-05a29a24ef32",
   "facts_sha256": "94f619fc669c336e25874624710e4c96524bc2c44d4b3784fc4bc4d9e744afe0",
   "physical_metadata_sha256": "9738741608cb78d95ed0b9835c0600c6239fddf730013d7891923f7710a98bcd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrafnaFounderOfLatNam.java",
   "java_sha256": "fb0ba91d8488ed515cb31874f6d28580b093689e7001999be95ef2f5d8c95ca2",
@@ -108,5 +108,6 @@
     "uri": "https://scryfall.com/card/bro/47/drafna-founder-of-lat-nam",
     "card_api": "https://api.scryfall.com/cards/f7355905-2b3b-4191-a89c-a0fc1494928b",
     "type_line": "Legendary Creature — Human Artificer Advisor"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

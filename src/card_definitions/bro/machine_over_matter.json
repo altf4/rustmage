@@ -4,7 +4,7 @@
   "oracle_id": "37069c66-c17a-40ac-80f4-14ef49d18008",
   "facts_sha256": "dc3089c1972b47dfaf068c6a1de7a5c48317d2cf9125013534447958fd31166a",
   "physical_metadata_sha256": "79f6766d772e9df247ab5498d3f8966157fd80acf2c428107bd50ba5011280ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MachineOverMatter.java",
   "java_sha256": "4a5b8ad880d7d9b991d98430cf26cd173a0818c64669a7dcaf7b44ee14eca3f7",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/57/machine-over-matter",
     "card_api": "https://api.scryfall.com/cards/d08eadf5-a86d-4e8d-b65d-79b4f88477b9",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "3b3c5fc6-6c4a-4e23-9625-5954d1986160",
   "facts_sha256": "5e11b55764c11d13d947952d335f45fb2bfb281bad5e88121f2efe0d6873fcca",
   "physical_metadata_sha256": "5f8315f72f2eef826146fc918fd40c9079810dd64de9b2c3acb74ac0b5c86ba7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KeeperOfTheCadence.java",
   "java_sha256": "dc796b70315f0c763b728c6f0ae7e020e76c6d27cf199f3aae8065e94a8e74f4",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/54/keeper-of-the-cadence",
     "card_api": "https://api.scryfall.com/cards/09200388-47c9-4472-ac9e-98f57653e084",
     "type_line": "Creature — Human Wizard"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

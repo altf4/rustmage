@@ -4,7 +4,7 @@
   "oracle_id": "d16fcb45-7fe7-4640-a325-badb64cadd62",
   "facts_sha256": "790093b50484003dac2aff0dc8cacb9c6718bf138770e493813c6ec13316b871",
   "physical_metadata_sha256": "823a14b74b8896a20579ff05d7d448b68e6b07fa5cee04a43fa4d93167e4fdf5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TerisianMindbreaker.java",
   "java_sha256": "a3f729abe9926df79393e49da083222523b1ece196db97ad0d02d4c9f02d826c",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/83/terisian-mindbreaker",
     "card_api": "https://api.scryfall.com/cards/6bd86daf-7cee-454c-8d4d-97f59fe36958",
     "type_line": "Artifact Creature — Juggernaut"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }
