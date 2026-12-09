@@ -133,12 +133,7 @@ fn fortified_beachhead_accepts_a_hand_reveal_and_only_pumps_its_controllers_sold
         mana(&mut color, land, 0, idx);
     }
     game.move_object(soldier, Zone::Battlefield);
-    let foe = put(
-        &mut game,
-        p.other(),
-        "Yotian Medic",
-        Zone::Battlefield,
-    );
+    let foe = put(&mut game, p.other(), "Yotian Medic", Zone::Battlefield);
     let own = stats(&game, soldier);
     let enemy = stats(&game, foe);
     activate(&mut game, land, 1);
