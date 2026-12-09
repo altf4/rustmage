@@ -11294,6 +11294,7 @@ impl Card {
                         | F::OtherCreaturesFood(ability)
                         | F::ControlledArtifactActivation(ability)
                         | F::GraveyardArtifactActivation(ability)
+                        | F::ControlledCreatureActivation(ability)
                         | F::ControlledNontokenCreatureActivation(ability)
                         | F::ControlledFaceDownCreatureActivation(ability)
                         | F::OtherControlledSubtypeTapManaActivation { ability, .. }

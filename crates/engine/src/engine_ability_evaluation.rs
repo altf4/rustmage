@@ -513,6 +513,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::ControlledArtifactFood(ability)
         | StaticAbilityFragment::ControlledArtifactActivation(ability)
         | StaticAbilityFragment::GraveyardArtifactActivation(ability)
+        | StaticAbilityFragment::ControlledCreatureActivation(ability)
         | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
             if matches!(
@@ -524,6 +525,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             let kinds = match fragment {
                 StaticAbilityFragment::ControlledPlaneswalkerActivation(_) => 64,
+                StaticAbilityFragment::ControlledCreatureActivation(_) => 1,
                 StaticAbilityFragment::ControlledNontokenCreatureActivation(_) => {
                     if target.is_token() {
                         return None;
@@ -865,6 +867,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::OtherCreaturesFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
@@ -1172,6 +1175,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::OtherCreaturesFood(_)
                         | StaticAbilityFragment::ControlledArtifactActivation(_)
                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                        | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit

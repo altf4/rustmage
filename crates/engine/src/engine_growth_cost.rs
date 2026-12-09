@@ -128,6 +128,7 @@ impl Game {
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_) => {
                                 giver.controller == actor
@@ -224,12 +225,16 @@ impl Game {
                             },
                         )
                     }
-                    StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
+                    StaticAbilityFragment::ControlledCreatureActivation(index)
+                    | StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
                         if giver.controller == actor
                             && match fragment {
                                 StaticAbilityFragment::ControlledFaceDownCreatureActivation(_) => {
                                     kinds & 1 != 0 && self.is_face_down(source)
+                                }
+                                StaticAbilityFragment::ControlledCreatureActivation(_) => {
+                                    kinds & 1 != 0
                                 }
                                 _ => nontoken_creature,
                             } =>

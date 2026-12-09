@@ -848,6 +848,8 @@ pub enum StaticAbilityFragment {
     ControlledArtifactActivation(u16),
     /// The provider's controller owns the artifact card in their graveyard.
     GraveyardArtifactActivation(u16),
+    /// Grant a nonmana activation to every creature this provider controls.
+    ControlledCreatureActivation(u16),
     /// In layer six, grant this indexed nonmana activation to controlled nontoken creatures.
     ControlledNontokenCreatureActivation(u16),
     /// Grant the provider's activation template to its controller's face-down creatures.

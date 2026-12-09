@@ -243,7 +243,8 @@ impl CardRules {
                                 )
                         );
                     }
-                    StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
+                    StaticAbilityFragment::ControlledCreatureActivation(ability)
+                    | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
                         assert!(matches!(
                             self.static_groups[group].first_layer,
