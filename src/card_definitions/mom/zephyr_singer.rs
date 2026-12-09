@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::PutCountersOnConvokers(CounterKind::Flying)],
     }],
     extras: &CardExtras {
-        convoke: true,
+        has_convoke: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

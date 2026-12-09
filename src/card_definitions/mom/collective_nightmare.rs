@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        convoke: true,
+        has_convoke: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
