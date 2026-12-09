@@ -1,5 +1,6 @@
 //! Private subset revelation, captured-controller choices and exact temporary exile.
 use super::*;
+use crate::cards::SearchFilter;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum HandChoiceKind {
