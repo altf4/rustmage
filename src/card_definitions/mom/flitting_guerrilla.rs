@@ -1,16 +1,23 @@
-const GRAVEYARD_PERMANENT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
-    predicate: &TargetPredicate::Kinds(1 | 256),
+const IN_YOUR_GRAVEYARD: TargetRule = TargetRule::Object {
+    zone: TargetZone::Graveyard,
+    kinds: 0,
+    relation: 0,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
 };
+const GRAVEYARD_PERMANENT: TargetRule = TargetRule::Union(&[
+    TargetRule::Filtered {
+        base: &IN_YOUR_GRAVEYARD,
+        predicate: &TargetPredicate::Kinds(1),
+    },
+    TargetRule::Filtered {
+        base: &IN_YOUR_GRAVEYARD,
+        predicate: &TargetPredicate::Kinds(256),
+    },
+]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
