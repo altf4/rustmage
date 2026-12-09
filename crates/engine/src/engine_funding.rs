@@ -100,6 +100,7 @@ pub(super) struct FundingState<'g> {
     actor: Player,
     life_gained: [bool; 2],
     life_lost: [bool; 2],
+    damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     exhaust_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
@@ -416,6 +417,12 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             self.other_life
         }
     }
+    fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
+        self.damage_history.as_ref().map_or_else(
+            || self.game.damage_turn_facts(player),
+            |history| history.player(player),
+        )
+    }
     fn gained_life(&self, player: Player) -> bool {
         self.life_gained[player.index()]
     }
@@ -540,6 +547,7 @@ struct EntryFundingKey {
 struct FundingKey {
     mana_window_open: bool,
     life_lost: [bool; 2],
+    damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     exhaust_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
@@ -1424,6 +1432,7 @@ impl<'g> FundingState<'g> {
                 .each_ref()
                 .map(|p| p.turn_facts.permanent_left_battlefield),
             void_active_this_turn: game.state.void_active_this_turn,
+            damage_history: None,
             exhaust_source_reuse_authorized: game.exhaust_reuse_authorized_for_goal(goal),
             source_use_independent: game.self_granted_goal(goal),
             copy_recipes: game.state.copy_recipes.clone(),
@@ -2017,7 +2026,7 @@ impl<'g> FundingState<'g> {
                 self.game.state.players[actor.index()].scried_or_surveilled_this_turn
             }
             ActivationGuard::OpponentNoncombatDamageThisTurn => {
-                self.game.state.players[actor.other().index()].noncombat_damage_this_turn
+                self.damage_turn(actor.other()).received_noncombat
             }
             ActivationGuard::OpponentWasDealtLegendaryCombatDamageThisTurn => self
                 .game
@@ -3339,18 +3348,18 @@ impl<'g> FundingState<'g> {
     }
     fn visit_mana_followup(
         mut self,
-        followup: Option<(ObjectRef, ManaFollowup)>,
+        followup: Option<(ObjectRef, ManaFollowup, Option<DamageSource>)>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         match followup {
-            Some((source, ManaFollowup::DamageController(amount))) => {
-                self.visit_mana_damage(source, amount, emit)
+            Some((source, ManaFollowup::DamageController(amount), last_known)) => {
+                self.visit_mana_damage(source, last_known, amount, emit)
             }
-            Some((source, ManaFollowup::RemoveTime)) => {
+            Some((source, ManaFollowup::RemoveTime, _)) => {
                 self.project_mana_time_removal(source);
                 emit(&self)
             }
-            Some((source, ManaFollowup::Place { kind, amount })) => self
+            Some((source, ManaFollowup::Place { kind, amount }, _)) => self
                 .visit_mana_source_counter_placement(
                     source,
                     Some((kind, u64::from(amount))),
@@ -3418,7 +3427,7 @@ impl<'g> FundingState<'g> {
         &self,
         step: &FundingMove,
         tap_bonus: &mana_tap_bonus::ManaTapReceipt,
-        followup: Option<(ObjectRef, ManaFollowup)>,
+        followup: Option<(ObjectRef, ManaFollowup, Option<DamageSource>)>,
         goal: Option<&FundingGoal>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
@@ -3853,6 +3862,7 @@ impl<'g> FundingState<'g> {
                 })
             }),
             life_lost: self.life_lost,
+            damage_history: self.damage_history.clone(),
             resources,
             named_counters: self.named_counters.clone(),
             counter_placement_history: self.counter_placement_history.clone(),
@@ -8394,7 +8404,17 @@ impl FundingState<'_> {
                         .card
                         .activation(ability)
                         .mana_followup()
-                        .map(|followup| (source.object, followup)),
+                        .map(|followup| {
+                            let lki = matches!(followup, ManaFollowup::DamageController(_))
+                                .then_some(DamageSource {
+                                    reference: source.object,
+                                    object: source.id,
+                                    controller: source.facts.controller,
+                                    facts: source.facts,
+                                    keywords: a.item.source_keywords,
+                                });
+                            (source.object, followup, lki)
+                        }),
                     _ => None,
                 };
                 next.visit_mana_followup(followup, emit)

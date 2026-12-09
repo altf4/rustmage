@@ -1,11 +1,65 @@
 //! Damage from a mana ability resolves before its enclosing cost can be paid.
 use super::*;
 
+/// Lazy copy-on-write overlay. Pure mana production never allocates or scans damage history.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Hash, PartialEq, Eq)]
+pub(super) struct DamageHistory {
+    sources: [Vec<ObjectRef>; 2],
+    received: [bool; 2],
+    by_color: [[u128; 5]; 2],
+    permanents: Option<SharedVec<event_counter_core::PermanentDamageRecord>>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl DamageHistory {
+    fn from_game(game: &Game) -> Self {
+        let players = [Player::P0, Player::P1];
+        Self {
+            sources: players.map(|p| game.damage_turn_facts(p).sources.to_vec()),
+            received: game
+                .state
+                .players
+                .each_ref()
+                .map(|p| p.noncombat_damage_this_turn),
+            by_color: game
+                .state
+                .players
+                .each_ref()
+                .map(|p| p.noncombat_damage_dealt_by_color_this_turn),
+            permanents: game.state.permanent_damage_history.clone(),
+        }
+    }
+
+    pub(super) fn player(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
+        let seat = player.index();
+        turn_facts::PlayerDamageTurn {
+            sources: &self.sources[seat],
+            received_noncombat: self.received[seat],
+            dealt_by_color: &self.by_color[seat],
+        }
+    }
+
+    fn write_to(&self, game: &mut Game) {
+        game.turn_event_history_mut()
+            .damage_sources
+            .clone_from(&self.sources);
+        game.state
+            .permanent_damage_history
+            .clone_from(&self.permanents);
+        for (seat, player) in game.state.players.iter_mut().enumerate() {
+            player.noncombat_damage_this_turn = self.received[seat];
+            player.noncombat_damage_dealt_by_color_this_turn = self.by_color[seat];
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingState<'_> {
     pub(super) fn visit_mana_damage(
         mut self,
         source: ObjectRef,
+        last_known: Option<DamageSource>,
         amount: i32,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
@@ -16,13 +70,33 @@ impl FundingState<'_> {
             && !self.game.state.damage_prevention_prohibited
             && let Some(idx) = self.resources.iter().position(|r| r.id == source.card)
             && self.reference(source.card) == source
-            && !self
-                .keywords(&self.resources[idx])
+            && self.object(source.card).zone == Zone::Battlefield
+            && !characteristic_query::CharacteristicQuery::in_world(&self)
+                .keywords(source.card)
                 .contains(Keywords::LIFELINK)
         {
+            let controller = self.resources[idx].object.controller;
+            let colors = CharacteristicWorld::colors(&self, source.card);
+            let history = Rc::make_mut(
+                self.damage_history
+                    .get_or_insert_with(|| Rc::new(DamageHistory::from_game(self.game))),
+            );
+            let sources = &mut history.sources[controller.index()];
+            if let Err(index) = sources.binary_search(&source) {
+                sources.insert(index, source);
+            }
+            history.received[self.actor.index()] = true;
+            damage_triggers::add_noncombat_color_totals(
+                &mut history.by_color[controller.index()],
+                colors,
+                amount as u128,
+            );
             self.resources[idx].object.dealt_damage_this_turn = true;
             self.resources[idx].object.dealt_damage_this_incarnation = true;
-            self.life -= i128::from(amount);
+            self.life = self
+                .life
+                .checked_sub(i128::from(amount))
+                .capacity("life representation exhausted");
             self.life_lost[self.actor.index()] = true;
             return emit(&self);
         }
@@ -30,6 +104,9 @@ impl FundingState<'_> {
         // Rare replacement interactions use the same damage, redirection, shield
         // and lifelink routines as a committed action. SBAs wait for priority.
         let mut game = self.game.clone();
+        if let Some(history) = &self.damage_history {
+            history.write_to(&mut game);
+        }
         game.state.cast_rollback = None;
         game.state.replacements = None;
         game.state.resolving = None;
@@ -48,12 +125,27 @@ impl FundingState<'_> {
             game.state.entered_this_turn = Some(p.entered.clone().into());
             game.state.battle_protectors = Some(p.battle_protectors.clone().into());
         }
+        game.state.creatures_died_this_turn = self.creatures_died;
+        game.state.non_zombie_creature_died_this_turn = self.non_zombie_creature_died;
+        game.state.void_active_this_turn = self.void_active_this_turn;
+        game.turn_event_history_mut().set_projected_cost_events(
+            self.zone_change_turn_history,
+            self.plus_one_counter_recipients,
+        );
         for r in &self.resources {
             game.state.objects[r.id as usize] = r.object.clone();
         }
         for player in [self.actor, self.actor.other()] {
             let state = &mut game.state.players[player.index()];
             state.life = self.life(player);
+            state.controlled_creatures_died_this_turn =
+                self.controlled_creatures_died[player.index()];
+            state.cards_left_graveyard_this_turn = self.graveyard_left[player.index()];
+            state.food_sacrificed_this_turn = self.food_sacrificed[player.index()];
+            state.enduring_story = self.enduring_story[player.index()];
+            state.turn_facts.exhaust_activated_this_turn = self.exhaust_activated[player.index()];
+            state.turn_facts.permanent_left_battlefield =
+                self.permanent_left_battlefield[player.index()];
             state.life_lost_this_turn = state
                 .life_lost_this_turn
                 .max(u128::from(self.life_lost[player.index()]));
@@ -65,7 +157,11 @@ impl FundingState<'_> {
                 .retain(|&id| self.object(id).zone == Zone::Library);
         }
         let event = DamageEvent {
-            source: game.damage_source(source.card),
+            source: if game.object_ref(source.card) == source {
+                game.damage_source(source.card)
+            } else {
+                last_known.expect("departed mana damage source was captured with the payment")
+            },
             target: Target::Player(self.actor),
             amount: i128::from(amount),
             combat: false,
@@ -83,6 +179,7 @@ impl FundingState<'_> {
                     for r in &mut next.resources {
                         r.object = result.state.objects[r.id as usize].clone();
                     }
+                    next.damage_history = Some(Rc::new(DamageHistory::from_game(result)));
                     next.named_counters = result.state.named_counters.clone();
                     next.counter_placement_history = result.state.counter_placement_history.clone();
                     let projected = next.entry_projection.as_mut().unwrap();

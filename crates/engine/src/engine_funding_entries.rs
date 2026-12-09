@@ -566,7 +566,9 @@ impl FundingState<'_> {
                 state.turn_facts.played_from_outside_own_hand
             }
             StepGuard::NoCardPlayedFromExileThisTurn => !state.turn_facts.played_card_from_exile,
-            StepGuard::CastNoncreatureSpellThisTurn => state.turn_facts.noncreature_spell_kinds != 0,
+            StepGuard::CastNoncreatureSpellThisTurn => {
+                state.turn_facts.noncreature_spell_kinds != 0
+            }
             StepGuard::NoSpellCastFromOwnHandThisTurn => !state.turn_facts.cast_spell_from_own_hand,
             StepGuard::CastManaValueAtLeastFourThisTurn => {
                 state.turn_facts.cast_mana_value_at_least_four
@@ -2942,7 +2944,21 @@ impl<'g> FundingState<'g> {
                 || self.reference(self.resources[step.resource].id),
                 |output| output.instance.source,
             );
-            Some((source, followup))
+            let cost = definition.activation(index).cost;
+            let last_known = (matches!(followup, ManaFollowup::DamageController(_))
+                && (cost.sacrifice || cost.exile_self || step.external.is_some()))
+            .then(|| {
+                let view = characteristic_query::CharacteristicQuery::in_world(self)
+                    .object_view(source.card);
+                DamageSource {
+                    facts: DamageFacts::from_view(&view),
+                    object: source.card,
+                    reference: source,
+                    controller: view.controller,
+                    keywords: view.keywords,
+                }
+            });
+            Some((source, followup, last_known))
         });
         if source_counter_cost.is_none()
             && step.external.is_none()

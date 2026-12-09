@@ -9,7 +9,7 @@ pub struct CreatureDamageHistoryView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub struct PermanentDamageHistoryView {
     pub source: ObjectRef,
     pub recipient: ObjectRef,
@@ -17,7 +17,7 @@ pub struct PermanentDamageHistoryView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) struct PermanentDamageRecord {
     pub(super) view: PermanentDamageHistoryView,
     /// The existing dealt-damage-to-a-creature predicate checks the type at the event.

@@ -343,7 +343,7 @@ impl Game {
                 self.state.players[actor.index()].scried_or_surveilled_this_turn
             }
             ActivationGuard::OpponentNoncombatDamageThisTurn => {
-                self.state.players[actor.other().index()].noncombat_damage_this_turn
+                self.damage_turn_facts(actor.other()).received_noncombat
             }
             ActivationGuard::OpponentWasDealtLegendaryCombatDamageThisTurn => {
                 self.player_was_dealt_legendary_combat_damage(actor.other())

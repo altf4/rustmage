@@ -799,6 +799,9 @@ pub(super) trait CharacteristicWorld {
             .sum()
     }
     fn gained_life(&self, player: Player) -> bool;
+    fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
+        self.game().damage_turn_facts(player)
+    }
     fn lost_life(&self, player: Player) -> bool {
         self.game().state.players[player.index()].life_lost_this_turn > 0
     }
@@ -2552,6 +2555,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn gained_life(&self, p: Player) -> bool {
         self.parent.gained_life(p)
+    }
+    fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
+        self.parent.damage_turn(player)
     }
     fn lost_life(&self, p: Player) -> bool {
         self.parent.lost_life(p)

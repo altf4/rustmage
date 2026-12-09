@@ -250,3 +250,198 @@ fn selective_rollback_keeps_actual_damage_when_a_multiplier_sacrifice_is_reverse
     assert_eq!(game.state.players[p.index()].life, 19);
     assert_eq!(game.object_view(spell).zone, Zone::Hand);
 }
+
+const WHITE: Mana = [1, 0, 0, 0, 0, 0];
+const fn gated_mana(value: StatValue, minimum: u16) -> ActivatedAbility {
+    ActivatedAbility {
+        guard: ActivationGuard::StatAtLeast { value, minimum },
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::Fixed(WHITE))],
+        sorcery: false,
+        once_per_turn: false,
+        exhaust: false,
+        cycling: false,
+    }
+}
+const DISTINCT: CardRules = CardRules {
+    effect: Effect::Land,
+    activated: &[gated_mana(
+        StatValue::DistinctControlledDamageSourcesThisTurn,
+        2,
+    )],
+    ..CardRules::EMPTY
+};
+const COLOR: CardRules = CardRules {
+    effect: Effect::Land,
+    activated: &[gated_mana(
+        StatValue::NoncombatDamageDealtByColorThisTurn(ChoiceColor::Red),
+        2,
+    )],
+    ..CardRules::EMPTY
+};
+const FEE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            colored: WHITE,
+            generic: 1,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        exhaust: false,
+        cycling: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn the_same_payment_can_unlock_its_required_colored_mana_through_prior_damage() {
+    let producer = Card::from_name("Hidden Cataract").unwrap();
+    let fee = Card::from_name("Short Bow").unwrap();
+    let multiplier = Card::from_name("Candy Trail").unwrap();
+    for (guard, amplified, required_sources) in [
+        (&DISTINCT, false, 2),
+        (&COLOR, false, 2),
+        (&COLOR, true, 1),
+        (&DISTINCT, true, 2),
+    ] {
+        let _scope = fixture_rules::activate(&[
+            (Card::HillGiant, &LAND),
+            (producer, guard),
+            (fee, &FEE),
+            (multiplier, &MULTIPLIER),
+        ]);
+        let p = Player::P0;
+        let mut g = scenario(p);
+        let paid = spawn(&mut g, p, fee, Zone::Battlefield);
+        let land = spawn(&mut g, p, producer, Zone::Battlefield);
+        let first = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        if amplified {
+            spawn(&mut g, p, multiplier, Zone::Battlefield);
+        }
+        g.state.players[p.index()].mana = [0; 6];
+        let announce = Action::AnnounceActivate {
+            card: paid,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let gated = Action::ActivateMana {
+            card: land,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: WHITE,
+        };
+        reject(&mut g, gated.clone());
+        if required_sources == 2 {
+            reject(&mut g, announce.clone());
+        }
+        let mut sources = vec![first];
+        if required_sources == 2 {
+            sources.push(put(&mut g, p, "Hill Giant", Zone::Battlefield));
+        }
+        let before = g.snapshot();
+        let index = g
+            .legal_actions()
+            .iter()
+            .position(|a| *a == announce)
+            .unwrap();
+        let mut indexed = g.clone();
+        indexed.apply_index(p, g.revision(), index).unwrap();
+        act(&mut g, announce);
+        assert_eq!(g.snapshot(), indexed.snapshot());
+        indexed.restore(&before).unwrap();
+        assert_eq!(indexed.snapshot(), before);
+        for id in sources {
+            act(&mut g, mana(id));
+        }
+        act(&mut g, gated);
+        pay(&mut g);
+        settle(&mut g);
+        let actual_damage = required_sources * if amplified { 3 } else { 1 };
+        assert_eq!(
+            g.state.players[p.index()].life,
+            21 - i128::from(actual_damage)
+        );
+        assert!(g.state.players[p.index()].noncombat_damage_this_turn);
+        assert!(!g.state.players[p.other().index()].noncombat_damage_this_turn);
+        assert_eq!(
+            g.state.players[p.index()].noncombat_damage_dealt_by_color_this_turn[3],
+            actual_damage as u128
+        );
+    }
+}
+
+#[test]
+fn only_actual_hits_credit_the_exact_source_and_unlock_opposing_damage_guards() {
+    use rustmage_core::engine::{
+        ability_world::CharacteristicWorld,
+        funding::{FundingGoal, FundingState},
+    };
+    let shield = Card::from_name("Opt").unwrap();
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &LAND), (shield, &PROTECTION)]);
+    let p = Player::P1;
+    let mut parent = scenario(p);
+    let id = put(&mut parent, p, "Hill Giant", Zone::Battlefield);
+    let shield = spawn(&mut parent, p, shield, Zone::Hand);
+    let reference = parent.object_ref(id);
+    for protected in [false, true] {
+        let mut game = parent.clone();
+        if protected {
+            cast(&mut game, shield, None);
+            settle(&mut game);
+        }
+        let snapshot = game.snapshot();
+        let goal = FundingGoal {
+            actor: p,
+            required: RED,
+            generic: 0,
+            reserve: None,
+            source: None,
+        };
+        let world = FundingState::from_game(&game, &goal);
+        assert!(world.visit_mana_damage(reference, None, 1, &mut |once| {
+            once.clone()
+                .visit_mana_damage(reference, None, 1, &mut |twice| {
+                    let hits = twice.damage_turn(p);
+                    let expected: &[ObjectRef] = if protected {
+                        &[]
+                    } else {
+                        std::slice::from_ref(&reference)
+                    };
+                    assert_eq!(hits.sources, expected);
+                    assert_eq!(
+                        hits.dealt_by_color,
+                        &[0, 0, 0, if protected { 0 } else { 2 }, 0]
+                    );
+                    assert_eq!(hits.received_noncombat, !protected);
+                    assert_eq!(
+                        twice.guard_available(
+                            ActivationGuard::OpponentNoncombatDamageThisTurn,
+                            id,
+                            p.other()
+                        ),
+                        !protected
+                    );
+                    assert!(!twice.guard_available(
+                        ActivationGuard::OpponentNoncombatDamageThisTurn,
+                        id,
+                        p
+                    ));
+                    assert_eq!(twice.damage_turn(p.other()).sources, &[]);
+                    true
+                })
+        }));
+        assert_eq!(game.snapshot(), snapshot);
+    }
+}

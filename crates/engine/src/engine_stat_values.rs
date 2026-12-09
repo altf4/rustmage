@@ -516,7 +516,7 @@ impl Game {
                 i128::from(world.zone_change_turn_history().artifact_permanent_arrivals)
             }
             StatValue::DistinctControlledDamageSourcesThisTurn => {
-                self.distinct_damage_sources_this_turn(owner) as i128
+                world.damage_turn(owner).sources.len() as i128
             }
             StatValue::OwnExiledAdventurerCard => i128::from(objects().any(|(id, object)| {
                 object.zone == Zone::Exile
@@ -748,13 +748,12 @@ impl Game {
                 i128::from(self.state.players[owner.index()].life_gained_this_turn > 0)
             }
             StatValue::OpponentNoncombatDamageThisTurn => {
-                i128::from(self.state.players[owner.other().index()].noncombat_damage_this_turn)
+                i128::from(world.damage_turn(owner.other()).received_noncombat)
             }
-            StatValue::NoncombatDamageDealtByColorThisTurn(color) => i128::try_from(
-                self.state.players[owner.index()].noncombat_damage_dealt_by_color_this_turn
-                    [color.index()],
-            )
-            .capacity("noncombat damage history representation exhausted"),
+            StatValue::NoncombatDamageDealtByColorThisTurn(color) => {
+                i128::try_from(world.damage_turn(owner).dealt_by_color[color.index()])
+                    .capacity("noncombat damage history representation exhausted")
+            }
             StatValue::LinkedExileCardTypes => {
                 let mut mask = 0u16;
                 let origin = world.ability_origin(source.card);
