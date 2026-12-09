@@ -360,8 +360,9 @@ pub use replacements::{
     CopiedSagaLoreView, CreatedTokenChoiceView, CreatureCounterIncreaseView,
     CreatureDamageShieldScope, CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView,
     DamagePreventionKind, DamagePreventionView, NoncombatDamageIncreaseView,
-    PermanentCounterIncreaseView, PlayerCounterPlacementView, ProliferateReplacementView,
-    ReplacementChoiceView, ReplacementEffectView, SelfPlayerCounterReplacement, TokenGroupView,
+    PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
+    ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
+    SelfPlayerCounterReplacement, TokenGroupView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -4594,6 +4595,8 @@ pub struct Observation {
     pub damage_doublers: Vec<DamageDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub creature_counter_increases: Vec<CreatureCounterIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -12601,6 +12604,7 @@ impl Game {
         self.expire_next_turn_callbacks();
         if let Some(roles) = &mut self.state.roles {
             roles.noncombat_damage_increases.clear();
+            roles.player_or_battle_damage_increases.clear();
             roles.creature_counter_increases.clear();
             roles.permanent_counter_increases.clear();
             roles
@@ -14110,6 +14114,9 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.noncombat_damage_increases.clone()),
+            player_or_battle_damage_increases: s.roles.as_ref().map_or_else(Vec::new, |roles| {
+                roles.player_or_battle_damage_increases.clone()
+            }),
             creature_counter_increases: s
                 .roles
                 .as_ref()

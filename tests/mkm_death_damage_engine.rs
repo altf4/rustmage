@@ -476,3 +476,72 @@ fn mom_damage_from_two_groups_to_one_recipient_is_one_event() {
     settle(&mut game);
     assert_eq!(game.state.players[p.other().index()].life, 13);
 }
+
+#[test]
+fn mom_turn_damage_increase_applies_to_both_players_and_battles() {
+    const TURN_DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::IncreaseDamageToPlayersOrBattlesThisTurn(2)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Opt"), &TURN_DAMAGE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Opt", Zone::Hand);
+    let attacker = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let ordinary = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let battle = put(
+        &mut game,
+        p.other(),
+        "@fixture/siege-front",
+        Zone::Battlefield,
+    );
+    game.add_counter(battle, CounterKind::Defense, 10);
+    game.set_battle_protector(game.object_ref(battle), p);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(
+        game.observe(p.other())
+            .player_or_battle_damage_increases
+            .len(),
+        1
+    );
+
+    for target in [
+        Target::Player(p),
+        Target::Player(p.other()),
+        Target::Card(battle),
+        Target::Card(ordinary),
+    ] {
+        game.apply_damage_batch(&[DamageEvent {
+            source: game.damage_source(attacker),
+            target,
+            amount: 1,
+            combat: true,
+            preventable: true,
+        }]);
+        assert!(!game.advance_replacements(false));
+    }
+    assert_eq!(game.state.players[p.index()].life, 17);
+    assert_eq!(game.state.players[p.other().index()].life, 17);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 7);
+    assert_eq!(game.object_view(ordinary).damage, 1);
+
+    let turn = game.state.turn;
+    for _ in 0..32 {
+        if game.state.turn != turn {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    assert_ne!(game.state.turn, turn);
+    assert!(game.observe(p).player_or_battle_damage_increases.is_empty());
+}

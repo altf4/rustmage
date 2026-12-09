@@ -80,6 +80,15 @@ pub struct NoncombatDamageIncreaseView {
     pub controller: Player,
     pub amount: u32,
 }
+/// Add to positive damage from any source to players or Battles through this turn.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct PlayerOrBattleDamageIncreaseView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    pub amount: u16,
+}
 /// A source-independent replacement for counters placed by the controller on their creatures.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -186,6 +195,8 @@ pub struct ReplacementChoiceView {
     pub resolved_damage_effects: Vec<DamageDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_preventions: Vec<DamagePreventionView>,
     /// Exact pending heals applied before the simultaneous final damage batch.
@@ -599,6 +610,7 @@ enum DamageReplacement {
     Printed(ReplacementEffectView),
     Resolved(DamageDoublerView),
     Increase(NoncombatDamageIncreaseView),
+    IncreaseToPlayerOrBattle(PlayerOrBattleDamageIncreaseView),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl DamageReplacement {
@@ -607,6 +619,7 @@ impl DamageReplacement {
             Self::Printed(effect) => DamageReplacementId::Printed(effect.source, effect.ability),
             Self::Resolved(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Increase(effect) => DamageReplacementId::Resolved(effect.id),
+            Self::IncreaseToPlayerOrBattle(effect) => DamageReplacementId::Resolved(effect.id),
         }
     }
 }
@@ -1487,6 +1500,23 @@ impl Game {
             recipient: event.player,
         });
     }
+    pub(super) fn increase_damage_to_players_or_battles_this_turn(
+        &mut self,
+        item: &SpellView,
+        amount: u16,
+    ) {
+        let source = item.source.expect("resolved damage replacement source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .player_or_battle_damage_increases
+            .push(PlayerOrBattleDamageIncreaseView {
+                id,
+                source: source.object,
+                source_card: source.card,
+                amount,
+            });
+    }
     pub(super) fn increase_controlled_noncombat_damage_this_turn(&mut self, item: &SpellView) {
         let source = item.source.expect("resolved damage replacement source");
         let roles = self.state.roles.get_or_insert_default();
@@ -1745,6 +1775,27 @@ impl Game {
                         && !used.contains(&DamageReplacementId::Resolved(effect.id)))
                     .then_some(DamageReplacement::Resolved(effect))
                 }));
+            }
+            if !roles.player_or_battle_damage_increases.is_empty()
+                && match event.target {
+                    Target::Player(_) => true,
+                    Target::Card(target) => {
+                        self.on_battlefield(target)
+                            && self.current_kinds(target) & crate::cards::BATTLE_KIND != 0
+                    }
+                    _ => false,
+                }
+            {
+                out.extend(
+                    roles
+                        .player_or_battle_damage_increases
+                        .iter()
+                        .copied()
+                        .filter_map(|effect| {
+                            (!used.contains(&DamageReplacementId::Resolved(effect.id)))
+                                .then_some(DamageReplacement::IncreaseToPlayerOrBattle(effect))
+                        }),
+                );
             }
             if !event.combat {
                 out.extend(
@@ -2013,6 +2064,12 @@ impl Game {
             _ => unreachable!(),
         }
     }
+    fn add_damage(event: &mut DamageEvent, amount: u64) {
+        event.amount = event
+            .amount
+            .checked_add(i128::from(amount))
+            .capacity("damage replacement quantity exhausted");
+    }
     fn double_damage(event: &mut DamageEvent) {
         event.amount = event
             .amount
@@ -2025,11 +2082,10 @@ impl Game {
             DamageReplacement::Printed(effect) => self.modify_damage(effect, batch),
             DamageReplacement::Resolved(_) => Self::double_damage(&mut batch.events[batch.next]),
             DamageReplacement::Increase(effect) => {
-                let event = &mut batch.events[batch.next];
-                event.amount = event
-                    .amount
-                    .checked_add(i128::from(effect.amount))
-                    .capacity("damage replacement quantity exhausted");
+                Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
+            }
+            DamageReplacement::IncreaseToPlayerOrBattle(effect) => {
+                Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
         }
         // A redirected packet may now share a recipient with another row.
@@ -4934,6 +4990,7 @@ impl Game {
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
+                player_or_battle_damage_increases: Vec::new(),
                 kind: "Proliferate",
                 object: None,
                 counters: None,
@@ -4959,6 +5016,7 @@ impl Game {
                 let mut effects = Vec::new();
                 let mut resolved_damage_effects = Vec::new();
                 let mut noncombat_damage_increases = Vec::new();
+                let mut player_or_battle_damage_increases = Vec::new();
                 if choosing_replacement {
                     for choice in self.damage_replacements(&batch.events[batch.next], &batch.used) {
                         match choice {
@@ -4968,6 +5026,9 @@ impl Game {
                             }
                             DamageReplacement::Increase(effect) => {
                                 noncombat_damage_increases.push(effect)
+                            }
+                            DamageReplacement::IncreaseToPlayerOrBattle(effect) => {
+                                player_or_battle_damage_increases.push(effect)
                             }
                         }
                     }
@@ -4991,6 +5052,7 @@ impl Game {
                     effects,
                     resolved_damage_effects,
                     noncombat_damage_increases,
+                    player_or_battle_damage_increases,
                     damage: choosing_replacement.then_some(batch.events[batch.next]),
                     damage_preventions: if choosing_replacement {
                         self.damage_preventions(&batch.events[batch.next], &batch.used_preventions)
@@ -5010,6 +5072,7 @@ impl Game {
                 Some(ReplacementChoiceView {
                     resolved_damage_effects: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    player_or_battle_damage_increases: Vec::new(),
                     resolved_counter_effects: Vec::new(),
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: batch
@@ -5097,6 +5160,7 @@ impl Game {
                     resolved_permanent_counter_effects,
                     resolved_damage_effects: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
+                    player_or_battle_damage_increases: Vec::new(),
                     damage: None,
                     damage_preventions: Vec::new(),
                     heals_before_damage: Vec::new(),
@@ -5120,6 +5184,7 @@ impl Game {
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
+                player_or_battle_damage_increases: Vec::new(),
                 damage: None,
                 damage_preventions: Vec::new(),
                 heals_before_damage: Vec::new(),

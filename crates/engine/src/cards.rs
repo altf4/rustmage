@@ -3108,6 +3108,7 @@ pub enum Instruction {
     DoubleDamageToDamagedPlayerUntilNextTurn,
     /// Until cleanup, increase the controller's noncombat damage by the paid X.
     IncreaseControlledNoncombatDamageThisTurn,
+    IncreaseDamageToPlayersOrBattlesThisTurn(u16),
     /// Add to each positive placement of this kind by the controller on their own creatures.
     IncreaseOwnCreatureCountersThisTurn {
         kind: CounterKind,

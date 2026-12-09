@@ -196,6 +196,7 @@ impl Game {
             resolved_permanent_counter_effects: Vec::new(),
             resolved_damage_effects: Vec::new(),
             noncombat_damage_increases: Vec::new(),
+            player_or_battle_damage_increases: Vec::new(),
             kind: "Connive",
             object: Some(current.object),
             effects,

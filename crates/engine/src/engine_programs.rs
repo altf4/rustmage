@@ -6814,6 +6814,9 @@ impl Game {
                 Instruction::DoubleDamageToDamagedPlayerUntilNextTurn => {
                     self.double_damage_to_damaged_player_until_next_turn(&item)
                 }
+                Instruction::IncreaseDamageToPlayersOrBattlesThisTurn(amount) => {
+                    self.increase_damage_to_players_or_battles_this_turn(&item, amount)
+                }
                 Instruction::IncreaseControlledNoncombatDamageThisTurn => {
                     self.increase_controlled_noncombat_damage_this_turn(&item)
                 }
