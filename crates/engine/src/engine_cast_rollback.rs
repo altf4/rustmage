@@ -287,6 +287,7 @@ impl Game {
             | Action::AnnounceGrantedWarp { card, .. }
             | Action::AnnounceDisguise { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
+            | Action::AnnounceSourceGraveyardDisguise { card, .. }
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }

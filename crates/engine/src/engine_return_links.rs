@@ -820,17 +820,23 @@ impl Game {
                     counter,
                 })
             });
-        // A chosen target still establishes a delayed trigger if the counter
-        // return has no physical card to follow. An exact exile link cannot
-        // return a token, a redirected object, or a later incarnation.
+        // These events can establish the delayed trigger even if its return
+        // effect has no physical card to follow.
         let empty_return = || {
-            let counter = counter?;
-            let event = events.first()?;
+            let event = if counter.is_some() {
+                events.first()
+            } else if actual_exile_only {
+                events.iter().find(|event| {
+                    event.moved && event.destination == Zone::Exile && event.before.is_token()
+                })
+            } else {
+                None
+            }?;
             Some(ReturnCardView {
                 object: event.after,
                 zone: Zone::Exile,
                 controller: event.before.owner,
-                counter: Some(counter),
+                counter,
                 tapped,
             })
         };

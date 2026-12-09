@@ -3093,6 +3093,8 @@ pub enum Instruction {
     RevealTopDrawIfArtifact,
     RevealTopDrawIf(LibrarySelectionFilter),
     RevealTopMoveIfPermanent,
+    /// Publicly reveal the top card and move it to hand if it matches.
+    RevealTopMoveIf(LibrarySelectionFilter),
     /// Each player reveals one card per nonland permanent they control. Deploy
     /// the revealed permanents together, then move the remainder to the graveyard.
     RevealEachTopForNonlandPermanents,
@@ -3632,6 +3634,10 @@ pub enum Instruction {
     /// Copy the actual triggering spell its chosen X times.
     CopyCastSpellChosenX,
     MayCopyCastSpellWithKeywords(Keywords),
+    /// Optionally copy the captured spell with every target set to this ability's source.
+    MayCopyCastSpellTargetingSource,
+    /// Copy the exact single permanent targeted when the triggering spell was cast.
+    CreateCopyOfCastTarget(CopyExceptions),
     MayBlightCopyAttacking,
     CopyPreparedCastSpell,
     /// Exile legal graveyard targets together, then copy the exiled cards and offer free casts.
@@ -4942,6 +4948,8 @@ pub enum Instruction {
     GrantGraveyardSpellsAndExileCardsThisTurn,
     /// The next noncreature spell this turn has affinity for artifacts.
     GrantNextNoncreatureArtifactAffinity,
+    /// Add to these players' generic spell costs until cleanup.
+    IncreaseSpellGenericCostThisTurn(PlayerSet, u32),
     LoseGainedLife(PlayerSet),
     Connive {
         subject: Subject,
@@ -5955,6 +5963,13 @@ pub enum Instruction {
         players: PlayerSet,
         amount: AmountValue,
     },
+    /// Damage the selected players and the selected controllers' matching permanents in one event.
+    DamagePlayersAndPermanents {
+        players: PlayerSet,
+        permanent_controllers: PlayerSet,
+        kinds: u16,
+        amount: AmountValue,
+    },
     /// Simultaneously damage the chosen players' permanents of any listed kind.
     DamagePlayerPermanents {
         players: PlayerSet,
@@ -6178,6 +6193,8 @@ pub enum Instruction {
     /// Give the exact triggering spell haste until cleanup, including the permanent it becomes.
     GrantCastSpellHaste,
     GrantCastSpellKeywords(Keywords),
+    /// Grant a triggered ability to the exact spell that caused this trigger.
+    GrantCastSpellTrigger(u16),
     /// Bestow a real self-owned static ability, rather than a resolved stat modifier.
     GrantSelfAbility(crate::engine::SelfGrantedAbilityKind),
     GrantPermanentSelfAbility(crate::engine::SelfGrantedAbilityKind),
@@ -6365,6 +6382,8 @@ pub enum Instruction {
     MayReturnCombatDamageContributor,
     /// Following a contributor return choice, raise the exact source's limit to two.
     AllowSourceLoyaltyTwiceIfReturned,
+    /// Set the maximum to two for planeswalkers the effect's controller controls this turn.
+    AllowControlledPlaneswalkerLoyaltyTwiceThisTurn,
     /// Return selected permanents, skipping a following block if none actually return.
     ReturnToHandOrSkip {
         skip: usize,
@@ -6913,6 +6932,10 @@ pub enum Instruction {
     LoseOpponentGainSame(AmountValue),
     /// Optional block containing the following `skip` instructions.
     May {
+        skip: usize,
+    },
+    /// Offer this block only while the controller's library has a top card.
+    MayIfLibraryNotEmpty {
         skip: usize,
     },
     /// Offer this block only when each specified group retained a legal target.
@@ -8556,6 +8579,11 @@ pub enum CastTarget {
     Creature(CastRelation),
     OpponentOrCreature,
     PermanentKinds(u16),
+    Permanent {
+        kinds: u16,
+        relation: CastRelation,
+        other: bool,
+    },
     Source,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -9364,6 +9392,8 @@ pub enum TriggerCondition {
     CastFromHand(&'static TriggerCondition),
     /// This cast originated in exile, as recorded at announcement.
     CastFromExile(&'static TriggerCondition),
+    /// The cast originated in the caster's own graveyard.
+    CastFromOwnGraveyard(&'static TriggerCondition),
     /// A spell cast or land played from a zone other than the actor's own hand.
     PlayFromOutsideOwnHand(&'static TriggerCondition),
     /// One event for each committed spell or ability with an opposing target.
@@ -9940,6 +9970,7 @@ impl TriggerCondition {
                 | Self::DuringOpponentsTurn(event)
                 | Self::CastFromHand(event)
                 | Self::CastFromExile(event)
+                | Self::CastFromOwnGraveyard(event)
                 | Self::PlayFromOutsideOwnHand(event)
                 | Self::ManaSpentBelowValue(event)
                 | Self::ManaSpentAboveSourcePower(event)
@@ -9965,6 +9996,7 @@ impl TriggerCondition {
             | Self::DuringOpponentsTurn(event)
             | Self::CastFromHand(event)
             | Self::CastFromExile(event)
+            | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event)
             | Self::TreasureManaSpent(event)
             | Self::ManaSpentAboveSourcePower(event)
@@ -9984,6 +10016,9 @@ impl TriggerCondition {
             Self::CastFromExile(event) => {
                 origin.is_some_and(|(zone, _)| zone == Zone::Exile)
                     && event.matches_play_origin(origin)
+            }
+            Self::CastFromOwnGraveyard(event) => {
+                origin == Some((Zone::Graveyard, true)) && event.matches_play_origin(origin)
             }
             Self::PlayFromOutsideOwnHand(event) => {
                 origin.is_some_and(|origin| origin != (Zone::Hand, true))
@@ -10020,6 +10055,7 @@ impl TriggerCondition {
             | Self::DuringOpponentsTurn(event)
             | Self::CastFromHand(event)
             | Self::CastFromExile(event)
+            | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event)
             | Self::TreasureManaSpent(event)
             | Self::ManaSpentAboveSourcePower(event)
@@ -10043,6 +10079,7 @@ impl TriggerCondition {
             | Self::DuringOpponentsTurn(e)
             | Self::CastFromHand(e)
             | Self::CastFromExile(e)
+            | Self::CastFromOwnGraveyard(e)
             | Self::PlayFromOutsideOwnHand(e)
             | Self::TreasureManaSpent(e)
             | Self::ManaSpentAboveSourcePower(e)
@@ -10063,6 +10100,7 @@ impl TriggerCondition {
             | Self::DuringOpponentsTurn(e)
             | Self::CastFromHand(e)
             | Self::CastFromExile(e)
+            | Self::CastFromOwnGraveyard(e)
             | Self::PlayFromOutsideOwnHand(e)
             | Self::When { event: e, .. }
             | Self::InterveningIf { event: e, .. }
@@ -10080,6 +10118,7 @@ impl TriggerCondition {
             Self::InZone { event, .. }
             | Self::CastFromHand(event)
             | Self::CastFromExile(event)
+            | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event)
             | Self::Granted(event)
             | Self::OncePerTurn(event)
@@ -10104,6 +10143,7 @@ impl TriggerCondition {
             | Self::DuringOpponentsTurn(event)
             | Self::CastFromHand(event)
             | Self::CastFromExile(event)
+            | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event)
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. }
@@ -10131,6 +10171,7 @@ impl TriggerCondition {
             | Self::DuringOpponentsTurn(event)
             | Self::CastFromHand(event)
             | Self::CastFromExile(event)
+            | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event) => event.trigger_limit(),
             _ => None,
         }
@@ -11405,6 +11446,7 @@ impl Card {
                         | F::ControlledArtifactActivation(ability)
                         | F::GraveyardArtifactActivation(ability)
                         | F::ControlledCreatureActivation(ability)
+                        | F::ControlledSubtypeActivation { ability, .. }
                         | F::ControlledNontokenCreatureActivation(ability)
                         | F::ControlledFaceDownCreatureActivation(ability)
                         | F::OtherControlledSubtypeTapManaActivation { ability, .. }

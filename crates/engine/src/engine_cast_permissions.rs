@@ -12,6 +12,7 @@ pub(super) struct OriginAlternative {
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
     pub library_top: Option<LibraryTopCastPermission>,
+    pub graveyard_source: Option<source_permissions::GraveyardSourcePlay>,
     pub origin_discard: bool,
     pub exact_paid_resolution_offer: bool,
     pub limited_free_library_top: bool,
@@ -857,6 +858,7 @@ impl Game {
             linked_exile_paid,
             paid_graveyard,
             library_top,
+            graveyard_source,
             origin_discard,
             exact_paid_resolution_offer,
             limited_free_library_top,
@@ -1177,6 +1179,7 @@ impl Game {
             && linked_exile_paid.is_none()
             && paid_graveyard.is_none()
             && library_top.is_none()
+            && graveyard_source.is_none()
             && !(object.zone == Zone::Library && flash_surcharge)
         {
             return !self
@@ -1196,6 +1199,7 @@ impl Game {
             limited_cast_permission: linked_exile_paid
                 .map(LimitedCastPermission::LinkedExilePaid)
                 .or_else(|| library_top.map(LimitedCastPermission::LibraryTop))
+                .or_else(|| graveyard_source.map(LimitedCastPermission::GraveyardSource))
                 .map(Box::new),
             origin_counter_cost,
             origin_additional_cost,

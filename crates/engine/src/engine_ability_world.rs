@@ -903,6 +903,14 @@ pub(super) trait CharacteristicWorld {
         let object = self.object(id);
         let mut usage = object.loyalty_usage;
         if object.zone == Zone::Battlefield {
+            if self
+                .game()
+                .player_cast_grants_view(object.controller.index())
+                .is_some_and(|grants| grants.controlled_planeswalker_loyalty_twice)
+                && self.kinds(id) & 64 != 0
+            {
+                usage.enable_two(object.controller);
+            }
             let twice = |fragment: &crate::cards::StaticAbilityFragment| {
                 matches!(
                     fragment,

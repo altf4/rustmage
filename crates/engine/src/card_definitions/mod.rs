@@ -244,6 +244,7 @@ impl CardRules {
                         );
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(ability)
+                    | StaticAbilityFragment::ControlledSubtypeActivation { ability, .. }
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
                         assert!(matches!(
@@ -256,7 +257,7 @@ impl CardRules {
                                     self.activated[ability as usize].origin,
                                     ActivationOrigin::Battlefield
                                 ),
-                            "creature activation grant needs a battlefield activation slot"
+                            "controlled activation grant needs a battlefield activation slot"
                         );
                     }
                     _ => {}

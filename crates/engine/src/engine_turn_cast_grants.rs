@@ -7,6 +7,8 @@ use crate::cards::StaticAbilityFragment;
 pub struct PlayerCastGrantsView {
     pub artifact_generic_reduction: u64,
     #[serde(skip_serializing_if = "is_zero_u64")]
+    pub generic_cost_increase: u64,
+    #[serde(skip_serializing_if = "is_zero_u64")]
     pub face_down_generic_reduction: u64,
     pub next_red_or_green_creature_free: u64,
     pub next_spell_uncounterable: bool,
@@ -16,6 +18,8 @@ pub struct PlayerCastGrantsView {
     pub next_noncreature_artifact_affinity: u64,
     #[serde(skip_serializing_if = "is_false")]
     pub graveyard_spells_and_exile_cards: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub controlled_planeswalker_loyalty_twice: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -114,6 +118,11 @@ impl Game {
             .graveyard_spells_and_exile_cards = true;
         self.state.zone_rules.get_or_insert_default();
     }
+    pub(super) fn allow_controlled_planeswalker_loyalty_twice(&mut self, player: Player) {
+        self.player_turn_cast_grants_mut(player)
+            .ordinary
+            .controlled_planeswalker_loyalty_twice = true;
+    }
     pub(super) fn turn_graveyard_spells_and_exile_cards(&self, player: Player) -> bool {
         self.player_cast_grants_view(player.index())
             .is_some_and(|grants| grants.graveyard_spells_and_exile_cards)
@@ -165,6 +174,25 @@ impl Game {
             .filter(|id| self.state.stack.iter().any(|item| item.id == *id))
             .collect()
     }
+    pub(super) fn increase_spell_generic_cost_this_turn(&mut self, player: Player, amount: u32) {
+        if amount == 0 {
+            return;
+        }
+        let cost = &mut self
+            .player_turn_cast_grants_mut(player)
+            .ordinary
+            .generic_cost_increase;
+        *cost = cost
+            .checked_add(u64::from(amount))
+            .capacity("turn spell cost increase exhausted");
+    }
+
+    pub(super) fn turn_spell_generic_cost_increase(&self, player: Player) -> u64 {
+        self.state.turn_cast_grants.as_ref().map_or(0, |rows| {
+            rows[player.index()].ordinary.generic_cost_increase
+        })
+    }
+
     pub(super) fn grant_artifact_spell_reduction(&mut self, player: Player, amount: u32) {
         if amount == 0 {
             return;

@@ -12,6 +12,9 @@ pub struct TemporaryAbilityView {
     pub grantor_controller: Player,
     pub expires_turn: u32,
     pub permanent: bool,
+    /// Only this spell or land can carry the grant into its next incarnation.
+    #[serde(skip)]
+    pub(super) follow_entry: bool,
     pub timestamp: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub origin: Option<u64>,
@@ -73,11 +76,68 @@ impl Game {
                     grantor_controller: item.controller,
                     expires_turn: turn,
                     permanent: true,
+                    follow_entry: false,
                     timestamp,
                     origin: Some(timestamp),
                 }
             }));
     }
+    pub(super) fn grant_trigger_to_entering_object(
+        &mut self,
+        recipient: ObjectRef,
+        grantor: ObjectRef,
+        definition: Card,
+        grantor_controller: Player,
+        ability: u16,
+    ) {
+        assert!(
+            definition.triggers()[usize::from(ability)]
+                .condition
+                .is_granted()
+        );
+        let timestamp = self.next_role_timestamp();
+        self.state
+            .temporary_abilities
+            .get_or_insert_default()
+            .push(TemporaryAbilityView {
+                recipient,
+                grantor,
+                granting_card: definition,
+                grantor_controller,
+                ability,
+                expires_turn: self.state.turn,
+                permanent: true,
+                follow_entry: true,
+                timestamp,
+                origin: Some(timestamp),
+            });
+    }
+
+    pub(super) fn continue_entering_trigger_grants(
+        &mut self,
+        before: ObjectRef,
+        after: ObjectRef,
+        destination: Zone,
+    ) {
+        let Some(grants) = &mut self.state.temporary_abilities else {
+            return;
+        };
+        grants.retain_mut(|grant| {
+            if grant.recipient != before || !grant.follow_entry {
+                return true;
+            }
+            if destination != Zone::Battlefield {
+                return false;
+            }
+            grant.recipient = after;
+            grant.follow_entry = false;
+            true
+        });
+        if grants.is_empty() {
+            self.state.temporary_abilities = None;
+        }
+    }
+
     /// A resolved self-tap trigger is a real acquired ability. It observes the
     /// same completed tap event as printed triggers and keeps its own timestamp.
     pub(super) fn temporary_self_tap_triggers(&mut self, recipient: ObjectRef) {
@@ -269,6 +329,7 @@ impl Game {
             grantor_controller: item.controller,
             expires_turn: self.state.turn,
             permanent: false,
+            follow_entry: false,
             timestamp,
             origin: Some(timestamp),
         };

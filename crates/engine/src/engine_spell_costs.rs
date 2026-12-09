@@ -46,11 +46,10 @@ impl Game {
         let object = self.object_ref(card);
         let kinds = self.spell_face_kinds_for(actor, object, definition);
         let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
-        let mut total = if self.state.active == actor {
-            0
-        } else {
-            u64::from(definition.off_turn_spell_surcharge())
-        };
+        let mut total = self.turn_spell_generic_cost_increase(actor);
+        if self.state.active != actor {
+            total = total.saturating_add(u64::from(definition.off_turn_spell_surcharge()));
+        }
         let spell_name = || {
             self.copy_recipe(object)
                 .and_then(|recipe| recipe.overrides?.name)

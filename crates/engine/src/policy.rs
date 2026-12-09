@@ -426,6 +426,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceDisguise { .. }
             | Action::AnnounceLinkedAlternative { .. }
             | Action::AnnounceDisguiseGraveyard { .. }
+            | Action::AnnounceSourceGraveyardDisguise { .. }
             | Action::AnnounceSneak { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }
@@ -469,6 +470,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceGraveyardGrant { .. }
             | Action::AnnounceArtifactFood { .. }
             | Action::AnnounceCreatureGrant { .. }
+            | Action::AnnounceSubtypeGrant { .. }
             | Action::AnnounceSelfGrantedAbility { .. }
             | Action::AnnounceRetainedCopyAbility { .. }
             | Action::AnnounceEmbalm { .. }

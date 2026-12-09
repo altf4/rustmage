@@ -202,7 +202,17 @@ impl Game {
             return Vec::new();
         };
         let minimum = u64::from(minimum);
-        let end = self.scalar_x_end(card);
+        let mut end = self.scalar_x_end(card);
+        if symbols != 0
+            && let Some(maximum) = current
+                .and_then(|a| a.limited_cast_permission.as_deref().copied())
+                .and_then(LimitedCastPermission::maximum_mana_value)
+        {
+            let Some(remaining) = maximum.checked_sub(card.fixed_mana_value()) else {
+                return Vec::new();
+            };
+            end = end.min((remaining / symbols).saturating_add(1));
+        }
         if minimum >= end {
             return Vec::new();
         }

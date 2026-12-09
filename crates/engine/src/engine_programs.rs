@@ -1221,6 +1221,7 @@ impl Game {
                     }
                     TriggerCondition::CastFromHand(_)
                     | TriggerCondition::CastFromExile(_)
+                    | TriggerCondition::CastFromOwnGraveyard(_)
                     | TriggerCondition::PlayFromOutsideOwnHand(_) => {
                         unreachable!("unwrapped event")
                     }
@@ -2503,6 +2504,15 @@ impl Game {
                     match target {
                         CastTarget::Source => reference == source.reference,
                         CastTarget::PermanentKinds(kinds) => self.current_kinds(id) & kinds != 0,
+                        CastTarget::Permanent {
+                            kinds,
+                            relation,
+                            other,
+                        } => {
+                            (!other || reference != source.reference)
+                                && relation.matches(source.controller, object.controller)
+                                && self.current_kinds(id) & kinds != 0
+                        }
                         CastTarget::OpponentOrCreature => {
                             self.is_creature(id) && object.controller != source.controller
                         }
@@ -2977,6 +2987,17 @@ impl Game {
                         );
                         let packet = self.state.pending_triggers.last_mut().unwrap();
                         packet.refer_objects(std::iter::once(event.object).chain(objects));
+                        if ability.program.iter().any(|instruction| {
+                            matches!(instruction, Instruction::CreateCopyOfCastTarget(_))
+                        }) && let Some(target) = Self::only_distinct_target(targets)
+                            .and_then(|bound| bound.object)
+                            .filter(|object| {
+                                self.on_battlefield(object.card)
+                                    && self.object_ref(object.card) == *object
+                            })
+                        {
+                            self.bind_permanent_copy_event(target);
+                        }
                     }
                     if ability
                         .program
@@ -4617,6 +4638,7 @@ impl Game {
                 Instruction::AmassGoblinsScaled { amount, .. }
                 | Instruction::DamageScaled(amount)
                 | Instruction::DamageToEventObjectScaled(amount)
+                | Instruction::DamagePlayersAndPermanents { amount, .. }
                 | Instruction::GainLifeScaled(_, amount)
                 | Instruction::DamagePlayersScaled(_, amount)
                 | Instruction::LoseLifeScaled(_, amount)
@@ -5732,6 +5754,18 @@ impl Game {
                     if self.copy_captured_spell(&item) {
                         return;
                     }
+                }
+                Instruction::MayCopyCastSpellTargetingSource => {
+                    if self.cast_spell_copy_to_source_available(&item) {
+                        self.state.pending = Pending::EffectOptional {
+                            player: item.controller,
+                            skip_to: self.state.resolving.as_ref().unwrap().pc,
+                        };
+                        return;
+                    }
+                }
+                Instruction::CreateCopyOfCastTarget(exceptions) => {
+                    self.create_event_permanent_copy(&item, exceptions);
                 }
                 Instruction::MayCopyCastSpellWithKeywords(_) => {
                     if item
@@ -11723,7 +11757,17 @@ impl Game {
                         game.library_selection_matches(filter, id, chosen_type)
                     });
                 }
-                Instruction::RevealTopMoveIfPermanent => self.reveal_top_move_if_permanent(&item),
+                Instruction::RevealTopMoveIfPermanent => {
+                    self.reveal_top_move_if(&item, |_, reveal| {
+                        reveal.card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 128 | 256) != 0
+                    });
+                }
+                Instruction::RevealTopMoveIf(filter) => {
+                    let chosen_type = self.source_chosen_creature_type(&item);
+                    self.reveal_top_move_if(&item, |game, reveal| {
+                        game.library_selection_matches(filter, reveal.object.card, chosen_type)
+                    });
+                }
                 Instruction::RevealEachTopForNonlandPermanents => {
                     self.reveal_top_for_nonland_permanents()
                 }
@@ -13005,6 +13049,7 @@ impl Game {
                     self.state.resolving.as_mut().unwrap().pc = skip_to;
                 }
                 Instruction::May { skip }
+                | Instruction::MayIfLibraryNotEmpty { skip }
                 | Instruction::MayIfTargetGroupsPresent { skip, .. }
                 | Instruction::MayIfSourceOnBattlefield { skip }
                 | Instruction::MayTransformSource { skip }
@@ -13020,6 +13065,9 @@ impl Game {
                     let skip_to = resolution.pc.checked_add(skip).expect("program offset");
                     assert!(skip_to <= resolution.program.len());
                     let available = match instruction {
+                        Instruction::MayIfLibraryNotEmpty { .. } => {
+                            self.top_library_card(item.controller).is_some()
+                        }
                         Instruction::MayIfTargetGroupsPresent { groups, .. } => groups
                             .iter()
                             .all(|&group| item.targets.iter().any(|bound| bound.group == group)),
@@ -13504,6 +13552,11 @@ impl Game {
                     }
                 }
                 Instruction::CreateEmblem(factory) => self.create_emblem(item.controller, factory),
+                Instruction::IncreaseSpellGenericCostThisTurn(players, amount) => {
+                    for player in self.program_players(players, &item) {
+                        self.increase_spell_generic_cost_this_turn(player, amount);
+                    }
+                }
                 Instruction::GrantNextNoncreatureArtifactAffinity => {
                     self.grant_next_noncreature_artifact_affinity(item.controller);
                 }
@@ -14031,29 +14084,40 @@ impl Game {
                 Instruction::EnteringPowerDamagePlayers(players) => {
                     self.event_object_power_damage_players(&item, players)
                 }
-                Instruction::DamagePlayersAndTheirCreatures { players, .. }
-                | Instruction::DamagePlayerCreatures { players, .. }
-                | Instruction::DamagePlayerPermanents { players, .. } => {
-                    let (include_players, kinds, amount) = match instruction {
-                        Instruction::DamagePlayerCreatures { amount, .. } => {
-                            (false, 1, AmountValue::Fixed(amount))
+                Instruction::DamagePlayersAndTheirCreatures { .. }
+                | Instruction::DamagePlayersAndPermanents { .. }
+                | Instruction::DamagePlayerCreatures { .. }
+                | Instruction::DamagePlayerPermanents { .. } => {
+                    let (players, controllers, kinds, amount) = match instruction {
+                        Instruction::DamagePlayerCreatures { players, amount } => {
+                            (None, players, 1, AmountValue::Fixed(amount))
                         }
-                        Instruction::DamagePlayersAndTheirCreatures { amount, .. } => {
-                            (true, 1, amount)
+                        Instruction::DamagePlayersAndTheirCreatures { players, amount } => {
+                            (Some(players), players, 1, amount)
                         }
-                        Instruction::DamagePlayerPermanents { kinds, amount, .. } => {
-                            (false, kinds, amount)
-                        }
+                        Instruction::DamagePlayersAndPermanents {
+                            players,
+                            permanent_controllers,
+                            kinds,
+                            amount,
+                        } => (Some(players), permanent_controllers, kinds, amount),
+                        Instruction::DamagePlayerPermanents {
+                            players,
+                            kinds,
+                            amount,
+                        } => (None, players, kinds, amount),
                         _ => unreachable!(),
                     };
                     let amount = i128::try_from(self.item_amount(amount, &item))
                         .capacity("damage amount representation exhausted");
                     let source = self.program_damage_source(&item);
-                    let players: Vec<_> = self.program_players(players, &item).collect();
+                    let mut affected_controllers = [false; 2];
+                    for controller in self.program_players(controllers, &item) {
+                        affected_controllers[controller.index()] = true;
+                    }
                     let targets = players
-                        .iter()
-                        .copied()
-                        .filter(|_| include_players)
+                        .into_iter()
+                        .flat_map(|players| self.program_players(players, &item))
                         .map(Target::Player)
                         .chain(
                             self.state
@@ -14062,7 +14126,7 @@ impl Game {
                                 .enumerate()
                                 .filter(|(id, o)| {
                                     o.zone == Zone::Battlefield
-                                        && players.contains(&o.controller)
+                                        && affected_controllers[o.controller.index()]
                                         && self.current_kinds(*id as CardId) & kinds != 0
                                 })
                                 .map(|(id, _)| Target::Card(id as CardId)),
@@ -14528,6 +14592,9 @@ impl Game {
                     if let Some(spell) = self.live_cast_spell(&item) {
                         self.grant_stack_keywords(spell, keywords);
                     }
+                }
+                Instruction::GrantCastSpellTrigger(ability) => {
+                    self.grant_cast_spell_trigger(&item, ability);
                 }
                 Instruction::RegisterEarthbendReturn => self.register_earthbend_return(&item),
                 Instruction::AnimateEarthbendTargets => self.animate_earthbend_targets(&item),
@@ -16010,6 +16077,9 @@ impl Game {
                 }
                 Instruction::AllowSourceLoyaltyTwiceIfReturned => {
                     self.allow_source_loyalty_twice_if_returned(&item);
+                }
+                Instruction::AllowControlledPlaneswalkerLoyaltyTwiceThisTurn => {
+                    self.allow_controlled_planeswalker_loyalty_twice(item.controller);
                 }
                 Instruction::ReturnCreaturesWithoutSubtype(_)
                 | Instruction::ReturnCreaturesWithoutSubtypes(_) => {

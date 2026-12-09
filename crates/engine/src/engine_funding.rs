@@ -1409,6 +1409,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledArtifactActivation(_)
                                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
                                         | StaticAbilityFragment::ControlledCreatureActivation(_)
+                                        | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                                         | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }

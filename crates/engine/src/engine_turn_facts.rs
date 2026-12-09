@@ -483,6 +483,7 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         | TriggerCondition::DuringOpponentsTurn(event)
         | TriggerCondition::CastFromHand(event)
         | TriggerCondition::CastFromExile(event)
+        | TriggerCondition::CastFromOwnGraveyard(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
         | TriggerCondition::ManaSpentAboveSourcePower(event)

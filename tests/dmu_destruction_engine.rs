@@ -239,3 +239,46 @@ fn crew_blink_uses_the_paid_incarnations_even_after_the_vehicle_leaves() {
     assert_eq!(returned.controller, player.other());
     assert!(returned.tapped);
 }
+
+#[test]
+fn crew_blink_with_only_tokens_still_creates_the_delayed_trigger() {
+    let vehicle = Card::from_name("Unidentified Hovership").unwrap();
+    let _rules = fixture_rules::activate(&[(vehicle, &CREW_BLINK)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, vehicle, Zone::Battlefield);
+    let token = game.state.objects.len() as CardId;
+    game.create_tokens(player, TOKEN, 1, false);
+    assert!(game.on_battlefield(token));
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    let object = game.object_ref(token);
+    act(&mut game, Action::ChooseCrewer { object });
+    act(&mut game, Action::FinishCrew);
+    settle(&mut game);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    settle(&mut game);
+    assert!(!game.on_battlefield(token));
+
+    game.begin_step(Step::End);
+    game.give_priority();
+    game.prepare_triggers();
+    assert_eq!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::DelayedReturn
+    );
+    settle(&mut game);
+    assert!(!game.on_battlefield(token));
+}

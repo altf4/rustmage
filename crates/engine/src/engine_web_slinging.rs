@@ -363,9 +363,12 @@ impl Game {
                 if !self.source_play_available(actor, source, kind)
                     || object.owner != actor
                     || !object.is_card()
-                    || !kind.accepts_kinds(
+                    || !self.source_graveyard_play_accepts(
+                        actor,
+                        source,
+                        kind,
+                        self.object_ref(card),
                         definition,
-                        self.spell_face_kinds_for(actor, self.object_ref(card), definition),
                     )
                     || if outside {
                         object.zone != Zone::Outside
@@ -382,6 +385,9 @@ impl Game {
                 }
                 if kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
                     terms.entry_counter = Some(CounterKind::Finality);
+                }
+                if kind == SourcePlayKind::FilteredGraveyardPlay {
+                    terms.alternative.graveyard_source = Some(self.graveyard_source_play(source));
                 }
             }
             PaidCastOrigin::GraveyardAdditional => terms.additional = Some(physical),
@@ -615,7 +621,7 @@ impl Game {
         {
             if outside {
                 assert_eq!(card, self.commit_outside_source_play());
-            } else {
+            } else if kind != SourcePlayKind::FilteredGraveyardPlay {
                 self.use_source_play(source, kind);
             }
         }
@@ -665,6 +671,10 @@ impl Game {
             terms.counters,
             |announcement| {
                 choice.configure_announcement(announcement);
+                if let Some(play) = terms.alternative.graveyard_source {
+                    announcement.limited_cast_permission =
+                        Some(Box::new(LimitedCastPermission::GraveyardSource(play)));
+                }
                 if let Some(permission) = terms.alternative.library_top {
                     announcement.limited_cast_permission =
                         Some(Box::new(LimitedCastPermission::LibraryTop(permission)));

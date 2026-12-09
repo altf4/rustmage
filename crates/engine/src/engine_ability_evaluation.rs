@@ -483,8 +483,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { subtype, ability } => {
-            if !own || id == source.card || !world.subtypes(id).has(target.card, subtype) {
+        StaticAbilityFragment::ControlledSubtypeActivation { subtype, ability }
+        | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { subtype, ability } => {
+            if !own
+                || (id == source.card
+                    && matches!(
+                        fragment,
+                        StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
+                    ))
+                || !world.subtypes(id).has(target.card, subtype)
+            {
                 return None;
             }
             return Some(LayerSixGrant {
@@ -868,6 +876,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
+                            | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
@@ -1176,6 +1185,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledArtifactActivation(_)
                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
                         | StaticAbilityFragment::ControlledCreatureActivation(_)
+                        | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit

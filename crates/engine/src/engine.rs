@@ -1003,6 +1003,7 @@ define_actions! {
     AnnounceGraveyardAdditionalCosts { card: CardId },
     AnnounceGraveyardFinality { card: CardId, sneak: bool },
     AnnounceSourceGraveyard { card: CardId, source: ObjectRef, play_kind: SourcePlayKind, face: CastFace, flash_surcharge: bool },
+    AnnounceSourceGraveyardDisguise { card: CardId, source: ObjectRef },
     PlaySourceGraveyardLand { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
     SelectOutsideSourcePlay { source: ObjectRef, selection: outside_choices::Selection },
     CancelOutsideSourcePlay,
@@ -1032,6 +1033,7 @@ define_actions! {
     AnnounceArtifactFood { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceGraveyardGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceCreatureGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
+    AnnounceSubtypeGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceRetainedCopyAbility { source: ObjectRef },
     AnnounceEmbalm { source:ObjectRef, acquisition:u64 },
     AnnounceSelfGrantedAbility {
@@ -8564,10 +8566,8 @@ impl Game {
     fn apply_legal(&mut self, actor: Player, action: Action) {
         if let Action::AnnounceSourceGraveyard {
             source, play_kind, ..
-        }
-        | Action::PlaySourceGraveyardLand {
-            source, play_kind, ..
         } = &action
+            && *play_kind != SourcePlayKind::FilteredGraveyardPlay
         {
             self.use_source_play(*source, *play_kind);
         }
@@ -8767,6 +8767,11 @@ impl Game {
                 ability,
             }
             | Action::AnnounceCreatureGrant {
+                source,
+                grantor,
+                ability,
+            }
+            | Action::AnnounceSubtypeGrant {
                 source,
                 grantor,
                 ability,
@@ -8986,9 +8991,25 @@ impl Game {
                 ..
             } => {
                 let (card, tapped) = match action {
-                    Action::PlayLand { card }
-                    | Action::PlaySourceGraveyardLand { card, .. }
-                    | Action::PlayGraveyardPermanent { card, .. } => (card, false),
+                    Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
+                        (card, false)
+                    }
+                    Action::PlaySourceGraveyardLand {
+                        card,
+                        source,
+                        play_kind,
+                    } => {
+                        self.use_source_play(source, play_kind);
+                        if play_kind == SourcePlayKind::FilteredGraveyardPlay {
+                            let play = self.graveyard_source_play(source);
+                            self.grant_graveyard_source_play_trigger(
+                                self.object_ref(card),
+                                actor,
+                                play,
+                            );
+                        }
+                        (card, false)
+                    }
                     Action::PlaySelectedOutsideLand => (self.commit_outside_source_play(), false),
                     Action::PlayTaxedExileLand { object } => (object.card, true),
                     _ => unreachable!("land play action"),
@@ -9518,11 +9539,13 @@ impl Game {
             }
             Action::AnnounceSourceGraveyard {
                 card,
+                source,
                 play_kind,
                 face,
                 flash_surcharge,
-                ..
             } => {
+                let graveyard_source = (play_kind == SourcePlayKind::FilteredGraveyardPlay)
+                    .then(|| self.graveyard_source_play(source));
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
                 item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
@@ -9533,7 +9556,17 @@ impl Game {
                         1,
                     );
                 }
-                self.open_payment_announcement(item, Counters::default(), None);
+                self.open_payment_announcement_configured(
+                    item,
+                    Counters::default(),
+                    None,
+                    None,
+                    |announcement| {
+                        announcement.limited_cast_permission = graveyard_source
+                            .map(LimitedCastPermission::GraveyardSource)
+                            .map(Box::new);
+                    },
+                );
             }
             Action::AnnounceWebSlinging {
                 card,
@@ -9571,7 +9604,15 @@ impl Game {
                 Self::configure_sneak(&mut item);
                 self.open_payment_announcement(item, Counters::default(), None);
             }
-            Action::AnnounceDisguise { card } | Action::AnnounceDisguiseGraveyard { card, .. } => {
+            Action::AnnounceDisguise { card }
+            | Action::AnnounceDisguiseGraveyard { card, .. }
+            | Action::AnnounceSourceGraveyardDisguise { card, .. } => {
+                let graveyard_source = match action {
+                    Action::AnnounceSourceGraveyardDisguise { source, .. } => {
+                        Some(self.graveyard_source_play(source))
+                    }
+                    _ => None,
+                };
                 let during_resolution =
                     matches!(self.state.pending, Pending::ResolutionCasts { .. });
                 if during_resolution {
@@ -9593,7 +9634,18 @@ impl Game {
                     }
                     self.isolate_linked_paid_resolution_cast(&mut item);
                 }
-                self.open_payment_announcement(item, Counters::default(), None);
+                self.open_payment_announcement_configured(
+                    item,
+                    Counters::default(),
+                    None,
+                    None,
+                    |announcement| {
+                        if let Some(play) = graveyard_source {
+                            announcement.limited_cast_permission =
+                                Some(Box::new(LimitedCastPermission::GraveyardSource(play)));
+                        }
+                    },
+                );
             }
             Action::AnnounceLinkedAlternative {
                 object,
@@ -11833,6 +11885,15 @@ impl Game {
         let id = before.id;
         let was_card = self.state.objects[id as usize].is_card();
         if plan.prevented {
+            if plan.destination == Zone::Battlefield
+                && matches!(before.zone, Zone::Stack | Zone::Graveyard)
+            {
+                self.continue_entering_trigger_grants(
+                    before.reference,
+                    before.reference,
+                    before.zone,
+                );
+            }
             return ZoneChange {
                 was_card,
                 was_face_down: false,
@@ -12509,6 +12570,9 @@ impl Game {
             }
         }
         let after = self.object_ref(id);
+        if matches!(before.zone, Zone::Stack | Zone::Graveyard) {
+            self.continue_entering_trigger_grants(before.reference, after, destination);
+        }
         let melded_after = departing_meld.map(|meld| {
             self.split_melded_permanent(after, meld, destination, plan.meld_companion_first)
         });

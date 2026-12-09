@@ -357,6 +357,13 @@ pub enum StaticAbilityFragment {
     /// One permanent card owned by this source controller may be played from
     /// their graveyard or outside-game pool each own turn.
     PlayPermanentFromGraveyardOrOutsideOnceEachTurn,
+    /// Use this source once on each of its controller's turns for a graveyard play.
+    PlayFromGraveyardOnceEachOwnTurn {
+        spells: CastFilter,
+        maximum_mana_value: Option<u64>,
+        lands: bool,
+        granted_trigger: Option<u16>,
+    },
     /// Eligible nonland faces in your graveyard have Mayhem for their mana cost.
     GrantManaCostMayhem,
     /// Matching instant and sorcery faces in your graveyard have jump-start.
@@ -858,6 +865,11 @@ pub enum StaticAbilityFragment {
     GraveyardArtifactActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
     ControlledCreatureActivation(u16),
+    /// Layer six gives each controlled permanent of this subtype a nonmana activation.
+    ControlledSubtypeActivation {
+        subtype: &'static str,
+        ability: u16,
+    },
     /// In layer six, grant this indexed nonmana activation to controlled nontoken creatures.
     ControlledNontokenCreatureActivation(u16),
     /// Grant the provider's activation template to its controller's face-down creatures.

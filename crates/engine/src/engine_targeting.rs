@@ -109,16 +109,25 @@ pub(super) enum LimitedCastPermission {
     LibraryTop(LibraryTopCastPermission),
     LinkedExilePaid(linked_source_casts::LinkedExilePaidCast),
     PaidGraveyard(PaidGraveyardCastPermission),
+    GraveyardSource(source_permissions::GraveyardSourcePlay),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LimitedCastPermission {
+    pub(super) fn maximum_mana_value(self) -> Option<u64> {
+        match self {
+            Self::GraveyardSource(play) => play.maximum_mana_value,
+            _ => None,
+        }
+    }
+
     pub(super) fn source(self) -> ObjectRef {
         match self {
             Self::FreeHand(source) => source,
             Self::LibraryTop(permission) => permission.source,
             Self::LinkedExilePaid(permission) => permission.source,
             Self::PaidGraveyard(permission) => permission.source,
+            Self::GraveyardSource(permission) => permission.source,
         }
     }
 }
@@ -4404,6 +4413,14 @@ impl Game {
                         .use_library_top_cast_permission(announcement.item.controller, permission),
                     LimitedCastPermission::PaidGraveyard(permission) => {
                         self.consume_paid_graveyard_permission(&announcement.item, permission);
+                    }
+                    LimitedCastPermission::GraveyardSource(play) => {
+                        self.use_source_play(play.source, SourcePlayKind::FilteredGraveyardPlay);
+                        self.grant_graveyard_source_play_trigger(
+                            announcement.item.source.expect("graveyard spell").object,
+                            announcement.item.controller,
+                            play,
+                        );
                     }
                     LimitedCastPermission::LinkedExilePaid(permission) => {
                         if let Some(allowance) = permission.allowance {

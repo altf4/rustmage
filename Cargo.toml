@@ -144,6 +144,14 @@ name = "dft_rules_scenarios"
 path = "tests/suite_dft_rules_scenarios.rs"
 
 [[test]]
+name = "dmu_astor_engine"
+path = "tests/dmu_astor_engine.rs"
+
+[[test]]
+name = "dmu_damage_sweep_engine"
+path = "tests/dmu_damage_sweep_engine.rs"
+
+[[test]]
 name = "dmu_defiler_engine"
 path = "tests/dmu_defiler_engine.rs"
 
@@ -192,6 +200,14 @@ name = "dmu_life_payment_engine"
 path = "tests/dmu_life_payment_engine.rs"
 
 [[test]]
+name = "dmu_loremaster_engine"
+path = "tests/dmu_loremaster_engine.rs"
+
+[[test]]
+name = "dmu_paragon_engine"
+path = "tests/dmu_paragon_engine.rs"
+
+[[test]]
 name = "dmu_phasing_engine"
 path = "tests/dmu_phasing_engine.rs"
 
@@ -208,6 +224,10 @@ name = "dmu_resolution_x_engine"
 path = "tests/dmu_resolution_x_engine.rs"
 
 [[test]]
+name = "dmu_rivaz_engine"
+path = "tests/dmu_rivaz_engine.rs"
+
+[[test]]
 name = "dmu_shared_values_engine"
 path = "tests/dmu_shared_values_engine.rs"
 
@@ -216,12 +236,20 @@ name = "dmu_spell_cost_filters_engine"
 path = "tests/dmu_spell_cost_filters_engine.rs"
 
 [[test]]
+name = "dmu_target_copy_engine"
+path = "tests/dmu_target_copy_engine.rs"
+
+[[test]]
 name = "dmu_toughness_combat_engine"
 path = "tests/dmu_toughness_combat_engine.rs"
 
 [[test]]
 name = "dmu_turn_guards_engine"
 path = "tests/dmu_turn_guards_engine.rs"
+
+[[test]]
+name = "dmu_urza_engine"
+path = "tests/dmu_urza_engine.rs"
 
 [[test]]
 name = "dsk_complete_games"
