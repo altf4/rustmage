@@ -74,6 +74,7 @@ fn wrenn_loyalty_and_land_mana_use_owned_receipts() {
             target: Target::Card(land),
         },
     );
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.counter_amounts(wrenn).get(CounterKind::Loyalty), 5);
     assert_eq!(stats(&game, land), (3, 3));
@@ -89,7 +90,8 @@ fn wrenn_loyalty_and_land_mana_use_owned_receipts() {
     );
     choose(&mut game, |action| {
         matches!(action,
-        Action::TapGrantedMana { card, production, .. } if *card == land && *production == [0, 1, 0, 0, 0, 0])
+        Action::TapGrantedMana { card, production, .. } | Action::AnnounceGrantedMana { card, production, .. }
+            if *card == land && *production == [0, 1, 0, 0, 0, 0])
     });
 
     game.restore(&snapshot).unwrap();
@@ -143,8 +145,9 @@ fn counter_observers_distinguish_first_recipient_and_printed_activation() {
     settle(&mut game);
     assert_eq!(stats(&game, recluse), (2, 2));
     assert_eq!(stats(&game, brawler), (3, 3));
-    game.add_counter(artisan, CounterKind::PlusOne, 2);
-    game.prepare_triggers();
+    let first = put(&mut game, p, "Snakeskin Veil", Zone::Hand);
+    cast(&mut game, first, Some(Target::Card(artisan)));
+    pass_pair(&mut game);
     while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
         choose(&mut game, |action| {
             matches!(action, Action::PutTrigger { .. })
@@ -153,8 +156,8 @@ fn counter_observers_distinguish_first_recipient_and_printed_activation() {
     settle(&mut game);
     assert_eq!(stats(&game, brawler), (4, 4));
     assert_eq!(treasure_count(&game, p), 1);
-    game.add_counter(artisan, CounterKind::PlusOne, 1);
-    game.prepare_triggers();
+    let second = put(&mut game, p, "Snakeskin Veil", Zone::Hand);
+    cast(&mut game, second, Some(Target::Card(artisan)));
     settle(&mut game);
     assert_eq!(stats(&game, brawler), (4, 4));
     assert_eq!(treasure_count(&game, p), 1);
@@ -213,18 +216,13 @@ fn top_cast_requires_a_matching_face_and_keeps_library_view_private() {
         ground
     );
     assert!(game.observe(p.other()).known_library_top[p.index()].is_none());
-    assert!(
-        !game
-            .legal_actions()
-            .iter()
-            .any(|a| matches!(a, Action::AnnounceLibraryTop { .. }))
-    );
+    reject(&mut game, Action::AnnounceCast { card: ground });
     let flyer = put(&mut game, p, "Zephyr Winder", Zone::Library);
-    choose(&mut game, |action| {
-        matches!(action,
-        Action::AnnounceLibraryTop { object, .. } if object.card == flyer)
-    });
-    pay(&mut game);
+    cast(&mut game, flyer, None);
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().origin,
+        Zone::Library
+    );
     settle(&mut game);
     assert!(game.on_battlefield(flyer));
     assert_eq!(game.object_view(ground).zone, Zone::Library);
@@ -399,6 +397,9 @@ fn convoke_consumers_and_surveyor_apply_their_printed_entering_effects() {
     act(&mut game, Action::ChooseOptional { accept: true });
     reject(&mut game, Action::ChooseSearch { card: wrong });
     act(&mut game, Action::ChooseSearch { card: land });
+    if matches!(game.state.pending, Pending::EffectSearch { .. }) {
+        act(&mut game, Action::FinishSearch);
+    }
     settle(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Hand);
     assert!(
