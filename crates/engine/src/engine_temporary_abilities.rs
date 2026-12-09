@@ -335,7 +335,11 @@ impl Game {
             }
         }
     }
-    pub(super) fn temporary_attack_triggers(&mut self, actor: Player) {
+    pub(super) fn temporary_attack_triggers(
+        &mut self,
+        actor: Player,
+        declared: &[AttackDeclaration],
+    ) {
         let grants = self
             .state
             .temporary_abilities
@@ -348,15 +352,19 @@ impl Game {
                     && self.on_battlefield(grant.recipient.card)
                     && self.object_ref(grant.recipient.card) == grant.recipient
                     && self.state.objects[grant.recipient.card as usize].controller == actor
-                    && self
-                        .state
-                        .attackers
-                        .iter()
-                        .any(|a| a.card == grant.recipient.card)
-                    && grant.granting_card.triggers()[usize::from(grant.ability)]
-                        .condition
-                        .event()
-                        == TriggerCondition::SelfAttacks
+                    && declared.iter().any(|attack| {
+                        attack.card == grant.recipient.card
+                            && match grant.granting_card.triggers()[usize::from(grant.ability)]
+                                .condition
+                                .event()
+                            {
+                                TriggerCondition::SelfAttacks => true,
+                                TriggerCondition::SelfAttacksBattle => {
+                                    self.is_battle_defender(attack.defender)
+                                }
+                                _ => false,
+                            }
+                    })
             })
             .collect::<Vec<_>>();
         for grant in grants {

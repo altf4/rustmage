@@ -74,6 +74,182 @@ fn start_attackers(game: &mut Game) {
 }
 
 #[test]
+fn battle_attack_history_and_trigger_survive_defender_departure_for_the_same_attacker() {
+    const ATTACKER: CardRules = CardRules {
+        effect: Effect::Creature(2, 4),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfAttacksBattle,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        }],
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
+                condition: StatValue::SourceAttackedBattleThisTurn,
+                keywords: Keywords::INDESTRUCTIBLE,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ATTACKER)]);
+    let player = Player::P0;
+    let mut root = scenario(player);
+    let attacker = put(&mut root, player, "Hill Giant", Zone::Battlefield);
+    let source = root.object_ref(attacker);
+    let battle = put(&mut root, player, "@fixture/siege-front", Zone::Battlefield);
+    root.add_counter(battle, CounterKind::Defense, 5);
+    let defender = root.object_ref(battle);
+    root.set_battle_protector(defender, player.other());
+    start_attackers(&mut root);
+    let mut player_hit = root.clone();
+    act(&mut player_hit, Action::Attack { card: attacker });
+    act(&mut player_hit, Action::FinishAttackers);
+    assert!(player_hit.state.stack.is_empty());
+    assert!(
+        !player_hit
+            .keywords(attacker)
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+
+    act(
+        &mut root,
+        Action::AttackBattle {
+            card: attacker,
+            defender,
+        },
+    );
+    assert!(!root.keywords(attacker).contains(Keywords::INDESTRUCTIBLE));
+    let saved = root.snapshot();
+    let index = root
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::FinishAttackers)
+        .unwrap();
+    let mut indexed = root.clone();
+    indexed.apply_index(player, root.revision(), index).unwrap();
+    act(&mut root, Action::FinishAttackers);
+    assert_eq!(root.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::FinishAttackers);
+    assert_eq!(root.snapshot(), indexed.snapshot());
+
+    assert_eq!(root.state.stack.len(), 1);
+    assert!(root.keywords(attacker).contains(Keywords::INDESTRUCTIBLE));
+    root.move_object(battle, Zone::Exile);
+    assert!(
+        root.state
+            .attackers
+            .iter()
+            .any(|attack| attack.card == attacker && attack.defender.is_none())
+    );
+    settle(&mut root);
+    assert_eq!(root.state.players[player.index()].life, 22);
+    assert_eq!(root.object_ref(attacker), source);
+    assert!(root.keywords(attacker).contains(Keywords::INDESTRUCTIBLE));
+
+    root.state.step = Step::End;
+    pass_pair(&mut root);
+    assert_eq!(root.object_ref(attacker), source);
+    assert!(!root.keywords(attacker).contains(Keywords::INDESTRUCTIBLE));
+    indexed.move_object(attacker, Zone::Exile);
+    indexed.move_object(attacker, Zone::Battlefield);
+    assert_ne!(indexed.object_ref(attacker), source);
+    assert!(
+        !indexed
+            .keywords(attacker)
+            .contains(Keywords::INDESTRUCTIBLE)
+    );
+}
+
+#[test]
+fn battle_attack_resolution_checks_live_defender_without_losing_attacking_target() {
+    const ATTACKER: CardRules = CardRules {
+        effect: Effect::Creature(2, 4),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfAttacks,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Creature,
+                predicate: &TargetPredicate::Attacking,
+            })),
+            program: &[
+                Instruction::IfTargetAttackingBattle { skip: 2 },
+                Instruction::PutCounters {
+                    subject: Subject::Targets,
+                    kind: CounterKind::Charge,
+                    amount: 2,
+                },
+                Instruction::Skip(1),
+                Instruction::GainLife(PlayerSet::Controller, 1),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    const REMOVE_BATTLE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    kinds: 0,
+                    relation: -1,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                predicate: &TargetPredicate::Kinds(BATTLE_KIND),
+            })),
+            &[Instruction::Destroy],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::HillGiant, &ATTACKER), (named("Opt"), &REMOVE_BATTLE)]);
+    let player = Player::P1;
+    let mut root = scenario(player);
+    let attacker = put(&mut root, player, "Hill Giant", Zone::Battlefield);
+    let battle = put(&mut root, player, "@fixture/siege-front", Zone::Battlefield);
+    root.add_counter(battle, CounterKind::Defense, 5);
+    let defender = root.object_ref(battle);
+    root.set_battle_protector(defender, player.other());
+    start_attackers(&mut root);
+    act(
+        &mut root,
+        Action::AttackBattle {
+            card: attacker,
+            defender,
+        },
+    );
+    act(&mut root, Action::FinishAttackers);
+    act(
+        &mut root,
+        Action::ChooseTarget {
+            target: Target::Card(attacker),
+        },
+    );
+    let mut removed = root.clone();
+    settle(&mut root);
+    assert_eq!(root.counter_count(attacker, CounterKind::Charge), 2);
+    assert_eq!(root.state.players[player.index()].life, 20);
+
+    let answer = put(&mut removed, player.other(), "Opt", Zone::Hand);
+    act(&mut removed, Action::Pass);
+    cast(&mut removed, answer, Some(Target::Card(battle)));
+    settle(&mut removed);
+    assert_eq!(removed.object_view(battle).zone, Zone::Graveyard);
+    assert!(
+        removed
+            .state
+            .attackers
+            .iter()
+            .any(|attack| attack.card == attacker && attack.defender.is_none())
+    );
+    assert_eq!(removed.counter_count(attacker, CounterKind::Charge), 0);
+    assert_eq!(removed.state.players[player.index()].life, 21);
+}
+
+#[test]
 fn printed_and_granted_combat_damage_to_player_or_battle_keep_exact_events() {
     const DAMAGE: TriggeredAbility = TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,

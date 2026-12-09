@@ -3569,6 +3569,10 @@ pub enum Instruction {
         group: u16,
         skip: usize,
     },
+    /// Skip unless a surviving target in the active group is currently attacking a battle.
+    IfTargetAttackingBattle {
+        skip: usize,
+    },
     IfTargetSpellManaValueAtMost {
         maximum: u64,
         skip: usize,
@@ -6481,6 +6485,8 @@ pub enum StatValue {
     DeclaredSubtypeAttackersThisTurn(&'static str),
     /// Number of different planeswalker types among planeswalkers controlled by the source controller.
     DistinctControlledPlaneswalkerTypes,
+    /// The exact source incarnation was declared attacking a battle this turn.
+    SourceAttackedBattleThisTurn,
     /// Distinct pairs among controlled permanents that have exactly two colors.
     ControlledTwoColorPairs,
     UnlockedRoomDoors,
@@ -8618,6 +8624,7 @@ pub enum TriggerCondition {
     ChosenPlayerLosesGame,
     SelfEntersOrDies,
     SelfAttacks,
+    SelfAttacksBattle,
     /// Capture the actual defending player for this exact attack declaration.
     SelfAttacksDefendingPlayer,
     /// Intervening condition using the same defender at declaration and resolution.

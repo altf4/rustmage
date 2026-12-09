@@ -145,6 +145,9 @@ impl Game {
             StatValue::DeclaredSubtypeAttackersThisTurn(subtype) => {
                 self.declared_subtype_attackers(owner, subtype) as i128
             }
+            StatValue::SourceAttackedBattleThisTurn => {
+                i128::from(self.declared_attack_against_battle_this_turn(source))
+            }
             StatValue::LandsEnteredThisTurn => i128::from(world.lands_entered_this_turn(owner)),
             StatValue::ArtifactEnteredThisTurn => i128::from(
                 self.state.players[owner.index()]

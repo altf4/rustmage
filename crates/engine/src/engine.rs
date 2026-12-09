@@ -12999,6 +12999,17 @@ impl Game {
             && self.battle_protector(object) == Some(attacker.other())
     }
 
+    /// A permanent can be attacked while simultaneously a planeswalker and battle.
+    pub(super) fn is_battle_defender(&self, defender: Option<CombatDefender>) -> bool {
+        let Some(CombatDefender::Battle(object) | CombatDefender::Planeswalker(object)) = defender
+        else {
+            return false;
+        };
+        self.on_battlefield(object.card)
+            && self.object_ref(object.card) == object
+            && self.current_kinds(object.card) & crate::cards::BATTLE_KIND != 0
+    }
+
     fn combat_defender_target(&self, defender: Option<CombatDefender>) -> Option<Target> {
         match defender? {
             CombatDefender::Player(player) => Some(Target::Player(player)),

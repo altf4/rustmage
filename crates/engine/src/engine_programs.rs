@@ -1323,6 +1323,7 @@ impl Game {
                     | TriggerCondition::AttackPlayerExcludingSubtype(_)
                     | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
                     | TriggerCondition::SelfAttacks
+                    | TriggerCondition::SelfAttacksBattle
                     | TriggerCondition::SelfAttacksDefendingPlayer
                     | TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(_)
                     | TriggerCondition::SelfAttacksPlayerWithMostLife
@@ -2997,7 +2998,7 @@ impl Game {
         power_event: turn_facts::AttackPowerEvent,
     ) {
         self.attachment_attack_triggers(actor, alone);
-        self.temporary_attack_triggers(actor);
+        self.temporary_attack_triggers(actor, declared);
         self.defender_attack_group_triggers(actor, declared);
         self.crewed_vehicle_attack_triggers(declared);
         let delayed = self
@@ -3928,6 +3929,7 @@ impl Game {
                 | TriggerCondition::SelfAttacksIfEquipped
                 | TriggerCondition::SelfAttacksOrBlocks
                 | TriggerCondition::SelfEntersOrAttacks => true,
+                TriggerCondition::SelfAttacksBattle => self.is_battle_defender(defender),
                 TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) => {
                     !self.controls_creature_subtype(defending_player, subtype)
                 }
@@ -6335,6 +6337,17 @@ impl Game {
                                 .object
                                 .is_some_and(|object| self.entered_this_turn(object))
                     }) {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
+                Instruction::IfTargetAttackingBattle { skip } => {
+                    let attacking_battle = item.targets.iter().any(|&bound| {
+                        self.same_target_object(bound)
+                            && matches!(bound.target, Target::Card(id) if self.state.attackers
+                                .iter()
+                                .any(|attack| attack.card == id && self.is_battle_defender(attack.defender)))
+                    });
+                    if !attacking_battle {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }

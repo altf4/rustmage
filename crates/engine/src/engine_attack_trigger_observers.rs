@@ -72,6 +72,7 @@ impl Game {
         };
         match event {
             TriggerCondition::SelfAttacks
+            | TriggerCondition::SelfAttacksBattle
             | TriggerCondition::SelfAttacksDefendingPlayer
             | TriggerCondition::SelfAttacksIfEquipped
             | TriggerCondition::SelfAttacksOrBlocks
