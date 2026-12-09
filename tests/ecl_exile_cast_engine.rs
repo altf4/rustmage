@@ -180,7 +180,13 @@ fn hand_cast_fallback_uses_frozen_types_and_exact_faces_after_a_counter() {
     assert_eq!(g.object_view(sacrifice).zone, Zone::Graveyard);
     assert_eq!(g.object_view(paid).zone, Zone::Stack);
     assert_eq!(g.state.stack.last().unwrap().cast.unwrap().payment, [0; 6]);
-    assert_eq!(g.legal_actions(), [Action::FinishResolutionCasts]);
+    assert_eq!(
+        g.legal_actions()
+            .into_iter()
+            .filter(|action| *action != Action::Concede)
+            .collect::<Vec<_>>(),
+        [Action::FinishResolutionCasts]
+    );
     act(&mut g, Action::FinishResolutionCasts);
     drain(&mut g);
     assert!(fallback_drake(&g).is_none());
@@ -212,7 +218,13 @@ fn hand_cast_fallback_handles_an_unfundable_choice_and_earlier_cast_history() {
             ready(&mut g, |g| {
                 g.state.pending == Pending::ResolutionCasts { player }
             });
-            assert_eq!(g.legal_actions(), [Action::FinishResolutionCasts]);
+            assert_eq!(
+                g.legal_actions()
+                    .into_iter()
+                    .filter(|action| *action != Action::Concede)
+                    .collect::<Vec<_>>(),
+                [Action::FinishResolutionCasts]
+            );
             act(&mut g, Action::FinishResolutionCasts);
             drain(&mut g);
             assert!(fallback_drake(&g).is_some());

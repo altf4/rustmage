@@ -654,10 +654,9 @@ fn private_top_card_reveal_funds_mana_of_that_cards_colors_before_moving_it() {
     );
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
     assert!(
-        game.observe(player)
-            .mana_lots
+        game.state.mana_lots.as_ref().unwrap().pools[player.index()]
             .iter()
-            .any(|lot| lot.producer == Some(game.object_ref(source)))
+            .any(|lot| lot.quality.producer == Some(game.object_ref(source)))
     );
 
     indexed.restore(&saved).unwrap();

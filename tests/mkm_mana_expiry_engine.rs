@@ -131,16 +131,14 @@ fn only_expiring_mana_changes_color_and_the_affected_players_choose_in_turn_orde
     );
     assert_eq!(game.state.players[player.index()].combat_red_mana, 2);
 
-    let observation = game.observe(player);
-    let lot = observation
-        .mana_lots
+    let lot = game.state.mana_lots.as_ref().unwrap().pools[player.index()]
         .iter()
-        .find(|lot| lot.producer == Some(source))
+        .find(|lot| lot.quality.producer == Some(source))
         .unwrap();
     assert_eq!(lot.amounts, [0, 0, 2, 0, 0, 0]);
-    assert_eq!(lot.restriction, ManaRestrictionView::CreatureSpells);
-    assert_eq!(lot.spell_bonus, ManaSpellBonusView::Uncounterable);
-    assert!(lot.creature_source);
+    assert_eq!(lot.quality.restriction, ManaRestrictionView::CreatureSpells);
+    assert_eq!(lot.quality.spell_bonus, ManaSpellBonusView::Uncounterable);
+    assert!(lot.quality.creature_source);
 
     indexed.restore(&saved).unwrap();
     act(&mut indexed, choose_red.clone());
