@@ -380,8 +380,10 @@ impl Game {
             // Keep blank providers in this conservative gate: restored abilities
             // must work without reacquiring or rebuilding a derived ward cache.
             let has_static_ward = self.state.static_sources.iter().any(|&provider| {
-                self.on_battlefield(provider)
-                    && self.state.objects[provider as usize]
+                let provider = &self.state.objects[provider as usize];
+                (provider.zone == Zone::Battlefield
+                    || provider.zone == Zone::Command && provider.card.is_emblem())
+                    && provider
                         .card
                         .static_ability_groups()
                         .iter()

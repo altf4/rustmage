@@ -1536,7 +1536,10 @@ pub(super) trait CharacteristicWorld {
     ) -> Option<u16> {
         use crate::cards::StaticAbilityFragment;
         let provider = self.object(source.card);
-        if provider.zone != Zone::Battlefield || self.reference(source.card) != source {
+        if !(provider.zone == Zone::Battlefield
+            || provider.zone == Zone::Command && provider.card.is_emblem())
+            || self.reference(source.card) != source
+        {
             return None;
         }
         match fragment {

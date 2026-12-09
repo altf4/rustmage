@@ -1285,7 +1285,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn static_ward_grants(&self, recipient: CardId) -> Vec<GrantedAbilityView> {
         let mut grants = Vec::new();
         for &id in self.world.static_sources() {
-            if !self.on_battlefield(id) {
+            let provider = self.object(id);
+            if !(provider.zone == Zone::Battlefield
+                || provider.zone == Zone::Command && provider.card.is_emblem())
+            {
                 continue;
             }
             let source = self.reference(id);

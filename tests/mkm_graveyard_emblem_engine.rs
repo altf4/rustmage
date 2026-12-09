@@ -17,6 +17,224 @@ const EMBLEM_RULES: CardRules = CardRules {
 };
 
 #[test]
+fn command_emblems_stack_real_ward_and_keep_the_stat_bonus_through_ability_removal() {
+    const KNIGHT_EMBLEM: CardRules = CardRules {
+        effect: Effect::Emblem,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[
+                StaticAbilityFragment::CreatureGroupBonus {
+                    filters: &[CreatureFilter {
+                        relation: 0,
+                        other: false,
+                        subtype: Some("Knight"),
+                        keyword: Keywords::NONE,
+                        attacking: false,
+                        tokens: None,
+                        artifact: false,
+                    }],
+                    stats: Stats {
+                        power: 1,
+                        toughness: 0,
+                    },
+                },
+                StaticAbilityFragment::ControlledPermanentWard {
+                    filter: ControlledPermanentFilter {
+                        subtype: Some("Knight"),
+                        ..ControlledPermanentFilter::ANY
+                    },
+                    other: false,
+                    ability: 0,
+                },
+            ],
+        }],
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CounterUnlessPay {
+                cost: ManaCost {
+                    colored: [0; 6],
+                    generic: 1,
+                },
+                subject: CounterSubject::Related,
+                exile: false,
+                unpaid_skip: 0,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+        zone: TargetZone::Battlefield,
+        kinds: 0,
+        relation: -1,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    }));
+    const PROBE: CardRules = CardRules {
+        effect: Effect::Spell(
+            PERMANENT,
+            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        ),
+        ..CardRules::EMPTY
+    };
+    const REMOVE: CardRules = CardRules {
+        effect: Effect::Spell(
+            PERMANENT,
+            &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (EMBLEM, &KNIGHT_EMBLEM),
+        (Card::from_name("Opt").unwrap(), &PROBE),
+        (Card::from_name("Unsummon").unwrap(), &REMOVE),
+    ]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut game = scenario(attacker);
+    let knight = put(&mut game, defender, "Knight of Grace", Zone::Battlefield);
+    let kindred = put(&mut game, defender, "Firdoch Core", Zone::Battlefield);
+    let bear = put(&mut game, defender, "Grizzly Bears", Zone::Battlefield);
+    let opposing = put(&mut game, attacker, "Knight of Grace", Zone::Battlefield);
+    assert!(game.has_subtype(kindred, "Knight"));
+    assert!(!game.object_view(kindred).is_creature());
+    let emblems = [(); 2].map(|()| {
+        let id = game.state.objects.len() as CardId;
+        game.create_emblem(defender, EMBLEM);
+        assert_eq!(game.object_view(id).zone, Zone::Command);
+        game.object_ref(id)
+    });
+    assert_eq!(
+        game.stats(knight),
+        Stats {
+            power: 4,
+            toughness: 2
+        }
+    );
+    assert_eq!(game.stats(bear).power, 2);
+    assert_eq!(game.stats(opposing).power, 2);
+
+    let cast_probe = |branch: &mut Game, player, target| {
+        let spell = put(branch, player, "Opt", Zone::Hand);
+        cast(branch, spell, Some(Target::Card(target)));
+        spell
+    };
+    let pass_pair = |branch: &mut Game| {
+        act(branch, Action::Pass);
+        act(branch, Action::Pass);
+    };
+    for (target, caster) in [(bear, attacker), (opposing, defender)] {
+        let mut branch = game.clone();
+        if caster != attacker {
+            act(&mut branch, Action::Pass);
+        }
+        cast_probe(&mut branch, caster, target);
+        assert!(branch.state.ordering_triggers.is_empty());
+        assert_eq!(branch.state.stack.len(), 1);
+    }
+
+    let mut blanked = game.clone();
+    act(&mut blanked, Action::Pass);
+    let strip = put(&mut blanked, defender, "Unsummon", Zone::Hand);
+    cast(&mut blanked, strip, Some(Target::Card(knight)));
+    settle(&mut blanked);
+    assert_eq!(
+        blanked.stats(knight),
+        Stats {
+            power: 4,
+            toughness: 2
+        }
+    );
+    let mut restored_ward = blanked.clone();
+    cast_probe(&mut blanked, attacker, knight);
+    assert!(blanked.state.ordering_triggers.is_empty());
+    assert_eq!(blanked.state.stack.len(), 1);
+    let newest = restored_ward.state.objects.len() as CardId;
+    restored_ward.create_emblem(defender, EMBLEM);
+    cast_probe(&mut restored_ward, attacker, knight);
+    assert!(restored_ward.state.ordering_triggers.is_empty());
+    assert_eq!(restored_ward.state.stack.len(), 2);
+    assert_eq!(
+        restored_ward
+            .state
+            .stack
+            .last()
+            .unwrap()
+            .attachment_trigger
+            .as_ref()
+            .unwrap()
+            .grantor,
+        restored_ward.object_ref(newest),
+    );
+
+    let spell = cast_probe(&mut game, attacker, kindred);
+    assert_eq!(game.state.ordering_triggers.len(), 2);
+    for (item, grantor) in game.state.ordering_triggers.iter().zip(emblems) {
+        assert_eq!(item.controller, defender);
+        assert_eq!(item.source.unwrap().object, game.object_ref(kindred));
+        assert_eq!(item.attachment_trigger.as_ref().unwrap().grantor, grantor);
+    }
+    let action = Action::PutTrigger {
+        id: game.state.ordering_triggers[0].id,
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|row| *row == action)
+        .unwrap();
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(defender, game.revision(), index)
+        .unwrap();
+    act(&mut game, action.clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, action);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    let mana = game.state.players[attacker.index()]
+        .mana
+        .iter()
+        .sum::<u32>();
+    let pay_one = Action::PayResolutionMana {
+        payment: [0, 0, 0, 0, 0, 1],
+    };
+    for _ in 0..2 {
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(attacker));
+        assert_eq!(
+            game.observe(attacker)
+                .resolution_payment
+                .unwrap()
+                .cost
+                .generic,
+            1
+        );
+        act(&mut game, pay_one.clone());
+    }
+    assert_eq!(
+        game.state.players[attacker.index()]
+            .mana
+            .iter()
+            .sum::<u32>(),
+        mana - 2
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[attacker.index()].life, 21);
+
+    pass_pair(&mut indexed);
+    act(&mut indexed, pay_one);
+    pass_pair(&mut indexed);
+    act(&mut indexed, Action::DeclineResolutionMana);
+    assert_eq!(indexed.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(indexed.state.players[attacker.index()].life, 20);
+}
+
+#[test]
 fn command_emblem_requires_graveyard_ownership_and_ordinary_costs() {
     let _rules = fixture_rules::activate(&[(EMBLEM, &EMBLEM_RULES)]);
     let player = Player::P0;
