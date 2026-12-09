@@ -1095,6 +1095,21 @@ impl Game {
                 .characteristic_query()
                 .controlled_creature_power_count(owner, None, i128::from(minimum)..)
                 as u128,
+            AmountValue::ControlledCreatureKeywordCount(keyword) => {
+                let query = self.characteristic_query();
+                self.state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|&(index, object)| {
+                        let id = index as CardId;
+                        object.zone == Zone::Battlefield
+                            && object.controller == owner
+                            && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0
+                            && query.keywords(id).contains(keyword)
+                    })
+                    .count() as u128
+            }
             AmountValue::ControlledCreaturePowerAtMost { maximum, other } => {
                 self.characteristic_query().controlled_creature_power_count(
                     owner,

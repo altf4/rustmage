@@ -144,6 +144,10 @@ name = "dft_rules_scenarios"
 path = "tests/suite_dft_rules_scenarios.rs"
 
 [[test]]
+name = "dmu_shared_values_engine"
+path = "tests/dmu_shared_values_engine.rs"
+
+[[test]]
 name = "dsk_complete_games"
 path = "tests/dsk_complete_games.rs"
 

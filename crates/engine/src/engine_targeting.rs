@@ -3189,6 +3189,10 @@ impl Game {
                         let stats = characteristics().stats(id);
                         stats.power >= i128::from(n) || stats.toughness >= i128::from(n)
                     }
+                    TargetPredicate::PowerPlusToughnessAtMost(n) => {
+                        let stats = characteristics().stats(id);
+                        stats.power.saturating_add(stats.toughness) <= i128::from(n)
+                    }
                     TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
                     TargetPredicate::Keyword(keyword) => {

@@ -631,6 +631,7 @@ pub enum TargetPredicate {
     ToughnessAtLeast(i32),
     ToughnessAtMost(i32),
     PowerOrToughnessAtLeast(i32),
+    PowerPlusToughnessAtMost(i32),
     Colors(u8),
     ColorCount(ColorCount),
     Keyword(Keywords),
@@ -7055,6 +7056,8 @@ pub enum AmountValue {
     ControlledCreaturePowerCount {
         minimum: u32,
     },
+    /// Current creatures whose effective abilities contain this keyword.
+    ControlledCreatureKeywordCount(Keywords),
     /// Controlled creatures with effective power at or below a signed bound.
     ControlledCreaturePowerAtMost {
         maximum: i32,
