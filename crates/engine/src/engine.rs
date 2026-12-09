@@ -1612,6 +1612,7 @@ struct PlayerState {
     legend_rule_ignored_this_turn: bool,
     noncombat_damage_this_turn: bool,
     noncombat_damage_last_turn: bool,
+    combat_damage_since_last_own_turn: bool,
     noncombat_damage_dealt_by_color_this_turn: [u128; 5],
     drew_in_own_draw_step: bool,
     cards_discarded_this_turn: u64,
@@ -4896,6 +4897,7 @@ impl Game {
             legend_rule_ignored_this_turn: false,
             noncombat_damage_this_turn: false,
             noncombat_damage_last_turn: false,
+            combat_damage_since_last_own_turn: false,
             noncombat_damage_dealt_by_color_this_turn: [0; 5],
             drew_in_own_draw_step: false,
             cards_discarded_this_turn: 0,
@@ -12761,6 +12763,9 @@ impl Game {
             return;
         }
         self.clear_step_mana(false, false);
+        // A turn skipped by the scheduler has no cleanup boundary. Combat
+        // damage through a repeated cleanup still belongs to the ending turn.
+        self.state.players[self.state.active.index()].combat_damage_since_last_own_turn = false;
         self.advance_to_actual_turn();
         self.state.turn = self
             .state
@@ -12963,7 +12968,9 @@ impl Game {
                             .as_mut()
                             .expect("remembered damage result") |= 1 << p.index();
                     }
-                    if !event.combat {
+                    if event.combat {
+                        self.state.players[p.index()].combat_damage_since_last_own_turn = true;
+                    } else {
                         self.state.players[p.index()].noncombat_damage_this_turn = true;
                     }
                 }

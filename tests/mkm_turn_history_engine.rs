@@ -254,6 +254,102 @@ fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
 }
 
+const COMBAT_UPKEEP: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::NoCombatDamageSinceLastOwnTurn,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn begin_next_turn(game: &mut Game) {
+    game.state.step = Step::End;
+    game.give_priority();
+    pass_pair(game);
+}
+
+fn deal_player_damage(game: &mut Game, dealer: CardId, recipient: Player, combat: bool) {
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Player(recipient),
+        amount: 1,
+        preventable: true,
+        combat,
+    }]);
+}
+
+#[test]
+fn upkeep_combat_history_excludes_the_previous_own_turn_and_rechecks_on_resolution() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &COMBAT_UPKEEP)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let dealer = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    // Combat damage redirected to the active player still belongs to that turn.
+    deal_player_damage(&mut game, dealer, player, true);
+    game.add_extra_turn(player, false);
+    begin_next_turn(&mut game);
+    assert_eq!((game.state.active, game.state.step), (player, Step::Upkeep));
+    assert_eq!(game.state.stack.len(), 1);
+
+    let start = game.snapshot();
+    let mut prevented = game.clone();
+    prevented.state.objects[dealer as usize].gained_keywords = Keywords::PREVENT_COMBAT_BY;
+    deal_player_damage(&mut prevented, dealer, player, true);
+    deal_player_damage(&mut prevented, dealer, player, false);
+    settle(&mut prevented);
+    assert_eq!(prevented.state.players[player.index()].life, 21);
+
+    deal_player_damage(&mut game, dealer, player, true);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 18);
+    game.restore(&start).unwrap();
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+}
+
+#[test]
+fn upkeep_combat_history_survives_opponent_extra_turns_and_skipped_own_turns() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &COMBAT_UPKEEP)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let dealer = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    begin_next_turn(&mut game);
+    assert_eq!(game.state.active, opponent);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: dealer });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 17);
+    game.add_extra_turn(opponent, false);
+    game.state.turn_skips.get_or_insert_default()[player.index()] = 1;
+    for _ in 0..2 {
+        begin_next_turn(&mut game);
+        assert_eq!(game.state.active, opponent);
+    }
+    begin_next_turn(&mut game);
+    assert_eq!((game.state.active, game.state.step), (player, Step::Upkeep));
+    assert!(game.state.stack.is_empty());
+
+    game.add_extra_turn(player, false);
+    begin_next_turn(&mut game);
+    assert_eq!(game.state.active, player);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 20);
+}
+
 fn activate(game: &mut Game, id: CardId, slot: u16) {
     choose(game, |action| {
         matches!(

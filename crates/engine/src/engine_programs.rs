@@ -7481,6 +7481,9 @@ impl Game {
                 Instruction::DestroyCreaturesWithoutKinds(excluded) => {
                     self.destroy_creatures_without_kinds(excluded);
                 }
+                Instruction::DestroyCreaturesByLegendaryStatus(legendary) => {
+                    self.destroy_creatures_by_legendary_status(legendary);
+                }
                 Instruction::DestroyOtherDamagedCreatures => {
                     self.destroy_other_damaged_creatures(item.source.map(|source| source.object));
                 }

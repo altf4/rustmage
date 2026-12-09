@@ -587,6 +587,7 @@ impl FundingState<'_> {
             StepGuard::OpponentNoncombatDamageLastTurn => {
                 self.game.state.players[player.other().index()].noncombat_damage_last_turn
             }
+            StepGuard::NoCombatDamageSinceLastOwnTurn => !state.combat_damage_since_last_own_turn,
             StepGuard::GainedOrLostLife => self.gained_life(player) || self.lost_life(player),
             StepGuard::GainedAndLostLife => self.gained_life(player) && self.lost_life(player),
             StepGuard::Attacked => state.attacked_this_turn,

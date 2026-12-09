@@ -4405,6 +4405,8 @@ pub enum Instruction {
     DestroyAllCreaturesRememberOwned,
     /// Destroy one simultaneous creature group excluding any of these live type bits.
     DestroyCreaturesWithoutKinds(u16),
+    /// Destroy one simultaneous creature group with the indicated live legendary status.
+    DestroyCreaturesByLegendaryStatus(bool),
     /// Destroy every other current creature dealt damage this turn.
     DestroyOtherDamagedCreatures,
     /// Change the status of every current permanent of any listed kind in one event.
@@ -8176,6 +8178,8 @@ pub enum StepGuard {
     ScriedOrSurveilledThisTurn,
     LoyaltyAbilityActivatedThisTurn,
     OpponentNoncombatDamageLastTurn,
+    /// The controller has taken no combat damage since their last completed turn.
+    NoCombatDamageSinceLastOwnTurn,
     /// The controller had any actual positive gain or loss during the current turn.
     GainedOrLostLife,
     GainedAndLostLife,

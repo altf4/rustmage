@@ -697,6 +697,9 @@ impl Game {
             StepGuard::OpponentNoncombatDamageLastTurn => {
                 return self.state.players[player.other().index()].noncombat_damage_last_turn;
             }
+            StepGuard::NoCombatDamageSinceLastOwnTurn => {
+                return !p.combat_damage_since_last_own_turn;
+            }
             StepGuard::GainedOrLostLife => {
                 return world.gained_life(player) || world.lost_life(player);
             }

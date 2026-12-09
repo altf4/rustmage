@@ -580,3 +580,86 @@ fn live_battle_protector_branches_on_the_ability_controller_and_current_protecto
     settle(&mut changed);
     assert_eq!(changed.counter_count(battle, CounterKind::Defense), 6);
 }
+
+#[test]
+fn an_enters_trigger_can_destroy_one_legendary_group_or_both_in_order() {
+    const LEGENDARY: Instruction = Instruction::DestroyCreaturesByLegendaryStatus(true);
+    const NONLEGENDARY: Instruction = Instruction::DestroyCreaturesByLegendaryStatus(false);
+    const ENTRANT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Modal(&[
+                SpellMode {
+                    text: "Legendary group",
+                    targets: TargetPlan::NONE,
+                    program: &[LEGENDARY],
+                },
+                SpellMode {
+                    text: "Nonlegendary group",
+                    targets: TargetPlan::NONE,
+                    program: &[NONLEGENDARY],
+                },
+                SpellMode {
+                    text: "Both groups",
+                    targets: TargetPlan::NONE,
+                    program: &[LEGENDARY, NONLEGENDARY],
+                },
+            ])],
+        }],
+        ..CardRules::EMPTY
+    };
+    const PROTECTOR: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
+                kinds: 1,
+                other: true,
+                keywords: Keywords::INDESTRUCTIBLE,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let legend_name = "Tolsimir, Midnight's Light";
+    let _scope = fixture_rules::activate(&[
+        (named("Impact Tremors"), &ENTRANT),
+        (named(legend_name), &PROTECTOR),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let legend = put(&mut game, player, legend_name, Zone::Battlefield);
+    let protected = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let unprotected = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    assert!(game.keywords(protected).contains(Keywords::INDESTRUCTIBLE));
+    let entrant = put(&mut game, player, "Impact Tremors", Zone::Hand);
+    cast(&mut game, entrant, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let modes: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseMode { mode } => Some(mode),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(modes, [0, 1, 2]);
+    for (mode, destroyed) in [
+        (0, [true, false, false]),
+        (1, [false, false, true]),
+        (2, [true, true, true]),
+    ] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseMode { mode });
+        settle(&mut branch);
+        assert_eq!(
+            [legend, protected, unprotected]
+                .map(|id| branch.object_view(id).zone == Zone::Graveyard),
+            destroyed
+        );
+        assert_eq!(branch.object_view(entrant).zone, Zone::Battlefield);
+    }
+}
