@@ -10931,6 +10931,13 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::GrantFaceDownSearchResultPlay => {
+                    if let Some(object) = self.exiled_search_result()
+                        && self.exiled_face_down(object)
+                    {
+                        self.grant_face_down_exile_play(object, &[item.controller], false);
+                    }
+                }
                 Instruction::PutExiledSearchResultInHand => {
                     if let Some(object) = self.exiled_search_result() {
                         self.move_object(object.card, Zone::Hand);
@@ -14338,10 +14345,16 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
-                Instruction::RemoveCounter { subject, kind } => {
+                Instruction::RemoveCounter { subject, kind }
+                | Instruction::RemoveCountersOfKind { subject, kind, .. } => {
+                    let requested = match instruction {
+                        Instruction::RemoveCountersOfKind { amount, .. } => u64::from(amount),
+                        _ => 1,
+                    };
                     for id in self.keyword_subjects(&item, subject) {
-                        if self.on_battlefield(id) && self.counter_count(id, kind) > 0 {
-                            self.pay_counters(id, &Counters::of(kind, 1));
+                        if self.on_battlefield(id) {
+                            let removed = requested.min(self.counter_count(id, kind));
+                            self.pay_counters(id, &Counters::of(kind, removed));
                         }
                     }
                 }

@@ -895,9 +895,10 @@ fn live_battle_protector_branches_on_the_ability_controller_and_current_protecto
                     predicate: LiveTargetPredicate::BattleProtectedByOpponent,
                     skip: 2,
                 },
-                Instruction::RemoveCounter {
+                Instruction::RemoveCountersOfKind {
                     subject: Subject::Targets,
                     kind: CounterKind::Defense,
+                    amount: 3,
                 },
                 Instruction::Skip(1),
                 Instruction::PutCounters {
@@ -935,7 +936,7 @@ fn live_battle_protector_branches_on_the_ability_controller_and_current_protecto
     assert!(game.object_view(source).tapped);
     let mut changed = game.clone();
     settle(&mut game);
-    assert_eq!(game.counter_count(battle, CounterKind::Defense), 3);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 1);
 
     changed.change_controller(exact, opponent);
     changed.state_based_actions();

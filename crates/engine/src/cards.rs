@@ -5281,6 +5281,8 @@ pub enum Instruction {
     CaptureSearchResult,
     /// May immediately cast one spell from the exact exiled search result.
     CastExiledSearchResultFreeUpTo(u64),
+    /// Permit ordinary plays of the exact face-down search result while it stays exiled.
+    GrantFaceDownSearchResultPlay,
     /// Put the exact search result into its owner's hand if still exiled.
     PutExiledSearchResultInHand,
     IfSearchPutInHand {
@@ -6084,6 +6086,12 @@ pub enum Instruction {
     RemoveCounter {
         subject: Subject,
         kind: CounterKind,
+    },
+    /// Remove up to the printed amount of this counter kind from each exact subject.
+    RemoveCountersOfKind {
+        subject: Subject,
+        kind: CounterKind,
+        amount: u16,
     },
     SnapshotDoubleCreatures(CreatureFilter),
     PutCounters {
