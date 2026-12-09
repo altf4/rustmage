@@ -1363,7 +1363,7 @@ fn baral_offers_a_cheaper_shared_spell_or_creates_ragavan() {
     let different = put(&mut game, p, "Divination", Zone::Hand);
     cast(&mut game, first, Some(Target::Player(p.other())));
     pass_pair(&mut game);
-    let action = |card| Action::CastExiledDuringResolution {
+    let action = |card| Action::CastFreeDuringResolution {
         object: game.object_ref(card),
         face: CastFace::Normal,
     };
@@ -1836,6 +1836,7 @@ fn rankle_chooses_all_three_and_amplifies_later_player_and_battle_damage() {
             combat: false,
         },
     ]);
+    assert!(!game.advance_replacements(false));
     assert_eq!(game.state.players[p.other().index()].life, 15);
     assert_eq!(game.counter_count(battle, CounterKind::Defense), 3);
 }
