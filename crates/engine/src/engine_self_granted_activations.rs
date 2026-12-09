@@ -59,10 +59,11 @@ impl Game {
                 || !query.self_grant_available(row.recipient, row.timestamp)
                 || !self.activation_guard_available(rules.guard, card, actor)
                 || !Self::object_activation_available_with_kinds(
+                    self,
+                    card,
                     &ready_object,
                     self.counter_amounts(card),
                     self.current_kinds(card),
-                    || CharacteristicWorld::activation_keywords(self, card),
                     self.state.players[actor.index()].life,
                     &readiness,
                     usize::from(ability),

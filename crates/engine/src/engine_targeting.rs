@@ -465,6 +465,10 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        EffectChoiceKind::DiscardXCards(None) => {
+                            let count = std::num::NonZeroU32::new(self.item.x?)?;
+                            cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
+                        }
                         EffectChoiceKind::TapXPermanents => {
                             let amount = self.item.x.filter(|&amount| amount != 0)?;
                             cost.kind = EffectChoiceKind::TapPermanents(amount);
@@ -3039,7 +3043,8 @@ impl Game {
                         u128::from(world.mana_value(id))
                             <= self.state.players[controller.index()].life_gained_this_turn
                     }
-                    TargetPredicate::ManaValueLessThanSourcePower => {
+                    TargetPredicate::ManaValueLessThanSourcePower
+                    | TargetPredicate::ManaValueAtMostSourcePower => {
                         let power = if lookup(source.card).is_some_and(|object| {
                             object.zone == Zone::Battlefield
                                 && world.reference(source.card) == source
@@ -3050,7 +3055,12 @@ impl Game {
                                 .and_then(|facts| facts.source_quantities)
                                 .and_then(|facts| facts.power)
                         };
-                        power.is_some_and(|power| i128::from(world.mana_value(id)) < power)
+                        let value = i128::from(world.mana_value(id));
+                        if *predicate == TargetPredicate::ManaValueAtMostSourcePower {
+                            value <= power.unwrap_or(0)
+                        } else {
+                            power.is_some_and(|power| value < power)
+                        }
                     }
                     TargetPredicate::ManaValueLessThanSourceCounter(kind) => {
                         let count = if lookup(source.card)
@@ -3217,6 +3227,7 @@ impl Game {
                 };
                 // CR 702.16k uses the spell or ability controller when targeting.
                 allowed
+                    && !self.player_protected_from_everything(player)
                     && (player == controller
                         || (!self.player_has_hexproof(player)
                             && ability_world::player_protection_source(world, player).is_none()))
@@ -3662,6 +3673,7 @@ impl Game {
             discard_event: None,
             draw_event: None,
             life_event: None,
+            scried_to_bottom: None,
             source_counter_payment: None,
             loyalty_counters_paid: 0,
             exiled_symbol_cards: None,
@@ -3868,7 +3880,10 @@ impl Game {
             // Public knowledge persists until this incarnation leaves the hand.
             self.remember_public_hand(source.object);
         }
-        if item.cast.is_some_and(|cast| cast.face == CastFace::Back) {
+        if item
+            .cast
+            .is_some_and(|cast| matches!(cast.face, CastFace::Back | CastFace::Prototype))
+        {
             self.state.objects[source.id as usize].card = source.card;
         }
         // A copied card becomes a genuine token when its permanent spell resolves.

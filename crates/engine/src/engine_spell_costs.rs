@@ -44,6 +44,11 @@ impl Game {
 
         let kinds = self.spell_face_kinds_for(actor, self.object_ref(card), definition);
         let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
+        let mut total = if self.state.active == actor {
+            0
+        } else {
+            u64::from(definition.off_turn_spell_surcharge())
+        };
         // A creature cast from neither taxed zone needs a chosen-type tax
         // to have any applicable generic increase.
         if !graveyard_or_exile
@@ -54,9 +59,8 @@ impl Game {
                 })
             })
         {
-            return 0;
+            return total;
         }
-        let mut total = 0u64;
         let mut query = None;
         for &id in &self.state.static_sources {
             if !self.on_battlefield(id) {
@@ -631,7 +635,11 @@ impl Game {
             && self.affinity_grants(actor, definition) == 0
         {
             return SpellCostReduction {
-                generic: self.turn_spell_reduction(actor, definition, definition.kind_mask()),
+                generic: self.turn_spell_reduction(
+                    actor,
+                    definition,
+                    self.spell_face_kinds(self.object_ref(id), definition),
+                ),
                 ..SpellCostReduction::default()
             };
         }
@@ -691,6 +699,9 @@ impl Game {
                             },
                             |subtype| subtypes.has(definition, subtype),
                         )
+                }
+                CastFilter::CreaturePowerAtLeast(minimum) => {
+                    kinds & 1 != 0 && stats(id).power >= i128::from(minimum)
                 }
                 CastFilter::CreatureToughnessGreaterThanPower => {
                     definition.is_creature() && {
@@ -871,7 +882,10 @@ impl Game {
         }
         for &source in &self.state.static_sources {
             let object = world.object(source);
-            if object.zone != Zone::Battlefield || object.controller != actor {
+            if object.controller != actor
+                || !(object.zone == Zone::Battlefield
+                    || object.zone == Zone::Command && object.card.is_emblem())
+            {
                 continue;
             }
             for (index, rule) in object.card.cost_reductions().iter().enumerate() {

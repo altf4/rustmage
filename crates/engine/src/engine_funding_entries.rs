@@ -514,7 +514,7 @@ impl FundingState<'_> {
                     && object.class_level >= level
             }
             StepGuard::UnsolvedLifeGainedAtLeast(n) => {
-                !self.game.case_solved(source) && state.life_gained_this_turn >= n
+                !self.game.case_solved(source) && self.life_gained[player.index()] >= n
             }
             StepGuard::SourceUnsolved(condition) => {
                 case::is_live(self, source)
@@ -565,12 +565,16 @@ impl FundingState<'_> {
             StepGuard::PlayedFromOutsideOwnHandThisTurn => {
                 state.turn_facts.played_from_outside_own_hand
             }
+            StepGuard::NoCardPlayedFromExileThisTurn => !state.turn_facts.played_card_from_exile,
+            StepGuard::CastNoncreatureSpellThisTurn => {
+                state.turn_facts.noncreature_spell_kinds != 0
+            }
             StepGuard::NoSpellCastFromOwnHandThisTurn => !state.turn_facts.cast_spell_from_own_hand,
             StepGuard::CastManaValueAtLeastFourThisTurn => {
                 state.turn_facts.cast_mana_value_at_least_four
             }
             StepGuard::AttachedControllerTurn => {
-                steps::attached_controller_turn(self, source, self.active)
+                steps::attached_to_player_permanent(self, source, self.active)
             }
             StepGuard::AttachedCreatureHasToxic => {
                 steps::attached_creature_has_toxic(self, source, movement.attachment)
@@ -619,8 +623,21 @@ impl FundingState<'_> {
             StepGuard::ControlsGreatestCreaturePower => {
                 self.controls_greatest_creature_power(player)
             }
-            StepGuard::OwnSourceAndNamedCreature(partner) => {
-                meld::owns_source_and_named_creature(self, source, player, partner.name())
+            StepGuard::OwnSourceAndNamedCreature(partner) => meld::owns_source_and_named_partner(
+                self,
+                source,
+                player,
+                partner.name(),
+                crate::cards::MeldCondition::OwnedPair(PermanentType::Creature),
+            ),
+            StepGuard::OwnSourceAndNamedPermanent { partner, kind } => {
+                meld::owns_source_and_named_partner(
+                    self,
+                    source,
+                    player,
+                    partner.name(),
+                    crate::cards::MeldCondition::OwnedPair(kind),
+                )
             }
             StepGuard::OpponentControlsMoreCreatures => {
                 let creatures = |p| {
@@ -838,6 +855,7 @@ impl FundingState<'_> {
                     );
                     continue;
                 }
+                EntryCounterAmount::CastPayment(quantity) => quantity.counters(m.cast_payment),
                 EntryCounterAmount::ManaSpent => m
                     .cast_payment
                     .map_or(0, |mana| mana.into_iter().map(u64::from).sum()),
@@ -936,7 +954,10 @@ impl FundingState<'_> {
                 .count()
         };
         match m.intrinsic_entry_tapped() {
-            EntryTapped::Never | EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_) => false,
+            EntryTapped::Never
+            | EntryTapped::PayLife(_)
+            | EntryTapped::UnlessBehold(_)
+            | EntryTapped::UnlessRevealOrControlSubtype(_) => false,
             EntryTapped::Always => true,
             EntryTapped::ChosenXAtMost(n) => m.x <= n,
             EntryTapped::OpponentsTurn => owner != self.active,
@@ -963,6 +984,10 @@ impl FundingState<'_> {
                             || self.subtypes(r.id).has(r.object.card, second))
                 })
             }
+            EntryTapped::UnlessControlsLegendaryCreatureOfColor(color) => !self
+                .resources
+                .iter()
+                .any(|r| entry_tap::qualifying_legendary_creature(self, r.id, owner, color)),
             EntryTapped::UnlessControlsSubtype(subtype) => !self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
                     && r.object.controller == owner
@@ -1041,8 +1066,7 @@ impl FundingState<'_> {
                     }))
             })
             .collect::<Vec<_>>();
-        if effects.is_empty() && !matches!(m.intrinsic_entry_tapped(), EntryTapped::UnlessBehold(_))
-        {
+        if effects.is_empty() && entry_tap::reveal_effect(m.intrinsic_entry_tapped()).is_none() {
             m.tapped |= self.entry_tapped(m) || !tapped.is_empty();
             return effects;
         }
@@ -1068,12 +1092,12 @@ impl FundingState<'_> {
             });
         }
         if m.face_down.is_none()
-            && let EntryTapped::UnlessBehold(subtype) = m.intrinsic_entry_tapped()
+            && let Some(kind) = entry_tap::reveal_effect(m.intrinsic_entry_tapped())
         {
             effects.push(entry_tap::EntryTapEffect {
                 source: m.before.reference,
                 intrinsic: true,
-                kind: entry_tap::EntryTapKind::Behold(subtype),
+                kind,
             });
         }
         effects
@@ -1122,6 +1146,9 @@ impl FundingState<'_> {
                 {
                     m.choose_projected_battle_protector(view.kinds, view.has_subtype("Siege"));
                 }
+                m.qualify_effect_counter(self, |m| {
+                    self.preview_entry_view(&m.replacement_preview())
+                });
                 m.counters = self.entry_counters(m);
                 if m.destination == Zone::Battlefield {
                     let effects = self.initialize_entry_tap(m);
@@ -1130,7 +1157,7 @@ impl FundingState<'_> {
                             index,
                             effects,
                             payment: None,
-                            behold: None,
+                            reveal: None,
                         });
                     }
                 }
@@ -1161,26 +1188,16 @@ impl FundingState<'_> {
             }
             return false;
         }
-        if let Some(subtype) = event.behold {
-            let excluded = moves
-                .iter()
-                .filter(|m| m.destination == Zone::Battlefield && !m.skipped)
-                .map(|m| m.before.reference)
-                .collect::<Vec<_>>();
-            let candidates = hand_choices::behold_candidates(
-                self,
-                moves[event.index].controller,
-                subtype,
-                &excluded,
-            );
+        if let Some(rule) = event.reveal {
+            let (candidates, already_controls) = rule.options(self, &moves[event.index], &moves);
             for pay in [false, true] {
                 if pay && candidates.is_empty() {
                     continue;
                 }
                 let mut next = moves.clone();
-                next[event.index].tapped |= !pay;
+                next[event.index].tapped |= !pay && !already_controls;
                 let mut events = taps.clone();
-                events[at].behold = None;
+                events[at].reveal = None;
                 if self.visit_entry_taps(next, events, at, actual, emit) {
                     return true;
                 }
@@ -1219,7 +1236,12 @@ impl FundingState<'_> {
                 entry_tap::EntryTapKind::Tapped => next[event.index].tapped = true,
                 entry_tap::EntryTapKind::Untapped => next[event.index].tapped = false,
                 entry_tap::EntryTapKind::PayLife(n) => events[at].payment = Some(n),
-                entry_tap::EntryTapKind::Behold(subtype) => events[at].behold = Some(subtype),
+                entry_tap::EntryTapKind::Behold(s) => {
+                    events[at].reveal = Some(entry_tap::EntryReveal::Behold(s))
+                }
+                entry_tap::EntryTapKind::RevealOrControl(s) => {
+                    events[at].reveal = Some(entry_tap::EntryReveal::RevealOrControl(s))
+                }
             }
             if self.visit_entry_taps(next, events, at, actual, emit) {
                 return true;
@@ -1282,7 +1304,10 @@ impl FundingState<'_> {
             }
         }
         let amount = life_loss::replacement_amount(self, player, amount);
-        self.life_lost[player.index()] |= amount > 0;
+        let lost = &mut self.life_lost[player.index()];
+        *lost = lost
+            .checked_add(amount as u128)
+            .capacity("life lost this turn representation exhausted");
         if player == self.actor {
             self.life -= amount
         } else {
@@ -2736,10 +2761,15 @@ impl Game {
             }
             Some(Action::ChooseEntryBehold { object }) => {
                 let event = &mut batch.tap_events[batch.tap_next];
-                if event.behold.take().is_none() {
+                let Some(rule) = event.reveal.take() else {
+                    return false;
+                };
+                let (options, already_controls) =
+                    rule.options(&world, &batch.moves[event.index], &batch.moves);
+                if object.is_some_and(|object| !options.contains(&object)) {
                     return false;
                 }
-                if object.is_none() {
+                if object.is_none() && !already_controls {
                     batch.moves[event.index].tapped = true;
                 }
             }
@@ -2757,7 +2787,12 @@ impl Game {
                     entry_tap::EntryTapKind::Tapped => batch.moves[event.index].tapped = true,
                     entry_tap::EntryTapKind::Untapped => batch.moves[event.index].tapped = false,
                     entry_tap::EntryTapKind::PayLife(cost) => event.payment = Some(cost),
-                    entry_tap::EntryTapKind::Behold(subtype) => event.behold = Some(subtype),
+                    entry_tap::EntryTapKind::Behold(s) => {
+                        event.reveal = Some(entry_tap::EntryReveal::Behold(s))
+                    }
+                    entry_tap::EntryTapKind::RevealOrControl(s) => {
+                        event.reveal = Some(entry_tap::EntryReveal::RevealOrControl(s))
+                    }
                 }
             }
             Some(Action::ChooseEntryTimestamp { object }) => {
@@ -2907,12 +2942,26 @@ impl<'g> FundingState<'g> {
             return false;
         }
         let counter_followup = definition.and_then(|(definition, index)| {
-            let followup = definition.activation(index).mana_counter_followup()?;
+            let followup = definition.activation(index).mana_followup()?;
             let source = step.output.as_ref().map_or_else(
                 || self.reference(self.resources[step.resource].id),
                 |output| output.instance.source,
             );
-            Some((source, followup))
+            let cost = definition.activation(index).cost;
+            let last_known = (matches!(followup, ManaFollowup::DamageController(_))
+                && (cost.sacrifice || cost.exile_self || step.external.is_some()))
+            .then(|| {
+                let view = characteristic_query::CharacteristicQuery::in_world(self)
+                    .object_view(source.card);
+                DamageSource {
+                    facts: DamageFacts::from_view(&view),
+                    object: source.card,
+                    reference: source,
+                    controller: view.controller,
+                    keywords: view.keywords,
+                }
+            });
+            Some((source, followup, last_known))
         });
         if source_counter_cost.is_none()
             && step.external.is_none()
@@ -2947,7 +2996,7 @@ impl<'g> FundingState<'g> {
                 && next.completed_mana_fits(replaced, bonus.total)
             {
                 next.add_funding_output(step, &bonus, replaced);
-                return next.visit_mana_counter_followup(counter_followup, emit);
+                return next.visit_mana_followup(counter_followup, emit);
             }
             return next.visit_output(step, &receipt, counter_followup, goal, emit);
         }

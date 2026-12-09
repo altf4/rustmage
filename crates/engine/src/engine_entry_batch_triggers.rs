@@ -331,6 +331,10 @@ impl Game {
             EntryPredicate::CreatureWithCounter(kind) => {
                 entered.is_creature() && entered.counters.get(kind) != 0
             }
+            EntryPredicate::CreaturePowerEqualsToughness => {
+                entered.is_creature() && entered.power == entered.toughness
+            }
+            EntryPredicate::NonbasicLand => entered.kinds & 2 != 0 && !entered.card.is_basic_land(),
             EntryPredicate::CreatureToughnessGreaterThanPower => {
                 entered.is_creature() && entered.toughness > entered.power
             }
@@ -352,6 +356,9 @@ impl Game {
             }
             EntryPredicate::ArtifactManaValueAtLeast(minimum) => {
                 entered.kinds & 16 != 0 && self.object_mana_value(entered.id) >= u64::from(minimum)
+            }
+            EntryPredicate::CreatureManaValueAtMost(maximum) => {
+                entered.is_creature() && self.object_mana_value(entered.id) <= u64::from(maximum)
             }
             EntryPredicate::CreatureManaValueAtLeast(minimum) => {
                 entered.is_creature() && self.object_mana_value(entered.id) >= u64::from(minimum)

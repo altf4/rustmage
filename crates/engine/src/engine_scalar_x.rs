@@ -324,11 +324,13 @@ impl Game {
         let source = a.item.source.expect("activation source");
         let definition = source.card.activation(ability);
         let minimum = definition.minimum_x();
-        let tap_x = definition.tap_x_cost();
+        let counted_objects = definition.counted_object_x_cost();
         let fundable = |value: u32| {
             let mut probe = a.clone();
             probe.item.x = Some(value);
-            if tap_x && !self.item_targets_available(&probe.item, self.target_spec(&probe.item)) {
+            if counted_objects
+                && !self.item_targets_available(&probe.item, self.target_spec(&probe.item))
+            {
                 return false;
             }
             probe
@@ -338,9 +340,9 @@ impl Game {
         if !fundable(minimum) {
             return Vec::new();
         }
-        // Every possible tap contributor corresponds to a distinct object,
+        // Each contributor to a grouped tap or discard cost is a distinct object,
         // including cards that could enter during an intervening mana ability.
-        let upper = if tap_x {
+        let upper = if counted_objects {
             u32::try_from(self.state.objects.len()).unwrap_or(u32::MAX)
         } else {
             u32::MAX
@@ -554,6 +556,19 @@ impl Game {
                     })
                     .unwrap_or(0)
             }
+            AmountValue::TargetPermanentManaValue(group) => item
+                .targets
+                .iter()
+                .find_map(|&bound| {
+                    let Target::Card(id) = bound.target else {
+                        return None;
+                    };
+                    (bound.group == group
+                        && self.on_battlefield(id)
+                        && self.same_target_object(bound))
+                    .then(|| u128::from(self.object_mana_value(id)))
+                })
+                .unwrap_or(0),
             AmountValue::TargetDamagedThisTurn(group) => {
                 u128::from(item.targets.iter().any(|&bound| {
                     bound.group == group
@@ -610,6 +625,9 @@ impl Game {
                     0
                 }
             }),
+            AmountValue::ManaSpentOfColor(color) => {
+                u128::from(self.item_cast_payment(item)[color.index()])
+            }
             AmountValue::ManaSpent => u128::from(
                 self.item_cast_payment(item)
                     .into_iter()
@@ -755,9 +773,9 @@ impl Game {
             }
             AmountValue::TargetCreaturePower => {
                 let r = self.state.resolving.as_ref().unwrap();
-                r.target_card_facts
-                    .as_ref()
-                    .and_then(|facts| facts.iter().find(|f| f.group == r.target_group))
+                r.target_card_facts()
+                    .iter()
+                    .find(|f| f.group == r.target_group)
                     .map_or(0, |f| f.power.max(0) as u128)
             }
             AmountValue::EnteringCreaturePower => self
@@ -844,6 +862,15 @@ impl Game {
                         .expect("saved damage event"),
                 }
             }
+            AmountValue::DamageDealtThisWay => {
+                self.state
+                    .resolving
+                    .as_ref()
+                    .filter(|r| r.item.id == item.id)
+                    .and_then(|r| r.facts.as_ref()?.damage.as_ref())
+                    .expect("damage quantity requires a preceding damage receipt")
+                    .amount
+            }
             AmountValue::PreventedDamageAmount => {
                 let Some(EventObjectFacts::DamagePrevented { amount }) =
                     item.event_object.as_deref().map(|event| &event.facts)
@@ -882,17 +909,7 @@ impl Game {
             }
             AmountValue::DeclaredAttackerCount => item.declared_attacker_count(),
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
-            AmountValue::SourcePower => item.source.map_or(0, |source| {
-                if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object {
-                    self.stats(source.id).power.max(0) as u128
-                } else {
-                    item.source_quantity_lki
-                        .as_ref()
-                        .and_then(|facts| facts.power)
-                        .unwrap_or(source.facts.power)
-                        .max(0) as u128
-                }
-            }),
+            AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
             AmountValue::LifeEventAmount => {
                 item.life_event.expect("saved life event").amount.max(0) as u128
             }

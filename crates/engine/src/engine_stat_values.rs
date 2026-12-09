@@ -3,6 +3,24 @@ use super::*;
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn nonbasic_lands_in_world<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    relation: CastRelation,
+) -> usize {
+    (0..world.game().state.objects.len())
+        .map(|id| id as CardId)
+        .filter(|&id| {
+            let object = world.object(id);
+            object.zone == Zone::Battlefield
+                && relation.matches(player, object.controller)
+                && world.kinds(id) & 2 != 0
+                && !world.definition(id).is_basic_land()
+        })
+        .count()
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn count_object_matches(
         filter: CountFilter,
@@ -498,7 +516,7 @@ impl Game {
                 i128::from(world.zone_change_turn_history().artifact_permanent_arrivals)
             }
             StatValue::DistinctControlledDamageSourcesThisTurn => {
-                self.distinct_damage_sources_this_turn(owner) as i128
+                world.damage_turn(owner).sources.len() as i128
             }
             StatValue::OwnExiledAdventurerCard => i128::from(objects().any(|(id, object)| {
                 object.zone == Zone::Exile
@@ -524,6 +542,9 @@ impl Game {
                     owner,
                     objects().map(|(_, object)| object),
                 ) as i128
+            }
+            StatValue::AttachedToYourPermanent => {
+                i128::from(steps::attached_to_player_permanent(world, source, owner))
             }
             StatValue::ControllerTurn => i128::from(self.state.active == owner),
             StatValue::ControllerEndStep => {
@@ -723,17 +744,14 @@ impl Game {
                 unreachable!("attacker stats use the effective world")
             }
             StatValue::CreaturesDiedThisTurn => i128::from(self.state.creatures_died_this_turn),
-            StatValue::LifeGainOccurredThisTurn => {
-                i128::from(self.state.players[owner.index()].life_gained_this_turn > 0)
-            }
+            StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
             StatValue::OpponentNoncombatDamageThisTurn => {
-                i128::from(self.state.players[owner.other().index()].noncombat_damage_this_turn)
+                i128::from(world.damage_turn(owner.other()).received_noncombat)
             }
-            StatValue::NoncombatDamageDealtByColorThisTurn(color) => i128::try_from(
-                self.state.players[owner.index()].noncombat_damage_dealt_by_color_this_turn
-                    [color.index()],
-            )
-            .capacity("noncombat damage history representation exhausted"),
+            StatValue::NoncombatDamageDealtByColorThisTurn(color) => {
+                i128::try_from(world.damage_turn(owner).dealt_by_color[color.index()])
+                    .capacity("noncombat damage history representation exhausted")
+            }
             StatValue::LinkedExileCardTypes => {
                 let mut mask = 0u16;
                 let origin = world.ability_origin(source.card);
@@ -782,13 +800,14 @@ impl Game {
             }
             StatValue::CraftMaterialPower => self.craft_material_power(world, source),
             StatValue::LifeLostThisTurn => i128::from(life_lost),
-            StatValue::LifeGainedThisTurn => {
-                i128::try_from(self.state.players[owner.index()].life_gained_this_turn)
-                    .capacity("life gain count representation exhausted")
-            }
+            StatValue::LifeGainedThisTurn => i128::try_from(world.life_gained_amount(owner))
+                .capacity("life gain count representation exhausted"),
             StatValue::ControllerLife => life,
             StatValue::ControllerHasMostLife => i128::from(life >= opponent_life),
             StatValue::ControllerSpeed => i128::from(self.state.players[owner.index()].speed),
+            StatValue::NonbasicLands(relation) => {
+                nonbasic_lands_in_world(world, owner, relation) as i128
+            }
             StatValue::OpponentControlsMoreLands => {
                 let mut counts = [0usize; 2];
                 for (id, object) in objects() {
@@ -837,14 +856,24 @@ impl Game {
                     .count(),
             )
             .capacity("stat count exhausted"),
-            StatValue::Count(filter) => i128::try_from(
-                objects()
-                    .filter(|&(id, o)| {
-                        Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+            StatValue::Count(filter) | StatValue::OwnTurnCountAtLeast { filter, .. } => {
+                let threshold = if let StatValue::OwnTurnCountAtLeast { minimum, .. } = value {
+                    if self.state.active != owner {
+                        return 0;
+                    }
+                    usize::from(minimum)
+                } else {
+                    0
+                };
+                let count = objects()
+                    .filter(|&(id, object)| {
+                        Self::count_object_matches(
+                            filter, source, owner, id, object, subtypes, kinds,
+                        )
                     })
-                    .count(),
-            )
-            .capacity("stat count exhausted"),
+                    .count();
+                if count >= threshold { count as i128 } else { 0 }
+            }
             StatValue::LargestControlledCreatureTypeGroup => {
                 let mut counts = [0usize; crate::cards::CREATURE_TYPES.len()];
                 for (id, object) in objects().filter(|&(id, object)| {
@@ -1039,17 +1068,7 @@ impl Game {
         }
     }
     pub(super) fn nonbasic_land_count(&self, controller: Player) -> usize {
-        self.state
-            .objects
-            .iter()
-            .enumerate()
-            .filter(|(id, object)| {
-                object.zone == Zone::Battlefield
-                    && object.controller == controller
-                    && self.current_kinds(*id as CardId) & 2 != 0
-                    && !object.card.is_basic_land()
-            })
-            .count()
+        nonbasic_lands_in_world(self, controller, CastRelation::You)
     }
 
     pub(super) fn amount_value(
@@ -1182,6 +1201,7 @@ impl Game {
             AmountValue::PaidSourceCounterQuantity(_)
             | AmountValue::TargetPlayerHandSize
             | AmountValue::TargetPlayerCounterDeficit { .. }
+            | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::TargetPlayerCreatureCount
@@ -1199,6 +1219,7 @@ impl Game {
             | AmountValue::ChosenX
             | AmountValue::ReflexiveSubjectCount
             | AmountValue::ReflexiveTargetLimit
+            | AmountValue::ManaSpentOfColor(_)
             | AmountValue::ManaSpent
             | AmountValue::CastCardTypeCount
             | AmountValue::CastSpellManaValue
@@ -1232,6 +1253,7 @@ impl Game {
             | AmountValue::DiscardEventAmount
             | AmountValue::DiscardedCardManaValue
             | AmountValue::DamageEventAmount
+            | AmountValue::DamageDealtThisWay
             | AmountValue::PreventedDamageAmount
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount

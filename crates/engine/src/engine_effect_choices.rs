@@ -2,6 +2,12 @@
 use super::*;
 use crate::cards::TransformationFilter;
 use ability_world::CharacteristicWorld;
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct FilteredHandEntry {
+    filter: crate::SearchFilter,
+    haste_and_sacrifice: bool,
+}
 /// The chosen quantity and exact recipients survive interruptible draws.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -41,7 +47,7 @@ pub(super) struct EffectChoice {
     pub discard_mana_value_life: Option<Player>,
     pub hand_defender: Option<CombatDefender>,
     pub entry_life_bonus: Option<(&'static str, u16)>,
-    pub hand_entry_filter: Option<crate::SearchFilter>,
+    hand_entry_filter: Option<FilteredHandEntry>,
     pub equipment_recipient: Option<ObjectRef>,
     pub blight_copy_attacking: bool,
 }
@@ -441,6 +447,7 @@ impl Game {
             owner,
             name,
             maximum,
+            ..
         } = choice.kind.payment_kind()
         {
             return choice.selected[player.index()].len() < usize::from(maximum)
@@ -459,13 +466,14 @@ impl Game {
                 && crate::card_names::same_name(o.card.name(), name)
                 && !choice.selected[player.index()].contains(&object);
         }
-        if let EffectChoiceKind::MeldPartner(pair) = choice.kind {
+        if let Some((pair, condition)) = meld::selected_pair(choice.kind) {
             return meld::matching_partner(
                 self,
                 choice.source,
                 object,
                 player,
                 pair.partner.name(),
+                condition,
             ) && !choice.selected[player.index()].contains(&object);
         }
         if choice.kind == EffectChoiceKind::ReturnManifestGraveyardToHand {
@@ -631,6 +639,28 @@ impl Game {
                 && selected.len() < maximum as usize
                 && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent);
         }
+        if let EffectChoiceKind::ReturnDiscardedByManaValue {
+            kinds,
+            minimum,
+            maximum,
+        } = choice.kind
+        {
+            let value = self.object_mana_value(object.card);
+            return self.object_ref(object.card) == object
+                && matches!(o.zone, Zone::Graveyard | Zone::Exile | Zone::Command)
+                && !self.exiled_face_down(object)
+                && self.current_kinds(object.card) & kinds != 0
+                && (u64::from(minimum)..=u64::from(maximum)).contains(&value)
+                && self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .and_then(|r| r.remembered_objects.as_ref())
+                    .is_some_and(|cards| cards.contains(&object))
+                && choice.selected[player.index()]
+                    .last()
+                    .is_none_or(|last| self.object_mana_value(last.card) < value);
+        }
         if choice.kind == EffectChoiceKind::ReturnRememberedCreature {
             return o.zone == Zone::Graveyard
                 && o.is_card()
@@ -713,7 +743,7 @@ impl Game {
                 | EffectChoiceKind::HandLand { .. }
         );
         let entitled_player = if hand_choice { o.owner } else { o.controller };
-        if entitled_player != player
+        if (entitled_player != player && choice.kind != EffectChoiceKind::RememberAnyPermanents)
             || self.object_ref(object.card) != object
             || choice.selected[player.index()].contains(&object)
         {
@@ -784,8 +814,8 @@ impl Game {
                     EffectChoiceKind::HandPermanent { maximum, .. } => {
                         o.card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 256) != 0
                             && o.card.fixed_mana_value() <= maximum
-                            && choice.hand_entry_filter.is_none_or(|filter| {
-                                self.card_search_filter_matches(filter, player, object.card)
+                            && choice.hand_entry_filter.is_none_or(|entry| {
+                                self.card_search_filter_matches(entry.filter, player, object.card)
                                     && self.hand_entry_payment_legal(player, object)
                             })
                     }
@@ -928,6 +958,7 @@ impl Game {
         players: PlayerSet,
         bonus: u16,
         required_all: bool,
+        limit: Option<usize>,
     ) -> bool {
         let mut participants = [false; 2];
         for player in self.program_players(players, item) {
@@ -962,7 +993,7 @@ impl Game {
                 players: participants,
                 finished: [false; 2],
                 bonus,
-                limit: None,
+                limit,
             }),
             kind: EffectChoiceKind::Discard,
             filter: evidence::cost(0).filter,
@@ -983,22 +1014,6 @@ impl Game {
             equipment_recipient: None,
             blight_copy_attacking: false,
         }));
-        self.advance_effect_choice()
-    }
-    pub(super) fn start_discard_up_to_one_draw(&mut self, item: &SpellView) -> bool {
-        self.start_discard_up_to_draw(item, 1)
-    }
-    pub(super) fn start_discard_up_to_draw(&mut self, item: &SpellView, maximum: u16) -> bool {
-        self.start_discard_any_draw(item, PlayerSet::Controller, 0, false);
-        if let Some(choice) = self
-            .state
-            .resolving
-            .as_mut()
-            .and_then(|r| r.choice.as_mut())
-            && let Some(draw) = &mut choice.discard_draw
-        {
-            draw.limit = Some(usize::from(maximum));
-        }
         self.advance_effect_choice()
     }
     pub(super) fn start_greatest_power_choice(&mut self, item: &SpellView) -> bool {
@@ -1152,6 +1167,7 @@ impl Game {
         item: &SpellView,
         filter: crate::SearchFilter,
         skip: usize,
+        haste_and_sacrifice: bool,
     ) -> bool {
         // HandPermanent always retains its private optional phase even when empty.
         // Eligibility never changes the public phase or mandatory choice quota.
@@ -1170,7 +1186,10 @@ impl Game {
         );
         let resolution = self.state.resolving.as_mut().unwrap();
         let choice = resolution.choice.as_mut().expect("private hand phase");
-        choice.hand_entry_filter = Some(filter);
+        choice.hand_entry_filter = Some(FilteredHandEntry {
+            filter,
+            haste_and_sacrifice,
+        });
         choice.skip_to = Some(resolution.pc.checked_add(skip).expect("program offset"));
         assert!(choice.skip_to.unwrap() <= resolution.program.len());
         pending
@@ -1218,7 +1237,7 @@ impl Game {
                 None,
             )
     }
-    pub(super) fn finish_hand_creatures(&mut self) {
+    pub(super) fn enter_selected_cards(&mut self) {
         let resolution = self.state.resolving.as_mut().unwrap();
         let player = resolution.item.controller;
         let choice = resolution.choice.take().unwrap();
@@ -1926,16 +1945,19 @@ impl Game {
                 PlayerSet::Controller | PlayerSet::Opponent
             ));
         }
-        if let EffectChoiceKind::RememberPermanents {
-            require_battlefield_source,
-        } = kind
-        {
+        if matches!(
+            kind,
+            EffectChoiceKind::RememberPermanents { .. } | EffectChoiceKind::RememberAnyPermanents
+        ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
-            if require_battlefield_source
-                && !item.source.is_some_and(|source| {
-                    self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
-                })
-            {
+            if matches!(
+                kind,
+                EffectChoiceKind::RememberPermanents {
+                    require_battlefield_source: true
+                }
+            ) && !item.source.is_some_and(|source| {
+                self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
+            }) {
                 self.state.resolving.as_mut().unwrap().pc += optional_skip.unwrap_or(0);
                 return false;
             }
@@ -2494,7 +2516,7 @@ impl Game {
         if let EffectChoiceKind::HandCreatures { maximum } = choice.kind {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[player.index()].len() >= usize::from(maximum) {
-                self.finish_hand_creatures();
+                self.enter_selected_cards();
                 return false;
             }
             self.state.pending = Pending::EffectChoice { player };
@@ -2805,7 +2827,10 @@ impl Game {
             if matches!(
                 choice.kind.payment_kind(),
                 EffectChoiceKind::HandCreatureHasteSacrifice { .. }
-            ) {
+            ) || choice
+                .hand_entry_filter
+                .is_some_and(|entry| entry.haste_and_sacrifice)
+            {
                 let item = self.state.resolving.as_ref().unwrap().item.clone();
                 movement.keywords_after = Some((choice.source, Keywords::HASTE));
                 movement.keywords_after_permanent = true;
@@ -2866,7 +2891,10 @@ impl Game {
             }
             return false;
         }
-        if matches!(choice.kind, EffectChoiceKind::RememberPermanents { .. }) {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::RememberPermanents { .. } | EffectChoiceKind::RememberAnyPermanents
+        ) {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
             selected.sort_unstable();
             self.state.resolving.as_mut().unwrap().remembered_objects =
@@ -3072,10 +3100,10 @@ impl Game {
             }
             return false;
         }
-        if let EffectChoiceKind::MeldPartner(pair) = choice.kind {
+        if let Some((pair, condition)) = meld::selected_pair(choice.kind) {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             let partner = choice.selected[player.index()].first().copied();
-            self.meld_chosen_pair(player, choice.source, partner, pair);
+            self.meld_chosen_pair(player, choice.source, partner, pair, condition);
             return false;
         }
         if let EffectChoiceKind::CountersOnTarget { kind, amount, .. } = choice.kind {
@@ -3885,7 +3913,12 @@ impl Game {
         )
     }
 
-    pub(super) fn start_named_card_search(&mut self, item: &SpellView, maximum: u16) -> bool {
+    pub(super) fn start_named_card_search(
+        &mut self,
+        item: &SpellView,
+        maximum: u16,
+        draw_for_hand: bool,
+    ) -> bool {
         let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
         };
@@ -3902,6 +3935,7 @@ impl Game {
                 owner,
                 name,
                 maximum,
+                draw_for_hand,
             },
             PlayerSet::Controller,
             evidence::cost(0).filter,
@@ -3924,7 +3958,11 @@ impl Game {
             .unwrap();
         let (owner, draws_for_hand) = match choice.kind.payment_kind() {
             EffectChoiceKind::CoverUpSearch { owner, .. } => (owner, true),
-            EffectChoiceKind::NamedSearch { owner, .. } => (owner, false),
+            EffectChoiceKind::NamedSearch {
+                owner,
+                draw_for_hand,
+                ..
+            } => (owner, draw_for_hand),
             _ => unreachable!(),
         };
         let player = self.state.resolving.as_ref().unwrap().item.controller;

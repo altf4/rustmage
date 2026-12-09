@@ -11,7 +11,7 @@ pub(super) fn affected_player(before: &ObjectView) -> Player {
     }
 }
 
-/// Check the granted ability in the live or projected pre-move world.
+/// Check resolved replacements and granted abilities in the live or projected pre-move world.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn exile_on_battlefield_exit<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -22,6 +22,9 @@ pub(super) fn exile_on_battlefield_exit<W: CharacteristicWorld + ?Sized>(
         || world.object(object.card).zone != Zone::Battlefield
     {
         return false;
+    }
+    if world.game().marked_for_exile_on_exit(object) {
+        return true;
     }
     let Some(rows) = &world.game().state.self_granted_abilities else {
         return false;
@@ -202,6 +205,8 @@ pub(super) struct ZoneState {
     choice: Option<Box<Choice>>,
     replay: Option<Box<Replay>>,
     reveals: SharedVec<ZoneRevealView>,
+    /// Lasting, source-independent replacements created by resolving effects.
+    exile_on_exit: SharedVec<ObjectRef>,
     graveyard_exile_spells: SharedVec<ObjectRef>,
     graveyard_bottom_spells: SharedVec<ObjectRef>,
     pub(super) plot_spells: SharedVec<ObjectRef>,
@@ -367,7 +372,9 @@ impl ZoneState {
         };
         std::mem::size_of::<Self>()
             + self.reveals.len() * std::mem::size_of::<ZoneRevealView>()
-            + (self.graveyard_exile_spells.len() + self.graveyard_bottom_spells.len())
+            + (self.graveyard_exile_spells.len()
+                + self.graveyard_bottom_spells.len()
+                + self.exile_on_exit.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.plot_spells.len() * std::mem::size_of::<ObjectRef>()
             + self.dream_exiles.len() * std::mem::size_of::<DreamExileView>()
@@ -459,9 +466,26 @@ impl Game {
             self.state.zone_rules.get_or_insert_default();
         }
     }
-    pub(super) fn forget_stack_graveyard_exile(&mut self, object: ObjectRef) {
+    pub(super) fn marked_for_exile_on_exit(&self, object: ObjectRef) -> bool {
+        self.state
+            .zone_rules
+            .as_ref()
+            .is_some_and(|state| state.exile_on_exit.contains(&object))
+    }
+
+    pub(super) fn mark_exile_on_exit(&mut self, object: ObjectRef) {
+        let rows = &mut self.state.zone_rules.get_or_insert_default().exile_on_exit;
+        if !rows.contains(&object) {
+            rows.push(object);
+        }
+    }
+
+    pub(super) fn forget_object_zone_replacements(&mut self, object: ObjectRef) {
         self.forget_dream_exile(object);
         if let Some(rules) = &mut self.state.zone_rules {
+            if rules.exile_on_exit.contains(&object) {
+                rules.exile_on_exit.retain(|reference| *reference != object);
+            }
             if rules.graveyard_exile_spells.contains(&object) {
                 rules
                     .graveyard_exile_spells
@@ -603,6 +627,88 @@ impl Game {
                 })
             }),
         }
+    }
+    /// Explore ordered replacement choices for a cold funding projection.
+    /// Each prefix restarts from the same pre-event world, just as a live action does.
+    pub(super) fn visit_projected_event(
+        &self,
+        apply: &dyn Fn(&mut Game),
+        emit: &mut dyn FnMut(&Game) -> bool,
+    ) -> bool {
+        let mut pending = vec![Vec::<Pick>::new()];
+        while let Some(picks) = pending.pop() {
+            let mut branch = self.clone();
+            if !picks.is_empty() {
+                let base = Base {
+                    state: Box::new(self.state.clone()),
+                    bytes: 0,
+                    actor: self.state.active,
+                    action: Action::Pass,
+                    picks: picks.clone().into(),
+                };
+                branch.state.zone_rules.get_or_insert_default().replay =
+                    Some(Box::new(Replay { base, next: 0 }));
+            }
+            let attempt =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| apply(&mut branch)));
+            match attempt {
+                Ok(()) => {
+                    if let Some(rules) = branch.state.zone_rules.as_mut() {
+                        rules.replay = None;
+                    }
+                    if emit(&branch) {
+                        return true;
+                    }
+                }
+                Err(payload) => {
+                    let request = match payload.downcast::<Request>() {
+                        Ok(request) => *request,
+                        Err(other) => std::panic::resume_unwind(other),
+                    };
+                    let mut add = |pick| {
+                        let mut next = picks.clone();
+                        next.push(pick);
+                        pending.push(next);
+                    };
+                    match request {
+                        Request::LifeGain(r) => {
+                            for effect in r.effects {
+                                add(Pick::LifeGain {
+                                    player: r.player,
+                                    amount: r.amount,
+                                    source: effect.source,
+                                    ability: effect.ability,
+                                });
+                            }
+                        }
+                        Request::Zone(r) => {
+                            for effect in r.view.choices {
+                                add(Pick::Zone(ZonePick {
+                                    object: r.object,
+                                    requested: r.requested,
+                                    effect,
+                                    player: r.affected,
+                                    public: r.public,
+                                }));
+                            }
+                        }
+                        Request::MeldOrder(r) => {
+                            for first in r.components {
+                                add(Pick::MeldOrder {
+                                    permanent: r.permanent,
+                                    destination: r.destination,
+                                    first,
+                                });
+                            }
+                        }
+                        Request::ManaExpiry { .. } => {
+                            unreachable!("damage does not empty mana pools")
+                        }
+                    }
+                }
+            }
+        }
+        false
     }
     fn next_ordered_pick(&mut self) -> Option<Pick> {
         let replay = self.state.zone_rules.as_mut()?.replay.as_mut()?;

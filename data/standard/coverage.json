@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "6509e7fbf5ba9a8fdf94a0384dca1fc9d0371babdf35e0b39c3623443d36aeee",
+  "catalogue_version": "b4c3c593a2188d76463a0756a6bb5c30f0dc23b445d869eb556141cd9e5eaa41",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6062,
-  "token_definitions": 253,
-  "emblem_definitions": 15,
+  "implemented_total": 6326,
+  "token_definitions": 260,
+  "emblem_definitions": 16,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -48678,6 +48678,2118 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/one/zopandrel_hunger_dominus.rs",
       "set": "one"
+    },
+    {
+      "name": "Aeronaut Cavalry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/aeronaut_cavalry.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Aeronaut's Wings",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/aeronaut_s_wings.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Air Marshal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/air_marshal.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Airlift Chaplain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/airlift_chaplain.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Alloy Animist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/alloy_animist.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Ambush Paratrooper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/ambush_paratrooper.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Arbalest Engineers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/arbalest_engineers.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Arcane Proxy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/arcane_proxy.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Argivian Avenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/argivian_avenger.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Argoth, Sanctum of Nature",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/argoth_sanctum_of_nature.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Argothian Opportunist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/argothian_opportunist.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Argothian Sprite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/argothian_sprite.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Arms Race",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/arms_race.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Artificer's Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/artificer_s_dragon.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Ashnod's Harvester",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/ashnod_s_harvester.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Ashnod's Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/ashnod_s_intervention.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Ashnod, Flesh Mechanist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/ashnod_flesh_mechanist.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Audacity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/audacity.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Autonomous Assembler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/autonomous_assembler.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Awaken the Woods",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/awaken_the_woods.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Battery Bearer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/battery_bearer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Battlefield Butcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/battlefield_butcher.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Battlefield Forge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/battlefield_forge.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Bitter Reunion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/bitter_reunion.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Bladecoil Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/bladecoil_serpent.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Blanchwood Prowler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/blanchwood_prowler.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Blast Zone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/blast_zone.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Blitz Automaton",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/blitz_automaton.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Boulderbranch Golem",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/boulderbranch_golem.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Brotherhood's End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/brotherhood_s_end.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Brushland",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/brushland.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Burrowing Razormaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/burrowing_razormaw.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Calamity's Wake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/calamity_s_wake.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Carrion Locust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/carrion_locust.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Citanul Stalwart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/citanul_stalwart.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Cityscape Leveler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/cityscape_leveler.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Clay Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/clay_champion.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Clay Revenant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/clay_revenant.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Coastal Bulwark",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/coastal_bulwark.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Combat Courier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/combat_courier.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Combat Thresher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/combat_thresher.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Conscripted Infantry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/conscripted_infantry.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Corrupt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/corrupt.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Cradle Clearcutter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/cradle_clearcutter.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Curate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/curate.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Deathbloom Ritualist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/deathbloom_ritualist.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Defabricate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/defabricate.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Depth Charge Colossus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/depth_charge_colossus.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Desynchronize",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/desynchronize.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Diabolic Intent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/diabolic_intent.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Disciples of Gix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/disciples_of_gix.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Disfigure",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/disfigure.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Draconic Destiny",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/draconic_destiny.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Drafna, Founder of Lat-Nam",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/drafna_founder_of_lat_nam.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Dreams of Steel and Oil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/dreams_of_steel_and_oil.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Dredging Claw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/dredging_claw.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Dwarven Forge-Chanter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/dwarven_forge_chanter.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Emergency Weld",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/emergency_weld.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Energy Refractor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/energy_refractor.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Epic Confrontation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/epic_confrontation.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Evangel of Synthesis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/evangel_of_synthesis.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Excavation Explosion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/excavation_explosion.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fade from History",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fade_from_history.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fallaji Archaeologist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fallaji_archaeologist.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fallaji Chaindancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fallaji_chaindancer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fallaji Dragon Engine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fallaji_dragon_engine.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fallaji Excavation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fallaji_excavation.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fallaji Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fallaji_vanguard.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fateful Handoff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fateful_handoff.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fauna Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fauna_shaman.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Feldon, Ronom Excavator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/feldon_ronom_excavator.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Flow of Knowledge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/flow_of_knowledge.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fog of War",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fog_of_war.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Forging the Anchor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/forging_the_anchor.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Fortified Beachhead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/fortified_beachhead.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gaea's Courser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gaea_s_courser.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gaea's Gift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gaea_s_gift.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Geology Enthusiast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/geology_enthusiast.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gix's Caress",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gix_s_caress.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gix's Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gix_s_command.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gix, Yawgmoth Praetor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gix_yawgmoth_praetor.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gixian Infiltrator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gixian_infiltrator.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gixian Puppeteer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gixian_puppeteer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gixian Skullflayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gixian_skullflayer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gnarlroot Pallbearer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gnarlroot_pallbearer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gnawing Vermin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gnawing_vermin.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Go for the Throat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/go_for_the_throat.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Goblin Blast-Runner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/goblin_blast_runner.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Goring Warplow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/goring_warplow.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Great Desert Prospector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/great_desert_prospector.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gruesome Realization",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gruesome_realization.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gurgling Anointer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gurgling_anointer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Gwenna, Eyes of Gaea",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/gwenna_eyes_of_gaea.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Hajar, Loyal Bodyguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/hajar_loyal_bodyguard.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Hall of Tagsin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/hall_of_tagsin.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Harbin, Vanguard Aviator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/harbin_vanguard_aviator.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Haywire Mite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/haywire_mite.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Heavyweight Demolisher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/heavyweight_demolisher.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Hero of the Dunes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/hero_of_the_dunes.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Hoarding Recluse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/hoarding_recluse.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Horned Stoneseeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/horned_stoneseeker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Hostile Negotiations",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/hostile_negotiations.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Hulking Metamorph",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/hulking_metamorph.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Hurkyl's Final Meditation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/hurkyl_s_final_meditation.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Hurkyl, Master Wizard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/hurkyl_master_wizard.rs",
+      "set": "bro"
+    },
+    {
+      "name": "In the Trenches",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/in_the_trenches.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Involuntary Cooldown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/involuntary_cooldown.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Iron-Craw Crusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/iron_craw_crusher.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Junkyard Genius",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/junkyard_genius.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Kayla's Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/kayla_s_command.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Kayla's Reconstruction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/kayla_s_reconstruction.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Keeper of the Cadence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/keeper_of_the_cadence.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Kill-Zone Acrobat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/kill_zone_acrobat.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Koilos Roc",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/koilos_roc.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Lat-Nam Adept",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/lat_nam_adept.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Lay Down Arms",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/lay_down_arms.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Legions to Ashes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/legions_to_ashes.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Levitating Statue",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/levitating_statue.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Liberator, Urza's Battlethopter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/liberator_urza_s_battlethopter.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Llanowar Wastes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/llanowar_wastes.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Loran of the Third Path",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/loran_of_the_third_path.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Loran's Escape",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/loran_s_escape.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Loran, Disciple of History",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/loran_disciple_of_history.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Machine Over Matter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/machine_over_matter.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mask of the Jadecrafter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mask_of_the_jadecrafter.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mass Production",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mass_production.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mechanized Warfare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mechanized_warfare.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Meticulous Excavation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/meticulous_excavation.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mightstone's Animation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mightstone_s_animation.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Military Discipline",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/military_discipline.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mine Worker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mine_worker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Misery's Shadow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/misery_s_shadow.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra's Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_s_command.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra's Domination",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_s_domination.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra's Foundry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_s_foundry.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra's Juggernaut",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_s_juggernaut.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra's Onslaught",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_s_onslaught.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra's Research Desk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_s_research_desk.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra, Claimed by Gix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_claimed_by_gix.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra, Excavation Prodigy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_excavation_prodigy.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra, Lost to Phyrexia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_lost_to_phyrexia.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Mishra, Tamer of Mak Fawa",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/mishra_tamer_of_mak_fawa.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Moment of Defiance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/moment_of_defiance.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Monastery Swiftspear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/monastery_swiftspear.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Myrel, Shield of Argive",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/myrel_shield_of_argive.rs",
+      "set": "bro"
+    },
+    {
+      "name": "No One Left Behind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/no_one_left_behind.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Obstinate Baloth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/obstinate_baloth.rs",
+      "set": "bro"
+    },
+    {
+      "name": "One with the Multiverse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/one_with_the_multiverse.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Over the Top",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/over_the_top.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Overwhelming Remorse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/overwhelming_remorse.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Penregon Strongbull",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/penregon_strongbull.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Perennial Behemoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/perennial_behemoth.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Perimeter Patrol",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/perimeter_patrol.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Phalanx Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/phalanx_vanguard.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Phyrexian Dragon Engine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/phyrexian_dragon_engine.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Phyrexian Fleshgorger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/phyrexian_fleshgorger.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Platoon Dispenser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/platoon_dispenser.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Portal to Phyrexia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/portal_to_phyrexia.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Power Plant Worker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/power_plant_worker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Powerstone Engineer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/powerstone_engineer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Powerstone Fracture",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/powerstone_fracture.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Prison Sentence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/prison_sentence.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Pyrrhic Blast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/pyrrhic_blast.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Queen Kayla bin-Kroog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/queen_kayla_bin_kroog.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Ravenous Gigamole",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/ravenous_gigamole.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Raze to the Ground",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/raze_to_the_ground.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Razorlash Transmogrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/razorlash_transmogrant.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Recommission",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/recommission.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Reconstructed Thopter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/reconstructed_thopter.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Recruitment Officer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/recruitment_officer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Repair and Recharge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/repair_and_recharge.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Rescue Retriever",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/rescue_retriever.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Retrieval Agent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/retrieval_agent.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Roc Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/roc_hunter.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Rootwire Amalgam",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/rootwire_amalgam.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Rust Goliath",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/rust_goliath.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Saheeli, Filigree Master",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/saheeli_filigree_master.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Sardian Cliffstomper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/sardian_cliffstomper.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Sarinth Greatwurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/sarinth_greatwurm.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Sarinth Steelseeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/sarinth_steelseeker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Scatter Ray",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/scatter_ray.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Scrapwork Cohort",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/scrapwork_cohort.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Scrapwork Mutt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/scrapwork_mutt.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Scrapwork Rager",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/scrapwork_rager.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Shoot Down",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/shoot_down.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Sibling Rivalry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/sibling_rivalry.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Siege Veteran",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/siege_veteran.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Simian Simulacrum",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/simian_simulacrum.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Skitterbeam Battalion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/skitterbeam_battalion.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Skyfisher Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/skyfisher_spider.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Skystrike Officer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/skystrike_officer.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Slagstone Refinery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/slagstone_refinery.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Soul Partition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/soul_partition.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Spectrum Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/spectrum_sentinel.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Splitting the Powerstone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/splitting_the_powerstone.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Spotter Thopter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/spotter_thopter.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Static Net",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/static_net.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Steel Exemplar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/steel_exemplar.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Steel Seraph",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/steel_seraph.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Stern Lesson",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/stern_lesson.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Stone Retrieval Unit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/stone_retrieval_unit.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Su-Chi Cave Guard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/su_chi_cave_guard.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Supply Drop",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/supply_drop.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Surge Engine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/surge_engine.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Survivor of Korlis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/survivor_of_korlis.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Swiftgear Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/swiftgear_drake.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Symmetry Matrix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/symmetry_matrix.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Take Flight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/take_flight.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tawnos's Tinkering",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tawnos_s_tinkering.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tawnos, the Toymaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tawnos_the_toymaker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Teething Wurmlet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/teething_wurmlet.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Teferi, Temporal Pilgrim",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/teferi_temporal_pilgrim.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Terisian Mindbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/terisian_mindbreaker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Terror Ballista",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/terror_ballista.rs",
+      "set": "bro"
+    },
+    {
+      "name": "The Fall of Kroog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/the_fall_of_kroog.rs",
+      "set": "bro"
+    },
+    {
+      "name": "The Mightstone and Weakstone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/the_mightstone_and_weakstone.rs",
+      "set": "bro"
+    },
+    {
+      "name": "The Stasis Coffin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/the_stasis_coffin.rs",
+      "set": "bro"
+    },
+    {
+      "name": "The Stone Brain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/the_stone_brain.rs",
+      "set": "bro"
+    },
+    {
+      "name": "The Temporal Anchor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/the_temporal_anchor.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Third Path Iconoclast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/third_path_iconoclast.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Third Path Savant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/third_path_savant.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Thopter Architect",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/thopter_architect.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Thopter Mechanic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/thopter_mechanic.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Thran Power Suit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/thran_power_suit.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Thran Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/thran_spider.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Thran Vigil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/thran_vigil.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Thraxodemon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/thraxodemon.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Titania's Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/titania_s_command.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Titania, Gaea Incarnate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/titania_gaea_incarnate.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Titania, Voice of Gaea",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/titania_voice_of_gaea.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tocasia's Dig Site",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tocasia_s_dig_site.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tocasia's Onulet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tocasia_s_onulet.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tocasia's Welcome",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tocasia_s_welcome.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tocasia, Dig Site Mentor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tocasia_dig_site_mentor.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tomakul Honor Guard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tomakul_honor_guard.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tomakul Scrapsmith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tomakul_scrapsmith.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tower Worker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tower_worker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Transmogrant Altar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/transmogrant_altar.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Transmogrant's Crown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/transmogrant_s_crown.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Trench Stalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/trench_stalker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Tyrant of Kher Ridges",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/tyrant_of_kher_ridges.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Underground River",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/underground_river.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Union of the Third Path",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/union_of_the_third_path.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Unleash Shell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/unleash_shell.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Urza's Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/urza_s_command.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Urza's Rebuff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/urza_s_rebuff.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Urza's Sylex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/urza_s_sylex.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Urza, Lord Protector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/urza_lord_protector.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Urza, Planeswalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/urza_planeswalker.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Urza, Powerstone Prodigy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/urza_powerstone_prodigy.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Urza, Prince of Kroog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/urza_prince_of_kroog.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Veteran's Powerblade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/veteran_s_powerblade.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Visions of Phyrexia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/visions_of_phyrexia.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Warlord's Elite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/warlord_s_elite.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Wasteful Harvest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/wasteful_harvest.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Weakstone's Subjugation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/weakstone_s_subjugation.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Whirling Strike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/whirling_strike.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Wing Commando",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/wing_commando.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Woodcaller Automaton",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/woodcaller_automaton.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Yotian Dissident",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/yotian_dissident.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Yotian Frontliner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/yotian_frontliner.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Yotian Medic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/yotian_medic.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Yotian Tactician",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/yotian_tactician.rs",
+      "set": "bro"
+    },
+    {
+      "name": "Zephyr Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/bro/zephyr_sentinel.rs",
+      "set": "bro"
     }
   ]
 }

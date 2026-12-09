@@ -93,6 +93,8 @@ pub enum StaticAbilityFragment {
     CastLinkedExileAtThreshold,
     /// Play cards exiled by this source during your turn, using life to cast spells.
     PlayLinkedExileOnOwnTurnForLife,
+    /// Play cards exiled with this source during its controller's turn.
+    PlayLinkedExileOnOwnTurn,
     /// Instants and sorceries without this subtype gain printed-cost flashback.
     OwnTurnGraveyardFlashbackExceptSubtype(&'static str),
     OwnTurnGraveyardSubtypeFlashback {
@@ -311,6 +313,8 @@ pub enum StaticAbilityFragment {
         ability: u16,
     },
     OwnTurnFreeHandInstantSorcery,
+    /// One spell across hand and library top each own turn, per permanent.
+    OwnTurnFreeHandOrLibraryTop,
     HandMiracle {
         filter: CastFilter,
         ability: u16,
@@ -505,6 +509,8 @@ pub enum StaticAbilityFragment {
     ControlledPlaneswalkerAttackLimit,
     /// Only one creature may be declared attacking this source per combat.
     SourcePlaneswalkerAttackLimit,
+    /// Its controller may activate loyalty abilities of this permanent twice each turn.
+    SourceLoyaltyTwice,
     ControlledSubtypeKeywords {
         subtype: &'static str,
         keywords: Keywords,
@@ -840,6 +846,10 @@ pub enum StaticAbilityFragment {
     OtherCreaturesFood(u16),
     /// In layer six grant this indexed activation to controlled artifacts.
     ControlledArtifactActivation(u16),
+    /// The provider's controller owns the artifact card in their graveyard.
+    GraveyardArtifactActivation(u16),
+    /// Grant a nonmana activation to every creature this provider controls.
+    ControlledCreatureActivation(u16),
     /// In layer six, grant this indexed nonmana activation to controlled nontoken creatures.
     ControlledNontokenCreatureActivation(u16),
     /// Grant the provider's activation template to its controller's face-down creatures.
@@ -854,6 +864,11 @@ pub enum StaticAbilityFragment {
     /// One layer-7c effect applies once to the union of its live creature groups.
     CreatureGroupBonus {
         filters: &'static [CreatureFilter],
+        stats: Stats,
+    },
+    /// A live creature anthem using the recipient's effective mana value.
+    ControlledCreaturesWithManaValueAtMostBonus {
+        maximum: u64,
         stats: Stats,
     },
     ControlledCreaturesWithCounterBonus {

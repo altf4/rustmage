@@ -167,7 +167,12 @@ impl Game {
                 )
                 || ordinal
                     .is_some_and(|n| n != self.state.players[caster.index()].spells_cast_this_turn)
-                || !self.cast_payment_condition(ability.condition, source.reference, event.as_ref())
+                || !self.cast_payment_condition(
+                    ability.condition,
+                    source.reference,
+                    event.as_ref(),
+                    None,
+                )
                 || (ability.condition.requires_opponents_turn()
                     && self.state.active == source.controller)
                 || !self.cast_filter_matches_value(
@@ -492,6 +497,12 @@ impl Game {
             let ability = grant.granting_card.triggers()[usize::from(grant.ability)];
             let return_death = match ability.condition.event() {
                 TriggerCondition::SelfLeaves => None,
+                TriggerCondition::BattlefieldDeparture(rule)
+                    if rule.subject == crate::cards::DepartureSubject::SelfOnly
+                        && rule.matches(&event.before, event) =>
+                {
+                    None
+                }
                 TriggerCondition::SelfDies if event.destination == Zone::Graveyard => None,
                 TriggerCondition::ReturnDeath(filter)
                     if event.destination == Zone::Graveyard

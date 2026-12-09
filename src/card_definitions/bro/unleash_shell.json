@@ -1,0 +1,48 @@
+{
+  "name": "Unleash Shell",
+  "catalogue_id": 6929,
+  "oracle_id": "9eaca93d-6c3d-4489-8652-b575a4cd931f",
+  "facts_sha256": "f221078eab0f1b6b7069d37345268055a4613b55d339a162f30b735560cacf5b",
+  "physical_metadata_sha256": "ec94ff38584a1064ad24f770a752fbbf5c176fb059babf9a7a00d65252ef77ce",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnleashShell.java",
+  "java_sha256": "34994af1ec5f2697e8e48852a888be5833794cf30df5a1cc5342e2813e4e157e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetAndTargetControllerEffect.java",
+      "sha256": "b8e94dae4ab3901d1ef3eabf4ac88909b03a90cbc0e46f6aa4122499e226bbf1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "1be13abf-b717-4122-ab2b-7e597a251d52",
+    "set": "bro",
+    "collector_number": "155",
+    "uri": "https://scryfall.com/card/bro/155/unleash-shell",
+    "card_api": "https://api.scryfall.com/cards/1be13abf-b717-4122-ab2b-7e597a251d52",
+    "type_line": "Instant"
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
+}

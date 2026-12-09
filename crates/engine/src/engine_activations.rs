@@ -318,6 +318,12 @@ impl Game {
             ActivationGuard::OncePerIncarnation(guard) => {
                 self.activation_guard_available(*guard, source, actor)
             }
+            ActivationGuard::SourceLacksKeyword(keyword) => {
+                !self.keywords(source).contains(keyword)
+            }
+            ActivationGuard::SourceHasColor(color) => {
+                ability_world::CharacteristicWorld::colors(self, source) & (1 << color.index()) != 0
+            }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
                 self.stats(source).power >= i128::from(minimum)
             }
@@ -337,7 +343,7 @@ impl Game {
                 self.state.players[actor.index()].scried_or_surveilled_this_turn
             }
             ActivationGuard::OpponentNoncombatDamageThisTurn => {
-                self.state.players[actor.other().index()].noncombat_damage_this_turn
+                self.damage_turn_facts(actor.other()).received_noncombat
             }
             ActivationGuard::OpponentWasDealtLegendaryCombatDamageThisTurn => {
                 self.player_was_dealt_legendary_combat_damage(actor.other())
@@ -500,10 +506,11 @@ impl Game {
                 None,
             )
             && Self::object_activation_available_with_kinds(
+                self,
+                card,
                 &self.state.objects[card as usize],
                 self.counter_amounts(card),
                 self.current_kinds(card),
-                || ability_world::CharacteristicWorld::activation_keywords(self, card),
                 self.state.players[actor.index()].life,
                 &readiness,
                 index,
@@ -514,11 +521,14 @@ impl Game {
 
     // Shared real/virtual readiness query: no allocation or speculative state clone.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn object_activation_available_with_kinds(
+    pub(super) fn object_activation_available_with_kinds<
+        W: ability_world::CharacteristicWorld + ?Sized,
+    >(
+        world: &W,
+        card: CardId,
         object: &Object,
         counters: CounterAmounts<'_>,
         kinds: u16,
-        keywords: impl FnOnce() -> Keywords,
         life: i128,
         ability: &ActivatedAbility,
         index: usize,
@@ -541,13 +551,13 @@ impl Game {
             && (object.tapped
                 || (kinds & 1 != 0
                     && object.summoning_sick
-                    && !keywords().contains(Keywords::HASTE)))
+                    && !world.activation_keywords(card).contains(Keywords::HASTE)))
         {
             return false;
         }
         if let Some(change) = ability.cost.loyalty
             && (!sorcery
-                || !object.loyalty_usage.can_activate(actor)
+                || !world.source_loyalty_usage(card).can_activate(actor)
                 || (change < 0 && object.counters.loyalty < u64::from(change.unsigned_abs())))
         {
             return false;
@@ -1129,6 +1139,7 @@ impl Game {
             discard_event: None,
             draw_event: None,
             life_event: None,
+            scried_to_bottom: None,
             source_counter_payment: None,
             loyalty_counters_paid: 0,
             exiled_symbol_cards: None,
@@ -1337,6 +1348,8 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledArtifactFood(index)
                         | crate::cards::StaticAbilityFragment::OtherCreaturesFood(index)
                         | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(index)
+                        | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(index)
+                        | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { ability: index, .. }

@@ -230,7 +230,21 @@ impl CardRules {
                             "artifact grant needs a battlefield activation slot"
                         );
                     }
-                    StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
+                    StaticAbilityFragment::GraveyardArtifactActivation(ability) => {
+                        assert!(matches!(
+                            self.static_groups[group].first_layer,
+                            AbilityLayer::Ability
+                        ));
+                        assert!(
+                            (ability as usize) < self.activated.len()
+                                && matches!(
+                                    self.activated[ability as usize].origin,
+                                    ActivationOrigin::Graveyard
+                                )
+                        );
+                    }
+                    StaticAbilityFragment::ControlledCreatureActivation(ability)
+                    | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
                         assert!(matches!(
                             self.static_groups[group].first_layer,
@@ -457,6 +471,10 @@ pub struct CardExtras {
     /// Spell halves of a nonpermanent split card, using their actual definitions.
     pub split_faces: Option<[Card; 2]>,
     pub split_parent: Option<Card>,
+    /// Alternate copiable characteristics of a spell cast prototyped (CR 718).
+    pub prototype: Option<Card>,
+    /// Underlying physical card of this single-faced prototype inset.
+    pub prototype_parent: Option<Card>,
     pub targets_up_to_x: bool,
     pub life_x_cost: bool,
     pub spell_cannot_be_copied: bool,
@@ -584,6 +602,8 @@ pub struct CardExtras {
     pub flashback_additional: Option<AdditionalCost>,
     pub target_cost_reduction: Option<&'static TargetSpellReduction>,
     pub target_cost_increase: Option<&'static TargetSpellIncrease>,
+    /// Generic mana this spell costs in addition during a turn other than its caster's.
+    pub off_turn_spell_surcharge: u32,
     /// Added to the spell's total cost for every target beyond the first.
     pub additional_target_mana: Option<ManaCost>,
     pub behold_cast: Option<BeholdCastSpec>,
@@ -642,6 +662,8 @@ impl CardExtras {
         room_parent: None,
         split_faces: None,
         split_parent: None,
+        prototype: None,
+        prototype_parent: None,
         targets_up_to_x: false,
         life_x_cost: false,
         spell_cannot_be_copied: false,
@@ -750,6 +772,7 @@ impl CardExtras {
         flashback_additional: None,
         target_cost_reduction: None,
         target_cost_increase: None,
+        off_turn_spell_surcharge: 0,
         additional_target_mana: None,
         behold_cast: None,
         cast_timing_grants: &[],

@@ -4,7 +4,9 @@ use super::*;
 fn amount(value: AmountValue, cave_only: bool) -> bool {
     value.any_leaf(|value| match value {
         AmountValue::CaveManaSpent => true,
-        AmountValue::CastSpellManaValue | AmountValue::CastSpellManaSymbols(_) => !cave_only,
+        AmountValue::ManaSpentOfColor(_)
+        | AmountValue::CastSpellManaValue
+        | AmountValue::CastSpellManaSymbols(_) => !cave_only,
         _ => false,
     })
 }
@@ -48,6 +50,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
             counters.any_leaf(|value| match value {
                 AmountValue::CaveManaSpent => true,
                 AmountValue::ManaSpent
+                | AmountValue::ManaSpentOfColor(_)
                 | AmountValue::ColorsSpent
                 | AmountValue::SpellColors
                 | AmountValue::NoncreatureSpellsCastByCastingPlayer
@@ -71,6 +74,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::SearchScaled { maximum: value, .. }
         | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
         | Instruction::SetCreatureForm { base: value, .. }
+        | Instruction::ScryScaled(value)
         | Instruction::AnimateTargetsScaled { size: value, .. }
         | Instruction::MoveCountersFromSource { amount: value, .. }
         | Instruction::RevealTargetHandSubsetDiscard(value)

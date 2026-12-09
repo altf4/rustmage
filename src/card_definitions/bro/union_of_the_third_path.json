@@ -1,0 +1,53 @@
+{
+  "name": "Union of the Third Path",
+  "catalogue_id": 6928,
+  "oracle_id": "4492c329-174a-44aa-be4d-9f018173b9a7",
+  "facts_sha256": "1ea68e3afd10c209a79e34d81de2f7c7cbc438cb9f4938f55cac1c42fce4aeb3",
+  "physical_metadata_sha256": "3e53997e35ab614147473619281aa79a28b11d824ed1096a4543f0c34187bb09",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnionOfTheThirdPath.java",
+  "java_sha256": "29920163d0a930afbb3ae2fc4edef2be245a97dc015d3645ef4066bddc2b37aa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CardsInControllerHandCount.java",
+      "sha256": "765c3acced450b7a4f5b4f9659d478415f7b18f09e385a4dc10a78437d71b811"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "486a0745-7360-4cc9-9cc2-30c0eda6e00c",
+    "set": "bro",
+    "collector_number": "31",
+    "uri": "https://scryfall.com/card/bro/31/union-of-the-third-path",
+    "card_api": "https://api.scryfall.com/cards/486a0745-7360-4cc9-9cc2-30c0eda6e00c",
+    "type_line": "Instant"
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
+}

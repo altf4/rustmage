@@ -54,6 +54,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
     let mut result = SelectedQuantities::default();
     for instruction in program {
         match *instruction {
+            Instruction::CreateTokenSizedFromSourcePower { .. } => result.power = true,
             Instruction::Modal(modes)
             | Instruction::ModalOnce(modes)
             | Instruction::ModalOncePerTurn(modes)
@@ -76,7 +77,11 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     }
                 }
             }
-            Instruction::SetBaseStatsFromSource { .. } => result.toughness = true,
+            Instruction::SetBaseStatsFromSource { .. }
+            | Instruction::AnimateTargetsWithSourceStats(_) => {
+                result.power = true;
+                result.toughness = true;
+            }
             Instruction::DestroyOthersIfSourcePowerTwenty => result.power = true,
             Instruction::Explore(Subject::Source) => result.explorer = true,
             Instruction::ExploreRepeated {
@@ -111,6 +116,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::SearchScaled { maximum: value, .. }
             | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
             | Instruction::SetCreatureForm { base: value, .. }
+            | Instruction::ScryScaled(value)
             | Instruction::AnimateTargetsScaled { size: value, .. }
             | Instruction::MoveCountersFromSource { amount: value, .. }
             | Instruction::RevealTargetHandSubsetDiscard(value)
@@ -234,9 +240,10 @@ impl Game {
         program: &[Instruction],
         targets: TargetPlan,
         source: &ObjectView,
+        compare_cast_mana_to_power: bool,
     ) -> Option<Box<SourceQuantityView>> {
         let mut quantities = selected(program);
-        quantities.power |= targets.reads_source_power();
+        quantities.power |= targets.reads_source_power() || compare_cast_mana_to_power;
         let chosen_type = targets.reads_source_creature_type() || reads_chosen_type(program);
         (quantities != SelectedQuantities::default() || chosen_type).then(|| {
             Box::new(SourceQuantityView {
@@ -297,7 +304,7 @@ impl Game {
             || targets.reads_source_power()
         {
             item.source_quantity_lki =
-                self.source_quantity_facts(program, targets, &self.object_view(source.card));
+                self.source_quantity_facts(program, targets, &self.object_view(source.card), false);
         } else {
             item.source_quantity_lki = None;
         }
@@ -464,6 +471,18 @@ impl Game {
         };
         // An ordinary calculated +X/+X bonus treats a negative X as zero (CR107.1b).
         value.max(0) as u128
+    }
+    pub(super) fn signed_source_power(&self, item: &SpellView) -> i128 {
+        item.source.map_or(0, |source| {
+            if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object {
+                self.stats(source.id).power
+            } else {
+                item.source_quantity_lki
+                    .as_ref()
+                    .and_then(|facts| facts.power)
+                    .unwrap_or(source.facts.power)
+            }
+        })
     }
     pub(super) fn source_equipment_quantity(&self, item: &SpellView) -> u128 {
         let Some(source) = item.source else {

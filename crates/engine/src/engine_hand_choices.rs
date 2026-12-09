@@ -34,6 +34,11 @@ pub enum HandChoiceKind {
     ExileRevealedKinds {
         kinds: u16,
     },
+    /// Mandatory sequential choices from one player's two zones, followed by one exile event.
+    ExileHandThenGraveyard {
+        kinds: u16,
+        zone: Zone,
+    },
     /// Mandatory permanent unlinked exile of a card with no land type.
     ExileRevealedNonland,
     LookMayExileNonlandWithPlaySurcharge(std::num::NonZeroU32),
@@ -542,7 +547,8 @@ impl Game {
         let kinds = match kind {
             HandChoiceKind::DiscardRevealedKinds { kinds }
             | HandChoiceKind::MayDiscardRevealedKinds { kinds }
-            | HandChoiceKind::ExileRevealedKinds { kinds } => kinds,
+            | HandChoiceKind::ExileRevealedKinds { kinds }
+            | HandChoiceKind::ExileHandThenGraveyard { kinds, .. } => kinds,
             _ => unreachable!("revealed hand kind choice"),
         };
         let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
@@ -555,10 +561,7 @@ impl Game {
             .into_iter()
             .filter(|r| self.current_kinds(r.card) & kinds != 0)
             .collect();
-        if candidates.is_empty() {
-            return false;
-        }
-        self.set_hand_interaction(HandInteraction {
+        let mut interaction = HandInteraction {
             kind,
             actor: item.controller,
             controller: item.controller,
@@ -570,8 +573,41 @@ impl Game {
             required: usize::from(!kind.optional()),
             selected: Vec::new(),
             candidates,
-        });
+        };
+        if interaction.candidates.is_empty()
+            && !self.advance_hand_graveyard_choice(&mut interaction)
+        {
+            return false;
+        }
+        self.set_hand_interaction(interaction);
         true
+    }
+    fn advance_hand_graveyard_choice(&self, interaction: &mut HandInteraction) -> bool {
+        let HandChoiceKind::ExileHandThenGraveyard {
+            kinds,
+            zone: Zone::Hand,
+        } = interaction.kind
+        else {
+            return false;
+        };
+        interaction.kind = HandChoiceKind::ExileHandThenGraveyard {
+            kinds,
+            zone: Zone::Graveyard,
+        };
+        interaction.candidates = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|&(id, object)| {
+                object.zone == Zone::Graveyard
+                    && Some(object.owner) == interaction.victim
+                    && object.is_card()
+                    && self.current_kinds(id as CardId) & kinds != 0
+            })
+            .map(|(id, _)| self.object_ref(id as CardId))
+            .collect();
+        !interaction.candidates.is_empty()
     }
     pub(super) fn start_private_hand_exile_nonland_with_play_surcharge(
         &mut self,
@@ -693,6 +729,12 @@ impl Game {
                     && Some(o.owner) == interaction.victim
                     && o.is_card()
                     && self.current_kinds(reference.card) & 2 == 0
+            }
+            HandChoiceKind::ExileHandThenGraveyard { kinds, zone } => {
+                o.zone == zone
+                    && Some(o.owner) == interaction.victim
+                    && o.is_card()
+                    && self.current_kinds(reference.card) & kinds != 0
             }
             HandChoiceKind::DiscardRevealedNonlandOrMoveExile => in_hand && !o.card.is_land(),
             HandChoiceKind::ExileRevealedLinked | HandChoiceKind::ExileRevealedLinkedOptional => {
@@ -831,6 +873,21 @@ impl Game {
         }
         if let Some(object) = object {
             match interaction.kind {
+                HandChoiceKind::ExileHandThenGraveyard { .. } => {
+                    interaction.selected.push(object);
+                    if self.advance_hand_graveyard_choice(&mut interaction) {
+                        self.set_hand_interaction(*interaction);
+                        return;
+                    }
+                    let cards = interaction
+                        .selected
+                        .iter()
+                        .filter(|r| self.object_ref(r.card) == **r)
+                        .map(|r| r.card)
+                        .collect::<Vec<_>>();
+                    let events = self.move_objects_raw(&cards, Zone::Exile);
+                    self.finish_zone_events(&events, &[]);
+                }
                 HandChoiceKind::LookOnly => unreachable!("look-only has no card action"),
                 HandChoiceKind::ExileRevealedForControlledCast => {
                     let event = self.move_object(object.card, Zone::Exile);
@@ -1042,14 +1099,24 @@ impl Game {
         self.run_program();
     }
     pub(super) fn hand_choice_view(&self, viewer: Player) -> Option<HandChoiceView> {
-        if !matches!(self.state.pending,Pending::HandCardChoice{player} if self.shares_information(viewer,player))
+        let Pending::HandCardChoice { player } = self.state.pending else {
+            return None;
+        };
+        if self.hand_deployment_active() {
+            return self
+                .shares_information(viewer, player)
+                .then(|| self.hand_deployment_view(viewer))
+                .flatten();
+        }
+        let interaction = self.state.linked_choices.as_ref()?.hand.as_ref()?;
+        if !self.shares_information(viewer, player)
+            && !matches!(
+                interaction.kind,
+                HandChoiceKind::ExileHandThenGraveyard { .. }
+            )
         {
             return None;
         }
-        if self.hand_deployment_active() {
-            return self.hand_deployment_view(viewer);
-        }
-        let interaction = self.state.linked_choices.as_ref()?.hand.as_ref()?;
         Some(HandChoiceView {
             kind: interaction.kind,
             actor: interaction.actor,

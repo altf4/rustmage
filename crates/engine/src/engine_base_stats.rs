@@ -96,35 +96,28 @@ impl Game {
                 .retain(|row| row.expires_at_next_turn_of != Some(player));
         }
     }
-    pub(super) fn set_base_stats_from_source(&mut self, item: &SpellView, subject: Subject) {
-        let Some(source) = item.source else {
-            return;
-        };
-        let stats = if self.on_battlefield(source.object.card)
+    /// The two signed values used by layer 7b, sampled from the same incarnation.
+    pub(super) fn source_base_setting_stats(&self, item: &SpellView) -> Option<Stats> {
+        let source = item.source?;
+        if self.on_battlefield(source.object.card)
             && self.object_ref(source.object.card) == source.object
         {
-            if self.is_creature(source.object.card) {
+            return Some(if self.is_creature(source.object.card) {
                 self.stats(source.object.card)
             } else {
                 Stats::default()
-            }
-        } else {
-            Stats {
-                power: if source.facts.is_creature() {
-                    source.facts.power
-                } else {
-                    0
-                },
-                toughness: item
-                    .source_quantity_lki
-                    .as_ref()
-                    .and_then(|facts| facts.toughness)
-                    .expect("source base-setting program opts into toughness LKI"),
-            }
-        };
-        // Both signed axes are sampled before creating the fixed layer-7b effect.
-        // Ordinary amount helpers clamp negatives, which would be wrong here.
-        self.set_base_stats(item, subject, Some(stats.power), Some(stats.toughness));
+            });
+        }
+        let facts = item.source_quantity_lki.as_ref()?;
+        Some(Stats {
+            power: facts.power?,
+            toughness: facts.toughness?,
+        })
+    }
+    pub(super) fn set_base_stats_from_source(&mut self, item: &SpellView, subject: Subject) {
+        if let Some(stats) = self.source_base_setting_stats(item) {
+            self.set_base_stats(item, subject, Some(stats.power), Some(stats.toughness));
+        }
     }
     pub(super) fn bind_stat_subject(&mut self, object: ObjectRef, program: &[Instruction]) {
         let reads_power = program.iter().any(|instruction| {

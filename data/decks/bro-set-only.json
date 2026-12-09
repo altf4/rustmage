@@ -1,0 +1,466 @@
+{
+  "decks": [
+    {
+      "id": "urza",
+      "name": "Urza and the Mightstone",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Urza, Lord Protector",
+          "oracle_id": "df2af646-3e5b-43a3-8f3e-50565889f456",
+          "count": 4
+        },
+        {
+          "name": "The Mightstone and Weakstone",
+          "oracle_id": "c396db03-bf11-4e20-b630-4f9aa8fd78da",
+          "count": 4
+        },
+        {
+          "name": "Powerstone Engineer",
+          "oracle_id": "f2ffc999-609f-4424-8d40-ebc042357a40",
+          "count": 4
+        },
+        {
+          "name": "Stern Lesson",
+          "oracle_id": "8315aa34-08b8-403e-a2e6-796a2d6978ad",
+          "count": 4
+        },
+        {
+          "name": "Thran Spider",
+          "oracle_id": "78d710ea-fbf5-4855-b874-b53478bf4a87",
+          "count": 4
+        },
+        {
+          "name": "Scrapwork Cohort",
+          "oracle_id": "149694e6-5cf0-4983-9546-a4bd579b2ade",
+          "count": 4
+        },
+        {
+          "name": "Combat Thresher",
+          "oracle_id": "0c460bdd-460b-4312-9ed2-32f3809a7d36",
+          "count": 4
+        },
+        {
+          "name": "Phalanx Vanguard",
+          "oracle_id": "265f461e-d076-4119-8ea4-96360305f3a0",
+          "count": 4
+        },
+        {
+          "name": "Combat Courier",
+          "oracle_id": "54d32245-c796-4e8e-b61e-c218e3902565",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "mishra",
+      "name": "Mishra and the Dragon Engine",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Mishra, Claimed by Gix",
+          "oracle_id": "26a623a1-60c9-47e3-af96-616e29551865",
+          "count": 4
+        },
+        {
+          "name": "Phyrexian Dragon Engine",
+          "oracle_id": "022b42a6-ee0f-4080-b973-c1b68938c3be",
+          "count": 4
+        },
+        {
+          "name": "Scrapwork Mutt",
+          "oracle_id": "5906b378-c7a7-44fd-a63b-55a347d97854",
+          "count": 4
+        },
+        {
+          "name": "Ashnod's Harvester",
+          "oracle_id": "9ea87566-43da-4ebd-a904-ae8b8830c3a2",
+          "count": 4
+        },
+        {
+          "name": "Gixian Infiltrator",
+          "oracle_id": "2497926c-b253-4400-b540-776ee2cd807c",
+          "count": 4
+        },
+        {
+          "name": "Junkyard Genius",
+          "oracle_id": "68d4d753-5e53-48a6-8ba2-56020893c239",
+          "count": 4
+        },
+        {
+          "name": "Bitter Reunion",
+          "oracle_id": "173e86f4-17f3-44f5-8073-78e7e2e12c4a",
+          "count": 4
+        },
+        {
+          "name": "Excavation Explosion",
+          "oracle_id": "4bb75182-6dd4-42f7-9541-d484d0b57897",
+          "count": 4
+        },
+        {
+          "name": "Phyrexian Fleshgorger",
+          "oracle_id": "d3a5a830-cd14-49da-9412-c50049c74c92",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "titania",
+      "name": "Titania and Argoth",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 17
+        },
+        {
+          "name": "Argoth, Sanctum of Nature",
+          "oracle_id": "62648946-1708-48f4-ba40-c057563ab11b",
+          "count": 4
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Titania, Voice of Gaea",
+          "oracle_id": "42bccda5-1754-4619-b94f-7a72f934a718",
+          "count": 4
+        },
+        {
+          "name": "Blanchwood Prowler",
+          "oracle_id": "8d1a367a-542e-4b94-b466-c922c5fb717b",
+          "count": 4
+        },
+        {
+          "name": "Burrowing Razormaw",
+          "oracle_id": "8551e1df-47eb-419e-8dd2-e96b9a450912",
+          "count": 4
+        },
+        {
+          "name": "Wasteful Harvest",
+          "oracle_id": "d44627c0-1617-4706-bbeb-0169745364c7",
+          "count": 3
+        },
+        {
+          "name": "Sarinth Steelseeker",
+          "oracle_id": "dacf7f0d-9ce2-4e28-98a5-e7ec270a4c83",
+          "count": 4
+        },
+        {
+          "name": "Argothian Opportunist",
+          "oracle_id": "cc9d3868-9814-4506-80b3-660bc462ff98",
+          "count": 4
+        },
+        {
+          "name": "Boulderbranch Golem",
+          "oracle_id": "82caf3e2-da42-4851-b4db-546e2403c4bf",
+          "count": 4
+        },
+        {
+          "name": "Simian Simulacrum",
+          "oracle_id": "77eb44ca-53e9-4924-b19f-31732f14ef14",
+          "count": 4
+        },
+        {
+          "name": "Perennial Behemoth",
+          "oracle_id": "ee4b7aca-31dd-4369-8e85-b300892b9b41",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "soldiers",
+      "name": "Yotian Soldiers",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 16
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 4
+        },
+        {
+          "name": "Fortified Beachhead",
+          "oracle_id": "387fe395-e4a0-4fb2-8d6c-88a1a21d2ed8",
+          "count": 4
+        },
+        {
+          "name": "Recruitment Officer",
+          "oracle_id": "97dfc025-afc2-42d8-a20a-f29d60754a2e",
+          "count": 4
+        },
+        {
+          "name": "Yotian Frontliner",
+          "oracle_id": "cd39e485-71ba-40cb-8608-f5a0dfb7ef5f",
+          "count": 4
+        },
+        {
+          "name": "Harbin, Vanguard Aviator",
+          "oracle_id": "d827575f-e364-4a20-887e-3091e5501a4f",
+          "count": 4
+        },
+        {
+          "name": "Siege Veteran",
+          "oracle_id": "4d4fc571-a859-4460-a3c7-3f76a671ab1b",
+          "count": 4
+        },
+        {
+          "name": "Skystrike Officer",
+          "oracle_id": "862798c6-1c38-4bb9-b4a1-3ef1fcf8f7f7",
+          "count": 4
+        },
+        {
+          "name": "Scrapwork Cohort",
+          "oracle_id": "149694e6-5cf0-4983-9546-a4bd579b2ade",
+          "count": 4
+        },
+        {
+          "name": "Myrel, Shield of Argive",
+          "oracle_id": "503094aa-6f8f-42c1-ad5a-9305934e5f0c",
+          "count": 4
+        },
+        {
+          "name": "Yotian Tactician",
+          "oracle_id": "0d9d7f04-6319-4596-8b74-de5a794936e5",
+          "count": 4
+        },
+        {
+          "name": "Aeronaut Cavalry",
+          "oracle_id": "153292f9-e0d1-43a7-a083-275c49d0554a",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "artificers",
+      "name": "Powerstones and Prototypes",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Horned Stoneseeker",
+          "oracle_id": "78d74d6a-e1aa-4d70-92c3-b5338959d2fb",
+          "count": 4
+        },
+        {
+          "name": "Scrapwork Mutt",
+          "oracle_id": "5906b378-c7a7-44fd-a63b-55a347d97854",
+          "count": 4
+        },
+        {
+          "name": "Sarinth Steelseeker",
+          "oracle_id": "dacf7f0d-9ce2-4e28-98a5-e7ec270a4c83",
+          "count": 4
+        },
+        {
+          "name": "Argothian Opportunist",
+          "oracle_id": "cc9d3868-9814-4506-80b3-660bc462ff98",
+          "count": 4
+        },
+        {
+          "name": "Arbalest Engineers",
+          "oracle_id": "06bea0b2-1d0f-4d64-a13e-723d08042e83",
+          "count": 4
+        },
+        {
+          "name": "Rootwire Amalgam",
+          "oracle_id": "7644148f-3b26-447d-9f52-28c94c111b69",
+          "count": 4
+        },
+        {
+          "name": "Boulderbranch Golem",
+          "oracle_id": "82caf3e2-da42-4851-b4db-546e2403c4bf",
+          "count": 4
+        },
+        {
+          "name": "Blitz Automaton",
+          "oracle_id": "19f344ee-031d-4346-9553-c5d32b02df43",
+          "count": 4
+        },
+        {
+          "name": "Fallaji Dragon Engine",
+          "oracle_id": "dc8cca38-df2a-4cef-973c-a482505be66f",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "urza",
+      "p1": "mishra",
+      "runs": [
+        {
+          "seed": 2026120961,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120961,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120961,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120961,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "titania",
+      "p1": "artificers",
+      "runs": [
+        {
+          "seed": 2026120976,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120976,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120976,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120976,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "soldiers",
+      "p1": "urza",
+      "runs": [
+        {
+          "seed": 2026120963,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120963,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120963,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120963,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "mishra",
+      "p1": "titania",
+      "runs": [
+        {
+          "seed": 2026120964,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120964,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120964,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120964,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "artificers",
+      "p1": "soldiers",
+      "runs": [
+        {
+          "seed": 2026120965,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120965,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120965,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120965,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

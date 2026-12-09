@@ -1,0 +1,48 @@
+{
+  "name": "Curate",
+  "catalogue_id": 6730,
+  "oracle_id": "75e8907d-f726-4a63-ba8b-c0fd4936734e",
+  "facts_sha256": "559540eda07581d750fbb839326602fd98ee8301b6698382d8e62b9dd72f958a",
+  "physical_metadata_sha256": "46775d0a6e1ccd4e0af166e4c2b50d4a6e4edb44c88a9802a900129a123ff224",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/Curate.java",
+  "java_sha256": "935596cde907545c2ed0401784af0f7d31a0d4dd2291a1b7c173435e615f5e82",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SurveilEffect.java",
+      "sha256": "9c03dc52b3cdc9493a32c2ecf56f4ecf48e1a6299bac040305e5277d60cdd7d1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "fe8c3fc8-c1cc-4dfc-94cb-1538bff9d09a",
+    "set": "bro",
+    "collector_number": "44",
+    "uri": "https://scryfall.com/card/bro/44/curate",
+    "card_api": "https://api.scryfall.com/cards/fe8c3fc8-c1cc-4dfc-94cb-1538bff9d09a",
+    "type_line": "Instant"
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
+}

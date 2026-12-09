@@ -1,7 +1,7 @@
 //! Cold nested mana payment frames. Production and delayed registrations resolve
 //! immediately. Reflexive triggers wait for priority after the enclosing payment.
 use super::*;
-use crate::cards::ManaCounterFollowup;
+use crate::cards::ManaFollowup;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -95,17 +95,28 @@ impl Game {
             }
             _ => {
                 let (Some(source), Some(followup)) =
-                    (item.source, ManaCounterFollowup::from_program(program))
+                    (item.source, ManaFollowup::from_program(program))
                 else {
                     return;
                 };
                 match followup {
-                    ManaCounterFollowup::RemoveTime => {
+                    ManaFollowup::DamageController(amount) => {
+                        let event = DamageEvent {
+                            source: self.program_damage_source(item),
+                            target: Target::Player(item.controller),
+                            amount: i128::from(amount),
+                            combat: false,
+                            preventable: true,
+                        };
+                        self.begin_cast_mana_damage();
+                        self.apply_mana_damage(event);
+                    }
+                    ManaFollowup::RemoveTime => {
                         if self.remove_mana_time_counter(source.object) {
                             self.record_cast_mana_time_removal(source.object);
                         }
                     }
-                    ManaCounterFollowup::Place { kind, amount } => {
+                    ManaFollowup::Place { kind, amount } => {
                         if self.on_battlefield(source.id)
                             && self.object_ref(source.id) == source.object
                         {

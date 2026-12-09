@@ -49,12 +49,16 @@ impl Game {
             .filter(|(i, o)| o.zone == Zone::Battlefield && self.is_creature(*i as CardId))
             .map(|(i, _)| i as CardId)
             .collect::<Vec<_>>();
+        self.exile_cards_remember(&ids);
+    }
+
+    pub(super) fn exile_cards_remember(&mut self, ids: &[CardId]) {
         let before = self.death_trigger_sources();
-        let events = self.move_objects_raw(&ids, Zone::Exile);
+        let events = self.move_objects_raw(ids, Zone::Exile);
         self.state.resolving.as_mut().unwrap().milled = events
             .iter()
-            .filter(|e| e.moved && e.destination == Zone::Exile && !e.before.is_token())
-            .map(|e| e.after)
+            .filter(|event| event.moved && event.destination == Zone::Exile && event.was_card)
+            .flat_map(ZoneChange::objects_after)
             .collect();
         self.finish_zone_events(&events, &before);
     }
@@ -99,8 +103,7 @@ impl Game {
                 self.object_ref(r.card) == *r
                     && self.state.objects[r.card as usize].zone == Zone::Exile
                     && self.state.objects[r.card as usize].is_card()
-                    && crate::cards::RecoveryFilter::Permanent
-                        .matches(self.state.objects[r.card as usize].card)
+                    && self.matches_recovery_filter(crate::cards::RecoveryFilter::Permanent, r.card)
             })
             .map(|r| self.entry_move(r.card, Zone::Battlefield, false))
             .collect();

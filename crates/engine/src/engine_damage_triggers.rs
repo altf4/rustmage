@@ -2,6 +2,18 @@
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn add_noncombat_color_totals(totals: &mut [u128; 5], colors: u8, amount: u128) {
+    for color in crate::cards::ChoiceColor::ALL {
+        if colors & (1 << color.index()) != 0 {
+            let total = &mut totals[color.index()];
+            *total = total
+                .checked_add(amount)
+                .capacity("noncombat damage history exhausted");
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn draw_many(&mut self, player: Player, amount: u128) {
         self.draw_many_interruptible(player, amount);
@@ -62,14 +74,7 @@ impl Game {
         let amount = u128::try_from(event.amount).expect("positive damage");
         let totals = &mut self.state.players[event.source.controller.index()]
             .noncombat_damage_dealt_by_color_this_turn;
-        for color in crate::cards::ChoiceColor::ALL {
-            if event.source.facts.has_color(color) {
-                let total = &mut totals[color.index()];
-                *total = total
-                    .checked_add(amount)
-                    .capacity("noncombat damage history exhausted");
-            }
-        }
+        add_noncombat_color_totals(totals, event.source.facts.colors(), amount);
     }
 
     fn damage_qualified(
@@ -979,6 +984,19 @@ impl Game {
             packet.set_event_object(EventObjectView {
                 object: dealer,
                 facts: EventObjectFacts::Copiable(recipe),
+                semantic_objects: None,
+                conniver_creature: None,
+                subtype_lki: None,
+            });
+        }
+        if let Some((dealer, controller)) = event.dealer.zip(dealer_controller)
+            && program.iter().any(|instruction| {
+                matches!(instruction, Instruction::MayPayDamageDealerLife { .. })
+            })
+        {
+            packet.set_event_object(EventObjectView {
+                object: dealer,
+                facts: EventObjectFacts::Controller(controller),
                 semantic_objects: None,
                 conniver_creature: None,
                 subtype_lki: None,

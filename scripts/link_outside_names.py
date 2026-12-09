@@ -23,7 +23,7 @@ def render():
             if not faces:
                 raise ValueError('missing front face: ' + card['name'])
             names = [faces[0]['name']]
-        elif layout in ('normal', 'saga', 'class', 'case', 'meld'):
+        elif layout in ('normal', 'saga', 'class', 'case', 'meld', 'prototype'):
             names = [card['name']]
         else:
             raise ValueError('unknown layout: ' + layout)

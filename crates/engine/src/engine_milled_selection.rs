@@ -46,6 +46,7 @@ impl Game {
                             | Zone::Command
                     )
                     && card.is_card()
+                    && !(card.zone == Zone::Exile && self.exiled_face_down(object))
             })
     }
     fn milled_matches(&self, player: Player, filter: MilledFilter, object: ObjectRef) -> bool {

@@ -258,7 +258,12 @@ impl Game {
                     .get_or_insert_default(),
             );
         }
-        if triggers().any(|ability| ability.condition.event() == TriggerCondition::ScryOrSurveil) {
+        if triggers().any(|ability| {
+            matches!(
+                ability.condition.event(),
+                TriggerCondition::ScryOrSurveil | TriggerCondition::ScryToBottom
+            )
+        }) {
             register(&mut self.state.scry_sources);
         }
         if triggers().any(|ability| {
@@ -275,7 +280,9 @@ impl Game {
         if triggers().any(|ability| {
             matches!(
                 ability.condition.event(),
-                TriggerCondition::Discarded { .. } | TriggerCondition::DiscardedKinds { .. }
+                TriggerCondition::Discarded { .. }
+                    | TriggerCondition::DiscardedKinds { .. }
+                    | TriggerCondition::DiscardedKindsOneOrMore { .. }
             )
         }) {
             register(&mut self.state.discard_sources);
@@ -327,6 +334,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
+                    | TriggerCondition::LandCardsEnterYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
@@ -477,6 +485,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_)
                             | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_)
                             | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
@@ -576,6 +586,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureCounterRule { .. }
                             | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureKindBonus { .. }
                             | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }

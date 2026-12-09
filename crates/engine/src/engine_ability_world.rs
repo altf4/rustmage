@@ -798,7 +798,15 @@ pub(super) trait CharacteristicWorld {
             .map(u128::from)
             .sum()
     }
-    fn gained_life(&self, player: Player) -> bool;
+    fn life_gained_amount(&self, player: Player) -> u128 {
+        self.game().state.players[player.index()].life_gained_this_turn
+    }
+    fn gained_life(&self, player: Player) -> bool {
+        self.life_gained_amount(player) > 0
+    }
+    fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
+        self.game().damage_turn_facts(player)
+    }
     fn lost_life(&self, player: Player) -> bool {
         self.game().state.players[player.index()].life_lost_this_turn > 0
     }
@@ -884,6 +892,29 @@ pub(super) trait CharacteristicWorld {
         } else {
             keywords
         }
+    }
+    fn source_loyalty_usage(&self, id: CardId) -> LoyaltyUsage {
+        let object = self.object(id);
+        let mut usage = object.loyalty_usage;
+        if object.zone == Zone::Battlefield {
+            let twice = |fragment: &crate::cards::StaticAbilityFragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::SourceLoyaltyTwice
+                )
+            };
+            if self
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|g| g.fragments.iter().any(twice))
+                && characteristic_query::CharacteristicQuery::in_world(self)
+                    .continuous_fragment_available(id, twice)
+            {
+                usage.enable_two(object.controller);
+            }
+        }
+        usage
     }
     fn opposing_creature_hexproof_and_ward_disabled(&self, id: CardId, actor: Player) -> bool {
         let recipient = self.object(id);
@@ -2072,9 +2103,6 @@ impl CharacteristicWorld for Game {
     fn life(&self, player: Player) -> i128 {
         self.state.players[player.index()].life
     }
-    fn gained_life(&self, player: Player) -> bool {
-        self.state.players[player.index()].life_gained_this_turn > 0
-    }
     fn attacking(&self, id: CardId) -> bool {
         self.state
             .attackers
@@ -2149,9 +2177,6 @@ impl CharacteristicWorld for CastDepartureWorld<'_> {
     fn life(&self, player: Player) -> i128 {
         self.game.life(player)
     }
-    fn gained_life(&self, player: Player) -> bool {
-        self.game.gained_life(player)
-    }
     fn attacking(&self, id: CardId) -> bool {
         self.game.attacking(id)
     }
@@ -2192,6 +2217,7 @@ pub(super) fn player_aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     player: Player,
 ) -> bool {
     aura.enchants_player()
+        && !world.game().player_protected_from_everything(player)
         && (controller == player || player_protection_source(world, player).is_none())
 }
 
@@ -2526,8 +2552,11 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn has_enduring_story(&self, player: Player) -> bool {
         self.parent.has_enduring_story(player)
     }
-    fn gained_life(&self, p: Player) -> bool {
-        self.parent.gained_life(p)
+    fn life_gained_amount(&self, p: Player) -> u128 {
+        self.parent.life_gained_amount(p)
+    }
+    fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
+        self.parent.damage_turn(player)
     }
     fn lost_life(&self, p: Player) -> bool {
         self.parent.lost_life(p)

@@ -1,0 +1,48 @@
+{
+  "name": "@token/bro-forest-dryad",
+  "catalogue_id": 6969,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "c56d5b4f4f289a06b553e57da44973884e0c748bd6cddd7481e163b7c1d946dc",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ForestDryadToken.java",
+  "java_sha256": "2ab7f7682d2ba5855fa63a84a0e15b0b7c6816bba219f64c3ce4eb138facba5a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "74de70f2-93b6-4fc5-8c4d-464f880d3c54",
+    "set": "tbro",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/tbro/3/forest-dryad",
+    "card_api": "https://api.scryfall.com/cards/74de70f2-93b6-4fc5-8c4d-464f880d3c54",
+    "type_line": "Token Land Creature — Forest Dryad"
+  },
+  "rules_tests": "tests/bro_cards_factories.rs"
+}

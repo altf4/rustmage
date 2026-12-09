@@ -360,7 +360,9 @@ impl Game {
         };
         let returning: Vec<_> = link
             .cards()
-            .filter(|&card| card.zone == Zone::Graveyard && self.can_follow_return(card))
+            .filter(|&card| {
+                matches!(card.zone, Zone::Graveyard | Zone::Exile) && self.can_follow_return(card)
+            })
             .map(|card| card.object.card)
             .collect();
         let events = self.move_objects_raw(&returning, Zone::Hand);
@@ -422,6 +424,74 @@ impl Game {
             })));
         self.finish_zone_events(&events, &[]);
     }
+    /// Ability presence on a permanent is independent of where the ability can be activated.
+    pub(super) fn permanent_has_unearth(&self, id: CardId) -> bool {
+        if !self.on_battlefield(id) {
+            return false;
+        }
+        let has_unearth = |ability: &crate::cards::ActivatedAbility| {
+            ability.origin == crate::cards::ActivationOrigin::Graveyard
+                && ability.program == [Instruction::Unearth]
+        };
+        let abilities = ability_evaluation::evaluate_abilities(self);
+        let row = &abilities.result.objects[id as usize];
+        let card = self.state.objects[id as usize].card;
+        if row.printed
+            && card
+                .activations()
+                .iter()
+                .enumerate()
+                .any(|(index, ability)| {
+                    has_unearth(ability)
+                        && !card.grants_activation(index as u16)
+                        && !card.self_granted_activation_template(index as u16)
+                })
+        {
+            return true;
+        }
+        if self
+            .state
+            .self_granted_abilities
+            .as_ref()
+            .is_some_and(|grants| {
+                grants.iter().any(|grant| {
+                    grant.recipient == self.object_ref(id)
+                        && row.self_grants.contains(&grant.timestamp)
+                        && grant
+                            .kind
+                            .activation()
+                            .is_some_and(|index| has_unearth(grant.granting_card.activation(index)))
+                })
+            })
+        {
+            return true;
+        }
+        row.grants.iter().any(|grant| {
+            matches!(grant.kind, ability_order::GrantedAbilityKind::ActivatedTemplate(index)
+                if has_unearth(grant.granting_card.activation(index)))
+        }) || borrowed_activations::abilities(self, id)
+            .iter()
+            .any(|grant| has_unearth(grant.rules()))
+    }
+
+    pub(super) fn unearth_source(&mut self, item: &SpellView) {
+        let Some(source) = item.source else { return };
+        let card = &self.state.objects[source.id as usize];
+        if card.zone != Zone::Graveyard
+            || self.object_ref(source.id) != source.object
+            || card.owner != item.controller
+        {
+            return;
+        }
+        let mut movement = self.entry_move(source.id, Zone::Battlefield, false);
+        movement.controller = item.controller;
+        movement.keywords_after = Some((source.object, Keywords::HASTE));
+        movement.keywords_after_permanent = true;
+        movement.exile_on_exit = true;
+        movement.delayed_return_exile = Some(Box::new(item.clone()));
+        self.stage_entries(vec![movement], None);
+    }
+
     /// Register only an actually successful return, after its replacement choices.
     pub(super) fn register_delayed_return_exile(&mut self, item: &SpellView, object: ObjectRef) {
         self.register_delayed_return(
@@ -988,6 +1058,8 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct PlayerDamageShieldView {
+    #[serde(skip_serializing_if = "is_false")]
+    pub protection_from_everything: bool,
     pub source: ObjectRef,
     pub source_card: Card,
     pub controller: Player,
@@ -996,19 +1068,37 @@ pub struct PlayerDamageShieldView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn prevent_player_damage_until_next_turn(&mut self, item: &SpellView) {
-        self.prevent_player_damage(item, None);
+    pub(super) fn player_protected_from_everything(&self, player: Player) -> bool {
+        self.state.roles.as_ref().is_some_and(|roles| {
+            roles
+                .player_damage_shields
+                .iter()
+                .any(|shield| shield.controller == player && shield.protection_from_everything)
+        })
+    }
+    pub(super) fn prevent_player_damage_until_next_turn(
+        &mut self,
+        item: &SpellView,
+        protection_from_everything: bool,
+    ) {
+        self.prevent_player_damage(item, None, protection_from_everything);
     }
     pub(super) fn prevent_player_damage_this_turn(&mut self, item: &SpellView) {
-        self.prevent_player_damage(item, Some(self.state.turn));
+        self.prevent_player_damage(item, Some(self.state.turn), false);
     }
-    fn prevent_player_damage(&mut self, item: &SpellView, expires_turn: Option<u32>) {
+    fn prevent_player_damage(
+        &mut self,
+        item: &SpellView,
+        expires_turn: Option<u32>,
+        protection_from_everything: bool,
+    ) {
         let source = item.source.expect("prevention source");
         self.state
             .roles
             .get_or_insert_default()
             .player_damage_shields
             .push(PlayerDamageShieldView {
+                protection_from_everything,
                 source: source.object,
                 source_card: source.card,
                 controller: item.controller,

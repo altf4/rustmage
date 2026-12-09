@@ -1,7 +1,6 @@
-//! Exact reachability for the admitted pure mana sources; no game-state clones,
-//! heuristics that discard legal plans, or mutation during action generation.
+//! Exact reachability for mana sources. Pure production uses compact cost worlds.
 use super::*;
-use crate::cards::{ManaCounterFollowup, ReplacementFilter, StaticAbilityFragment};
+use crate::cards::{ManaFollowup, ReplacementFilter, StaticAbilityFragment};
 use ability_world::CharacteristicWorld;
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -9,6 +8,8 @@ use std::rc::Rc;
 #[doc(hidden)]
 #[path = "engine_cast_cost_planning.rs"]
 pub mod cast_cost_planning;
+#[path = "engine_funding_damage.rs"]
+mod funding_damage;
 use cast_cost_planning::CostContext;
 #[doc(hidden)]
 #[path = "engine_funding_entries.rs"]
@@ -97,8 +98,9 @@ fn activation_counter_placement_payable<W: CharacteristicWorld + ?Sized>(
 pub(super) struct FundingState<'g> {
     game: &'g Game,
     actor: Player,
-    life_gained: [bool; 2],
-    life_lost: [bool; 2],
+    life_gained: [u128; 2],
+    life_lost: [u128; 2],
+    damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     exhaust_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
@@ -415,11 +417,17 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             self.other_life
         }
     }
-    fn gained_life(&self, player: Player) -> bool {
+    fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
+        self.damage_history.as_ref().map_or_else(
+            || self.game.damage_turn_facts(player),
+            |history| history.player(player),
+        )
+    }
+    fn life_gained_amount(&self, player: Player) -> u128 {
         self.life_gained[player.index()]
     }
     fn lost_life(&self, player: Player) -> bool {
-        self.life_lost[player.index()]
+        self.life_lost[player.index()] > 0
     }
     fn attacking(&self, id: CardId) -> bool {
         self.resources
@@ -522,6 +530,7 @@ struct ResourceKey {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Hash, PartialEq, Eq)]
 struct EntryFundingKey {
+    remaining_damage_shields: Vec<u64>,
     copy_origins: Vec<(ObjectRef, Option<u64>)>,
     manifested: Vec<(ObjectRef, Card)>,
     order: Vec<ObjectRef>,
@@ -537,7 +546,9 @@ struct EntryFundingKey {
 #[derive(Hash, PartialEq, Eq)]
 struct FundingKey {
     mana_window_open: bool,
-    life_lost: [bool; 2],
+    life_gained: [u128; 2],
+    life_lost: [u128; 2],
+    damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     exhaust_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
@@ -546,7 +557,7 @@ struct FundingKey {
     source_linked_effects: Vec<SourceLinkedEffectView>,
     resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
     entries: Option<EntryFundingKey>,
-    histories: Option<(u64, i128, [bool; 2])>,
+    histories: Option<(u64, i128)>,
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
     zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
@@ -764,12 +775,12 @@ fn source_exile_payable<W: ability_world::CharacteristicWorld + ?Sized>(
     clippy::too_many_arguments,
     reason = "Actual and projected payment worlds supply independent readiness facts"
 )]
-fn source_obligations(
+fn source_obligations<W: CharacteristicWorld + ?Sized>(
+    world: &W,
     goal: &FundingGoal,
     object: Option<&Object>,
     amounts: CounterAmounts<'_>,
     kinds: u16,
-    keywords: impl FnOnce() -> Keywords,
     life: i128,
     exhaust_reuse_authorized: bool,
     independent_use: bool,
@@ -814,10 +825,11 @@ fn source_obligations(
             ready_object.used_abilities = 0;
         }
         Game::object_activation_available_with_kinds(
+            world,
+            source.card,
             &ready_object,
             amounts,
             kinds,
-            keywords,
             life,
             ability,
             if slot.is_some() { 0 } else { *index as usize },
@@ -1375,13 +1387,15 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledArtifactActivation(_)
+                                        | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                                        | StaticAbilityFragment::ControlledCreatureActivation(_)
                                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                                         | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                                         | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                                 ))
                             })
-                            || object.card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_) | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_) | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_) | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_) | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_) | crate::cards::StaticAbilityFragment::ControlledLandTapManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledCreatureTapManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledLandColorlessTapManaBonus | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_) | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledPermanentKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. } | crate::cards::StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..) | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. } | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. } | crate::cards::StaticAbilityFragment::ControlledEquippedCreatureKeywords(_) | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. } | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. } | crate::cards::StaticAbilityFragment::LandMana { .. } | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_) | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_) | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_) | crate::cards::StaticAbilityFragment::ChosenCreatureType | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_) | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered | crate::cards::StaticAbilityFragment::SourceOffTurnCreature | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. } | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_) | crate::cards::StaticAbilityFragment::ChosenBasicLandType | crate::cards::StaticAbilityFragment::ChosenModifier(..) | crate::cards::StaticAbilityFragment::DeathBaronLord | crate::cards::StaticAbilityFragment::SourceCounterSubtype { .. } | crate::cards::StaticAbilityFragment::SourceCounterCreature { .. } | crate::cards::StaticAbilityFragment::SourceAdditionalCreature { .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { .. } | crate::cards::StaticAbilityFragment::SourceGraveyardAllTypes { .. } | crate::cards::StaticAbilityFragment::SourceConditionalKeywords { .. } | crate::cards::StaticAbilityFragment::SourceCounterKeywords { .. } | crate::cards::StaticAbilityFragment::SourcePlusOnePlacedKeywords(..) | crate::cards::StaticAbilityFragment::PlusOnePlacedKeywords { .. } | crate::cards::StaticAbilityFragment::CounterKeywordOwnTurn(..) | crate::cards::StaticAbilityFragment::CounterKeywordOther(..))))
+                            || object.card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_) | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_) | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_) | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_) | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_) | crate::cards::StaticAbilityFragment::ControlledLandTapManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledCreatureTapManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledLandColorlessTapManaBonus | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_) | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_) | crate::cards::StaticAbilityFragment::ControlledPermanentKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. } | crate::cards::StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..) | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. } | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. } | crate::cards::StaticAbilityFragment::ControlledEquippedCreatureKeywords(_) | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. } | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. } | crate::cards::StaticAbilityFragment::LandMana { .. } | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_) | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_) | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_) | crate::cards::StaticAbilityFragment::ChosenCreatureType | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_) | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered | crate::cards::StaticAbilityFragment::SourceOffTurnCreature | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. } | crate::cards::StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. } | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_) | crate::cards::StaticAbilityFragment::ChosenBasicLandType | crate::cards::StaticAbilityFragment::ChosenModifier(..) | crate::cards::StaticAbilityFragment::DeathBaronLord | crate::cards::StaticAbilityFragment::SourceCounterSubtype { .. } | crate::cards::StaticAbilityFragment::SourceCounterCreature { .. } | crate::cards::StaticAbilityFragment::SourceAdditionalCreature { .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { .. } | crate::cards::StaticAbilityFragment::SourceGraveyardAllTypes { .. } | crate::cards::StaticAbilityFragment::SourceConditionalKeywords { .. } | crate::cards::StaticAbilityFragment::SourceCounterKeywords { .. } | crate::cards::StaticAbilityFragment::SourcePlusOnePlacedKeywords(..) | crate::cards::StaticAbilityFragment::PlusOnePlacedKeywords { .. } | crate::cards::StaticAbilityFragment::CounterKeywordOwnTurn(..) | crate::cards::StaticAbilityFragment::CounterKeywordOther(..))))
                             || object.controller == goal.actor
                                 && subtypes
                                     .iter()
@@ -1419,6 +1433,7 @@ impl<'g> FundingState<'g> {
                 .each_ref()
                 .map(|p| p.turn_facts.permanent_left_battlefield),
             void_active_this_turn: game.state.void_active_this_turn,
+            damage_history: None,
             exhaust_source_reuse_authorized: game.exhaust_reuse_authorized_for_goal(goal),
             source_use_independent: game.self_granted_goal(goal),
             copy_recipes: game.state.copy_recipes.clone(),
@@ -1442,6 +1457,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileGraveyardCards(_)
                             | EffectChoiceKind::DiscardCards(_)
+                            | EffectChoiceKind::DiscardXCards(Some(_))
                     ) {
                         return None;
                     }
@@ -1497,16 +1513,12 @@ impl<'g> FundingState<'g> {
             zone_change_turn_history: game.zone_change_turn_history(),
             plus_one_counter_recipients: game.plus_one_counter_recipients(),
             actor: goal.actor,
-            life_lost: game
-                .state
-                .players
-                .each_ref()
-                .map(|p| p.life_lost_this_turn > 0),
+            life_lost: game.state.players.each_ref().map(|p| p.life_lost_this_turn),
             life_gained: game
                 .state
                 .players
                 .each_ref()
-                .map(|p| p.life_gained_this_turn > 0),
+                .map(|p| p.life_gained_this_turn),
             active: game.state.active,
             mana: game.state.players[goal.actor.index()].mana.map(u128::from),
             lots: game.mana_lots(goal.actor).to_vec(),
@@ -1722,17 +1734,13 @@ impl<'g> FundingState<'g> {
                         || !self.sacrifice_prohibited(r.card)
                 })
             && source_obligations(
+                self,
                 goal,
                 source.map(|r| &r.object),
                 source.map_or(CounterAmounts::default(), |r| {
                     ability_world::CharacteristicWorld::counter_amounts(self, r.id)
                 }),
                 source.map_or(0, |r| self.kinds(r)),
-                || {
-                    source.map_or(Keywords::NONE, |r| {
-                        ability_world::CharacteristicWorld::activation_keywords(self, r.id)
-                    })
-                },
                 self.life,
                 self.exhaust_source_reuse_authorized,
                 self.source_use_independent,
@@ -1959,7 +1967,7 @@ impl<'g> FundingState<'g> {
                         .condition
                         .is_none_or(|value| self.stat_value(value, source) != 0)
                         && (!grant.requires_life_gain
-                            || self.life_gained[source.object.controller.index()])
+                            || self.life_gained[source.object.controller.index()] > 0)
                         && grant.matches_characteristics(
                             target.object.card,
                             target.object.is_token(),
@@ -1984,6 +1992,14 @@ impl<'g> FundingState<'g> {
             ActivationGuard::OncePerIncarnation(guard) => {
                 self.guard_available(*guard, source, actor)
             }
+            ActivationGuard::SourceLacksKeyword(keyword) => {
+                !characteristic_query::CharacteristicQuery::in_world(self)
+                    .keywords(source)
+                    .contains(keyword)
+            }
+            ActivationGuard::SourceHasColor(color) => {
+                CharacteristicWorld::colors(self, source) & (1 << color.index()) != 0
+            }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
                 characteristic_query::CharacteristicQuery::in_world(self)
                     .stats(source)
@@ -2007,7 +2023,7 @@ impl<'g> FundingState<'g> {
                 self.game.state.players[actor.index()].scried_or_surveilled_this_turn
             }
             ActivationGuard::OpponentNoncombatDamageThisTurn => {
-                self.game.state.players[actor.other().index()].noncombat_damage_this_turn
+                self.damage_turn(actor.other()).received_noncombat
             }
             ActivationGuard::OpponentWasDealtLegendaryCombatDamageThisTurn => self
                 .game
@@ -2729,10 +2745,11 @@ impl<'g> FundingState<'g> {
                     .is_some_and(|a| a.used && (a.once_per_turn || readiness.has_use_limit()))
                     || !self.guard_available(ability.guard, entry.id, goal.actor)
                     || !Game::object_activation_available_with_kinds(
+                        self,
+                        entry.id,
                         &ready_object,
                         ability_world::CharacteristicWorld::counter_amounts(self, entry.id),
                         self.kinds(entry),
-                        || ability_world::CharacteristicWorld::activation_keywords(self, entry.id),
                         self.life,
                         &readiness,
                         if borrowed.is_some() {
@@ -3326,17 +3343,20 @@ impl<'g> FundingState<'g> {
             self.project_mana_color_change(output, production);
         }
     }
-    fn visit_mana_counter_followup(
+    fn visit_mana_followup(
         mut self,
-        followup: Option<(ObjectRef, ManaCounterFollowup)>,
+        followup: Option<(ObjectRef, ManaFollowup, Option<DamageSource>)>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         match followup {
-            Some((source, ManaCounterFollowup::RemoveTime)) => {
+            Some((source, ManaFollowup::DamageController(amount), last_known)) => {
+                self.visit_mana_damage(source, last_known, amount, emit)
+            }
+            Some((source, ManaFollowup::RemoveTime, _)) => {
                 self.project_mana_time_removal(source);
                 emit(&self)
             }
-            Some((source, ManaCounterFollowup::Place { kind, amount })) => self
+            Some((source, ManaFollowup::Place { kind, amount }, _)) => self
                 .visit_mana_source_counter_placement(
                     source,
                     Some((kind, u64::from(amount))),
@@ -3404,7 +3424,7 @@ impl<'g> FundingState<'g> {
         &self,
         step: &FundingMove,
         tap_bonus: &mana_tap_bonus::ManaTapReceipt,
-        followup: Option<(ObjectRef, ManaCounterFollowup)>,
+        followup: Option<(ObjectRef, ManaFollowup, Option<DamageSource>)>,
         goal: Option<&FundingGoal>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
@@ -3418,7 +3438,7 @@ impl<'g> FundingState<'g> {
                 }
                 let mut next = self.clone();
                 next.add_funding_output(step, bonus, replaced);
-                next.visit_mana_counter_followup(followup, emit)
+                next.visit_mana_followup(followup, emit)
             })
         };
         if let Some(output) = &step.output {
@@ -3761,11 +3781,9 @@ impl<'g> FundingState<'g> {
             source_linked_effects: self
                 .roles()
                 .map_or_else(Vec::new, |r| r.source_linked_effects.clone()),
-            histories: self.power_sensitive.then_some((
-                self.creatures_died,
-                self.other_life,
-                self.life_gained,
-            )),
+            histories: self
+                .power_sensitive
+                .then_some((self.creatures_died, self.other_life)),
             graveyard_left: self.graveyard_left,
             food_sacrificed: self.food_sacrificed,
             zone_change_turn_history: self.zone_change_turn_history,
@@ -3773,6 +3791,11 @@ impl<'g> FundingState<'g> {
             controlled_creature_deaths: self.controlled_creatures_died,
             non_zombie_creature_died: self.non_zombie_creature_died,
             entries: self.entry_projection.as_ref().map(|p| EntryFundingKey {
+                remaining_damage_shields: p
+                    .roles
+                    .source_prevention
+                    .as_ref()
+                    .map_or_else(Vec::new, |s| s.shield_ids()),
                 copy_origins: p.copy_origins.clone(),
                 manifested: p.manifested.clone(),
                 order: p.order.clone(),
@@ -3834,6 +3857,8 @@ impl<'g> FundingState<'g> {
                 })
             }),
             life_lost: self.life_lost,
+            life_gained: self.life_gained,
+            damage_history: self.damage_history.clone(),
             resources,
             named_counters: self.named_counters.clone(),
             counter_placement_history: self.counter_placement_history.clone(),
@@ -4831,8 +4856,11 @@ impl<'g> FundingState<'g> {
                     .any(|(_, ability, _, _, _)| {
                         (!object.tapped || !ability.cost.tap)
                             && matches!(
-                                ability.mana_counter_followup(),
-                                Some(ManaCounterFollowup::Place { amount, .. }) if amount != 0
+                                ability.mana_followup(),
+                                Some(
+                                    ManaFollowup::Place { amount: 1.., .. }
+                                        | ManaFollowup::DamageController(_)
+                                )
                             )
                     })
         }) {
@@ -5023,15 +5051,11 @@ impl<'g> FundingState<'g> {
                     })
                     || !self.guard_available(ability.guard, resource.id, goal.actor)
                     || !Game::object_activation_available_with_kinds(
+                        self,
+                        resource.id,
                         object,
                         ability_world::CharacteristicWorld::counter_amounts(self, resource.id),
                         self.kinds(resource),
-                        || {
-                            ability_world::CharacteristicWorld::activation_keywords(
-                                self,
-                                resource.id,
-                            )
-                        },
                         self.life,
                         &readiness,
                         if borrowed.is_some() {
@@ -5765,6 +5789,7 @@ impl Game {
             .and_then(|(r, _)| self.state.objects.get(r.card as usize));
         if !reserve_obligations(self, &goal, reserve, |card| self.keywords(card))
             || !source_obligations(
+                self,
                 &goal,
                 object,
                 goal.source
@@ -5775,14 +5800,6 @@ impl Game {
                 object.map_or(0, |o| {
                     self.object_kinds(goal.source.as_ref().unwrap().0.card, o)
                 }),
-                || {
-                    object.map_or(Keywords::NONE, |_| {
-                        ability_world::CharacteristicWorld::activation_keywords(
-                            self,
-                            goal.source.as_ref().unwrap().0.card,
-                        )
-                    })
-                },
                 self.state.players[goal.actor.index()].life,
                 self.exhaust_reuse_authorized_for_goal(&goal),
                 self.self_granted_goal(&goal),
@@ -6325,6 +6342,7 @@ impl Game {
                 EffectChoiceKind::TapPermanents(_)
                     | EffectChoiceKind::ExileGraveyardCards(_)
                     | EffectChoiceKind::DiscardCards(_)
+                    | EffectChoiceKind::DiscardXCards(Some(_))
                     | EffectChoiceKind::ExileGraveyardSymbols { .. }
             ) {
                 return self.group_cost_fundable(
@@ -8381,11 +8399,21 @@ impl FundingState<'_> {
                     (StackKind::ActivatedAbility { ability }, Some(source)) => source
                         .card
                         .activation(ability)
-                        .mana_counter_followup()
-                        .map(|followup| (source.object, followup)),
+                        .mana_followup()
+                        .map(|followup| {
+                            let lki = matches!(followup, ManaFollowup::DamageController(_))
+                                .then_some(DamageSource {
+                                    reference: source.object,
+                                    object: source.id,
+                                    controller: source.facts.controller,
+                                    facts: source.facts,
+                                    keywords: a.item.source_keywords,
+                                });
+                            (source.object, followup, lki)
+                        }),
                     _ => None,
                 };
-                next.visit_mana_counter_followup(followup, emit)
+                next.visit_mana_followup(followup, emit)
             })
         };
         if let Some(output) = &a.mana_output {

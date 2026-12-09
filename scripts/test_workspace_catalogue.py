@@ -31,6 +31,25 @@ class WorkspaceCatalogueTests(unittest.TestCase):
         self.assertIn(f'Card::from_catalogue_id({index}),', after[root/'src/generated/catalogue.rs'])
         self.assertIn(root/'crates/cards/cache_probe/Cargo.toml', after)
 
+    def test_prototype_inset_keeps_the_physical_name_and_one_deck_identity(self):
+        metadata, records, _ = link_catalogue.load()
+        parent = next(c for c in metadata['cards'] if c['name'] == 'Meteor Golem')
+        inset_id = len(metadata['cards'])
+        inset = dict(parent, category='prototype_face', index=inset_id, standard_legal=False,
+                     module=f'card_{inset_id}', path='fdn/meteor_golem_prototype.rs')
+        metadata['cards'].append(inset)
+        metadata['colors'].append(2)
+        records[inset_id] = dict(records[parent['index']], catalogue_id=inset_id)
+        with self.assertRaisesRegex(ValueError, 'synthetic factory alias'):
+            link_catalogue.validate_synthetic_aliases(metadata)
+        metadata['aliases'] = sorted(metadata['aliases'] + [['@prototype/Meteor Golem', inset_id]])
+        output = link_catalogue.render(metadata, records, 'prototype-fixture')
+        assembly = output[link_catalogue.ROOT/'src/generated/catalogue.rs']
+        self.assertIn(f'{inset_id} => Some("@prototype/Meteor Golem")', assembly)
+        self.assertNotIn(f'Card::from_catalogue_id({inset_id}),', assembly)
+        names = dict(metadata['aliases'])
+        self.assertEqual(names['Meteor Golem'], parent['index'])
+
 
 if __name__ == '__main__':
     unittest.main()

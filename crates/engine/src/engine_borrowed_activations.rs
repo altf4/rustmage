@@ -364,13 +364,12 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
         {
             continue;
         }
-        for (index, activation) in card.card.activations().iter().enumerate() {
-            if card.card.legacy_subtype_mana_activation(index as u16) {
-                continue;
-            }
-            if card.card.grants_activation(index as u16)
+        // A permanent may acquire a zone-restricted ability. Its source zone is
+        // checked when enumerating activations, independently of possessing it.
+        for index in 0..card.card.activations().len() {
+            if card.card.legacy_subtype_mana_activation(index as u16)
+                || card.card.grants_activation(index as u16)
                 || card.card.self_granted_activation_template(index as u16)
-                || chosen_link.is_some() && activation.source_zone() != Zone::Battlefield
             {
                 continue;
             }
@@ -993,10 +992,11 @@ impl Game {
                         || self.named_activation_prohibited(card)
                         || CharacteristicWorld::attached_nonmana_activation_prohibited(self, card)))
                 || !Self::object_activation_available_with_kinds(
+                    self,
+                    card,
                     &ready_object,
                     self.counter_amounts(card),
                     self.current_kinds(card),
-                    || CharacteristicWorld::activation_keywords(self, card),
                     self.state.players[actor.index()].life,
                     &readiness,
                     0,

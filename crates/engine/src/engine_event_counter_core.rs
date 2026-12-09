@@ -9,7 +9,7 @@ pub struct CreatureDamageHistoryView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub struct PermanentDamageHistoryView {
     pub source: ObjectRef,
     pub recipient: ObjectRef,
@@ -17,7 +17,7 @@ pub struct PermanentDamageHistoryView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) struct PermanentDamageRecord {
     pub(super) view: PermanentDamageHistoryView,
     /// The existing dealt-damage-to-a-creature predicate checks the type at the event.
@@ -407,6 +407,31 @@ impl Game {
         }
     }
 
+    pub(super) fn record_permanent_damage(
+        &mut self,
+        view: PermanentDamageHistoryView,
+        was_creature: bool,
+    ) {
+        let rows = self
+            .state
+            .permanent_damage_history
+            .get_or_insert_with(|| Vec::new().into());
+        if let Some(index) = rows
+            .iter()
+            .position(|row| row.view.source == view.source && row.view.recipient == view.recipient)
+        {
+            let row = &mut rows[index];
+            row.view.amount = row
+                .view
+                .amount
+                .checked_add(view.amount)
+                .capacity("permanent damage amount exhausted");
+            row.was_creature |= was_creature;
+        } else {
+            rows.push(PermanentDamageRecord { view, was_creature });
+        }
+    }
+
     pub(super) fn creature_damage_events(&mut self, events: &[DamageEvent]) {
         self.combat_turn_callback_events(events);
         self.controlled_combat_damage_triggers(events);
@@ -473,40 +498,6 @@ impl Game {
             }
         }
 
-        for event in events {
-            if event.amount <= 0 {
-                continue;
-            }
-            let Target::Card(id) = event.target else {
-                continue;
-            };
-            if !self.on_battlefield(id) {
-                continue;
-            }
-            let view = PermanentDamageHistoryView {
-                source: event.source.reference,
-                recipient: self.object_ref(id),
-                amount: event.amount as u128,
-            };
-            let was_creature = self.is_creature(id);
-            let rows = self
-                .state
-                .permanent_damage_history
-                .get_or_insert_with(|| Vec::new().into());
-            if let Some(index) = rows.iter().position(|row| {
-                row.view.source == view.source && row.view.recipient == view.recipient
-            }) {
-                let row = &mut rows[index];
-                row.view.amount = row
-                    .view
-                    .amount
-                    .checked_add(view.amount)
-                    .capacity("permanent damage amount exhausted");
-                row.was_creature |= was_creature;
-            } else {
-                rows.push(PermanentDamageRecord { view, was_creature });
-            }
-        }
         // Each individual granted ability triggers once per simultaneous damage
         // batch, including damage to creatures; multiple grants stay independent.
         let grants: Vec<_> = self

@@ -128,6 +128,7 @@ pub enum CreatureDamageShieldScope {
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
     ControlledCreaturesFromColors(u8),
+    CombatSourcesWithPowerAtMost(i128),
 }
 impl CreatureDamageShieldScope {
     fn is_default(&self) -> bool {
@@ -1902,6 +1903,23 @@ impl Game {
                         self.damage_prevention_allowed(event)
                             && matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source)
                     }
+                    ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus {
+                        colors,
+                        kinds,
+                        ..
+                    } => {
+                        event.source.controller == object.controller
+                            && (event.source.facts.colors & colors != 0
+                                || event.source.facts.kinds & kinds != 0)
+                            && self.damage_recipient_controller(event) != object.controller
+                    }
+                    ReplacementSpec::PreventDamageToOtherAttackingSubtype(subtype) => {
+                        self.damage_prevention_allowed(event)
+                            && matches!(event.target, Target::Card(target)
+                                if target != id && self.state.objects[target as usize].controller == object.controller
+                                    && ability_world::CharacteristicWorld::attacking(self, target)
+                                    && self.has_subtype(target, subtype))
+                    }
                     ReplacementSpec::PreventOtherCreatureNoncombatDamage => {
                         !event.combat
                             && self.damage_prevention_allowed(event)
@@ -2034,6 +2052,10 @@ impl Game {
                             controlled_creature && event.source.facts.colors & colors != 0,
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (
+                            event.combat && creature_source && event.source.facts.power <= maximum,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures => (
                             creature_source
                                 && (controlled_creature
@@ -2051,7 +2073,9 @@ impl Game {
                 }));
             }
             for shield in &roles.player_damage_shields {
-                let kind = if shield.expires_turn.is_some() {
+                let kind = if shield.protection_from_everything {
+                    DamagePreventionKind::ProtectionEverything
+                } else if shield.expires_turn.is_some() {
                     DamagePreventionKind::ThisTurn
                 } else {
                     DamagePreventionKind::UntilNextTurn
@@ -2167,6 +2191,7 @@ impl Game {
             ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(amount)
             | ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
             | ReplacementSpec::ControlledSubtypeDamagePlus { amount, .. }
+            | ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus { amount, .. }
             | ReplacementSpec::ConditionalNoncombatDamageToOpponentPlus { amount, .. }
             | ReplacementSpec::ConditionalControlledDamageToOpponentPlus { amount, .. } => {
                 event.amount = event
@@ -2238,6 +2263,7 @@ impl Game {
                 );
             }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
+            | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelf => event.amount = 0,
             _ => unreachable!(),
         }
@@ -2359,6 +2385,23 @@ impl Game {
         } else {
             ResumeMode::Pending
         };
+        self.stage_damage_in_mode(events, remembering, resume);
+    }
+
+    pub(super) fn apply_mana_damage(&mut self, event: DamageEvent) {
+        if self.damage_replacement_candidates_exist(&[event]) {
+            self.stage_damage_in_mode(&[event], None, ResumeMode::ManaEffects);
+        } else {
+            self.commit_damage_batch(&[event], None);
+        }
+    }
+
+    fn stage_damage_in_mode(
+        &mut self,
+        events: &[DamageEvent],
+        remembering: Option<u64>,
+        resume: ResumeMode,
+    ) {
         let state = self.state.replacements.get_or_insert_with(|| {
             Box::new(ReplacementState {
                 work: VecDeque::new(),
@@ -4114,6 +4157,9 @@ impl Game {
                     }
                     Some(Work::DamageMills(rows)) => {
                         for (opponent, amount) in rows {
+                            self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::Mill(
+                                opponent, amount,
+                            ));
                             self.mill_after_damage(opponent, amount);
                         }
                         continue;
@@ -4278,6 +4324,15 @@ impl Game {
                                 && self.object_ref(reference.card) == reference
                             {
                                 // Healing removes marked damage, not damage history or deathtouch facts.
+                                let removed = self.state.objects[reference.card as usize].damage;
+                                if removed > 0 {
+                                    self.record_mana_damage_step(
+                                        cast_rollback_mana::ManaDamageStep::Heal {
+                                            recipient: reference,
+                                            removed,
+                                        },
+                                    );
+                                }
                                 self.state.objects[reference.card as usize].damage = 0;
                             }
                         }
@@ -5130,6 +5185,9 @@ impl Game {
                 }
             }
             if !batch.used_preventions.contains(&key) {
+                self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::RemoveShield(
+                    choice.source,
+                ));
                 self.remove_shield(choice.source.card);
                 batch.used_preventions.push(key);
             }
@@ -5138,6 +5196,12 @@ impl Game {
             if self.damage_prevention_allowed(event) {
                 match choice.kind {
                     DamagePreventionKind::ChosenSource(id) => {
+                        self.record_mana_damage_step(
+                            cast_rollback_mana::ManaDamageStep::ConsumePrevention {
+                                id,
+                                event: *event,
+                            },
+                        );
                         self.consume_source_prevention(id, event)
                     }
                     DamagePreventionKind::CombatSourceForTokens(id) => {

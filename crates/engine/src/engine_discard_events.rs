@@ -27,6 +27,7 @@ pub(super) enum DiscardAfter {
     DrawFixed(Player, u16),
     DrawCardTypes(Player),
     RememberActual,
+    RememberActualCards,
     RememberKinds,
     RememberOne(Player),
     ReflexiveManaValue {
@@ -142,6 +143,7 @@ impl Game {
             sacrificed_outlaw: false,
             sacrificed_suspected: false,
             sacrificed_klingon: false,
+            sacrificed_legendary: false,
             discarded_kinds: events
                 .iter()
                 .filter_map(|event| self.discarded_card_kinds(event))
@@ -324,6 +326,9 @@ impl Game {
                     TriggerCondition::DiscardedKinds { relation, kinds } => {
                         (relation, false, kinds)
                     }
+                    TriggerCondition::DiscardedKindsOneOrMore { relation, kinds } => {
+                        (relation, true, kinds)
+                    }
                     _ => continue,
                 };
                 for player in [self.state.active, self.state.active.other()] {
@@ -345,7 +350,10 @@ impl Game {
                         .filter(|event| {
                             event.moved
                                 && event.before.owner == player
-                                && (kinds == 0 || event.before.kinds & kinds != 0)
+                                && (kinds == 0
+                                    || self
+                                        .discarded_card_kinds(event)
+                                        .is_some_and(|known| known & kinds != 0))
                         })
                         .collect();
                     let count = u32::try_from(matching.len()).capacity("discard count exhausted");
@@ -557,7 +565,24 @@ impl Game {
                     .fold(0u16, |types, event| types | event.before.kinds);
                 self.draw_many(player, types.count_ones() as u128);
             }
-            Some(DiscardAfter::RememberActual) => {
+            Some(DiscardAfter::RememberActual | DiscardAfter::RememberActualCards) => {
+                if matches!(after, Some(DiscardAfter::RememberActualCards)) {
+                    let public_cards: Vec<_> = events
+                        .iter()
+                        .filter(|event| {
+                            event.moved
+                                && event.was_card
+                                && matches!(
+                                    event.destination,
+                                    Zone::Graveyard | Zone::Exile | Zone::Command
+                                )
+                                && !self.exiled_face_down(event.after)
+                        })
+                        .map(|event| event.after)
+                        .collect();
+                    self.state.resolving.as_mut().unwrap().remembered_objects =
+                        (!public_cards.is_empty()).then(|| public_cards.into());
+                }
                 self.state.resolving.as_mut().unwrap().moved_count =
                     Some(counts.into_iter().map(u64::from).sum());
             }

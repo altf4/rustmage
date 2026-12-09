@@ -126,7 +126,7 @@ impl Game {
             .expect("activation source")
             .card
             .activation(ability);
-        if definition.tap_x_cost() {
+        if definition.counted_object_x_cost() {
             return self.activation_x_intervals(a);
         }
         let Some((TargetPlan::Single(spec), _)) = a.item.program() else {

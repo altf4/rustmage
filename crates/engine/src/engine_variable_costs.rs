@@ -23,6 +23,8 @@ pub struct PaidAdditionalCostView {
     /// Effective Klingon subtype of a creature actually sacrificed as this cost.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub sacrificed_klingon: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub sacrificed_legendary: bool,
     /// Union of effective card types of actual discards with defined characteristics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discarded_kinds: Option<u16>,
@@ -210,6 +212,7 @@ impl Game {
                         sacrificed_outlaw: false,
                         sacrificed_suspected: false,
                         sacrificed_klingon: false,
+                        sacrificed_legendary: false,
                         discarded_kinds: None,
                     };
                     self.stage_atomic_zone_cost(plans, checkpoint);
@@ -229,6 +232,7 @@ impl Game {
                         sacrificed_outlaw: false,
                         sacrificed_suspected: false,
                         sacrificed_klingon: false,
+                        sacrificed_legendary: false,
                         discarded_kinds: None,
                     };
                     self.finish_zone_events(&events, &[]);

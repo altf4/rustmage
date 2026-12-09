@@ -8,6 +8,7 @@ pub enum EntryTapKind {
     Untapped,
     PayLife(u32),
     Behold(&'static str),
+    RevealOrControl(&'static str),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -22,7 +23,7 @@ pub(super) struct EntryTapEvent {
     pub index: usize,
     pub effects: Vec<EntryTapEffect>,
     pub payment: Option<u32>,
-    pub behold: Option<&'static str>,
+    pub reveal: Option<EntryReveal>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryTapEvent {
@@ -38,6 +39,66 @@ pub struct EntryTapView {
     pub tapped: bool,
     pub effects: Vec<EntryTapEffect>,
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum EntryReveal {
+    Behold(&'static str),
+    RevealOrControl(&'static str),
+}
+
+impl EntryReveal {
+    pub(super) fn options<W: ability_world::CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        movement: &entries::EntryMove,
+        moves: &[entries::EntryMove],
+    ) -> (Vec<ObjectRef>, bool) {
+        let subtype = match self {
+            Self::Behold(s) | Self::RevealOrControl(s) => s,
+        };
+        let entering = moves
+            .iter()
+            .filter(|m| m.destination == Zone::Battlefield && !m.skipped)
+            .map(|m| m.before.reference)
+            .collect::<Vec<_>>();
+        let mut options =
+            hand_choices::behold_candidates(world, movement.controller, subtype, &entering);
+        let mut already_controls = false;
+        if matches!(self, Self::RevealOrControl(_)) {
+            options.retain(|object| {
+                if world.object(object.card).zone == Zone::Battlefield {
+                    already_controls = true;
+                    return false;
+                }
+                true
+            });
+        }
+        (options, already_controls)
+    }
+}
+
+pub(super) fn reveal_effect(rule: EntryTapped) -> Option<EntryTapKind> {
+    match rule {
+        EntryTapped::UnlessBehold(s) => Some(EntryTapKind::Behold(s)),
+        EntryTapped::UnlessRevealOrControlSubtype(s) => Some(EntryTapKind::RevealOrControl(s)),
+        _ => None,
+    }
+}
+
+pub(super) fn qualifying_legendary_creature<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    controller: Player,
+    color: crate::cards::ChoiceColor,
+) -> bool {
+    let object = world.object(id);
+    object.controller == controller
+        && object.zone == Zone::Battlefield
+        && world.kinds(id) & 1 != 0
+        && world.legendary(id)
+        && world.colors(id) & (1 << color.index()) != 0
+}
+
 pub(super) fn subtype_entry_tap_provider<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
@@ -200,7 +261,7 @@ impl Game {
             && effects.is_empty()
             && !matches!(
                 movement.intrinsic_entry_tapped(),
-                EntryTapped::UnlessBehold(_)
+                EntryTapped::UnlessBehold(_) | EntryTapped::UnlessRevealOrControlSubtype(_)
             )
         {
             return effects;
@@ -244,8 +305,10 @@ impl Game {
                 return true;
             }
             let player = batch.moves[event.index].controller;
-            if event.behold.is_some() {
-                if self.entry_behold_candidates().is_empty() {
+            if let Some(rule) = event.reveal {
+                if matches!(rule, EntryReveal::Behold(_))
+                    && self.entry_behold_candidates().is_empty()
+                {
                     self.choose_entry_behold(None);
                     continue;
                 }
@@ -298,25 +361,20 @@ impl Game {
             EntryTapKind::Tapped => batch.moves[event.index].tapped = true,
             EntryTapKind::Untapped => batch.moves[event.index].tapped = false,
             EntryTapKind::PayLife(cost) => event.payment = Some(cost),
-            EntryTapKind::Behold(subtype) => event.behold = Some(subtype),
+            EntryTapKind::Behold(s) => event.reveal = Some(EntryReveal::Behold(s)),
+            EntryTapKind::RevealOrControl(s) => {
+                event.reveal = Some(EntryReveal::RevealOrControl(s))
+            }
         }
     }
     pub(super) fn entry_behold_candidates(&self) -> Vec<ObjectRef> {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let event = &batch.tap_events[batch.tap_next];
-        let movement = &batch.moves[event.index];
-        let excluded = batch
-            .moves
-            .iter()
-            .filter(|m| m.destination == Zone::Battlefield && !m.skipped)
-            .map(|m| m.before.reference)
-            .collect::<Vec<_>>();
-        hand_choices::behold_candidates(
-            self,
-            movement.controller,
-            event.behold.expect("behold choice"),
-            &excluded,
-        )
+        event
+            .reveal
+            .expect("entry reveal choice")
+            .options(self, &batch.moves[event.index], &batch.moves)
+            .0
     }
     pub(super) fn choose_entry_behold(&mut self, object: Option<ObjectRef>) {
         if let Some(reference) = object {
@@ -325,10 +383,18 @@ impl Game {
                 self.remember_public_hand(reference);
             }
         }
+        let batch = self.state.entry_batch.as_ref().unwrap();
+        let event = &batch.tap_events[batch.tap_next];
+        let tap = object.is_none()
+            && !event
+                .reveal
+                .expect("entry reveal")
+                .options(self, &batch.moves[event.index], &batch.moves)
+                .1;
         let batch = self.state.entry_batch.as_mut().unwrap();
         let event = &mut batch.tap_events[batch.tap_next];
-        event.behold = None;
-        if object.is_none() {
+        event.reveal = None;
+        if tap {
             batch.moves[event.index].tapped = true;
         }
     }

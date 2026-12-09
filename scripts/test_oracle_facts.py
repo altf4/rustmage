@@ -258,6 +258,15 @@ class CatalogueFactsTests(_FactsFixture):
         module.parent.mkdir(parents=True)
         module.write_text('// Shared vocabulary fixture, no catalogue identities.\n')
 
+    def test_spell_bits_match_the_printed_type_even_when_the_metadata_is_pinned(self):
+        for type_line, kind in [('Instant', 8), ('Sorcery', 4), ('Kindred Instant — Elf', 136)]:
+            with self.subTest(type_line=type_line):
+                card = dict(name='Test spell', type_line=type_line, kind=kind)
+                link_catalogue.validate_spell_type(card)
+                card['kind'] ^= 12
+                with self.assertRaisesRegex(ValueError, 'spell type differs'):
+                    link_catalogue.validate_spell_type(card)
+
     def test_linker_accepts_supplemental_provenance_but_keeps_it_gated(self):
         metadata, records, _ = link_catalogue.load(self.root)
         self.assertEqual([c['index'] for c in metadata['cards']], [0, 1])

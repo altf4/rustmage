@@ -57,16 +57,32 @@ impl ZoneChangeTurnHistory {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct PlayerDamageTurn<'a> {
+    pub(super) sources: &'a [ObjectRef],
+    pub(super) received_noncombat: bool,
+    pub(super) dealt_by_color: &'a [u128; 5],
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
-    damage_sources: [Vec<ObjectRef>; 2],
+    pub(super) damage_sources: [Vec<ObjectRef>; 2],
     activated_permanents: Vec<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TurnEventHistory {
+    pub(super) fn set_projected_cost_events(
+        &mut self,
+        zone_changes: ZoneChangeTurnHistory,
+        plus_one_counter_recipients: [bool; 2],
+    ) {
+        self.zone_changes = zone_changes;
+        self.plus_one_counter_recipients = plus_one_counter_recipients;
+    }
+
     pub(super) fn normalize_inert_artifact_entries(
         before: Option<&Self>,
         after: &mut Option<Arc<Self>>,
@@ -105,7 +121,7 @@ impl Game {
         colors.iter().any(|color| cast & (1 << color.index()) != 0)
     }
 
-    fn turn_event_history_mut(&mut self) -> &mut TurnEventHistory {
+    pub(super) fn turn_event_history_mut(&mut self) -> &mut TurnEventHistory {
         Arc::make_mut(
             self.state
                 .turn_event_history
@@ -216,10 +232,18 @@ impl Game {
         }
     }
 
-    pub(super) fn distinct_damage_sources_this_turn(&self, controller: Player) -> usize {
-        self.state.turn_event_history.as_ref().map_or(0, |history| {
-            history.damage_sources[controller.index()].len()
-        })
+    pub(super) fn damage_turn_facts(&self, player: Player) -> PlayerDamageTurn<'_> {
+        let seat = player.index();
+        let state = &self.state.players[seat];
+        PlayerDamageTurn {
+            sources: self
+                .state
+                .turn_event_history
+                .as_ref()
+                .map_or(&[], |history| history.damage_sources[seat].as_slice()),
+            received_noncombat: state.noncombat_damage_this_turn,
+            dealt_by_color: &state.noncombat_damage_dealt_by_color_this_turn,
+        }
     }
 }
 
@@ -242,6 +266,9 @@ pub struct TurnFactsView {
     pub main_phases_started: u8,
     #[serde(skip_serializing_if = "is_zero_kinds")]
     pub cast_card_kinds: u16,
+    /// Card types of noncreature spells at the time they were cast this turn.
+    #[serde(skip_serializing_if = "is_zero_kinds")]
+    pub noncreature_spell_kinds: u16,
     /// Union of the effective colors of spells this player finished casting.
     #[serde(skip_serializing_if = "is_zero")]
     pub cast_spell_colors: u8,
@@ -260,6 +287,9 @@ pub struct TurnFactsView {
     /// Actual spells or land plays outside this player's hand.
     #[serde(skip_serializing_if = "is_false")]
     pub played_from_outside_own_hand: bool,
+    /// This player cast a card or played a land card from exile.
+    #[serde(skip_serializing_if = "is_false")]
+    pub played_card_from_exile: bool,
     /// A committed spell, excluding lands and special actions, from this player's hand.
     #[serde(skip_serializing_if = "is_false")]
     pub cast_spell_from_own_hand: bool,
@@ -419,6 +449,8 @@ fn guard_uses_facts(guard: StepGuard) -> bool {
             | StepGuard::EquipmentOrSpacecraftEnteredThisTurn
             | StepGuard::HeroEnteredOrAttackedThisTurn
             | StepGuard::PlayedFromOutsideOwnHandThisTurn
+            | StepGuard::NoCardPlayedFromExileThisTurn
+            | StepGuard::CastNoncreatureSpellThisTurn
             | StepGuard::NoSpellCastFromOwnHandThisTurn
             | StepGuard::CastManaValueAtLeastFourThisTurn
             | StepGuard::FirstCombatPhase
@@ -447,6 +479,7 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         | TriggerCondition::CastFromExile(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
+        | TriggerCondition::ManaSpentAboveSourcePower(event)
         | TriggerCondition::ManaSpentBelowValue(event)
         | TriggerCondition::ManaSpent { event, .. }
         | TriggerCondition::CreatureManaSpent { event, .. } => condition_uses_facts(*event),

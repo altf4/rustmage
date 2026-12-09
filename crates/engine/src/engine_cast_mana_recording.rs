@@ -45,6 +45,7 @@ impl Game {
             tap_bonus_lots: Vec::new(),
             recolor: None,
             time_removal: None,
+            damage: None,
             quality: None,
             spent_lots: Vec::new(),
             counter_costs: Vec::new(),
@@ -66,6 +67,29 @@ impl Game {
         }));
         self.state.cast_rollback = Some(rollback);
     }
+    pub(super) fn begin_cast_mana_damage(&mut self) {
+        if let Some(capture) = self
+            .state
+            .cast_rollback
+            .as_mut()
+            .and_then(|r| r.capture.as_mut())
+        {
+            capture.event.damage = Some(Box::default());
+        }
+    }
+
+    pub(super) fn record_mana_damage_step(&mut self, step: cast_rollback_mana::ManaDamageStep) {
+        if let Some(steps) = self
+            .state
+            .cast_rollback
+            .as_mut()
+            .and_then(|r| r.capture.as_mut())
+            .and_then(|c| c.event.damage.as_mut())
+        {
+            steps.push(step);
+        }
+    }
+
     pub(super) fn capture_cast_mana_action(&mut self, actor: Player, action: &Action) {
         if self
             .state
@@ -315,6 +339,12 @@ impl Game {
             && let [placement] = placements
             && placement.amount.has_any()
         {
+            if let Some(steps) = capture.event.damage.as_mut() {
+                steps.push(cast_rollback_mana::ManaDamageStep::Place(Box::new(
+                    placement.clone(),
+                )));
+                return;
+            }
             assert!(capture.event.counter_effect.is_none());
             capture.event.counter_effect = Some(Box::new(placement.clone()));
         }

@@ -362,12 +362,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 .capacity("scaled group toughness exhausted"),
                         };
                     }
-                    if let StaticAbilityFragment::ControlledCreaturesWithCounterBonus {
-                        kind,
-                        stats: bonus,
-                    } = *fragment
+                    let controlled_bonus = match *fragment {
+                        StaticAbilityFragment::ControlledCreaturesWithCounterBonus {
+                            kind,
+                            stats,
+                        } if self.counter_amounts(id).get(kind) != 0 => Some(stats),
+                        StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus {
+                            maximum,
+                            stats,
+                        } if self.world.mana_value(id) <= maximum => Some(stats),
+                        _ => None,
+                    };
+                    if let Some(bonus) = controlled_bonus
                         && object.controller == self.object(id).controller
-                        && self.counter_amounts(id).get(kind) != 0
                         && self.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
                         })
@@ -1483,11 +1490,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
 
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
-        if !self.on_battlefield(id) {
-            return None;
-        }
         let evaluation = self.evaluation.as_ref()?;
         let object = &evaluation.result.objects[id as usize];
+        let graveyard_grant = self.object(id).zone == Zone::Graveyard && !object.grants.is_empty();
+        if !self.on_battlefield(id) && !graveyard_grant {
+            return None;
+        }
         Some(Box::new(AbilityAvailabilityView {
             printed: object.printed,
             printed_keywords: object.printed_keywords,
@@ -1543,6 +1551,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         };
         let kinds = self.current_kinds(id);
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
+        let loyalty_usage = self.source_loyalty_usage(id);
         ObjectView {
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
                 self,
@@ -1586,15 +1595,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             summoning_sick: obj.summoning_sick,
             cast_for_warp: obj.cast_for_warp,
             cast_for_impending: obj.cast_for_impending,
+            exile_on_exit: self
+                .world
+                .game()
+                .marked_for_exile_on_exit(self.object_ref(id)),
             damage: obj.damage,
             damaged_this_turn: obj.damaged_this_turn,
             dealt_damage_this_turn: obj.dealt_damage_this_turn,
             dealt_combat_damage_this_incarnation: obj.dealt_combat_damage_this_incarnation,
             counters: self.counter_amounts(id).to_owned(),
             used_abilities: obj.used_abilities,
-            loyalty_activated_this_turn: obj.loyalty_usage.used(),
-            loyalty_uses_with_two_allowed: obj.loyalty_usage.uses_with_extra_permission(),
-            loyalty_twice_allowed_for: obj.loyalty_usage.twice_allowed_for(),
+            loyalty_activated_this_turn: loyalty_usage.used(),
+            loyalty_uses_with_two_allowed: loyalty_usage.uses_with_extra_permission(),
+            loyalty_twice_allowed_for: loyalty_usage.twice_allowed_for(),
             class_level: (obj.zone == Zone::Battlefield
                 && (obj.class_level > 1 || self.granted_subtypes(id).has(definition, "Class")))
             .then_some(obj.class_level),
@@ -1759,8 +1772,11 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn unspent_mana(&self, player: Player) -> u128 {
         self.world.unspent_mana(player)
     }
-    fn gained_life(&self, player: Player) -> bool {
-        self.world.gained_life(player)
+    fn life_gained_amount(&self, player: Player) -> u128 {
+        self.world.life_gained_amount(player)
+    }
+    fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
+        self.world.damage_turn(player)
     }
     fn lost_life(&self, player: Player) -> bool {
         self.world.lost_life(player)

@@ -66,10 +66,11 @@ impl Game {
                 || (ability.cost.sacrifice && CharacteristicWorld::sacrifice_prohibited(self, card))
                 || !self.activation_guard_available(ability.guard, card, actor)
                 || !Self::object_activation_available_with_kinds(
+                    self,
+                    card,
                     object,
                     self.counter_amounts(card),
                     self.current_kinds(card),
-                    || CharacteristicWorld::activation_keywords(self, card),
                     self.state.players[actor.index()].life,
                     &readiness,
                     usize::from(index),
@@ -126,6 +127,8 @@ impl Game {
                             StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_) => {
                                 giver.controller == actor
@@ -151,6 +154,7 @@ impl Game {
             return false;
         }
         let source = self.object_ref(card);
+        let graveyard = self.state.objects[card as usize].zone == Zone::Graveyard;
         let mut view = None;
         for &provider in grantors {
             let giver = &self.state.objects[provider as usize];
@@ -161,7 +165,29 @@ impl Game {
                 .iter()
                 .flat_map(|g| g.fragments)
             {
+                if graveyard
+                    != matches!(
+                        fragment,
+                        StaticAbilityFragment::GraveyardArtifactActivation(_)
+                    )
+                {
+                    continue;
+                }
                 let (index, action) = match *fragment {
+                    StaticAbilityFragment::GraveyardArtifactActivation(index)
+                        if giver.controller == actor
+                            && kinds & 16 != 0
+                            && self.state.objects[card as usize].is_card() =>
+                    {
+                        (
+                            index,
+                            Action::AnnounceGraveyardGrant {
+                                source,
+                                grantor,
+                                ability: index,
+                            },
+                        )
+                    }
                     StaticAbilityFragment::ControlledPlaneswalkerActivation(index)
                         if giver.controller == actor && kinds & 64 != 0 =>
                     {
@@ -199,12 +225,16 @@ impl Game {
                             },
                         )
                     }
-                    StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
+                    StaticAbilityFragment::ControlledCreatureActivation(index)
+                    | StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
                         if giver.controller == actor
                             && match fragment {
                                 StaticAbilityFragment::ControlledFaceDownCreatureActivation(_) => {
                                     kinds & 1 != 0 && self.is_face_down(source)
+                                }
+                                StaticAbilityFragment::ControlledCreatureActivation(_) => {
+                                    kinds & 1 != 0
                                 }
                                 _ => nontoken_creature,
                             } =>
@@ -233,18 +263,19 @@ impl Game {
                 else {
                     continue;
                 };
-                if activations::pure_loyalty_placement_prohibited(self, source, &readiness)
+                let recipient = view.get_or_insert_with(|| self.object_view(card));
+                if (graveyard && recipient.abilities.is_none())
+                    || activations::pure_loyalty_placement_prohibited(self, source, &readiness)
                     || (ability.cost.sacrifice
                         && CharacteristicWorld::sacrifice_prohibited(self, card))
-                    || !view
-                        .get_or_insert_with(|| self.object_view(card))
-                        .grant_available(grantor, giver.card, index, None)
+                    || !recipient.grant_available(grantor, giver.card, index, None)
                     || !self.activation_guard_available(ability.guard, card, actor)
                     || !Self::object_activation_available_with_kinds(
+                        self,
+                        card,
                         &self.state.objects[card as usize],
                         self.counter_amounts(card),
                         self.current_kinds(card),
-                        || ability_world::CharacteristicWorld::activation_keywords(self, card),
                         self.state.players[actor.index()].life,
                         &readiness,
                         usize::from(index),
@@ -420,15 +451,11 @@ impl Game {
                     && CharacteristicWorld::sacrifice_prohibited(self, recipient.card))
                 || !self.activation_guard_available(ability.guard, recipient.card, actor)
                 || !Self::object_activation_available_with_kinds(
+                    self,
+                    recipient.card,
                     &self.state.objects[recipient.card as usize],
                     self.counter_amounts(recipient.card),
                     self.current_kinds(recipient.card),
-                    || {
-                        ability_world::CharacteristicWorld::activation_keywords(
-                            self,
-                            recipient.card,
-                        )
-                    },
                     self.state.players[actor.index()].life,
                     &readiness,
                     index,

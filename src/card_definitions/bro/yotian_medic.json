@@ -1,0 +1,53 @@
+{
+  "name": "Yotian Medic",
+  "catalogue_id": 6947,
+  "oracle_id": "d218b9ad-3a6f-4bda-90c6-3f869c6c4e6d",
+  "facts_sha256": "dbe83855cf1ca3a1a186234e14c1861517a66cd45ced64564e5c0a0836ce0970",
+  "physical_metadata_sha256": "7413a8e5a6eec69d26aba116044354aab79a273dd78f01ecc56a7bf5d17a2338",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/y/YotianMedic.java",
+  "java_sha256": "e0d8d746de5e05bbee3ab4a18b6b799d8b07afe7ac2d26010d25a76f2c0143ca",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "f21b9c48-6eca-4677-961b-614f5ec594ce",
+    "set": "bro",
+    "collector_number": "33",
+    "uri": "https://scryfall.com/card/bro/33/yotian-medic",
+    "card_api": "https://api.scryfall.com/cards/f21b9c48-6eca-4677-961b-614f5ec594ce",
+    "type_line": "Creature — Human Cleric Soldier"
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
+}

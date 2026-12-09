@@ -5,7 +5,7 @@ use super::*;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct LibraryEntryCounter {
     pub spell: u64,
-    pub counter_faces: u8,
+    pub counter_faces: u16,
     pub selected: Option<bool>,
 }
 
@@ -37,19 +37,13 @@ impl Game {
             return None;
         }
         let definition = object.card;
-        let faces = [
-            Some(definition),
-            definition.adventure_spell(),
-            definition.omen_spell(),
-            definition.back_face(),
-        ];
         let mut counter_faces = 0;
-        for (index, face) in faces.into_iter().enumerate() {
-            if let Some(face) = face
+        for cast_face in CastFace::choices(definition) {
+            if let Some(face) = cast_face.definition(definition)
                 && face.is_creature()
                 && cast_origins::library_spell_with_counter_permission(self, player, face)
             {
-                counter_faces |= 1 << index;
+                counter_faces |= 1 << cast_face as u8;
             }
         }
         (counter_faces != 0).then_some(LibraryEntryCounter {

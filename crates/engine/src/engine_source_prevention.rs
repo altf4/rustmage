@@ -48,6 +48,9 @@ pub(super) struct SourcePreventionState {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SourcePreventionState {
+    pub(super) fn shield_ids(&self) -> Vec<u64> {
+        self.shields.iter().map(|shield| shield.view.id).collect()
+    }
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.choice.as_ref().map_or(0, |(choice, _)| {

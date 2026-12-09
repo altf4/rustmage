@@ -8,5 +8,31 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "191d73fe0011dcf7ecef592fc00ac912dd2c4c163c25fd6402417f4c9cae8118"
   },
-  "physical_metadata_sha256": "727e7ae9fe195aea91f7f6f2ba07cc115789889015f0f16b3864625328861364"
+  "physical_metadata_sha256": "727e7ae9fe195aea91f7f6f2ba07cc115789889015f0f16b3864625328861364",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/ObliteratingBolt.java",
+  "java_sha256": "174b93a0f9fcbd2a86e3cb535506a05eb358fe21702c93f6ed1002b6bb7750f2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetIfDiesEffect.java",
+      "sha256": "db2301f8fef9f5ce4777ebcc942f426194f6cd372156955efb846eeeed3b9c03"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/replacement/DiesReplacementEffect.java",
+      "sha256": "f71d5a645ee44f7ad736d7bcfd2e1ecde8b5a44924fedebefff2eadb0a176048"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "rules_tests": "tests/bro_reprints.rs"
 }

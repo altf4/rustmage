@@ -27,10 +27,18 @@ pub struct ColoredSpellReductionView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct KindSpellReductionView {
+    pub kinds: u16,
+    pub generic: u64,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct PlayerTurnCastGrants {
     ordinary: PlayerCastGrantsView,
     colored: Vec<ColoredSpellReductionView>,
+    kinds: Vec<KindSpellReductionView>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -39,7 +47,10 @@ pub(super) fn owned_bytes(rows: &Option<Box<[PlayerTurnCastGrants; 2]>>) -> usiz
         std::mem::size_of::<[PlayerTurnCastGrants; 2]>()
             + rows
                 .iter()
-                .map(|row| row.colored.len() * std::mem::size_of::<ColoredSpellReductionView>())
+                .map(|row| {
+                    row.colored.len() * std::mem::size_of::<ColoredSpellReductionView>()
+                        + row.kinds.len() * std::mem::size_of::<KindSpellReductionView>()
+                })
                 .sum::<usize>()
     })
 }
@@ -67,6 +78,25 @@ impl Game {
             .turn_cast_grants
             .as_ref()
             .map_or_else(Vec::new, |rows| rows[index].colored.clone())
+    }
+    pub(super) fn kind_spell_reductions_view(&self, index: usize) -> Vec<KindSpellReductionView> {
+        self.state
+            .turn_cast_grants
+            .as_ref()
+            .map_or_else(Vec::new, |rows| rows[index].kinds.clone())
+    }
+    pub(super) fn grant_kind_spell_reduction(&mut self, player: Player, kinds: u16, amount: u32) {
+        if amount == 0 || kinds == 0 {
+            return;
+        }
+        let discounts = &mut self.player_turn_cast_grants_mut(player).kinds;
+        let generic = u64::from(amount);
+        match discounts.binary_search_by_key(&kinds, |grant| grant.kinds) {
+            Ok(index) => {
+                discounts[index].generic = discounts[index].generic.saturating_add(generic)
+            }
+            Err(index) => discounts.insert(index, KindSpellReductionView { kinds, generic }),
+        }
     }
     pub(super) fn grant_next_spell_uncounterable(&mut self, player: Player) {
         self.player_turn_cast_grants_mut(player)
@@ -197,15 +227,22 @@ impl Game {
         } else {
             0
         };
-        let face_down = row.ordinary.face_down_generic_reduction;
-        if face_down != 0 && card == manifest::FaceDownCause::Disguise.definition() {
-            return face_down;
+        let mut generic = artifact;
+        if row.ordinary.face_down_generic_reduction != 0
+            && card == manifest::FaceDownCause::Disguise.definition()
+        {
+            generic = generic.saturating_add(row.ordinary.face_down_generic_reduction);
+        }
+        for grant in &row.kinds {
+            if grant.kinds & kinds != 0 {
+                generic = generic.saturating_add(grant.generic);
+            }
         }
         let colors = card.colors();
         row.colored
             .iter()
             .filter(|grant| colors & grant.colors != 0)
-            .fold(artifact, |total, grant| total.saturating_add(grant.generic))
+            .fold(generic, |total, grant| total.saturating_add(grant.generic))
     }
     fn turn_free_creature_matches(card: Card) -> bool {
         card.is_creature() && card.colors() & ((1 << 3) | (1 << 4)) != 0
@@ -226,7 +263,9 @@ impl Game {
                 row.next_noncreature_artifact_affinity = 0;
             }
             if rows.iter().all(|row| {
-                row.ordinary == PlayerCastGrantsView::default() && row.colored.is_empty()
+                row.ordinary == PlayerCastGrantsView::default()
+                    && row.colored.is_empty()
+                    && row.kinds.is_empty()
             }) {
                 self.state.turn_cast_grants = None;
             }

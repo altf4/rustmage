@@ -62,6 +62,26 @@ impl Game {
             .then_some(definition)
     }
     pub(super) fn has_linked_life_play_permission(&self, player: Player, card: CardId) -> bool {
+        self.has_own_turn_linked_permission(player, card, |fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::PlayLinkedExileOnOwnTurnForLife
+            )
+        })
+    }
+
+    pub(super) fn has_linked_play_permission(&self, player: Player, card: CardId) -> bool {
+        self.has_own_turn_linked_permission(player, card, |fragment| {
+            matches!(fragment, StaticAbilityFragment::PlayLinkedExileOnOwnTurn)
+        })
+    }
+
+    fn has_own_turn_linked_permission(
+        &self,
+        player: Player,
+        card: CardId,
+        permission: fn(&StaticAbilityFragment) -> bool,
+    ) -> bool {
         if self.state.active != player
             || !self
                 .state
@@ -79,12 +99,7 @@ impl Game {
                     && self
                         .live_linked_source(player, link.source)
                         .is_some_and(|(_, origin)| origin == link.ability_origin)
-                    && self.active_rule_fragment(link.source.card, |fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::PlayLinkedExileOnOwnTurnForLife
-                        )
-                    })
+                    && self.active_rule_fragment(link.source.card, permission)
             })
         })
     }

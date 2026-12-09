@@ -183,11 +183,15 @@ impl Game {
                 ids.push(id);
             }
         }
+        self.shuffle_into_owners_libraries(&ids);
+    }
+
+    pub(super) fn shuffle_into_owners_libraries(&mut self, ids: &[CardId]) {
         let mut owners = [false; 2];
-        for id in &ids {
-            owners[self.state.objects[*id as usize].owner.index()] = true;
+        for &id in ids {
+            owners[self.state.objects[id as usize].owner.index()] = true;
         }
-        let events = self.move_objects_raw(&ids, Zone::Library);
+        let events = self.move_objects_raw(ids, Zone::Library);
         self.finish_zone_events(&events, &[]);
         for player in [Player::P0, Player::P1] {
             if owners[player.index()] {
@@ -251,7 +255,6 @@ impl Game {
         cards_group: u16,
     ) {
         let mut ids = Vec::new();
-        let mut owners = [false; 2];
         for bound in item
             .targets
             .iter()
@@ -268,17 +271,9 @@ impl Game {
             {
                 continue;
             }
-            owners[object.owner.index()] = true;
             ids.push(reference.card);
         }
-        let events = self.move_objects_raw(&ids, Zone::Library);
-        self.finish_zone_events(&events, &[]);
-        for player in [Player::P0, Player::P1] {
-            if owners[player.index()] {
-                self.forget_library_top(player);
-                self.shuffle_library_cards(player);
-            }
-        }
+        self.shuffle_into_owners_libraries(&ids);
     }
 
     pub(super) fn shuffle_graveyard_into_library_count(

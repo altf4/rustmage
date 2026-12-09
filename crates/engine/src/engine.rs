@@ -262,7 +262,9 @@ pub mod cast_route_costs;
 #[doc(hidden)]
 #[path = "engine_turn_cast_grants.rs"]
 pub mod turn_cast_grants;
-pub use turn_cast_grants::{ColoredSpellReductionView, PlayerCastGrantsView};
+pub use turn_cast_grants::{
+    ColoredSpellReductionView, KindSpellReductionView, PlayerCastGrantsView,
+};
 #[doc(hidden)]
 #[path = "engine_cast_timing.rs"]
 pub mod cast_timing;
@@ -1020,6 +1022,7 @@ define_actions! {
     AnnounceAttachedAbility { grantor: ObjectRef, ability: u16 },
     AnnouncePlaneswalkerGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceArtifactFood { source: ObjectRef, grantor: ObjectRef, ability: u16 },
+    AnnounceGraveyardGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceCreatureGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceRetainedCopyAbility { source: ObjectRef },
     AnnounceEmbalm { source:ObjectRef, acquisition:u64 },
@@ -1233,6 +1236,8 @@ define_actions! {
     AbortRoomUnlock,
     ChooseRoomDoor { object: ObjectRef, door: RoomDoor, change: RoomChange },
     AnnounceBack { card: CardId },
+    // Cast using CR 718 alternative characteristics and the ordinary mana cost.
+    AnnouncePrototype { card: CardId, flash_surcharge: bool },
     AnnouncePlot { card: CardId },
     AnnounceForetell { object: ObjectRef },
     PayForetell { payment: Mana },
@@ -1819,6 +1824,7 @@ pub enum CastFace {
     RoomRight,
     SplitLeft,
     SplitRight,
+    Prototype,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1828,6 +1834,8 @@ impl CastFace {
             &[Self::RoomLeft, Self::RoomRight]
         } else if card.split_faces().is_some() {
             &[Self::SplitLeft, Self::SplitRight]
+        } else if card.prototype().is_some() {
+            &[Self::Normal, Self::Prototype]
         } else {
             &[Self::Normal, Self::Adventure, Self::Omen, Self::Back]
         };
@@ -1837,6 +1845,7 @@ impl CastFace {
     pub(super) fn definition(self, card: Card) -> Option<Card> {
         match self {
             Self::Normal => (card.room().is_none() && card.split_faces().is_none()).then_some(card),
+            Self::Prototype => card.prototype(),
             Self::Adventure => card.adventure_spell(),
             Self::Omen => card.omen_spell(),
             Self::Back => card.back_face(),
@@ -2213,6 +2222,9 @@ pub struct SpellView {
     pub discard_event: Option<DiscardTriggerView>,
     pub draw_event: Option<DrawTriggerView>,
     pub life_event: Option<LifeTriggerView>,
+    /// Number chosen for the bottom during the scry that created this trigger.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scried_to_bottom: Option<std::num::NonZeroU32>,
     /// Non-targeted player captured when an ability triggered.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub event_player: Option<Player>,
@@ -3125,6 +3137,19 @@ struct DamageResults {
     excess_noncombat_recipients: Vec<ObjectRef>,
 }
 
+/// The actual results of a damage event on its exact permanent. Damage can
+/// mark a creature and remove both loyalty and defense from that same object.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct PermanentDamageResult {
+    recipient: ObjectRef,
+    was_creature: bool,
+    mark_damage: bool,
+    deathtouch: bool,
+    loyalty_removed: u64,
+    defense_removed: u64,
+}
+
 /// A public life-gain or life-loss event captured when an observer triggers.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -3578,6 +3603,7 @@ struct State {
     #[allow(clippy::box_collection)]
     temporary_controls: Option<Box<Vec<TemporaryControlView>>>,
     casting_prohibited: bool,
+    noncreature_casting_prohibited: bool,
     player_casting_prohibited: [bool; 2],
     damage_prevention_prohibited: bool,
     #[allow(clippy::box_collection)]
@@ -3841,6 +3867,9 @@ pub struct ObjectView {
     pub cast_for_warp: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_for_impending: bool,
+    /// An external replacement exiles this exact permanent if it would leave for another zone.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exile_on_exit: bool,
     pub damage: i128,
     pub damaged_this_turn: bool,
     pub dealt_damage_this_turn: bool,
@@ -4056,6 +4085,8 @@ pub struct PlayerView {
     pub turn_cast_grants: Option<PlayerCastGrantsView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub colored_spell_reductions: Vec<ColoredSpellReductionView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub kind_spell_reductions: Vec<KindSpellReductionView>,
     pub hexproof_until_end_turn: bool,
     pub token_creation_attempted_this_turn: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4547,6 +4578,8 @@ pub struct Observation {
     pub animations: Vec<AnimationView>,
     pub temporary_controls: Vec<TemporaryControlView>,
     pub casting_prohibited: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub noncreature_casting_prohibited: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibit_opponent_nonhand_casts: Option<[bool; 2]>,
     pub damage_prevention_prohibited: bool,
@@ -4573,6 +4606,9 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub meld_departure_orders: Vec<MeldDepartureOrder>,
     pub zone_reveals: Vec<ZoneRevealView>,
+    /// Publicly revealed library cards while a simultaneous deployment awaits entry choices.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub revealed_library_batch: Vec<ObjectView>,
     pub created_token_choice: Option<CreatedTokenChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copied_saga_lore: Option<CopiedSagaLoreView>,
@@ -4867,6 +4903,7 @@ impl Game {
                     || card.inset_parent().is_some()
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
+                    || card.prototype_parent().is_some()
                     || card.face_parent().is_some()
                     || card.is_meld_face()
                     || !card.is_supported()
@@ -4947,6 +4984,7 @@ impl Game {
                     || card.inset_parent().is_some()
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
+                    || card.prototype_parent().is_some()
                     || card.face_parent().is_some()
                     || card.is_meld_face()
                 {
@@ -4955,6 +4993,8 @@ impl Game {
                             "back face definitions cannot be submitted in decks"
                         } else if card.inset_parent().is_some() {
                             "inset spell definitions cannot be submitted in decks"
+                        } else if card.prototype_parent().is_some() {
+                            "prototype characteristics cannot be submitted separately in decks"
                         } else if card.room_parent().is_some() {
                             "Room door definitions cannot be submitted in decks"
                         } else if card.split_parent().is_some() {
@@ -5112,6 +5152,7 @@ impl Game {
                 controls: None,
                 temporary_controls: None,
                 casting_prohibited: false,
+                noncreature_casting_prohibited: false,
                 player_casting_prohibited: [false; 2],
                 damage_prevention_prohibited: false,
                 replacements: None,
@@ -5711,6 +5752,9 @@ impl Game {
                     && self.face_up_payment().is_none()
                     && self.state.room_unlock_payment().is_none()
                     && self.state.combat_payment.is_none()
+                    // The successive mana choices still reverse one casting proposal.
+                    // No player would receive priority between retained payments.
+                    && !matches!(self.state.pending, Pending::ManaRollback { .. })
                 {
                     self.state_based_actions();
                     if self.state.entry_batch.is_some() {
@@ -6419,6 +6463,7 @@ impl Game {
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
                             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
                             | EffectChoiceKind::RememberPermanents { .. }
+                            | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
                             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                     ) {
@@ -6464,10 +6509,12 @@ impl Game {
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
                             | EffectChoiceKind::RememberPermanents { .. }
+                            | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
                             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
                             | EffectChoiceKind::SaddleRider(_)
                             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
+                            | EffectChoiceKind::ReturnDiscardedByManaValue { .. }
                             | EffectChoiceKind::BlinkControlledCreatures
                             | EffectChoiceKind::ExileControlledPermanentsRemember
                             | EffectChoiceKind::CloakFromHand
@@ -6482,7 +6529,8 @@ impl Game {
                             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                             | EffectChoiceKind::TapAnyUntappedPermanents
-                            | EffectChoiceKind::MeldPartner(_) => {
+                            | EffectChoiceKind::MeldPartner(_)
+                            | EffectChoiceKind::OwnedMeldPartner(..) => {
                                 Action::ChooseEffectObject { object }
                             }
                             EffectChoiceKind::ColorCounter { .. } => {
@@ -6925,6 +6973,10 @@ impl Game {
                         Zone::Library => {
                             self.has_library_spell_face(actor, card)
                                 || self.can_play_static_land(actor, card)
+                                || (limited_hand_casts
+                                    .iter()
+                                    .any(|&(_, hand_or_top)| hand_or_top)
+                                    && self.top_library_card(actor) == Some(card))
                         }
                         Zone::Exile => {
                             plotted = sorcery && self.has_plotted_permission(actor, card);
@@ -6980,7 +7032,7 @@ impl Game {
                     {
                         return true;
                     }
-                    if obj.zone == Zone::Battlefield
+                    if matches!(obj.zone, Zone::Battlefield | Zone::Graveyard)
                         && !controlled_activation_grantors.is_empty()
                         && !self.nonmana_actions_prohibited()
                         && self.visit_controlled_activation_grants(
@@ -7182,59 +7234,44 @@ impl Game {
                             }
                         }
                     }
-                    if !casting_prohibited && !obj.is_token() && !obj.card.is_land() {
-                        if free_hand_cast && obj.zone == Zone::Hand && obj.is_card() {
-                            for face in CastFace::choices(obj.card) {
-                                for flash_surcharge in [false, true] {
-                                    if self.permitted_cast_available(
-                                        actor,
-                                        card,
-                                        CastMethod::Free,
-                                        face,
-                                        sorcery,
-                                        flash_surcharge,
-                                    ) && emit(Action::AnnounceFree {
-                                        card,
-                                        face,
-                                        flash_surcharge,
-                                    }) {
-                                        return true;
-                                    }
-                                }
-                            }
-                        }
-                        if obj.zone == Zone::Hand && obj.is_card() && !limited_hand_casts.is_empty()
-                        {
-                            for face in CastFace::choices(obj.card) {
-                                let definition = face.definition(obj.card);
-                                if !definition.is_some_and(|d| {
-                                    crate::cards::CastFilter::InstantSorcery.matches(d)
+                    if !casting_prohibited
+                        && !obj.is_token()
+                        && !obj.card.is_land()
+                        && free_hand_cast
+                        && obj.zone == Zone::Hand
+                        && obj.is_card()
+                    {
+                        for face in CastFace::choices(obj.card) {
+                            for flash_surcharge in [false, true] {
+                                if self.permitted_cast_available(
+                                    actor,
+                                    card,
+                                    CastMethod::Free,
+                                    face,
+                                    sorcery,
+                                    flash_surcharge,
+                                ) && emit(Action::AnnounceFree {
+                                    card,
+                                    face,
+                                    flash_surcharge,
                                 }) {
-                                    continue;
-                                }
-                                for flash_surcharge in [false, true] {
-                                    if self.permitted_cast_available(
-                                        actor,
-                                        card,
-                                        CastMethod::Free,
-                                        face,
-                                        sorcery,
-                                        flash_surcharge,
-                                    ) {
-                                        for &permission in &limited_hand_casts {
-                                            if emit(Action::AnnounceFreeFromPermission {
-                                                card,
-                                                face,
-                                                flash_surcharge,
-                                                permission,
-                                            }) {
-                                                return true;
-                                            }
-                                        }
-                                    }
+                                    return true;
                                 }
                             }
                         }
+                    }
+                    if !limited_hand_casts.is_empty()
+                        && self.visit_limited_free_casts(
+                            actor,
+                            card,
+                            sorcery,
+                            &limited_hand_casts,
+                            &mut emit,
+                        )
+                    {
+                        return true;
+                    }
+                    if !casting_prohibited && !obj.is_token() && !obj.card.is_land() {
                         if self.self_graveyard_cost_route_available(actor, card, sorcery)
                             && emit(Action::AnnounceGraveyardAdditionalCosts { card })
                         {
@@ -7325,6 +7362,30 @@ impl Game {
                     }
                     if !front_allowed {
                         continue;
+                    }
+                    if let Some(definition) = obj.card.prototype()
+                        && self.ordinary_cast_face_origin_allowed(
+                            actor,
+                            card,
+                            CastFace::Prototype,
+                            definition,
+                        )
+                    {
+                        for flash_surcharge in [false, true] {
+                            if self.permitted_cast_available(
+                                actor,
+                                card,
+                                CastMethod::Normal,
+                                CastFace::Prototype,
+                                sorcery,
+                                flash_surcharge,
+                            ) && emit(Action::AnnouncePrototype {
+                                card,
+                                flash_surcharge,
+                            }) {
+                                return true;
+                            }
+                        }
                     }
                     if obj.card.split_faces().is_some() {
                         if self.visit_split_casts(actor, card, sorcery, &mut emit) {
@@ -8606,6 +8667,11 @@ impl Game {
                 grantor,
                 ability,
             }
+            | Action::AnnounceGraveyardGrant {
+                source,
+                grantor,
+                ability,
+            }
             | Action::AnnounceArtifactFood {
                 source,
                 grantor,
@@ -8850,7 +8916,9 @@ impl Game {
                 }
                 if matches!(
                     self.state.objects[card as usize].card.entry_tapped(),
-                    EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_)
+                    EntryTapped::PayLife(_)
+                        | EntryTapped::UnlessBehold(_)
+                        | EntryTapped::UnlessRevealOrControlSubtype(_)
                 ) || self.state.objects[card as usize]
                     .card
                     .entry_choice()
@@ -9185,6 +9253,15 @@ impl Game {
                     cast.method = CastMethod::Flashback;
                     self.state.objects[card as usize].flashback = true;
                 }
+                self.open_payment_announcement(item, Counters::default(), None);
+            }
+            Action::AnnouncePrototype {
+                card,
+                flash_surcharge,
+            } => {
+                let mut item = self.cast_item(actor, card, [0; 6]);
+                self.set_cast_face(&mut item, CastFace::Prototype);
+                item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnounceBack { card } | Action::AnnounceGraveyardBack { card, .. } => {
@@ -10243,7 +10320,7 @@ impl Game {
                 self.run_program();
             }
             Action::ChoosePowerThreshold { value } => {
-                self.destroy_creatures_by_power(value);
+                self.destroy_creatures_by_power(|power| power >= i128::from(value));
                 self.run_program();
             }
             Action::ChooseResolutionColor { color } => {
@@ -10397,7 +10474,8 @@ impl Game {
                     EffectChoiceKind::DestroyNonbasicLandsForEachPlayer => {
                         self.finish_destroy_nonbasic_lands_for_each_player();
                     }
-                    EffectChoiceKind::HandCreatures { .. } => self.finish_hand_creatures(),
+                    EffectChoiceKind::ReturnDiscardedByManaValue { .. }
+                    | EffectChoiceKind::HandCreatures { .. } => self.enter_selected_cards(),
                     EffectChoiceKind::SaddleRider(effect) => {
                         self.finish_saddle_rider_choice(effect)
                     }
@@ -11091,6 +11169,9 @@ impl Game {
             sacrificed_vehicle: events
                 .iter()
                 .any(|event| event.sacrificed_by.is_some() && event.before.has_subtype("Vehicle")),
+            sacrificed_legendary: events
+                .iter()
+                .any(|event| event.sacrificed_by.is_some() && event.before.is_legendary()),
             sacrificed_klingon: events.iter().any(|event| {
                 event.sacrificed_by.is_some()
                     && event.before.is_creature()
@@ -11261,7 +11342,9 @@ impl Game {
                     destination != Zone::Battlefield
                         || !matches!(
                             self.state.objects[id as usize].card.entry_tapped(),
-                            EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_)
+                            EntryTapped::PayLife(_)
+                                | EntryTapped::UnlessBehold(_)
+                                | EntryTapped::UnlessRevealOrControlSubtype(_)
                         ),
                     "choice-bearing entry must be staged"
                 );
@@ -11397,7 +11480,10 @@ impl Game {
         controller: Player,
     ) -> bool {
         match card.entry_tapped() {
-            EntryTapped::Never | EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_) => false,
+            EntryTapped::Never
+            | EntryTapped::PayLife(_)
+            | EntryTapped::UnlessBehold(_)
+            | EntryTapped::UnlessRevealOrControlSubtype(_) => false,
             EntryTapped::UnlessPlainsOrIsland => {
                 !self.state.objects.iter().enumerate().any(|(id, o)| {
                     o.zone == Zone::Battlefield
@@ -11412,6 +11498,11 @@ impl Game {
                         && object.controller == controller
                         && (self.has_subtype(id as CardId, first)
                             || self.has_subtype(id as CardId, second))
+                })
+            }
+            EntryTapped::UnlessControlsLegendaryCreatureOfColor(color) => {
+                !(0..self.state.objects.len()).any(|id| {
+                    entry_tap::qualifying_legendary_creature(self, id as CardId, controller, color)
                 })
             }
             EntryTapped::UnlessControlsSubtype(subtype) => {
@@ -11478,7 +11569,9 @@ impl Game {
             destination != Zone::Battlefield
                 || !matches!(
                     self.state.objects[id as usize].card.entry_tapped(),
-                    EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_)
+                    EntryTapped::PayLife(_)
+                        | EntryTapped::UnlessBehold(_)
+                        | EntryTapped::UnlessRevealOrControlSubtype(_)
                 ),
             "choice-bearing entry must be staged"
         );
@@ -11902,7 +11995,7 @@ impl Game {
                             && matches!(row.origin, KeywordEffectOrigin::Resolution { .. })))
             });
         }
-        self.forget_stack_graveyard_exile(before.reference);
+        self.forget_object_zone_replacements(before.reference);
         self.forget_cast_entry_counters(before.reference);
         self.capture_turn_callback_source_departure(&before);
         self.capture_source_prevention_departure(&before);
@@ -12033,9 +12126,10 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .and_then(|resolution| resolution.target_card_facts.as_mut())
+                .and_then(|resolution| resolution.facts.as_mut())
             {
                 for target in facts
+                    .targets
                     .iter_mut()
                     .filter(|fact| fact.object == before.reference)
                 {
@@ -12848,6 +12942,7 @@ impl Game {
             rules.cannot_block_this_turn = [false; 2];
         }
         self.state.casting_prohibited = false;
+        self.state.noncreature_casting_prohibited = false;
         self.state.player_casting_prohibited = [false; 2];
         self.state.damage_prevention_prohibited = false;
         self.expire_source_prevention();
@@ -13047,8 +13142,9 @@ impl Game {
             return true;
         }
         if let Target::Player(player) = event.target {
-            return event.source.controller != player
-                && ability_world::player_protection_source(self, player).is_some();
+            return self.player_protected_from_everything(player)
+                || (event.source.controller != player
+                    && ability_world::player_protection_source(self, player).is_some());
         }
         let Target::Card(id) = event.target else {
             return false;
@@ -13145,87 +13241,55 @@ impl Game {
         }
         let losses = [Player::P0, Player::P1]
             .map(|player| life_loss::replacement_amount(self, player, losses[player.index()]));
+        let capture_damage = self
+            .state
+            .cast_rollback
+            .as_ref()
+            .is_some_and(|r| r.capture.is_some());
         for event in events {
             if event.amount <= 0 {
                 continue;
             }
-            self.register_damage_death_exile(event);
-            self.qualify_damage_destruction(event);
-            match event.target {
-                Target::Player(p) => {
-                    if let Some(id) = remembering {
-                        let resolution = self
-                            .state
-                            .resolving
-                            .as_mut()
-                            .expect("remembered damage must have its resolution");
-                        assert_eq!(
-                            resolution.item.id, id,
-                            "damage belongs to a different resolution"
-                        );
-                        *resolution
-                            .remembered_damage_players
-                            .as_mut()
-                            .expect("remembered damage result") |= 1 << p.index();
-                    }
-                    if event.combat {
-                        self.state.players[p.index()].combat_damage_since_last_own_turn = true;
-                    } else {
-                        self.state.players[p.index()].noncombat_damage_this_turn = true;
-                    }
-                }
-                Target::Card(id) => {
-                    let creature = self.is_creature(id);
-                    let planeswalker = self.current_kinds(id) & 64 != 0;
-                    let defense_removed = if self.current_kinds(id) & crate::cards::BATTLE_KIND != 0
-                    {
-                        u128::try_from(event.amount)
-                            .expect("positive damage")
-                            .min(u128::from(self.counter_count(id, CounterKind::Defense)))
-                            as u64
-                    } else {
-                        0
-                    };
-                    let loyalty_removed = if planeswalker {
-                        self.loyalty_removed_by_damage(id, event.amount)
-                    } else {
-                        0
-                    };
-                    let obj = &mut self.state.objects[id as usize];
-                    obj.counters.loyalty -= loyalty_removed;
-                    if creature && !event.source.keywords.contains(Keywords::WITHER) {
-                        obj.damage = obj
-                            .damage
-                            .checked_add(event.amount)
-                            .capacity("damage representation exhausted");
-                    }
-                    obj.damaged_this_turn = true;
-                    obj.deathtouch_since_sba |=
-                        creature && event.source.keywords.contains(Keywords::DEATHTOUCH);
-                    if defense_removed > 0 {
-                        self.pay_counters(id, &Counters::of(CounterKind::Defense, defense_removed));
-                    }
-                }
-                Target::Stack(_) | Target::Spell(_) => {
-                    unreachable!("damage cannot target stack objects")
+            if let Some(id) = remembering {
+                let resolution = self
+                    .state
+                    .resolving
+                    .as_mut()
+                    .expect("remembered damage must have its resolution");
+                assert_eq!(
+                    resolution.item.id, id,
+                    "damage belongs to a different resolution"
+                );
+                let receipt = resolution
+                    .facts
+                    .as_mut()
+                    .and_then(|facts| facts.damage.as_mut())
+                    .expect("remembered damage result");
+                receipt.amount = receipt
+                    .amount
+                    .checked_add(event.amount as u128)
+                    .capacity("remembered damage quantity exhausted");
+                if let Target::Player(p) = event.target {
+                    receipt.players |= 1 << p.index();
                 }
             }
-            self.record_damage_source_this_turn(event.source);
-            self.record_noncombat_damage_dealt(event);
-            // An ability can retain a departed source's last-known reference;
-            // do not transfer this history to its new zone incarnation.
-            if let Some(source) = self
-                .state
-                .objects
-                .get_mut(event.source.reference.card as usize)
-                && source.generation == event.source.reference.generation
-            {
-                source.dealt_damage_this_turn = true;
-                source.dealt_damage_this_incarnation = true;
-                if event.combat {
-                    source.dealt_combat_damage_this_incarnation = true;
-                }
+            let permanent = match event.target {
+                Target::Card(id) => Some(self.permanent_damage_result(id, event)),
+                _ => None,
+            };
+            if capture_damage {
+                self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::Deal {
+                    event: *event,
+                    permanent,
+                });
             }
+            self.apply_settled_damage(event, permanent);
+        }
+        if capture_damage && (losses != [0; 2] || !results.gains.is_empty()) {
+            self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::LifeTotals {
+                losses,
+                lifelink_events: results.gains.len(),
+            });
         }
         for player in [Player::P0, Player::P1] {
             self.lose_life_unobserved(player, losses[player.index()]);
@@ -13244,6 +13308,90 @@ impl Game {
         self.player_damage_triggers(events);
         self.delayed_target_combat_damage(events);
         // Trigger events are recorded before SBAs, after the whole damage batch.
+    }
+
+    fn permanent_damage_result(&self, id: CardId, event: &DamageEvent) -> PermanentDamageResult {
+        let kinds = self.current_kinds(id);
+        let was_creature = kinds & 1 != 0;
+        let defense_removed = if kinds & crate::cards::BATTLE_KIND != 0 {
+            event
+                .amount
+                .unsigned_abs()
+                .min(u128::from(self.counter_count(id, CounterKind::Defense))) as u64
+        } else {
+            0
+        };
+        PermanentDamageResult {
+            recipient: self.object_ref(id),
+            was_creature,
+            mark_damage: was_creature && !event.source.keywords.contains(Keywords::WITHER),
+            deathtouch: was_creature && event.source.keywords.contains(Keywords::DEATHTOUCH),
+            loyalty_removed: if kinds & 64 != 0 {
+                self.loyalty_removed_by_damage(id, event.amount)
+            } else {
+                0
+            },
+            defense_removed,
+        }
+    }
+
+    fn apply_settled_damage(
+        &mut self,
+        event: &DamageEvent,
+        permanent: Option<PermanentDamageResult>,
+    ) {
+        self.register_damage_death_exile(event);
+        self.qualify_damage_destruction(event);
+        match (event.target, permanent) {
+            (Target::Player(player), None) => {
+                let player = &mut self.state.players[player.index()];
+                if event.combat {
+                    player.combat_damage_since_last_own_turn = true;
+                } else {
+                    player.noncombat_damage_this_turn = true;
+                }
+            }
+            (Target::Card(id), Some(hit)) => {
+                let object = &mut self.state.objects[id as usize];
+                object.counters.loyalty -= hit.loyalty_removed;
+                if hit.mark_damage {
+                    object.damage = object
+                        .damage
+                        .checked_add(event.amount)
+                        .capacity("damage representation exhausted");
+                }
+                object.damaged_this_turn = true;
+                object.deathtouch_since_sba |= hit.deathtouch;
+                if hit.defense_removed != 0 {
+                    self.pay_counters(id, &Counters::of(CounterKind::Defense, hit.defense_removed));
+                }
+                self.record_permanent_damage(
+                    PermanentDamageHistoryView {
+                        source: event.source.reference,
+                        recipient: hit.recipient,
+                        amount: event.amount.unsigned_abs(),
+                    },
+                    hit.was_creature,
+                );
+            }
+            _ => unreachable!("damage recipient and result disagree"),
+        }
+        self.record_damage_source_this_turn(event.source);
+        self.record_noncombat_damage_dealt(event);
+        // An ability can retain a departed source's last-known reference;
+        // do not transfer this history to its new zone incarnation.
+        if let Some(source) = self
+            .state
+            .objects
+            .get_mut(event.source.reference.card as usize)
+            && source.generation == event.source.reference.generation
+        {
+            source.dealt_damage_this_turn = true;
+            source.dealt_damage_this_incarnation = true;
+            if event.combat {
+                source.dealt_combat_damage_this_incarnation = true;
+            }
+        }
     }
 
     fn combatants(&self) -> Vec<CardId> {
@@ -13638,6 +13786,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.chosen_creature_links.clone()),
             casting_prohibited: self.casting_prohibited_for(viewer),
+            noncreature_casting_prohibited: s.noncreature_casting_prohibited,
             prohibit_opponent_nonhand_casts: s.roles.as_ref().and_then(|roles| {
                 roles
                     .prohibit_opponent_nonhand_casts
@@ -13656,6 +13805,18 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.meld_departure_orders.clone()),
             zone_reveals: self.zone_reveals(),
+            revealed_library_batch: s
+                .resolving
+                .as_ref()
+                .and_then(|r| r.facts.as_ref()?.revealed_library_batch.as_ref())
+                .into_iter()
+                .flatten()
+                .filter(|reference| {
+                    self.object_ref(reference.card) == **reference
+                        && s.objects[reference.card as usize].zone == Zone::Library
+                })
+                .map(|reference| query.object_view(reference.card))
+                .collect(),
             created_token_choice: self.created_token_choice(),
             copied_saga_lore: self.copied_saga_lore_choice(),
             mana_lots: self.mana_lot_views(),
@@ -14137,6 +14298,7 @@ impl Game {
                 speed_triggered_this_turn: s.players[i].speed_triggered_this_turn,
                 turn_cast_grants: self.player_cast_grants_view(i),
                 colored_spell_reductions: self.colored_spell_reductions_view(i),
+                kind_spell_reductions: self.kind_spell_reductions_view(i),
                 turns_to_skip: s.turn_skips.as_ref().map_or(0, |v| v[i]),
                 turns_started: s.players[i].turns_started,
                 has_begun_extra_turn_this_game: s.players[i].has_begun_extra_turn_this_game,
@@ -15134,6 +15296,14 @@ impl Game {
                             .sacrificed_power
                             .as_ref()
                             .map_or(0, |_| std::mem::size_of::<i128>())
+                        + resolution.facts.as_deref().map_or(0, |facts| {
+                            std::mem::size_of_val(facts)
+                                + std::mem::size_of_val(facts.targets.as_slice())
+                                + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
+                                    std::mem::size_of::<Vec<ObjectRef>>()
+                                        + std::mem::size_of_val(rows.as_slice())
+                                })
+                        })
                         + resolution.power_difference.as_ref().map_or(0, |effect| {
                             std::mem::size_of::<effect_choices::PowerDifferenceView>()
                                 + std::mem::size_of_val(&*effect.recipients)
@@ -15173,10 +15343,6 @@ impl Game {
                             .optional_searches
                             .as_ref()
                             .map_or(0, |_| std::mem::size_of::<search::OptionalSearchSequence>())
-                        + resolution.target_card_facts.as_ref().map_or(0, |values| {
-                            std::mem::size_of::<Vec<programs::TargetCardFacts>>()
-                                + values.len() * std::mem::size_of::<programs::TargetCardFacts>()
-                        })
                         + resolution
                             .color_sequence
                             .as_ref()

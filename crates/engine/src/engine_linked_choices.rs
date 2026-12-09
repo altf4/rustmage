@@ -26,11 +26,18 @@ pub(super) struct Piles {
     remaining: Vec<ObjectRef>,
     separated: [Vec<ObjectRef>; 2],
     both_revealed: bool,
-    choosing: bool,
+    step: PileStep,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PileStep {
+    Partition,
+    RevealOne,
+    ChooseForHand,
 }
 impl Piles {
     fn labels(&self) -> [LibraryPile; 2] {
-        if self.both_revealed {
+        if self.both_revealed || self.step == PileStep::RevealOne {
             [LibraryPile::First, LibraryPile::Second]
         } else {
             [LibraryPile::FaceDown, LibraryPile::FaceUp]
@@ -49,9 +56,18 @@ pub struct LibraryPilesView {
     /// The first and second piles of an entirely revealed partition.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub revealed_piles: Option<[Vec<ObjectView>; 2]>,
+    /// Both sizes are public during the controller's choice of which pile to reveal.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub concealed_pile_sizes: Option<[usize; 2]>,
+    /// Only a viewer with look access sees the contents before that choice.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub concealed_piles: Option<[Vec<ObjectView>; 2]>,
 }
 impl LibraryPilesView {
     pub(crate) fn counts(&self) -> [usize; 2] {
+        if let Some(sizes) = self.concealed_pile_sizes {
+            return sizes;
+        }
         self.revealed_piles
             .as_ref()
             .map_or([self.face_down_count, self.face_up.len()], |piles| {
@@ -233,9 +249,31 @@ impl Game {
             remaining,
             separated: Default::default(),
             both_revealed,
-            choosing: false,
+            step: PileStep::Partition,
         });
         self.advance_library_piles();
+    }
+    pub(super) fn start_exiled_piles(&mut self, player: Player, size: u16) {
+        let mut separated = [Vec::new(), Vec::new()];
+        for pile in &mut separated {
+            let cards = exile::top_library_cards(self, player, u128::from(size));
+            let moves = self.move_objects_raw(&cards, Zone::Exile);
+            for event in &moves {
+                if event.moved && event.destination == Zone::Exile {
+                    self.remember_face_down_exile(event.after, 1 << player.index(), None);
+                    pile.push(event.after);
+                }
+            }
+            self.finish_zone_events(&moves, &[]);
+        }
+        self.state.linked_choices.get_or_insert_default().piles = Some(Piles {
+            controller: player,
+            remaining: Vec::new(),
+            separated,
+            both_revealed: false,
+            step: PileStep::RevealOne,
+        });
+        self.state.pending = Pending::LinkedChoice { player };
     }
     fn advance_library_piles(&mut self) {
         let piles = self
@@ -247,10 +285,10 @@ impl Game {
             .as_mut()
             .unwrap();
         if piles.remaining.is_empty() {
-            piles.choosing = true;
+            piles.step = PileStep::ChooseForHand;
         }
         self.state.pending = Pending::LinkedChoice {
-            player: if piles.choosing {
+            player: if piles.step == PileStep::ChooseForHand {
                 piles.controller.other()
             } else {
                 piles.controller
@@ -272,7 +310,7 @@ impl Game {
         self.advance_library_piles();
     }
     pub(super) fn choose_library_pile(&mut self, pile: LibraryPile) {
-        let piles = self
+        let mut piles = self
             .state
             .linked_choices
             .as_mut()
@@ -280,8 +318,35 @@ impl Game {
             .piles
             .take()
             .unwrap();
-        // Do not disclose an unchosen hidden pile by preserving the former known top.
-        self.forget_library_top(piles.controller);
+        if piles.step == PileStep::RevealOne {
+            // Existing face-up/face-down choice semantics use index 1 for face up.
+            if pile.index() == 0 {
+                piles.separated.swap(0, 1);
+            }
+            for &object in &piles.separated[1] {
+                self.reveal_hideaway_object(object);
+                self.record_zone_reveal(
+                    self.state.objects[object.card as usize].card,
+                    piles.controller,
+                    Zone::Exile,
+                );
+            }
+            piles.step = PileStep::ChooseForHand;
+            self.state.pending = Pending::LinkedChoice {
+                player: piles.controller.other(),
+            };
+            self.state.linked_choices.as_mut().unwrap().piles = Some(piles);
+            return;
+        }
+        // A partition still in the library can hide its former known top.
+        if piles
+            .separated
+            .iter()
+            .flatten()
+            .any(|r| self.state.objects[r.card as usize].zone == Zone::Library)
+        {
+            self.forget_library_top(piles.controller);
+        }
         let moves = piles
             .separated
             .into_iter()
@@ -310,32 +375,37 @@ impl Game {
         let p = self.state.linked_choices.as_ref()?.piles.as_ref()?;
         let sees_all = p.both_revealed || self.shares_information(viewer, p.controller);
         // A split with a hidden pile is private until both piles have been made.
-        if !sees_all && !p.choosing {
+        if !sees_all && p.step == PileStep::Partition {
             return None;
         }
         let views =
             |objects: &[ObjectRef]| objects.iter().map(|o| self.object_view(o.card)).collect();
         Some(LibraryPilesView {
             controller: p.controller,
-            choosing: p.choosing,
+            choosing: p.step == PileStep::ChooseForHand,
             remaining: if sees_all {
                 views(&p.remaining)
             } else {
                 Vec::new()
             },
-            face_down: (!p.both_revealed && sees_all).then(|| views(&p.separated[0])),
-            face_down_count: if p.both_revealed {
+            face_down: (!p.both_revealed && sees_all && p.step != PileStep::RevealOne)
+                .then(|| views(&p.separated[0])),
+            face_down_count: if p.both_revealed || p.step == PileStep::RevealOne {
                 0
             } else {
                 p.separated[0].len()
             },
-            face_up: if p.both_revealed {
+            face_up: if p.both_revealed || p.step == PileStep::RevealOne {
                 Vec::new()
             } else {
                 views(&p.separated[1])
             },
             revealed_piles: p
                 .both_revealed
+                .then(|| [views(&p.separated[0]), views(&p.separated[1])]),
+            concealed_pile_sizes: (p.step == PileStep::RevealOne)
+                .then(|| [p.separated[0].len(), p.separated[1].len()]),
+            concealed_piles: (p.step == PileStep::RevealOne && sees_all)
                 .then(|| [views(&p.separated[0]), views(&p.separated[1])]),
         })
     }
@@ -446,7 +516,7 @@ impl Game {
     pub(super) fn visit_linked_choices(&self, mut emit: impl FnMut(Action) -> bool) -> bool {
         let data = self.state.linked_choices.as_ref().unwrap();
         if let Some(piles) = &data.piles {
-            if piles.choosing {
+            if piles.step != PileStep::Partition {
                 return piles
                     .labels()
                     .into_iter()
@@ -503,7 +573,7 @@ impl Game {
                 o.zone == Zone::Graveyard
                     && o.owner == player
                     && o.is_card()
-                    && crate::RecoveryFilter::Permanent.matches(o.card)
+                    && self.matches_recovery_filter(crate::RecoveryFilter::Permanent, *id as CardId)
                     && self.object_ref(*id as CardId) != excluded
             })
             .map(|(id, _)| self.object_ref(id as CardId))

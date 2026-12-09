@@ -1,6 +1,7 @@
 //! Non-targeted battlefield sets, frozen before simultaneous movement or damage.
 use super::*;
 use crate::cards::{AnimationSpec, ControlledPermanentFilter, PermanentGroupCounters};
+use ability_world::CharacteristicWorld;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn remove_abilities_exact(
@@ -150,10 +151,6 @@ impl Game {
         keywords: Keywords,
         until_next_turn_of: Option<Player>,
     ) {
-        let keywords = keywords.without(keywords.resolution_rules());
-        if recipients.is_empty() || keywords == Keywords::NONE {
-            return;
-        }
         let (origin, expires_turn) = until_next_turn_of.map_or(
             (
                 KeywordEffectOrigin::ResolutionRemoval { source },
@@ -166,6 +163,20 @@ impl Game {
                 )
             },
         );
+        self.remove_keywords_with_expiration(recipients, keywords, origin, expires_turn);
+    }
+
+    pub(super) fn remove_keywords_with_expiration(
+        &mut self,
+        recipients: Vec<CardId>,
+        keywords: Keywords,
+        origin: KeywordEffectOrigin,
+        expires_turn: Option<u32>,
+    ) {
+        let keywords = keywords.without(keywords.resolution_rules());
+        if recipients.is_empty() || keywords == Keywords::NONE {
+            return;
+        }
         let timestamp = self.next_role_timestamp();
         for id in recipients {
             let recipient = self.object_ref(id);
@@ -182,6 +193,23 @@ impl Game {
                     timestamp,
                     expires_turn,
                 });
+        }
+    }
+    pub(super) fn boost_controlled_permanents(
+        &mut self,
+        item: &SpellView,
+        filter: ControlledPermanentFilter,
+        stats: Stats,
+        keywords: Keywords,
+    ) {
+        let Some(source) = item.source else { return };
+        let recipients: Vec<_> = (0..self.state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| self.controlled_permanent_matches(id, item.controller, filter))
+            .collect();
+        self.grant_keyword_effects(&recipients, source.object, keywords);
+        for id in recipients {
+            self.state.objects[id as usize].growth += stats;
         }
     }
     pub(super) fn grow_permanent_group(
@@ -305,7 +333,6 @@ impl Game {
         effect: PermanentGroupCounters,
         entered_this_turn: bool,
     ) {
-        use ability_world::CharacteristicWorld;
         let changes = self
             .state
             .objects
