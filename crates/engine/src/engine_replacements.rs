@@ -2609,7 +2609,11 @@ impl Game {
         // event without redispatching observers in the reconstructed world.
         for placement in placements {
             for kind in CounterKind::ALL {
-                self.add_counter(object.card, kind, placement.amount.get(kind));
+                let amount = placement.amount.get(kind);
+                if amount > 0 {
+                    self.add_counter(object.card, kind, amount);
+                    self.record_counter_kind_placement(object, kind);
+                }
             }
             if placement.amount.has_any() {
                 self.record_counter_placement(

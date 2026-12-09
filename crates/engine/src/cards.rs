@@ -8726,6 +8726,11 @@ pub enum TriggerCondition {
     FirstSelfCountersAddedThisTurn {
         kind: CounterKind,
     },
+    /// Per other controlled permanent, the turn's first actual placement of
+    /// this counter kind on that exact object by either player.
+    FirstOtherControlledPermanentCountersAddedThisTurn {
+        kind: CounterKind,
+    },
     LifeGained {
         first_only: bool,
         own_turn: bool,

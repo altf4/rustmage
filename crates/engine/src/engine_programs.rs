@@ -640,17 +640,7 @@ impl Game {
         {
             return;
         }
-        let first_kind_this_turn = !self
-            .state
-            .first_counter_kind_events
-            .as_ref()
-            .is_some_and(|rows| rows.contains(&(object, kind)));
-        if first_kind_this_turn {
-            self.state
-                .first_counter_kind_events
-                .get_or_insert_default()
-                .push((object, kind));
-        }
+        let first_kind_this_turn = self.record_counter_kind_placement(object, kind);
         self.record_counter_placement(
             object,
             placed_by,
@@ -704,6 +694,14 @@ impl Game {
                                 && source.reference != object
                                 && placed_by == source.controller
                                 && recipient.is_creature()
+                        }
+                        TriggerCondition::FirstOtherControlledPermanentCountersAddedThisTurn {
+                            kind: expected,
+                        } => {
+                            first_kind_this_turn
+                                && kind == expected
+                                && source.reference != object
+                                && recipient.controller == source.controller
                         }
                         TriggerCondition::CounterPlacedByYou {
                             kind: expected,
@@ -1315,6 +1313,9 @@ impl Game {
                     | TriggerCondition::LifeGainedOrLostOwnTurn
                     | TriggerCondition::SelfCountersAdded { .. }
                     | TriggerCondition::FirstSelfCountersAddedThisTurn { .. }
+                    | TriggerCondition::FirstOtherControlledPermanentCountersAddedThisTurn {
+                        ..
+                    }
                     | TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)

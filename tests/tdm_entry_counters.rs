@@ -105,6 +105,36 @@ const ENTRY_PLUS_OBSERVER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const FIRST_OTHER_PLUS: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    enters: InitialCounters {
+        plus_one: 1,
+        ..CardRules::EMPTY.enters
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::FirstOtherControlledPermanentCountersAddedThisTurn {
+            kind: CounterKind::PlusOne,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const SINGLE_PLUS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(PERMANENT)),
+        &[Instruction::PutCounters {
+            subject: Subject::Targets,
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
 const WAIT_RETURN: CardRules = CardRules {
     entry: EntryTapped::PayLife(2),
     ..ENTRY_PLUS_OBSERVER
@@ -347,6 +377,135 @@ fn projected(g: &Game, moves: &[entries::EntryMove], kind: CounterKind) -> Vec<V
     out.sort();
     out.dedup();
     out
+}
+
+#[test]
+fn first_other_plus_one_counter_observes_the_full_entry_cohort() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &FIRST_OTHER_PLUS)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let forest = put(&mut g, p.other(), "Forest", Zone::Graveyard);
+        let observer = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+        let ally = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+        let enemy = put(&mut g, p.other(), "Bear Cub", Zone::Graveyard);
+        let moves = [forest, observer, ally, enemy].map(|id| {
+            let mut movement = g.entry_move(id, Zone::Battlefield, false);
+            if id != observer {
+                movement.effect_counters = &[(CounterKind::PlusOne, 2)];
+            }
+            if id == forest {
+                movement.controller = p;
+            }
+            movement
+        });
+        entry(&mut g, moves.to_vec());
+        let mut recipients: Vec<_> = g
+            .state
+            .pending_triggers
+            .iter()
+            .chain(&g.state.ordering_triggers)
+            .chain(&g.state.stack)
+            .filter(|item| item.source.is_some_and(|source| source.id == observer))
+            .map(|item| item.event_object.as_ref().unwrap().object)
+            .collect();
+        recipients.sort();
+        assert_eq!(recipients, [g.object_ref(forest), g.object_ref(ally)]);
+        assert_eq!(g.counter_count(observer, CounterKind::PlusOne), 1);
+
+        g.prepare_triggers();
+        let actions = g.legal_actions();
+        let index = actions
+            .iter()
+            .position(|action| matches!(action, Action::PutTrigger { .. }))
+            .unwrap();
+        let checkpoint = g.snapshot();
+        let mut indexed = g.clone();
+        indexed.apply_index(p, g.revision(), index).unwrap();
+        act(&mut g, actions[index].clone());
+        assert_eq!(g.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        assert_eq!(indexed.snapshot(), checkpoint);
+        drain(&mut g);
+        assert_eq!(g.counter_count(observer, CounterKind::PlusOne), 3);
+    }
+}
+
+#[test]
+fn first_other_plus_one_counter_uses_exact_kind_history_and_controller_at_placement() {
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &FIRST_OTHER_PLUS),
+        (card("Shock"), &SINGLE_PLUS),
+        (card("Opt"), &ONE),
+    ]);
+    let p = Player::P0;
+    let opponent = p.other();
+    let mut g = scenario(p);
+    let past = put(&mut g, opponent, "Forest", Zone::Battlefield);
+    spell(&mut g, opponent, "Shock", past);
+    let observer = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    give(&mut g, p);
+    cast(&mut g, observer, None);
+    drain(&mut g);
+    assert_eq!(g.counter_count(observer, CounterKind::PlusOne), 1);
+
+    let prior_incarnation = g.object_ref(past);
+    g.record_control(prior_incarnation, p, None);
+    spell(&mut g, p, "Shock", past);
+    assert_eq!(g.counter_count(observer, CounterKind::PlusOne), 1);
+
+    let fresh = put(&mut g, p, "Forest", Zone::Battlefield);
+    spell(&mut g, p, "Opt", fresh);
+    assert_eq!(g.counter_count(fresh, CounterKind::Charge), 1);
+    give(&mut g, opponent);
+    let placement = put(&mut g, opponent, "Shock", Zone::Hand);
+    cast(&mut g, placement, Some(Target::Card(fresh)));
+    ready(&mut g, |g| {
+        g.state
+            .stack
+            .iter()
+            .any(|item| matches!(item.kind, StackKind::TriggeredAbility { .. }))
+    });
+    g.record_control(g.object_ref(fresh), opponent, None);
+    drain(&mut g);
+    assert_eq!(g.counter_count(observer, CounterKind::PlusOne), 2);
+
+    g.move_object(past, Zone::Exile);
+    let mut movement = g.entry_move(past, Zone::Battlefield, false);
+    movement.controller = p;
+    entry(&mut g, vec![movement]);
+    assert_ne!(g.object_ref(past), prior_incarnation);
+    spell(&mut g, p, "Shock", past);
+    assert_eq!(g.counter_count(observer, CounterKind::PlusOne), 3);
+
+    g.begin_turn();
+    g.state.pending = Pending::Priority;
+    g.state.step = Step::Main1;
+    g.state.priority = p;
+    g.state.players[p.index()].mana = [8; 6];
+    spell(&mut g, p, "Shock", past);
+    assert_eq!(g.counter_count(observer, CounterKind::PlusOne), 4);
+}
+
+#[test]
+fn first_other_plus_one_counter_respects_frozen_mana_counter_replay() {
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &FIRST_OTHER_PLUS),
+        (card("Shock"), &SINGLE_PLUS),
+    ]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let observer = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let recipient = put(&mut g, p, "Forest", Zone::Battlefield);
+    let object = g.object_ref(recipient);
+    let frozen = g.create_counter_placements(
+        vec![(object, Counters::of(CounterKind::PlusOne, 1))],
+        Some(p.other()),
+    );
+    assert!(g.apply_frozen_mana_counter_placements(object, p.other(), &frozen));
+    assert!(g.state.pending_triggers.is_empty());
+    spell(&mut g, p, "Shock", recipient);
+    assert_eq!(g.counter_count(recipient, CounterKind::PlusOne), 2);
+    assert_eq!(g.counter_count(observer, CounterKind::PlusOne), 0);
 }
 
 #[test]
