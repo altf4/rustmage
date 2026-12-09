@@ -864,7 +864,7 @@ impl Game {
         }
         for &source in &self.state.static_sources {
             let object = world.object(source);
-            if object.controller != actor {
+            if object.zone != Zone::Battlefield || object.controller != actor {
                 continue;
             }
             for (index, rule) in object.card.cost_reductions().iter().enumerate() {

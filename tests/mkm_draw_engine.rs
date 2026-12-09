@@ -265,3 +265,207 @@ fn empty_library_skip_coalesces_overlapping_count_only_draw_replacements() {
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
     assert!(!game.state.players[player.index()].attempted_empty_draw);
 }
+
+const OPPONENT_DRAW_REDUCTION: SpellReduction = SpellReduction {
+    source_only: false,
+    filter: CastFilter::Any,
+    amount: SpellReductionAmount::Stat {
+        value: StatValue::OpponentCardsDrawnThisTurn,
+        factor: 1,
+    },
+    turn: CostTurn::Any,
+    guard: StepGuard::Always,
+};
+const DRAW_REDUCTION_GROUPS: &[StaticAbilityGroup] = &[
+    StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CastTiming(0, CastFilter::Any)],
+    },
+    StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(
+            0,
+            OPPONENT_DRAW_REDUCTION,
+        )],
+    },
+];
+const DRAW_REDUCTION_PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: DRAW_REDUCTION_GROUPS,
+    extras: &CardExtras {
+        static_ability_groups: DRAW_REDUCTION_GROUPS,
+        cast_timing_grants: &[CastFilter::Any],
+        cost_reductions: &[OPPONENT_DRAW_REDUCTION],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opponent_draw_reduction_updates_the_projected_generic_cost_for_multiple_routes() {
+    let bear = named("Bear Cub");
+    let _rules = fixture_rules::activate(&[(bear, &DRAW_REDUCTION_PROVIDER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let island = put(&mut game, player, "Island", Zone::Battlefield);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    let flashback = put(&mut game, player, "Think Twice", Zone::Graveyard);
+    let x_spell = put(&mut game, player, "Outrageous Robbery", Zone::Hand);
+    game.state.active = opponent;
+    game.state.step = Step::End;
+    game.state.players[player.index()].mana = [0; 6];
+
+    // Draw history precedes the continuous effect and excludes the controller's draws.
+    game.draw_many(player, 3);
+    game.draw_many(opponent, 1);
+    let provider = spawn(&mut game, player, bear, Zone::Battlefield);
+    let announce = Action::AnnounceCast { card: spell };
+    reject(&mut game, announce.clone());
+    game.draw_many(opponent, 1);
+    let mut departed = game.clone();
+    departed.move_object(provider, Zone::Graveyard);
+    reject(&mut departed, announce.clone());
+    let mut no_blue = game.clone();
+    no_blue.move_object(island, Zone::Graveyard);
+    reject(&mut no_blue, announce.clone());
+
+    let mut with_flashback = game.clone();
+    act(
+        &mut with_flashback,
+        Action::AnnounceFlashback { card: flashback },
+    );
+    pay(&mut with_flashback);
+    let receipt = with_flashback.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (receipt.method, receipt.payment),
+        (CastMethod::Flashback, [0, 1, 0, 0, 0, 0])
+    );
+
+    let mut with_x = game.clone();
+    with_x.move_object(island, Zone::Graveyard);
+    with_x.state.players[player.index()].mana = [0, 0, 2, 0, 0, 0];
+    act(&mut with_x, Action::AnnounceCast { card: x_spell });
+    reject(&mut with_x, Action::ChooseX { value: 3 });
+    act(&mut with_x, Action::ChooseX { value: 2 });
+    act(
+        &mut with_x,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    pay(&mut with_x);
+    let chosen = with_x.state.stack.last().unwrap();
+    assert_eq!(chosen.x, Some(2));
+    assert_eq!(chosen.cast.unwrap().payment, [0, 0, 2, 0, 0, 0]);
+
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == announce)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, announce.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, announce);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    pay(&mut game);
+    let receipt = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (receipt.method, receipt.payment),
+        (CastMethod::Normal, [0, 1, 0, 0, 0, 0])
+    );
+    assert!(game.object_view(island).tapped);
+}
+
+const SPELL_TIMING_SETUP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::GrantSorceryFlashThisTurn,
+            Instruction::CopyNextInstantSorcery { ability: 0 },
+        ],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::InstantSorcery,
+            ordinal: None,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CopyCapturedSpell {
+            count: SpellCopyCount::Fixed(2),
+            retarget: true,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn temporary_sorcery_timing_coexists_with_next_spell_copy_and_expires_at_cleanup() {
+    let instant = named("Opt");
+    let _rules = fixture_rules::activate(&[(instant, &SPELL_TIMING_SETUP)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(opponent);
+    game.state.priority = player;
+    game.state.step = Step::End;
+    let setup = spawn(&mut game, player, instant, Zone::Hand);
+    let first = put(&mut game, player, "Divination", Zone::Hand);
+    let second = put(&mut game, player, "Divination", Zone::Hand);
+    let mana = put(&mut game, player, "Forest", Zone::Hand);
+    let adventure = put(&mut game, player, "Mosswood Dreadknight", Zone::Hand);
+    let opponent_spell = put(&mut game, opponent, "Divination", Zone::Hand);
+    let announce = Action::AnnounceCast { card: first };
+    reject(&mut game, announce.clone());
+    reject(&mut game, Action::AnnounceAdventure { card: adventure });
+    cast(&mut game, setup, None);
+    settle(&mut game);
+    assert!(
+        game.observe(player).players[player.index()]
+            .turn_cast_grants
+            .unwrap()
+            .sorcery_flash
+    );
+    reject(
+        &mut game,
+        Action::AnnounceCast {
+            card: opponent_spell,
+        },
+    );
+    act(&mut game, Action::Pass);
+    reject(&mut game, Action::PlayLand { card: mana });
+    reject(&mut game, Action::AnnounceCast { card: adventure });
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceAdventure { card: adventure })
+    );
+    act(&mut game, announce);
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(
+        game.state.stack.iter().filter(|item| item.is_copy).count(),
+        2
+    );
+    settle(&mut game);
+    act(&mut game, Action::Pass);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceCast { card: second })
+    );
+
+    let turn = game.state.turn;
+    for _ in 0..4 {
+        if game.state.turn != turn {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_ne!(game.state.turn, turn);
+    assert!(!game.cast_timing_granted(player, named("Divination")));
+}

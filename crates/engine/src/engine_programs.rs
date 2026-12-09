@@ -12310,6 +12310,9 @@ impl Game {
                 Instruction::GrantNextNoncreatureArtifactAffinity => {
                     self.grant_next_noncreature_artifact_affinity(item.controller);
                 }
+                Instruction::GrantSorceryFlashThisTurn => {
+                    self.grant_sorcery_flash_this_turn(item.controller);
+                }
                 Instruction::GrantNextSpellUncounterable => {
                     self.grant_next_spell_uncounterable(item.controller)
                 }

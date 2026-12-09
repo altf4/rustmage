@@ -1,6 +1,6 @@
 //! Immutable as-though casting permissions, indexed with battlefield statics.
 use super::*;
-use crate::cards::SelfCastTiming;
+use crate::cards::{CastFilter, SelfCastTiming};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -56,6 +56,10 @@ impl Game {
             .is_some_and(|condition| self_cast_timing_applies(self, actor, condition));
         let subtypes = subtypes::spell_subtypes(self, actor, chosen, GrantedSubtypes::default());
         own_permission
+            || (CastFilter::Sorcery.matches(chosen)
+                && self
+                    .player_cast_grants_view(actor.index())
+                    .is_some_and(|grants| grants.sorcery_flash))
             || self.state.static_sources.iter().any(|&source| {
                 let object = &self.state.objects[source as usize];
                 object.zone == Zone::Battlefield

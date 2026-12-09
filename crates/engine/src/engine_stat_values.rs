@@ -506,6 +506,9 @@ impl Game {
             StatValue::CardsDrawnThisTurn => {
                 i128::from(self.state.players[owner.index()].cards_drawn_this_turn)
             }
+            StatValue::OpponentCardsDrawnThisTurn => {
+                i128::from(self.state.players[owner.other().index()].cards_drawn_this_turn)
+            }
             StatValue::CardsDrawnAfterFirstThisTurn => i128::from(
                 self.state.players[owner.index()]
                     .cards_drawn_this_turn

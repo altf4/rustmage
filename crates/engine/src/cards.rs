@@ -4460,6 +4460,8 @@ pub enum Instruction {
     CreateEmblemForChosenCreatureType(Card),
     /// The controller’s next committed spell cast this turn cannot be countered.
     GrantNextSpellUncounterable,
+    /// The resolving controller may cast their sorcery spells as though they had flash until cleanup.
+    GrantSorceryFlashThisTurn,
     /// This turn, the controller may cast from their graveyard and their
     /// cards that would enter it from anywhere are exiled instead.
     GrantGraveyardSpellsAndExileCardsThisTurn,
@@ -6640,6 +6642,8 @@ pub enum StatValue {
     UntappedCount(CountFilter),
     Not(&'static StatValue),
     CardsDrawnThisTurn,
+    /// Actual cards drawn by this player's opponent since the turn began.
+    OpponentCardsDrawnThisTurn,
     /// Completed draws this turn excluding the first, floored at zero.
     CardsDrawnAfterFirstThisTurn,
     /// The controller has no physical cards in their library.
