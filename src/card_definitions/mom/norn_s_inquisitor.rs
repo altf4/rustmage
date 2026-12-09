@@ -16,8 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: Some("Phyrexian"),
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Entering,
+            program: &[Instruction::PutCountersOnEventPermanent {
                 kind: CounterKind::PlusOne,
                 amount: 1,
             }],
