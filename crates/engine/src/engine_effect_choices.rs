@@ -633,6 +633,28 @@ impl Game {
                 && selected.len() < maximum as usize
                 && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent);
         }
+        if let EffectChoiceKind::ReturnDiscardedByManaValue {
+            kinds,
+            minimum,
+            maximum,
+        } = choice.kind
+        {
+            let value = self.object_mana_value(object.card);
+            return self.object_ref(object.card) == object
+                && matches!(o.zone, Zone::Graveyard | Zone::Exile | Zone::Command)
+                && !self.exiled_face_down(object)
+                && self.current_kinds(object.card) & kinds != 0
+                && (u64::from(minimum)..=u64::from(maximum)).contains(&value)
+                && self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .and_then(|r| r.remembered_objects.as_ref())
+                    .is_some_and(|cards| cards.contains(&object))
+                && choice.selected[player.index()]
+                    .last()
+                    .is_none_or(|last| self.object_mana_value(last.card) < value);
+        }
         if choice.kind == EffectChoiceKind::ReturnRememberedCreature {
             return o.zone == Zone::Graveyard
                 && o.is_card()
@@ -1220,7 +1242,7 @@ impl Game {
                 None,
             )
     }
-    pub(super) fn finish_hand_creatures(&mut self) {
+    pub(super) fn enter_selected_cards(&mut self) {
         let resolution = self.state.resolving.as_mut().unwrap();
         let player = resolution.item.controller;
         let choice = resolution.choice.take().unwrap();
@@ -2496,7 +2518,7 @@ impl Game {
         if let EffectChoiceKind::HandCreatures { maximum } = choice.kind {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[player.index()].len() >= usize::from(maximum) {
-                self.finish_hand_creatures();
+                self.enter_selected_cards();
                 return false;
             }
             self.state.pending = Pending::EffectChoice { player };

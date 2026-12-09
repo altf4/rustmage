@@ -1778,6 +1778,12 @@ pub enum EffectChoiceKind {
     },
     SaddleRider(SaddleRiderEffect),
     BlinkControlledCreatures,
+    /// Select an increasing sequence of distinct mana values among captured discards.
+    ReturnDiscardedByManaValue {
+        kinds: u16,
+        minimum: u16,
+        maximum: u16,
+    },
     /// Exile any number of matching controlled permanents in one batch and retain its exact results.
     ExileControlledPermanentsRemember,
     CloakFromHand,
@@ -2219,6 +2225,7 @@ impl EffectChoiceKind {
                 | Self::BottomHandRememberCount
                 | Self::ExileGraveyardCreaturesReflexive { .. }
                 | Self::SaddleRider(SaddleRiderEffect::ReturnAnyToHand)
+                | Self::ReturnDiscardedByManaValue { .. }
                 | Self::BlinkControlledCreatures
                 | Self::ExileControlledPermanentsRemember
                 | Self::ExileFaceUpDisguiseCreatures
@@ -4970,6 +4977,14 @@ pub enum Instruction {
     DiscardHand(PlayerSet),
     /// Discard every selected player's hand; retain actual completed discard count.
     DiscardHandRememberCount(PlayerSet),
+    /// Remember the actual count and exact public arrivals of the discarded physical cards.
+    DiscardHandRememberCards(PlayerSet),
+    /// Return up to one qualifying discarded card for each mana value, together.
+    ReturnDiscardedByManaValue {
+        kinds: u16,
+        minimum: u16,
+        maximum: u16,
+    },
     TapCreatures(CreatureFilter),
     Mill(PlayerSet, MillAmount),
     /// Draw once and repeat the preceding mill when two cards it milled share a card type.

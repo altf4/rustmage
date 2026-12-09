@@ -6486,6 +6486,7 @@ impl Game {
                             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
                             | EffectChoiceKind::SaddleRider(_)
                             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
+                            | EffectChoiceKind::ReturnDiscardedByManaValue { .. }
                             | EffectChoiceKind::BlinkControlledCreatures
                             | EffectChoiceKind::ExileControlledPermanentsRemember
                             | EffectChoiceKind::CloakFromHand
@@ -10441,7 +10442,8 @@ impl Game {
                     EffectChoiceKind::DestroyNonbasicLandsForEachPlayer => {
                         self.finish_destroy_nonbasic_lands_for_each_player();
                     }
-                    EffectChoiceKind::HandCreatures { .. } => self.finish_hand_creatures(),
+                    EffectChoiceKind::ReturnDiscardedByManaValue { .. }
+                    | EffectChoiceKind::HandCreatures { .. } => self.enter_selected_cards(),
                     EffectChoiceKind::SaddleRider(effect) => {
                         self.finish_saddle_rider_choice(effect)
                     }

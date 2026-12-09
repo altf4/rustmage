@@ -8249,7 +8249,28 @@ impl Game {
                             self.hand_count(player);
                     }
                 }
-                Instruction::DiscardHandRememberCount(players) => {
+                Instruction::ReturnDiscardedByManaValue {
+                    kinds,
+                    minimum,
+                    maximum,
+                } => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::ReturnDiscardedByManaValue {
+                            kinds,
+                            minimum,
+                            maximum,
+                        },
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        0,
+                        None,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::DiscardHandRememberCount(players)
+                | Instruction::DiscardHandRememberCards(players) => {
                     let participants: Vec<_> = self.program_players(players, &item).collect();
                     let ids: Vec<_> = self
                         .state
@@ -8265,13 +8286,15 @@ impl Game {
                         .collect();
                     // Reset before dispatch: a linked entry may pause the batch, and
                     // an empty hand must overwrite any earlier instruction result.
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(0);
-                    self.discard_batch_with_after(
-                        &ids,
-                        None,
-                        Some(item.controller),
-                        Some(discard_events::DiscardAfter::RememberActual),
-                    );
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    resolution.moved_count = Some(0);
+                    let after = if matches!(instruction, Instruction::DiscardHandRememberCards(_)) {
+                        resolution.remembered_objects = None;
+                        discard_events::DiscardAfter::RememberActualCards
+                    } else {
+                        discard_events::DiscardAfter::RememberActual
+                    };
+                    self.discard_batch_with_after(&ids, None, Some(item.controller), Some(after));
                 }
                 Instruction::PutPlayerCountersWithSelf {
                     players,

@@ -1577,6 +1577,7 @@ impl Game {
             | EffectChoiceKind::HandPermanent { .. }
             | EffectChoiceKind::HandLand { .. }
             | EffectChoiceKind::SaddleRider(_)
+            | EffectChoiceKind::ReturnDiscardedByManaValue { .. }
             | EffectChoiceKind::BlinkControlledCreatures
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp

@@ -27,6 +27,7 @@ pub(super) enum DiscardAfter {
     DrawFixed(Player, u16),
     DrawCardTypes(Player),
     RememberActual,
+    RememberActualCards,
     RememberKinds,
     RememberOne(Player),
     ReflexiveManaValue {
@@ -563,7 +564,24 @@ impl Game {
                     .fold(0u16, |types, event| types | event.before.kinds);
                 self.draw_many(player, types.count_ones() as u128);
             }
-            Some(DiscardAfter::RememberActual) => {
+            Some(DiscardAfter::RememberActual | DiscardAfter::RememberActualCards) => {
+                if matches!(after, Some(DiscardAfter::RememberActualCards)) {
+                    let public_cards: Vec<_> = events
+                        .iter()
+                        .filter(|event| {
+                            event.moved
+                                && event.was_card
+                                && matches!(
+                                    event.destination,
+                                    Zone::Graveyard | Zone::Exile | Zone::Command
+                                )
+                                && !self.exiled_face_down(event.after)
+                        })
+                        .map(|event| event.after)
+                        .collect();
+                    self.state.resolving.as_mut().unwrap().remembered_objects =
+                        (!public_cards.is_empty()).then(|| public_cards.into());
+                }
                 self.state.resolving.as_mut().unwrap().moved_count =
                     Some(counts.into_iter().map(u64::from).sum());
             }
