@@ -3640,6 +3640,9 @@ pub enum Instruction {
     ReflexiveFight,
     /// Untargeted exact event object deals its current (or last-known) power.
     EventObjectPowerDamage,
+    /// The exact event object deals fixed damage to the bound targets, using
+    /// its current characteristics or its last known battlefield state.
+    EventObjectDamageTargets(i32),
     AttachedCreaturePowerDamage,
     CreateRolesMatching {
         token: Card,

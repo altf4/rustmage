@@ -74,6 +74,68 @@ fn start_attackers(game: &mut Game) {
     game.state.pending = Pending::Attackers;
 }
 
+const ATTACKER_DEALS_DAMAGE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledSubtypeAttacks {
+            subtype: "Dragon",
+            exclude: false,
+            one_or_more: false,
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        program: &[Instruction::EventObjectDamageTargets(2)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn subtype_attacker_deals_fixed_damage_using_its_live_or_departing_controller() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ATTACKER_DEALS_DAMAGE)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let observer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let dragon = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
+        let other = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let attacker = game.object_ref(dragon);
+        start_attackers(&mut game);
+        act(&mut game, Action::Attack { card: dragon });
+        act(&mut game, Action::Attack { card: other });
+        act(&mut game, Action::FinishAttackers);
+        assert_eq!(game.state.pending, Pending::Targets { player });
+        {
+            let trigger = &game.state.announcing.as_ref().unwrap().item;
+            assert_eq!(trigger.controller, player);
+            assert_eq!(trigger.source.unwrap().id, observer);
+            assert_eq!(trigger.event_object.as_ref().unwrap().object, attacker);
+        }
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(player),
+            },
+        );
+        assert_eq!(game.state.stack.len(), 1);
+
+        for departure in [false, true] {
+            let mut branch = game.clone();
+            branch.record_control(attacker, opponent, None);
+            branch.state.objects[dragon as usize].gained_keywords = Keywords::LIFELINK;
+            if departure {
+                branch.move_object(dragon, Zone::Graveyard);
+                branch.move_object(dragon, Zone::Battlefield);
+                assert_ne!(branch.object_ref(dragon), attacker);
+                assert_eq!(branch.object_view(dragon).controller, player);
+                assert!(!branch.keywords(dragon).contains(Keywords::LIFELINK));
+            }
+            settle(&mut branch);
+            assert_eq!(branch.state.players[player.index()].life, 18);
+            assert_eq!(branch.state.players[opponent.index()].life, 22);
+            assert!(!branch.object_view(observer).dealt_damage_this_turn);
+        }
+    }
+}
+
 #[test]
 fn attack_companion_requires_another_declared_creature_token() {
     const OBSERVER: CardRules = CardRules {

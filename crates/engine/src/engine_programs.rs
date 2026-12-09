@@ -11827,6 +11827,9 @@ impl Game {
                     self.resolve_role_reflexive(&item, token, ability);
                 }
                 Instruction::EventObjectPowerDamage => self.event_object_power_damage(&item),
+                Instruction::EventObjectDamageTargets(amount) => {
+                    self.event_object_damage_targets(&item, i128::from(amount));
+                }
                 Instruction::AttachedCreaturePowerDamage => {
                     self.attached_creature_power_damage(&item)
                 }

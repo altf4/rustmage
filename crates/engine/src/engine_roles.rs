@@ -339,10 +339,14 @@ impl Game {
                 additional_objects: subjects.collect(),
             })
         });
-        if reflexive
-            .program()
-            .is_some_and(|(_, program)| program.contains(&Instruction::EventObjectPowerDamage))
-            && let Some(object) = subject
+        if reflexive.program().is_some_and(|(_, program)| {
+            program.iter().any(|instruction| {
+                matches!(
+                    instruction,
+                    Instruction::EventObjectPowerDamage | Instruction::EventObjectDamageTargets(_)
+                )
+            })
+        }) && let Some(object) = subject
         {
             reflexive.set_event_object(EventObjectView {
                 object,

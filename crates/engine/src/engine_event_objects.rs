@@ -947,20 +947,32 @@ impl Game {
         }
     }
 
-    pub(super) fn event_object_power_damage(&mut self, item: &SpellView) {
-        let Some(e) = &item.event_object else {
-            return;
+    fn event_object_damage_source(&self, item: &SpellView) -> Option<DamageSource> {
+        let event = item.event_object.as_deref()?;
+        let EventObjectFacts::DamageActor(saved) = event.facts else {
+            return None;
         };
-        let EventObjectFacts::DamageActor(saved) = e.facts else {
-            return;
-        };
-        let source =
-            if self.on_battlefield(e.object.card) && self.object_ref(e.object.card) == e.object {
-                self.damage_source(e.object.card)
+        Some(
+            if self.on_battlefield(event.object.card)
+                && self.object_ref(event.object.card) == event.object
+            {
+                self.damage_source(event.object.card)
             } else {
                 saved
-            };
-        self.damage_targets_by_actor_power(item, source);
+            },
+        )
+    }
+
+    pub(super) fn event_object_power_damage(&mut self, item: &SpellView) {
+        if let Some(source) = self.event_object_damage_source(item) {
+            self.damage_targets_by_actor_power(item, source);
+        }
+    }
+
+    pub(super) fn event_object_damage_targets(&mut self, item: &SpellView, amount: i128) {
+        if let Some(source) = self.event_object_damage_source(item) {
+            self.damage_targets_by_actor(item, source, amount);
+        }
     }
 
     fn damage_targets_by_actor_power(&mut self, item: &SpellView, source: DamageSource) {
@@ -971,6 +983,10 @@ impl Game {
         } else {
             0
         };
+        self.damage_targets_by_actor(item, source, amount);
+    }
+
+    fn damage_targets_by_actor(&mut self, item: &SpellView, source: DamageSource, amount: i128) {
         let events = item
             .targets
             .iter()
@@ -990,18 +1006,9 @@ impl Game {
         item: &SpellView,
         players: PlayerSet,
     ) {
-        let Some(e) = &item.event_object else {
+        let Some(source) = self.event_object_damage_source(item) else {
             return;
         };
-        let EventObjectFacts::DamageActor(saved) = e.facts else {
-            return;
-        };
-        let source =
-            if self.on_battlefield(e.object.card) && self.object_ref(e.object.card) == e.object {
-                self.damage_source(e.object.card)
-            } else {
-                saved
-            };
         let amount = if source.facts.is_creature() {
             source.facts.power.max(0)
         } else {
@@ -1025,19 +1032,9 @@ impl Game {
         players: PlayerSet,
         amount: i128,
     ) {
-        let e = p
-            .event_object
-            .as_ref()
+        let source = self
+            .event_object_damage_source(p)
             .expect("independent event damage actor");
-        let EventObjectFacts::DamageActor(saved) = e.facts else {
-            unreachable!("damage actor facts");
-        };
-        let source =
-            if self.on_battlefield(e.object.card) && self.object_ref(e.object.card) == e.object {
-                self.damage_source(e.object.card)
-            } else {
-                saved
-            };
         let events: Vec<_> = self
             .program_players(players, p)
             .map(|player| DamageEvent {
