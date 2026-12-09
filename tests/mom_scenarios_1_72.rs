@@ -1316,3 +1316,239 @@ fn equation_and_seedshark_use_the_paid_spells_actual_x_mana_value() {
         0
     );
 }
+
+#[test]
+fn corruption_draws_once_when_accepted_and_whelp_sees_predeparture_faces() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let corruption = put(&mut game, player, "Corruption of Towashi", Zone::Hand);
+    cast(&mut game, corruption, None);
+    settle(&mut game);
+    let first = named_token(&game, "@token/incubator")[0];
+    assert_eq!(game.counter_count(first, CounterKind::PlusOne), 4);
+    for _ in 0..2 {
+        let awakening = put(&mut game, player, "Phyrexian Awakening", Zone::Hand);
+        cast(&mut game, awakening, None);
+        settle(&mut game);
+    }
+    let tokens = named_token(&game, "@token/incubator");
+    for (token, accept) in [(tokens[0], false), (tokens[1], true)] {
+        activate_first(&mut game, token);
+        pass_pair(&mut game);
+        pass_pair(&mut game);
+        act(&mut game, Action::ChooseOptional { accept });
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[player.index()].cards_drawn_this_turn,
+            u64::from(accept)
+        );
+    }
+    activate_first(&mut game, tokens[2]);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+
+    let whelp = put(&mut game, player, "Oculus Whelp", Zone::Battlefield);
+    assert!(game.keywords(whelp).contains(Keywords::FLYING));
+    let sweep = put(&mut game, player, "Day of Judgment", Zone::Hand);
+    cast(&mut game, sweep, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(whelp).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn conversion_mills_both_players_and_lookout_uses_the_live_graveyard() {
+    let opponent = Player::P0;
+    let player = opponent.other();
+    let mut game = scenario(opponent);
+    let lookout = put(&mut game, player, "Expedition Lookout", Zone::Battlefield);
+    let creature = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let graveyard: Vec<_> = (0..6)
+        .map(|_| put(&mut game, opponent, "Forest", Zone::Graveyard))
+        .collect();
+    assert!(game.keywords(lookout).contains(Keywords::DEFENDER));
+    assert!(!game.keywords(lookout).contains(Keywords::CANT_BE_BLOCKED));
+
+    act(&mut game, Action::Pass);
+    let aura = put(&mut game, player, "Disturbing Conversion", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(creature)));
+    settle(&mut game);
+    for owner in [player, opponent] {
+        assert_eq!(game.state.players[owner.index()].library.len(), 6);
+    }
+    assert_eq!(stats(&game, creature), (-5, 3));
+    assert!(game.keywords(lookout).contains(Keywords::CANT_BE_BLOCKED));
+
+    game.state.active = player;
+    game.state.priority = player;
+    attacker_step(&mut game);
+    assert!(game
+        .legal_actions()
+        .contains(&Action::Attack { card: lookout }));
+    game.move_object(graveyard[0], Zone::Exile);
+    reject(&mut game, Action::Attack { card: lookout });
+    assert_eq!(stats(&game, creature), (-4, 3));
+    assert!(!game.keywords(lookout).contains(Keywords::CANT_BE_BLOCKED));
+}
+
+#[test]
+fn dispersal_prices_its_exact_target_and_surveils_after_the_bounce() {
+    let opponent = Player::P0;
+    let player = opponent.other();
+    let mut game = scenario(opponent);
+    let attacking = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let idle = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut game, player, "Ephara's Dispersal", Zone::Hand);
+    let top = game.top_library_card(player).unwrap();
+    game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
+
+    attacker_step(&mut game);
+    act(&mut game, Action::Attack { card: attacking });
+    act(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(idle),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(attacking),
+        },
+    );
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(attacking).zone, Zone::Hand);
+    let view = game.observe(player).library_choice.unwrap();
+    assert!(view.surveil);
+    assert_eq!(view.remaining.len(), 2);
+    assert!(game.observe(opponent).library_choice.is_none());
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Graveyard,
+        },
+    );
+    choose(&mut game, |action| {
+        matches!(
+            action,
+            Action::ArrangeLibrary {
+                destination: LibraryDestination::Top,
+                ..
+            }
+        )
+    });
+    settle(&mut game);
+    assert_eq!(game.object_view(top).zone, Zone::Graveyard);
+}
+
+#[test]
+fn faerie_mastermind_reads_the_opponents_draw_ordinal_from_before_it_entered() {
+    let opponent = Player::P0;
+    let player = opponent.other();
+    let mut game = scenario(opponent);
+    game.begin_step(Step::Draw);
+    assert_eq!(
+        game.state.players[opponent.index()].cards_drawn_this_turn,
+        1
+    );
+    act(&mut game, Action::Pass);
+    let faerie = put(&mut game, player, "Faerie Mastermind", Zone::Hand);
+    cast(&mut game, faerie, None);
+    settle(&mut game);
+    assert!(game.keywords(faerie).contains(Keywords::FLYING));
+
+    act(&mut game, Action::Pass);
+    activate_first(&mut game, faerie);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].cards_drawn_this_turn,
+        2
+    );
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    act(&mut game, Action::Pass);
+    activate_first(&mut game, faerie);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].cards_drawn_this_turn,
+        3
+    );
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 3);
+}
+
+#[test]
+fn skaab_returns_an_exact_older_battle_but_cannot_take_a_legendary_creature() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let battle = put(&mut game, player, "Invasion of Belenon", Zone::Graveyard);
+    let invalid = put(
+        &mut game,
+        player,
+        "Ajani, Caller of the Pride",
+        Zone::Graveyard,
+    );
+    let foreign = put(&mut game, player.other(), "Opt", Zone::Library);
+    let milled = put(&mut game, player, "Disenchant", Zone::Library);
+    let skaab = put(&mut game, player, "Halo-Charged Skaab", Zone::Hand);
+    cast(&mut game, skaab, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(foreign).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(milled).zone, Zone::Graveyard);
+    let choice = game.observe(player).milled_choice.unwrap();
+    let object = game.object_ref(battle);
+    assert!(choice.candidates.contains(&object));
+    assert!(choice.candidates.contains(&game.object_ref(milled)));
+    for id in [invalid, foreign] {
+        let object = game.object_ref(id);
+        reject(&mut game, Action::SelectMilled { object });
+    }
+    act(&mut game, Action::SelectMilled { object });
+    settle(&mut game);
+    assert_eq!(game.top_library_card(player), Some(battle));
+}
+
+#[test]
+fn oracle_chooses_draw_discard_on_entry_and_shuffles_on_death() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let costly = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let cheap = put(&mut game, player, "Negate", Zone::Graveyard);
+    let foreign = put(&mut game, player.other(), "Hill Giant", Zone::Graveyard);
+    let oracle = put(&mut game, player, "Oracle of Tragedy", Zone::Hand);
+    let discard = game.top_library_card(player).unwrap();
+    cast(&mut game, oracle, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card: discard });
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+
+    game.move_object(oracle, Zone::Graveyard);
+    game.prepare_triggers();
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    for card in [cheap, foreign] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(costly),
+        },
+    );
+    act(&mut game, Action::FinishTargets);
+    settle(&mut game);
+    assert_eq!(game.object_view(costly).zone, Zone::Library);
+    assert_eq!(game.object_view(cheap).zone, Zone::Graveyard);
+}
