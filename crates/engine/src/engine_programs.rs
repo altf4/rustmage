@@ -91,6 +91,7 @@ pub(super) struct Resolution {
     pub remembered_draws: Option<u64>,
     pub remembered_damage_players: Option<u8>,
     pub remembered_objects: Option<SharedVec<ObjectRef>>,
+    pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub remembered_copy_recipes: Option<SharedVec<CopyRecipe>>,
     pub sacrificed_power: Option<Box<i128>>,
     pub sacrificed_mana_value: Option<u64>,
@@ -4633,6 +4634,7 @@ impl Game {
             remembered_draws: None,
             remembered_damage_players: None,
             remembered_objects: None,
+            revealed_library_batch: None,
             remembered_copy_recipes: None,
             discard_after: None,
             optional_wheel: None,
@@ -4908,6 +4910,9 @@ impl Game {
                     .is_some()
             {
                 return;
+            }
+            if self.finish_revealed_library_batch() {
+                continue;
             }
             self.refresh_inherited_link_continuity();
             if self.advance_manifest_dread() {
@@ -11421,6 +11426,9 @@ impl Game {
                     });
                 }
                 Instruction::RevealTopMoveIfPermanent => self.reveal_top_move_if_permanent(&item),
+                Instruction::RevealEachTopForNonlandPermanents => {
+                    self.reveal_top_for_nonland_permanents()
+                }
                 Instruction::LookTopMayRevealForManaThenHand {
                     minimum_colored_symbols,
                     amount,

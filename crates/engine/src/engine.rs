@@ -4589,6 +4589,9 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub meld_departure_orders: Vec<MeldDepartureOrder>,
     pub zone_reveals: Vec<ZoneRevealView>,
+    /// Publicly revealed library cards while a simultaneous deployment awaits entry choices.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub revealed_library_batch: Vec<ObjectView>,
     pub created_token_choice: Option<CreatedTokenChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copied_saga_lore: Option<CopiedSagaLoreView>,
@@ -13719,6 +13722,18 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.meld_departure_orders.clone()),
             zone_reveals: self.zone_reveals(),
+            revealed_library_batch: s
+                .resolving
+                .as_ref()
+                .and_then(|r| r.revealed_library_batch.as_ref())
+                .into_iter()
+                .flatten()
+                .filter(|reference| {
+                    self.object_ref(reference.card) == **reference
+                        && s.objects[reference.card as usize].zone == Zone::Library
+                })
+                .map(|reference| query.object_view(reference.card))
+                .collect(),
             created_token_choice: self.created_token_choice(),
             copied_saga_lore: self.copied_saga_lore_choice(),
             mana_lots: self.mana_lot_views(),
@@ -15255,6 +15270,13 @@ impl Game {
                         + resolution.proliferate.as_ref().map_or(0, |p| p.bytes())
                         + resolution.mana_payment.as_ref().map_or(0, |p| p.bytes())
                         + resolution.milled.len() * std::mem::size_of::<ObjectRef>()
+                        + resolution
+                            .revealed_library_batch
+                            .as_ref()
+                            .map_or(0, |rows| {
+                                std::mem::size_of::<Vec<ObjectRef>>()
+                                    + rows.len() * std::mem::size_of::<ObjectRef>()
+                            })
                         + resolution.remembered_objects.as_ref().map_or(0, |rows| {
                             std::mem::size_of::<Vec<ObjectRef>>()
                                 + rows.len() * std::mem::size_of::<ObjectRef>()

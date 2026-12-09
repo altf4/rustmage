@@ -595,6 +595,71 @@ impl Game {
         }
     }
 
+    pub(super) fn reveal_top_for_nonland_permanents(&mut self) {
+        let mut nonlands = [0u128; 2];
+        for (id, object) in self.state.objects.iter().enumerate() {
+            if object.zone == Zone::Battlefield && self.current_kinds(id as CardId) & 2 == 0 {
+                nonlands[object.controller.index()] += 1;
+            }
+        }
+        let mut revealed = Vec::new();
+        let mut moves = Vec::new();
+        for player in [self.state.active, self.state.active.other()] {
+            for id in exile::top_library_cards(self, player, nonlands[player.index()]) {
+                self.record_zone_reveal(
+                    self.state.objects[id as usize].card,
+                    player,
+                    Zone::Library,
+                );
+                revealed.push(self.object_ref(id));
+                if self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0 {
+                    let mut movement = self.entry_move(id, Zone::Battlefield, false);
+                    movement.public_origin = true;
+                    moves.push(movement);
+                }
+            }
+        }
+        if !revealed.is_empty() {
+            self.state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .revealed_library_batch = Some(revealed.into());
+        }
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
+        }
+    }
+    pub(super) fn finish_revealed_library_batch(&mut self) -> bool {
+        let Some(revealed) = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .revealed_library_batch
+            .take()
+        else {
+            return false;
+        };
+        // Evaluate the remainder after entry: an Aura with no legal attachment
+        // still in its library belongs to the second move (CR 303.4g).
+        let moves: Vec<_> = revealed
+            .iter()
+            .filter(|reference| {
+                self.object_ref(reference.card) == **reference
+                    && self.state.objects[reference.card as usize].zone == Zone::Library
+            })
+            .map(|reference| {
+                let mut movement = self.entry_move(reference.card, Zone::Graveyard, false);
+                movement.public_origin = true;
+                movement
+            })
+            .collect();
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
+        }
+        true
+    }
     pub(super) fn reveal_top_move_if_permanent(&mut self, item: &SpellView) {
         if let Some(reveal) = self.reveal_top_for(item) {
             let revealed = reveal.revealed;

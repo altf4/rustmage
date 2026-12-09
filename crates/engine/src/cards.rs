@@ -3065,6 +3065,9 @@ pub enum Instruction {
     RevealTopDrawIfArtifact,
     RevealTopDrawIf(LibrarySelectionFilter),
     RevealTopMoveIfPermanent,
+    /// Each player reveals one card per nonland permanent they control. Deploy
+    /// the revealed permanents together, then move the remainder to the graveyard.
+    RevealEachTopForNonlandPermanents,
     /// Privately look at the exact top card. An eligible reveal supplies mana
     /// in its colors before putting that card into hand.
     LookTopMayRevealForManaThenHand {
