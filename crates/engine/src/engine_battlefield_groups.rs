@@ -188,10 +188,17 @@ impl Game {
         &mut self,
         item: &SpellView,
         filters: &[BattlefieldFilter],
+        colors: Option<u8>,
         power: i32,
         toughness: i32,
     ) {
-        for id in self.battlefield_group(item, filters) {
+        let mut recipients = self.battlefield_group(item, filters);
+        if let Some(colors) = colors {
+            let query = self.characteristic_query();
+            recipients
+                .retain(|&id| ability_world::CharacteristicWorld::colors(&query, id) & colors != 0);
+        }
+        for id in recipients {
             self.state.objects[id as usize].growth += Stats {
                 power: i128::from(power),
                 toughness: i128::from(toughness),

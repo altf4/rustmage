@@ -5775,6 +5775,13 @@ pub enum Instruction {
         power: i32,
         toughness: i32,
     },
+    /// Freeze matching permanents that have at least one of the listed colors.
+    GrowColoredPermanentGroup {
+        filters: &'static [BattlefieldFilter],
+        colors: u8,
+        power: i32,
+        toughness: i32,
+    },
     GrowPermanentGroupScaled {
         filters: &'static [BattlefieldFilter],
         exclude_source: bool,

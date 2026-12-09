@@ -13713,7 +13713,15 @@ impl Game {
                     power,
                     toughness,
                 } => {
-                    self.grow_permanent_group(&item, filters, power, toughness);
+                    self.grow_permanent_group(&item, filters, None, power, toughness);
+                }
+                Instruction::GrowColoredPermanentGroup {
+                    filters,
+                    colors,
+                    power,
+                    toughness,
+                } => {
+                    self.grow_permanent_group(&item, filters, Some(colors), power, toughness);
                 }
                 Instruction::GrowPermanentGroupScaled {
                     filters,

@@ -234,3 +234,92 @@ fn exact_entrant_threshold_uses_live_power_or_departure_power() {
     assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
 }
+
+const ALL_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
+    kinds: 1,
+    relation: -1,
+    nonland: false,
+    tapped: None,
+    without: Keywords::NONE,
+    subtype: None,
+    max_mana: u32::MAX,
+}];
+
+const CREATURE_COLOR_SWEEP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::GrowPermanentGroup {
+                filters: ALL_CREATURES,
+                power: -1,
+                toughness: -1,
+            },
+            Instruction::GrowColoredPermanentGroup {
+                filters: ALL_CREATURES,
+                colors: 1 | 16,
+                power: -2,
+                toughness: -2,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn colored_growth_freezes_the_live_union_once_for_each_matching_creature() {
+    let card = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &CREATURE_COLOR_SWEEP)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let green = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let white = put(&mut game, opponent, "Serra Angel", Zone::Battlefield);
+    let both = put(
+        &mut game,
+        opponent,
+        "Trostani, Three Whispers",
+        Zone::Battlefield,
+    );
+    let red = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let recolored = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let colorless = put(&mut game, player, "Gingerbrute", Zone::Battlefield);
+    let enchantment = put(&mut game, player, "Banishing Light", Zone::Battlefield);
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    game.add_counter(green, CounterKind::PlusOne, 2);
+    for creature in [recolored, colorless] {
+        game.add_counter(creature, CounterKind::PlusOne, 1);
+    }
+    let add_green = CharacteristicAddition {
+        card_types: 0,
+        creature_types: &[],
+        colors: 16,
+        duration: AnimationDuration::Permanent,
+    };
+    cast(&mut game, spell, None);
+    game.add_characteristics_to(&[game.object_ref(recolored)], add_green);
+    settle(&mut game);
+    for creature in [green, white, both, recolored, colorless] {
+        assert_eq!(
+            stats(&game, creature),
+            (1, 1),
+            "{}",
+            game.object_view(creature).name
+        );
+    }
+    assert_eq!(stats(&game, red), (2, 2));
+    assert_eq!(
+        game.state.objects[enchantment as usize].growth,
+        Stats::default()
+    );
+    game.add_characteristics_to(&[game.object_ref(red)], add_green);
+    assert_eq!(stats(&game, red), (2, 2));
+    let late = put(&mut game, opponent, "Serra Angel", Zone::Battlefield);
+    assert_eq!(stats(&game, late), (4, 4));
+
+    game.finish_cleanup();
+    for creature in [green, white, both, recolored, late] {
+        assert_eq!(stats(&game, creature), (4, 4));
+    }
+    assert_eq!(stats(&game, red), (3, 3));
+    assert_eq!(stats(&game, colorless), (2, 2));
+}
