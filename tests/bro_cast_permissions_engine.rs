@@ -1,7 +1,7 @@
 //! BRO casting restrictions and source-specific exile and free-cast permissions.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 use std::num::NonZeroU32;
 
@@ -147,5 +147,126 @@ fn owner_exile_permission_taxes_opponents_and_remains_independent_of_control() {
         assert_eq!(game.state.players[owner.index()].mana, [0; 6]);
         settle(&mut game);
         assert_eq!(game.object_view(target).controller, owner);
+    }
+}
+
+const OFF_TURN: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    extras: &CardExtras {
+        off_turn_spell_surcharge: 3,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const FREE: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::FreeHandCast],
+    }],
+    ..CardRules::EMPTY
+};
+const LEGEND: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::IfSacrificedLegendary { skip: 1 },
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    ),
+    extras: &CardExtras {
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::Sacrifice,
+            filter: SacrificeFilter {
+                kinds: 16,
+                keywords: Keywords::NONE,
+                source_only: false,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const COPY_PAID: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn an_off_turn_increase_applies_to_normal_and_free_costs_without_changing_mana_value() {
+    let _rules =
+        fixture_rules::activate(&[(Card::LightningBolt, &OFF_TURN), (Card::HillGiant, &FREE)]);
+    let p = Player::P1;
+    for free in [false, true] {
+        let mut game = scenario(p);
+        spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+        let spell = spawn(&mut game, p, Card::LightningBolt, Zone::Hand);
+        let action = if free {
+            Action::AnnounceFree {
+                card: spell,
+                face: CastFace::Normal,
+                flash_surcharge: false,
+            }
+        } else {
+            Action::AnnounceCast { card: spell }
+        };
+        let mut own_turn = game.clone();
+        own_turn.state.players[p.index()].mana = [0, 0, 0, u32::from(!free), 0, 0];
+        act(&mut own_turn, action.clone());
+        pay(&mut own_turn);
+        assert_eq!(own_turn.state.players[p.index()].mana, [0; 6]);
+        game.state.active = p.other();
+        game.state.priority = p;
+        game.state.players[p.index()].mana = [0, 0, 0, u32::from(!free), 0, 2];
+        reject(&mut game, action.clone());
+        game.state.players[p.index()].mana[5] += 1;
+        act(&mut game, action);
+        pay(&mut game);
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(game.state.stack[0].mana_value(), 1);
+    }
+}
+
+#[test]
+fn the_sacrificed_artifacts_legendary_status_is_paid_once_and_copied_with_the_spell() {
+    let fork = Card::from_name("Shock").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::LightningBolt, &LEGEND), (fork, &COPY_PAID)]);
+    let p = Player::P0;
+    for (sacrifice, legendary) in [("The Irencrag", true), ("Swiftfoot Boots", false)] {
+        let mut game = scenario(p);
+        let artifact = put(&mut game, p, sacrifice, Zone::Battlefield);
+        let spell = spawn(&mut game, p, Card::LightningBolt, Zone::Hand);
+        let copier = spawn(&mut game, p, fork, Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        let object = game.object_ref(artifact);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+        pay(&mut game);
+        assert_eq!(
+            game.state.stack[0]
+                .paid_additional_cost
+                .as_ref()
+                .unwrap()
+                .sacrificed_legendary,
+            legendary
+        );
+        cast(&mut game, copier, Some(Target::Spell(spell)));
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[p.index()].cards_drawn_this_turn,
+            if legendary { 2 } else { 0 }
+        );
     }
 }

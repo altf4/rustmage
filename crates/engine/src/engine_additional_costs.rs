@@ -1733,6 +1733,7 @@ impl Game {
                                 | Instruction::IfSacrificedOutlaw { .. }
                                 | Instruction::IfSacrificedSuspected { .. }
                                 | Instruction::IfSacrificedKlingon { .. }
+                                | Instruction::IfSacrificedLegendary { .. }
                         )
                     })
                 }) {

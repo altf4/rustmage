@@ -44,6 +44,11 @@ impl Game {
 
         let kinds = self.spell_face_kinds_for(actor, self.object_ref(card), definition);
         let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
+        let mut total = if self.state.active == actor {
+            0
+        } else {
+            u64::from(definition.off_turn_spell_surcharge())
+        };
         // A creature cast from neither taxed zone needs a chosen-type tax
         // to have any applicable generic increase.
         if !graveyard_or_exile
@@ -54,9 +59,8 @@ impl Game {
                 })
             })
         {
-            return 0;
+            return total;
         }
-        let mut total = 0u64;
         let mut query = None;
         for &id in &self.state.static_sources {
             if !self.on_battlefield(id) {

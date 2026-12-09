@@ -11147,6 +11147,9 @@ impl Game {
             sacrificed_vehicle: events
                 .iter()
                 .any(|event| event.sacrificed_by.is_some() && event.before.has_subtype("Vehicle")),
+            sacrificed_legendary: events
+                .iter()
+                .any(|event| event.sacrificed_by.is_some() && event.before.is_legendary()),
             sacrificed_klingon: events.iter().any(|event| {
                 event.sacrificed_by.is_some()
                     && event.before.is_creature()

@@ -5470,6 +5470,10 @@ pub enum Instruction {
     IfSacrificedKlingon {
         skip: usize,
     },
+    /// Check the last-known legendary supertype of an actual sacrifice cost.
+    IfSacrificedLegendary {
+        skip: usize,
+    },
     /// Continue only if the actual card discarded to pay this spell's cost was nonland.
     IfPaidDiscardWasNonland {
         skip: usize,
@@ -11835,6 +11839,12 @@ impl Card {
     pub(crate) fn cost(self) -> (Mana, u32) {
         let definition = &generated::catalogue().definitions[self.0 as usize];
         (definition.colored, definition.generic)
+    }
+    pub(crate) fn off_turn_spell_surcharge(self) -> u32 {
+        authored::rules(self)
+            .unwrap()
+            .extras
+            .off_turn_spell_surcharge
     }
     pub(crate) fn target_cost_reduction(self) -> Option<&'static TargetSpellReduction> {
         generated::target_cost_reduction(self)

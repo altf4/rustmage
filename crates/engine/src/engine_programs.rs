@@ -10790,7 +10790,8 @@ impl Game {
                 Instruction::IfSacrificedVehicle { skip }
                 | Instruction::IfSacrificedOutlaw { skip }
                 | Instruction::IfSacrificedSuspected { skip }
-                | Instruction::IfSacrificedKlingon { skip } => {
+                | Instruction::IfSacrificedKlingon { skip }
+                | Instruction::IfSacrificedLegendary { skip } => {
                     let matches =
                         item.paid_additional_cost
                             .as_ref()
@@ -10801,6 +10802,9 @@ impl Game {
                                     paid.sacrificed_suspected
                                 }
                                 Instruction::IfSacrificedKlingon { .. } => paid.sacrificed_klingon,
+                                Instruction::IfSacrificedLegendary { .. } => {
+                                    paid.sacrificed_legendary
+                                }
                                 _ => unreachable!("sacrifice condition"),
                             });
                     if !matches {

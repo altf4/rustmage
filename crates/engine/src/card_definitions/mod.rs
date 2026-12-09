@@ -601,6 +601,8 @@ pub struct CardExtras {
     pub flashback_additional: Option<AdditionalCost>,
     pub target_cost_reduction: Option<&'static TargetSpellReduction>,
     pub target_cost_increase: Option<&'static TargetSpellIncrease>,
+    /// Generic mana this spell costs in addition during a turn other than its caster's.
+    pub off_turn_spell_surcharge: u32,
     /// Added to the spell's total cost for every target beyond the first.
     pub additional_target_mana: Option<ManaCost>,
     pub behold_cast: Option<BeholdCastSpec>,
@@ -769,6 +771,7 @@ impl CardExtras {
         flashback_additional: None,
         target_cost_reduction: None,
         target_cost_increase: None,
+        off_turn_spell_surcharge: 0,
         additional_target_mana: None,
         behold_cast: None,
         cast_timing_grants: &[],
