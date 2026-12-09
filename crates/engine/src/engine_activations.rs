@@ -318,6 +318,12 @@ impl Game {
             ActivationGuard::OncePerIncarnation(guard) => {
                 self.activation_guard_available(*guard, source, actor)
             }
+            ActivationGuard::SourceLacksKeyword(keyword) => {
+                !self.keywords(source).contains(keyword)
+            }
+            ActivationGuard::SourceHasColor(color) => {
+                ability_world::CharacteristicWorld::colors(self, source) & (1 << color.index()) != 0
+            }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
                 self.stats(source).power >= i128::from(minimum)
             }

@@ -6142,6 +6142,10 @@ pub enum Instruction {
         subject: Subject,
         keywords: Keywords,
     },
+    RemoveKeywordsForIncarnation {
+        subject: Subject,
+        keywords: Keywords,
+    },
     RemoveKeywordsUntilNextTurn {
         subject: Subject,
         keywords: Keywords,
@@ -10065,6 +10069,8 @@ pub enum ActivationOrigin {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationGuard {
+    SourceLacksKeyword(Keywords),
+    SourceHasColor(ChoiceColor),
     /// The ability may be activated only once in this exact source incarnation.
     OncePerIncarnation(&'static ActivationGuard),
     SourcePowerAtLeast(u16),
@@ -10131,6 +10137,8 @@ impl ActivationGuard {
         match self {
             Self::OncePerIncarnation(guard) => guard.subtypes(),
             Self::SourcePowerAtLeast(_)
+            | Self::SourceLacksKeyword(_)
+            | Self::SourceHasColor(_)
             | Self::SourceCounterAtLeast { .. }
             | Self::SourceCounterExactly { .. }
             | Self::ClassLevelExactly(_)

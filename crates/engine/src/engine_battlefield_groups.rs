@@ -150,10 +150,6 @@ impl Game {
         keywords: Keywords,
         until_next_turn_of: Option<Player>,
     ) {
-        let keywords = keywords.without(keywords.resolution_rules());
-        if recipients.is_empty() || keywords == Keywords::NONE {
-            return;
-        }
         let (origin, expires_turn) = until_next_turn_of.map_or(
             (
                 KeywordEffectOrigin::ResolutionRemoval { source },
@@ -166,6 +162,20 @@ impl Game {
                 )
             },
         );
+        self.remove_keywords_with_expiration(recipients, keywords, origin, expires_turn);
+    }
+
+    pub(super) fn remove_keywords_with_expiration(
+        &mut self,
+        recipients: Vec<CardId>,
+        keywords: Keywords,
+        origin: KeywordEffectOrigin,
+        expires_turn: Option<u32>,
+    ) {
+        let keywords = keywords.without(keywords.resolution_rules());
+        if recipients.is_empty() || keywords == Keywords::NONE {
+            return;
+        }
         let timestamp = self.next_role_timestamp();
         for id in recipients {
             let recipient = self.object_ref(id);

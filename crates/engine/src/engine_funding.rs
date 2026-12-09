@@ -1985,6 +1985,14 @@ impl<'g> FundingState<'g> {
             ActivationGuard::OncePerIncarnation(guard) => {
                 self.guard_available(*guard, source, actor)
             }
+            ActivationGuard::SourceLacksKeyword(keyword) => {
+                !characteristic_query::CharacteristicQuery::in_world(self)
+                    .keywords(source)
+                    .contains(keyword)
+            }
+            ActivationGuard::SourceHasColor(color) => {
+                CharacteristicWorld::colors(self, source) & (1 << color.index()) != 0
+            }
             ActivationGuard::SourcePowerAtLeast(minimum) => {
                 characteristic_query::CharacteristicQuery::in_world(self)
                     .stats(source)

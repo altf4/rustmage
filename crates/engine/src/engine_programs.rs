@@ -14377,6 +14377,16 @@ impl Game {
                         keywords,
                     );
                 }
+                Instruction::RemoveKeywordsForIncarnation { subject, keywords } => {
+                    let recipients = self.keyword_subjects(&item, subject);
+                    let source = item.source.expect("keyword removal has a source").object;
+                    self.remove_keywords_with_expiration(
+                        recipients,
+                        keywords,
+                        KeywordEffectOrigin::ResolutionRemoval { source },
+                        None,
+                    );
+                }
                 Instruction::RemoveKeywords { subject, keywords }
                 | Instruction::RemoveKeywordsUntilNextTurn { subject, keywords } => {
                     let recipients = self.keyword_subjects(&item, subject);
