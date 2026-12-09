@@ -3137,6 +3137,19 @@ struct DamageResults {
     excess_noncombat_recipients: Vec<ObjectRef>,
 }
 
+/// The actual results of a damage event on its exact permanent. Damage can
+/// mark a creature and remove both loyalty and defense from that same object.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct PermanentDamageResult {
+    recipient: ObjectRef,
+    was_creature: bool,
+    mark_damage: bool,
+    deathtouch: bool,
+    loyalty_removed: u64,
+    defense_removed: u64,
+}
+
 /// A public life-gain or life-loss event captured when an observer triggers.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -13220,34 +13233,11 @@ impl Game {
         }
         let losses = [Player::P0, Player::P1]
             .map(|player| life_loss::replacement_amount(self, player, losses[player.index()]));
-        if self
+        let capture_damage = self
             .state
             .cast_rollback
             .as_ref()
-            .is_some_and(|r| r.capture.is_some())
-        {
-            for &event in events.iter().filter(|e| e.amount > 0) {
-                let permanent = match event.target {
-                    Target::Card(id) => Some(self.object_ref(id)),
-                    _ => None,
-                };
-                self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::Deal {
-                    event,
-                    permanent,
-                    losses,
-                });
-            }
-        }
-        self.commit_damage_with_losses(events, remembering, results, losses);
-    }
-
-    fn commit_damage_with_losses(
-        &mut self,
-        events: &[DamageEvent],
-        remembering: Option<u64>,
-        results: &DamageResults,
-        losses: [i128; 2],
-    ) {
+            .is_some_and(|r| r.capture.is_some());
         for event in events {
             if event.amount <= 0 {
                 continue;
@@ -13274,68 +13264,23 @@ impl Game {
                     receipt.players |= 1 << p.index();
                 }
             }
-            self.register_damage_death_exile(event);
-            self.qualify_damage_destruction(event);
-            match event.target {
-                Target::Player(p) => {
-                    if event.combat {
-                        self.state.players[p.index()].combat_damage_since_last_own_turn = true;
-                    } else {
-                        self.state.players[p.index()].noncombat_damage_this_turn = true;
-                    }
-                }
-                Target::Card(id) => {
-                    let creature = self.is_creature(id);
-                    let planeswalker = self.current_kinds(id) & 64 != 0;
-                    let defense_removed = if self.current_kinds(id) & crate::cards::BATTLE_KIND != 0
-                    {
-                        u128::try_from(event.amount)
-                            .expect("positive damage")
-                            .min(u128::from(self.counter_count(id, CounterKind::Defense)))
-                            as u64
-                    } else {
-                        0
-                    };
-                    let loyalty_removed = if planeswalker {
-                        self.loyalty_removed_by_damage(id, event.amount)
-                    } else {
-                        0
-                    };
-                    let obj = &mut self.state.objects[id as usize];
-                    obj.counters.loyalty -= loyalty_removed;
-                    if creature && !event.source.keywords.contains(Keywords::WITHER) {
-                        obj.damage = obj
-                            .damage
-                            .checked_add(event.amount)
-                            .capacity("damage representation exhausted");
-                    }
-                    obj.damaged_this_turn = true;
-                    obj.deathtouch_since_sba |=
-                        creature && event.source.keywords.contains(Keywords::DEATHTOUCH);
-                    if defense_removed > 0 {
-                        self.pay_counters(id, &Counters::of(CounterKind::Defense, defense_removed));
-                    }
-                }
-                Target::Stack(_) | Target::Spell(_) => {
-                    unreachable!("damage cannot target stack objects")
-                }
+            let permanent = match event.target {
+                Target::Card(id) => Some(self.permanent_damage_result(id, event)),
+                _ => None,
+            };
+            if capture_damage {
+                self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::Deal {
+                    event: *event,
+                    permanent,
+                });
             }
-            self.record_damage_source_this_turn(event.source);
-            self.record_noncombat_damage_dealt(event);
-            // An ability can retain a departed source's last-known reference;
-            // do not transfer this history to its new zone incarnation.
-            if let Some(source) = self
-                .state
-                .objects
-                .get_mut(event.source.reference.card as usize)
-                && source.generation == event.source.reference.generation
-            {
-                source.dealt_damage_this_turn = true;
-                source.dealt_damage_this_incarnation = true;
-                if event.combat {
-                    source.dealt_combat_damage_this_incarnation = true;
-                }
-            }
+            self.apply_settled_damage(event, permanent);
+        }
+        if capture_damage && (losses != [0; 2] || !results.gains.is_empty()) {
+            self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::LifeTotals {
+                losses,
+                lifelink_events: results.gains.len(),
+            });
         }
         for player in [Player::P0, Player::P1] {
             self.lose_life_unobserved(player, losses[player.index()]);
@@ -13354,6 +13299,90 @@ impl Game {
         self.player_damage_triggers(events);
         self.delayed_target_combat_damage(events);
         // Trigger events are recorded before SBAs, after the whole damage batch.
+    }
+
+    fn permanent_damage_result(&self, id: CardId, event: &DamageEvent) -> PermanentDamageResult {
+        let kinds = self.current_kinds(id);
+        let was_creature = kinds & 1 != 0;
+        let defense_removed = if kinds & crate::cards::BATTLE_KIND != 0 {
+            event
+                .amount
+                .unsigned_abs()
+                .min(u128::from(self.counter_count(id, CounterKind::Defense))) as u64
+        } else {
+            0
+        };
+        PermanentDamageResult {
+            recipient: self.object_ref(id),
+            was_creature,
+            mark_damage: was_creature && !event.source.keywords.contains(Keywords::WITHER),
+            deathtouch: was_creature && event.source.keywords.contains(Keywords::DEATHTOUCH),
+            loyalty_removed: if kinds & 64 != 0 {
+                self.loyalty_removed_by_damage(id, event.amount)
+            } else {
+                0
+            },
+            defense_removed,
+        }
+    }
+
+    fn apply_settled_damage(
+        &mut self,
+        event: &DamageEvent,
+        permanent: Option<PermanentDamageResult>,
+    ) {
+        self.register_damage_death_exile(event);
+        self.qualify_damage_destruction(event);
+        match (event.target, permanent) {
+            (Target::Player(player), None) => {
+                let player = &mut self.state.players[player.index()];
+                if event.combat {
+                    player.combat_damage_since_last_own_turn = true;
+                } else {
+                    player.noncombat_damage_this_turn = true;
+                }
+            }
+            (Target::Card(id), Some(hit)) => {
+                let object = &mut self.state.objects[id as usize];
+                object.counters.loyalty -= hit.loyalty_removed;
+                if hit.mark_damage {
+                    object.damage = object
+                        .damage
+                        .checked_add(event.amount)
+                        .capacity("damage representation exhausted");
+                }
+                object.damaged_this_turn = true;
+                object.deathtouch_since_sba |= hit.deathtouch;
+                if hit.defense_removed != 0 {
+                    self.pay_counters(id, &Counters::of(CounterKind::Defense, hit.defense_removed));
+                }
+                self.record_permanent_damage(
+                    PermanentDamageHistoryView {
+                        source: event.source.reference,
+                        recipient: hit.recipient,
+                        amount: event.amount.unsigned_abs(),
+                    },
+                    hit.was_creature,
+                );
+            }
+            _ => unreachable!("damage recipient and result disagree"),
+        }
+        self.record_damage_source_this_turn(event.source);
+        self.record_noncombat_damage_dealt(event);
+        // An ability can retain a departed source's last-known reference;
+        // do not transfer this history to its new zone incarnation.
+        if let Some(source) = self
+            .state
+            .objects
+            .get_mut(event.source.reference.card as usize)
+            && source.generation == event.source.reference.generation
+        {
+            source.dealt_damage_this_turn = true;
+            source.dealt_damage_this_incarnation = true;
+            if event.combat {
+                source.dealt_combat_damage_this_incarnation = true;
+            }
+        }
     }
 
     fn combatants(&self) -> Vec<CardId> {

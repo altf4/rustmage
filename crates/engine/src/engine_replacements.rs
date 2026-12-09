@@ -4324,9 +4324,15 @@ impl Game {
                                 && self.object_ref(reference.card) == reference
                             {
                                 // Healing removes marked damage, not damage history or deathtouch facts.
-                                self.record_mana_damage_step(
-                                    cast_rollback_mana::ManaDamageStep::Heal(reference),
-                                );
+                                let removed = self.state.objects[reference.card as usize].damage;
+                                if removed > 0 {
+                                    self.record_mana_damage_step(
+                                        cast_rollback_mana::ManaDamageStep::Heal {
+                                            recipient: reference,
+                                            removed,
+                                        },
+                                    );
+                                }
                                 self.state.objects[reference.card as usize].damage = 0;
                             }
                         }

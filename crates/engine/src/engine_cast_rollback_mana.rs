@@ -56,15 +56,21 @@ pub(super) struct LifeGainReceipt {
 pub(super) enum ManaDamageStep {
     Deal {
         event: DamageEvent,
-        permanent: Option<ObjectRef>,
+        permanent: Option<PermanentDamageResult>,
+    },
+    LifeTotals {
         losses: [i128; 2],
+        lifelink_events: usize,
     },
     RemoveShield(ObjectRef),
     ConsumePrevention {
         id: u64,
         event: DamageEvent,
     },
-    Heal(ObjectRef),
+    Heal {
+        recipient: ObjectRef,
+        removed: i128,
+    },
     Place(Box<replacements::CounterPlacement>),
     Mill(Player, u128),
 }
@@ -464,24 +470,55 @@ impl Game {
         }
         true
     }
+    fn retained_damage_recipient_exists(&self, recipient: ObjectRef) -> bool {
+        self.on_battlefield(recipient.card) && self.object_ref(recipient.card) == recipient
+    }
+
     fn replay_mana_damage_step(&mut self, step: &ManaDamageStep) -> bool {
         match step {
-            ManaDamageStep::Deal {
-                event,
-                permanent,
-                losses,
-            } => {
-                if permanent
-                    .is_some_and(|r| self.object_ref(r.card) != r || !self.on_battlefield(r.card))
-                {
-                    return false;
+            ManaDamageStep::Deal { event, permanent } => {
+                if let Some(hit) = permanent {
+                    let recipient = hit.recipient;
+                    if !self.retained_damage_recipient_exists(recipient)
+                        || self.counter_count(recipient.card, CounterKind::Loyalty)
+                            < hit.loyalty_removed
+                        || self.counter_count(recipient.card, CounterKind::Defense)
+                            < hit.defense_removed
+                    {
+                        return false;
+                    }
                 }
-                let events = std::slice::from_ref(event);
-                let results = self.prepare_damage_results(events);
-                self.commit_damage_with_losses(events, None, &results, *losses);
+                self.apply_settled_damage(event, *permanent);
+                self.record_combat_and_excess_damage(std::slice::from_ref(event));
+            }
+            ManaDamageStep::LifeTotals {
+                losses,
+                lifelink_events,
+            } => {
+                for player in [Player::P0, Player::P1] {
+                    self.lose_life_unobserved(player, losses[player.index()]);
+                }
+                for player in [Player::P0, Player::P1] {
+                    self.life_lost_event(player, losses[player.index()]);
+                }
+                for _ in 0..*lifelink_events {
+                    // The event's original plan_life_gain calls froze the ordered
+                    // replacement results along with all other mana-event gains.
+                    let gain = self
+                        .state
+                        .cast_rollback
+                        .as_mut()
+                        .and_then(|r| r.replay.as_mut())
+                        .and_then(|r| r.active.as_mut())
+                        .and_then(|active| active.life_gains.pop_front());
+                    let Some(gain) = gain else {
+                        return false;
+                    };
+                    self.commit_life_gain(gain.player, gain.amount);
+                }
             }
             ManaDamageStep::RemoveShield(r) => {
-                if self.object_ref(r.card) != *r
+                if !self.retained_damage_recipient_exists(*r)
                     || self.counter_count(r.card, CounterKind::Shield) == 0
                 {
                     return false;
@@ -497,17 +534,21 @@ impl Game {
                 }
                 self.consume_source_prevention(*id, event);
             }
-            ManaDamageStep::Heal(r) => {
-                if self.object_ref(r.card) == *r && self.on_battlefield(r.card) {
-                    self.state.objects[r.card as usize].damage = 0;
+            ManaDamageStep::Heal { recipient, removed } => {
+                if !self.retained_damage_recipient_exists(*recipient)
+                    || self.state.objects[recipient.card as usize].damage < *removed
+                {
+                    return false;
                 }
+                self.state.objects[recipient.card as usize].damage -= *removed;
             }
             ManaDamageStep::Place(p) => {
-                return self.apply_frozen_mana_counter_placements(
-                    p.object,
-                    p.placed_by,
-                    std::slice::from_ref(p.as_ref()),
-                );
+                return self.retained_damage_recipient_exists(p.object)
+                    && self.apply_frozen_mana_counter_placements(
+                        p.object,
+                        p.placed_by,
+                        std::slice::from_ref(p.as_ref()),
+                    );
             }
             ManaDamageStep::Mill(player, count) => self.mill_after_damage(*player, *count),
         }
