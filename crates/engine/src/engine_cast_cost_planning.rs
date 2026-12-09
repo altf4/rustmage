@@ -884,10 +884,12 @@ impl FundingState<'_> {
             .map(|(r, &(_, _, _, kinds, _, _, _, _))| {
                 let o = self.object(r.card);
                 let prevented = self.zone_move_prevented(*r, requested);
+                let exile_on_exit = zone_replacements::exile_on_battlefield_exit(self, *r, requested);
                 if requested != Zone::Graveyard {
+                    let destination = if exile_on_exit { Zone::Exile } else { requested };
                     let cannot_exile =
-                        requested == Zone::Exile && self.graveyard_exile_prohibited(r.card);
-                    return vec![((!prevented && !cannot_exile).then_some(requested), None)];
+                        destination == Zone::Exile && self.graveyard_exile_prohibited(r.card);
+                    return vec![((!prevented && !cannot_exile).then_some(destination), None)];
                 }
                 let own = o.card.zone_replacement();
                 let shuffle = own == Some(ZoneReplacementRule::RevealShuffleSelf)
@@ -940,10 +942,10 @@ impl FundingState<'_> {
                                 })
                             })));
                 let mut choices = Vec::new();
-                if shuffle {
+                if shuffle && !exile_on_exit {
                     choices.push((Some(Zone::Library), None));
                 }
-                if exile_self || exile || self.game.turn_exiles_graveyard_card(o) {
+                if exile_self || exile_on_exit || exile || self.game.turn_exiles_graveyard_card(o) {
                     choices.push((Some(Zone::Exile), None));
                 }
                 if o.zone == Zone::Battlefield && kinds & 1 != 0 && !o.is_token() {

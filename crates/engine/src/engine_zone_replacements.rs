@@ -11,6 +11,37 @@ pub(super) fn affected_player(before: &ObjectView) -> Player {
     }
 }
 
+/// Check the granted ability in the live or projected pre-move world.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn exile_on_battlefield_exit<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+    requested: Zone,
+) -> bool {
+    if matches!(requested, Zone::Battlefield | Zone::Exile | Zone::PhasedOut)
+        || world.object(object.card).zone != Zone::Battlefield
+    {
+        return false;
+    }
+    let Some(rows) = &world.game().state.self_granted_abilities else {
+        return false;
+    };
+    let mut grants = rows.iter().filter(|grant| {
+        grant.recipient == object
+            && grant.kind == SelfGrantedAbilityKind::ExileOnLeavingBattlefield
+            && grant
+                .expires_turn
+                .is_none_or(|turn| turn == world.game().state.turn)
+    });
+    let Some(first) = grants.next() else {
+        return false;
+    };
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    std::iter::once(first)
+        .chain(grants)
+        .any(|grant| query.self_grant_available(object, grant.timestamp))
+}
+
 /// CR 400.3 and 108.4: the graveyard belongs to the owner, while only
 /// spells and permanents have a distinct former controller.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -218,6 +249,7 @@ pub(super) struct FrozenRules {
     pub shuffle_self: bool,
     pub shuffle_spell: bool,
     pub exile_spell: bool,
+    pub exile_on_battlefield_exit: bool,
     pub bottom_spell: bool,
     pub discard_to_battlefield: bool,
     pub madness: bool,
@@ -667,9 +699,12 @@ impl Game {
         discard_cause: Option<Player>,
     ) -> FrozenRules {
         let prevent = self.zone_move_prevented(before.reference, requested);
+        let exile_on_battlefield_exit =
+            exile_on_battlefield_exit(self, before.reference, requested);
         if requested != Zone::Graveyard {
             return FrozenRules {
                 prevent,
+                exile_on_battlefield_exit,
                 ..FrozenRules::default()
             };
         }
@@ -762,6 +797,7 @@ impl Game {
                     && own_available
                     && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath))
                 || exile_from_providers,
+            exile_on_battlefield_exit,
             madness: false,
             discard_to_battlefield: before.zone == Zone::Hand
                 && own == Some(ZoneReplacementRule::OpponentDiscardToBattlefield)
@@ -953,12 +989,12 @@ impl Game {
         };
         #[cfg(not(feature = "test-support"))]
         let test_replacement = None;
-        let exile_on_stack_exit =
-            before.zone == Zone::Stack && self.state.objects[before.id as usize].flashback;
+        let exile_on_exit = rules.exile_on_battlefield_exit
+            || (before.zone == Zone::Stack && self.state.objects[before.id as usize].flashback);
         if !rules.prevent
             && test_replacement.is_none()
             && requested != Zone::Graveyard
-            && !exile_on_stack_exit
+            && !exile_on_exit
         {
             return Plan {
                 completion: None,
@@ -992,7 +1028,7 @@ impl Game {
         if let Some(effect) = test_replacement {
             choices.push(effect);
         }
-        if exile_on_stack_exit
+        if exile_on_exit
             || rules.exile_spell
             || self.death_exile_destination(before, requested) != requested
         {
@@ -1050,7 +1086,7 @@ impl Game {
                         choices.contains(&pick.effect),
                         "live zone replacement choice"
                     );
-                    return Self::zone_plan(pick.effect, &rules, exile_on_stack_exit);
+                    return Self::zone_plan(pick.effect, &rules, exile_on_exit);
                 }
                 let affected = affected_player(before);
                 let can_view_card = match before.zone {
@@ -1081,13 +1117,9 @@ impl Game {
                 std::panic::resume_unwind(Box::new(request));
             }
         };
-        Self::zone_plan(effect, &rules, exile_on_stack_exit)
+        Self::zone_plan(effect, &rules, exile_on_exit)
     }
-    fn zone_plan(
-        effect: ZoneReplacementKind,
-        rules: &FrozenRules,
-        exile_on_stack_exit: bool,
-    ) -> Plan {
+    fn zone_plan(effect: ZoneReplacementKind, rules: &FrozenRules, exile_on_exit: bool) -> Plan {
         let shuffle = match effect {
             ZoneReplacementKind::Shuffle | ZoneReplacementKind::OmenShuffle => {
                 Some(ZoneShuffle::Plain)
@@ -1106,7 +1138,7 @@ impl Game {
                 ZoneReplacementKind::AdventureExile => Some(ZoneMoveCompletion::Adventure(
                     rules.resolution_face.expect("resolving adventure").0,
                 )),
-                ZoneReplacementKind::LibraryBottom if !exile_on_stack_exit => {
+                ZoneReplacementKind::LibraryBottom if !exile_on_exit => {
                     Some(ZoneMoveCompletion::LibraryBottom)
                 }
                 ZoneReplacementKind::ExileLinked { source } => {
@@ -1126,9 +1158,9 @@ impl Game {
                 | ZoneReplacementKind::RevealShuffle
                 | ZoneReplacementKind::OmenShuffle
                 | ZoneReplacementKind::LibraryBottom => {
-                    // An exile-on-stack-exit replacement still applies to the
+                    // An exile-on-exit replacement still applies to the
                     // move within the shuffle. CR 701.24c retains the shuffle.
-                    if exile_on_stack_exit {
+                    if exile_on_exit {
                         Zone::Exile
                     } else {
                         Zone::Library

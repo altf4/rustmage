@@ -626,7 +626,7 @@ impl Game {
                     .is_some_and(|receipts| receipts.binary_search(&object).is_ok());
         }
         if let EffectChoiceKind::LandCards { maximum, .. } = choice.kind.payment_kind() {
-            return o.owner == player
+            return self.land_selection_owner(player) == Some(o.owner)
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && self.land_selection_zone(o.zone)
@@ -1480,6 +1480,7 @@ impl Game {
             matches!(
                 resolution.program.get(resolution.pc.saturating_sub(1)),
                 Some(Instruction::ChooseOwnGraveyardLandReturn { .. })
+                    | Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. })
             )
         })
     }
@@ -1487,16 +1488,42 @@ impl Game {
     fn land_selection_zone(&self, zone: Zone) -> bool {
         let resolution = self.state.resolving.as_ref().unwrap();
         match resolution.program.get(resolution.pc.saturating_sub(1)) {
-            Some(Instruction::ChooseOwnGraveyardLandReturn { .. }) => zone == Zone::Graveyard,
+            Some(Instruction::ChooseOwnGraveyardLandReturn { .. })
+            | Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. }) => {
+                zone == Zone::Graveyard
+            }
             Some(Instruction::PutHandLands { .. }) => zone == Zone::Hand,
             _ => matches!(zone, Zone::Hand | Zone::Graveyard),
         }
     }
 
+    fn land_selection_owner(&self, player: Player) -> Option<Player> {
+        let resolution = self.state.resolving.as_ref().unwrap();
+        if matches!(
+            resolution.program.get(resolution.pc.saturating_sub(1)),
+            Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. })
+        ) {
+            resolution.item.targets.iter().find_map(|bound| {
+                if bound.group == resolution.target_group
+                    && let Target::Player(owner) = bound.target
+                {
+                    Some(owner)
+                } else {
+                    None
+                }
+            })
+        } else {
+            Some(player)
+        }
+    }
+
     pub(super) fn start_graveyard_land_return(&mut self, item: &SpellView, tapped: bool) -> bool {
+        let Some(owner) = self.land_selection_owner(item.controller) else {
+            return false;
+        };
         if !self.state.objects.iter().any(|object| {
             object.zone == Zone::Graveyard
-                && object.owner == item.controller
+                && object.owner == owner
                 && object.is_card()
                 && object.card.is_land()
         }) {
@@ -1616,7 +1643,7 @@ impl Game {
                     choice.discarded.as_ref().unwrap().contains(reference)
                         && self.current_kinds(reference.card) & 2 != 0
                 } else {
-                    object.owner == player
+                    self.land_selection_owner(player) == Some(object.owner)
                         && self.land_selection_zone(object.zone)
                         && object.card.is_land()
                 });

@@ -7510,7 +7510,8 @@ impl Game {
                 Instruction::ReturnGraveyardArrivalBatch { tapped } => {
                     self.return_graveyard_arrival_batch(&item, tapped);
                 }
-                Instruction::ChooseOwnGraveyardLandReturn { tapped } => {
+                Instruction::ChooseOwnGraveyardLandReturn { tapped }
+                | Instruction::ChooseTargetPlayerGraveyardLandReturn { tapped } => {
                     if self.start_graveyard_land_return(&item, tapped) {
                         return;
                     }
@@ -10738,6 +10739,18 @@ impl Game {
                     if let Some(recipient) = self.captured_entry_result() {
                         let timestamp = self.next_role_timestamp();
                         self.grant_permanent_triggers(&item, recipient, abilities, timestamp);
+                    }
+                }
+                Instruction::GrantEntryResultPermanentAbility(kind) => {
+                    if let Some(recipient) = self.captured_entry_result() {
+                        let timestamp = self.next_role_timestamp();
+                        self.grant_recipient_ability(
+                            recipient,
+                            item.trigger_definition(),
+                            kind,
+                            timestamp,
+                            None,
+                        );
                     }
                 }
                 Instruction::ScheduleEntryResultExile { own_end_step } => {

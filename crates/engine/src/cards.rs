@@ -4444,6 +4444,10 @@ pub enum Instruction {
     ChooseOwnGraveyardLandReturn {
         tapped: bool,
     },
+    /// The resolving player chooses one land from the target player's graveyard.
+    ChooseTargetPlayerGraveyardLandReturn {
+        tapped: bool,
+    },
     /// Each player sacrifices all creatures they control except the exact source.
     /// Remember the physical cards actually put into graveyards this way.
     SacrificeOtherCreaturesRememberGraveyard,
@@ -5237,6 +5241,8 @@ pub enum Instruction {
     },
     /// Give the exact successful entrant the listed trigger templates indefinitely.
     GrantEntryResultTriggers(&'static [u16]),
+    /// Give the exact successful entrant the ability until it leaves the battlefield.
+    GrantEntryResultPermanentAbility(crate::engine::SelfGrantedAbilityKind),
     ScheduleEntryResultExile {
         own_end_step: bool,
     },

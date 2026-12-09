@@ -13,6 +13,8 @@ pub enum SelfGrantedAbilityKind {
     ControllerArtifactBonus,
     /// Source-independent granted attack requirement while this exact permanent remains.
     AttacksEachCombat,
+    /// Replace this permanent's departure from the battlefield with exile.
+    ExileOnLeavingBattlefield,
     /// This permanent has first strike on its current controller's turn.
     OwnTurnFirstStrike,
     /// Other creatures controlled by the current controller of this exact permanent.
@@ -298,6 +300,7 @@ impl Game {
                     kind,
                     SelfGrantedAbilityKind::Activated { .. }
                         | SelfGrantedAbilityKind::AttacksEachCombat
+                        | SelfGrantedAbilityKind::ExileOnLeavingBattlefield
                 ) {
                     None
                 } else {
