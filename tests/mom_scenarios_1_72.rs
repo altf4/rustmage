@@ -884,3 +884,186 @@ fn cut_short_targets_tapped_creatures_and_activated_planeswalkers() {
     settle(&mut game);
     assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
 }
+
+#[test]
+fn exarch_and_skywarden_transform_exact_incubators_for_the_inquisitor() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let inquisitor = put(&mut game, player, "Norn's Inquisitor", Zone::Hand);
+    cast(&mut game, inquisitor, None);
+    settle(&mut game);
+    let first = named_token(&game, "@token/incubator")[0];
+    assert_eq!(game.counter_count(first, CounterKind::PlusOne), 2);
+
+    let exarch = put(&mut game, player, "Progenitor Exarch", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: exarch });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    settle(&mut game);
+    let tokens = named_token(&game, "@token/incubator");
+    assert_eq!(tokens.len(), 3);
+    for &token in &tokens[1..] {
+        assert_eq!(game.counter_count(token, CounterKind::PlusOne), 3);
+    }
+
+    game.state.objects[exarch as usize].summoning_sick = false;
+    choose(
+        &mut game,
+        |action| matches!(action, Action::AnnounceActivate { card, ability: 0, .. } if *card == exarch),
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(first),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(exarch).tapped);
+    assert!(game.object_view(first).has_subtype("Phyrexian"));
+    assert_eq!(game.counter_count(first, CounterKind::PlusOne), 3);
+
+    let skywarden = put(&mut game, player, "Attentive Skywarden", Zone::Battlefield);
+    assert!(game.keywords(skywarden).contains(Keywords::FLYING));
+    attacker_step(&mut game);
+    act(&mut game, Action::Attack { card: skywarden });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert!(game.legal_actions().contains(&Action::FinishTargets));
+    assert!(!game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(first)
+    }));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(tokens[1]),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[player.other().index()].life, 18);
+    assert!(game.object_view(tokens[1]).has_subtype("Phyrexian"));
+    assert_eq!(game.counter_count(tokens[1], CounterKind::PlusOne), 4);
+    assert!(game.object_view(tokens[2]).has_subtype("Incubator"));
+}
+
+#[test]
+fn knight_errant_uses_actual_convokers_for_a_private_six_card_choice() {
+    use rustmage_core::engine::convoke::ConvokeContribution;
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let white = put(&mut game, player, "Savannah Lions", Zone::Battlefield);
+    let generic = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let low = put(&mut game, player, "Savannah Lions", Zone::Library);
+    let high = put(&mut game, player, "Hill Giant", Zone::Library);
+    let wrong_type = put(&mut game, player, "Shock", Zone::Library);
+    let knight = put(&mut game, player, "Knight-Errant of Eos", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: knight });
+    act(&mut game, Action::BeginConvoke);
+    for (card, contribution) in [
+        (white, ConvokeContribution::White),
+        (generic, ConvokeContribution::Generic),
+    ] {
+        let object = game.object_ref(card);
+        act(
+            &mut game,
+            Action::ChooseConvoker {
+                object,
+                contribution,
+            },
+        );
+    }
+    pay(&mut game);
+    pass_pair(&mut game);
+    game.move_object(white, Zone::Graveyard);
+    pass_pair(&mut game);
+    let look = game.observe(player).library_selection.unwrap();
+    assert_eq!(look.remaining.len(), 6);
+    assert!(game.observe(player.other()).library_selection.is_none());
+    reject(&mut game, Action::SelectLibrary { card: high });
+    reject(&mut game, Action::SelectLibrary { card: wrong_type });
+    let rng = game.state.rng;
+    act(&mut game, Action::SelectLibrary { card: low });
+    act(&mut game, Action::FinishLibrarySelection);
+    assert_eq!(game.object_view(low).zone, Zone::Hand);
+    assert_ne!(game.state.rng, rng);
+}
+
+#[test]
+fn guardian_delays_a_blink_but_scrollshift_can_return_a_target_immediately() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let artifact = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+    let guardian = put(&mut game, player, "Guardian of Ghirapur", Zone::Hand);
+    cast(&mut game, guardian, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(guardian),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(artifact),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Exile);
+    game.move_object(guardian, Zone::Graveyard);
+    game.begin_step(Step::End);
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+
+    let before = game.object_ref(artifact);
+    let shift = put(&mut game, player, "Scrollshift", Zone::Hand);
+    cast(&mut game, shift, Some(Target::Card(artifact)));
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+    assert_ne!(game.object_ref(artifact), before);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+
+    let shift = put(&mut game, player, "Scrollshift", Zone::Hand);
+    cast(&mut game, shift, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn seals_ward_and_linked_exile_are_independent() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let target = put(&mut game, player.other(), "Candy Trail", Zone::Battlefield);
+    let seal = put(&mut game, player, "Seal from Existence", Zone::Hand);
+    cast(&mut game, seal, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Exile);
+
+    act(&mut game, Action::Pass);
+    let disenchant = put(&mut game, player.other(), "Disenchant", Zone::Hand);
+    cast(&mut game, disenchant, Some(Target::Card(seal)));
+    pass_pair(&mut game);
+    act(&mut game, Action::DeclineEffectPayment);
+    settle(&mut game);
+    assert_eq!(game.object_view(seal).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(target).zone, Zone::Exile);
+    game.move_object(seal, Zone::Graveyard);
+    assert_eq!(game.object_view(target).zone, Zone::Battlefield);
+}
