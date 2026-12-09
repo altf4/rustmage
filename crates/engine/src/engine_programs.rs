@@ -8303,8 +8303,13 @@ impl Game {
                 Instruction::MayDiscardNonlandReflexive(ability)
                 | Instruction::MayDiscardAnyReflexive(ability) => {
                     let any_number = matches!(instruction, Instruction::MayDiscardAnyReflexive(_));
-                    self.start_optional_reflexive_discard(&item, ability, any_number);
+                    self.start_optional_reflexive_discard(&item, ability, any_number, None);
                     return;
+                }
+                Instruction::MayDiscardMatchingReflexive { filter, ability } => {
+                    if self.start_optional_reflexive_discard(&item, ability, true, Some(filter)) {
+                        return;
+                    }
                 }
                 Instruction::RevealTargetHandMayExileLinked => {
                     if self.start_optional_revealed_hand_link(&item) {

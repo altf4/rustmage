@@ -4745,6 +4745,11 @@ pub enum Instruction {
     /// Select any number of cards privately and discard them as one batch.
     /// A successful discard queues this template with its actual discard count.
     MayDiscardAnyReflexive(u16),
+    /// Select any number of matching cards privately for one discard receipt.
+    MayDiscardMatchingReflexive {
+        filter: SearchFilter,
+        ability: u16,
+    },
     /// Remember the exact public object produced by discarding one card.
     DiscardOneRememberCard,
     /// Immediately offer a free cast of the exact remembered discard result.

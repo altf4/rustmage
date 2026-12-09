@@ -440,7 +440,17 @@ impl Game {
         item: &SpellView,
         ability: u16,
         any_number: bool,
-    ) {
+        filter: Option<SearchFilter>,
+    ) -> bool {
+        let mut candidates = self.exact_hand(item.controller);
+        if let Some(filter) = filter {
+            candidates.retain(|object| {
+                self.card_search_filter_matches(filter, item.controller, object.card)
+            });
+            if candidates.is_empty() {
+                return false;
+            }
+        }
         self.set_hand_interaction(HandInteraction {
             kind: if any_number {
                 HandChoiceKind::DiscardAnyReflexive { ability }
@@ -453,8 +463,9 @@ impl Game {
             source: item.source.expect("object-backed discard").object,
             required: 0,
             selected: Vec::new(),
-            candidates: self.exact_hand(item.controller),
+            candidates,
         });
+        true
     }
     pub(super) fn start_revealed_hand_exile_linked(&mut self, item: &SpellView) -> bool {
         self.start_revealed_hand_link(item, false)
