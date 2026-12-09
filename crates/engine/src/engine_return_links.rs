@@ -424,6 +424,56 @@ impl Game {
             })));
         self.finish_zone_events(&events, &[]);
     }
+    /// Ability presence on a permanent is independent of where the ability can be activated.
+    pub(super) fn permanent_has_unearth(&self, id: CardId) -> bool {
+        if !self.on_battlefield(id) {
+            return false;
+        }
+        let has_unearth = |ability: &crate::cards::ActivatedAbility| {
+            ability.origin == crate::cards::ActivationOrigin::Graveyard
+                && ability.program == [Instruction::Unearth]
+        };
+        let abilities = ability_evaluation::evaluate_abilities(self);
+        let row = &abilities.result.objects[id as usize];
+        let card = self.state.objects[id as usize].card;
+        if row.printed
+            && card
+                .activations()
+                .iter()
+                .enumerate()
+                .any(|(index, ability)| {
+                    has_unearth(ability)
+                        && !card.grants_activation(index as u16)
+                        && !card.self_granted_activation_template(index as u16)
+                })
+        {
+            return true;
+        }
+        if self
+            .state
+            .self_granted_abilities
+            .as_ref()
+            .is_some_and(|grants| {
+                grants.iter().any(|grant| {
+                    grant.recipient == self.object_ref(id)
+                        && row.self_grants.contains(&grant.timestamp)
+                        && grant
+                            .kind
+                            .activation()
+                            .is_some_and(|index| has_unearth(grant.granting_card.activation(index)))
+                })
+            })
+        {
+            return true;
+        }
+        row.grants.iter().any(|grant| {
+            matches!(grant.kind, ability_order::GrantedAbilityKind::ActivatedTemplate(index)
+                if has_unearth(grant.granting_card.activation(index)))
+        }) || borrowed_activations::abilities(self, id)
+            .iter()
+            .any(|grant| has_unearth(grant.rules()))
+    }
+
     pub(super) fn unearth_source(&mut self, item: &SpellView) {
         let Some(source) = item.source else { return };
         let card = &self.state.objects[source.id as usize];

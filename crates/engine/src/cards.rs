@@ -5089,6 +5089,11 @@ pub enum Instruction {
     ControlTargetPlayerNextTurn,
     ControlTargetPlayerNextCombat,
     ExileAllCreaturesRemember,
+    /// Remember the exact physical cards actually exiled by this target group.
+    ExileTargetsRemember,
+    IfTargetHasUnearth {
+        skip: usize,
+    },
     /// Exile creatures simultaneously and count only those actually exiled, including tokens.
     ExileAllCreaturesCount,
     DeployHandCreaturesEach,

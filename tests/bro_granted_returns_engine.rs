@@ -68,11 +68,7 @@ fn a_granted_return_checks_the_actual_destination_and_exact_new_object() {
     assert!(game.state.pending_triggers.is_empty());
 }
 
-#[test]
-fn exiled_meld_components_share_one_granted_return_and_each_moves_independently() {
-    let removal = Card::from_name("Shock").unwrap();
-    let _rules = fixture_rules::activate(&[(Card::LightningBolt, &GRANT), (removal, &EXILE)]);
-    let p = Player::P1;
+fn meld_pair(p: Player) -> (Game, CardId, CardId) {
     let mut game = scenario(p);
     let source = spawn(
         &mut game,
@@ -97,6 +93,15 @@ fn exiled_meld_components_share_one_granted_return_and_each_moves_independently(
     act(&mut game, Action::ChooseEffectObject { object });
     settle(&mut game);
     assert_eq!(game.object_view(source).card, Card::from_catalogue_id(3344));
+    (game, source, partner)
+}
+
+#[test]
+fn exiled_meld_components_share_one_granted_return_and_each_moves_independently() {
+    let removal = Card::from_name("Shock").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::LightningBolt, &GRANT), (removal, &EXILE)]);
+    let p = Player::P1;
+    let (mut game, source, partner) = meld_pair(p);
     grant(&mut game, p, source);
     let exile = spawn(&mut game, p, removal, Zone::Hand);
     cast(&mut game, exile, Some(Target::Card(source)));
@@ -214,4 +219,126 @@ fn a_return_counter_uses_the_prospective_entrant_after_the_copy_replacement() {
         indexed.restore(&before).unwrap();
         assert_eq!(indexed.snapshot(), game.snapshot());
     }
+}
+
+const EXCAVATE: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[
+            Instruction::IfTargetHasUnearth { skip: 3 },
+            Instruction::ExileTargetsRemember,
+            Instruction::ReturnExiledResultToHands,
+            Instruction::Skip(1),
+            Instruction::ReturnToHand,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const UNEARTH: ActivatedAbility = ActivatedAbility::unearth(ManaCost {
+    generic: 1,
+    colored: [0; 6],
+});
+const HAS_UNEARTH: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[UNEARTH],
+    ..CardRules::EMPTY
+};
+const LEND_UNEARTH: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::GrantTargetActivationUntilEndOfTurn(0)],
+    ),
+    activated: &[UNEARTH],
+    ..CardRules::EMPTY
+};
+const REMOVE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::RemovePlayerCreatureAbilities {
+            players: PlayerSet::Each,
+            duration: AnimationDuration::EndOfTurn,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn printed_unearth_exiles_before_returning_to_hand_while_a_lost_ability_leaves_the_old_replacement()
+{
+    let removal = Card::from_name("Shock").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::LightningBolt, &EXCAVATE),
+        (Card::HillGiant, &HAS_UNEARTH),
+        (removal, &REMOVE),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let creature = spawn(&mut game, p, Card::HillGiant, Zone::Graveyard);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: creature,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(creature).exile_on_exit);
+    let bounce = spawn(&mut game, p, Card::LightningBolt, Zone::Hand);
+    let blank = spawn(&mut game, p, removal, Zone::Hand);
+    cast(&mut game, bounce, Some(Target::Card(creature)));
+    let generation = game.object_ref(creature).generation;
+    let mut removed = game.clone();
+    cast(&mut removed, blank, None);
+    settle(&mut removed);
+    assert_eq!(removed.object_view(creature).zone, Zone::Exile);
+    assert_eq!(removed.object_ref(creature).generation, generation + 1);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Hand);
+    assert_eq!(game.object_ref(creature).generation, generation + 2);
+
+    let ordinary = spawn(&mut game, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    game.record_fixed_control_batch([(game.object_ref(ordinary), p)]);
+    let bounce = spawn(&mut game, p, Card::LightningBolt, Zone::Hand);
+    cast(&mut game, bounce, Some(Target::Card(ordinary)));
+    settle(&mut game);
+    assert_eq!(game.object_view(ordinary).zone, Zone::Hand);
+    assert_eq!(game.object_view(ordinary).owner, p.other());
+    assert_eq!(game.object_ref(ordinary).generation, 1);
+}
+
+#[test]
+fn a_melded_permanent_with_granted_unearth_returns_both_exiled_fronts_to_hand() {
+    let lend = Card::from_name("Shock").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(Card::LightningBolt, &EXCAVATE), (lend, &LEND_UNEARTH)]);
+    let p = Player::P1;
+    let (mut game, source, partner) = meld_pair(p);
+    let grant = spawn(&mut game, p, lend, Zone::Hand);
+    cast(&mut game, grant, Some(Target::Card(source)));
+    settle(&mut game);
+    let bounce = spawn(&mut game, p, Card::LightningBolt, Zone::Hand);
+    cast(&mut game, bounce, Some(Target::Card(source)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    let actions = game.legal_actions();
+    let index = actions
+        .iter()
+        .position(|a| matches!(a, Action::ChooseMeldOrder { .. }))
+        .unwrap();
+    act(&mut game, actions[index].clone());
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    settle(&mut game);
+    for id in [source, partner] {
+        assert_eq!(game.object_view(id).zone, Zone::Hand);
+    }
+    indexed.restore(&saved).unwrap();
+    assert!(matches!(
+        indexed.state.pending,
+        Pending::MeldOrdering { .. }
+    ));
 }

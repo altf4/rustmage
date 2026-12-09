@@ -8724,6 +8724,25 @@ impl Game {
                     }
                 }
                 Instruction::ExileAllCreaturesRemember => self.exile_all_creatures_remember(),
+                Instruction::ExileTargetsRemember => {
+                    let ids = item
+                        .targets
+                        .iter()
+                        .filter(|bound| self.same_target_object(**bound))
+                        .filter_map(|bound| bound.object.map(|object| object.card))
+                        .collect::<Vec<_>>();
+                    self.exile_cards_remember(&ids);
+                }
+                Instruction::IfTargetHasUnearth { skip } => {
+                    if !item.targets.iter().any(|bound| {
+                        self.same_target_object(*bound)
+                            && bound
+                                .object
+                                .is_some_and(|object| self.permanent_has_unearth(object.card))
+                    }) {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
                 Instruction::ExileAllCreaturesCount => self.exile_all_creatures_count(),
                 Instruction::MayDeployFromHandOrGraveyard { filter, counter } => {
                     if self.start_effect_choice(
