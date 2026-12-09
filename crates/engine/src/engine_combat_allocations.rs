@@ -129,18 +129,31 @@ impl Game {
     }
     pub(super) fn damage_by_group(&mut self, item: &SpellView, first: i32, other: i32) {
         let source = self.program_damage_source(item);
-        let events: Vec<_> = item
+        let mut events: Vec<DamageEvent> = Vec::new();
+        for bound in item
             .targets
             .iter()
-            .filter(|b| self.same_target_object(**b))
-            .map(|bound| DamageEvent {
-                source,
-                target: bound.target,
-                amount: i128::from(if bound.group == 0 { first } else { other }),
-                combat: false,
-                preventable: true,
-            })
-            .collect();
+            .filter(|bound| self.same_target_object(**bound))
+        {
+            let amount = if bound.group == 0 { first } else { other };
+            if amount <= 0 {
+                continue;
+            }
+            if let Some(event) = events.iter_mut().find(|event| event.target == bound.target) {
+                event.amount = event
+                    .amount
+                    .checked_add(i128::from(amount))
+                    .capacity("damage quantity exhausted");
+            } else {
+                events.push(DamageEvent {
+                    source,
+                    target: bound.target,
+                    amount: i128::from(amount),
+                    combat: false,
+                    preventable: true,
+                });
+            }
+        }
         self.apply_damage_batch(&events);
     }
     pub(super) fn damage_for_excess(&mut self, item: &SpellView, amount: AmountValue) {

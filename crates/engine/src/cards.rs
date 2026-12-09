@@ -4378,8 +4378,6 @@ pub enum Instruction {
     },
     /// One damage batch to all creatures except the controller’s tokens.
     DamageCreaturesExceptControlledTokens(i32),
-    /// One simultaneous event with different fixed amounts for each chosen target group.
-    DamageTargetGroups(&'static [(u16, u16)]),
     DamageCreaturesByOutlaw {
         outlaw: bool,
         amount: i32,

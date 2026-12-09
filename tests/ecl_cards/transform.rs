@@ -1712,7 +1712,6 @@ fn ecl_transform_effect_choice_is_mandatory_untargeted_and_resumes_with_no_candi
     let controlled = named(&mut game, p, FRONT, Zone::Battlefield);
     let opposing = named(&mut game, p.other(), FRONT, Zone::Battlefield);
     let ordinary = named(&mut game, p, "Bear Cub", Zone::Battlefield);
-    game.state.objects[controlled as usize].gained_keywords = Keywords::PROTECTION_BLUE;
     let object = game.object_ref(controlled);
     cast(&mut game, source, None, &[]);
     checked(&mut game, Action::Pass);

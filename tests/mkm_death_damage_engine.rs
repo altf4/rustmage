@@ -460,7 +460,7 @@ fn mom_damage_from_two_groups_to_one_recipient_is_one_event() {
     const DAMAGE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[TARGET, TARGET]),
-            &[Instruction::DamageTargetGroups(&[(0, 4), (1, 1)])],
+            &[Instruction::DamageByGroup { first: 4, other: 1 }],
         ),
         ..CardRules::EMPTY
     };
