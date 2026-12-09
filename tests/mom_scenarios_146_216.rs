@@ -973,3 +973,195 @@ fn vengeant_earth_lets_a_new_land_attack_and_requires_it_to_be_blocked() {
     );
     act(&mut game, Action::FinishBlockers);
 }
+
+#[test]
+fn karsus_hits_each_creature_before_defeat_and_the_back_face_burns_on_cast() {
+    let mut game = scenario(ACTIVE);
+    let siege = put(&mut game, ACTIVE, "Invasion of Karsus", Zone::Hand);
+    let ours = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let theirs = put(&mut game, ACTIVE.other(), "Hill Giant", Zone::Battlefield);
+    let burn = put(&mut game, ACTIVE, "Stoke the Flames", Zone::Hand);
+    let shock = put(&mut game, ACTIVE, "Shock", Zone::Hand);
+    cast(&mut game, siege, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(ours).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(theirs).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(siege, CounterKind::Defense), 4);
+    assert_eq!(
+        game.object_view(siege).battle_protector,
+        Some(ACTIVE.other())
+    );
+
+    cast(&mut game, burn, Some(Target::Card(siege)));
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let object = game.object_ref(siege);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Back,
+        },
+    );
+    pay(&mut game);
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(siege).name, "Refraction Elemental");
+    cast(&mut game, shock, Some(Target::Player(ACTIVE.other())));
+    settle(&mut game);
+    assert_eq!(game.state.players[ACTIVE.other().index()].life, 16);
+}
+
+#[test]
+fn tarkir_reveals_only_dragons_and_still_triggers_for_zero() {
+    let mut game = scenario(ACTIVE);
+    let siege = put(&mut game, ACTIVE, "Invasion of Tarkir", Zone::Hand);
+    let dragon = put(&mut game, ACTIVE, "Shivan Branch-Burner", Zone::Hand);
+    let bear = put(&mut game, ACTIVE, "Bear Cub", Zone::Hand);
+    cast(&mut game, siege, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert!(game.observe(ACTIVE.other()).hand_choice.is_none());
+    let object = Some(game.object_ref(bear));
+    reject(&mut game, Action::ChooseHandCard { object });
+    for reveal in [false, true] {
+        let mut branch = game.clone();
+        if reveal {
+            let object = Some(branch.object_ref(dragon));
+            act(&mut branch, Action::ChooseHandCard { object });
+        }
+        act(&mut branch, Action::ChooseHandCard { object: None });
+        reject(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(siege),
+            },
+        );
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Player(ACTIVE.other()),
+            },
+        );
+        settle(&mut branch);
+        assert_eq!(
+            branch.state.players[ACTIVE.other().index()].life,
+            if reveal { 17 } else { 18 }
+        );
+        assert_eq!(branch.object_view(dragon).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn muraganda_puts_its_counter_on_the_creature_before_it_fights() {
+    let mut game = scenario(ACTIVE);
+    let siege = put(&mut game, ACTIVE, "Invasion of Muraganda", Zone::Hand);
+    let ally = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let foe = put(&mut game, ACTIVE.other(), "Hill Giant", Zone::Battlefield);
+    let trick = put(&mut game, ACTIVE, "Arachnoid Adaptation", Zone::Hand);
+    cast(&mut game, trick, Some(Target::Card(ally)));
+    settle(&mut game);
+    cast(&mut game, siege, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(foe),
+        },
+    );
+    finish_target_selection(&mut game);
+    settle(&mut game);
+    assert_eq!(game.counter_count(ally, CounterKind::PlusOne), 1);
+    assert_eq!(stats(&game, ally), (5, 5));
+    assert_eq!(game.object_view(ally).damage, 3);
+    assert_eq!(game.object_view(foe).zone, Zone::Graveyard);
+}
+
+#[test]
+fn ixalan_can_reveal_a_battle_and_shandalar_returns_permanents_from_its_owners_graveyard() {
+    let mut game = scenario(ACTIVE);
+    let ixalan = put(&mut game, ACTIVE, "Invasion of Ixalan", Zone::Hand);
+    let available = put(&mut game, ACTIVE, "Invasion of Shandalar", Zone::Library);
+    let flash = put(&mut game, ACTIVE, "Shock", Zone::Library);
+    let battle = put(&mut game, ACTIVE, "Invasion of Tarkir", Zone::Graveyard);
+    let forest = put(&mut game, ACTIVE, "Forest", Zone::Graveyard);
+    let unrelated = put(&mut game, ACTIVE.other(), "Forest", Zone::Graveyard);
+    cast(&mut game, ixalan, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    reject(&mut game, Action::SelectLibrary { card: flash });
+    act(&mut game, Action::SelectLibrary { card: available });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(available).zone, Zone::Hand);
+    cast(&mut game, available, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(unrelated),
+        },
+    );
+    for card in [battle, forest] {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    finish_target_selection(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(battle).zone, Zone::Hand);
+    assert_eq!(game.object_view(forest).zone, Zone::Hand);
+}
+
+#[test]
+fn urabrask_requires_three_qualified_casts_and_returns_as_a_saga_that_damages_a_group() {
+    let mut game = scenario(ACTIVE);
+    let source = put(&mut game, ACTIVE, "Urabrask", Zone::Battlefield);
+    let own = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, ACTIVE.other(), "Hill Giant", Zone::Battlefield);
+    let opponent = Target::Player(ACTIVE.other());
+    let attempt = Action::AnnounceActivate {
+        card: source,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    assert!(game.keywords(source).contains(Keywords::FIRST_STRIKE));
+    for _ in 0..3 {
+        reject(&mut game, attempt.clone());
+        let shock = put(&mut game, ACTIVE, "Shock", Zone::Hand);
+        cast(&mut game, shock, Some(opponent));
+        act(&mut game, Action::ChooseTarget { target: opponent });
+        settle(&mut game);
+    }
+    assert_eq!(game.state.players[ACTIVE.index()].mana[3], 8);
+    let original = game.object_ref(source);
+    activate(&mut game, source, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseTarget { target: opponent });
+    settle(&mut game);
+    assert_ne!(game.object_ref(source), original);
+    assert_eq!(game.object_view(source).name, "The Great Work");
+    assert_eq!(game.counter_count(source, CounterKind::Lore), 1);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(own).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[ACTIVE.other().index()].life, 8);
+}
