@@ -382,3 +382,69 @@ fn creature_group_uses_separate_live_sources_against_a_planeswalker_or_battle() 
         assert_eq!(game.state.players[player.index()].life, 22);
     }
 }
+
+#[test]
+fn disjoint_target_groups_reject_an_incomplete_spell_and_dead_end_first_choice() {
+    const DISJOINT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[
+                TargetSpec::one(TargetRule::creature_you_control()),
+                TargetSpec {
+                    rule: TargetRule::Grouped {
+                        base: &TargetRule::Filtered {
+                            base: &TargetRule::Creature,
+                            predicate: &TargetPredicate::Subtype("Bear"),
+                        },
+                        constraint: TargetGroupConstraint::OtherThanGroup(0),
+                    },
+                    min: 2,
+                    max: 2,
+                },
+            ]),
+            &[Instruction::DamageByGroup { first: 0, other: 1 }],
+        ),
+        ..CardRules::EMPTY
+    };
+
+    let _rules = fixture_rules::activate(&[(card("Opt"), &DISJOINT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let second = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+        let announce = Action::AnnounceCast { card: spell };
+        reject(&mut game, announce.clone());
+
+        let witness = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        act(&mut game, announce);
+        let target = |card| Action::ChooseTarget {
+            target: Target::Card(card),
+        };
+        reject(&mut game, target(first));
+        act(&mut game, target(witness));
+        act(&mut game, target(first));
+        reject(&mut game, target(first));
+        act(&mut game, target(second));
+        pay(&mut game);
+        settle(&mut game);
+        for target in [first, second] {
+            assert_eq!(game.object_view(target).damage, 1);
+        }
+        assert_eq!(game.object_view(witness).damage, 0);
+    }
+}
+
+#[test]
+fn disjoint_target_groups_can_use_players_without_permanents() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Boulder Dash", Zone::Hand);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Player(player.other()), Target::Player(player)],
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 19);
+    assert_eq!(game.state.players[player.other().index()].life, 18);
+}

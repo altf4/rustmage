@@ -1,6 +1,80 @@
 //! Shared target predicates, binding, and owned incremental announcements.
 use super::*;
 use ability_world::CharacteristicWorld;
+use std::collections::BTreeSet;
+
+// Disjoint target groups need enough candidates in each pool and in their union.
+// Count only remaining slots and exclude exact choices already made in either group.
+fn disjoint_target_groups_available(
+    groups: &[TargetSpec],
+    selected: &[BoundTarget],
+    proposed: Option<(u16, Target)>,
+    mut visit: impl FnMut(TargetRule, &mut dyn FnMut(Target) -> bool) -> bool,
+) -> bool {
+    groups.iter().enumerate().all(|(right_index, right)| {
+        let TargetRule::Grouped {
+            constraint: TargetGroupConstraint::OtherThanGroup(left),
+            ..
+        } = right.rule
+        else {
+            return true;
+        };
+        if right.min == 0 || usize::from(left) >= right_index {
+            return true;
+        }
+
+        let right_group = u16::try_from(right_index).expect("target group index");
+        let left_spec = groups[usize::from(left)];
+        let locked = |group| {
+            selected
+                .iter()
+                .filter(move |bound| bound.group == group)
+                .count()
+                + usize::from(proposed.is_some_and(|(chosen_group, _)| chosen_group == group))
+        };
+        let left_remaining = usize::from(left_spec.min).saturating_sub(locked(left));
+        let right_remaining = usize::from(right.min).saturating_sub(locked(right_group));
+        if right_remaining == 0 {
+            return true;
+        }
+
+        let mut excluded: BTreeSet<_> = selected
+            .iter()
+            .filter(|target| target.group == left || target.group == right_group)
+            .map(|target| target.target)
+            .collect();
+        if let Some((group, target)) = proposed
+            && (group == left || group == right_group)
+        {
+            excluded.insert(target);
+        }
+
+        let required = left_remaining + right_remaining;
+        let mut left_candidates = BTreeSet::new();
+        if left_remaining != 0 {
+            visit(left_spec.rule, &mut |target| {
+                if !excluded.contains(&target) {
+                    left_candidates.insert(target);
+                }
+                left_candidates.len() == required
+            });
+            if left_candidates.len() < left_remaining {
+                return false;
+            }
+        }
+        let mut right_count = 0;
+        let mut union = left_candidates.len();
+        visit(right.rule, &mut |target| {
+            if !excluded.contains(&target) {
+                right_count += 1;
+                if !left_candidates.contains(&target) {
+                    union += 1;
+                }
+            }
+            right_count >= right_remaining && union >= required
+        })
+    })
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1551,7 +1625,15 @@ impl Game {
                         ..
                     }
                 );
-                let bucket = if matches!(spec.rule, TargetRule::Grouped { .. }) {
+                let bucket = if matches!(
+                    spec.rule,
+                    TargetRule::Grouped {
+                        constraint: TargetGroupConstraint::OtherThanGroup(_),
+                        ..
+                    }
+                ) {
+                    0
+                } else if matches!(spec.rule, TargetRule::Grouped { .. }) {
                     let Target::Card(id) = target else {
                         return false;
                     };
@@ -1574,8 +1656,39 @@ impl Game {
         };
         match plan {
             TargetPlan::Single(spec) => available(spec),
-            TargetPlan::Groups(groups) => groups.iter().copied().all(available),
+            TargetPlan::Groups(groups) => {
+                groups.iter().copied().all(available)
+                    && disjoint_target_groups_available(groups, &[], None, |rule, emit| {
+                        self.visit_targets_in_world(
+                            world,
+                            rule,
+                            actor,
+                            source,
+                            qualification,
+                            |target| {
+                                (!exclude_source || target != Target::Card(source.card))
+                                    && emit(target)
+                            },
+                        )
+                    })
+            }
         }
+    }
+
+    pub(super) fn disjoint_announcement_targets_available(
+        &self,
+        announcement: &Announcement,
+        proposed: Option<Target>,
+    ) -> bool {
+        let TargetPlan::Groups(groups) = announcement.plan else {
+            return true;
+        };
+        disjoint_target_groups_available(
+            groups,
+            &announcement.item.targets,
+            proposed.map(|target| (announcement.group, target)),
+            |rule, emit| self.visit_item_targets(&announcement.item, rule, emit),
+        )
     }
 
     /// Graveyard identity is its owner's player, never the battlefield controller.

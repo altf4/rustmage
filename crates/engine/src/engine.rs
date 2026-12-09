@@ -8027,6 +8027,7 @@ impl Game {
                     && self
                         .exact_x_targets(&announcement.item)
                         .is_none_or(|required| count == required)
+                    && self.disjoint_announcement_targets_available(announcement, None)
                     && self.announcement_target_fundable(announcement, None, None, None, None, true)
                     && emit(Action::FinishTargets)
                 {
@@ -8091,6 +8092,10 @@ impl Game {
                                 && !announcement.item.targets.iter().any(|bound| {
                                     bound.group == announcement.group && bound.target == target
                                 })
+                                && self.disjoint_announcement_targets_available(
+                                    announcement,
+                                    Some(target),
+                                )
                                 && self.announcement_target_fundable(
                                     announcement,
                                     None,
