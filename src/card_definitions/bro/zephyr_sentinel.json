@@ -4,7 +4,7 @@
   "oracle_id": "dcddd143-a7d9-4a38-a2da-dd6bd2e48205",
   "facts_sha256": "f2499efa3393f042ea4f97468de01a388a2a259b3b1992f4391132e394555015",
   "physical_metadata_sha256": "b7049de4420452a2b3ea3c66ef391c837e1c252804c17cfc9bcabae2677db435",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZephyrSentinel.java",
   "java_sha256": "9a94581ffefe76af42a04b1e6743cf268c6b4f6f1fdd8eb5b14fe3fb95b1d277",
@@ -108,5 +108,6 @@
     "uri": "https://scryfall.com/card/bro/74/zephyr-sentinel",
     "card_api": "https://api.scryfall.com/cards/f935adbb-d2e3-48d0-b38c-41f3b583fecb",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

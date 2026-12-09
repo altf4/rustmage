@@ -4,7 +4,7 @@
   "oracle_id": "54d32245-c796-4e8e-b61e-c218e3902565",
   "facts_sha256": "63197c5ea02d4f9774b8219b212da351c318c7807d4d38847bce4bfee0fab04f",
   "physical_metadata_sha256": "28a0c8ddba41bf16ac5d97350ce77eb87ff6aea7f89bb5335f94be7ef8a08625",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CombatCourier.java",
   "java_sha256": "066058fdc9acf854a88b7b9f3a694d5650a7ee39c5c6561ad0fe527b8dd33bb2",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/77/combat-courier",
     "card_api": "https://api.scryfall.com/cards/171edf80-ffc1-4894-9be5-c3e93a96f734",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

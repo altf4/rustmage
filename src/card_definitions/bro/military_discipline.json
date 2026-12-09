@@ -4,7 +4,7 @@
   "oracle_id": "c910c1c0-2b78-4e0f-bb55-e0581b2e07e8",
   "facts_sha256": "a8915e46a1b977dc4de9a2d423db44a8325e619caa73b35d2911d29d530d4204",
   "physical_metadata_sha256": "5a6a9bf8f7ef77e7b6b3dcfab1e065ccc7f1156774d6903eb15db83b8d159dcb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MilitaryDiscipline.java",
   "java_sha256": "06c73d7b0d1f2ce9ddbbd2307ba747f187dd5050b0180b7e1c58854a074aefed",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/17/military-discipline",
     "card_api": "https://api.scryfall.com/cards/94778e17-87c4-4765-b2f0-40455069f2c4",
     "type_line": "Enchantment — Aura"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

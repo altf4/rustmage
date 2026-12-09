@@ -4,7 +4,7 @@
   "oracle_id": "da0b4e01-b312-4f37-a034-824ce58db02e",
   "facts_sha256": "36c226617217cba31c5baa124e2cc141139871bbb850100dde847ac716b2a1e7",
   "physical_metadata_sha256": "2720c8e8711c177a404b78adb96efb70f33bcf6e6b6b56e1c953819b5d9b97cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VeteransPowerblade.java",
   "java_sha256": "ae12ad3eb4d51799034fec12692c5763be8b2ba6a8bd7973bbfef3c1ecb5439e",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/41/veterans-powerblade",
     "card_api": "https://api.scryfall.com/cards/64d823e1-a7d6-4296-94c8-b8ba9b4daa38",
     "type_line": "Artifact — Equipment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "6d9f2fe0-5657-45b4-9431-36e0f6c8eba2",
   "facts_sha256": "18b3837e34dd5459dd53561615c78ce93194c872bd6f8f415c2906301924e9ab",
   "physical_metadata_sha256": "fce6df1f6789a851566a6ac498d044655167305fbf448d343464570d820dce4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PrisonSentence.java",
   "java_sha256": "929d835bed962d0a1d41436ecff3a8d37de606a0b08ac70281d0ee12d6ddaabf",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/21/prison-sentence",
     "card_api": "https://api.scryfall.com/cards/76832ca8-95b2-4bc8-a191-9e2f50b77626",
     "type_line": "Enchantment — Aura"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

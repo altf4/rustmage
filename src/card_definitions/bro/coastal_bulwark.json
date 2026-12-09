@@ -4,7 +4,7 @@
   "oracle_id": "449ed4b4-9e1e-4181-9090-af91802eba49",
   "facts_sha256": "a43962b30b8e7e4738e16049ad473f8b4cf60c667a726bbff7084de84e9a8d29",
   "physical_metadata_sha256": "4ce75117b8f084de42f73872459a69d9a508f24c4ca9ea6fd4fb7e3921aa7508",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CoastalBulwark.java",
   "java_sha256": "da01cb8f6c110fd02aaa194602a839efa8ab8ad45f56c6c50ff88e6dfa57736f",
@@ -118,5 +118,6 @@
     "uri": "https://scryfall.com/card/bro/76/coastal-bulwark",
     "card_api": "https://api.scryfall.com/cards/e24567f8-d195-4547-bba4-7a8131dc7889",
     "type_line": "Artifact Creature — Wall"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

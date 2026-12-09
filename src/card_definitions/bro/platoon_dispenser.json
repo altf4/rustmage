@@ -4,7 +4,7 @@
   "oracle_id": "339c39d9-7e10-458e-b602-4f0550840436",
   "facts_sha256": "587274e96a2363001cf27d9d7680cb7378918687f94af7af067c273bd17e0075",
   "physical_metadata_sha256": "c041e4b1ee66ee0327f819edb0bca1bf543452085ec1fa4e8e56eb72bf9bd4a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlatoonDispenser.java",
   "java_sha256": "017995e6cbfd7df864b2fe879033b8d18e75f1dab30b7ad0959d1ee6c5e90282",
@@ -113,5 +113,6 @@
     "uri": "https://scryfall.com/card/bro/36/platoon-dispenser",
     "card_api": "https://api.scryfall.com/cards/6c4825e3-c549-4bcb-84b5-2d0782c5c4e5",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

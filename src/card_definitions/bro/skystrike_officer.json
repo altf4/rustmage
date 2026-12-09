@@ -4,7 +4,7 @@
   "oracle_id": "862798c6-1c38-4bb9-b4a1-3ef1fcf8f7f7",
   "facts_sha256": "26ee0f7ffc09b6c8c176ff725fa0ec427cf95636c13f297f86c7e747f983308e",
   "physical_metadata_sha256": "7c187e1197a4edc0b550483f33296e81197908b28e3c4490949c301ece8d0f9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkystrikeOfficer.java",
   "java_sha256": "d0e0a9ed5e306ff8cec772bc2761203c26986d231ca264291a85942d6f1399fe",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/62/skystrike-officer",
     "card_api": "https://api.scryfall.com/cards/925fa343-d9c3-4ed9-bd1f-aaa31c0badd7",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

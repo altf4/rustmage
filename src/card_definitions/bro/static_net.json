@@ -4,7 +4,7 @@
   "oracle_id": "3f285781-ee03-4a58-a85e-a33f5efffc9d",
   "facts_sha256": "a409a6dca6f1daddca95be0a6fa4e5a4ff6c965c7cca15395095d67a198806c6",
   "physical_metadata_sha256": "bdd9a36a8e6098009e3d021afcb7d1e164e95ae71deb963b4e25d6c1efd8d80d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StaticNet.java",
   "java_sha256": "170a17c0a0ddb7d4548dff74f5b2bb5d8b8fad229d59196eab32ae321c66ac81",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/27/static-net",
     "card_api": "https://api.scryfall.com/cards/5ab5cb30-3ced-4450-a3c4-b519f3762620",
     "type_line": "Enchantment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

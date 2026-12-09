@@ -4,7 +4,7 @@
   "oracle_id": "503094aa-6f8f-42c1-ad5a-9305934e5f0c",
   "facts_sha256": "7a6f7a91077b076bd80d45ab6d35dc17cc56ad5bcd9efe28e75ce5a95cf7d0a6",
   "physical_metadata_sha256": "4935fa85692ec1560f2afa42be5c492ba541c75ddf1203d301e228fd64d215fc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MyrelShieldOfArgive.java",
   "java_sha256": "05830ab55382c5d9625f4f9a2dc2e3f079c6ada88ff4743650b7d8cb74a2e4cc",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/18/myrel-shield-of-argive",
     "card_api": "https://api.scryfall.com/cards/e632ed57-bb00-4493-adef-7b4805edd7ea",
     "type_line": "Legendary Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

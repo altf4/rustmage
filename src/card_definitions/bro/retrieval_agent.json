@@ -4,7 +4,7 @@
   "oracle_id": "2a6a1e58-85a9-436e-b1a0-373baa44d6f2",
   "facts_sha256": "653cb30d855c8e102d658094e27d506c78d61c26f13344d42a0c4f35e9c7f847",
   "physical_metadata_sha256": "22bab6b4a8be4080955f7e85d349d36d3263ee751ec5ff8c3bbaa8588a9acace",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RetrievalAgent.java",
   "java_sha256": "81e8c428ea03cecb660be73443eeffc5236b96d47c801e4b2e16784c442e046d",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/60/retrieval-agent",
     "card_api": "https://api.scryfall.com/cards/f333a7b1-936e-42f3-ba22-2c76dd2f1c9a",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

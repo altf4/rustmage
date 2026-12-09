@@ -4,7 +4,7 @@
   "oracle_id": "423c8465-82cd-4f54-b5ac-022b7ebcf3e4",
   "facts_sha256": "1d752856fbb80743382c71d4438b0362ae0bc41ebbdcbe5d8cb687396bb1130e",
   "physical_metadata_sha256": "f7e95795861035769ec00f561c12e4019e3f7da5dd275bd1a4cfa23116ecc056",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WingCommando.java",
   "java_sha256": "d16586442120704b72d27dff6b669507c16582de9ddd712030ac09b25ea97f9a",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/73/wing-commando",
     "card_api": "https://api.scryfall.com/cards/43e640c3-02bb-453c-a609-05d8214e2e2e",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

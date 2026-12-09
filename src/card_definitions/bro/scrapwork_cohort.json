@@ -4,7 +4,7 @@
   "oracle_id": "149694e6-5cf0-4983-9546-a4bd579b2ade",
   "facts_sha256": "ab226966f5a3449ab7f3457a163b870b68d7cd4585f53974abf289c3abe5e0a9",
   "physical_metadata_sha256": "4d48c09bad66f3dac2e1a5fd86c1ca42cc75786bc9bc01682f8cd1ba08743350",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScrapworkCohort.java",
   "java_sha256": "d2e59b7203b52071b726eef00031b85bb8aa16776473fb008d5b3f1cb071d06f",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/37/scrapwork-cohort",
     "card_api": "https://api.scryfall.com/cards/91b0f17e-603a-4840-b2c3-381ec6f102f3",
     "type_line": "Artifact Creature — Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

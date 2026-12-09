@@ -4,7 +4,7 @@
   "oracle_id": "de68a69a-0c4e-43b9-821d-2fe2269b5e48",
   "facts_sha256": "0019a45d7acb5965def135e02ab2412bc16dfbd20fc25b2b2de37afcbb6c4592",
   "physical_metadata_sha256": "39ec9503689322ffc0708c31a92950c3548fbd05df9d63cc85710e6319b0a492",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MightstonesAnimation.java",
   "java_sha256": "49f48f7b5bbdfb9c5131704e208c47ccb31b91c22a52efd131fd0b29a3476f60",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/58/mightstones-animation",
     "card_api": "https://api.scryfall.com/cards/8c540e42-22e2-4127-bbd9-2e9200023fec",
     "type_line": "Enchantment — Aura"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

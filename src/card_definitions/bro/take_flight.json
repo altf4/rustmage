@@ -4,7 +4,7 @@
   "oracle_id": "b4cf61e5-b2b7-4fb9-addf-db84dec49681",
   "facts_sha256": "3afaec65d25b980ea966ebc3184a172390f34d1e18e23f100ccca0f1d3c4282f",
   "physical_metadata_sha256": "c6eb7e890fe99ddaf76c4b201f034b08a3b77b295af680e1d59a30f4a7c72cb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TakeFlight.java",
   "java_sha256": "331e73067e63e0db1f52b94cf58e8e64fdf50f17ed7e6419a56830eb296e31cf",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/65/take-flight",
     "card_api": "https://api.scryfall.com/cards/46a2108e-e45e-4b21-a03b-5f644b6043be",
     "type_line": "Enchantment — Aura"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }

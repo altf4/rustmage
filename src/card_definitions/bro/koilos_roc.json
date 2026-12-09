@@ -4,7 +4,7 @@
   "oracle_id": "0956c0f5-ff1d-43d5-88de-4c2d603cf798",
   "facts_sha256": "f03dac9b1579d884c22e78926f0307fa44cb7005990e66d38c7383ef0666d3aa",
   "physical_metadata_sha256": "f0d102b362f17c475b249308eefc8368d2579e26f8366f8fe9a1e3e1a481685c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KoilosRoc.java",
   "java_sha256": "44d32b226f0301cdb386d784d27fe34b5772fadbf61df64e633160d480800399",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/55/koilos-roc",
     "card_api": "https://api.scryfall.com/cards/ebdbcb87-c6ea-477f-a560-c175d99e21b8",
     "type_line": "Creature — Bird"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_battlefield.rs"
 }
