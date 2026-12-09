@@ -896,6 +896,7 @@ define_actions! {
     ChooseLibraryPile { pile: LibraryPile },
     KeepPermanentType { object: ObjectRef },
     ChooseZoneReplacement { effect: ZoneReplacementKind },
+    ChooseManaExpiryReplacement { color: ChoiceColor },
     ChooseMeldOrder { first: ObjectRef },
     FinishStackTargets,
     FinishCraftMaterials,
@@ -3092,6 +3093,9 @@ enum Pending {
     LifeGainReplacement {
         player: Player,
     },
+    ManaExpiryReplacement {
+        player: Player,
+    },
     MeldOrdering {
         player: Player,
     },
@@ -5182,6 +5186,7 @@ impl Game {
             | Pending::ResolutionCasts { player }
             | Pending::ZoneReplacement { player }
             | Pending::LifeGainReplacement { player }
+            | Pending::ManaExpiryReplacement { player }
             | Pending::MeldOrdering { player }
             | Pending::ManaLotSpend { player }
             | Pending::Replacement { player }
@@ -5784,6 +5789,7 @@ impl Game {
             Pending::LibraryGraveyardSearch { .. } => return self.visit_zone_search(&mut emit),
             Pending::ZoneReplacement { .. }
             | Pending::LifeGainReplacement { .. }
+            | Pending::ManaExpiryReplacement { .. }
             | Pending::MeldOrdering { .. } => {
                 if self.ordered_event_choice_actions(&mut emit) {
                     return true;
@@ -8339,6 +8345,9 @@ impl Game {
             }
             Action::ChooseOutsideSelfReplacement { effect } => self.choose_outside_self(effect),
             Action::ChooseZoneReplacement { effect } => self.choose_zone_replacement(effect),
+            Action::ChooseManaExpiryReplacement { color } => {
+                self.choose_mana_expiry_replacement(color)
+            }
             Action::ChooseMeldOrder { first } => self.choose_meld_order(first),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
             Action::ChooseReplacement { source, ability } => {
@@ -13777,6 +13786,7 @@ impl Game {
                 Pending::ManaLotSpend { .. } => "mana_lot_spend",
                 Pending::ZoneReplacement { .. } => "zone_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
+                Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",
                 Pending::Replacement { .. } => "replacement",
                 Pending::CreatedToken { .. } => "created_token",

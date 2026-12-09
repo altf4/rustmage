@@ -573,6 +573,8 @@ pub enum StaticAbilityFragment {
     RetainManaColor(ChoiceColor),
     /// This controller's mana that would expire becomes red.
     ExpiringManaBecomesRed,
+    /// This controller's mana that would expire becomes black.
+    ExpiringManaBecomesBlack,
     NoMaximumHandSize,
     MaximumHandSize(u16),
     /// While the controller has at least this many card types in their graveyard,

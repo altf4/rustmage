@@ -358,7 +358,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }
             }
             Action::Concede => -1000,
-            Action::ChooseZoneReplacement { .. } | Action::ChooseMeldOrder { .. } => 50,
+            Action::ChooseZoneReplacement { .. }
+            | Action::ChooseManaExpiryReplacement { .. }
+            | Action::ChooseMeldOrder { .. } => 50,
             Action::Sacrifice { .. } => 50,
             Action::DeclineEffectPayment => -1,
             Action::AnnounceFreeCounterGraveyard {

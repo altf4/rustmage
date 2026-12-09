@@ -1175,9 +1175,9 @@ impl Game {
         }
     }
 
-    fn mana_expiry_rules(&self, keep_turn: bool) -> ([u8; 2], [bool; 2]) {
+    fn mana_expiry_rules(&self, keep_turn: bool) -> ([u8; 2], [u8; 2]) {
         let mut colors = [0; 2];
-        let mut convert = [false; 2];
+        let mut convert = [0; 2];
         if self
             .state
             .players
@@ -1201,6 +1201,7 @@ impl Game {
                     fragment,
                     StaticAbilityFragment::RetainManaColor(_)
                         | StaticAbilityFragment::ExpiringManaBecomesRed
+                        | StaticAbilityFragment::ExpiringManaBecomesBlack
                 ) && self.active_rule_fragment(id, |candidate| std::ptr::eq(candidate, fragment))
                 {
                     match *fragment {
@@ -1208,7 +1209,10 @@ impl Game {
                             colors[source.controller.index()] |= 1 << color.index();
                         }
                         StaticAbilityFragment::ExpiringManaBecomesRed => {
-                            convert[source.controller.index()] = true;
+                            convert[source.controller.index()] |= 1 << ChoiceColor::Red.index();
+                        }
+                        StaticAbilityFragment::ExpiringManaBecomesBlack => {
+                            convert[source.controller.index()] |= 1 << ChoiceColor::Black.index();
                         }
                         _ => unreachable!("mana expiry fragment"),
                     }
@@ -1218,14 +1222,56 @@ impl Game {
         (colors, convert)
     }
 
+    fn has_expiring_mana(
+        &self,
+        player: Player,
+        colors: u8,
+        keep_combat: bool,
+        keep_turn: bool,
+    ) -> bool {
+        let pool = &self.state.players[player.index()];
+        let mut retained = [0u128; 6];
+        if keep_combat {
+            retained[ChoiceColor::Red.index()] = u128::from(pool.combat_red_mana);
+        }
+        if let Some(state) = &self.state.mana_lots {
+            for lot in &state.pools[player.index()] {
+                if mana_duration_survives(lot.quality.retention, keep_combat, keep_turn) {
+                    for (remaining, amount) in retained.iter_mut().zip(lot.amounts) {
+                        *remaining += amount;
+                    }
+                }
+            }
+        }
+        pool.mana.iter().enumerate().any(|(index, &amount)| {
+            colors & (1 << index) == 0 && u128::from(amount) > retained[index]
+        })
+    }
+
     pub(super) fn clear_step_mana(&mut self, keep_combat: bool, keep_turn: bool) {
-        let (retained_colors, convert) = self.mana_expiry_rules(keep_turn);
+        let (retained_colors, converters) = self.mana_expiry_rules(keep_turn);
+        let mut conversion = [None; 2];
+        // CR 101.4 and 616.1: choices for simultaneous events are made in APNAP
+        // order. Retained mana is outside the event, so it needs no choice.
+        for player in [self.state.active, self.state.active.other()] {
+            let index = player.index();
+            let mask = converters[index];
+            conversion[index] = if mask == 0 {
+                None
+            } else if mask.is_power_of_two() {
+                Some(ChoiceColor::ALL[mask.trailing_zeros() as usize])
+            } else if self.has_expiring_mana(player, retained_colors[index], keep_combat, keep_turn)
+            {
+                Some(self.select_mana_expiry_replacement(player, mask))
+            } else {
+                None
+            };
+        }
         for actor in [Player::P0, Player::P1] {
             let index = actor.index();
             let colors = retained_colors[index];
-            let convert_to_red = convert[index];
-            let mut ordinary =
-                convert_to_red.then(|| self.state.players[index].mana.map(u128::from));
+            let convert = conversion[index];
+            let mut ordinary = convert.map(|_| self.state.players[index].mana.map(u128::from));
             let mut keep = [0; 6];
             if let Some(state) = self.state.mana_lots.as_mut() {
                 let mut lost_copy_sources = Vec::new();
@@ -1236,12 +1282,10 @@ impl Game {
                             *untagged -= amount;
                         }
                     }
-                    if (lot.quality.retention == ManaRetention::Turn && keep_turn)
-                        || (lot.quality.retention == ManaRetention::Combat && keep_combat)
-                    {
+                    if mana_duration_survives(lot.quality.retention, keep_combat, keep_turn) {
                         return true;
                     }
-                    let lost_mana = expire_mana_amounts(&mut lot.amounts, colors, convert_to_red);
+                    let lost_mana = expire_mana_amounts(&mut lot.amounts, colors, convert);
                     if lost_mana && let Some(source) = lot.quality.copy_source {
                         lost_copy_sources.push(source.object);
                     }
@@ -1281,7 +1325,7 @@ impl Game {
             keep[red] += u128::from(player.combat_red_mana);
             if let Some(mut ordinary) = ordinary {
                 ordinary[red] -= u128::from(player.combat_red_mana);
-                expire_mana_amounts(&mut ordinary, colors, true);
+                expire_mana_amounts(&mut ordinary, colors, convert);
                 for (kept, amount) in keep.iter_mut().zip(ordinary) {
                     *kept += amount;
                 }
@@ -1313,17 +1357,26 @@ impl Game {
     }
 }
 
-fn expire_mana_amounts(amounts: &mut [u128; 6], retained_colors: u8, convert_to_red: bool) -> bool {
+fn mana_duration_survives(retention: ManaRetention, keep_combat: bool, keep_turn: bool) -> bool {
+    (retention == ManaRetention::Turn && keep_turn)
+        || (retention == ManaRetention::Combat && keep_combat)
+}
+
+fn expire_mana_amounts(
+    amounts: &mut [u128; 6],
+    retained_colors: u8,
+    conversion: Option<ChoiceColor>,
+) -> bool {
     let mut expiring = 0;
     for (color, amount) in amounts.iter_mut().enumerate() {
         if retained_colors & (1 << color) == 0 {
             expiring += std::mem::take(amount);
         }
     }
-    if convert_to_red {
-        amounts[ChoiceColor::Red.index()] += expiring;
+    if let Some(color) = conversion {
+        amounts[color.index()] += expiring;
     }
-    expiring != 0 && !convert_to_red
+    expiring != 0 && conversion.is_none()
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

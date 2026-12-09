@@ -112,11 +112,17 @@ pub(super) enum Request {
     Zone(ZoneRequest),
     LifeGain(LifeGainReplacementChoice),
     MeldOrder(MeldOrderingChoice),
+    ManaExpiry { player: Player, mask: u8 },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Pick {
     Zone(ZonePick),
+    ManaExpiry {
+        player: Player,
+        mask: u8,
+        color: ChoiceColor,
+    },
     MeldOrder {
         permanent: ObjectRef,
         destination: Zone,
@@ -133,6 +139,7 @@ enum Pick {
 #[derive(Clone, Copy)]
 enum Selection {
     Zone(ZoneReplacementKind),
+    ManaExpiry(ChoiceColor),
     LifeGain { source: ObjectRef, ability: u16 },
     MeldOrder { first: ObjectRef },
 }
@@ -340,7 +347,7 @@ impl ZoneState {
                         Request::LifeGain(request) => {
                             request.effects.len() * std::mem::size_of::<LifeGainReplacementEffect>()
                         }
-                        Request::MeldOrder(_) => 0,
+                        Request::MeldOrder(_) | Request::ManaExpiry { .. } => 0,
                     }
             })
             + self
@@ -551,6 +558,10 @@ impl Game {
                 .components
                 .into_iter()
                 .any(|first| emit(Action::ChooseMeldOrder { first })),
+            Request::ManaExpiry { mask, .. } => ChoiceColor::ALL.into_iter().any(|color| {
+                mask & (1 << color.index()) != 0
+                    && emit(Action::ChooseManaExpiryReplacement { color })
+            }),
             Request::LifeGain(request) => request.effects.iter().any(|effect| {
                 emit(Action::ChooseReplacement {
                     source: effect.source,
@@ -597,6 +608,26 @@ impl Game {
         });
         std::panic::resume_unwind(Box::new(request));
     }
+    pub(super) fn select_mana_expiry_replacement(
+        &mut self,
+        player: Player,
+        mask: u8,
+    ) -> ChoiceColor {
+        if let Some(pick) = self.next_ordered_pick() {
+            let Pick::ManaExpiry {
+                player: chooser,
+                mask: choices,
+                color,
+            } = pick
+            else {
+                unreachable!("exact mana expiry replacement replay prefix");
+            };
+            assert_eq!((chooser, choices), (player, mask));
+            return color;
+        }
+        std::panic::resume_unwind(Box::new(Request::ManaExpiry { player, mask }));
+    }
+
     pub(super) fn select_life_gain_replacement(
         &mut self,
         player: Player,
@@ -1191,11 +1222,17 @@ impl Game {
             Request::MeldOrder(order) => Pending::MeldOrdering {
                 player: order.player,
             },
+            Request::ManaExpiry { player, .. } => {
+                Pending::ManaExpiryReplacement { player: *player }
+            }
         };
         self.state.zone_rules.get_or_insert_default().choice =
             Some(Box::new(Choice { base, request }));
         self.revision = next_revision;
         Ok(())
+    }
+    pub(super) fn choose_mana_expiry_replacement(&mut self, color: ChoiceColor) {
+        self.choose_ordered_event(Selection::ManaExpiry(color));
     }
     pub(super) fn choose_zone_replacement(&mut self, effect: ZoneReplacementKind) {
         self.choose_ordered_event(Selection::Zone(effect));
@@ -1231,6 +1268,13 @@ impl Game {
                     amount: request.amount,
                     source,
                     ability,
+                }
+            }
+            (Request::ManaExpiry { player, mask }, Selection::ManaExpiry(color)) => {
+                Pick::ManaExpiry {
+                    player,
+                    mask,
+                    color,
                 }
             }
             (Request::MeldOrder(request), Selection::MeldOrder { first }) => Pick::MeldOrder {
