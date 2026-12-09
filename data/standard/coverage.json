@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "4a186f17a5e0bac4f0939ad898a6452bacb556a0fc0bdc66bfe8bc55d4535288",
+  "catalogue_version": "897f862a1881a4bdba17605c56d4ef1872a251ac649f29cacde05223beb234c2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6103,
+  "implemented_total": 6140,
   "token_definitions": 260,
   "emblem_definitions": 16,
   "adventure_definitions": 75,
@@ -48762,8 +48762,8 @@
     {
       "name": "Argothian Opportunist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/argothian_opportunist.rs",
       "set": "bro"
     },
@@ -48882,8 +48882,8 @@
     {
       "name": "Blanchwood Prowler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/blanchwood_prowler.rs",
       "set": "bro"
     },
@@ -48898,16 +48898,16 @@
     {
       "name": "Blitz Automaton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/blitz_automaton.rs",
       "set": "bro"
     },
     {
       "name": "Boulderbranch Golem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/boulderbranch_golem.rs",
       "set": "bro"
     },
@@ -48930,8 +48930,8 @@
     {
       "name": "Burrowing Razormaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/burrowing_razormaw.rs",
       "set": "bro"
     },
@@ -49010,8 +49010,8 @@
     {
       "name": "Conscripted Infantry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/conscripted_infantry.rs",
       "set": "bro"
     },
@@ -49026,8 +49026,8 @@
     {
       "name": "Cradle Clearcutter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/cradle_clearcutter.rs",
       "set": "bro"
     },
@@ -49042,8 +49042,8 @@
     {
       "name": "Deathbloom Ritualist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/deathbloom_ritualist.rs",
       "set": "bro"
     },
@@ -49090,8 +49090,8 @@
     {
       "name": "Disfigure",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/disfigure.rs",
       "set": "bro"
     },
@@ -49130,8 +49130,8 @@
     {
       "name": "Dwarven Forge-Chanter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/dwarven_forge_chanter.rs",
       "set": "bro"
     },
@@ -49146,8 +49146,8 @@
     {
       "name": "Energy Refractor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/energy_refractor.rs",
       "set": "bro"
     },
@@ -49170,8 +49170,8 @@
     {
       "name": "Excavation Explosion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/excavation_explosion.rs",
       "set": "bro"
     },
@@ -49194,24 +49194,24 @@
     {
       "name": "Fallaji Chaindancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fallaji_chaindancer.rs",
       "set": "bro"
     },
     {
       "name": "Fallaji Dragon Engine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fallaji_dragon_engine.rs",
       "set": "bro"
     },
     {
       "name": "Fallaji Excavation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fallaji_excavation.rs",
       "set": "bro"
     },
@@ -49370,8 +49370,8 @@
     {
       "name": "Go for the Throat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/go_for_the_throat.rs",
       "set": "bro"
     },
@@ -49386,8 +49386,8 @@
     {
       "name": "Goring Warplow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/goring_warplow.rs",
       "set": "bro"
     },
@@ -49538,8 +49538,8 @@
     {
       "name": "Iron-Craw Crusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/iron_craw_crusher.rs",
       "set": "bro"
     },
@@ -49674,8 +49674,8 @@
     {
       "name": "Mask of the Jadecrafter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mask_of_the_jadecrafter.rs",
       "set": "bro"
     },
@@ -49722,8 +49722,8 @@
     {
       "name": "Mine Worker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mine_worker.rs",
       "set": "bro"
     },
@@ -49818,16 +49818,16 @@
     {
       "name": "Moment of Defiance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/moment_of_defiance.rs",
       "set": "bro"
     },
     {
       "name": "Monastery Swiftspear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/monastery_swiftspear.rs",
       "set": "bro"
     },
@@ -49890,8 +49890,8 @@
     {
       "name": "Perennial Behemoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/perennial_behemoth.rs",
       "set": "bro"
     },
@@ -49922,8 +49922,8 @@
     {
       "name": "Phyrexian Fleshgorger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/phyrexian_fleshgorger.rs",
       "set": "bro"
     },
@@ -49946,8 +49946,8 @@
     {
       "name": "Power Plant Worker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/power_plant_worker.rs",
       "set": "bro"
     },
@@ -49994,8 +49994,8 @@
     {
       "name": "Ravenous Gigamole",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/ravenous_gigamole.rs",
       "set": "bro"
     },
@@ -50026,8 +50026,8 @@
     {
       "name": "Reconstructed Thopter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/reconstructed_thopter.rs",
       "set": "bro"
     },
@@ -50066,24 +50066,24 @@
     {
       "name": "Roc Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/roc_hunter.rs",
       "set": "bro"
     },
     {
       "name": "Rootwire Amalgam",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/rootwire_amalgam.rs",
       "set": "bro"
     },
     {
       "name": "Rust Goliath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/rust_goliath.rs",
       "set": "bro"
     },
@@ -50178,16 +50178,16 @@
     {
       "name": "Simian Simulacrum",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/simian_simulacrum.rs",
       "set": "bro"
     },
     {
       "name": "Skitterbeam Battalion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/skitterbeam_battalion.rs",
       "set": "bro"
     },
@@ -50562,16 +50562,16 @@
     {
       "name": "Tomakul Scrapsmith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/tomakul_scrapsmith.rs",
       "set": "bro"
     },
     {
       "name": "Tower Worker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/tower_worker.rs",
       "set": "bro"
     },
@@ -50602,8 +50602,8 @@
     {
       "name": "Tyrant of Kher Ridges",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/tyrant_of_kher_ridges.rs",
       "set": "bro"
     },
@@ -50626,8 +50626,8 @@
     {
       "name": "Unleash Shell",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/unleash_shell.rs",
       "set": "bro"
     },
@@ -50730,8 +50730,8 @@
     {
       "name": "Whirling Strike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/whirling_strike.rs",
       "set": "bro"
     },
