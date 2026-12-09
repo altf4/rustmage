@@ -363,22 +363,22 @@
       "p1": "artificers",
       "runs": [
         {
-          "seed": 2026120962,
+          "seed": 2026120976,
           "starting_player": 0,
           "swap_decks": false
         },
         {
-          "seed": 2026120962,
+          "seed": 2026120976,
           "starting_player": 1,
           "swap_decks": false
         },
         {
-          "seed": 2026120962,
+          "seed": 2026120976,
           "starting_player": 0,
           "swap_decks": true
         },
         {
-          "seed": 2026120962,
+          "seed": 2026120976,
           "starting_player": 1,
           "swap_decks": true
         }

@@ -11,6 +11,11 @@ const UNEARTH: &str = "Returned with unearth";
 const POWERSTONE: &str = "Created a tapped Powerstone";
 const RESTRICTED_MANA: &str = "Produced Powerstone mana";
 const MELD: &str = "Melded two cards";
+const MELD_RESULTS: [&str; 3] = [
+    "Mishra, Lost to Phyrexia",
+    "Titania, Gaea Incarnate",
+    "Urza, Planeswalker",
+];
 
 #[derive(Default)]
 struct BroMechanics {
@@ -121,6 +126,12 @@ impl Mechanics for BroMechanics {
                     .iter()
                     .find(|o| o.reference == meld.object && o.zone == Zone::Battlefield)
                     .unwrap();
+                let result = MELD_RESULTS
+                    .iter()
+                    .copied()
+                    .find(|&name| name == combined.name)
+                    .unwrap();
+                coverage.note(result);
                 self.note(
                     coverage,
                     MELD,
@@ -148,7 +159,10 @@ fn bro_constructed_games_exercise_five_colors_and_set_mechanics() {
     assert_eq!(coverage.games, 20);
     assert_eq!(coverage.cast_colors, 31);
     assert!(coverage.private_branches > 0);
-    for event in [PROTOTYPE, UNEARTH, POWERSTONE, RESTRICTED_MANA, MELD] {
+    for event in [PROTOTYPE, UNEARTH, POWERSTONE, RESTRICTED_MANA, MELD]
+        .into_iter()
+        .chain(MELD_RESULTS)
+    {
         assert!(
             coverage.events.contains_key(event),
             "BRO games did not exercise {event}"
