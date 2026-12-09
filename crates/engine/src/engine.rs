@@ -4093,6 +4093,8 @@ pub struct SpellCostChoiceView {
     pub activation_route: Option<ActivationCostRoute>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub additional_cost_route: Option<AdditionalCostRoute>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phyrexian_life: Option<u32>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub impending: bool,
 }
@@ -7290,6 +7292,7 @@ impl Game {
                         return true;
                     }
                     if obj.card.behold_cast().is_some()
+                        || obj.card.phyrexian_spell_symbol().is_some()
                         || obj.card.waterbend_additional().is_some()
                         || obj.card.explicit_additional_mana().is_some()
                         || obj.card.kicked_targets().is_some()
@@ -14415,6 +14418,7 @@ impl Game {
                             || a.phyrexian_activation_mana().is_some())
                         .then(|| a.activation_route_for_index(index)),
                         additional_cost_route: a.additional_cost_route_for_index(index),
+                        phyrexian_life: a.phyrexian_spell_life_for_index(index),
                         impending: a.impending_route_for_index(index),
                     })
                     .collect()

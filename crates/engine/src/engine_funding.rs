@@ -6007,6 +6007,7 @@ impl Game {
             && a.item
                 .cast
                 .is_some_and(|cast| cast.additional_cost_route.is_none())
+            || a.cost.is_none() && a.phyrexian_spell_mana().is_some()
         {
             // A total may be shared by two branches with different nonmana costs.
             return a.cost_options().enumerate().any(|(index, amount)| {

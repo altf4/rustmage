@@ -14,6 +14,7 @@ pub(super) struct ActivationCostChoice {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SpellAlternative {
     None,
+    PhyrexianLife,
     Evoke,
     Impending,
 }
@@ -514,6 +515,27 @@ impl Announcement {
             .phyrexian_activation_mana()
     }
 
+    pub(super) fn phyrexian_spell_mana(&self) -> Option<ManaCost> {
+        if self.source_mana_alternative().is_some() || self.waterbend_alternative().is_some() {
+            return None;
+        }
+        match self.item.cast?.method {
+            CastMethod::Normal
+            | CastMethod::GrantedFlashback
+            | CastMethod::GraveyardCounterCost
+            | CastMethod::GraveyardAdditionalCosts
+            | CastMethod::LinkedExileCounterCost => {}
+            _ => return None,
+        }
+        let card = self.item.source?.card;
+        let color = card.phyrexian_spell_symbol()?;
+        let (mut colored, generic) = card.cost();
+        colored[color.index()] = colored[color.index()]
+            .checked_sub(1)
+            .expect("Phyrexian spell base must include its printed color");
+        Some(ManaCost { colored, generic })
+    }
+
     fn cost_route_options(&self) -> impl Iterator<Item = AnnouncementCostChoice> + '_ {
         let source_mana_alternative = self.source_mana_alternative();
         let options = match self.item.kind {
@@ -757,6 +779,13 @@ impl Announcement {
                 (cost, ActivationCostRoute::Printed, alternative)
             })
             .chain(impending)
+            .chain(self.phyrexian_spell_mana().map(|cost| {
+                (
+                    cost,
+                    ActivationCostRoute::Printed,
+                    SpellAlternative::PhyrexianLife,
+                )
+            }))
             .chain(self.phyrexian_activation_mana().map(|cost| {
                 (
                     cost,
@@ -827,8 +856,9 @@ impl Announcement {
                         })
                     })
             })
-            .filter(|(cost, _, _, _)| {
-                self.item
+            .filter(|(cost, _, _, alternative)| {
+                *alternative == SpellAlternative::PhyrexianLife
+                    || self.item
                     .cast
                     .is_none_or(|cast| cast.method != CastMethod::GrantedFlashback)
                     || (self
@@ -969,8 +999,18 @@ impl Announcement {
         self.independent_additional_mana()?;
         self.cost_route_options().nth(index)?.additional_cost_route
     }
+    pub(super) fn phyrexian_spell_life_for_index(&self, index: usize) -> Option<u32> {
+        self.phyrexian_spell_mana()?;
+        self.cost_route_options()
+            .nth(index)
+            .filter(|choice| choice.spell_alternative == SpellAlternative::PhyrexianLife)
+            .map(|_| 2)
+    }
     pub(super) fn select_cost(&mut self, index: usize) {
         let choice = self.cost_route_options().nth(index).expect("cost option");
+        if choice.spell_alternative == SpellAlternative::PhyrexianLife {
+            self.add_target_life_costs(std::iter::once(2));
+        }
         if let Some(cast) = &mut self.item.cast {
             cast.evoked = choice.spell_alternative == SpellAlternative::Evoke;
             cast.impending = choice.spell_alternative == SpellAlternative::Impending;

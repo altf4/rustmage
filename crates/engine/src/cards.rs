@@ -11144,6 +11144,9 @@ impl Card {
     pub(crate) fn kicked_targets(self) -> Option<TargetPlan> {
         generated::kicked_targets(self)
     }
+    pub(crate) fn phyrexian_spell_symbol(self) -> Option<ChoiceColor> {
+        authored::rules(self)?.extras.phyrexian_spell_symbol
+    }
     pub(crate) fn has_hybrid_cost(self) -> bool {
         !generated::cost_alternatives(self).is_empty()
     }
