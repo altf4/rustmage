@@ -5464,6 +5464,8 @@ pub enum Instruction {
         kind: crate::engine::SelfGrantedAbilityKind,
     },
     AnimateTargets(AnimationSpec),
+    /// Sample the source's signed power and toughness (or LKI) as the animation's base.
+    AnimateTargetsWithSourceStats(AnimationSpec),
     /// Add the creature type and set base stats while the exact source remains.
     AnimateTargetsWhileSourceRemains {
         artifact: bool,
@@ -10482,6 +10484,8 @@ pub enum EntryTapped {
     UnlessControlsLegendaryCreatureOfColor(ChoiceColor),
     PayLife(u32),
     UnlessBehold(&'static str),
+    /// Reveal a card of this subtype or already control a permanent of that subtype.
+    UnlessRevealOrControlSubtype(&'static str),
     ChosenXAtMost(u32),
 }
 

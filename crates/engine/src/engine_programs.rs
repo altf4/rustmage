@@ -10739,6 +10739,16 @@ impl Game {
                 Instruction::AnimateSourceWithAbilityIfNoncreature { spec, kind } => {
                     self.animate_source_with_ability_if_noncreature(&item, spec, kind)
                 }
+                Instruction::AnimateTargetsWithSourceStats(mut spec) => {
+                    if let Some(stats) = self.source_base_setting_stats(&item) {
+                        spec.base = Some((stats.power, stats.toughness));
+                        self.change_targets_form(
+                            &item,
+                            spec,
+                            characteristic_layers::AnimationTypeMode::AddCreature,
+                        );
+                    }
+                }
                 Instruction::AnimateTargets(spec) => self.change_targets_form(
                     &item,
                     spec,

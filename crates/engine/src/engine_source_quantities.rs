@@ -76,7 +76,11 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     }
                 }
             }
-            Instruction::SetBaseStatsFromSource { .. } => result.toughness = true,
+            Instruction::SetBaseStatsFromSource { .. }
+            | Instruction::AnimateTargetsWithSourceStats(_) => {
+                result.power = true;
+                result.toughness = true;
+            }
             Instruction::DestroyOthersIfSourcePowerTwenty => result.power = true,
             Instruction::Explore(Subject::Source) => result.explorer = true,
             Instruction::ExploreRepeated {

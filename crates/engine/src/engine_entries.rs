@@ -901,12 +901,12 @@ impl Game {
                 }
             }
             if movement.face_down.is_none()
-                && let EntryTapped::UnlessBehold(subtype) = movement.intrinsic_entry_tapped()
+                && let Some(kind) = entry_tap::reveal_effect(movement.intrinsic_entry_tapped())
             {
                 effects.push(EntryTapEffect {
                     source: movement.before.reference,
                     intrinsic: true,
-                    kind: EntryTapKind::Behold(subtype),
+                    kind,
                 });
             }
             if effects.is_empty() {
@@ -942,7 +942,7 @@ impl Game {
                     index,
                     effects,
                     payment: None,
-                    behold: None,
+                    reveal: None,
                 });
             }
         }

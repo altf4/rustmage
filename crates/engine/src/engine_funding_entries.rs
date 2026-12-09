@@ -949,7 +949,10 @@ impl FundingState<'_> {
                 .count()
         };
         match m.intrinsic_entry_tapped() {
-            EntryTapped::Never | EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_) => false,
+            EntryTapped::Never
+            | EntryTapped::PayLife(_)
+            | EntryTapped::UnlessBehold(_)
+            | EntryTapped::UnlessRevealOrControlSubtype(_) => false,
             EntryTapped::Always => true,
             EntryTapped::ChosenXAtMost(n) => m.x <= n,
             EntryTapped::OpponentsTurn => owner != self.active,
@@ -1058,8 +1061,7 @@ impl FundingState<'_> {
                     }))
             })
             .collect::<Vec<_>>();
-        if effects.is_empty() && !matches!(m.intrinsic_entry_tapped(), EntryTapped::UnlessBehold(_))
-        {
+        if effects.is_empty() && entry_tap::reveal_effect(m.intrinsic_entry_tapped()).is_none() {
             m.tapped |= self.entry_tapped(m) || !tapped.is_empty();
             return effects;
         }
@@ -1085,12 +1087,12 @@ impl FundingState<'_> {
             });
         }
         if m.face_down.is_none()
-            && let EntryTapped::UnlessBehold(subtype) = m.intrinsic_entry_tapped()
+            && let Some(kind) = entry_tap::reveal_effect(m.intrinsic_entry_tapped())
         {
             effects.push(entry_tap::EntryTapEffect {
                 source: m.before.reference,
                 intrinsic: true,
-                kind: entry_tap::EntryTapKind::Behold(subtype),
+                kind,
             });
         }
         effects
@@ -1147,7 +1149,7 @@ impl FundingState<'_> {
                             index,
                             effects,
                             payment: None,
-                            behold: None,
+                            reveal: None,
                         });
                     }
                 }
@@ -1178,26 +1180,16 @@ impl FundingState<'_> {
             }
             return false;
         }
-        if let Some(subtype) = event.behold {
-            let excluded = moves
-                .iter()
-                .filter(|m| m.destination == Zone::Battlefield && !m.skipped)
-                .map(|m| m.before.reference)
-                .collect::<Vec<_>>();
-            let candidates = hand_choices::behold_candidates(
-                self,
-                moves[event.index].controller,
-                subtype,
-                &excluded,
-            );
+        if let Some(rule) = event.reveal {
+            let (candidates, already_controls) = rule.options(self, &moves[event.index], &moves);
             for pay in [false, true] {
                 if pay && candidates.is_empty() {
                     continue;
                 }
                 let mut next = moves.clone();
-                next[event.index].tapped |= !pay;
+                next[event.index].tapped |= !pay && !already_controls;
                 let mut events = taps.clone();
-                events[at].behold = None;
+                events[at].reveal = None;
                 if self.visit_entry_taps(next, events, at, actual, emit) {
                     return true;
                 }
@@ -1236,7 +1228,12 @@ impl FundingState<'_> {
                 entry_tap::EntryTapKind::Tapped => next[event.index].tapped = true,
                 entry_tap::EntryTapKind::Untapped => next[event.index].tapped = false,
                 entry_tap::EntryTapKind::PayLife(n) => events[at].payment = Some(n),
-                entry_tap::EntryTapKind::Behold(subtype) => events[at].behold = Some(subtype),
+                entry_tap::EntryTapKind::Behold(s) => {
+                    events[at].reveal = Some(entry_tap::EntryReveal::Behold(s))
+                }
+                entry_tap::EntryTapKind::RevealOrControl(s) => {
+                    events[at].reveal = Some(entry_tap::EntryReveal::RevealOrControl(s))
+                }
             }
             if self.visit_entry_taps(next, events, at, actual, emit) {
                 return true;
@@ -2753,10 +2750,15 @@ impl Game {
             }
             Some(Action::ChooseEntryBehold { object }) => {
                 let event = &mut batch.tap_events[batch.tap_next];
-                if event.behold.take().is_none() {
+                let Some(rule) = event.reveal.take() else {
+                    return false;
+                };
+                let (options, already_controls) =
+                    rule.options(&world, &batch.moves[event.index], &batch.moves);
+                if object.is_some_and(|object| !options.contains(&object)) {
                     return false;
                 }
-                if object.is_none() {
+                if object.is_none() && !already_controls {
                     batch.moves[event.index].tapped = true;
                 }
             }
@@ -2774,7 +2776,12 @@ impl Game {
                     entry_tap::EntryTapKind::Tapped => batch.moves[event.index].tapped = true,
                     entry_tap::EntryTapKind::Untapped => batch.moves[event.index].tapped = false,
                     entry_tap::EntryTapKind::PayLife(cost) => event.payment = Some(cost),
-                    entry_tap::EntryTapKind::Behold(subtype) => event.behold = Some(subtype),
+                    entry_tap::EntryTapKind::Behold(s) => {
+                        event.reveal = Some(entry_tap::EntryReveal::Behold(s))
+                    }
+                    entry_tap::EntryTapKind::RevealOrControl(s) => {
+                        event.reveal = Some(entry_tap::EntryReveal::RevealOrControl(s))
+                    }
                 }
             }
             Some(Action::ChooseEntryTimestamp { object }) => {

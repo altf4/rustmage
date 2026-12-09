@@ -8888,7 +8888,9 @@ impl Game {
                 }
                 if matches!(
                     self.state.objects[card as usize].card.entry_tapped(),
-                    EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_)
+                    EntryTapped::PayLife(_)
+                        | EntryTapped::UnlessBehold(_)
+                        | EntryTapped::UnlessRevealOrControlSubtype(_)
                 ) || self.state.objects[card as usize]
                     .card
                     .entry_choice()
@@ -11308,7 +11310,9 @@ impl Game {
                     destination != Zone::Battlefield
                         || !matches!(
                             self.state.objects[id as usize].card.entry_tapped(),
-                            EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_)
+                            EntryTapped::PayLife(_)
+                                | EntryTapped::UnlessBehold(_)
+                                | EntryTapped::UnlessRevealOrControlSubtype(_)
                         ),
                     "choice-bearing entry must be staged"
                 );
@@ -11444,7 +11448,10 @@ impl Game {
         controller: Player,
     ) -> bool {
         match card.entry_tapped() {
-            EntryTapped::Never | EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_) => false,
+            EntryTapped::Never
+            | EntryTapped::PayLife(_)
+            | EntryTapped::UnlessBehold(_)
+            | EntryTapped::UnlessRevealOrControlSubtype(_) => false,
             EntryTapped::UnlessPlainsOrIsland => {
                 !self.state.objects.iter().enumerate().any(|(id, o)| {
                     o.zone == Zone::Battlefield
@@ -11530,7 +11537,9 @@ impl Game {
             destination != Zone::Battlefield
                 || !matches!(
                     self.state.objects[id as usize].card.entry_tapped(),
-                    EntryTapped::PayLife(_) | EntryTapped::UnlessBehold(_)
+                    EntryTapped::PayLife(_)
+                        | EntryTapped::UnlessBehold(_)
+                        | EntryTapped::UnlessRevealOrControlSubtype(_)
                 ),
             "choice-bearing entry must be staged"
         );
