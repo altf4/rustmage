@@ -24,6 +24,7 @@ mod mkm_draw_engine;
 mod mkm_dynamic_stats_engine;
 mod mkm_entry_characteristics_engine;
 mod mkm_evidence_engine;
+mod mkm_exile_allowances_engine;
 mod mkm_face_down_departures_engine;
 mod mkm_face_down_engine;
 mod mkm_face_down_grants_engine;

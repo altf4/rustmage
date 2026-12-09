@@ -10,6 +10,7 @@ pub enum ExileZeroOrigin {
     Ordinary,
     Taxed { surcharge: NonZeroU32 },
     LinkedPaid { source: ObjectRef },
+    Allowance { allowance: u64 },
     LinkedCounters { source: ObjectRef },
     PaidResolution,
 }
@@ -96,6 +97,9 @@ impl Game {
             ExileZeroOrigin::Taxed { surcharge } => PaidCastOrigin::TaxedExile { surcharge },
             ExileZeroOrigin::LinkedPaid { source } => {
                 PaidCastOrigin::LinkedExilePaid { object, source }
+            }
+            ExileZeroOrigin::Allowance { allowance } => {
+                PaidCastOrigin::ExileAllowance { object, allowance }
             }
             ExileZeroOrigin::LinkedCounters { source } => {
                 PaidCastOrigin::LinkedExileCounters { source }

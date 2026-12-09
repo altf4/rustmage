@@ -433,6 +433,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceExileFreeWithBottomReplacement { .. }
             | Action::AnnounceLinkedFree { .. }
             | Action::AnnounceLinkedPaid { .. }
+            | Action::AnnounceExileAllowance { .. }
             | Action::AnnounceLinkedWaterbend { .. }
             | Action::AnnounceLinkedExileCounterCost { .. }
             | Action::AnnounceFlashback { .. }

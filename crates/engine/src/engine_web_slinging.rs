@@ -60,6 +60,10 @@ pub enum PaidCastOrigin {
         object: ObjectRef,
         source: ObjectRef,
     },
+    ExileAllowance {
+        object: ObjectRef,
+        allowance: u64,
+    },
     GraveyardPaid {
         object: ObjectRef,
         permission: u64,
@@ -403,6 +407,10 @@ impl Game {
                 terms.alternative.linked_exile_paid =
                     Some(self.linked_paid_permission(actor, source, object, face)?);
             }
+            PaidCastOrigin::ExileAllowance { object, allowance } if object.card == card => {
+                terms.alternative.linked_exile_paid =
+                    Some(self.exile_allowance_permission(actor, object, face, allowance)?);
+            }
             PaidCastOrigin::GraveyardPaid { object, permission } if object.card == card => {
                 terms.alternative.paid_graveyard = Some(self.paid_graveyard_permission(
                     actor,
@@ -413,6 +421,7 @@ impl Game {
                 )?);
             }
             PaidCastOrigin::LinkedExilePaid { .. }
+            | PaidCastOrigin::ExileAllowance { .. }
             | PaidCastOrigin::GraveyardPaid { .. }
             | PaidCastOrigin::SelfGraveyardWithCounter { .. } => {
                 return None;

@@ -4042,6 +4042,9 @@ impl Game {
                         self.consume_paid_graveyard_permission(&announcement.item, permission);
                     }
                     LimitedCastPermission::LinkedExilePaid(permission) => {
+                        if let Some(allowance) = permission.allowance {
+                            self.use_exile_allowance(allowance, announcement.item.controller);
+                        }
                         if let Some(kind) = permission.entry_counter {
                             let spell = announcement.item.source.expect("paid spell").object;
                             self.record_cast_entry_counters(spell, kind, 1);

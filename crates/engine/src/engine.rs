@@ -237,6 +237,10 @@ use crate::PermanentType;
 pub mod linked_source_casts;
 pub use linked_source_casts::{LinkedFreeCastApprovalView, LinkedFreeCastUseView};
 #[doc(hidden)]
+#[path = "engine_exile_allowances.rs"]
+pub mod exile_allowances;
+pub use exile_allowances::PaidExileAllowance;
+#[doc(hidden)]
 #[path = "engine_dream_exile.rs"]
 pub mod dream_exile;
 pub use cast_origins::{GraveyardTypeUse, ResolutionFreeCasts, ResolutionPaidCast};
@@ -1107,6 +1111,7 @@ define_actions! {
     FinishResolutionCasts,
     AnnounceLinkedFree { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
+    AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedExileCounterCost { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     FinishGraveyardSymbolCost,
@@ -4536,6 +4541,8 @@ pub struct Observation {
     pub modal_history: Vec<ModalHistoryView>,
     pub exile_links: Vec<ExileLink>,
     pub exile_permissions: Vec<ExilePlayPermission>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub paid_exile_allowances: Vec<PaidExileAllowance>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limited_exile_plays: Option<Vec<limited_exile::LimitedExilePlay>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4637,6 +4644,8 @@ pub struct Observation {
     pub used_free_hand_permissions: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub announcing_library_top_cast_permission: Option<LibraryTopCastPermission>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub announcing_exile_allowance: Option<u64>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub used_library_top_cast_permissions: Vec<LibraryTopCastUse>,
     pub suspended_mana_announcements: Vec<ManaAnnouncementView>,
@@ -6749,6 +6758,13 @@ impl Game {
                                 providers,
                                 &cast_alternatives,
                                 &mut emit,
+                            ) || self.visit_exile_allowance_casts(
+                                actor,
+                                card,
+                                sorcery,
+                                providers,
+                                &cast_alternatives,
+                                &mut emit,
                             ) || self
                                 .visit_linked_waterbend_casts(actor, card, sorcery, &mut emit)
                                 || self.visit_ordinary_exile_zero_casts(
@@ -8631,6 +8647,12 @@ impl Game {
                 face,
                 flash_surcharge,
             } => self.start_linked_paid_cast(actor, object, source, face, flash_surcharge),
+            Action::AnnounceExileAllowance {
+                object,
+                allowance,
+                face,
+                flash_surcharge,
+            } => self.start_exile_allowance_cast(actor, object, allowance, face, flash_surcharge),
             Action::AnnounceLinkedWaterbend {
                 object,
                 source,
@@ -12436,12 +12458,11 @@ impl Game {
                 _ => true,
             });
         for permission in &mut self.state.exile_permissions {
-            if permission.expiry == ExilePlayExpiry::EndOfNextTurn
-                && permission.player == self.state.active
-            {
-                permission.expiry = ExilePlayExpiry::Turn(self.state.turn);
+            if permission.player == self.state.active {
+                permission.expiry.reach_next_turn(self.state.turn);
             }
         }
+        self.begin_exile_allowance_turn();
         self.begin_graveyard_cast_permission_turn();
         if let Some(bans) = &mut self.state.hand_play_bans {
             bans.retain(|&owner| owner != self.state.active);
@@ -12731,6 +12752,7 @@ impl Game {
         self.expire_embalm();
         self.state.turn_cast_grants = None;
         self.expire_linked_exile_plays();
+        self.expire_exile_allowances();
         self.prune_uncounterable_spell_ids();
         self.expire_keyword_effects();
         if let Some(roles) = &mut self.state.roles {
@@ -12744,9 +12766,9 @@ impl Game {
         }
         let expired_vehicles = self.expire_vehicle_animation();
         self.state.saddle_history.clear();
-        self.state.exile_permissions.retain(
-            |p| !matches!(p.expiry, ExilePlayExpiry::Turn(turn) if turn <= self.state.turn),
-        );
+        self.state
+            .exile_permissions
+            .retain(|p| !p.expiry.ends_in_cleanup(self.state.turn));
         // Damage removal and expiration of until-end-of-turn effects are simultaneous.
         for (index, obj) in self.state.objects.iter_mut().enumerate() {
             if !retained_damage.contains(&(index as CardId)) {
@@ -14086,6 +14108,10 @@ impl Game {
                 .filter(|p| self.can_view_hideaway(viewer, p.object))
                 .copied()
                 .collect(),
+            paid_exile_allowances: s
+                .linked_choices
+                .as_ref()
+                .map_or_else(Vec::new, |state| state.paid_exile_allowances.clone()),
             borrowed_abilities: self.borrowed_ability_views(),
             graveyard_borrowed_abilities: self.graveyard_borrowed_ability_views(),
             inherited_abilities: self.inherited_ability_views(),
@@ -14318,6 +14344,14 @@ impl Game {
                 .announcing
                 .as_ref()
                 .and_then(Announcement::library_top_cast_permission),
+            announcing_exile_allowance: s.announcing.as_ref().and_then(|announcement| {
+                match announcement.limited_cast_permission.as_deref() {
+                    Some(LimitedCastPermission::LinkedExilePaid(permission)) => {
+                        permission.allowance
+                    }
+                    _ => None,
+                }
+            }),
             used_library_top_cast_permissions: s
                 .library_top
                 .as_ref()

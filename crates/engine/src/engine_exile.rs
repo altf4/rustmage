@@ -63,6 +63,14 @@ impl ExilePlayExpiry {
             _ => true,
         }
     }
+    pub(super) fn reach_next_turn(&mut self, turn: u32) {
+        if *self == Self::EndOfNextTurn {
+            *self = Self::Turn(turn);
+        }
+    }
+    pub(super) fn ends_in_cleanup(self, turn: u32) -> bool {
+        matches!(self, Self::Turn(deadline) if deadline <= turn)
+    }
 }
 /// Exact top-card selection, bounded only by the finite library's length.
 /// Keep the full rules scalar until that bound makes conversion address-safe.

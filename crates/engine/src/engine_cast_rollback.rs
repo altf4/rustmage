@@ -327,6 +327,7 @@ impl Game {
             | Action::AnnounceCastWithManaAlternative { object, .. }
             | Action::AnnounceCastWithEvidenceAlternative { object, .. }
             | Action::AnnounceLinkedPaid { object, .. }
+            | Action::AnnounceExileAllowance { object, .. }
             | Action::AnnounceLinkedWaterbend { object, .. }
             | Action::AnnounceGraveyardPaid { object, .. }
             | Action::AnnounceJumpStart { object, .. }

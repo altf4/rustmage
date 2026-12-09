@@ -2973,6 +2973,9 @@ pub enum Instruction {
     GrantExiledResultFlexiblePlay,
     /// Allow casting the preceding exact exile results until the end of your next turn.
     GrantExiledResultCastUntilEndOfNextTurn,
+    /// Allow a single ordinary instant or sorcery cast from the exact remembered
+    /// exiles through the end of the controller's next turn.
+    GrantRememberedExileSpellAllowance,
     /// Allow playing the preceding exact exile results with any type of mana until
     /// your next end step begins.
     GrantExiledResultFlexiblePlayUntilNextEndStep,

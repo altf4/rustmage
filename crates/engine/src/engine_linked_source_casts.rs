@@ -23,6 +23,7 @@ pub(super) struct LinkedExilePaidCast {
     pub entry_counter: Option<CounterKind>,
     pub grants_flash: bool,
     pub spend_any_mana: bool,
+    pub allowance: Option<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -204,6 +205,7 @@ impl Game {
                         entry_counter,
                         grants_flash: false,
                         spend_any_mana: false,
+                        allowance: None,
                     },
                     StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
                         if self.state.active == player =>
@@ -213,6 +215,7 @@ impl Game {
                             entry_counter: None,
                             grants_flash: true,
                             spend_any_mana: true,
+                            allowance: None,
                         }
                     }
                     _ => return None,
@@ -290,21 +293,13 @@ impl Game {
                         return true;
                     }
                     for flash_surcharge in [false, true] {
-                        if self.permitted_cast_with_alternative(
+                        if self.permitted_paid_exile_cast(
                             player,
                             card,
-                            CastMethod::Normal,
                             face,
                             sorcery,
                             flash_surcharge,
-                            None,
-                            None,
-                            None,
-                            false,
-                            cast_permissions::OriginAlternative {
-                                linked_exile_paid: Some(permission),
-                                ..Default::default()
-                            },
+                            permission,
                         ) && emit(Action::AnnounceLinkedPaid {
                             object,
                             source,
@@ -486,6 +481,44 @@ impl Game {
         let permission = self
             .linked_paid_permission(player, source, object, face)
             .expect("approved exact linked permission");
+        self.start_selected_paid_exile_cast(player, object, face, flash_surcharge, permission);
+    }
+
+    pub(super) fn permitted_paid_exile_cast(
+        &self,
+        player: Player,
+        card: CardId,
+        face: CastFace,
+        sorcery: bool,
+        flash_surcharge: bool,
+        permission: LinkedExilePaidCast,
+    ) -> bool {
+        self.permitted_cast_with_alternative(
+            player,
+            card,
+            CastMethod::Normal,
+            face,
+            sorcery,
+            flash_surcharge,
+            None,
+            None,
+            None,
+            false,
+            cast_permissions::OriginAlternative {
+                linked_exile_paid: Some(permission),
+                ..Default::default()
+            },
+        )
+    }
+
+    pub(super) fn start_selected_paid_exile_cast(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        face: CastFace,
+        flash_surcharge: bool,
+        permission: LinkedExilePaidCast,
+    ) {
         let mut item = self.cast_item(player, object.card, [0; 6]);
         self.set_cast_face(&mut item, face);
         self.select_linked_paid_cast(&mut item, Some(permission));

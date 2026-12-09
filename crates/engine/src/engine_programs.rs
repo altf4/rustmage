@@ -7667,6 +7667,9 @@ impl Game {
                         instruction == Instruction::GrantExiledResultFlexibleCast,
                     );
                 }
+                Instruction::GrantRememberedExileSpellAllowance => {
+                    self.grant_remembered_exile_spell_allowance(&item);
+                }
                 Instruction::GrantExiledResultCastUntilEndOfNextTurn => {
                     self.grant_remembered_exile_permission(
                         item.controller,
