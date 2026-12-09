@@ -13,6 +13,7 @@ mod bro_cards_green_abilities;
 mod bro_cards_green_artifacts;
 mod bro_cards_green_basics;
 mod bro_cards_lands;
+mod bro_cards_late;
 mod bro_cards_wu_choices;
 mod bro_cards_wu_white;
 mod bro_cast_permissions_engine;

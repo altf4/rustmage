@@ -4,7 +4,7 @@
   "oracle_id": "3044a00d-7f88-47e8-9110-2e898b20416c",
   "facts_sha256": "36802c2dc93c37be5bf16b7c33a3ecdc5f8d33b1e5640e93e2d0f8acf98d2a4b",
   "physical_metadata_sha256": "5b69a287fdca066a63e17e791dc7f776a2db42f6aedf6ce6f97a41bbad9efa09",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TerrorBallista.java",
   "java_sha256": "6ae7137bc397877c6da1a063c9c0b098ac3d204415926b36677b77b4c9cc15bb",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/290/terror-ballista",
     "card_api": "https://api.scryfall.com/cards/31215674-0bcd-46f1-b8a1-5415f8b674d1",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_late.rs"
 }

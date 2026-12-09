@@ -4,7 +4,7 @@
   "oracle_id": "86f9897f-84aa-4c8d-8335-cfdb2f565311",
   "facts_sha256": "a41b211b5a2965a23479e35483dfd28df21ea5754beb4902d91be7ced079c843",
   "physical_metadata_sha256": "adc8c80998b832bb42f91e29bc5a8011cb3a71f1fc5cde5b0d98266ba61a0055",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RescueRetriever.java",
   "java_sha256": "796fa85ac0b9f7ab11bd525fba6e3eb1d77384b90e1119c73b264aba5f4bc22f",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/288/rescue-retriever",
     "card_api": "https://api.scryfall.com/cards/598def2c-003c-4aa4-ac7c-44ffd9639fdc",
     "type_line": "Creature — Dog Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_late.rs"
 }

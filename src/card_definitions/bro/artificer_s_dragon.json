@@ -4,7 +4,7 @@
   "oracle_id": "4284ff9f-4085-4874-abc7-95467cb759a5",
   "facts_sha256": "af99b1914daaa4511022230e7cc9aa36d319fba5649f93db693e0aa350fb9ac3",
   "physical_metadata_sha256": "3481cc5866f037c42198b7fc074e1689a7e93a9365a77d2b2bcf37ec7a6f5316",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArtificersDragon.java",
   "java_sha256": "042f27c3420a4e4d5952d25373da516f11b12a6966081f15e4cc96be417e4c7a",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/291/artificers-dragon",
     "card_api": "https://api.scryfall.com/cards/ccd88d6c-7d3a-45b1-85b4-b390d60cae14",
     "type_line": "Artifact Creature — Dragon"
-  }
+  },
+  "rules_tests": "tests/bro_cards_late.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "124c3af4-8545-479a-b44c-446da1c8b535",
   "facts_sha256": "9ecf559868d10591a6b6533c6937d792ff055fa83220e9e75c1176efd8ec6129",
   "physical_metadata_sha256": "a26990b1ea34d059bcb09304140f67282ee71aa46c4cca118f9b89f81b339dd1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WoodcallerAutomaton.java",
   "java_sha256": "2000cc77c1316b93d94cddd59bb7663c77cb5a0996e686827f685742a67d81a0",
@@ -123,5 +123,6 @@
     "uri": "https://scryfall.com/card/bro/292/woodcaller-automaton",
     "card_api": "https://api.scryfall.com/cards/a0418156-bcba-4edc-8ea5-ce9ca9b979bd",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_late.rs"
 }

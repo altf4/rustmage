@@ -4,7 +4,7 @@
   "oracle_id": "c7c1352a-0332-4495-a384-8d6fed01f91b",
   "facts_sha256": "f142cf5fb79fc4c3f452a1da86cd29f39c0c80a4e81dc7c0c1ae729f92493eb9",
   "physical_metadata_sha256": "c7200883ffd8c1e8f5050c121bc5281a870cd22dab1ee2f15c744d0ab4943344",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GeologyEnthusiast.java",
   "java_sha256": "bee8083e6cd4614323f93112b10d20f9aeb5d6636570085aae29e2765094da6e",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/289/geology-enthusiast",
     "card_api": "https://api.scryfall.com/cards/dbb1f21c-60fa-4fcc-844b-25bf5b47fd1f",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_late.rs"
 }

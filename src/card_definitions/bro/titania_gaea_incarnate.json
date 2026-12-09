@@ -4,7 +4,7 @@
   "oracle_id": "43230d70-4d60-4ceb-bb45-fbc043280652",
   "facts_sha256": "d68215165df463ed82f82753b94ef635a91d48e6c6e242393e4a67ef2e3c1e2b",
   "physical_metadata_sha256": "8f49c4c3456ef18302f7751cd610ac108b1851aaa9f8d07dc4e58efe9fb934e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TitaniaGaeaIncarnate.java",
   "java_sha256": "949e929a39d4c3363ec15aca5955e43b9d0c38a5ba94b8799c8181590afdb9c3",
@@ -148,5 +148,6 @@
     "uri": "https://scryfall.com/card/bro/256b/titania-gaea-incarnate",
     "card_api": "https://api.scryfall.com/cards/414b9230-9d25-4bdf-8b1e-b4fa2035b6a4",
     "type_line": "Legendary Creature — Elemental Avatar"
-  }
+  },
+  "rules_tests": "tests/bro_cards_late.rs"
 }
