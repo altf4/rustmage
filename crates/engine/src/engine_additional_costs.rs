@@ -1631,15 +1631,16 @@ impl Game {
             }
             EffectChoiceKind::Sacrifice => {
                 if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::SearchSacrificedManaValue { .. }
-                                | Instruction::ExileTopPlayScaled {
-                                    amount: AmountValue::SacrificeCostManaValueWithBonus(_),
-                                    ..
-                                }
-                        )
+                    program.iter().any(|instruction| match instruction {
+                        Instruction::SearchSacrificedManaValue { .. } => true,
+                        Instruction::DamageScaled(amount)
+                        | Instruction::GainLifeScaled(_, amount)
+                        | Instruction::ExileTopPlayScaled { amount, .. } => {
+                            amount.any_leaf(|leaf| {
+                                matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))
+                            })
+                        }
+                        _ => false,
                     })
                 }) {
                     a.item.sacrificed_mana_value =

@@ -489,3 +489,62 @@ fn a_treasure_needed_for_mana_cannot_also_pay_the_optional_sacrifice() {
     settle(&mut game);
     assert_eq!(stats(&game, target), (11, 11));
 }
+
+#[test]
+fn sacrificed_mana_value_is_owned_by_damage_and_life_instructions_after_the_source_leaves() {
+    const MANA_VALUE: AmountValue = AmountValue::SacrificeCostManaValueWithBonus(0);
+    const ACTOR: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::Sacrifice,
+                    filter: OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+                opponent_only: true,
+            })),
+            program: &[
+                Instruction::DamageScaled(MANA_VALUE),
+                Instruction::GainLifeScaled(PlayerSet::Controller, MANA_VALUE),
+            ],
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            exhaust: false,
+            cycling: false,
+            sorcery: false,
+            once_per_turn: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ACTOR)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let paid = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(player.other()),
+        },
+    );
+    let exact = game.object_ref(paid);
+    act(&mut game, Action::ChooseAdditionalCost { object: exact });
+    pay(&mut game);
+    assert_eq!(game.object_view(paid).zone, Zone::Graveyard);
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    assert_eq!(game.state.players[player.other().index()].life, 18);
+}

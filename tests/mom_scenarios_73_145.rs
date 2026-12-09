@@ -1332,7 +1332,7 @@ fn scrounger_lends_an_optional_discard_draw_trigger_to_a_mana_creature() {
     act(&mut game, Action::TapMana { card: helper });
     pass_pair(&mut game);
     let mut decline = game.clone();
-    act(&mut decline, Action::FinishEffectChoice);
+    act(&mut decline, Action::DeclineEffectPayment);
     assert_eq!(decline.object_view(discard).zone, Zone::Hand);
     assert_eq!(
         decline.state.players[player.index()].cards_drawn_this_turn,
@@ -1456,6 +1456,9 @@ fn kaldheim_exiles_the_hand_and_pyre_triggers_on_a_land_discard_cost() {
         },
     );
     pay(&mut game);
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
     settle(&mut game);
     assert_eq!(
         game.object_view(siege).card.name(),
@@ -1544,7 +1547,7 @@ fn broodlord_convoke_applies_to_a_private_searched_spell_while_the_permission_ou
     let broodlord = put(&mut game, player, "Hoarding Broodlord", Zone::Hand);
     let helper = put(&mut game, player, "Vampire Nighthawk", Zone::Battlefield);
     let prey = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
-    let spell = put(&mut game, player, "Cut Down", Zone::Library);
+    let spell = put(&mut game, player, "Stab", Zone::Library);
     cast(&mut game, broodlord, None);
     pass_pair(&mut game);
     pass_pair(&mut game);
