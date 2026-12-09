@@ -349,3 +349,75 @@ fn a_melded_permanent_with_granted_unearth_returns_both_exiled_fronts_to_hand() 
         Pending::MeldOrdering { .. }
     ));
 }
+
+#[test]
+fn excavation_exiles_koh_with_chosen_unearth_even_though_it_cannot_activate_it() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                destinations: &[Zone::Exile],
+                kinds: 1,
+                ..DepartureRule::ANY
+            }),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let observer = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &HAS_UNEARTH),
+        (Card::LightningBolt, &EXCAVATE),
+        (observer, &OBSERVER),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let koh = put(&mut game, p, "Koh, the Face Stealer", Zone::Hand);
+    let donor = spawn(&mut game, p.other(), Card::HillGiant, Zone::Battlefield);
+    cast(&mut game, koh, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(donor),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Exile);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: koh,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let exiled = game.object_ref(donor);
+    act(&mut game, Action::ChooseLinkedExile { object: exiled });
+    settle(&mut game);
+    let activation = Action::AnnounceBorrowedAbility {
+        card: koh,
+        exiled,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    assert!(!game.legal_actions().contains(&activation));
+    reject(&mut game, activation);
+    spawn(&mut game, p, observer, Zone::Battlefield);
+    let bounce = spawn(&mut game, p, Card::LightningBolt, Zone::Hand);
+    let generation = game.object_ref(koh).generation;
+    let life = game.state.players[p.index()].life;
+    cast(&mut game, bounce, Some(Target::Card(koh)));
+    settle(&mut game);
+    assert_eq!(game.object_ref(koh).generation, generation + 2);
+    assert_eq!(game.object_view(koh).zone, Zone::Hand);
+    assert_eq!(game.state.players[p.index()].life, life + 1);
+}
