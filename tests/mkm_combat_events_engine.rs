@@ -726,11 +726,24 @@ fn actual_damaged_player_binds_planeswalker_controller_or_battle_protector() {
         target: Target::Card(id),
     };
     let options = game.legal_actions();
-    assert_eq!(options, [choose(walker), choose(battle)]);
+    assert_eq!(
+        options
+            .iter()
+            .filter(|action| **action != Action::Concede)
+            .cloned()
+            .collect::<Vec<_>>(),
+        [choose(walker), choose(battle)],
+    );
+    let battle_action = options
+        .iter()
+        .position(|action| *action == choose(battle))
+        .unwrap();
 
     let checkpoint = game.snapshot();
     let mut indexed = game.clone();
-    indexed.apply_index(player, game.revision(), 1).unwrap();
+    indexed
+        .apply_index(player, game.revision(), battle_action)
+        .unwrap();
     act(&mut game, choose(battle));
     assert_eq!(game.snapshot(), indexed.snapshot());
     settle(&mut game);

@@ -204,7 +204,7 @@ fn qualified_library_exiles_take_one_even_if_neither_card_can_be_cast() {
     ]);
     let p = Player::P1;
     let mut g = scenario(p);
-    let second = put(&mut g, p, "Negate", Zone::Library);
+    let second = put(&mut g, p, "Disenchant", Zone::Library);
     let first = put(&mut g, p, "Hill Giant", Zone::Library);
     let spell = put(&mut g, p, "Opt", Zone::Hand);
     cast(&mut g, spell, None);
