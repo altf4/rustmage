@@ -305,3 +305,172 @@ fn timberland_ancient_can_be_cast_or_discarded_to_find_and_reveal_a_nonbasic_for
         .known_hand
         .contains(&game.object_ref(forest)));
 }
+
+#[test]
+fn lithomantic_barrage_handles_white_and_nonwhite_creatures_and_remains_on_stack() {
+    for (name, zone) in [
+        ("Serra Angel", Zone::Graveyard),
+        ("Hill Giant", Zone::Battlefield),
+    ] {
+        let mut game = scenario(ACTIVE);
+        let target = put(&mut game, ACTIVE.other(), name, Zone::Battlefield);
+        let barrage = put(&mut game, ACTIVE, "Lithomantic Barrage", Zone::Hand);
+        let counter = put(&mut game, ACTIVE.other(), "Counterspell", Zone::Hand);
+        assert!(game.object_view(barrage).card.cannot_be_countered());
+        cast(&mut game, barrage, Some(Target::Card(target)));
+        let spell = game.state.stack.last().unwrap().id;
+        act(&mut game, Action::Pass);
+        cast(&mut game, counter, Some(Target::Stack(spell)));
+        settle(&mut game);
+        assert_eq!(game.object_view(target).zone, zone);
+        if zone == Zone::Battlefield {
+            assert_eq!(game.object_view(target).damage, 1);
+        }
+    }
+}
+
+#[test]
+fn dreadship_incubates_then_crews_with_two_power() {
+    let mut game = scenario(ACTIVE);
+    let crewer = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let ship = put(&mut game, ACTIVE, "Marauding Dreadship", Zone::Hand);
+    cast(&mut game, ship, None);
+    settle(&mut game);
+    assert!(!game.object_view(ship).is_creature());
+    let token = game
+        .state
+        .objects
+        .iter()
+        .position(|object| {
+            object.card == Card::from_catalogue_id(6068) && object.zone == Zone::Battlefield
+        })
+        .unwrap() as CardId;
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 2);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: ship,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    reject(&mut game, Action::FinishCrew);
+    let object = game.object_ref(crewer);
+    act(&mut game, Action::ChooseCrewer { object });
+    act(&mut game, Action::FinishCrew);
+    settle(&mut game);
+    assert!(game.object_view(crewer).tapped);
+    assert!(game.object_view(ship).is_creature());
+    assert_eq!(stats(&game, ship), (4, 1));
+    assert!(game.keywords(ship).contains(Keywords::HASTE));
+}
+
+#[test]
+fn banesplitter_flashes_and_attaches_while_greatsword_convokes_and_equips() {
+    let mut game = scenario(ACTIVE);
+    let first = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, ACTIVE, "Hill Giant", Zone::Battlefield);
+    let opposing = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    let split = put(&mut game, ACTIVE, "Mirran Banesplitter", Zone::Hand);
+    game.state.step = Step::End;
+    cast(&mut game, split, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opposing),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(first),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (4, 2));
+
+    reject(
+        &mut game,
+        Action::AnnounceActivate {
+            card: split,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    game.state.step = Step::Main1;
+    activate(&mut game, split, Some(Target::Card(second)));
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (2, 2));
+    assert_eq!(stats(&game, second), (5, 3));
+
+    let sword = put(&mut game, ACTIVE, "Ramosian Greatsword", Zone::Hand);
+    game.state.players[ACTIVE.index()].mana = [0, 0, 0, 0, 0, 4];
+    act(&mut game, Action::AnnounceCast { card: sword });
+    act(&mut game, Action::BeginConvoke);
+    let object = game.object_ref(second);
+    act(
+        &mut game,
+        Action::ChooseConvoker {
+            object,
+            contribution: ConvokeContribution::Red,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(second).tapped);
+    game.state.players[ACTIVE.index()].mana[5] = 2;
+    activate(&mut game, sword, Some(Target::Card(first)));
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (5, 3));
+    assert!(game.keywords(first).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn volcanic_spite_bottoms_a_private_card_and_wrenn_allows_an_exiled_land_play() {
+    let mut game = scenario(ACTIVE);
+    let spell = put(&mut game, ACTIVE, "Volcanic Spite", Zone::Hand);
+    let burn = put(&mut game, ACTIVE, "Shock", Zone::Hand);
+    let victim = put(&mut game, ACTIVE.other(), "Hill Giant", Zone::Battlefield);
+    let top = put(&mut game, ACTIVE, "Island", Zone::Library);
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    pass_pair(&mut game);
+    assert!(game.observe(ACTIVE.other()).effect_choice.is_none());
+    let object = game.object_ref(burn);
+    act(&mut game, Action::BottomHandCard { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.state.players[ACTIVE.index()].library[0], burn);
+
+    let land = put(&mut game, ACTIVE, "Mountain", Zone::Library);
+    let impulse = put(&mut game, ACTIVE, "Wrenn's Resolve", Zone::Hand);
+    cast(&mut game, impulse, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Exile);
+    act(&mut game, Action::PlayLand { card: land });
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+}
+
+#[test]
+fn searing_barb_stops_a_surviving_blocker_and_incubates() {
+    let mut game = scenario(ACTIVE);
+    let defender = put(&mut game, ACTIVE.other(), "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, ACTIVE, "Searing Barb", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(defender)));
+    settle(&mut game);
+    assert_eq!(game.object_view(defender).damage, 2);
+    assert!(game.keywords(defender).contains(Keywords::CANT_BLOCK));
+    let token = game
+        .state
+        .objects
+        .iter()
+        .position(|object| {
+            object.card == Card::from_catalogue_id(6068) && object.zone == Zone::Battlefield
+        })
+        .unwrap() as CardId;
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 1);
+}
