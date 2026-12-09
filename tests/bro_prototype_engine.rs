@@ -224,3 +224,101 @@ fn prototype_copies_preserve_the_selected_size_color_and_mana_value() {
         view.card.fixed_mana_value()
     ) == (2, 3, 2, 2)));
 }
+
+const METAMORPH_ENTRY: EntryCopySpec = EntryCopySpec {
+    filters: &[BattlefieldFilter {
+        kinds: 17,
+        relation: 0,
+        nonland: false,
+        tapped: None,
+        without: Keywords::NONE,
+        subtype: None,
+        max_mana: u32::MAX,
+    }],
+    optional: true,
+};
+const FULL_COPY: CardRules = CardRules {
+    effect: Effect::Creature(7, 7),
+    extras: &CardExtras {
+        prototype: Some(SMALL),
+        entry_copy: Some(METAMORPH_ENTRY),
+        entry_copy_options: Some(&EntryCopyOptions {
+            exceptions: CopyExceptions {
+                add_card_types: 17,
+                base: Some((7, 7)),
+                ..CopyExceptions::NONE
+            },
+            ..EntryCopyOptions::DEFAULT
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const PROTOTYPE_COPY: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    extras: &CardExtras {
+        prototype_parent: Some(PHYSICAL),
+        entry_copy: Some(METAMORPH_ENTRY),
+        entry_copy_options: Some(&EntryCopyOptions {
+            exceptions: CopyExceptions {
+                add_card_types: 17,
+                base: Some((3, 3)),
+                ..CopyExceptions::NONE
+            },
+            ..EntryCopyOptions::DEFAULT
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn each_prototype_size_is_a_copiable_exception_on_a_nontargeted_artifact_copy() {
+    let _rules = fixture_rules::activate(&[
+        (PHYSICAL, &FULL_COPY),
+        (SMALL, &PROTOTYPE_COPY),
+        (MIMIC, &MIMIC_RULES),
+    ]);
+    let p = Player::P0;
+    for small in [false, true] {
+        let mut game = scenario(p);
+        let target = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+        let wrong = put(&mut game, p.other(), "Swiftfoot Boots", Zone::Battlefield);
+        let physical = spawn(&mut game, p, PHYSICAL, Zone::Hand);
+        if small {
+            act(&mut game, prototype(physical));
+            pay(&mut game);
+        } else {
+            cast(&mut game, physical, None);
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let invalid = Action::ChooseEntryCopy {
+            object: Some(game.object_ref(wrong)),
+        };
+        reject(&mut game, invalid);
+        let copy = Action::ChooseEntryCopy {
+            object: Some(game.object_ref(target)),
+        };
+        act(&mut game, copy);
+        settle(&mut game);
+        let size = if small { 3 } else { 7 };
+        let view = game.object_view(physical);
+        assert_eq!(view.name, "Swiftfoot Boots");
+        assert_eq!(view.kinds & 17, 17);
+        assert_eq!((view.power, view.toughness, view.colors), (size, size, 0));
+        let mimic = spawn(&mut game, p, MIMIC, Zone::Hand);
+        cast(&mut game, mimic, Some(Target::Card(physical)));
+        settle(&mut game);
+        let token = (0..game.state.objects.len())
+            .map(|id| game.object_view(id as CardId))
+            .find(|v| v.zone == Zone::Battlefield && v.is_token())
+            .unwrap();
+        assert_eq!(
+            (token.name, token.kinds & 17, token.power, token.toughness),
+            ("Swiftfoot Boots", 17, size, size)
+        );
+        game.move_object(physical, Zone::Hand);
+        assert_eq!(game.object_view(physical).card, PHYSICAL);
+    }
+}
