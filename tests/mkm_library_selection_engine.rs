@@ -562,3 +562,139 @@ fn chosen_x_caps_a_search_of_selected_zones_without_adding_entry_counters() {
     assert_eq!(game.counter_count(private, CounterKind::PlusOne), 0);
     assert_eq!(game.object_view(public).zone, Zone::Graveyard);
 }
+
+const TOP_MANA: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Main1,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::LookTopMayRevealForManaThenHand {
+            minimum_colored_symbols: 3,
+            amount: 3,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn private_top_card_reveal_funds_mana_of_that_cards_colors_before_moving_it() {
+    use rustmage_core::cards::mana_symbols::colored_count;
+    assert_eq!(colored_count("{U/R}{R/U}"), 2);
+    assert_eq!(colored_count("{2/G}{B/P}{U/R}{C}{X}"), 3);
+
+    let provider = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &TOP_MANA)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    let source = spawn(&mut game, player, provider, Zone::Battlefield);
+    let below = put(&mut game, player, "Island", Zone::Library);
+    game.begin_step(Step::Main2);
+    game.prepare_triggers();
+    assert!(game.state.stack.is_empty());
+    game.begin_step(Step::Main1);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+
+    // There is no look until resolution. Before that, the library can change.
+    let top = put(&mut game, player, "Dragonclaw Strike", Zone::Library);
+    let looked = game.object_ref(top);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(
+        game.observe(player).known_library_top[player.index()]
+            .unwrap()
+            .object,
+        looked
+    );
+    assert!(game.observe(opponent).known_library_top[player.index()].is_none());
+    assert!(game.observe(opponent).last_library_reveal.is_none());
+    let saved = game.snapshot();
+    let reveal = Action::ChooseOptional { accept: true };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == reveal)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, reveal);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    assert_eq!(
+        game.observe(opponent)
+            .last_library_reveal
+            .unwrap()
+            .revealed
+            .object,
+        looked
+    );
+    assert_eq!(game.object_view(top).zone, Zone::Library);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    reject(
+        &mut game,
+        Action::ChooseMana {
+            production: [0, 0, 1, 1, 1, 0],
+        },
+    );
+    let production = [0, 1, 0, 1, 1, 0];
+    act(&mut game, Action::ChooseMana { production });
+    assert_eq!(game.state.players[player.index()].mana, production);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.object_view(below).zone, Zone::Library);
+    assert!(
+        game.observe(opponent)
+            .known_hand
+            .contains(&game.object_ref(top))
+    );
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+    assert!(
+        game.observe(player)
+            .mana_lots
+            .iter()
+            .any(|lot| lot.producer == Some(game.object_ref(source)))
+    );
+
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::ChooseOptional { accept: false });
+    assert_eq!(indexed.object_view(top).zone, Zone::Hand);
+    assert_eq!(indexed.state.players[player.index()].mana, [0; 6]);
+    let hidden = indexed.observe(opponent);
+    assert!(hidden.last_library_reveal.is_none());
+    assert!(!hidden.known_hand.contains(&indexed.object_ref(top)));
+}
+
+#[test]
+fn two_hybrid_glyphs_do_not_qualify_and_an_empty_library_does_not_draw() {
+    let provider = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &TOP_MANA)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    spawn(&mut game, player, provider, Zone::Battlefield);
+    let mut empty = game.clone();
+    for id in empty.state.players[player.index()].library.clone() {
+        empty.move_object(id, Zone::Graveyard);
+    }
+    let two = put(&mut game, player, "Teach by Example", Zone::Library);
+    for branch in [&mut game, &mut empty] {
+        branch.begin_step(Step::Main1);
+        branch.prepare_triggers();
+        act(branch, Action::Pass);
+        act(branch, Action::Pass);
+        assert_eq!(branch.state.pending, Pending::Priority);
+        assert_eq!(branch.state.players[player.index()].mana, [0; 6]);
+        assert_eq!(
+            branch.state.players[player.index()].cards_drawn_this_turn,
+            0
+        );
+        assert!(branch.observe(player.other()).last_library_reveal.is_none());
+    }
+    assert_eq!(empty.outcome(), None);
+    assert_eq!(game.object_view(two).zone, Zone::Hand);
+}

@@ -9678,6 +9678,7 @@ impl Game {
                         self.add_quality_mana(recipient, production, quality);
                     }
                 }
+                self.finish_top_mana_offer();
                 self.run_program();
             }
             Action::BeginActivate {
@@ -10448,6 +10449,9 @@ impl Game {
                     return;
                 }
                 if self.complete_optional_spell_copy(accept) {
+                    return;
+                }
+                if self.complete_top_mana_offer(accept) {
                     return;
                 }
                 if self.complete_optional_library_destination(accept) {

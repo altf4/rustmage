@@ -10834,6 +10834,14 @@ impl Game {
                     });
                 }
                 Instruction::RevealTopMoveIfPermanent => self.reveal_top_move_if_permanent(&item),
+                Instruction::LookTopMayRevealForManaThenHand {
+                    minimum_colored_symbols,
+                    amount,
+                } => {
+                    if self.start_top_mana_offer(item.controller, minimum_colored_symbols, amount) {
+                        return;
+                    }
+                }
                 Instruction::RevealTopToHandLoseManaValue => {
                     self.reveal_top_to_hand_lose_mana_value(&item, PlayerSet::Controller)
                 }

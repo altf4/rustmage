@@ -2822,6 +2822,12 @@ pub enum Instruction {
     RevealTopDrawIfArtifact,
     RevealTopDrawIf(LibrarySelectionFilter),
     RevealTopMoveIfPermanent,
+    /// Privately look at the exact top card. An eligible reveal supplies mana
+    /// in its colors before putting that card into hand.
+    LookTopMayRevealForManaThenHand {
+        minimum_colored_symbols: u16,
+        amount: u32,
+    },
     RevealTopToHandLoseManaValue,
     RevealTopToHandLoseManaValueFor(PlayerSet),
     /// Both legal targets reveal their top cards, lose life from the other

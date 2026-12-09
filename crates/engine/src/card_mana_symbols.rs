@@ -21,6 +21,25 @@ impl Card {
     pub(crate) fn mana_symbols_of_color(self, color: ChoiceColor) -> u64 {
         count(self.info().mana_cost, color)
     }
+
+    /// Each hybrid or Phyrexian glyph counts once, regardless of how it can be paid.
+    pub(crate) fn colored_mana_symbol_count(self) -> usize {
+        colored_count(self.info().mana_cost)
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn colored_count(cost: &str) -> usize {
+    cost.split('{')
+        .skip(1)
+        .filter(|part| {
+            part.split_once('}').is_some_and(|(symbol, _)| {
+                symbol.split('/').any(
+                    |component| matches!(component.as_bytes(), [color] if b"WUBRG".contains(color)),
+                )
+            })
+        })
+        .count()
 }
 
 /// Payment alternatives of printed mana symbols, without alternate spell costs.
