@@ -999,7 +999,7 @@ fn knight_errant_uses_actual_convokers_for_a_private_six_card_choice() {
 fn guardian_delays_a_blink_but_scrollshift_can_return_a_target_immediately() {
     let player = Player::P0;
     let mut game = scenario(player);
-    let artifact = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Short Bow", Zone::Battlefield);
     let guardian = put(&mut game, player, "Guardian of Ghirapur", Zone::Hand);
     cast(&mut game, guardian, None);
     pass_pair(&mut game);
@@ -1022,6 +1022,7 @@ fn guardian_delays_a_blink_but_scrollshift_can_return_a_target_immediately() {
     assert_eq!(game.object_view(artifact).zone, Zone::Exile);
     game.move_object(guardian, Zone::Graveyard);
     game.begin_step(Step::End);
+    game.prepare_triggers();
     settle(&mut game);
     assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
 
@@ -1060,7 +1061,7 @@ fn seals_ward_and_linked_exile_are_independent() {
     let disenchant = put(&mut game, player.other(), "Disenchant", Zone::Hand);
     cast(&mut game, disenchant, Some(Target::Card(seal)));
     pass_pair(&mut game);
-    act(&mut game, Action::DeclineEffectPayment);
+    act(&mut game, Action::DeclineResolutionMana);
     settle(&mut game);
     assert_eq!(game.object_view(seal).zone, Zone::Battlefield);
     assert_eq!(game.object_view(target).zone, Zone::Exile);
@@ -1238,12 +1239,14 @@ fn assimilate_essence_targets_a_battle_and_incubates_only_when_paid() {
     pass_pair(&mut game);
 
     let mut declined = game.clone();
-    act(&mut declined, Action::DeclineEffectPayment);
+    act(&mut declined, Action::DeclineResolutionMana);
     settle(&mut declined);
     assert_eq!(declined.object_view(battle).zone, Zone::Graveyard);
     assert!(named_token(&declined, "@token/incubator").is_empty());
 
-    pay(&mut game);
+    choose(&mut game, |action| {
+        matches!(action, Action::PayResolutionMana { .. })
+    });
     settle(&mut game);
     assert_eq!(game.object_view(battle).zone, Zone::Battlefield);
     let token = named_token(&game, "@token/incubator")[0];
@@ -1451,7 +1454,9 @@ fn faerie_mastermind_reads_the_opponents_draw_ordinal_from_before_it_entered() {
     let opponent = Player::P0;
     let player = opponent.other();
     let mut game = scenario(opponent);
-    game.begin_step(Step::Draw);
+    game.begin_step(Step::Upkeep);
+    pass_pair(&mut game);
+    game.state.players[player.index()].mana = [8; 6];
     assert_eq!(
         game.state.players[opponent.index()].cards_drawn_this_turn,
         1
