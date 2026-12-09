@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "bbbe6c760645c4e8d72e19680f4bc40746252f9a4c21be6b0aa9e00e5de41893",
+  "catalogue_version": "4a186f17a5e0bac4f0939ad898a6452bacb556a0fc0bdc66bfe8bc55d4535288",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6062,
+  "implemented_total": 6103,
   "token_definitions": 260,
   "emblem_definitions": 16,
   "adventure_definitions": 75,
@@ -48682,8 +48682,8 @@
     {
       "name": "Aeronaut Cavalry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/aeronaut_cavalry.rs",
       "set": "bro"
     },
@@ -48722,8 +48722,8 @@
     {
       "name": "Ambush Paratrooper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/ambush_paratrooper.rs",
       "set": "bro"
     },
@@ -48778,8 +48778,8 @@
     {
       "name": "Arms Race",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/arms_race.rs",
       "set": "bro"
     },
@@ -49114,8 +49114,8 @@
     {
       "name": "Dreams of Steel and Oil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/dreams_of_steel_and_oil.rs",
       "set": "bro"
     },
@@ -49178,8 +49178,8 @@
     {
       "name": "Fade from History",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fade_from_history.rs",
       "set": "bro"
     },
@@ -49218,16 +49218,16 @@
     {
       "name": "Fallaji Vanguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fallaji_vanguard.rs",
       "set": "bro"
     },
     {
       "name": "Fateful Handoff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fateful_handoff.rs",
       "set": "bro"
     },
@@ -49258,8 +49258,8 @@
     {
       "name": "Fog of War",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fog_of_war.rs",
       "set": "bro"
     },
@@ -49282,16 +49282,16 @@
     {
       "name": "Gaea's Courser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/gaea_s_courser.rs",
       "set": "bro"
     },
     {
       "name": "Gaea's Gift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/gaea_s_gift.rs",
       "set": "bro"
     },
@@ -49322,8 +49322,8 @@
     {
       "name": "Gix, Yawgmoth Praetor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/gix_yawgmoth_praetor.rs",
       "set": "bro"
     },
@@ -49354,8 +49354,8 @@
     {
       "name": "Gnarlroot Pallbearer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/gnarlroot_pallbearer.rs",
       "set": "bro"
     },
@@ -49394,8 +49394,8 @@
     {
       "name": "Great Desert Prospector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/great_desert_prospector.rs",
       "set": "bro"
     },
@@ -49474,8 +49474,8 @@
     {
       "name": "Hoarding Recluse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/hoarding_recluse.rs",
       "set": "bro"
     },
@@ -49490,8 +49490,8 @@
     {
       "name": "Hostile Negotiations",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/hostile_negotiations.rs",
       "set": "bro"
     },
@@ -49610,8 +49610,8 @@
     {
       "name": "Legions to Ashes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/legions_to_ashes.rs",
       "set": "bro"
     },
@@ -49650,8 +49650,8 @@
     {
       "name": "Loran's Escape",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/loran_s_escape.rs",
       "set": "bro"
     },
@@ -49682,16 +49682,16 @@
     {
       "name": "Mass Production",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mass_production.rs",
       "set": "bro"
     },
     {
       "name": "Mechanized Warfare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mechanized_warfare.rs",
       "set": "bro"
     },
@@ -49746,8 +49746,8 @@
     {
       "name": "Mishra's Domination",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mishra_s_domination.rs",
       "set": "bro"
     },
@@ -49850,8 +49850,8 @@
     {
       "name": "Obstinate Baloth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/obstinate_baloth.rs",
       "set": "bro"
     },
@@ -49866,8 +49866,8 @@
     {
       "name": "Over the Top",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/over_the_top.rs",
       "set": "bro"
     },
@@ -49898,16 +49898,16 @@
     {
       "name": "Perimeter Patrol",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/perimeter_patrol.rs",
       "set": "bro"
     },
     {
       "name": "Phalanx Vanguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/phalanx_vanguard.rs",
       "set": "bro"
     },
@@ -49954,8 +49954,8 @@
     {
       "name": "Powerstone Engineer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/powerstone_engineer.rs",
       "set": "bro"
     },
@@ -50002,16 +50002,16 @@
     {
       "name": "Raze to the Ground",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/raze_to_the_ground.rs",
       "set": "bro"
     },
     {
       "name": "Razorlash Transmogrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/razorlash_transmogrant.rs",
       "set": "bro"
     },
@@ -50098,24 +50098,24 @@
     {
       "name": "Sardian Cliffstomper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/sardian_cliffstomper.rs",
       "set": "bro"
     },
     {
       "name": "Sarinth Greatwurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/sarinth_greatwurm.rs",
       "set": "bro"
     },
     {
       "name": "Sarinth Steelseeker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/sarinth_steelseeker.rs",
       "set": "bro"
     },
@@ -50154,8 +50154,8 @@
     {
       "name": "Shoot Down",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/shoot_down.rs",
       "set": "bro"
     },
@@ -50226,8 +50226,8 @@
     {
       "name": "Spectrum Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/spectrum_sentinel.rs",
       "set": "bro"
     },
@@ -50282,8 +50282,8 @@
     {
       "name": "Stone Retrieval Unit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/stone_retrieval_unit.rs",
       "set": "bro"
     },
@@ -50322,8 +50322,8 @@
     {
       "name": "Swiftgear Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/swiftgear_drake.rs",
       "set": "bro"
     },
@@ -50434,8 +50434,8 @@
     {
       "name": "Third Path Iconoclast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/third_path_iconoclast.rs",
       "set": "bro"
     },
@@ -50450,8 +50450,8 @@
     {
       "name": "Thopter Architect",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/thopter_architect.rs",
       "set": "bro"
     },
@@ -50554,8 +50554,8 @@
     {
       "name": "Tomakul Honor Guard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/tomakul_honor_guard.rs",
       "set": "bro"
     },
@@ -50706,16 +50706,16 @@
     {
       "name": "Warlord's Elite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/warlord_s_elite.rs",
       "set": "bro"
     },
     {
       "name": "Wasteful Harvest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/wasteful_harvest.rs",
       "set": "bro"
     },
@@ -50754,8 +50754,8 @@
     {
       "name": "Yotian Dissident",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/yotian_dissident.rs",
       "set": "bro"
     },
@@ -50770,8 +50770,8 @@
     {
       "name": "Yotian Medic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/yotian_medic.rs",
       "set": "bro"
     },
