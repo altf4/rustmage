@@ -1698,9 +1698,14 @@ fn gobakhans_private_exile_sets_a_surcharge_and_array_rewards_only_attackers() {
     let mut paid = game.clone();
     paid.state.players[opponent.index()].mana = [0, 1, 0, 0, 0, 0];
     act(&mut paid, Action::Pass);
-    reject(&mut paid, Action::AnnounceExile { card });
+    let taxed_cast = |action: &Action| {
+        matches!(
+            action, Action::AnnounceTaxedExile { object, .. } if object.card == card
+        )
+    };
+    assert!(!paid.legal_actions().iter().any(taxed_cast));
     paid.state.players[opponent.index()].mana[5] = 2;
-    act(&mut paid, Action::AnnounceExile { card });
+    choose(&mut paid, taxed_cast);
     assert_eq!(paid.observe(opponent).payment_request.unwrap().generic, 2);
     pay(&mut paid);
     assert_eq!(paid.object_view(card).zone, Zone::Stack);
