@@ -572,12 +572,16 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    pub(super) fn reveal_top_draw_if_artifact(&mut self, item: &SpellView) {
+    pub(super) fn reveal_top_draw_if(
+        &mut self,
+        item: &SpellView,
+        qualifies: impl FnOnce(&Game, CardId, Card) -> bool,
+    ) {
         let Some(mut event) = self.reveal_top_for(item) else {
             return;
         };
         let id = event.revealed.object.card;
-        if event.revealed.card.kind_mask() & 16 != 0 {
+        if qualifies(self, id, event.revealed.card) {
             self.draw_many(event.player, 1);
             let result = self.object_ref(id);
             if result != event.revealed.object && self.state.objects[id as usize].zone == Zone::Hand

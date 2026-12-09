@@ -574,6 +574,7 @@ pub enum TargetPredicate {
     NoCounters,
     PowerAtLeast(i32),
     PowerAtMost(i32),
+    PowerAtMostStat(StatValue),
     ToughnessAtLeast(i32),
     ToughnessAtMost(i32),
     PowerOrToughnessAtLeast(i32),
@@ -1294,6 +1295,8 @@ pub enum LibraryRemainder {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibrarySelectionFilter {
     SourceChosenCreatureType,
+    /// The physical card has a second full face, including a modal double-faced card.
+    DoubleFaced,
     HasX,
     Any,
     /// A permanent spell card; lands are handled by a separate subtype clause.
@@ -2774,6 +2777,7 @@ pub enum Instruction {
         amount: u16,
     },
     RevealTopDrawIfArtifact,
+    RevealTopDrawIf(LibrarySelectionFilter),
     RevealTopMoveIfPermanent,
     RevealTopToHandLoseManaValue,
     RevealTopToHandLoseManaValueFor(PlayerSet),

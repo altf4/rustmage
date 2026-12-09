@@ -128,7 +128,7 @@ pub struct EntryTransformChoiceView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn library_selection_matches(
+    pub(super) fn library_selection_matches(
         &self,
         filter: LibrarySelectionFilter,
         id: CardId,
@@ -139,6 +139,7 @@ impl Game {
             LibrarySelectionFilter::SourceChosenCreatureType => {
                 chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
             }
+            LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
             LibrarySelectionFilter::HasX => c.x_symbols() > 0,
             LibrarySelectionFilter::Any => true,
             LibrarySelectionFilter::NonlandPermanent => {

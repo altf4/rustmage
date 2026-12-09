@@ -278,3 +278,73 @@ fn plus_one_counter_history_tracks_the_recipient_controller_and_entry() {
     assert!(check(&game, p));
     assert!(!check(&game, p.other()));
 }
+
+#[test]
+fn live_land_count_rechecks_a_creatures_power_at_resolution() {
+    const DESTROY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Creature,
+                predicate: &TargetPredicate::PowerAtMostStat(StatValue::CONTROLLER_LANDS),
+            })),
+            &[Instruction::Destroy],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &DESTROY)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Opt", Zone::Hand);
+    let candidate = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let first = put(&mut game, p, "Forest", Zone::Battlefield);
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    let _second = put(&mut game, p, "Forest", Zone::Battlefield);
+    cast(&mut game, spell, Some(Target::Card(candidate)));
+
+    let mut shrunk = game.clone();
+    shrunk.move_object(first, Zone::Hand);
+    settle(&mut shrunk);
+    assert_eq!(shrunk.object_view(candidate).zone, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.object_view(candidate).zone, Zone::Graveyard);
+}
+
+#[test]
+fn revealing_a_land_or_double_faced_card_uses_the_actual_draw_event() {
+    const DRAW_IF: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::RevealTopDrawIf(LibrarySelectionFilter::AnyOf(
+                &[
+                    LibrarySelectionFilter::Kinds(2),
+                    LibrarySelectionFilter::DoubleFaced,
+                ],
+            ))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &DRAW_IF)]);
+    let p = Player::P0;
+    for (name, drawn) in [
+        ("Forest", true),
+        ("Brigid, Clachan's Heart", true),
+        ("Shock", false),
+    ] {
+        let mut game = scenario(p);
+        let spell = put(&mut game, p, "Opt", Zone::Hand);
+        let top = put(&mut game, p, name, Zone::Library);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        let reveal = game.observe(p.other()).last_library_reveal.unwrap();
+        assert_eq!(reveal.revealed.object.card, top);
+        assert_eq!(reveal.drawn.is_some(), drawn);
+        assert_eq!(
+            game.state.players[p.index()].cards_drawn_this_turn,
+            u64::from(drawn)
+        );
+        assert_eq!(
+            game.object_view(top).zone,
+            if drawn { Zone::Hand } else { Zone::Library }
+        );
+    }
+}

@@ -2839,6 +2839,10 @@ impl Game {
                     TargetPredicate::PowerAtLeast(n) => {
                         characteristics().stats(id).power >= i128::from(n)
                     }
+                    TargetPredicate::PowerAtMostStat(value) => {
+                        world.power(id)
+                            <= self.stat_value_in_world(world, value, source, controller)
+                    }
                     TargetPredicate::PowerAtMost(n) => {
                         characteristics().stats(id).power <= i128::from(n)
                     }

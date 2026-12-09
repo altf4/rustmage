@@ -10703,7 +10703,15 @@ impl Game {
                     }
                     self.state.resolving.as_mut().unwrap().search_result = None;
                 }
-                Instruction::RevealTopDrawIfArtifact => self.reveal_top_draw_if_artifact(&item),
+                Instruction::RevealTopDrawIfArtifact => {
+                    self.reveal_top_draw_if(&item, |_, _, card| card.is_artifact());
+                }
+                Instruction::RevealTopDrawIf(filter) => {
+                    let chosen_type = self.source_chosen_creature_type(&item);
+                    self.reveal_top_draw_if(&item, |game, id, _| {
+                        game.library_selection_matches(filter, id, chosen_type)
+                    });
+                }
                 Instruction::RevealTopMoveIfPermanent => self.reveal_top_move_if_permanent(&item),
                 Instruction::RevealTopToHandLoseManaValue => {
                     self.reveal_top_to_hand_lose_mana_value(&item, PlayerSet::Controller)
