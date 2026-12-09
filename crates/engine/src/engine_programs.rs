@@ -4868,6 +4868,7 @@ impl Game {
                 instruction,
                 Instruction::Fight { .. }
                     | Instruction::IfTargetEnteredThisTurn { .. }
+                    | Instruction::IfTargetCardKinds { .. }
                     | Instruction::FightForExcess { .. }
                     | Instruction::GroupPowerDamage { .. }
                     | Instruction::GroupsPowerDamage { .. }
