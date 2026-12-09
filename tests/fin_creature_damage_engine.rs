@@ -346,12 +346,12 @@ fn creature_group_uses_separate_live_sources_against_a_planeswalker_or_battle() 
         ),
         ..CardRules::EMPTY
     };
-    let _scope = fixture_rules::activate(&[(card("Opt"), &GROUP), (card("Consider"), &BATTLE)]);
+    let _scope = fixture_rules::activate(&[(card("Opt"), &GROUP), (card("Divination"), &BATTLE)]);
     let player = Player::P0;
 
     for (spell_name, recipient_name, counter) in [
         ("Opt", "Ajani, Caller of the Pride", CounterKind::Loyalty),
-        ("Consider", "@fixture/siege-front", CounterKind::Defense),
+        ("Divination", "@fixture/siege-front", CounterKind::Defense),
     ] {
         let mut game = scenario(player);
         let spell = put(&mut game, player, spell_name, Zone::Hand);
