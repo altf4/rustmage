@@ -360,7 +360,9 @@ impl Game {
         };
         let returning: Vec<_> = link
             .cards()
-            .filter(|&card| card.zone == Zone::Graveyard && self.can_follow_return(card))
+            .filter(|&card| {
+                matches!(card.zone, Zone::Graveyard | Zone::Exile) && self.can_follow_return(card)
+            })
             .map(|card| card.object.card)
             .collect();
         let events = self.move_objects_raw(&returning, Zone::Hand);

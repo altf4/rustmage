@@ -497,6 +497,12 @@ impl Game {
             let ability = grant.granting_card.triggers()[usize::from(grant.ability)];
             let return_death = match ability.condition.event() {
                 TriggerCondition::SelfLeaves => None,
+                TriggerCondition::BattlefieldDeparture(rule)
+                    if rule.subject == crate::cards::DepartureSubject::SelfOnly
+                        && rule.matches(&event.before, event) =>
+                {
+                    None
+                }
                 TriggerCondition::SelfDies if event.destination == Zone::Graveyard => None,
                 TriggerCondition::ReturnDeath(filter)
                     if event.destination == Zone::Graveyard

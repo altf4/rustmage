@@ -41,7 +41,7 @@ impl DepartureRule {
         }
     }
 
-    fn matches(self, source: &ObjectView, event: &ZoneChange) -> bool {
+    pub(super) fn matches(self, source: &ObjectView, event: &ZoneChange) -> bool {
         if !self.destinations.is_empty() && !self.destinations.contains(&event.destination) {
             return false;
         }
