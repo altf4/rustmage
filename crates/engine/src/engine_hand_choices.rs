@@ -599,13 +599,13 @@ impl Game {
             .objects
             .iter()
             .enumerate()
-            .filter_map(|(id, object)| {
-                (object.zone == Zone::Graveyard
+            .filter(|&(id, object)| {
+                object.zone == Zone::Graveyard
                     && Some(object.owner) == interaction.victim
                     && object.is_card()
-                    && self.current_kinds(id as CardId) & kinds != 0)
-                    .then(|| self.object_ref(id as CardId))
+                    && self.current_kinds(id as CardId) & kinds != 0
             })
+            .map(|(id, _)| self.object_ref(id as CardId))
             .collect();
         !interaction.candidates.is_empty()
     }

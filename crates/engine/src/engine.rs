@@ -7234,24 +7234,28 @@ impl Game {
                             }
                         }
                     }
-                    if !casting_prohibited && !obj.is_token() && !obj.card.is_land() {
-                        if free_hand_cast && obj.zone == Zone::Hand && obj.is_card() {
-                            for face in CastFace::choices(obj.card) {
-                                for flash_surcharge in [false, true] {
-                                    if self.permitted_cast_available(
-                                        actor,
-                                        card,
-                                        CastMethod::Free,
-                                        face,
-                                        sorcery,
-                                        flash_surcharge,
-                                    ) && emit(Action::AnnounceFree {
-                                        card,
-                                        face,
-                                        flash_surcharge,
-                                    }) {
-                                        return true;
-                                    }
+                    if !casting_prohibited
+                        && !obj.is_token()
+                        && !obj.card.is_land()
+                        && free_hand_cast
+                        && obj.zone == Zone::Hand
+                        && obj.is_card()
+                    {
+                        for face in CastFace::choices(obj.card) {
+                            for flash_surcharge in [false, true] {
+                                if self.permitted_cast_available(
+                                    actor,
+                                    card,
+                                    CastMethod::Free,
+                                    face,
+                                    sorcery,
+                                    flash_surcharge,
+                                ) && emit(Action::AnnounceFree {
+                                    card,
+                                    face,
+                                    flash_surcharge,
+                                }) {
+                                    return true;
                                 }
                             }
                         }
