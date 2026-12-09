@@ -111,6 +111,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::SearchScaled { maximum: value, .. }
             | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
             | Instruction::SetCreatureForm { base: value, .. }
+            | Instruction::ScryScaled(value)
             | Instruction::AnimateTargetsScaled { size: value, .. }
             | Instruction::MoveCountersFromSource { amount: value, .. }
             | Instruction::RevealTargetHandSubsetDiscard(value)

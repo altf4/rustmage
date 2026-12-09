@@ -331,6 +331,9 @@ impl Game {
             EntryPredicate::CreatureWithCounter(kind) => {
                 entered.is_creature() && entered.counters.get(kind) != 0
             }
+            EntryPredicate::CreaturePowerEqualsToughness => {
+                entered.is_creature() && entered.toughness == entered.power
+            }
             EntryPredicate::CreatureToughnessGreaterThanPower => {
                 entered.is_creature() && entered.toughness > entered.power
             }

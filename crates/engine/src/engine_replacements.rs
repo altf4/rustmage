@@ -128,6 +128,7 @@ pub enum CreatureDamageShieldScope {
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
     ControlledCreaturesFromColors(u8),
+    CombatSourcesWithPowerAtMost(i128),
 }
 impl CreatureDamageShieldScope {
     fn is_default(&self) -> bool {
@@ -1902,6 +1903,23 @@ impl Game {
                         self.damage_prevention_allowed(event)
                             && matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source)
                     }
+                    ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus {
+                        colors,
+                        kinds,
+                        ..
+                    } => {
+                        event.source.controller == object.controller
+                            && (event.source.facts.colors & colors != 0
+                                || event.source.facts.kinds & kinds != 0)
+                            && self.damage_recipient_controller(event) != object.controller
+                    }
+                    ReplacementSpec::PreventDamageToOtherAttackingSubtype(subtype) => {
+                        self.damage_prevention_allowed(event)
+                            && matches!(event.target, Target::Card(target)
+                                if target != id && self.state.objects[target as usize].controller == object.controller
+                                    && ability_world::CharacteristicWorld::attacking(self, target)
+                                    && self.has_subtype(target, subtype))
+                    }
                     ReplacementSpec::PreventOtherCreatureNoncombatDamage => {
                         !event.combat
                             && self.damage_prevention_allowed(event)
@@ -2033,6 +2051,10 @@ impl Game {
                         CreatureDamageShieldScope::ControlledCreaturesFromColors(colors) => (
                             controlled_creature && event.source.facts.colors & colors != 0,
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (
+                            event.combat && creature_source && event.source.facts.power <= maximum,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures => (
                             creature_source
@@ -2167,6 +2189,7 @@ impl Game {
             ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(amount)
             | ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
             | ReplacementSpec::ControlledSubtypeDamagePlus { amount, .. }
+            | ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus { amount, .. }
             | ReplacementSpec::ConditionalNoncombatDamageToOpponentPlus { amount, .. }
             | ReplacementSpec::ConditionalControlledDamageToOpponentPlus { amount, .. } => {
                 event.amount = event
@@ -2238,6 +2261,7 @@ impl Game {
                 );
             }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
+            | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelf => event.amount = 0,
             _ => unreachable!(),
         }

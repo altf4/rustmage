@@ -2462,6 +2462,13 @@ pub struct MilledSelectionSpec {
 pub enum RecoveryFilter {
     Permanent,
     Land,
+    Kinds(u16),
+    ExcludingKinds(u16),
+    SubtypeOrKindsAtMost {
+        subtype: &'static str,
+        kinds: u16,
+        maximum: u64,
+    },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl RecoveryFilter {
@@ -2471,6 +2478,16 @@ impl RecoveryFilter {
                 card.is_land() || card.is_creature() || card.kind_mask() & (16 | 32 | 64) != 0
             }
             Self::Land => card.is_land(),
+            Self::Kinds(mask) => card.kind_mask() & mask != 0,
+            Self::ExcludingKinds(mask) => card.kind_mask() & mask == 0,
+            Self::SubtypeOrKindsAtMost {
+                subtype,
+                kinds,
+                maximum,
+            } => {
+                card.has_subtype(subtype)
+                    || (card.kind_mask() & kinds != 0 && card.fixed_mana_value() <= maximum)
+            }
         }
     }
 }
@@ -3377,6 +3394,8 @@ pub enum Instruction {
     PreventPlayerDamageThisTurn,
     /// Prevent damage to creatures the resolving effect's controller controls this turn.
     PreventControlledCreatureDamageThisTurn,
+    /// Prevent combat damage dealt by creatures at or below this power until cleanup.
+    PreventCombatDamageFromPowerAtMostThisTurn(i128),
     /// Prevent damage from sources of any listed color to currently controlled creatures.
     PreventControlledCreatureDamageFromColorsThisTurn(u8),
     /// Prevent creature damage to the controller and their current creatures this turn.
@@ -5398,6 +5417,7 @@ pub enum Instruction {
     },
     Surveil(u16),
     SurveilScaled(AmountValue),
+    ScryScaled(AmountValue),
     /// Surveil and remember how many of the looked cards were put back on top.
     SurveilRememberTop(u16),
     /// Return a surveilled card that meets the life gained threshold after movement.
@@ -7645,6 +7665,15 @@ pub enum ReplacementSpec {
     RedirectControllerDamageToEnchantedCreature,
     HealPreviousDamageToSelf,
     PreventOtherCreatureNoncombatDamage,
+    /// Prevent damage to other attacking permanents of this subtype you control.
+    PreventDamageToOtherAttackingSubtype(&'static str),
+    /// Increase damage from a controlled source with a matching color or kind
+    /// when the recipient is an opponent or a permanent an opponent controls.
+    ControlledColorOrKindDamageToOpponentPlus {
+        colors: u8,
+        kinds: u16,
+        amount: u16,
+    },
     PreventAllDamageToSelf,
     /// Prevent damage to this exact source and create the reflexive trigger if successful.
     PreventSelfDamageWithReflexive {
@@ -8802,6 +8831,7 @@ pub enum EntryPredicate {
     CreatureWithKeyword(Keywords),
     CreatureWithCounter(CounterKind),
     CreatureToughnessGreaterThanPower,
+    CreaturePowerEqualsToughness,
     SourceChosenCreatureType,
     SourceOrSubtypeAny(&'static [&'static str]),
     /// A predicate on each actual entrant, distinct from batch token-entry events.
@@ -10406,6 +10436,7 @@ pub enum EntryTapped {
     UnlessLowLife,
     UnlessPlaneswalker,
     UnlessControlsSubtype(&'static str),
+    UnlessControlsLegendaryCreatureOfColor(ChoiceColor),
     PayLife(u32),
     UnlessBehold(&'static str),
     ChosenXAtMost(u32),

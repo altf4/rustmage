@@ -7136,6 +7136,11 @@ impl Game {
                 Instruction::PreventPlayerDamageThisTurn => {
                     self.prevent_player_damage_this_turn(&item)
                 }
+                Instruction::PreventCombatDamageFromPowerAtMostThisTurn(maximum) => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum),
+                    ),
                 Instruction::PreventControlledCreatureDamageThisTurn => self
                     .prevent_creature_damage_this_turn(
                         &item,
@@ -11799,12 +11804,15 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::Scry(_) | Instruction::Surveil(_) | Instruction::SurveilScaled(_) => {
+                Instruction::Scry(_)
+                | Instruction::ScryScaled(_)
+                | Instruction::Surveil(_)
+                | Instruction::SurveilScaled(_) => {
                     let amount = match instruction {
                         Instruction::Scry(amount) | Instruction::Surveil(amount) => {
                             usize::from(amount)
                         }
-                        Instruction::SurveilScaled(value) => {
+                        Instruction::SurveilScaled(value) | Instruction::ScryScaled(value) => {
                             usize::try_from(self.item_amount(value, &item)).unwrap_or(usize::MAX)
                         }
                         _ => unreachable!("scry or surveil amount"),
@@ -11812,7 +11820,10 @@ impl Game {
                     if self.start_library_arrangement(
                         item.controller,
                         amount,
-                        !matches!(instruction, Instruction::Scry(_)),
+                        matches!(
+                            instruction,
+                            Instruction::Surveil(_) | Instruction::SurveilScaled(_)
+                        ),
                     ) {
                         return;
                     }

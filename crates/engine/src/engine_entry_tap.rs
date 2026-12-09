@@ -38,6 +38,20 @@ pub struct EntryTapView {
     pub tapped: bool,
     pub effects: Vec<EntryTapEffect>,
 }
+pub(super) fn qualifying_legendary_creature<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    controller: Player,
+    color: crate::cards::ChoiceColor,
+) -> bool {
+    let object = world.object(id);
+    object.controller == controller
+        && object.zone == Zone::Battlefield
+        && world.kinds(id) & 1 != 0
+        && world.legendary(id)
+        && world.colors(id) & (1 << color.index()) != 0
+}
+
 pub(super) fn subtype_entry_tap_provider<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,

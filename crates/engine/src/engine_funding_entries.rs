@@ -963,6 +963,10 @@ impl FundingState<'_> {
                             || self.subtypes(r.id).has(r.object.card, second))
                 })
             }
+            EntryTapped::UnlessControlsLegendaryCreatureOfColor(color) => !self
+                .resources
+                .iter()
+                .any(|r| entry_tap::qualifying_legendary_creature(self, r.id, owner, color)),
             EntryTapped::UnlessControlsSubtype(subtype) => !self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
                     && r.object.controller == owner

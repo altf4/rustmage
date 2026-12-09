@@ -123,6 +123,10 @@ name = "blb_scenarios"
 path = "tests/suite_blb_scenarios.rs"
 
 [[test]]
+name = "bro_scenarios"
+path = "tests/suite_bro_scenarios.rs"
+
+[[test]]
 name = "bug_regressions"
 path = "tests/suite_bug_regressions.rs"
 
