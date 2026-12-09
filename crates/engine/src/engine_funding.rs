@@ -1,7 +1,6 @@
-//! Exact reachability for the admitted pure mana sources; no game-state clones,
-//! heuristics that discard legal plans, or mutation during action generation.
+//! Exact reachability for mana sources. Pure production uses compact cost worlds.
 use super::*;
-use crate::cards::{ManaCounterFollowup, ReplacementFilter, StaticAbilityFragment};
+use crate::cards::{ManaFollowup, ReplacementFilter, StaticAbilityFragment};
 use ability_world::CharacteristicWorld;
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -9,6 +8,8 @@ use std::rc::Rc;
 #[doc(hidden)]
 #[path = "engine_cast_cost_planning.rs"]
 pub mod cast_cost_planning;
+#[path = "engine_funding_damage.rs"]
+mod funding_damage;
 use cast_cost_planning::CostContext;
 #[doc(hidden)]
 #[path = "engine_funding_entries.rs"]
@@ -522,6 +523,7 @@ struct ResourceKey {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Hash, PartialEq, Eq)]
 struct EntryFundingKey {
+    remaining_damage_shields: Vec<u64>,
     copy_origins: Vec<(ObjectRef, Option<u64>)>,
     manifested: Vec<(ObjectRef, Card)>,
     order: Vec<ObjectRef>,
@@ -3325,17 +3327,20 @@ impl<'g> FundingState<'g> {
             self.project_mana_color_change(output, production);
         }
     }
-    fn visit_mana_counter_followup(
+    fn visit_mana_followup(
         mut self,
-        followup: Option<(ObjectRef, ManaCounterFollowup)>,
+        followup: Option<(ObjectRef, ManaFollowup)>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         match followup {
-            Some((source, ManaCounterFollowup::RemoveTime)) => {
+            Some((source, ManaFollowup::DamageController(amount))) => {
+                self.visit_mana_damage(source, amount, emit)
+            }
+            Some((source, ManaFollowup::RemoveTime)) => {
                 self.project_mana_time_removal(source);
                 emit(&self)
             }
-            Some((source, ManaCounterFollowup::Place { kind, amount })) => self
+            Some((source, ManaFollowup::Place { kind, amount })) => self
                 .visit_mana_source_counter_placement(
                     source,
                     Some((kind, u64::from(amount))),
@@ -3403,7 +3408,7 @@ impl<'g> FundingState<'g> {
         &self,
         step: &FundingMove,
         tap_bonus: &mana_tap_bonus::ManaTapReceipt,
-        followup: Option<(ObjectRef, ManaCounterFollowup)>,
+        followup: Option<(ObjectRef, ManaFollowup)>,
         goal: Option<&FundingGoal>,
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
@@ -3417,7 +3422,7 @@ impl<'g> FundingState<'g> {
                 }
                 let mut next = self.clone();
                 next.add_funding_output(step, bonus, replaced);
-                next.visit_mana_counter_followup(followup, emit)
+                next.visit_mana_followup(followup, emit)
             })
         };
         if let Some(output) = &step.output {
@@ -3772,6 +3777,11 @@ impl<'g> FundingState<'g> {
             controlled_creature_deaths: self.controlled_creatures_died,
             non_zombie_creature_died: self.non_zombie_creature_died,
             entries: self.entry_projection.as_ref().map(|p| EntryFundingKey {
+                remaining_damage_shields: p
+                    .roles
+                    .source_prevention
+                    .as_ref()
+                    .map_or_else(Vec::new, |s| s.shield_ids()),
                 copy_origins: p.copy_origins.clone(),
                 manifested: p.manifested.clone(),
                 order: p.order.clone(),
@@ -4830,8 +4840,11 @@ impl<'g> FundingState<'g> {
                     .any(|(_, ability, _, _, _)| {
                         (!object.tapped || !ability.cost.tap)
                             && matches!(
-                                ability.mana_counter_followup(),
-                                Some(ManaCounterFollowup::Place { amount, .. }) if amount != 0
+                                ability.mana_followup(),
+                                Some(
+                                    ManaFollowup::Place { amount: 1.., .. }
+                                        | ManaFollowup::DamageController(_)
+                                )
                             )
                     })
         }) {
@@ -8369,11 +8382,11 @@ impl FundingState<'_> {
                     (StackKind::ActivatedAbility { ability }, Some(source)) => source
                         .card
                         .activation(ability)
-                        .mana_counter_followup()
+                        .mana_followup()
                         .map(|followup| (source.object, followup)),
                     _ => None,
                 };
-                next.visit_mana_counter_followup(followup, emit)
+                next.visit_mana_followup(followup, emit)
             })
         };
         if let Some(output) = &a.mana_output {

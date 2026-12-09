@@ -2383,6 +2383,23 @@ impl Game {
         } else {
             ResumeMode::Pending
         };
+        self.stage_damage_in_mode(events, remembering, resume);
+    }
+
+    pub(super) fn apply_mana_damage(&mut self, event: DamageEvent) {
+        if self.damage_replacement_candidates_exist(&[event]) {
+            self.stage_damage_in_mode(&[event], None, ResumeMode::ManaEffects);
+        } else {
+            self.commit_damage_batch(&[event], None);
+        }
+    }
+
+    fn stage_damage_in_mode(
+        &mut self,
+        events: &[DamageEvent],
+        remembering: Option<u64>,
+        resume: ResumeMode,
+    ) {
         let state = self.state.replacements.get_or_insert_with(|| {
             Box::new(ReplacementState {
                 work: VecDeque::new(),

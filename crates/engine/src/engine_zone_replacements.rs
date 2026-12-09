@@ -628,6 +628,88 @@ impl Game {
             }),
         }
     }
+    /// Explore ordered replacement choices for a cold funding projection.
+    /// Each prefix restarts from the same pre-event world, just as a live action does.
+    pub(super) fn visit_projected_event(
+        &self,
+        apply: &dyn Fn(&mut Game),
+        emit: &mut dyn FnMut(&Game) -> bool,
+    ) -> bool {
+        let mut pending = vec![Vec::<Pick>::new()];
+        while let Some(picks) = pending.pop() {
+            let mut branch = self.clone();
+            if !picks.is_empty() {
+                let base = Base {
+                    state: Box::new(self.state.clone()),
+                    bytes: 0,
+                    actor: self.state.active,
+                    action: Action::Pass,
+                    picks: picks.clone().into(),
+                };
+                branch.state.zone_rules.get_or_insert_default().replay =
+                    Some(Box::new(Replay { base, next: 0 }));
+            }
+            let attempt =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| apply(&mut branch)));
+            match attempt {
+                Ok(()) => {
+                    if let Some(rules) = branch.state.zone_rules.as_mut() {
+                        rules.replay = None;
+                    }
+                    if emit(&branch) {
+                        return true;
+                    }
+                }
+                Err(payload) => {
+                    let request = match payload.downcast::<Request>() {
+                        Ok(request) => *request,
+                        Err(other) => std::panic::resume_unwind(other),
+                    };
+                    let mut add = |pick| {
+                        let mut next = picks.clone();
+                        next.push(pick);
+                        pending.push(next);
+                    };
+                    match request {
+                        Request::LifeGain(r) => {
+                            for effect in r.effects {
+                                add(Pick::LifeGain {
+                                    player: r.player,
+                                    amount: r.amount,
+                                    source: effect.source,
+                                    ability: effect.ability,
+                                });
+                            }
+                        }
+                        Request::Zone(r) => {
+                            for effect in r.view.choices {
+                                add(Pick::Zone(ZonePick {
+                                    object: r.object,
+                                    requested: r.requested,
+                                    effect,
+                                    player: r.affected,
+                                    public: r.public,
+                                }));
+                            }
+                        }
+                        Request::MeldOrder(r) => {
+                            for first in r.components {
+                                add(Pick::MeldOrder {
+                                    permanent: r.permanent,
+                                    destination: r.destination,
+                                    first,
+                                });
+                            }
+                        }
+                        Request::ManaExpiry { .. } => {
+                            unreachable!("damage does not empty mana pools")
+                        }
+                    }
+                }
+            }
+        }
+        false
+    }
     fn next_ordered_pick(&mut self) -> Option<Pick> {
         let replay = self.state.zone_rules.as_mut()?.replay.as_mut()?;
         let pick = *replay.base.picks.get(replay.next)?;

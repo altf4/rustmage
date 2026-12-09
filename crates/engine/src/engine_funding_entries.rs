@@ -2933,7 +2933,7 @@ impl<'g> FundingState<'g> {
             return false;
         }
         let counter_followup = definition.and_then(|(definition, index)| {
-            let followup = definition.activation(index).mana_counter_followup()?;
+            let followup = definition.activation(index).mana_followup()?;
             let source = step.output.as_ref().map_or_else(
                 || self.reference(self.resources[step.resource].id),
                 |output| output.instance.source,
@@ -2973,7 +2973,7 @@ impl<'g> FundingState<'g> {
                 && next.completed_mana_fits(replaced, bonus.total)
             {
                 next.add_funding_output(step, &bonus, replaced);
-                return next.visit_mana_counter_followup(counter_followup, emit);
+                return next.visit_mana_followup(counter_followup, emit);
             }
             return next.visit_output(step, &receipt, counter_followup, goal, emit);
         }

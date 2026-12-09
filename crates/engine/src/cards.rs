@@ -10127,16 +10127,21 @@ pub struct ActivatedAbility {
     pub once_per_turn: bool,
 }
 
-/// Immediate counter work after a mana ability's production.
+/// Immediate effects after a mana ability produces mana.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum ManaCounterFollowup {
+pub(crate) enum ManaFollowup {
+    DamageController(i32),
     RemoveTime,
     Place { kind: CounterKind, amount: u32 },
 }
-impl ManaCounterFollowup {
+impl ManaFollowup {
     pub(crate) fn from_program(program: &[Instruction]) -> Option<Self> {
         match program {
+            [
+                Instruction::AddMana(_),
+                Instruction::DamagePlayers(PlayerSet::Controller, amount),
+            ] if *amount > 0 => Some(Self::DamageController(*amount)),
             [
                 Instruction::AddMana(production),
                 Instruction::RemoveSourceCounterIfAny {
@@ -10286,12 +10291,12 @@ impl ActivatedAbility {
             .strip_prefix(&[Instruction::ExertCost])
             .unwrap_or(program)
     }
-    pub(crate) fn mana_counter_followup(&self) -> Option<ManaCounterFollowup> {
-        ManaCounterFollowup::from_program(self.mana_program())
+    pub(crate) fn mana_followup(&self) -> Option<ManaFollowup> {
+        ManaFollowup::from_program(self.mana_program())
     }
     /// A Time counter is removed after production if the same permanent is still present.
     pub(crate) fn mana_removes_time_counter(&self) -> bool {
-        self.mana_counter_followup() == Some(ManaCounterFollowup::RemoveTime)
+        self.mana_followup() == Some(ManaFollowup::RemoveTime)
     }
     pub(crate) fn mana_production(&self) -> Option<ManaProduction> {
         // Moving a card into a library as a cost makes this a stack ability (CR 605.1a).
@@ -10305,7 +10310,7 @@ impl ActivatedAbility {
                 Instruction::Reflexive { .. } | Instruction::CopyNextInstantSorcery { .. },
             ] if !self.targets.has_targets() => Some(*production),
             [Instruction::AddMana(production), _]
-                if !self.targets.has_targets() && self.mana_counter_followup().is_some() =>
+                if !self.targets.has_targets() && self.mana_followup().is_some() =>
             {
                 Some(*production)
             }

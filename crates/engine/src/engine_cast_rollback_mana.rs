@@ -61,6 +61,7 @@ pub(super) struct ManaEvent {
     pub recolor: Option<u8>,
     /// The source actually lost a Time counter after this mana was produced.
     pub time_removal: Option<ObjectRef>,
+    pub damage: Option<Box<(DamageEvent, Vec<Action>)>>,
     pub quality: Option<mana_lots::Quality>,
     pub spent_lots: Vec<(mana_lots::Quality, Mana)>,
     /// Fully replaced, ordered activation-cost placements from the actual event.
@@ -81,6 +82,10 @@ pub(super) struct ManaEvent {
 impl ManaEvent {
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self.damage.as_ref().map_or(0, |receipt| {
+                std::mem::size_of_val(receipt.as_ref())
+                    + receipt.1.len() * std::mem::size_of::<Action>()
+            })
             + self
                 .entries
                 .iter()
@@ -647,6 +652,25 @@ impl Game {
             .is_some_and(|source| !self.remove_mana_time_counter(source))
         {
             return false;
+        }
+        if let Some(receipt) = event.damage.as_deref() {
+            self.apply_mana_damage(receipt.0);
+            let mut choices = receipt.1.iter();
+            while self.advance_replacements(false) {
+                let Some(action) = choices.next() else {
+                    return false;
+                };
+                if !self.visit_actions(|offered| &offered == action) {
+                    return false;
+                }
+                let Some(actor) = self.actor() else {
+                    return false;
+                };
+                self.apply_legal(actor, action.clone());
+            }
+            if choices.next().is_some() {
+                return false;
+            }
         }
         if let Some(placement) = event.counter_effect.as_deref()
             && !self.apply_frozen_mana_counter_placements(

@@ -14,6 +14,7 @@ mod bro_exiled_piles_engine;
 mod bro_graveyard_activation_engine;
 mod bro_library_engine;
 mod bro_loyalty_allowance_engine;
+mod bro_mana_damage_engine;
 mod bro_meld_engine;
 mod bro_named_search_engine;
 mod bro_prototype_engine;
