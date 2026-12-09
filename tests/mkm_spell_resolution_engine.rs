@@ -38,7 +38,10 @@ const FORK: Instruction = Instruction::CopyTargetSpell {
     retarget: true,
     exceptions: CopyExceptions::NONE,
 };
-const CREATURE_COPY: Instruction = Instruction::CreateCopiesOfEachTarget(AmountValue::Fixed(1));
+const CREATURE_COPY: Instruction = Instruction::CreateCopyToken {
+    subject: Subject::Targets,
+    amount: 1,
+};
 const GRAVEYARD_MODES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -57,7 +60,7 @@ const GRAVEYARD_MODES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::Spell),
                 TargetSpec::one(TargetRule::Creature),
             ]),
-            program: &[FORK, CREATURE_COPY],
+            program: &[FORK, Instruction::SelectGroup(1), CREATURE_COPY],
         },
     ]),
     extras: &CardExtras {
@@ -151,6 +154,9 @@ fn opponent_graveyard_modes_lock_at_cast_and_the_spell_remains_a_legal_copy_targ
     );
     act(&mut game, target(creature));
     pay(&mut game);
+    let modal = game.state.stack.last().unwrap();
+    assert_eq!(modal.mode, Some(2));
+    assert_eq!(modal.targets.len(), 2);
     game.move_object(eighth, Zone::Exile);
 
     if game.actor() != Some(p.other()) {
@@ -167,6 +173,15 @@ fn opponent_graveyard_modes_lock_at_cast_and_the_spell_remains_a_legal_copy_targ
         act(&mut game, Action::Pass);
     }
     assert!(matches!(game.state.pending, Pending::Retarget { .. }));
+    let resolution = game.state.resolving.as_ref().unwrap();
+    assert_eq!(
+        resolution.item.targets.len(),
+        2,
+        "resolution pc {} program {:?} targets {:?}",
+        resolution.pc,
+        resolution.program,
+        resolution.item.targets,
+    );
     act(&mut game, Action::FinishStackTargets);
     settle(&mut game);
     assert_eq!(copies(&game, p, "Bear Cub").len(), 1);

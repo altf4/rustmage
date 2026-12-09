@@ -694,13 +694,12 @@ fn actual_damaged_player_binds_planeswalker_controller_or_battle_protector() {
     let opponent = player.other();
     let mut game = scenario(player);
     let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
-    let [walker, wrong_walker] = [opponent, player].map(|controller| {
-        let id = put(
-            &mut game,
-            controller,
-            "Ajani, Caller of the Pride",
-            Zone::Battlefield,
-        );
+    let [walker, wrong_walker] = [
+        (opponent, "Ajani, Caller of the Pride"),
+        (player, "Chandra, Flameshaper"),
+    ]
+    .map(|(controller, name)| {
+        let id = put(&mut game, controller, name, Zone::Battlefield);
         game.add_counter(id, CounterKind::Loyalty, 5);
         id
     });
