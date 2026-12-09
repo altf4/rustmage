@@ -394,6 +394,7 @@ pub enum StaticAbilityFragment {
     /// This controller’s nontoken artifacts are also lands.
     ControlledNontokenArtifactsAreLands,
     NonbasicLandsEnterTapped,
+    OpponentNonbasicLandsEnterTapped,
     /// Set all nonbasic land subtypes while the source has the specified counter.
     NonbasicLandTypeWhileCounter {
         kind: BasicLandType,

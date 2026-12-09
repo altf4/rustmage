@@ -464,6 +464,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                             | crate::cards::StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped
+                            | crate::cards::StaticAbilityFragment::OpponentNonbasicLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::CreaturesEnterTappedExceptSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledNonlandAllColors
                             | crate::cards::StaticAbilityFragment::SpellImprovise(_)

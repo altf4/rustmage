@@ -85,16 +85,21 @@ pub(super) fn external_tap_provider<W: ability_world::CharacteristicWorld + ?Siz
             && world.fragment_available(id, |fragment| {
                 matches!(fragment, StaticAbilityFragment::OpponentEntryTapped(..))
             }))
-            || (kinds & 2 != 0
-                && !basic
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::NonbasicLandsEnterTapped)
-                    })
-                })
-                && world.fragment_available(id, |fragment| {
-                    matches!(fragment, StaticAbilityFragment::NonbasicLandsEnterTapped)
-                })))
+            || (kinds & 2 != 0 && !basic && {
+                let applies = |fragment: &StaticAbilityFragment| match fragment {
+                    StaticAbilityFragment::NonbasicLandsEnterTapped => true,
+                    StaticAbilityFragment::OpponentNonbasicLandsEnterTapped => {
+                        source.controller != controller
+                    }
+                    _ => false,
+                };
+                source
+                    .card
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| group.fragments.iter().any(applies))
+                    && world.fragment_available(id, applies)
+            }))
 }
 
 /// An entry replacement observes the current attacking creatures and the

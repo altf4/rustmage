@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const RETURN: CardRules = CardRules {
@@ -30,6 +30,45 @@ const RETURN: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+
+const TAP_OPPOSING_ENTRY: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::OpponentEntryTapped(0, 1),
+            StaticAbilityFragment::OpponentNonbasicLandsEnterTapped,
+        ],
+    }],
+    extras: &CardExtras {
+        opponent_entry_tapped: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opposing_creatures_and_nonbasic_lands_enter_tapped_but_ordinary_basics_do_not() {
+    let provider = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &TAP_OPPOSING_ENTRY)]);
+    let p = Player::P0;
+    for entrant in [p, p.other()] {
+        let mut game = scenario(entrant);
+        spawn(&mut game, p, provider, Zone::Battlefield);
+        let basic = put(&mut game, entrant, "Island", Zone::Hand);
+        let nonbasic = put(&mut game, entrant, "Botanical Sanctum", Zone::Hand);
+        let creature = put(&mut game, entrant, "Grizzly Bears", Zone::Hand);
+        let mut nonbasic_branch = game.clone();
+        act(&mut game, Action::PlayLand { card: basic });
+        assert!(!game.object_view(basic).tapped);
+        act(&mut nonbasic_branch, Action::PlayLand { card: nonbasic });
+        assert_eq!(nonbasic_branch.object_view(nonbasic).tapped, entrant != p);
+        cast(&mut game, creature, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(creature).tapped, entrant != p);
+    }
+}
 
 struct ResetPrevention;
 
