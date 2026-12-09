@@ -1271,6 +1271,33 @@ impl Game {
         }));
         self.state.pending = Pending::ResolutionCasts { player };
     }
+
+    pub(super) fn offer_hand_free_cast_sharing_type(&mut self, item: &SpellView) -> bool {
+        self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+        let Some(event) = item.cast_event.as_deref() else {
+            return false;
+        };
+        self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .maximum_mana_value = Some(event.mana_value);
+        true
+    }
+
+    /// Apply any copiable type exceptions to the chosen face without looking up
+    /// the card's current zone or substituting the physical front face.
+    pub(super) fn spell_face_kinds(&self, object: ObjectRef, face: Card) -> u16 {
+        self.copy_recipe(object).map_or_else(
+            || face.kind_mask(),
+            |mut recipe| {
+                recipe.definition = face;
+                recipe.kinds()
+            },
+        )
+    }
+
     pub(super) fn offer_paid_graveyard_cast(
         &mut self,
         item: &SpellView,
@@ -1512,6 +1539,19 @@ impl Game {
         };
         let exact_paid_resolution_offer =
             matches!(instruction, Some(Instruction::CastOneOwnedLinkedPaid(_)));
+        let matching_types = if instruction == Some(Instruction::CastHandFreeSharingCastType) {
+            let Some(event) = self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|resolution| resolution.item.cast_event.as_deref())
+            else {
+                return false;
+            };
+            Some(event.kinds)
+        } else {
+            None
+        };
         let filter = match instruction {
             Some(
                 Instruction::CastFilteredHandFree(filter)
@@ -1599,6 +1639,8 @@ impl Game {
                 let definition = face.definition(physical);
                 let eligible = definition.is_some_and(|card| {
                     !card.is_land()
+                        && matching_types
+                            .is_none_or(|kinds| self.spell_face_kinds(object, card) & kinds != 0)
                         && (filter == CastFilter::Any || qualifies(card))
                         && (free.spell_kinds == 0
                             || card.kind_mask() & u16::from(free.spell_kinds) != 0)

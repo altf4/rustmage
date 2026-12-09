@@ -55,6 +55,204 @@ fn costs(g: &mut Game) {
     panic!("bounded payment");
 }
 
+const HAND_CAST_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::InstantSorceryOrdinal(1),
+            ordinal: None,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::CastHandFreeSharingCastType,
+            Instruction::IfOfferedCastCommitted { skip: 1 },
+            Instruction::CreateTokensWithTemporaryKeywords {
+                token: Card::DrakeToken,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::HASTE,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+const EMPTY_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    ..CardRules::EMPTY
+};
+
+const HAND_CAST_WITH_SACRIFICE: CardRules = CardRules {
+    extras: EXTRA.extras,
+    ..EMPTY_SPELL
+};
+
+fn cast_from_hand_while_resolving(g: &Game, id: CardId, face: CastFace) -> Action {
+    Action::CastFreeDuringResolution {
+        object: g.object_ref(id),
+        face,
+    }
+}
+
+fn fallback_drake(g: &Game) -> Option<CardId> {
+    g.state.objects.iter().enumerate().find_map(|(id, object)| {
+        (object.zone == Zone::Battlefield && object.card == Card::DrakeToken)
+            .then_some(id as CardId)
+    })
+}
+
+#[test]
+fn hand_cast_fallback_uses_frozen_types_and_exact_faces_after_a_counter() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &HAND_CAST_OBSERVER),
+        (card("Ashling's Command"), &EMPTY_SPELL),
+        (card("Grub's Command"), &EMPTY_SPELL),
+        (card("Think Twice"), &HAND_CAST_WITH_SACRIFICE),
+    ]);
+    let player = Player::P0;
+    let mut g = scenario(player);
+    put(&mut g, player, "Grizzly Bears", Zone::Battlefield);
+    let sacrifice = put(&mut g, player, "Bear Cub", Zone::Battlefield);
+    let original = put(&mut g, player, "Ashling's Command", Zone::Hand);
+    let equal = put(&mut g, player, "Grub's Command", Zone::Hand);
+    let share_kindred = put(&mut g, player, "Firdoch Core", Zone::Hand);
+    let wrong_type = put(&mut g, player, "Dragon Fodder", Zone::Hand);
+    let adventure = put(&mut g, player, "Frolicking Familiar", Zone::Hand);
+    let paid = put(&mut g, player, "Think Twice", Zone::Graveyard);
+    let stale = cast_from_hand_while_resolving(&g, paid, CastFace::Normal);
+    g.move_object(paid, Zone::Hand);
+    let outside = put(&mut g, player, "Opt", Zone::Exile);
+    let foreign = put(&mut g, player.other(), "Opt", Zone::Hand);
+    let counter = put(&mut g, player.other(), "Negate", Zone::Hand);
+    cast(&mut g, original, None);
+    ready(&mut g, |g| g.actor() == Some(player.other()));
+    cast(&mut g, counter, Some(Target::Spell(original)));
+    g.state.players[player.index()].mana = [0; 6];
+    ready(&mut g, |g| {
+        g.state.pending == Pending::ResolutionCasts { player }
+    });
+    assert_eq!(g.object_view(original).zone, Zone::Graveyard);
+    assert!(g.observe(player.other()).resolution_free_casts.is_none());
+    for rejected in [equal, wrong_type, adventure, outside, foreign] {
+        let action = cast_from_hand_while_resolving(&g, rejected, CastFace::Normal);
+        reject(&mut g, action);
+    }
+    reject(&mut g, stale);
+    let actions = g.legal_actions();
+    for (id, face) in [
+        (share_kindred, CastFace::Normal),
+        (adventure, CastFace::Adventure),
+    ] {
+        assert!(actions.contains(&cast_from_hand_while_resolving(&g, id, face)));
+    }
+    let mut declined = g.clone();
+    act(&mut declined, Action::FinishResolutionCasts);
+    drain(&mut declined);
+    let drake = fallback_drake(&declined).unwrap();
+    assert!(declined.keywords(drake).contains(Keywords::HASTE));
+    assert_eq!(declined.object_view(sacrifice).zone, Zone::Battlefield);
+    declined.finish_cleanup();
+    assert!(!declined.keywords(drake).contains(Keywords::HASTE));
+
+    let checkpoint = g.snapshot();
+    let accept = cast_from_hand_while_resolving(&g, paid, CastFace::Normal);
+    let index = actions.iter().position(|action| action == &accept).unwrap();
+    let mut indexed = g.clone();
+    indexed.apply_index(player, g.revision(), index).unwrap();
+    act(&mut g, accept);
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(indexed.snapshot(), checkpoint);
+    reject(&mut g, Action::FinishResolutionCasts);
+    let cost = g.object_ref(sacrifice);
+    for _ in 0..12 {
+        if g.state.announcing.is_none() {
+            break;
+        }
+        choose(&mut g, |action| {
+            matches!(
+                action,
+                Action::BeginOrderedCosts | Action::ChooseCastCost { .. } | Action::PayCosts { .. }
+            ) || *action == (Action::ChooseAdditionalCost { object: cost })
+        });
+    }
+    assert!(g.state.announcing.is_none());
+    assert_eq!(g.object_view(sacrifice).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(paid).zone, Zone::Stack);
+    assert_eq!(g.state.stack.last().unwrap().cast.unwrap().payment, [0; 6]);
+    assert_eq!(g.legal_actions(), [Action::FinishResolutionCasts]);
+    act(&mut g, Action::FinishResolutionCasts);
+    drain(&mut g);
+    assert!(fallback_drake(&g).is_none());
+}
+
+#[test]
+fn hand_cast_fallback_handles_an_unfundable_choice_and_earlier_cast_history() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &HAND_CAST_OBSERVER),
+        (card("Think Twice"), &HAND_CAST_WITH_SACRIFICE),
+    ]);
+    let player = Player::P1;
+    for earlier_cast in [false, true] {
+        let mut g = scenario(player);
+        if earlier_cast {
+            let first = put(&mut g, player, "Aetherize", Zone::Hand);
+            cast(&mut g, first, None);
+            drain(&mut g);
+        }
+        let observer = put(&mut g, player, "Grizzly Bears", Zone::Battlefield);
+        let spell = put(&mut g, player, "Aetherize", Zone::Hand);
+        let unpaid = put(&mut g, player, "Think Twice", Zone::Hand);
+        cast(&mut g, spell, None);
+        g.move_object(observer, Zone::Exile);
+        if earlier_cast {
+            drain(&mut g);
+            assert!(fallback_drake(&g).is_none());
+        } else {
+            ready(&mut g, |g| {
+                g.state.pending == Pending::ResolutionCasts { player }
+            });
+            assert_eq!(g.legal_actions(), [Action::FinishResolutionCasts]);
+            act(&mut g, Action::FinishResolutionCasts);
+            drain(&mut g);
+            assert!(fallback_drake(&g).is_some());
+        }
+        assert_eq!(g.object_view(unpaid).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn hand_cast_fallback_uses_announced_x_for_the_trigger_and_zero_for_the_free_spell() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &HAND_CAST_OBSERVER)]);
+    let player = Player::P0;
+    for x in [0, 2] {
+        let mut g = scenario(player);
+        put(&mut g, player, "Grizzly Bears", Zone::Battlefield);
+        let first = put(&mut g, player, "Finale of Revelation", Zone::Hand);
+        let second = put(&mut g, player, "Finale of Revelation", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card: first });
+        act(&mut g, Action::ChooseX { value: x });
+        pay(&mut g);
+        ready(&mut g, |g| {
+            g.state.pending == Pending::ResolutionCasts { player }
+        });
+        let choice = cast_from_hand_while_resolving(&g, second, CastFace::Normal);
+        if x == 0 {
+            reject(&mut g, choice);
+        } else {
+            act(&mut g, choice);
+            costs(&mut g);
+            let child = g.state.stack.last().unwrap();
+            assert_eq!(child.x, Some(0));
+            assert_eq!(child.cast.unwrap().payment, [0; 6]);
+            assert_eq!(g.object_view(second).zone, Zone::Stack);
+        }
+        act(&mut g, Action::FinishResolutionCasts);
+        drain(&mut g);
+        assert_eq!(fallback_drake(&g).is_some(), x == 0);
+    }
+}
+
 const QUALIFIED_LIBRARY_EXILES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

@@ -8633,6 +8633,7 @@ impl Game {
                             | Instruction::ExileTopMayCastPaidFrom(_)
                             | Instruction::ExileTargetCopyCastPaid
                             | Instruction::CastHandPermanentFreeUpTo(_)
+                            | Instruction::CastHandFreeSharingCastType
                     )
                 {
                     resolution.moved_count = Some(u64::from(

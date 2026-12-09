@@ -82,6 +82,9 @@ impl CastInfo {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct CastPaymentEvent {
     pub mana_value: u64,
+    /// Effective card types of the selected spell when its cast committed.
+    #[serde(skip)]
+    pub kinds: u16,
     pub stack_id: u64,
     pub object: ObjectRef,
     pub card: Card,
@@ -152,6 +155,7 @@ impl SpellView {
             .zip(self.source)
             .map(|(cast, source)| CastPaymentEvent {
                 mana_value: self.mana_value(),
+                kinds: source.facts.kinds,
                 stack_id: self.id,
                 object: source.object,
                 card: source.card,

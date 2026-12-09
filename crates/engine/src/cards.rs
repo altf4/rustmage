@@ -4658,6 +4658,9 @@ pub enum Instruction {
     CastHandFreeUpTo(AmountValue),
     /// Offer one eligible hand spell without paying its mana cost during resolution.
     CastFilteredHandFree(CastFilter),
+    /// Offer one free spell from hand sharing a type with the triggering cast
+    /// and with strictly lower mana value. Record whether the cast committed.
+    CastHandFreeSharingCastType,
     /// Privately look at the current top and offer its free cast once this turn.
     LookLibraryTopMayCastFreeOncePerTurn,
     /// Privately offer one immediate free permanent spell from hand up to this mana value.

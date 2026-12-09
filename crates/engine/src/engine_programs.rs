@@ -10,6 +10,7 @@ use crate::cards::{
 #[derive(Clone, Copy)]
 pub(super) struct SpellCastTraits {
     source: Option<CardId>,
+    kinds: u16,
     subtypes: GrantedSubtypes,
     keywords: Keywords,
     convoke: bool,
@@ -2185,7 +2186,7 @@ impl Game {
                         == 1
             }
             CastFilter::InstantSorceryOrdinal(wanted) => {
-                CastFilter::InstantSorcery.matches(card)
+                spell_traits.kinds & (4 | 8) != 0
                     && self.state.players[caster.index()].instant_sorcery_cast_this_turn == wanted
             }
             CastFilter::Colors { filter, mask } => {
@@ -2524,10 +2525,20 @@ impl Game {
             .and_then(|i| self.state.stack[i].cast)
             .map(|cast| (cast.origin, spell_owner == Some(caster)));
         let spell_source = stack.and_then(|i| self.state.stack[i].source.map(|source| source.id));
+        let cast_kinds = spell_source.map_or_else(
+            || card.kind_mask(),
+            |id| self.spell_face_kinds(self.object_ref(id), card),
+        );
+        if let Some(index) = stack
+            && let Some(source) = self.state.stack[index].source.as_mut()
+        {
+            source.facts.kinds = cast_kinds;
+        }
         let spell_subtypes =
             spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
         let spell_traits = SpellCastTraits {
             source: spell_source,
+            kinds: cast_kinds,
             subtypes: spell_subtypes,
             convoke: stack.map_or_else(
                 || card.has_convoke(),
@@ -2559,7 +2570,6 @@ impl Game {
             |id| ability_world::CharacteristicWorld::colors(self, id),
         );
         let player = &mut self.state.players[caster.index()];
-        let cast_kinds = card.kind_mask();
         let first_kinds = cast_kinds & !player.turn_facts.cast_card_kinds;
         player.turn_facts.cast_card_kinds |= cast_kinds;
         player.turn_facts.cast_spell_colors |= colors;
@@ -2570,7 +2580,7 @@ impl Game {
         let count = &mut player.spells_cast_this_turn;
         *count = count.checked_add(1).capacity("spell count exhausted");
         let ordinal = *count;
-        if CastFilter::InstantSorcery.matches(card) {
+        if cast_kinds & (4 | 8) != 0 {
             let count = &mut player.instant_sorcery_cast_this_turn;
             *count = count
                 .checked_add(1)
@@ -2772,6 +2782,7 @@ impl Game {
                                 matches!(
                                     instruction,
                                     Instruction::ChangeCastSpellTargets
+                                        | Instruction::CastHandFreeSharingCastType
                                         | Instruction::MarkCastDreamExile
                                         | Instruction::FlipCoinForCapturedSpell { .. }
                                         | Instruction::GainLifeScaled(_, AmountValue::SpellColors)
@@ -8132,6 +8143,11 @@ impl Game {
                 Instruction::CastFilteredHandFree(_) => {
                     self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
                     return;
+                }
+                Instruction::CastHandFreeSharingCastType => {
+                    if self.offer_hand_free_cast_sharing_type(&item) {
+                        return;
+                    }
                 }
                 Instruction::LookLibraryTopMayCastFreeOncePerTurn => {
                     if self.offer_library_top_free_once_per_turn(&item) {
