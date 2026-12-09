@@ -162,3 +162,48 @@ fn entry_history_damage_replacement_observer_excludes_the_closed_loop_proof() {
         }
     }
 }
+
+#[test]
+fn a_spell_that_gets_cheaper_after_artifact_entries_can_interrupt_a_cycle() {
+    use rustmage_core::cards::authored::{CardExtras, CardRules};
+    use rustmage_core::cards::*;
+
+    const REDUCTION: SpellReduction = SpellReduction {
+        source_only: true,
+        filter: CastFilter::Any,
+        amount: SpellReductionAmount::Stat {
+            value: StatValue::ArtifactEntriesThisTurn,
+            factor: 1,
+        },
+        turn: CostTurn::Any,
+        guard: StepGuard::Always,
+    };
+    const ESCAPE: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[]),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        }],
+        extras: &CardExtras {
+            cost_reductions: &[REDUCTION],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let disenchant = Card::from_name("Disenchant").unwrap();
+    let _scope = fixture_rules::activate(&[(disenchant, &ESCAPE)]);
+    let mut game = cycle();
+    let card = spawn(&mut game, Player::P0, disenchant, Zone::Hand);
+    game.state.players[0].mana = [1, 0, 0, 0, 0, 0];
+    for _ in 0..48 {
+        assert_eq!(game.outcome(), None);
+        if game.legal_actions().iter().any(|action| {
+            matches!(action, Action::AnnounceCast { card: found } | Action::Cast { card: found, .. } if *found == card)
+        }) {
+            return;
+        }
+        advance(&mut game, false);
+    }
+    panic!("artifact entries should make the escape spell payable");
+}

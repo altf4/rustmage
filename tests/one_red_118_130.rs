@@ -169,6 +169,21 @@ fn scamp_sacrifices_after_combat_and_uses_its_reprint_boost_at_death() {
     settle(&mut game);
     assert_eq!(stats(&game, scamp), (4, 2));
     assert_eq!(game.object_view(top).zone, Zone::Exile);
+    let mut next_turn = game.clone();
+    next_turn.finish_cleanup();
+    next_turn.finish_cleanup();
+    assert_eq!(next_turn.state.active, player);
+    next_turn.state.step = Step::Main1;
+    next_turn.state.priority = player;
+    let land = Action::PlayLand { card: top };
+    let mut expired = next_turn.clone();
+    expired.finish_cleanup();
+    expired.state.active = player;
+    expired.state.priority = player;
+    expired.state.step = Step::Main1;
+    reject(&mut expired, land.clone());
+    act(&mut next_turn, land);
+    assert_eq!(next_turn.object_view(top).zone, Zone::Battlefield);
     let source = game.damage_source(scamp);
     game.apply_damage_batch(&[DamageEvent {
         source,

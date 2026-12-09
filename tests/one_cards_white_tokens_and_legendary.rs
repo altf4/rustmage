@@ -195,6 +195,32 @@ fn fleshcutter_attacks_and_overseer_buffs_the_result_only_on_its_turn() {
         cast(&mut game, card, None);
         settle(&mut game);
     }
+
+    for (route, payment, life) in [
+        (ActivationCostRoute::Printed, [1, 0, 0, 0, 0, 3], 20),
+        (ActivationCostRoute::PhyrexianLife, [0, 0, 0, 0, 0, 3], 18),
+    ] {
+        let mut paid = game.clone();
+        paid.state.players[player.index()].mana = [1, 0, 0, 0, 0, 3];
+        announce(&mut paid, overseer, 0);
+        activation_route(&mut paid, player, route);
+        act(&mut paid, Action::PayCosts { payment });
+        assert_eq!(paid.state.players[player.index()].life, life);
+        assert!(tokens(&paid, MITE).is_empty());
+        settle(&mut paid);
+        let mites = tokens(&paid, MITE);
+        let [mite] = mites.as_slice() else {
+            panic!("Mite Overseer's activation creates one Mite");
+        };
+        let token = paid.object_view(*mite);
+        assert!(token.is_token());
+        assert_eq!(token.controller, player);
+        assert_eq!(token.kinds, 17);
+        assert_eq!(token.colors, 0);
+        assert_eq!(token.toxic, 1);
+        assert!(token.keywords.contains(Keywords::CANT_BLOCK));
+    }
+
     announce(&mut game, cutter, 0);
     target(&mut game, Target::Card(bear));
     pay(&mut game);

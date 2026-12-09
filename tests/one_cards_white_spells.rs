@@ -249,6 +249,20 @@ fn porcelain_and_devotion_qualify_toxic_and_dancer_qualifies_poison() {
     settle(&mut game);
     assert_eq!(stats(&game, chorus), (5, 5));
     reject(&mut game, activation(dancer, 1, 0));
+
+    let mut uncorrupted = game.clone();
+    uncorrupted.state.players[player.index()].mana = [1, 0, 0, 0, 0, 2];
+    reject(&mut uncorrupted, activation(dancer, 0, 0));
+    uncorrupted.state.players[player.index()].mana = [1, 0, 0, 0, 0, 3];
+    act(&mut uncorrupted, activation(dancer, 0, 0));
+    target(&mut uncorrupted, zealot);
+    pay(&mut uncorrupted);
+    assert!(uncorrupted.object_view(dancer).tapped);
+    assert!(!uncorrupted.object_view(zealot).tapped);
+    assert_eq!(uncorrupted.state.players[player.index()].mana, [0; 6]);
+    settle(&mut uncorrupted);
+    assert!(uncorrupted.object_view(zealot).tapped);
+
     game.state.players[opponent.index()].poison_counters = 3;
     game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 0];
     act(&mut game, activation(dancer, 1, 0));

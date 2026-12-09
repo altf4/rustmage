@@ -67,6 +67,20 @@ pub(super) struct TurnEventHistory {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TurnEventHistory {
+    pub(super) fn normalize_inert_artifact_entries(
+        before: Option<&Self>,
+        after: &mut Option<Arc<Self>>,
+    ) {
+        let Some(history) = after else {
+            return;
+        };
+        Arc::make_mut(history).zone_changes.artifact_entries =
+            before.map_or([0; 2], |history| history.zone_changes.artifact_entries);
+        if before.is_none() && **history == Self::default() {
+            *after = None;
+        }
+    }
+
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self
