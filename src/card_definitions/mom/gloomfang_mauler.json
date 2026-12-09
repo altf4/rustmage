@@ -4,7 +4,7 @@
   "oracle_id": "5437f560-7f61-4326-be8e-15d74bf4e6ec",
   "facts_sha256": "990a962f06eda6968a725d886d0dfc18f9b18ff6049131c15da306d87a7ef3c7",
   "physical_metadata_sha256": "dd6869a62ef9b56c6e4a2ec91b1830cf9a635c0644f5cea6811ae4e8879fc96c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GloomfangMauler.java",
   "java_sha256": "97702d6a1159e4aae143712ca5dfcf0d72293dc1e805b0730f38e76b79efc038",

@@ -4,7 +4,7 @@
   "oracle_id": "a984db23-40ea-428d-829f-e944267280f8",
   "facts_sha256": "7d4b1629e6df3908ba39b92c4f2fdbcd54e24fbc9d1d03487f419736fb4fb423",
   "physical_metadata_sha256": "a36c29cebb9c34d4dfb615bb07ea380989a1bb8e4cd2ccaf6818c1436321fc03",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaerieMastermind.java",
   "java_sha256": "6c21df0eeb9299ec3bc8e0a25e2be4eab69a62a71ca2dcb442773468f6bb9f44",

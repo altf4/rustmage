@@ -4,7 +4,7 @@
   "oracle_id": "896213bb-28a0-45a4-abbd-35af51f1d9aa",
   "facts_sha256": "1d7ea5d0b8638dd7f30cecfb99b2009908a7d5ea2cf02a819db6cac34fd2c1bc",
   "physical_metadata_sha256": "2854c3cf2712b895d8c94f73f47a92449bea2fd73da2aad188a23a3fa53cd63e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AttentiveSkywarden.java",
   "java_sha256": "c1d87d11ee4d4acf602ea02622373efe17a7820c4fb77f91e839dfddddef5611",

@@ -4,7 +4,7 @@
   "oracle_id": "89a59a6d-e9d4-405c-8518-4da86dae30d1",
   "facts_sha256": "6835d4ac9da883f4e815811e024cd73d0d2d4176a97a2212a46cb57ddb736498",
   "physical_metadata_sha256": "b2ddd9ae9d403df06336e5e7284534eb8067f47d910217177276fe5d7ea13013",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NornsInquisitor.java",
   "java_sha256": "9a625f163ecfe21dda21ccb0076c479c294d92524d1c4c83d89032f4324162f0",

@@ -4,7 +4,7 @@
   "oracle_id": "083ea8b0-ff2a-406e-90f1-668f33443747",
   "facts_sha256": "e753e7d83cc293b7beb9d697b91780a6d84674982dba5b285aa1647a63c466c3",
   "physical_metadata_sha256": "536fe0470b988f14c00954d2353e029adf5a149b6f6fffae7668acd0e2920d75",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IchorShade.java",
   "java_sha256": "a3b7edd72a6b973e77eb61fd5331db9ab998be71ab82cf10de9d22c9903282eb",

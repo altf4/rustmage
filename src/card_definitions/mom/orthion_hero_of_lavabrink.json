@@ -4,7 +4,7 @@
   "oracle_id": "31895957-5fa8-46dc-a76e-37bbdc6072ad",
   "facts_sha256": "6255d1e278845a9fdf9625c51b6963d7ba66813a36719cf679fcfc43fc3baf9b",
   "physical_metadata_sha256": "e0ea5d1c979fc1b051cb00ab4be5d8b92d36bd0bad3569555e81c426fefdef6c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OrthionHeroOfLavabrink.java",
   "java_sha256": "609f1892217f49757cdac9511ecad8d134f183bea6a4cfc1e014d2e02cd39a98",

@@ -4,7 +4,7 @@
   "oracle_id": "470a8ee9-1870-44d8-8ade-64ec8084b9f7",
   "facts_sha256": "17b02c757eba388f5fd32ef00c952e944033b038f19073b7a42c92a2e8276364",
   "physical_metadata_sha256": "a082c5a21ce7afaedfc07d1677d90eaed5587feae62ab0713c673920e1e2a88b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IchorDrinker.java",
   "java_sha256": "8532b014929fcef85aa8b4ed9e96943f22a63f6e8ba4bc4dc2dfbd6ed2b86b09",

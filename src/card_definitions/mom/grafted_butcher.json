@@ -4,7 +4,7 @@
   "oracle_id": "6c4a0e3d-c63c-4acf-8386-b51f1ec37463",
   "facts_sha256": "4bc763b74b639ae841a3d1ac2bf5f38a289d787cbf6cdb3160bd2bb6860a228e",
   "physical_metadata_sha256": "a04ac5771a45ba5b94333b7409c6a6b77a7513d7d4e5fa192d4de896db345412",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GraftedButcher.java",
   "java_sha256": "f92cde310d33a0dac24959e8db064b940606a05e0cf3556f382dc01a3f850bd3",

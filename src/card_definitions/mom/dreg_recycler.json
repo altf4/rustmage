@@ -4,7 +4,7 @@
   "oracle_id": "556c4dad-002e-41a8-8ba3-8b4eda70232f",
   "facts_sha256": "89e7912cc5dee6cabe0ee0a677db7b7d5e5feacb044e376f8ea4254b384c1662",
   "physical_metadata_sha256": "edb04f4a74de2efe23be3fe3ca8a058e8644cb7500dc930cc8909e3bcd382d10",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DregRecycler.java",
   "java_sha256": "723dd750583606171f5dd772c0eb49878b6aba8d136e174f0ba81e2021fc6666",

@@ -4,7 +4,7 @@
   "oracle_id": "e2bc064e-4739-4eb1-ba44-1fd92b2829d7",
   "facts_sha256": "131fb3daf92b3c93833d81529e71065fb8b9167b175fa187cf6b95069526eec2",
   "physical_metadata_sha256": "56a951b128610852f4a51598283c41603e2fc73ce6285b55c0cb23cb12b74079",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EtchedFamiliar.java",
   "java_sha256": "9e9cbc9cffbc138785bc60a2155ed958132c78e5fbad251f413e4e607bb4a47b",

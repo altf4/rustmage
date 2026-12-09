@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "9e9a2b953dc1eb52e744a8842244c369bf2c5eb8cea207352b48b7f891190311",
+  "catalogue_version": "d237be880f29598dc9cf97a36f9eed622b005860a9e672f8da57d6cdd200b1a1",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5715,
+  "implemented_total": 5748,
   "token_definitions": 244,
   "emblem_definitions": 14,
   "adventure_definitions": 75,
@@ -44466,8 +44466,8 @@
     {
       "name": "Attentive Skywarden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/attentive_skywarden.rs",
       "set": "mom"
     },
@@ -44530,8 +44530,8 @@
     {
       "name": "Guardian of Ghirapur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/guardian_of_ghirapur.rs",
       "set": "mom"
     },
@@ -44634,8 +44634,8 @@
     {
       "name": "Norn's Inquisitor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/norn_s_inquisitor.rs",
       "set": "mom"
     },
@@ -44658,8 +44658,8 @@
     {
       "name": "Progenitor Exarch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/progenitor_exarch.rs",
       "set": "mom"
     },
@@ -44674,16 +44674,16 @@
     {
       "name": "Scrollshift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/scrollshift.rs",
       "set": "mom"
     },
     {
       "name": "Seal from Existence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/seal_from_existence.rs",
       "set": "mom"
     },
@@ -44778,8 +44778,8 @@
     {
       "name": "Assimilate Essence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/assimilate_essence.rs",
       "set": "mom"
     },
@@ -44866,8 +44866,8 @@
     {
       "name": "Faerie Mastermind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/faerie_mastermind.rs",
       "set": "mom"
     },
@@ -45178,16 +45178,16 @@
     {
       "name": "Dreg Recycler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/dreg_recycler.rs",
       "set": "mom"
     },
     {
       "name": "Etched Familiar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/etched_familiar.rs",
       "set": "mom"
     },
@@ -45202,16 +45202,16 @@
     {
       "name": "Failed Conversion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/failed_conversion.rs",
       "set": "mom"
     },
     {
       "name": "Final Flourish",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/final_flourish.rs",
       "set": "mom"
     },
@@ -45226,32 +45226,32 @@
     {
       "name": "Gift of Compleation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/gift_of_compleation.rs",
       "set": "mom"
     },
     {
       "name": "Glistening Deluge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/glistening_deluge.rs",
       "set": "mom"
     },
     {
       "name": "Gloomfang Mauler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/gloomfang_mauler.rs",
       "set": "mom"
     },
     {
       "name": "Grafted Butcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/grafted_butcher.rs",
       "set": "mom"
     },
@@ -45266,16 +45266,16 @@
     {
       "name": "Ichor Drinker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/ichor_drinker.rs",
       "set": "mom"
     },
     {
       "name": "Ichor Shade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/ichor_shade.rs",
       "set": "mom"
     },
@@ -45546,32 +45546,32 @@
     {
       "name": "Invasion of Karsus // Refraction Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_karsus_refraction_elemental.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Mercadia // Kyren Flamewright",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_mercadia_kyren_flamewright.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Regatha // Disciples of the Inferno",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_regatha_disciples_of_the_inferno.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Tarkir // Defiant Thundermaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_tarkir_defiant_thundermaw.rs",
       "set": "mom"
     },
@@ -45730,8 +45730,8 @@
     {
       "name": "Urabrask // The Great Work",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/urabrask_the_great_work.rs",
       "set": "mom"
     },
@@ -45898,32 +45898,32 @@
     {
       "name": "Invasion of Ikoria // Zilortha, Apex of Ikoria",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_ikoria_zilortha_apex_of_ikoria.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Ixalan // Belligerent Regisaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_ixalan_belligerent_regisaur.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Muraganda // Primordial Plasm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_muraganda_primordial_plasm.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Shandalar // Leyline Surge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_shandalar_leyline_surge.rs",
       "set": "mom"
     },
@@ -46082,8 +46082,8 @@
     {
       "name": "Vorinclex // The Grand Evolution",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/vorinclex_the_grand_evolution.rs",
       "set": "mom"
     },
@@ -46170,8 +46170,8 @@
     {
       "name": "Ghalta and Mavren",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/ghalta_and_mavren.rs",
       "set": "mom"
     },
@@ -46322,8 +46322,8 @@
     {
       "name": "Kogla and Yidaro",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/kogla_and_yidaro.rs",
       "set": "mom"
     },
@@ -46378,8 +46378,8 @@
     {
       "name": "Rampaging Geoderm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/rampaging_geoderm.rs",
       "set": "mom"
     },
@@ -46434,8 +46434,8 @@
     {
       "name": "Zurgo and Ojutai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/zurgo_and_ojutai.rs",
       "set": "mom"
     },
@@ -46594,8 +46594,8 @@
     {
       "name": "Orthion, Hero of Lavabrink",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/orthion_hero_of_lavabrink.rs",
       "set": "mom"
     },

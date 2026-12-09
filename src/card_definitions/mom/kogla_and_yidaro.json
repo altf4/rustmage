@@ -4,7 +4,7 @@
   "oracle_id": "fe8c2b7e-f80d-4acb-a976-edcf436a78a9",
   "facts_sha256": "a9882fcc3915a99530cc3b36cb74ff973d9414656aec163d1dce518437079e3c",
   "physical_metadata_sha256": "a2dc082c7036c0a3f7743904a89da9661d982e8298693d277ba19e7b9f40ffcd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KoglaAndYidaro.java",
   "java_sha256": "9d8903aa62a58b59fc8608bc3f977eed1d3fffe8adb4afaae34b69bda91e9923",

@@ -4,7 +4,7 @@
   "oracle_id": "e536e0d2-7117-4ca8-bdb4-e7dd380113c6",
   "facts_sha256": "adf9aba084a3cd5d7ab4e17f033c5b736d9b343de868ddb87c0bd9b94eb340f9",
   "physical_metadata_sha256": "d4fb6a3751a8ab25c338b6f071427c8731e4041e751831ce5cbcafdcdaa55587",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RampagingGeoderm.java",
   "java_sha256": "28d5fdcda9c0f5354a762b176f11c65feb0182d876abf3cd78fa059e85792c37",

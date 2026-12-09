@@ -4,7 +4,7 @@
   "oracle_id": "2553ab57-ceb6-4654-a59d-bc61735da908",
   "facts_sha256": "80bf4f73023af9e5cfca36308dfa4b986dca0517a5b23022d00c626010829597",
   "physical_metadata_sha256": "805c82d22f6eb48ed1eb8dbd9ce5fbae58d467c346ef2efe35d32139b6944e08",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GuardianOfGhirapur.java",
   "java_sha256": "385c0b09ad482f504062b1b4029641dc97cefbf5062b277635052d2d72d92686",

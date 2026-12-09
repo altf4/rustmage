@@ -4,7 +4,7 @@
   "oracle_id": "756042c5-e444-45d7-8dc6-ae7c83c98438",
   "facts_sha256": "79f6ac29efcd65b285211d64efbdd9ca72b1823e43ed774c091b31a5690f3489",
   "physical_metadata_sha256": "2cd3b5a9b3ca0233aa0bea9ddbcda91efa6d148e3c1c8d2e3e00e6169c89ae46",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GhaltaAndMavren.java",
   "java_sha256": "7b42d4856900d6cc9c8e5a9af7e42800091b17a67132ae6183a9679858d21bab",

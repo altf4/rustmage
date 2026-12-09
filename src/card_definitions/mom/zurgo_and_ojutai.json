@@ -4,7 +4,7 @@
   "oracle_id": "941c9acd-2773-456a-88d5-0537735f93c6",
   "facts_sha256": "84e6779cd15faf22c0a0dbc30f65d7c72148d99ab5143a035213561d10cf7e59",
   "physical_metadata_sha256": "7f4a828c9328c3a6409fc70338d840968947ae4a4d158f9ea405c643c785985b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZurgoAndOjutai.java",
   "java_sha256": "ca1453640b953ceec106d8a20daf8f3970a735f15f9d44c1325ca7d7983b6173",
