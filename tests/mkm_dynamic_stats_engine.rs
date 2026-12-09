@@ -107,7 +107,8 @@ fn attachment_base_stats_follow_the_same_static_groups_layer_six_availability() 
         reject(&mut game, Action::TapMana { card: recipient });
 
         cast(&mut game, blank, Some(Target::Card(aura)));
-        settle(&mut game);
+        // Observe inside resolution, before state-based actions check the blanked Aura.
+        game.resolve_top();
         let removal = game
             .state
             .roles
@@ -143,6 +144,10 @@ fn attachment_base_stats_follow_the_same_static_groups_layer_six_availability() 
                 .contains(&Action::TapMana { card: recipient }),
             !started_earlier
         );
+        game.state_based_actions();
+        assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+        assert_eq!(stats(&game, recipient), (2, 2));
+        assert!(!game.keywords(recipient).contains(Keywords::DEFENDER));
     }
 }
 

@@ -1,5 +1,4 @@
 //! Non-targeted battlefield sets, frozen before simultaneous movement or damage.
-use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{AnimationSpec, ControlledPermanentFilter, PermanentGroupCounters};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
