@@ -1233,7 +1233,7 @@ define_actions! {
     AbortRoomUnlock,
     ChooseRoomDoor { object: ObjectRef, door: RoomDoor, change: RoomChange },
     AnnounceBack { card: CardId },
-    /// Cast using CR 718 alternative characteristics and the ordinary mana cost.
+    // Cast using CR 718 alternative characteristics and the ordinary mana cost.
     AnnouncePrototype { card: CardId, flash_surcharge: bool },
     AnnouncePlot { card: CardId },
     AnnounceForetell { object: ObjectRef },
