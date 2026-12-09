@@ -1,6 +1,7 @@
 //! Non-targeted battlefield sets, frozen before simultaneous movement or damage.
 use super::*;
 use crate::cards::{AnimationSpec, ControlledPermanentFilter, PermanentGroupCounters};
+use ability_world::CharacteristicWorld;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn remove_abilities_exact(
@@ -194,6 +195,23 @@ impl Game {
                 });
         }
     }
+    pub(super) fn boost_controlled_permanents(
+        &mut self,
+        item: &SpellView,
+        filter: ControlledPermanentFilter,
+        stats: Stats,
+        keywords: Keywords,
+    ) {
+        let Some(source) = item.source else { return };
+        let recipients: Vec<_> = (0..self.state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| self.controlled_permanent_matches(id, item.controller, filter))
+            .collect();
+        self.grant_keyword_effects(&recipients, source.object, keywords);
+        for id in recipients {
+            self.state.objects[id as usize].growth += stats;
+        }
+    }
     pub(super) fn grow_permanent_group(
         &mut self,
         item: &SpellView,
@@ -315,7 +333,6 @@ impl Game {
         effect: PermanentGroupCounters,
         entered_this_turn: bool,
     ) {
-        use ability_world::CharacteristicWorld;
         let changes = self
             .state
             .objects

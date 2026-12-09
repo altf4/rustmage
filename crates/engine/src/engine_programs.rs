@@ -14608,6 +14608,13 @@ impl Game {
                         self.state.objects[id as usize].growth += delta;
                     }
                 }
+                Instruction::BoostControlledPermanents {
+                    filter,
+                    stats,
+                    keywords,
+                } => {
+                    self.boost_controlled_permanents(&item, filter, stats, keywords);
+                }
                 Instruction::GrowPermanentGroup {
                     filters,
                     power,

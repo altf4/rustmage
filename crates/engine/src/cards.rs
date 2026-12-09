@@ -6201,6 +6201,12 @@ pub enum Instruction {
         power: i32,
         toughness: i32,
     },
+    /// Freeze controlled recipients for a stat change and keyword grant through cleanup.
+    BoostControlledPermanents {
+        filter: ControlledPermanentFilter,
+        stats: Stats,
+        keywords: Keywords,
+    },
     /// Freeze a non-targeted permanent set and one scalar at resolution.
     GrowPermanentGroup {
         filters: &'static [BattlefieldFilter],
