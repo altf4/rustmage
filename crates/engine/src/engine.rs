@@ -13220,6 +13220,34 @@ impl Game {
         }
         let losses = [Player::P0, Player::P1]
             .map(|player| life_loss::replacement_amount(self, player, losses[player.index()]));
+        if self
+            .state
+            .cast_rollback
+            .as_ref()
+            .is_some_and(|r| r.capture.is_some())
+        {
+            for &event in events.iter().filter(|e| e.amount > 0) {
+                let permanent = match event.target {
+                    Target::Card(id) => Some(self.object_ref(id)),
+                    _ => None,
+                };
+                self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::Deal {
+                    event,
+                    permanent,
+                    losses,
+                });
+            }
+        }
+        self.commit_damage_with_losses(events, remembering, results, losses);
+    }
+
+    fn commit_damage_with_losses(
+        &mut self,
+        events: &[DamageEvent],
+        remembering: Option<u64>,
+        results: &DamageResults,
+        losses: [i128; 2],
+    ) {
         for event in events {
             if event.amount <= 0 {
                 continue;

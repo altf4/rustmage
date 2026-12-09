@@ -48,6 +48,27 @@ pub(super) struct LifeGainReceipt {
     pub base: i128,
     pub amount: i128,
 }
+/// Settled consequences of damage from a completed mana ability. A later
+/// rollback can retain the producer while reversing a different mana ability
+/// that created or removed a replacement effect.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum ManaDamageStep {
+    Deal {
+        event: DamageEvent,
+        permanent: Option<ObjectRef>,
+        losses: [i128; 2],
+    },
+    RemoveShield(ObjectRef),
+    ConsumePrevention {
+        id: u64,
+        event: DamageEvent,
+    },
+    Heal(ObjectRef),
+    Place(Box<replacements::CounterPlacement>),
+    Mill(Player, u128),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ManaEvent {
@@ -61,7 +82,7 @@ pub(super) struct ManaEvent {
     pub recolor: Option<u8>,
     /// The source actually lost a Time counter after this mana was produced.
     pub time_removal: Option<ObjectRef>,
-    pub damage: Option<Box<(DamageEvent, Vec<Action>)>>,
+    pub damage: Option<Box<Vec<ManaDamageStep>>>,
     pub quality: Option<mana_lots::Quality>,
     pub spent_lots: Vec<(mana_lots::Quality, Mana)>,
     /// Fully replaced, ordered activation-cost placements from the actual event.
@@ -82,9 +103,18 @@ pub(super) struct ManaEvent {
 impl ManaEvent {
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + self.damage.as_ref().map_or(0, |receipt| {
-                std::mem::size_of_val(receipt.as_ref())
-                    + receipt.1.len() * std::mem::size_of::<Action>()
+            + self.damage.as_ref().map_or(0, |steps| {
+                std::mem::size_of::<Vec<ManaDamageStep>>()
+                    + steps.len() * std::mem::size_of::<ManaDamageStep>()
+                    + steps
+                        .iter()
+                        .map(|step| match step {
+                            ManaDamageStep::Place(p) => {
+                                std::mem::size_of_val(p.as_ref()) + p.amount.owned_bytes()
+                            }
+                            _ => 0,
+                        })
+                        .sum::<usize>()
             })
             + self
                 .entries
@@ -434,6 +464,55 @@ impl Game {
         }
         true
     }
+    fn replay_mana_damage_step(&mut self, step: &ManaDamageStep) -> bool {
+        match step {
+            ManaDamageStep::Deal {
+                event,
+                permanent,
+                losses,
+            } => {
+                if permanent
+                    .is_some_and(|r| self.object_ref(r.card) != r || !self.on_battlefield(r.card))
+                {
+                    return false;
+                }
+                let events = std::slice::from_ref(event);
+                let results = self.prepare_damage_results(events);
+                self.commit_damage_with_losses(events, None, &results, *losses);
+            }
+            ManaDamageStep::RemoveShield(r) => {
+                if self.object_ref(r.card) != *r
+                    || self.counter_count(r.card, CounterKind::Shield) == 0
+                {
+                    return false;
+                }
+                self.remove_shield(r.card);
+            }
+            ManaDamageStep::ConsumePrevention { id, event } => {
+                if !self
+                    .chosen_source_shields()
+                    .is_some_and(|rows| rows.iter().any(|row| row.id == *id))
+                {
+                    return false;
+                }
+                self.consume_source_prevention(*id, event);
+            }
+            ManaDamageStep::Heal(r) => {
+                if self.object_ref(r.card) == *r && self.on_battlefield(r.card) {
+                    self.state.objects[r.card as usize].damage = 0;
+                }
+            }
+            ManaDamageStep::Place(p) => {
+                return self.apply_frozen_mana_counter_placements(
+                    p.object,
+                    p.placed_by,
+                    std::slice::from_ref(p.as_ref()),
+                );
+            }
+            ManaDamageStep::Mill(player, count) => self.mill_after_damage(*player, *count),
+        }
+        true
+    }
     fn replay_completed_mana_event(&mut self, event: &ManaEvent) -> bool {
         // Completion checks inspect fixed paid resources, not an ability's
         // present guard or the production its current characteristics would yield.
@@ -653,23 +732,11 @@ impl Game {
         {
             return false;
         }
-        if let Some(receipt) = event.damage.as_deref() {
-            self.apply_mana_damage(receipt.0);
-            let mut choices = receipt.1.iter();
-            while self.advance_replacements(false) {
-                let Some(action) = choices.next() else {
-                    return false;
-                };
-                if !self.visit_actions(|offered| &offered == action) {
+        if let Some(steps) = &event.damage {
+            for step in steps.iter() {
+                if !self.replay_mana_damage_step(step) {
                     return false;
                 }
-                let Some(actor) = self.actor() else {
-                    return false;
-                };
-                self.apply_legal(actor, action.clone());
-            }
-            if choices.next().is_some() {
-                return false;
             }
         }
         if let Some(placement) = event.counter_effect.as_deref()

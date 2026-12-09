@@ -188,3 +188,65 @@ fn projected_funding_preserves_life_needed_for_the_enclosing_activation() {
     pay(&mut protected);
     assert_eq!(protected.state.players[p.index()].life, 0);
 }
+
+#[test]
+fn selective_rollback_keeps_actual_damage_when_a_multiplier_sacrifice_is_reversed() {
+    const SAC_MANA: Mana = [0, 0, 0, 0, 0, 1];
+    const SAC_MULTIPLIER: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            guard: ActivationGuard::Always,
+            exhaust: false,
+            origin: ActivationOrigin::Battlefield,
+            cycling: false,
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddMana(ManaProduction::Fixed(SAC_MANA))],
+            sorcery: false,
+            once_per_turn: false,
+        }],
+        ..MULTIPLIER
+    };
+    let land = Card::from_name("Hidden Cataract").unwrap();
+    let artifact = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[(land, &LAND), (artifact, &SAC_MULTIPLIER)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, land, Zone::Battlefield);
+    let multiplier = spawn(&mut game, p, artifact, Zone::Battlefield);
+    let spell = put(&mut game, p, "Shock", Zone::Hand);
+    game.state.players[p.index()].mana = [0; 6];
+    game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+        game.state.clone(),
+        p,
+        spell,
+    )));
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: multiplier,
+            ability: 0,
+            counter_payment: Counters::default(),
+            payment: [0; 6],
+            production: SAC_MANA,
+        },
+    );
+    act(&mut game, mana(source));
+    assert_eq!(game.state.players[p.index()].life, 19);
+    game.finish_cast_rollback(false);
+    act(&mut game, Action::ChooseManaRollback { keep: false });
+    act(&mut game, Action::ChooseManaRollback { keep: true });
+    assert_eq!(game.object_view(multiplier).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[p.index()].mana, RED);
+    assert_eq!(game.state.players[p.index()].life, 19);
+    assert_eq!(game.object_view(spell).zone, Zone::Hand);
+}

@@ -108,7 +108,7 @@ impl Game {
                             combat: false,
                             preventable: true,
                         };
-                        self.record_cast_mana_damage(event);
+                        self.begin_cast_mana_damage();
                         self.apply_mana_damage(event);
                     }
                     ManaFollowup::RemoveTime => {

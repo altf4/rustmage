@@ -4157,6 +4157,9 @@ impl Game {
                     }
                     Some(Work::DamageMills(rows)) => {
                         for (opponent, amount) in rows {
+                            self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::Mill(
+                                opponent, amount,
+                            ));
                             self.mill_after_damage(opponent, amount);
                         }
                         continue;
@@ -4321,6 +4324,9 @@ impl Game {
                                 && self.object_ref(reference.card) == reference
                             {
                                 // Healing removes marked damage, not damage history or deathtouch facts.
+                                self.record_mana_damage_step(
+                                    cast_rollback_mana::ManaDamageStep::Heal(reference),
+                                );
                                 self.state.objects[reference.card as usize].damage = 0;
                             }
                         }
@@ -5173,6 +5179,9 @@ impl Game {
                 }
             }
             if !batch.used_preventions.contains(&key) {
+                self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::RemoveShield(
+                    choice.source,
+                ));
                 self.remove_shield(choice.source.card);
                 batch.used_preventions.push(key);
             }
@@ -5181,6 +5190,12 @@ impl Game {
             if self.damage_prevention_allowed(event) {
                 match choice.kind {
                     DamagePreventionKind::ChosenSource(id) => {
+                        self.record_mana_damage_step(
+                            cast_rollback_mana::ManaDamageStep::ConsumePrevention {
+                                id,
+                                event: *event,
+                            },
+                        );
                         self.consume_source_prevention(id, event)
                     }
                     DamagePreventionKind::CombatSourceForTokens(id) => {
