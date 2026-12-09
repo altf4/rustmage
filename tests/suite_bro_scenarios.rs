@@ -9,6 +9,7 @@ mod bro_cards_br_graveyards;
 mod bro_cards_br_prototypes;
 mod bro_cards_br_resolution;
 mod bro_cards_factories;
+mod bro_cards_green_abilities;
 mod bro_cards_green_artifacts;
 mod bro_cards_green_basics;
 mod bro_cards_lands;
