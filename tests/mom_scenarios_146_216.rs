@@ -14,6 +14,23 @@ fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
 }
 
+fn advance_to_next_turn(game: &mut Game) {
+    let original_turn = game.state.turn;
+    for _ in 0..24 {
+        if game.state.turn != original_turn {
+            return;
+        }
+        let action = match game.state.pending {
+            Pending::Attackers => Action::FinishAttackers,
+            Pending::Blockers => Action::FinishBlockers,
+            Pending::Priority => Action::Pass,
+            ref pending => panic!("unexpected pending action at turn boundary: {pending:?}"),
+        };
+        act(game, action);
+    }
+    panic!("failed to advance to the next turn");
+}
+
 fn activate(game: &mut Game, card: CardId, target: Option<Target>) {
     act(
         game,
@@ -119,12 +136,7 @@ fn arachnoid_adaptation_untaps_and_temporarily_boosts_even_an_opposing_creature(
     assert_eq!(stats(&game, bear), (4, 4));
     assert!(game.keywords(bear).contains(Keywords::REACH));
 
-    for _ in 0..24 {
-        if game.state.turn > 3 {
-            break;
-        }
-        act(&mut game, Action::Pass);
-    }
+    advance_to_next_turn(&mut game);
     assert_eq!(stats(&game, bear), (2, 2));
     assert!(!game.keywords(bear).contains(Keywords::REACH));
 }
@@ -169,6 +181,12 @@ fn copper_host_crusher_has_trample_and_rejects_only_the_opponents_target() {
         .contains(Keywords::TRAMPLE.union(Keywords::HEXPROOF)));
 
     let friendly = put(&mut game, ACTIVE, "Arachnoid Adaptation", Zone::Hand);
+    cast(&mut game, friendly, Some(Target::Card(crusher)));
+    settle(&mut game);
+    assert_eq!(stats(&game, crusher), (10, 10));
+
+    let mut game = scenario(ACTIVE.other());
+    let crusher = put(&mut game, ACTIVE, "Copper Host Crusher", Zone::Battlefield);
     let hostile = put(
         &mut game,
         ACTIVE.other(),
@@ -176,10 +194,6 @@ fn copper_host_crusher_has_trample_and_rejects_only_the_opponents_target() {
         Zone::Hand,
     );
     let other_bear = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
-    cast(&mut game, friendly, Some(Target::Card(crusher)));
-    settle(&mut game);
-    assert_eq!(stats(&game, crusher), (10, 10));
-    act(&mut game, Action::Pass);
     act(&mut game, Action::AnnounceCast { card: hostile });
     reject(
         &mut game,
@@ -255,12 +269,7 @@ fn assailant_backs_up_an_opposing_creature_without_transferring_its_intrinsic_ab
     assert_eq!(stats(&game, assailant), (2, 1));
     assert!(game.keywords(assailant).contains(Keywords::DEATHTOUCH));
 
-    for _ in 0..24 {
-        if game.state.turn > 3 {
-            break;
-        }
-        act(&mut game, Action::Pass);
-    }
+    advance_to_next_turn(&mut game);
     assert_eq!(stats(&game, bear), (3, 3));
     assert!(!game.keywords(bear).contains(Keywords::DEATHTOUCH));
     assert!(game.keywords(assailant).contains(Keywords::DEATHTOUCH));
