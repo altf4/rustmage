@@ -4,7 +4,7 @@
   "oracle_id": "7644148f-3b26-447d-9f52-28c94c111b69",
   "facts_sha256": "8634cf82be3373acd389c23fd71f35c4edbd857cbb0f05092572ad139b098523",
   "physical_metadata_sha256": "47d95282a4ab66f2db731e81af13deb8421a28eebd94d80bfb18ed9099dd6754",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RootwireAmalgam.java",
   "java_sha256": "500d7c6a254c263029d53ac78909d97cdb004a923954f6c9db00cfc8bd71d99d",
@@ -113,5 +113,6 @@
     "uri": "https://scryfall.com/card/bro/203/rootwire-amalgam",
     "card_api": "https://api.scryfall.com/cards/2498b591-4a80-459f-a639-fe4cf8880be2",
     "type_line": "Artifact Creature — Golem"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::prototype_costs_stats_and_life_follow_the_selected_profile"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "2f995678-c315-4afe-845b-8c8ae863de6e",
   "facts_sha256": "34633c0e89efd3886366aae8cbd1cb6113b96d82702a89216f71bceaa35d7ae5",
   "physical_metadata_sha256": "c2b915a781d77592cfd03ab53dd1744fdf84c56e7bf5ffb8dd01800b3f9e6ba0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TowerWorker.java",
   "java_sha256": "de3cad4ceda53218e477e4b201d026fcd009f8c8631b5f8732be2dafb676b4e0",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/255/tower-worker",
     "card_api": "https://api.scryfall.com/cards/f31bd134-22c8-4031-8f85-ac0855914d11",
     "type_line": "Artifact Creature — Assembly-Worker"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::workers_require_each_named_creature_and_recheck_on_resolution"
 }

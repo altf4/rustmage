@@ -4,7 +4,7 @@
   "oracle_id": "b04f45de-cb35-45a4-b039-0bf008c3ca56",
   "facts_sha256": "c5b06c5a8d48877c88df500c6ad82aea84c90b5260464982861427779c1b10e9",
   "physical_metadata_sha256": "f6aa18eca531b1781c1a293cade6c06bbfe7af0c9e4a233ebc5d1f667d36fa26",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IronCrawCrusher.java",
   "java_sha256": "127ed862711993f0ef41c689868c0e6b0886e341da71838597e87fec4f35ec99",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/200/iron-craw-crusher",
     "card_api": "https://api.scryfall.com/cards/64e2ec10-f45f-46ef-a076-52425bf3fe3b",
     "type_line": "Artifact Creature — Wurm"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::prototype_costs_stats_and_life_follow_the_selected_profile"
 }

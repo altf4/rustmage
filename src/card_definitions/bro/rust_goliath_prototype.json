@@ -4,7 +4,7 @@
   "oracle_id": "61df991d-32e7-4b6b-b8e6-700ba915c3f2",
   "facts_sha256": "a700f65967119987fa3a34ce4ec47c80a4f9d0ee19bc9ca70e28c4f14954d11b",
   "physical_metadata_sha256": "a3af9bfe3a28439fcdafb55723928c56122db39be98224bc0235faa906d0e019",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RustGoliath.java",
   "java_sha256": "41597cbd37e6d39a58b8f98596f232fee6fe9aa64a0e0604f3b3a6f4db2edba1",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/204/rust-goliath",
     "card_api": "https://api.scryfall.com/cards/8348f73d-4226-4296-9d51-a2c497ee8270",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::prototype_costs_stats_and_life_follow_the_selected_profile"
 }

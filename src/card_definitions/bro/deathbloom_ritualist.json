@@ -4,7 +4,7 @@
   "oracle_id": "b52148c3-fe97-4cc0-a814-a5a0f5d426f6",
   "facts_sha256": "65a8009fd8b5b195cc6c73d73ed9f6698752b98e62570af70cce8d946a3ce7be",
   "physical_metadata_sha256": "922bbc973d2386f194b14fc063f521d37b560bde790388f9425f64dc88f0de99",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathbloomRitualist.java",
   "java_sha256": "18bb9303f9ee318eb3adb48473f70ac369f6bbda96bbcb415856c6bfb0b11941",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/208/deathbloom-ritualist",
     "card_api": "https://api.scryfall.com/cards/45ff816d-1eb7-4985-90ec-f44802a696fc",
     "type_line": "Creature — Elf Warlock"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::ritualist_and_refractor_produce_exact_selected_mana"
 }

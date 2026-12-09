@@ -4,7 +4,7 @@
   "oracle_id": "b1870fff-b87e-434e-8d4c-d9e60f7f4284",
   "facts_sha256": "0aa55c1b9eb9ca3fc11dac8e7868fac136604d52c7672d10defae3ec0f1601dd",
   "physical_metadata_sha256": "379d9016163fe78db2e296d3e32f74fbe033efe50136474a2b1f648b0a09d0a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaskOfTheJadecrafter.java",
   "java_sha256": "2f019309018d511f0ee1fadf7d60eed5e812d87d9d3b62659fba52c6835bc1b9",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/201/mask-of-the-jadecrafter",
     "card_api": "https://api.scryfall.com/cards/5db83275-bfd2-42c2-8d0f-e8a9b4f60e78",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::mask_unearths_as_an_artifact_and_makes_a_sized_golem"
 }

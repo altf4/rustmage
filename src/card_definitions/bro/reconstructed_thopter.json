@@ -4,7 +4,7 @@
   "oracle_id": "c87ff8e8-a3da-4848-9881-fbc896acf7c5",
   "facts_sha256": "4993466beee01bdf98963c7792db870761cc51bb362254b4e0b6a645b3cbb171",
   "physical_metadata_sha256": "90dafe2d9bd9d9714e7fc89f52a3677e48a04319dfa7b6bc7a9a94a0196ada5e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReconstructedThopter.java",
   "java_sha256": "c650b06c38c7b0b4fb60b2f292c778c88a81b6619568473574212b477b5c9ed8",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/242/reconstructed-thopter",
     "card_api": "https://api.scryfall.com/cards/bcc8a8d8-6d8e-44b3-a29b-5fa4a851a25b",
     "type_line": "Artifact Creature — Thopter"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::behemoth_simulacrum_and_thopter_apply_unearth_to_actual_cards"
 }

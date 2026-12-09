@@ -4,7 +4,7 @@
   "oracle_id": "225f53ef-da42-47a0-b773-d2aad3338c72",
   "facts_sha256": "72c5934c3f8832f31ed14d3d50277c29925073f0422da6bb13d64e4b614266bc",
   "physical_metadata_sha256": "ceb745f1d7c7fdd4c702824fc05d472d5a6f14847ba0d9d5d5fdc92a8158a033",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CradleClearcutter.java",
   "java_sha256": "3cea0e5f90cfa1d02a93d8f8fe33b4e20c487c87e60a70fd0de6e2546d0c8b36",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/198/cradle-clearcutter",
     "card_api": "https://api.scryfall.com/cards/50cc9b90-792e-4cf7-ab8c-cb616d94092a",
     "type_line": "Artifact Creature — Golem"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::prototype_costs_stats_and_life_follow_the_selected_profile"
 }

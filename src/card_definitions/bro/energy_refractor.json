@@ -4,7 +4,7 @@
   "oracle_id": "fd9dde4c-bacd-48d8-b4c9-a6a04f0b3338",
   "facts_sha256": "acbe8ff60253a3b39d88ce18879cc18095a0f04be3c311f6966f747c60afbf65",
   "physical_metadata_sha256": "20cfaf544b3b42185ea6e0759cc377b4077a7aa9c2b7b16c24131d78455f6b2c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnergyRefractor.java",
   "java_sha256": "88d15daee108612b204222a8dc5a6424c28c6cd9883cb2486a84f4673671aa87",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/234/energy-refractor",
     "card_api": "https://api.scryfall.com/cards/cc2a81fb-5045-4b7b-8cfb-b90c4f4a1f51",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::ritualist_and_refractor_produce_exact_selected_mana"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "77eb44ca-53e9-4924-b19f-31732f14ef14",
   "facts_sha256": "0698094fa3ec6249a2ec82ea766376773dd98368e9a79770393edf481c1e01b0",
   "physical_metadata_sha256": "8356c15da2daaf2b392d605f986b3651d1ab7f53302e0fe00bddfd1402961e22",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SimianSimulacrum.java",
   "java_sha256": "de1ebb242138e7b9f1ab35d1b7f3562898e463d6e767601149eed19ba2248a51",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/205/simian-simulacrum",
     "card_api": "https://api.scryfall.com/cards/c85e2a35-cb55-434c-bbd7-54c3438345c1",
     "type_line": "Artifact Creature — Ape"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::behemoth_simulacrum_and_thopter_apply_unearth_to_actual_cards"
 }

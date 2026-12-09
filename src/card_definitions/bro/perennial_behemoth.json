@@ -4,7 +4,7 @@
   "oracle_id": "ee4b7aca-31dd-4369-8e85-b300892b9b41",
   "facts_sha256": "e97a6f3a7c78fc7db7f484fc2dba3e260772be05700f56ce5153d4ab748e73f2",
   "physical_metadata_sha256": "b42e3a4320434022cd24a2f9fe69fe7a9181a4c8eb311cbc0c03f738bce8f007",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PerennialBehemoth.java",
   "java_sha256": "b07390f3f9a8cd13d9239827cb34fe5f476abc9b0ef5903dceecc07f7ee3a2ff",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/202/perennial-behemoth",
     "card_api": "https://api.scryfall.com/cards/6cb74e91-f7e5-49dd-8aa8-83a679f88a21",
     "type_line": "Artifact Creature — Beast"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::behemoth_simulacrum_and_thopter_apply_unearth_to_actual_cards"
 }

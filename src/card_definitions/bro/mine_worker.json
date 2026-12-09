@@ -4,7 +4,7 @@
   "oracle_id": "4de71245-9d9b-44ca-9c13-37dc3dfbbcd5",
   "facts_sha256": "e5ae9b825603987a63d8044d09abb93f7ca2d0e69dabb8f93f39bbb29e887e9e",
   "physical_metadata_sha256": "394582d57e54415ba88910e3528a5ee033c7bb14d2976a0cba84c90899915a17",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MineWorker.java",
   "java_sha256": "45e3fe119234815204492894f888cb5038e39a860144a9cd6d718cb00c42bf16",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/239/mine-worker",
     "card_api": "https://api.scryfall.com/cards/5aa63321-aa28-449d-a31f-869a98c5a6be",
     "type_line": "Artifact Creature — Assembly-Worker"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::workers_require_each_named_creature_and_recheck_on_resolution"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "054c6250-ac96-42f6-931d-925761ab7764",
   "facts_sha256": "55e5f0f6b48c7fc91ab144831f2b235edc2b9251f3745d0b326131b96ba53593",
   "physical_metadata_sha256": "8b6844841f140734854564617e842cc735233eee6fe3ddec7e96d533ab0df3fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PowerPlantWorker.java",
   "java_sha256": "2f580c3fa455dd1474f881617fea44363ab6d59b67c481ad21617285c57aec62",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/241/power-plant-worker",
     "card_api": "https://api.scryfall.com/cards/99965310-e4bd-40d9-80f5-3fd1754c61c5",
     "type_line": "Artifact Creature — Assembly-Worker"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::workers_require_each_named_creature_and_recheck_on_resolution"
 }

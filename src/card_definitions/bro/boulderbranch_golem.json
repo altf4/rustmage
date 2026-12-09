@@ -4,7 +4,7 @@
   "oracle_id": "82caf3e2-da42-4851-b4db-546e2403c4bf",
   "facts_sha256": "80d37a73a5e89dc2dca6c6e5060ba7f9cf512b65622c0d81b1143a0c1fd98cab",
   "physical_metadata_sha256": "70c4a4ce7ee7ed17a619513f69a0d94cff57dd6264b1d45d05c556251c556792",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoulderbranchGolem.java",
   "java_sha256": "842f97778e1bd845d906b623610e986cb12ed246aea148aaacaf638f69a794ff",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/197/boulderbranch-golem",
     "card_api": "https://api.scryfall.com/cards/6e6e5338-9b95-4ac7-a57c-5efaa6423531",
     "type_line": "Artifact Creature — Golem"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_artifacts.rs::prototype_costs_stats_and_life_follow_the_selected_profile"
 }
