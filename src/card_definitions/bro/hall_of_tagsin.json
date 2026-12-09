@@ -4,7 +4,7 @@
   "oracle_id": "fd809587-773c-47ec-8676-cefef6d1e38f",
   "facts_sha256": "998617fe4fa9bcf20b3f523ee082a60a38ef2bfecc088680739747eb72d1ebc8",
   "physical_metadata_sha256": "df85b73fd18775cf19e67895ecaa77a8272c0d220a157805afbf8eb8aa46da9c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HallOfTagsin.java",
   "java_sha256": "a60b32c26b476ed7b27ee5a4f01c3ea6c8c3bd919bd2d9b6195ec7d1f13ceb88",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/263/hall-of-tagsin",
     "card_api": "https://api.scryfall.com/cards/a8007012-39c5-4247-ba77-1cfcaade37fa",
     "type_line": "Land"
-  }
+  },
+  "rules_tests": "tests/bro_cards_lands.rs"
 }

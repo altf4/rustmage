@@ -4,7 +4,7 @@
   "oracle_id": "b43e9772-6ad4-49c7-9557-b18ee1e4587d",
   "facts_sha256": "c7cbd08ad1efa06481d6ff2f54948a51779def70e90af5265b9ec810c2b62f82",
   "physical_metadata_sha256": "a390c5b7446b82c5c0936a0f079cb4a8a25f57a45b75ce8186db37046d224222",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishrasFoundry.java",
   "java_sha256": "6d38dbc2814716d160e3573b0b7b82714d37aa74defafbc22babb3ae909e9412",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/265/mishras-foundry",
     "card_api": "https://api.scryfall.com/cards/da7699b2-e1af-4bc0-8c5b-84ba3e868d7c",
     "type_line": "Land"
-  }
+  },
+  "rules_tests": "tests/bro_cards_lands.rs"
 }

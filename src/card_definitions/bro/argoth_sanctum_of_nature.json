@@ -4,7 +4,7 @@
   "oracle_id": "62648946-1708-48f4-ba40-c057563ab11b",
   "facts_sha256": "0421ff7853cc2ab9fadc244f7833ab4bbed43b1a00ee11d7144ec0a48bdd464a",
   "physical_metadata_sha256": "3209acf7a42ac0d5de16041e00fc86417e5d0ec4c37f23c448c747e3238e52f6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArgothSanctumOfNature.java",
   "java_sha256": "49fa29853edda738447fd79894fe7f936072908841c429ffa3a1896dd4105222",
@@ -123,5 +123,6 @@
     "uri": "https://scryfall.com/card/bro/256/argoth-sanctum-of-nature",
     "card_api": "https://api.scryfall.com/cards/b29c9e4f-7b98-4610-a681-ae6297e8fc72",
     "type_line": "Land"
-  }
+  },
+  "rules_tests": "tests/bro_cards_lands.rs"
 }

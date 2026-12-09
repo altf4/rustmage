@@ -4,7 +4,7 @@
   "oracle_id": "6b75b94e-83b7-457e-ac41-7ca90b5a59aa",
   "facts_sha256": "5bfeaaaed30d784f5eb81c5ba6eca8aeb110ae7af17315bccbbf9877b64b0bc5",
   "physical_metadata_sha256": "9d5264a609bed40594ce9bd90408300b7bc202faeb78adf1b913245951c99a88",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattlefieldForge.java",
   "java_sha256": "0ccb2ff89b6c9375169ea4106341f20ae9b04b215160f45b10d560a5bc802783",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/257/battlefield-forge",
     "card_api": "https://api.scryfall.com/cards/642584bb-7586-4796-9b94-f01ec5bd9e9f",
     "type_line": "Land"
-  }
+  },
+  "rules_tests": "tests/bro_cards_lands.rs"
 }

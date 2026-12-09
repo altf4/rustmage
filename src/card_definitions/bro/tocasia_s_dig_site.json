@@ -4,7 +4,7 @@
   "oracle_id": "a91f93fd-e428-4a36-b1b3-604b47a34287",
   "facts_sha256": "50d1c796b3a5b285f81e994ecb82aeba4efa8ff528ca0e325c8088245b786c15",
   "physical_metadata_sha256": "539f5a62328c062956ab6191f5621b6809021c08fa1e9d24a41c692f9afefd23",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TocasiasDigSite.java",
   "java_sha256": "5a99268a13dfbba6102ea9ff67fd153b5242f82fc6819b6135fec7544c7a74a9",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/266/tocasias-dig-site",
     "card_api": "https://api.scryfall.com/cards/23d4b90c-95b1-4828-bc08-7067da0d5364",
     "type_line": "Land"
-  }
+  },
+  "rules_tests": "tests/bro_cards_lands.rs"
 }

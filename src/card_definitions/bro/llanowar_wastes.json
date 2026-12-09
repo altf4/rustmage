@@ -4,7 +4,7 @@
   "oracle_id": "32116127-cf96-4a1b-8896-a1ebc087b597",
   "facts_sha256": "485c81836c7da69a494ca8cccf7a41763a070281d575845064456fa59add7b7c",
   "physical_metadata_sha256": "56872ef52366c55d8684160d79d32c2cc584d7042b1ed3cda77bda47424ddd2a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LlanowarWastes.java",
   "java_sha256": "4938394abb38911331a36a63963092a8e491aaa45aff4ba118680409ab40a053",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/264/llanowar-wastes",
     "card_api": "https://api.scryfall.com/cards/10716909-1254-4b2b-997e-23a18994a98d",
     "type_line": "Land"
-  }
+  },
+  "rules_tests": "tests/bro_cards_lands.rs"
 }

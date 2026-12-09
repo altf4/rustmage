@@ -4,7 +4,7 @@
   "oracle_id": "393a254f-be31-431a-9341-a51286f8cbce",
   "facts_sha256": "4d17ea8ad96a43cb9b0c1fe1642a9a3172c4a76fa7db7e3482d6f4268dcca74a",
   "physical_metadata_sha256": "7a806f7a9eb8d2bbf6acee65f453b0006c398a3e2b7d26bad88ff5d529027e4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlastZone.java",
   "java_sha256": "c538ec45517f612fc917cd3b25bdade4386e473a43c5b532e95abc96cec000b6",
@@ -108,5 +108,6 @@
     "uri": "https://scryfall.com/card/bro/258/blast-zone",
     "card_api": "https://api.scryfall.com/cards/c5e911be-8166-4263-8c57-e86358b8ceb8",
     "type_line": "Land"
-  }
+  },
+  "rules_tests": "tests/bro_cards_lands.rs"
 }
