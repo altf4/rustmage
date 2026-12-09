@@ -78,6 +78,7 @@ impl Card {
                         fragment,
                         StaticAbilityFragment::BorrowGraveyardActivations(..)
                             | StaticAbilityFragment::InheritControlledCreatureActivations
+                            | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                             | StaticAbilityFragment::LinkedExileKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedAbilities
