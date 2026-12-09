@@ -248,8 +248,9 @@ fn animist_targets_only_a_controlled_noncreature_artifact_and_sprite_survives_a_
     settle(&mut g);
     assert_eq!(stats(&g, bow), (4, 4));
     assert!(g.object_view(bow).is_creature());
-    g.finish_cleanup();
-    assert!(!g.object_view(bow).is_creature());
+    let mut cleanup = g.clone();
+    cleanup.finish_cleanup();
+    assert!(!cleanup.object_view(bow).is_creature());
     let sprite = put(&mut g, p, "Argothian Sprite", Zone::Battlefield);
     activate(&mut g, sprite, 0);
     finish(&mut g, None);
@@ -336,10 +337,14 @@ fn destiny_grants_the_enchanted_creature_firebreathing_and_returns_to_hand_while
             );
             assert!(g.has_subtype(bear, "Bear") && g.has_subtype(bear, "Dragon"));
             assert_eq!(stats(&g, bear), (3, 3));
-            choose(&mut g, |a| {
-                matches!(a,Action::AnnounceActivate{card,..} if *card==bear)
-                    || matches!(a,Action::AnnounceInheritedAbility{source,..} if source.card==bear)
-            });
+            let grantor = g.object_ref(aura);
+            act(
+                &mut g,
+                Action::AnnounceAttachedAbility {
+                    grantor,
+                    ability: 0,
+                },
+            );
             finish(&mut g, None);
             settle(&mut g);
             assert_eq!(stats(&g, bear), (4, 3));
@@ -348,6 +353,7 @@ fn destiny_grants_the_enchanted_creature_firebreathing_and_returns_to_hand_while
             assert!(g.keywords(bear).contains(Keywords::TRAMPLE));
         }
         g.sacrifice_batch(&[(p, bear)]);
+        g.state_based_actions();
         g.give_priority();
         g.prepare_triggers();
         settle(&mut g);

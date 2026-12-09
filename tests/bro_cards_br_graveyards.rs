@@ -332,6 +332,9 @@ fn dragon_engine_and_scrapwork_mutt_discard_only_when_the_option_is_taken() {
         };
         advance_to(&mut g, &accept);
         act(&mut g, accept);
+        if expected == 3 {
+            act(&mut g, Action::Discard { card: hand });
+        }
         settle(&mut g);
         assert_eq!(g.object_view(hand).zone, Zone::Graveyard);
         assert_eq!(g.hand_count(p), expected);
