@@ -69,6 +69,8 @@ pub struct CopyExceptions {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub add_coward_subtype: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub add_zombie_subtype: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub remove_legendary: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shapeshifter_rogue: bool,
@@ -123,6 +125,7 @@ impl CopyExceptions {
         spider_human_hero: false,
         add_hero_subtype: false,
         add_coward_subtype: false,
+        add_zombie_subtype: false,
         remove_legendary: false,
         shapeshifter_rogue: false,
         bird: false,
@@ -203,6 +206,7 @@ impl CopyExceptions {
             spider_human_hero: self.spider_human_hero || other.spider_human_hero,
             add_hero_subtype: self.add_hero_subtype || other.add_hero_subtype,
             add_coward_subtype: self.add_coward_subtype || other.add_coward_subtype,
+            add_zombie_subtype: self.add_zombie_subtype || other.add_zombie_subtype,
             remove_legendary: self.remove_legendary || other.remove_legendary,
             shapeshifter_rogue: self.shapeshifter_rogue || other.shapeshifter_rogue,
             bird: self.bird || other.bird,
@@ -2551,6 +2555,8 @@ pub enum EntryCopySource {
     GraveyardCreature {
         exile_trigger: u16,
     },
+    /// Select a creature card in either graveyard and leave it there.
+    GraveyardCreatureUnlinked,
     /// Select a land card from either graveyard without moving it.
     GraveyardLand {
         tapped: bool,

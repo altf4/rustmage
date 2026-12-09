@@ -1327,9 +1327,15 @@ impl Game {
         for (movement, counters) in moves {
             let chosen_riot_haste = movement.has_riot_haste();
             let entering_face = movement
-                .source_before
+                .copy_preparation
                 .as_ref()
-                .map(|_| movement.before.card);
+                .and_then(|copy| copy.entering_face)
+                .or_else(|| {
+                    movement
+                        .source_before
+                        .as_ref()
+                        .map(|_| movement.before.card)
+                });
             let before_battle = movement.before.kinds & crate::cards::BATTLE_KIND != 0;
             let manifest_face = movement.before.card;
             let mut before = movement.source_before.map_or(movement.before, |v| *v);

@@ -12097,7 +12097,10 @@ impl Game {
         if destination == Zone::Battlefield
             && let Some(recipe) = entering_copy
         {
-            self.install_entry_copy(self.object_ref(id), copy_physical_card, recipe);
+            let physical_card = entering_face
+                .filter(|face| face.front_face() == copy_physical_card.front_face())
+                .unwrap_or(copy_physical_card);
+            self.install_entry_copy(self.object_ref(id), physical_card, recipe);
         }
         if destination == Zone::Battlefield
             && let Some(value) = entering_choice

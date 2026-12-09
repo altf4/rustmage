@@ -70,6 +70,50 @@ const COPIED_ETB: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const BLACK: u8 = 1 << ChoiceColor::Black.index();
+const UNLINKED_COPY: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    extras: &CardExtras {
+        entry_copy: Some(EntryCopySpec {
+            filters: &[],
+            optional: true,
+        }),
+        entry_copy_options: Some(&EntryCopyOptions {
+            source: EntryCopySource::GraveyardCreatureUnlinked,
+            exceptions: CopyExceptions {
+                base: Some((4, 4)),
+                add_colors: BLACK,
+                add_zombie_subtype: true,
+                ..CopyExceptions::NONE
+            },
+            ..EntryCopyOptions::DEFAULT
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const DONOR_STATS: DynamicStats = DynamicStats {
+    power: Some(StatExpr {
+        value: StatValue::ControllerHandSize,
+        multiplier: 1,
+        offset: 8,
+    }),
+    toughness: None,
+};
+const STAT_DEFINING_DONOR: CardRules = CardRules {
+    effect: Effect::Creature(0, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Cda,
+        fragments: &[StaticAbilityFragment::DynamicStats(0, DONOR_STATS)],
+    }],
+    extras: &CardExtras {
+        dynamic_stats: Some(DONOR_STATS),
+        ..CardExtras::EMPTY
+    },
+    ..COPIED_ETB
+};
+
 fn definition(name: &str) -> Card {
     Card::from_name(name).unwrap()
 }
@@ -351,4 +395,154 @@ fn suppression_of_creature_etbs_leaves_the_linked_exile_trigger() {
     settle(&mut game);
     assert_eq!(game.object_view(donor).zone, Zone::Exile);
     assert_eq!(game.state.players[0].life, 20);
+}
+
+#[test]
+fn unlinked_graveyard_copy_can_decline_or_keep_copiable_additions_without_moving_the_donor() {
+    let _rules = fixture_rules::activate(&[
+        (definition("Bear Cub"), &UNLINKED_COPY),
+        (definition("Helpful Hunter"), &STAT_DEFINING_DONOR),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let opponent = player.other();
+    let donor = put(&mut game, opponent, "Helpful Hunter", Zone::Graveyard);
+    let modal = put(&mut game, player, "Gwen Stacy", Zone::Graveyard);
+    let noncreature_front = put(&mut game, opponent, "Inverted Iceberg", Zone::Graveyard);
+    let donor_reference = game.object_ref(donor);
+    assert!(game.object_view(donor).power > 4);
+    let entrant = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, entrant, None);
+    assert!(game.state.stack.last().unwrap().targets.is_empty());
+    wait_copy(&mut game);
+    let choice = game.observe(player).entry_copy.unwrap();
+    assert_eq!(choice.candidates, [donor_reference, game.object_ref(modal)]);
+    assert!(choice.optional);
+    let invalid = game.object_ref(noncreature_front);
+    reject(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(invalid),
+        },
+    );
+    let before = game.snapshot();
+
+    let mut declined = game.clone();
+    select(&mut declined, None);
+    settle(&mut declined);
+    assert_eq!(declined.object_view(entrant).card, definition("Bear Cub"));
+    assert_eq!(stats(&declined, entrant), (2, 3));
+
+    let mut own = game.clone();
+    let modal_reference = own.object_ref(modal);
+    select(&mut own, Some(modal_reference));
+    let view = own.object_view(entrant);
+    assert_eq!(view.card, definition("Gwen Stacy"));
+    assert!(view.face.is_none());
+    assert_eq!(own.object_ref(modal), modal_reference);
+    assert_eq!(own.object_view(modal).zone, Zone::Graveyard);
+
+    let choice = Action::ChooseEntryCopy {
+        object: Some(donor_reference),
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &choice)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, choice);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&before).unwrap();
+    assert_eq!(indexed.snapshot(), before);
+    settle(&mut game);
+    let copy = game.object_view(entrant);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert_eq!(stats(&game, entrant), (6, 6));
+    assert_eq!(copy.colors, definition("Helpful Hunter").colors() | BLACK);
+    assert_eq!(
+        game.object_mana_value(entrant),
+        game.object_mana_value(donor)
+    );
+    assert!(copy.has_subtype("Cat") && copy.has_subtype("Zombie"));
+    assert_eq!(game.object_ref(donor), donor_reference);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+
+    let follower = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.apply_temporary_copy(
+        game.object_ref(follower),
+        game.copiable_recipe(copy.reference),
+        CopyDeadline::EndOfTurn,
+    );
+    assert_eq!(stats(&game, follower), (4, 4));
+    assert!(game.object_view(follower).has_subtype("Zombie"));
+    assert_eq!(game.object_view(follower).colors, copy.colors);
+
+    let returning = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    let self_blueprint = game.object_ref(returning);
+    let movement = game.entry_move(returning, Zone::Battlefield, false);
+    game.stage_entries(vec![movement], None);
+    assert!(game.advance_entries());
+    select(&mut game, Some(self_blueprint));
+    settle(&mut game);
+    assert_eq!(stats(&game, returning), (4, 4));
+}
+
+#[test]
+fn unlinked_graveyard_copy_preserves_a_transformed_entry_in_actual_and_projected_worlds() {
+    let front = definition("@fixture/siege-front");
+    let _rules = fixture_rules::activate(&[(front.back_face().unwrap(), &UNLINKED_COPY)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let entrant = spawn(&mut game, player, front, Zone::Exile);
+    let donor = put(&mut game, player.other(), "Llanowar Elves", Zone::Graveyard);
+    let donor_reference = game.object_ref(donor);
+    let move_to_battlefield = game
+        .source_return_entry(game.object_ref(entrant), Zone::Exile, true, Some(player))
+        .unwrap();
+    let goal = FundingGoal {
+        actor: player,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let mut funding = FundingState::from_game(&game, &goal);
+    funding.prepare_entry_projection();
+    let mut projected = None;
+    assert!(funding.visit_entry_moves(
+        vec![move_to_battlefield.clone()],
+        true,
+        None,
+        &mut |world| {
+            if world.object(entrant).card != definition("Llanowar Elves") {
+                return false;
+            }
+            assert_eq!(world.reference(donor), donor_reference);
+            assert_eq!(world.object(donor).zone, Zone::Graveyard);
+            projected = Some(
+                characteristic_query::CharacteristicQuery::in_world(world).object_view(entrant),
+            );
+            true
+        }
+    ));
+
+    game.stage_entries(vec![move_to_battlefield], None);
+    assert!(game.advance_entries());
+    select(&mut game, Some(donor_reference));
+    settle(&mut game);
+    for view in [game.object_view(entrant), projected.unwrap()] {
+        let face = view.face.as_ref().unwrap();
+        assert_eq!(face.physical_card, front);
+        assert!(face.back);
+        assert_eq!(face.transforms, 0);
+        assert_eq!((view.power, view.toughness), (4, 4));
+        assert_eq!(view.colors, definition("Llanowar Elves").colors() | BLACK);
+        assert!(view.has_subtype("Elf") && view.has_subtype("Zombie"));
+    }
+    assert_eq!(game.object_ref(donor), donor_reference);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    game.move_object(entrant, Zone::Graveyard);
+    assert_eq!(game.object_view(entrant).card, front);
 }

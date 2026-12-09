@@ -1960,8 +1960,13 @@ impl FundingState<'_> {
             }
             next.project_copy_departure(m.before.reference, source);
             if m.destination == Zone::Battlefield
-                && let Some(recipe) = m.copy_preparation.as_ref().and_then(|copy| copy.recipe)
+                && let Some(copy) = &m.copy_preparation
+                && let Some(recipe) = copy.recipe
             {
+                let physical_card = copy
+                    .entering_face
+                    .filter(|face| face.front_face() == physical_card.front_face())
+                    .unwrap_or(physical_card);
                 next.install_projected_entry_copy(source, physical_card, recipe);
             }
         }
