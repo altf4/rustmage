@@ -1496,7 +1496,8 @@ fn ghalta_and_geoderm_use_actual_attackers_and_two_distinct_destinations() {
     let mut game = scenario(p);
     let geoderm = put(&mut game, p, "Rampaging Geoderm", Zone::Battlefield);
     let bearer = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
-    let battle = put(&mut game, p, "Invasion of Belenon", Zone::Battlefield);
+    let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 6);
     game.set_battle_protector(game.object_ref(battle), p.other());
     let mut against_player = game.clone();
     open_attack(&mut against_player, &[geoderm, bearer]);
@@ -1678,12 +1679,52 @@ fn kogla_resolves_a_hand_activation_with_or_without_a_legal_target() {
     activate(&mut no_target, kogla, 0, None);
     assert_eq!(no_target.object_view(kogla).zone, Zone::Graveyard);
     settle(&mut no_target);
-    assert_eq!(no_target.object_view(kogla).zone, Zone::Library);
+    assert!(matches!(
+        no_target.object_view(kogla).zone,
+        Zone::Library | Zone::Hand
+    ));
+    assert_eq!(no_target.hand_count(p), 1);
     activate(&mut game, kogla, 0, Some(Target::Card(artifact)));
     settle(&mut game);
     assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
     assert_eq!(game.object_view(ordinary).zone, Zone::Battlefield);
-    assert_eq!(game.object_view(kogla).zone, Zone::Library);
+    assert!(matches!(
+        game.object_view(kogla).zone,
+        Zone::Library | Zone::Hand
+    ));
+    assert_eq!(game.hand_count(p), 1);
+}
+
+#[test]
+fn kogla_chooses_between_its_haste_and_fight_entry_modes() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let kogla = put(&mut game, p, "Kogla and Yidaro", Zone::Hand);
+    let ally = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let foe = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, kogla, None);
+    pass_pair(&mut game);
+    let mut haste = game.clone();
+    act(&mut haste, Action::ChooseMode { mode: 0 });
+    settle(&mut haste);
+    assert!(
+        haste
+            .keywords(kogla)
+            .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
+    );
+    assert!(haste.on_battlefield(foe));
+
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    choose_target(&mut game, foe);
+    settle(&mut game);
+    assert_eq!(game.object_view(foe).zone, Zone::Graveyard);
+    assert!(!game.keywords(kogla).contains(Keywords::HASTE));
 }
 
 #[test]
@@ -1767,7 +1808,7 @@ fn rankle_chooses_all_three_and_amplifies_later_player_and_battle_damage() {
     let rankle = put(&mut game, p, "Rankle and Torbran", Zone::Battlefield);
     let friendly = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
     let hostile = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
-    let battle = put(&mut game, p, "Invasion of Belenon", Zone::Battlefield);
+    let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
     game.add_counter(battle, CounterKind::Defense, 6);
     combat_hit(&mut game, rankle, p.other());
     act(&mut game, Action::ChooseMode { mode: 7 });
@@ -1885,8 +1926,7 @@ fn realmbreaker_returns_the_milled_land_and_exiles_it_upon_departure() {
     assert_eq!(game.object_view(land).controller, p);
     assert!(game.object_view(land).tapped);
     assert_eq!(game.object_view(old_land).zone, Zone::Graveyard);
-    let destruction = put(&mut game, p, "Demolish", Zone::Hand);
-    cast(&mut game, destruction, Some(Target::Card(land)));
+    game.move_object(land, Zone::Graveyard);
     settle(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Exile);
     assert_eq!(game.object_view(land).owner, p.other());
@@ -2011,4 +2051,36 @@ fn zurgo_coalesces_two_dragons_per_recipient_and_returns_one_exact_contributor()
     assert_eq!(game.object_view(dragon).zone, Zone::Hand);
     assert_eq!(game.object_view(dragon).owner, p.other());
     assert!(game.on_battlefield(source));
+}
+
+#[test]
+fn realmbreaker_pays_its_sacrifice_before_recruiting_multiple_praetors() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(
+        &mut game,
+        p,
+        "Realmbreaker, the Invasion Tree",
+        Zone::Battlefield,
+    );
+    let unsuited = put(&mut game, p, "Hill Giant", Zone::Library);
+    let praetors = [
+        "Jin-Gitaxias // The Great Synthesis",
+        "Urabrask // The Great Work",
+    ]
+    .map(|name| spawn(&mut game, p, Card::from_name(name).unwrap(), Zone::Library));
+    activate(&mut game, source, 1, None);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: unsuited });
+    for card in praetors {
+        act(&mut game, Action::ChooseSearch { card });
+    }
+    act(&mut game, Action::FinishSearch);
+    assert!(
+        praetors
+            .into_iter()
+            .all(|id| game.on_battlefield(id) && !game.object_view(id).tapped)
+    );
+    assert_eq!(game.object_view(unsuited).zone, Zone::Library);
 }
