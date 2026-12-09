@@ -26,6 +26,7 @@ pub enum ManaRestrictionView {
     ArtifactActivation,
     ArtifactSpellOrActivation,
     ArtifactSpellOrArtifactActivation,
+    ArtifactSpellOrBattlefieldArtifactActivation,
     ExceptNonArtifactSpells,
     SubtypeSpellOrActivation(&'static str),
     InstantSorcery,
@@ -242,6 +243,9 @@ impl Quality {
                 ManaRestriction::ArtifactSpellOrArtifactActivation => {
                     ManaRestrictionView::ArtifactSpellOrArtifactActivation
                 }
+                ManaRestriction::ArtifactSpellOrBattlefieldArtifactActivation => {
+                    ManaRestrictionView::ArtifactSpellOrBattlefieldArtifactActivation
+                }
                 ManaRestriction::ExceptNonArtifactSpells => {
                     ManaRestrictionView::ExceptNonArtifactSpells
                 }
@@ -377,6 +381,11 @@ impl Quality {
             },
             ManaRestrictionView::ArtifactSpellOrArtifactActivation => match purpose {
                 Purpose::Spell(facts) | Purpose::Activation(facts) => facts.kinds & 16 != 0,
+                _ => false,
+            },
+            ManaRestrictionView::ArtifactSpellOrBattlefieldArtifactActivation => match purpose {
+                Purpose::Spell(facts) => facts.kinds & 16 != 0,
+                Purpose::Activation(facts) => facts.kinds & 16 != 0 && facts.on_battlefield,
                 _ => false,
             },
             ManaRestrictionView::ExceptNonArtifactSpells => {

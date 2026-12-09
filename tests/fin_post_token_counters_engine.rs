@@ -47,6 +47,182 @@ const ANIMATE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const SIZED_TOKEN: Card = Card::from_catalogue_id(5326);
+const SIZED_TOKEN_RULES: CardRules = CardRules {
+    effect: Effect::Creature(0, 1),
+    keywords: Keywords::HASTE.union(Keywords::TRAMPLE),
+    ..CardRules::EMPTY
+};
+const SIZED_TOKEN_SOURCE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::BeginCombat,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: 1,
+            },
+            Instruction::CreateSizedTokenThenCleanup {
+                token: SIZED_TOKEN,
+                power: AmountValue::SourceCounterQuantity(CounterKind::Charge),
+                toughness: 1,
+                cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const SIZED_TOKEN_PROHIBITION: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CounterProhibition(16)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn scaled_tokens(game: &Game) -> Vec<CardId> {
+    game.state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, object)| {
+            object.is_token() && object.zone == Zone::Battlefield && object.card == SIZED_TOKEN
+        })
+        .map(|(id, _)| id as CardId)
+        .collect()
+}
+
+fn settle_scaled_token_replacements(game: &mut Game) {
+    for _ in 0..16 {
+        if game.state.stack.is_empty() && game.state.resolving.is_none() {
+            return;
+        }
+        let replacement = game
+            .legal_actions()
+            .into_iter()
+            .find(|action| matches!(action, Action::ChooseReplacement { .. }));
+        act(game, replacement.unwrap_or(Action::Pass));
+    }
+    panic!("scaled token replacement choices did not finish");
+}
+
+fn assert_scaled_token(game: &Game, token: CardId, power: i128) {
+    assert_eq!(stats(game, token), (power, 1));
+    let base = game.copiable_recipe(game.object_ref(token)).copiable_base();
+    assert_eq!(
+        base,
+        Some(Stats {
+            power,
+            toughness: 1
+        })
+    );
+    assert!(game.keywords(token).contains(Keywords::HASTE));
+    assert!(game.keywords(token).contains(Keywords::TRAMPLE));
+    assert!(!game.object_view(token).tapped);
+    assert!(!game.state.attackers.iter().any(|row| row.card == token));
+}
+
+#[test]
+fn one_scaled_token_samples_after_replacements_and_sacrifices_exact_tokens() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Short Bow").unwrap(), &SIZED_TOKEN_SOURCE),
+        (SIZED_TOKEN, &SIZED_TOKEN_RULES),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        for _ in 0..2 {
+            put(&mut game, player, "Doubling Season", Zone::Battlefield);
+        }
+        let copying = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        game.add_counter(source, CounterKind::Charge, 3);
+        game.begin_step(Step::BeginCombat);
+        game.prepare_triggers();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(scaled_tokens(&game).is_empty());
+        assert_eq!(game.counter_count(source, CounterKind::Charge), 3);
+        let actions = game.legal_actions();
+        let index = actions
+            .iter()
+            .position(|action| matches!(action, Action::ChooseReplacement { .. }))
+            .unwrap();
+        let checkpoint = game.snapshot();
+        let revision = game.revision();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, index).unwrap();
+        act(&mut game, actions[index].clone());
+        settle_scaled_token_replacements(&mut game);
+        settle_scaled_token_replacements(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        assert_eq!(
+            indexed.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+
+        assert_eq!(game.counter_count(source, CounterKind::Charge), 7);
+        let tokens = scaled_tokens(&game);
+        assert_eq!(tokens.len(), 4);
+        for &token in &tokens {
+            assert_scaled_token(&game, token, 7);
+        }
+        let recipe = game.copiable_recipe(game.object_ref(tokens[0]));
+        game.apply_temporary_copy(game.object_ref(copying), recipe, CopyDeadline::EndOfTurn);
+        assert_scaled_token(&game, copying, 7);
+        game.move_object(source, Zone::Graveyard);
+        game.begin_step(Step::End);
+        game.prepare_triggers();
+        assert_eq!(scaled_tokens(&game), tokens);
+        settle(&mut game);
+        assert!(scaled_tokens(&game).is_empty());
+        assert_scaled_token(&game, copying, 7);
+    }
+}
+
+#[test]
+fn one_scaled_token_uses_departure_counters_and_creates_a_zero_power_token_if_prohibited() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Short Bow").unwrap(), &SIZED_TOKEN_SOURCE),
+        (
+            Card::from_name("Rest in Peace").unwrap(),
+            &SIZED_TOKEN_PROHIBITION,
+        ),
+        (SIZED_TOKEN, &SIZED_TOKEN_RULES),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let forge = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+
+    let mut departed = game.clone();
+    departed.add_counter(forge, CounterKind::Charge, 4);
+    departed.move_object(forge, Zone::Graveyard);
+    departed.move_object(forge, Zone::Battlefield);
+    departed.add_counter(forge, CounterKind::Charge, 9);
+    settle(&mut departed);
+    assert_eq!(departed.counter_count(forge, CounterKind::Charge), 9);
+    let tokens = scaled_tokens(&departed);
+    assert_eq!(tokens.len(), 1);
+    assert_scaled_token(&departed, tokens[0], 4);
+
+    put(&mut game, player, "Rest in Peace", Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.counter_count(forge, CounterKind::Charge), 0);
+    let tokens = scaled_tokens(&game);
+    assert_eq!(tokens.len(), 1);
+    assert_scaled_token(&game, tokens[0], 0);
+}
+
 fn created(game: &Game) -> ObjectView {
     let mut tokens = game
         .state

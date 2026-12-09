@@ -397,11 +397,12 @@ impl Game {
                 });
         }
     }
-    pub(super) fn grant_toxic_until_cleanup(
+    pub(super) fn grant_toxic(
         &mut self,
         ids: &[CardId],
         source: ObjectRef,
         amount: u32,
+        duration: crate::cards::AnimationDuration,
     ) {
         if ids.is_empty() || amount == 0 {
             return;
@@ -420,7 +421,8 @@ impl Game {
                     keywords: Keywords::NONE,
                     rules: Keywords::NONE,
                     timestamp,
-                    expires_turn: Some(self.state.turn),
+                    expires_turn: (duration == crate::cards::AnimationDuration::EndOfTurn)
+                        .then_some(self.state.turn),
                 });
         }
     }

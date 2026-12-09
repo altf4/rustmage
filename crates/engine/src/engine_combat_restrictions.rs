@@ -440,11 +440,12 @@ impl Game {
         self.state.static_sources.iter().any(|&id| {
             self.on_battlefield(id) && self.state.objects[id as usize].card
                 .static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment|
-                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit)))
+                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
+                        | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit)))
         })
     }
 
-    /// A layer-six grant on this exact planeswalker limits its declared attackers.
+    /// An available printed or granted ability limits attacks on this exact planeswalker.
     pub(super) fn planeswalker_attack_limited(&self, walker: ObjectRef) -> bool {
         let Some(object) = self.state.objects.get(walker.card as usize) else {
             return false;
@@ -454,6 +455,21 @@ impl Game {
             || self.current_kinds(walker.card) & 64 == 0
         {
             return false;
+        }
+        let self_limit = |fragment: &crate::cards::StaticAbilityFragment| {
+            matches!(
+                fragment,
+                crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit
+            )
+        };
+        if object
+            .card
+            .static_ability_groups()
+            .iter()
+            .any(|group| group.fragments.iter().any(self_limit))
+            && self.continuous_fragment_available(walker.card, self_limit)
+        {
+            return true;
         }
         let view = self.object_view(walker.card);
         self.state.static_sources.iter().copied().any(|provider| {

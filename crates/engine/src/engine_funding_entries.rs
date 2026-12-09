@@ -2895,6 +2895,13 @@ impl<'g> FundingState<'g> {
         });
         let source_counter_cost =
             definition.and_then(|(definition, index)| definition.activation_put_counter(index));
+        let needs_sacrifice_value = step
+            .output
+            .as_ref()
+            .is_some_and(|output| matches!(output.recipe, ManaProduction::SacrificeManaValue(_)));
+        if needs_sacrifice_value && step.external.is_none() {
+            return false;
+        }
         let counter_followup = definition.and_then(|(definition, index)| {
             let followup = definition.activation(index).mana_counter_followup()?;
             let source = step.output.as_ref().map_or_else(
@@ -3014,7 +3021,15 @@ impl<'g> FundingState<'g> {
                     reference,
                     departed.then_some(destination),
                     external,
-                    &mut |world| {
+                    needs_sacrifice_value,
+                    &mut |world, sacrifice_value| {
+                        let bound_step = sacrifice_value.map(|value| {
+                            let mut bound = step.clone();
+                            let output = bound.output.as_mut().expect("scaled mana output");
+                            output.recipe = output.recipe.with_sacrifice_mana_value(value);
+                            bound
+                        });
+                        let step = bound_step.as_ref().unwrap_or(step);
                         let bonus = bonus.with_event_effects(world, self.actor, tap_source);
                         world.visit_output(step, &bonus, counter_followup, goal, emit)
                     },
@@ -3027,14 +3042,15 @@ impl<'g> FundingState<'g> {
         source: ObjectRef,
         source_departure: Option<Zone>,
         external: Option<(&ExternalManaCost, AdditionalCost)>,
-        emit: &mut dyn FnMut(&Self) -> bool,
+        needs_sacrifice_value: bool,
+        emit: &mut dyn FnMut(&Self, Option<u64>) -> bool,
     ) -> bool {
         // Match pay_activation followed by pay_additional_cost. These are
         // ordered cost components; a source's departure can remove a replacement
         // or change control before the selected permanent's departure.
         let mut after_source = |world: &Self| {
             let Some((cost, spec)) = external else {
-                return emit(world);
+                return emit(world, None);
             };
             let objects = cost.selection.objects();
             if let Some(threshold) = evidence::threshold(spec) {
@@ -3044,7 +3060,9 @@ impl<'g> FundingState<'g> {
                     threshold,
                     objects,
                     cost.exact,
-                    &mut |objects| world.cost_departures(objects, Zone::Exile, emit),
+                    &mut |objects| {
+                        world.cost_departures(objects, Zone::Exile, &mut |world| emit(world, None))
+                    },
                 );
             }
             if objects
@@ -3066,13 +3084,21 @@ impl<'g> FundingState<'g> {
                         };
                         resource.object.tapped = true;
                     }
-                    emit(&next)
+                    emit(&next, None)
                 }
                 EffectChoiceKind::Sacrifice => {
-                    world.cost_departures(objects, Zone::Graveyard, emit)
+                    let value = if needs_sacrifice_value {
+                        let [object] = objects else {
+                            return false;
+                        };
+                        Some(CharacteristicWorld::mana_value(world, object.card))
+                    } else {
+                        None
+                    };
+                    world.cost_departures(objects, Zone::Graveyard, &mut |world| emit(world, value))
                 }
                 EffectChoiceKind::ExileGraveyard => {
-                    world.cost_departures(objects, Zone::Exile, emit)
+                    world.cost_departures(objects, Zone::Exile, &mut |world| emit(world, None))
                 }
                 _ => false,
             }

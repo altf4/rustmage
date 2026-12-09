@@ -1088,8 +1088,10 @@ pub enum ManaRestriction {
     ArtifactActivation,
     /// Only artifact spell casts or activated-ability costs; never unrelated payments.
     ArtifactSpellOrActivation,
-    /// Cast an artifact spell or activate an ability whose source is an artifact.
+    /// Cast an artifact spell or activate an ability of an artifact source in any zone.
     ArtifactSpellOrArtifactActivation,
+    /// Cast an artifact spell or activate an ability of an artifact permanent.
+    ArtifactSpellOrBattlefieldArtifactActivation,
     /// Any cost except casting a spell without the artifact card type.
     ExceptNonArtifactSpells,
     /// Spells or activated abilities of any source with this subtype.
@@ -1169,6 +1171,8 @@ pub enum ManaProduction {
     SourcePower {
         color: u8,
     },
+    /// Produce one color equal to the mana value of the one additional sacrifice.
+    SacrificeManaValue(ChoiceColor),
     /// Divide the source's nonnegative power between two mana colors.
     SourcePowerSplit {
         first: ChoiceColor,
@@ -1303,6 +1307,7 @@ impl ManaProduction {
             | Self::SourceColorsWithOtherActivation
             | Self::ChoiceStat { .. }
             | Self::SourcePower { .. }
+            | Self::SacrificeManaValue(_)
             | Self::SourcePowerSplit { .. }
             | Self::TapSourcePowerChoice { .. }
             | Self::TapGreatestControlledCreaturePower { .. }
@@ -1711,6 +1716,8 @@ pub enum EffectChoiceKind {
     KeepSharedCreatureTypes,
     /// The ability controller saves one qualifying creature per controlling player.
     KeepCreaturesByPowerForEachPlayer(i128),
+    /// The ability controller saves one creature per player, then the rest are sacrificed.
+    KeepOneCreatureForEachPlayerThenSacrifice,
     /// Each player saves any number of their creatures within this signed power budget.
     KeepCreaturesWithinTotalPower(i128),
     /// Each player chooses an opposing permanent relative to the resolving controller.
@@ -2094,6 +2101,14 @@ impl EffectChoiceKind {
         matches!(
             self,
             Self::KeepCreaturesWithinTotalPower(_) | Self::ExileOpposingPermanentsByEachPlayer(_)
+        )
+    }
+
+    pub(crate) fn chooses_one_creature_per_controller(self) -> bool {
+        matches!(
+            self,
+            Self::KeepCreaturesByPowerForEachPlayer(_)
+                | Self::KeepOneCreatureForEachPlayerThenSacrifice
         )
     }
 
@@ -2821,10 +2836,11 @@ pub enum Instruction {
         colors: ColorValue,
         duration: AnimationDuration,
     },
-    /// Give the exact subjects one additional Toxic instance until cleanup.
+    /// Give the exact subjects one additional instance of toxic.
     GrantToxic {
         subject: Subject,
         amount: u32,
+        duration: AnimationDuration,
     },
     /// Continue only while the surviving target creature has a positive toxic value.
     IfTargetHasToxic {
@@ -3286,6 +3302,8 @@ pub enum Instruction {
     BlinkUntilEndStep {
         under_owner: bool,
     },
+    /// Exile one targeted permanent and return it under its owner on that owner's next end step.
+    BlinkUntilOwnersEndStep,
     /// Schedule an owner-controlled return with one entry counter for each
     /// resulting card. A chosen permanent can leave an empty delayed return.
     BlinkUntilEndStepWithCounter {
@@ -3929,6 +3947,13 @@ pub enum Instruction {
         token: Card,
         size: AmountValue,
     },
+    /// Create a token with sampled copiable power, fixed toughness and delayed cleanup.
+    CreateSizedTokenThenCleanup {
+        token: Card,
+        power: AmountValue,
+        toughness: i16,
+        cleanup: crate::engine::temporary_tokens::TokenCleanup,
+    },
     /// Set a token's copiable base power and toughness to the signed total
     /// power of the creatures captured by the triggering death batch.
     CreateSizedTokenFromDeathBatchPower {
@@ -4540,6 +4565,9 @@ pub enum Instruction {
     },
     /// Choose one creature of at most this power per player when possible, then destroy the rest.
     DestroyCreaturesExceptChosenByPower(i128),
+    /// The ability's controller chooses one creature for each player who controls any.
+    /// Each player then sacrifices all other creatures they control in one batch.
+    SacrificeCreaturesExceptOneChosenForEachPlayer,
     /// Each player chooses creatures within the power budget in APNAP order,
     /// then all unchosen creatures are sacrificed together.
     SacrificeCreaturesExceptEachPlayersChoice(i128),
@@ -7076,6 +7104,8 @@ pub enum StatValue {
     GreatestManaValue(CountFilter),
     TotalManaValue(CountFilter),
     DistinctNames(CountFilter),
+    /// Different nonempty names among controlled basic lands and lands of the listed types.
+    DistinctBasicOrTypedLandNames(&'static [&'static str]),
     DistinctControlledCreatureTokenNames,
     OwnedGraveyardOrFaceUpExileNameOrSubtype {
         name: &'static str,
@@ -8540,6 +8570,7 @@ pub enum EntryPredicate {
     SourceOr(&'static EntryPredicate),
     Kinds(u16),
     CreatureWithKeyword(Keywords),
+    CreatureWithCounter(CounterKind),
     CreatureToughnessGreaterThanPower,
     SourceChosenCreatureType,
     SourceOrSubtypeAny(&'static [&'static str]),
@@ -8683,6 +8714,8 @@ pub enum TriggerCondition {
     /// Global target acquisition, not a cast-completion or self-target event.
     ControlledAbilityTargetsPlayerOrPermanent,
     ControlledCreatureTargetedByBackup,
+    /// Any spell acquires a creature permanent controlled by this observer.
+    ControlledCreatureTargetedBySpell,
     OpponentTargetsControlledCreatureOrSpell,
     /// An opponent's spell or ability acquires a controlled creature permanent.
     OpponentTargetsControlledCreature,

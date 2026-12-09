@@ -240,6 +240,15 @@ impl ManaOutput {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaProduction {
+    pub(super) fn with_sacrifice_mana_value(self, mana_value: u64) -> Self {
+        let Self::SacrificeManaValue(color) = self.base() else {
+            return self;
+        };
+        let mut mana = [0; 6];
+        mana[color.index()] = u32::try_from(mana_value).capacity("mana representation exhausted");
+        Self::Fixed(mana)
+    }
+
     pub(super) fn has_late_choice(self) -> bool {
         matches!(
             self.base(),

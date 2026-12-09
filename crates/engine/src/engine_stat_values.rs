@@ -886,6 +886,22 @@ impl Game {
                 values.dedup();
                 values.len() as i128
             }
+            StatValue::DistinctBasicOrTypedLandNames(types) => {
+                let mut names: Vec<_> = objects()
+                    .filter(|&(id, land)| {
+                        land.zone == Zone::Battlefield
+                            && land.controller == owner
+                            && kinds(id, land) & 2 != 0
+                            && (land.card.is_basic_land()
+                                || types.iter().any(|kind| subtypes(id).has(land.card, kind)))
+                    })
+                    .map(|(id, _)| crate::card_names::comparison_key(names(id)))
+                    .filter(|name| !name.is_empty())
+                    .collect();
+                names.sort_unstable();
+                names.dedup();
+                names.len() as i128
+            }
             StatValue::DistinctNames(filter) => {
                 let mut names: Vec<_> = objects()
                     .filter(|&(id, o)| {

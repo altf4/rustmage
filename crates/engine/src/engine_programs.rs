@@ -1249,6 +1249,7 @@ impl Game {
                     | TriggerCondition::OpponentTargetsControlledCreature
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
                     | TriggerCondition::ControlledCreatureTargetedByBackup
+                    | TriggerCondition::ControlledCreatureTargetedBySpell
                     | TriggerCondition::CommittedCrime
                     | TriggerCondition::TokensEnterYou
                     | TriggerCondition::FilteredEntersBatchYou { .. }
@@ -7071,6 +7072,9 @@ impl Game {
                 Instruction::BlinkUntilEndStep { under_owner } => {
                     self.blink_group_until_end_step(&item, under_owner, false, false, None)
                 }
+                Instruction::BlinkUntilOwnersEndStep => {
+                    self.blink_target_until_owners_end_step(&item)
+                }
                 Instruction::BlinkUntilEndStepWithCounter {
                     counter,
                     actual_exile_only,
@@ -7613,10 +7617,20 @@ impl Game {
                 Instruction::DestroyManaValueExactly { kinds, amount } => {
                     self.destroy_battlefield_mana_value(kinds, self.item_amount(amount, &item));
                 }
-                Instruction::DestroyCreaturesExceptChosenByPower(maximum) => {
+                Instruction::DestroyCreaturesExceptChosenByPower(_)
+                | Instruction::SacrificeCreaturesExceptOneChosenForEachPlayer => {
+                    let choice = match instruction {
+                        Instruction::DestroyCreaturesExceptChosenByPower(maximum) => {
+                            EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(maximum)
+                        }
+                        Instruction::SacrificeCreaturesExceptOneChosenForEachPlayer => {
+                            EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+                        }
+                        _ => unreachable!(),
+                    };
                     if self.start_effect_choice(
                         &item,
-                        EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(maximum),
+                        choice,
                         PlayerSet::Controller,
                         evidence::cost(0).filter,
                         1,
@@ -10430,6 +10444,7 @@ impl Game {
                         | ManaProduction::DistinctCreaturePowers
                         | ManaProduction::CountSubtype { .. }
                         | ManaProduction::SourcePower { .. }
+                        | ManaProduction::SacrificeManaValue(_)
                         | ManaProduction::SourcePowerSplit { .. }
                         | ManaProduction::TapSourcePowerChoice { .. }
                         | ManaProduction::TapGreatestControlledCreaturePower { .. }
@@ -11739,6 +11754,31 @@ impl Game {
                 Instruction::CreateSizedToken { token, size } => {
                     let size = self.item_amount(size, &item);
                     self.create_sized_token(item.controller, token, size);
+                }
+                Instruction::CreateSizedTokenThenCleanup {
+                    token,
+                    power,
+                    toughness,
+                    cleanup,
+                } => {
+                    let size = copies::SampledTokenSize::new(self.item_amount(power, &item))
+                        .with_toughness(toughness);
+                    let recipe = CopyRecipe::new(token).with_sampled_size(size);
+                    self.stage_copy_creation_inner(
+                        item.controller,
+                        recipe,
+                        1,
+                        replacements::TokenCompletion::TemporaryTokens(Box::new(
+                            temporary_tokens::TokenInstructions {
+                                item: item.clone(),
+                                keywords: Keywords::NONE,
+                                permanent_keywords: false,
+                                attack: temporary_tokens::TokenAttack::None,
+                                cleanup,
+                                post_entry_counters_from_source: None,
+                            },
+                        )),
+                    );
                 }
                 Instruction::CreateSizedTokenFromDeathBatchPower { token } => {
                     let Some(EventObjectFacts::DeathBatchPower(power)) =
@@ -13763,13 +13803,18 @@ impl Game {
                         keywords,
                     );
                 }
-                Instruction::GrantToxic { subject, amount } => {
-                    let ids = self.keyword_subjects(&item, subject);
+                Instruction::GrantToxic {
+                    subject,
+                    amount,
+                    duration,
+                } => {
+                    let mut ids = self.keyword_subjects(&item, subject);
+                    ids.retain(|&id| self.on_battlefield(id));
                     let source = item
                         .source
                         .expect("instruction requires an object source")
                         .object;
-                    self.grant_toxic_until_cleanup(&ids, source, amount);
+                    self.grant_toxic(&ids, source, amount, duration);
                 }
                 Instruction::IfTargetHasToxic { skip } => {
                     let query = self.characteristic_query();

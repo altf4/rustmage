@@ -2271,6 +2271,9 @@ impl ManaProduction {
                     u32::from(if meets_threshold { at_least } else { below });
                 Self::Fixed(mana)
             }
+            // Announcements offer the colorless selection marker; the paid
+            // sacrifice binds the actual output before mana is produced.
+            Self::SacrificeManaValue(_) => Self::Fixed([0; 6]),
             Self::SourcePower { color } => {
                 let mut mana = [0; 6];
                 mana[usize::from(color)] = u32::try_from(world.power(source).max(0))

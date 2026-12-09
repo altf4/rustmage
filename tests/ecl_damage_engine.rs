@@ -485,6 +485,7 @@ fn toxic_adds_temporary_and_attached_instances_in_ability_timestamp_order() {
             &[Instruction::GrantToxic {
                 subject: Subject::Targets,
                 amount: 3,
+                duration: AnimationDuration::EndOfTurn,
             }],
         ),
         ..CardRules::EMPTY

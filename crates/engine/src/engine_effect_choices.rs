@@ -308,9 +308,9 @@ impl Game {
         if choice.kind.ordered_permanent_choice() {
             return self.ordered_permanent_candidate(choice, player, object);
         }
-        if let EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(maximum) = choice.kind {
+        if choice.kind.chooses_one_creature_per_controller() {
             return self.object_ref(object.card) == object
-                && self.creature_survives_sweep(object.card, maximum)
+                && self.creature_survives_sweep(object.card, choice.kind)
                 && choice.selected[player.index()].iter().all(|survivor| {
                     self.state.objects[survivor.card as usize].controller != o.controller
                 });
@@ -1003,8 +1003,15 @@ impl Game {
             None,
         )
     }
-    fn creature_survives_sweep(&self, card: CardId, maximum: i128) -> bool {
-        self.on_battlefield(card) && self.is_creature(card) && self.stats(card).power <= maximum
+    fn creature_survives_sweep(&self, card: CardId, kind: EffectChoiceKind) -> bool {
+        self.on_battlefield(card)
+            && self.is_creature(card)
+            && match kind {
+                EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(maximum) => {
+                    self.stats(card).power <= maximum
+                }
+                _ => true,
+            }
     }
 
     pub(super) fn start_repeated_life_choice(&mut self, repetitions: u128, life: u16) {
@@ -2033,11 +2040,11 @@ impl Game {
             self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
             return self.advance_effect_choice();
         }
-        if let EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(maximum) = kind {
+        if kind.chooses_one_creature_per_controller() {
             let mut eligible = [false; 2];
             for (index, object) in self.state.objects.iter().enumerate() {
                 let slot = &mut eligible[object.controller.index()];
-                if !*slot && self.creature_survives_sweep(index as CardId, maximum) {
+                if !*slot && self.creature_survives_sweep(index as CardId, kind) {
                     *slot = true;
                 }
             }
@@ -2794,13 +2801,10 @@ impl Game {
             }
             return false;
         }
-        if matches!(
-            choice.kind,
-            EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
-        ) {
+        if choice.kind.chooses_one_creature_per_controller() {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             let survivors = &choice.selected[player.index()];
-            let destroyed = self
+            let remaining = self
                 .state
                 .objects
                 .iter()
@@ -2811,10 +2815,17 @@ impl Game {
                     (object.zone == Zone::Battlefield
                         && self.is_creature(card)
                         && !survivors.contains(&reference))
-                    .then_some(reference)
-                })
-                .collect::<Vec<_>>();
-            self.destroy_objects_outcome(destroyed);
+                    .then_some((object.controller, reference))
+                });
+            if choice.kind == EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice {
+                let sacrifices = remaining
+                    .map(|(controller, object)| (controller, object.card))
+                    .collect::<Vec<_>>();
+                self.sacrifice_batch(&sacrifices);
+            } else {
+                let destroyed = remaining.map(|(_, object)| object).collect::<Vec<_>>();
+                self.destroy_objects_outcome(destroyed);
+            }
             return false;
         }
         if matches!(choice.kind, EffectChoiceKind::RememberPermanents { .. }) {

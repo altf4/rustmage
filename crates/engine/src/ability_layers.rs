@@ -500,6 +500,8 @@ pub enum StaticAbilityFragment {
     ControlledPlaneswalkersSurviveZeroLoyalty,
     /// Grant controlled planeswalkers the one-attacker restriction.
     ControlledPlaneswalkerAttackLimit,
+    /// Only one creature may be declared attacking this source per combat.
+    SourcePlaneswalkerAttackLimit,
     ControlledSubtypeKeywords {
         subtype: &'static str,
         keywords: Keywords,
@@ -838,6 +840,10 @@ pub enum StaticAbilityFragment {
     /// One layer-7c effect applies once to the union of its live creature groups.
     CreatureGroupBonus {
         filters: &'static [CreatureFilter],
+        stats: Stats,
+    },
+    ControlledCreaturesWithCounterBonus {
+        kind: CounterKind,
         stats: Stats,
     },
     /// Scale one live layer-7c effect across the union of its creature groups.

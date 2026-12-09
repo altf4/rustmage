@@ -81,6 +81,7 @@ impl Game {
                             TriggerCondition::CommittedCrime
                                 | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
                                 | TriggerCondition::ControlledCreatureTargetedByBackup
+                                | TriggerCondition::ControlledCreatureTargetedBySpell
                                 | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                                 | TriggerCondition::OpponentTargetsControlledCreature
                         )
@@ -200,16 +201,17 @@ impl Game {
         }
     }
 
-    /// Opponent spell/ability targeting a controlled creature permanent or spell.
-    pub(super) fn opponent_targets_controlled_creature(
+    /// Spell or ability acquiring a controlled creature permanent or spell.
+    pub(super) fn controlled_creature_target_acquired(
         &mut self,
         item: &SpellView,
         bound: BoundTarget,
     ) {
-        if item
-            .targets
-            .iter()
-            .any(|old| old.target == bound.target && old.object == bound.object)
+        if self.state.ability_target_sources.is_none()
+            || item
+                .targets
+                .iter()
+                .any(|old| old.target == bound.target && old.object == bound.object)
         {
             return;
         }
@@ -232,9 +234,14 @@ impl Game {
                 .map(|target| target.controller),
             _ => None,
         };
-        let Some(controller) = target_controller.filter(|&p| p != item.controller) else {
+        let Some(controller) = target_controller else {
             return;
         };
+        let opponent = item.controller != controller;
+        let permanent = matches!(bound.target, Target::Card(_));
+        if !opponent && (!permanent || item.kind != StackKind::Spell) {
+            return;
+        }
         let sources: Vec<_> = self
             .state
             .ability_target_sources
@@ -248,23 +255,24 @@ impl Game {
             .collect();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
-                let creature_only = ability.condition.event()
-                    == TriggerCondition::OpponentTargetsControlledCreature;
-                let matched = if creature_only {
-                    matches!(bound.target, Target::Card(_))
-                } else {
-                    ability.condition.event()
-                        == TriggerCondition::OpponentTargetsControlledCreatureOrSpell
+                let event = ability.condition.event();
+                let matched = match event {
+                    TriggerCondition::ControlledCreatureTargetedBySpell => {
+                        permanent && item.kind == StackKind::Spell
+                    }
+                    TriggerCondition::OpponentTargetsControlledCreature => opponent && permanent,
+                    TriggerCondition::OpponentTargetsControlledCreatureOrSpell => opponent,
+                    _ => false,
                 };
                 if matched && self.queue_trigger(&source, index) {
                     let packet = self.state.pending_triggers.last_mut().unwrap();
-                    if creature_only {
-                        // Target restrictions refer to the creature that was targeted.
+                    if event == TriggerCondition::OpponentTargetsControlledCreatureOrSpell {
+                        // This listener's primary event is the targeting stack object.
+                        packet.refer_sources(item.semantic_stack_reference());
                         packet.refer_objects(bound.object);
-                    }
-                    packet.refer_sources(item.semantic_stack_reference());
-                    if !creature_only {
+                    } else {
                         packet.refer_objects(bound.object);
+                        packet.refer_sources(item.semantic_stack_reference());
                     }
                 }
             }

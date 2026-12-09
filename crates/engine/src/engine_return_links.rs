@@ -112,6 +112,9 @@ fn is_false(value: &bool) -> bool {
 pub struct DelayedReturnView {
     #[serde(skip_serializing_if = "is_false")]
     pub own_end_step: bool,
+    /// The explicit turn owner for this return, independent of the trigger's controller.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end_step_player: Option<Player>,
     pub id: u64,
     pub source: ObjectRef,
     pub source_card: Card,
@@ -364,11 +367,21 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
     pub(super) fn register_delayed_return(&mut self, item: &SpellView, returning: ReturnLinkView) {
+        self.register_delayed_return_at(item, returning, None);
+    }
+
+    fn register_delayed_return_at(
+        &mut self,
+        item: &SpellView,
+        returning: ReturnLinkView,
+        end_step_player: Option<Player>,
+    ) {
         let Some(source) = item.source else {
             return;
         };
         let view = DelayedReturnView {
             own_end_step: false,
+            end_step_player,
             id: self.next_stack_id(),
             source: source.object,
             source_card: source.card,
@@ -726,6 +739,26 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn blink_target_until_owners_end_step(&mut self, item: &SpellView) {
+        let target = item.targets.iter().find_map(|bound| match bound.target {
+            Target::Card(card) if self.same_target_object(*bound) && self.on_battlefield(card) => {
+                Some(card)
+            }
+            _ => None,
+        });
+        let Some(card) = target else { return };
+
+        let events = self.move_objects_raw(&[card], Zone::Exile);
+        for event in &events {
+            if event.moved && event.destination == Zone::Exile {
+                let owner = event.before.owner;
+                let returning = ReturnLinkView::from_event(event, owner, None, false, false);
+                self.register_delayed_return_at(item, returning, Some(owner));
+            }
+        }
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn return_death_card(&mut self, item: &SpellView, kind: ReturnKind) {
         let Some(link) = &item.return_link else {
             return;
@@ -845,7 +878,11 @@ impl Game {
         };
         let mut retained = Vec::new();
         for row in *rows {
-            if row.view.own_end_step && row.view.controller != self.state.active {
+            let end_step_player = row
+                .view
+                .end_step_player
+                .or(row.view.own_end_step.then_some(row.view.controller));
+            if end_step_player.is_some_and(|player| player != self.state.active) {
                 retained.push(row);
                 continue;
             }

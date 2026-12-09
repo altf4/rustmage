@@ -1466,6 +1466,7 @@ impl Game {
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
+            | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
@@ -1636,21 +1637,29 @@ impl Game {
                 self.move_object(object.card, Zone::Hand);
             }
             EffectChoiceKind::Sacrifice => {
-                if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| match instruction {
-                        Instruction::SearchSacrificedManaValue { .. } => true,
-                        Instruction::DamageScaled(amount)
-                        | Instruction::GainLifeScaled(_, amount)
-                        | Instruction::ExileTopPlayScaled { amount, .. } => {
-                            amount.any_leaf(|leaf| {
-                                matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))
-                            })
-                        }
-                        _ => false,
+                let mana_output = a.mana_output.as_mut().filter(|output| {
+                    matches!(output.recipe, ManaProduction::SacrificeManaValue(_))
+                });
+                if mana_output.is_some()
+                    || a.item.program().is_some_and(|(_, program)| {
+                        program.iter().any(|instruction| match instruction {
+                            Instruction::SearchSacrificedManaValue { .. } => true,
+                            Instruction::DamageScaled(amount)
+                            | Instruction::GainLifeScaled(_, amount)
+                            | Instruction::ExileTopPlayScaled { amount, .. } => {
+                                amount.any_leaf(|leaf| {
+                                    matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))
+                                })
+                            }
+                            _ => false,
+                        })
                     })
-                }) {
-                    a.item.sacrificed_mana_value =
-                        Some(Box::new(self.object_mana_value(object.card)));
+                {
+                    let mana_value = self.object_mana_value(object.card);
+                    a.item.sacrificed_mana_value = Some(Box::new(mana_value));
+                    if let Some(output) = mana_output {
+                        output.recipe = output.recipe.with_sacrifice_mana_value(mana_value);
+                    }
                 }
                 if a.item.program().is_some_and(|(_, program)| {
                     program.iter().any(|i| {

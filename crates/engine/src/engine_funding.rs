@@ -985,6 +985,9 @@ impl<'g> FundingState<'g> {
                 amount: u32::MAX,
             },
             ManaProduction::AnyColorChangingSource(amount) => ManaProduction::any_color(amount),
+            ManaProduction::SacrificeManaValue(_) => {
+                production.with_sacrifice_mana_value(u64::from(u32::MAX))
+            }
             ManaProduction::SourcePower { color } => {
                 let mut mana = [0; 6];
                 mana[usize::from(color)] = u32::MAX;
