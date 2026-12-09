@@ -13,10 +13,11 @@ fn ashnod_uses_two_distinct_costs_to_create_two_distinct_tapped_artifacts() {
     let another = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     assert!(g.keywords(ashnod).contains(Keywords::DEATHTOUCH));
     attack(&mut g, ashnod);
-    pause(&mut g, |a| matches!(a, Action::ChooseEffectObject { .. }));
+    pause(&mut g, |a| matches!(a, Action::Sacrifice { .. }));
     let source = g.object_ref(ashnod);
-    reject(&mut g, Action::ChooseEffectObject { object: source });
-    choose_card(&mut g, another);
+    reject(&mut g, Action::Sacrifice { object: source });
+    let object = g.object_ref(another);
+    act(&mut g, Action::Sacrifice { object });
     finish(&mut g);
     assert_eq!(g.object_view(another).zone, Zone::Graveyard);
     let stones = tokens(&g, 6972);

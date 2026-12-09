@@ -28,7 +28,7 @@ fn the_seven_named_prototypes_cast_as_either_size_and_reset_in_hand() {
     let p = Player::P0;
     for (name, pair, small, printed, mv) in [
         ("Autonomous Assembler", (4, 5), (2, 2), 5, 2),
-        ("Combat Thresher", (3, 3), (1, 1), 6, 3),
+        ("Combat Thresher", (3, 3), (1, 1), 7, 3),
         ("Steel Seraph", (5, 4), (3, 3), 6, 3),
         ("Arcane Proxy", (4, 3), (2, 1), 7, 3),
         ("Depth Charge Colossus", (9, 9), (6, 6), 9, 6),
