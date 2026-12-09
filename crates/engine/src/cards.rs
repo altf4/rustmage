@@ -7732,6 +7732,7 @@ pub enum CastFilter {
     Any,
     Colorless,
     ColorCount(ColorCount),
+    HasAnyKeyword(Keywords),
     Creature,
     Noncreature,
     Convoke,
@@ -7800,11 +7801,23 @@ impl CastFilter {
         mana_value: u64,
         has_subtype: impl Fn(&str) -> bool + Copy,
     ) -> bool {
+        self.matches_mana_value_with_keywords(card, mana_value, has_subtype, |wanted| {
+            card.keywords().intersects(wanted)
+        })
+    }
+    pub(crate) fn matches_mana_value_with_keywords(
+        self,
+        card: Card,
+        mana_value: u64,
+        has_subtype: impl Fn(&str) -> bool + Copy,
+        has_any_keyword: impl Fn(Keywords) -> bool + Copy,
+    ) -> bool {
         match self {
             Self::Any => true,
             Self::Permanent => card.kind_mask() & (1 | 16 | 32 | 64 | BATTLE_KIND) != 0,
             Self::Colorless => card.colors() == 0,
             Self::ColorCount(count) => count.matches(card.colors()),
+            Self::HasAnyKeyword(keywords) => has_any_keyword(keywords),
             Self::HasX => card.x_symbols() > 0,
             Self::PermanentAdventure => {
                 card.adventure_spell().is_some()
@@ -7833,15 +7846,29 @@ impl CastFilter {
             }
             Self::Colors { filter, mask } => {
                 card.colors() & mask != 0
-                    && filter.matches_mana_value_with(card, mana_value, has_subtype)
+                    && filter.matches_mana_value_with_keywords(
+                        card,
+                        mana_value,
+                        has_subtype,
+                        has_any_keyword,
+                    )
             }
             Self::ManaSymbols { filter, color } => {
                 card.mana_symbols_of_color(color) > 0
-                    && filter.matches_mana_value_with(card, mana_value, has_subtype)
+                    && filter.matches_mana_value_with_keywords(
+                        card,
+                        mana_value,
+                        has_subtype,
+                        has_any_keyword,
+                    )
             }
             Self::ManaValueMaximum { filter, maximum } => {
-                filter.matches_mana_value_with(card, mana_value, has_subtype)
-                    && mana_value <= maximum
+                filter.matches_mana_value_with_keywords(
+                    card,
+                    mana_value,
+                    has_subtype,
+                    has_any_keyword,
+                ) && mana_value <= maximum
             }
             Self::Creature => card.is_creature(),
             Self::Noncreature => !card.is_creature(),
@@ -7856,12 +7883,21 @@ impl CastFilter {
             Self::Subtype(subtype) => has_subtype(subtype),
             Self::CreatureSubtype(subtype) => card.is_creature() && has_subtype(subtype),
             Self::Outlaw => OUTLAW_SUBTYPES.iter().copied().any(has_subtype),
-            Self::AnyOf(filters) => filters
-                .iter()
-                .any(|filter| filter.matches_mana_value_with(card, mana_value, has_subtype)),
+            Self::AnyOf(filters) => filters.iter().any(|filter| {
+                filter.matches_mana_value_with_keywords(
+                    card,
+                    mana_value,
+                    has_subtype,
+                    has_any_keyword,
+                )
+            }),
             Self::ManaValueMinimum { filter, minimum } => {
-                filter.matches_mana_value_with(card, mana_value, has_subtype)
-                    && mana_value >= minimum
+                filter.matches_mana_value_with_keywords(
+                    card,
+                    mana_value,
+                    has_subtype,
+                    has_any_keyword,
+                ) && mana_value >= minimum
             }
         }
     }

@@ -656,30 +656,57 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         (stats, keywords)
     }
     pub(super) fn keywords(&self, id: CardId) -> Keywords {
-        let mut keywords = self.base_keywords(id);
+        let keywords = self.base_keywords(id);
         let target = self.object(id);
         if target.zone != Zone::Stack {
             return keywords;
         }
+        let definition = self.effective_spell_card(id);
+        self.stack_spell_keywords(
+            target.controller,
+            definition,
+            keywords,
+            self.kinds(id) & (4 | 8) != 0,
+            |subtype| CharacteristicWorld::subtypes(self, id).has(definition, subtype),
+        )
+    }
+    pub(super) fn proposed_spell_keywords(
+        &self,
+        controller: Player,
+        definition: Card,
+        subtypes: GrantedSubtypes,
+    ) -> Keywords {
+        self.stack_spell_keywords(
+            controller,
+            definition,
+            definition.keywords(),
+            definition.kind_mask() & (4 | 8) != 0,
+            |subtype| subtypes.has(definition, subtype),
+        )
+    }
+    fn stack_spell_keywords(
+        &self,
+        controller: Player,
+        definition: Card,
+        mut keywords: Keywords,
+        instant_or_sorcery: bool,
+        has_subtype: impl Fn(&str) -> bool,
+    ) -> Keywords {
         // The ability that grants this spell flash functions on the stack (CR 113.6e).
         if let Some(
             condition @ (crate::cards::SelfCastTiming::FlashAfterCrime
             | crate::cards::SelfCastTiming::FlashWhileControlSubtype(_)),
-        ) = self.effective_spell_card(id).self_cast_timing()
-            && super::cast_timing::self_cast_timing_applies(
-                self.world,
-                target.controller,
-                condition,
-            )
+        ) = definition.self_cast_timing()
+            && super::cast_timing::self_cast_timing_applies(self.world, controller, condition)
         {
             keywords = keywords.union(Keywords::FLASH);
         }
-        if self.kinds(id) & (4 | 8) == 0 {
+        if !instant_or_sorcery {
             return keywords;
         }
         for &source in self.static_sources() {
             let object = self.object(source);
-            if object.zone != Zone::Battlefield || object.controller != target.controller {
+            if object.zone != Zone::Battlefield || object.controller != controller {
                 continue;
             }
             for fragment in object
@@ -696,11 +723,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords {
                         subtype,
                         keywords: grant,
-                    } if CharacteristicWorld::subtypes(self, id)
-                        .has(self.effective_spell_card(id), subtype) =>
-                    {
-                        grant
-                    }
+                    } if has_subtype(subtype) => grant,
                     _ => continue,
                 };
                 if !keywords.contains(grant)

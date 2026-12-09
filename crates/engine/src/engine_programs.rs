@@ -9,9 +9,9 @@ use crate::cards::{
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 pub(super) struct SpellCastTraits {
+    source: Option<CardId>,
     subtypes: GrantedSubtypes,
     keywords: Keywords,
-    colors: u8,
     convoke: bool,
 }
 
@@ -2124,7 +2124,14 @@ impl Game {
     ) -> bool {
         match filter {
             CastFilter::Convoke => spell_traits.convoke,
-            CastFilter::ColorCount(count) => count.matches(spell_traits.colors),
+            CastFilter::ColorCount(count) => count.matches(spell_traits.source.map_or_else(
+                || card.colors(),
+                |id| ability_world::CharacteristicWorld::colors(self, id),
+            )),
+            CastFilter::HasAnyKeyword(keywords) => spell_traits
+                .source
+                .map_or_else(|| card.keywords(), |id| self.keywords(id))
+                .intersects(keywords),
             CastFilter::SourceChosenCreatureType => {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
             }
@@ -2509,17 +2516,12 @@ impl Game {
         let origin = stack
             .and_then(|i| self.state.stack[i].cast)
             .map(|cast| (cast.origin, spell_owner == Some(caster)));
-        let spell_subtypes = stack
-            .and_then(|i| self.state.stack[i].source)
-            .map_or_else(GrantedSubtypes::default, |source| {
-                self.granted_subtypes(source.id)
-            });
+        let spell_source = stack.and_then(|i| self.state.stack[i].source.map(|source| source.id));
+        let spell_subtypes =
+            spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
         let spell_traits = SpellCastTraits {
+            source: spell_source,
             subtypes: spell_subtypes,
-            colors: stack.and_then(|i| self.state.stack[i].source).map_or_else(
-                || card.colors(),
-                |source| ability_world::CharacteristicWorld::colors(self, source.id),
-            ),
             convoke: stack.map_or_else(
                 || card.has_convoke(),
                 |index| self.item_convoke(&self.state.stack[index]),

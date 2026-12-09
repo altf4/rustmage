@@ -167,14 +167,26 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
     mana_value: u64,
 ) -> bool {
     let subtypes = subtypes::spell_subtypes(world, player, definition, GrantedSubtypes::default());
+    let keywords = std::cell::OnceCell::new();
     !definition.is_land()
         && (world.game().state.players[player.index()].library_top_play
             || has_fragment_from(world, Some(player), |id, fragment| match fragment {
                 StaticAbilityFragment::CastCreatureFromLibraryTop => definition.is_creature(),
                 StaticAbilityFragment::CastFromLibraryTop(filter) => filter
-                    .matches_mana_value_with(definition, mana_value, |subtype| {
-                        subtypes.has(definition, subtype)
-                    }),
+                    .matches_mana_value_with_keywords(
+                        definition,
+                        mana_value,
+                        |subtype| subtypes.has(definition, subtype),
+                        |wanted| {
+                            definition.keywords().intersects(wanted)
+                                || keywords
+                                    .get_or_init(|| {
+                                        characteristic_query::CharacteristicQuery::in_world(world)
+                                            .proposed_spell_keywords(player, definition, subtypes)
+                                    })
+                                    .intersects(wanted)
+                        },
+                    ),
                 StaticAbilityFragment::PlayFromLibraryTopAfterAttacking => {
                     source_attacked(world, id)
                 }
