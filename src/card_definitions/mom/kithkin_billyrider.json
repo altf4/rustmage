@@ -4,7 +4,7 @@
   "oracle_id": "142d2063-d692-42a6-b828-42d998914589",
   "facts_sha256": "1b67a0b86bc90df31f30223e9762f4339fa86cf7c08892df122a9d5be65a757f",
   "physical_metadata_sha256": "94045ed144ffc0be358cf95a060818bc30c476adbc557716775d529ab0b017b3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KithkinBillyrider.java",
   "java_sha256": "4ca73255b90e998e3541d74c7659ca4dd5e41fed1cbc9e9a9ffe708ff177f787",

@@ -4,7 +4,7 @@
   "oracle_id": "3979067a-9c68-443d-a85f-d9f07be880b9",
   "facts_sha256": "0bd8dffed140c28bf79eddef23a8bac01bce3231c8072c8b8225b44e6a9fb783",
   "physical_metadata_sha256": "b6706686543451c0b36fae8838a58eff3a02f205850393041bcd47dfd299cbac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MonasteryMentor.java",
   "java_sha256": "09846b5648aeaa3876f267aaf90d393f5a0ea37270732ed862b080ffdda58ef0",

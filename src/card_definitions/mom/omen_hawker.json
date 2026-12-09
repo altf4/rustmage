@@ -4,7 +4,7 @@
   "oracle_id": "215fd0b4-5817-4335-a0ed-1694e44bde41",
   "facts_sha256": "24043bbf59ae19b2c09d1e8681253918b5b78afc819180724800f9d8d83324b4",
   "physical_metadata_sha256": "2353e0cdce8b5f53710476a8f37e0250f59472e8027b2a9d64b3bec67c9e4fa8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OmenHawker.java",
   "java_sha256": "5a685900866316cd1c7b9468033247d45d565adc1c676f0628f68349e2ca9353",

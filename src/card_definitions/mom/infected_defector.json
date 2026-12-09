@@ -4,7 +4,7 @@
   "oracle_id": "cff8dd65-e531-4496-aa49-e8d4350b9620",
   "facts_sha256": "42ab1ad4441996a898f4fec9bd51b1fd33f0d8da29359f4c25f8e2dba4f05267",
   "physical_metadata_sha256": "e56c597c186274657ebc6b7a51bb46b18bf50e158ed442e9a84802dd468104cd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfectedDefector.java",
   "java_sha256": "0df70bfcb61850b05621f4470da73c3928c31eb238a5fd839efa8c28793fad7a",

@@ -4,7 +4,7 @@
   "oracle_id": "b9a62c6b-5848-44b1-932b-8d5de2560976",
   "facts_sha256": "c4cc7a5f0ea1c4b4d1b94b1a0cd87d1a5a2ad3d3064d1716ec45f7259b6a08d3",
   "physical_metadata_sha256": "e0785526328b63ce763f89612dc02b60463c4340964785680b2101205b8a87fb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SurgeOfSalvation.java",
   "java_sha256": "ff7b2d88d27a36f0df883d905139df1e18ca9a8e5ed68124887239428071ef9d",

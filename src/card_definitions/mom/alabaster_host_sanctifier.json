@@ -4,7 +4,7 @@
   "oracle_id": "ad172d4e-febf-4844-9544-861d03e27ab5",
   "facts_sha256": "47353c26b9a1074d7f2ef8c66a94504641f560efe179ad913bb6645f80a19f06",
   "physical_metadata_sha256": "741540d77229337d1571f608dd59ba9495c96fcaa813df99f9240fa48e525a3d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlabasterHostSanctifier.java",
   "java_sha256": "2d51172fa86e6ea0d9e07715492144c13a81596bc459def913691ff854969f02",

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "ba450c0568e678374c64f283d45019b76264babfb0dec53f1762c34843d4e5d9",
+  "catalogue_version": "c1a7fb2efa6e38d16b4d3ce37ea43748f9c10269380aaab07195a68af1789a2b",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5535,
+  "implemented_total": 5550,
   "token_definitions": 244,
   "emblem_definitions": 14,
   "adventure_definitions": 75,
@@ -44426,8 +44426,8 @@
     {
       "name": "Aerial Boost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/aerial_boost.rs",
       "set": "mom"
     },
@@ -44442,8 +44442,8 @@
     {
       "name": "Alabaster Host Sanctifier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/alabaster_host_sanctifier.rs",
       "set": "mom"
     },
@@ -44546,16 +44546,16 @@
     {
       "name": "Infected Defector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/infected_defector.rs",
       "set": "mom"
     },
     {
       "name": "Inspired Charge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/inspired_charge.rs",
       "set": "mom"
     },
@@ -44594,16 +44594,16 @@
     {
       "name": "Kithkin Billyrider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/kithkin_billyrider.rs",
       "set": "mom"
     },
     {
       "name": "Knight of the New Coalition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/knight_of_the_new_coalition.rs",
       "set": "mom"
     },
@@ -44626,8 +44626,8 @@
     {
       "name": "Monastery Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/monastery_mentor.rs",
       "set": "mom"
     },
@@ -44642,8 +44642,8 @@
     {
       "name": "Phyrexian Awakening",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/phyrexian_awakening.rs",
       "set": "mom"
     },
@@ -44698,8 +44698,8 @@
     {
       "name": "Sigiled Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/sigiled_sentinel.rs",
       "set": "mom"
     },
@@ -44730,8 +44730,8 @@
     {
       "name": "Surge of Salvation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/surge_of_salvation.rs",
       "set": "mom"
     },
@@ -44858,8 +44858,8 @@
     {
       "name": "Eyes of Gitaxias",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/eyes_of_gitaxias.rs",
       "set": "mom"
     },
@@ -44874,8 +44874,8 @@
     {
       "name": "Furtive Analyst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/furtive_analyst.rs",
       "set": "mom"
     },
@@ -44930,16 +44930,16 @@
     {
       "name": "Meeting of Minds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/meeting_of_minds.rs",
       "set": "mom"
     },
     {
       "name": "Moment of Truth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/moment_of_truth.rs",
       "set": "mom"
     },
@@ -44954,8 +44954,8 @@
     {
       "name": "Omen Hawker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/omen_hawker.rs",
       "set": "mom"
     },

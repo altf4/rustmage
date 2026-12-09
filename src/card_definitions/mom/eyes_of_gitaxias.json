@@ -4,7 +4,7 @@
   "oracle_id": "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d",
   "facts_sha256": "defbaf9a68fdaec0afaea7abc169145f592bec5d6ad990e6357b696229b59bf4",
   "physical_metadata_sha256": "f5a25986a519ee79c7d22f4db388e4cad20501324ebd36da2aa9cdd0a36bd6e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EyesOfGitaxias.java",
   "java_sha256": "605cb616c653f04350730a1ebc42ae3c57bbaa87468253f44e3d383a4b3dac88",

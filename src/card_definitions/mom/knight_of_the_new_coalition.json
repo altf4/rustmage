@@ -4,7 +4,7 @@
   "oracle_id": "30ab812f-a055-4c68-ad81-9dd23e38827f",
   "facts_sha256": "37e6719fd2101941b1560c62b61b18c1a8159b93a11cf509ddf5fdb90acfec24",
   "physical_metadata_sha256": "47e72d336a651e7f2c60ce3458c6eed751235913be815c324174f3de0571ec90",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KnightOfTheNewCoalition.java",
   "java_sha256": "9de190dd4fb977abea454f6f696b00703604b3bd91508c1f30327726e7e32027",
