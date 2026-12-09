@@ -6314,6 +6314,8 @@ pub enum Instruction {
     ShuffleSourceAndTargetIntoLibraries,
     ShuffleYourLibrary,
     ShuffleGraveyardIntoLibrary,
+    /// Each selected player shuffles their controlled nonlands into their owners’ libraries.
+    ShuffleControlledNonlandsIntoOwnersLibraries(PlayerSet),
     /// Shuffle the controller's qualifying graveyard cards and record actual arrivals.
     ShuffleGraveyardIntoLibraryCount {
         excluded_kinds: u16,
@@ -6554,6 +6556,7 @@ pub enum Instruction {
     },
     /// Simultaneously destroy current creatures outside the remembered exact cohort.
     DestroyCreaturesExceptRemembered,
+    DestroyPermanentsExceptRemembered,
     /// Create one token in each of a frozen number of consecutive events.
     CreateTokensRepeated {
         token: Card,

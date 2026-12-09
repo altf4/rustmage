@@ -6034,6 +6034,24 @@ impl Game {
                 Instruction::ShuffleGraveyardIntoLibraryCount { excluded_kinds } => {
                     self.shuffle_graveyard_into_library_count(item.controller, excluded_kinds);
                 }
+                Instruction::ShuffleControlledNonlandsIntoOwnersLibraries(players) => {
+                    let players = self.program_players(players, &item).collect::<Vec<_>>();
+                    let query = self.characteristic_query();
+                    let ids = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(index, object)| {
+                            let id = index as CardId;
+                            (object.zone == Zone::Battlefield
+                                && players.contains(&object.controller)
+                                && query.kinds(id) & 2 == 0)
+                                .then_some(id)
+                        })
+                        .collect::<Vec<_>>();
+                    self.shuffle_into_owners_libraries(&ids);
+                }
                 Instruction::ShuffleYourLibrary => {
                     self.forget_library_top(item.controller);
                     self.shuffle_library_cards(item.controller);
@@ -12354,8 +12372,12 @@ impl Game {
                         replacements::TokenCompletion::RememberEntrants,
                     );
                 }
-                Instruction::DestroyCreaturesExceptRemembered => {
-                    self.destroy_creatures_except_remembered();
+                Instruction::DestroyCreaturesExceptRemembered
+                | Instruction::DestroyPermanentsExceptRemembered => {
+                    self.destroy_permanents_except_remembered(matches!(
+                        instruction,
+                        Instruction::DestroyCreaturesExceptRemembered
+                    ));
                 }
                 Instruction::CreateTokensRepeated { token, amount }
                 | Instruction::CreateTokensRepeatedEnteringWithCounters { token, amount, .. } => {

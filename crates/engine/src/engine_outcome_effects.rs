@@ -80,7 +80,7 @@ impl Game {
         self.finish_zone_events(&events, &observers);
     }
 
-    pub(super) fn destroy_creatures_except_remembered(&mut self) {
+    pub(super) fn destroy_permanents_except_remembered(&mut self, creatures_only: bool) {
         let entrants = self
             .state
             .resolving
@@ -103,7 +103,7 @@ impl Game {
                 let id = id as CardId;
                 let reference = self.object_ref(id);
                 (object.zone == Zone::Battlefield
-                    && self.is_creature(id)
+                    && (!creatures_only || self.is_creature(id))
                     && entrants
                         .as_ref()
                         .is_none_or(|entrants| !entrants.contains(&reference)))
