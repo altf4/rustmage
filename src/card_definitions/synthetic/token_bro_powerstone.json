@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "964ad8d36afa743b7641e71088ef402757cc0e82db89da3a3a0334d993a3652c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/PowerstoneToken.java",
   "java_sha256": "63281933069a3bb743e116decc5bf49cb219b1c764d82f9e21190c317960bc22",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/tbro/7/powerstone",
     "card_api": "https://api.scryfall.com/cards/d45fe4b6-aeaf-4f84-b660-c7b482ed8512",
     "type_line": "Token Artifact — Powerstone"
-  }
+  },
+  "rules_tests": "tests/bro_cards_factories.rs"
 }

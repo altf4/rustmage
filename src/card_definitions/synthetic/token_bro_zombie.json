@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "501d8d1bdeb73490b8e038b3379da7c58b0f4a695f5cceb3965370b0d39d65f4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/AshnodZombieToken.java",
   "java_sha256": "9c57f931ae24b34bcfe8808d64436e4646d6635423dd3b17cb138957e8283774",
@@ -38,5 +38,6 @@
     "uri": "https://scryfall.com/card/tbro/11/zombie",
     "card_api": "https://api.scryfall.com/cards/fef47d03-9050-48ed-994f-f72582967dbd",
     "type_line": "Token Artifact Creature — Zombie"
-  }
+  },
+  "rules_tests": "tests/bro_cards_factories.rs"
 }

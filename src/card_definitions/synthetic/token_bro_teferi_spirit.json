@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "cd47ef72f5bea1afa162a848c5f9919dee8f5da92f58cc517d2e457c43873de7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SpiritTeferiToken.java",
   "java_sha256": "81901e0dace56f59f4a61615356f7c28bff5e6f4c3357b896dd330c275ee7c11",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/tbro/1/spirit",
     "card_api": "https://api.scryfall.com/cards/349e3241-8f9d-4c52-9848-e01b575fd372",
     "type_line": "Token Creature — Spirit"
-  }
+  },
+  "rules_tests": "tests/bro_cards_factories.rs"
 }

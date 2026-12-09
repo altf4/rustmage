@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "da1941ff76179d70813b0a25571f1ffd1ba2cf5b6f7809e5e8fecac22acd84e2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GolemXXToken.java",
   "java_sha256": "6c0604788008a585d3262cf49f7346fda833e37c15ac4dc8db5a589de4dab7a8",
@@ -38,5 +38,6 @@
     "uri": "https://scryfall.com/card/tbro/6/golem",
     "card_api": "https://api.scryfall.com/cards/474c8cfe-71ce-46c7-8cf4-dfeae3c0e73b",
     "type_line": "Token Artifact Creature — Golem"
-  }
+  },
+  "rules_tests": "tests/bro_cards_factories.rs"
 }

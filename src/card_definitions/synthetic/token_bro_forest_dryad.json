@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "c56d5b4f4f289a06b553e57da44973884e0c748bd6cddd7481e163b7c1d946dc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/ForestDryadToken.java",
   "java_sha256": "2ab7f7682d2ba5855fa63a84a0e15b0b7c6816bba219f64c3ce4eb138facba5a",
@@ -43,5 +43,6 @@
     "uri": "https://scryfall.com/card/tbro/3/forest-dryad",
     "card_api": "https://api.scryfall.com/cards/74de70f2-93b6-4fc5-8c4d-464f880d3c54",
     "type_line": "Token Land Creature — Forest Dryad"
-  }
+  },
+  "rules_tests": "tests/bro_cards_factories.rs"
 }
