@@ -529,6 +529,15 @@ fn khenra_keeps_its_incarnation_and_doubles_its_prowess_after_both_payment_route
         assert_eq!(branch.object_ref(source), object);
         assert_eq!(branch.object_view(source).name, "Gitaxian Spellstalker");
         cast(&mut branch, back, Some(Target::Player(ACTIVE.other())));
+        if branch
+            .legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::PutTrigger { .. }))
+        {
+            choose(&mut branch, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
         assert_eq!(branch.state.stack.len(), 3);
         settle(&mut branch);
         assert_eq!(stats(&branch, source), (6, 6));
@@ -811,9 +820,7 @@ fn wildwood_escort_returns_a_creature_and_is_exiled_instead_of_dying() {
     let burn = put(&mut game, ACTIVE, "Volcanic Spite", Zone::Hand);
     cast(&mut game, burn, Some(Target::Card(escort)));
     pass_pair(&mut game);
-    if game.legal_actions().contains(&Action::FinishEffectChoice) {
-        act(&mut game, Action::FinishEffectChoice);
-    }
+    act(&mut game, Action::DeclineEffectPayment);
     settle(&mut game);
     assert_eq!(game.object_view(escort).zone, Zone::Exile);
 }
@@ -909,6 +916,7 @@ fn portent_tracker_uses_the_live_battle_protector_and_can_untap_any_land() {
     finish_target_selection(&mut game);
     pay(&mut game);
     let mut changed_protector = game.clone();
+    changed_protector.change_controller(reference, ACTIVE);
     changed_protector.set_battle_protector(reference, ACTIVE.other());
     settle(&mut changed_protector);
     assert_eq!(
