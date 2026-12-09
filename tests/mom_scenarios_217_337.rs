@@ -2066,10 +2066,10 @@ fn realmbreaker_pays_its_sacrifice_before_recruiting_multiple_praetors() {
     );
     let unsuited = put(&mut game, p, "Hill Giant", Zone::Library);
     let praetors = [
-        "Jin-Gitaxias // The Great Synthesis",
+        "Vorinclex // The Grand Evolution",
         "Urabrask // The Great Work",
     ]
-    .map(|name| spawn(&mut game, p, Card::from_name(name).unwrap(), Zone::Library));
+    .map(|name| put(&mut game, p, name, Zone::Library));
     activate(&mut game, source, 1, None);
     assert_eq!(game.object_view(source).zone, Zone::Graveyard);
     pass_pair(&mut game);
