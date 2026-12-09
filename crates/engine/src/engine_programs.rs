@@ -8857,10 +8857,17 @@ impl Game {
                     }
                 }
                 Instruction::RevealTargetHandChoose { kinds, .. }
+                | Instruction::ExileFromRevealedHandAndGraveyard { kinds }
                 | Instruction::RevealTargetHandMayDiscard { kinds, .. } => {
                     let kind = match instruction {
                         Instruction::RevealTargetHandChoose { exile: true, .. } => {
                             hand_choices::HandChoiceKind::ExileRevealedKinds { kinds }
+                        }
+                        Instruction::ExileFromRevealedHandAndGraveyard { .. } => {
+                            hand_choices::HandChoiceKind::ExileHandThenGraveyard {
+                                kinds,
+                                zone: Zone::Hand,
+                            }
                         }
                         Instruction::RevealTargetHandMayDiscard { .. } => {
                             hand_choices::HandChoiceKind::MayDiscardRevealedKinds { kinds }

@@ -5195,6 +5195,11 @@ pub enum Instruction {
         amount: AmountValue,
         kinds: u8,
     },
+    /// Reveal the targeted player's hand. Choose one matching card from it and
+    /// one from their graveyard, if present, then exile the selections together.
+    ExileFromRevealedHandAndGraveyard {
+        kinds: u16,
+    },
     /// Reveal the targeted player's whole hand, then choose one matching card if able.
     /// Kind bits form a positive union; exile is permanent and has no source link.
     RevealTargetHandChoose {
