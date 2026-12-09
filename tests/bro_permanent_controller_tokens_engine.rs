@@ -192,3 +192,25 @@ fn additional_sacrifice_freezes_power_for_target_and_player_damage() {
         assert_eq!(g.state.players[p.other().index()].life, 14);
     }
 }
+
+#[test]
+fn targeted_damage_reads_nested_target_power() {
+    const POWER: AmountValue =
+        AmountValue::Sum(&[AmountValue::Fixed(1), AmountValue::TargetCreaturePower]);
+    const RULES: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::DamageScaled(POWER)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::LightningBolt, &RULES)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    g.state.objects[bear as usize].growth.toughness = 5;
+    let spell = spawn(&mut g, p, Card::LightningBolt, Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(bear)));
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).damage, 3);
+}

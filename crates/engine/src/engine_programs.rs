@@ -4579,6 +4579,7 @@ impl Game {
             match instruction {
                 Instruction::DamageByTargetPower { .. } => true,
                 Instruction::AmassGoblinsScaled { amount, .. }
+                | Instruction::DamageScaled(amount)
                 | Instruction::GainLifeScaled(_, amount)
                 | Instruction::DamagePlayersScaled(_, amount)
                 | Instruction::LoseLifeScaled(_, amount)
