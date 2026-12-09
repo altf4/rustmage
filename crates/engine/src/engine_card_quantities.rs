@@ -155,6 +155,9 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::CreateTokensThenCounters {
                 counters: value, ..
             } => read_counter_amount(value, kinds),
+            Instruction::CreateAttackingSourceCopyWithCounters(kind) => {
+                read_counter_amount(AmountValue::SourceCounterQuantity(kind), kinds);
+            }
             _ => (),
         }
     }
@@ -259,6 +262,22 @@ impl Game {
                     if before.zone == Zone::Battlefield {
                         item.remember_source_types_at_departure(before);
                         item.remember_pending_backup_source(before);
+                        if item.source_counter_lki.is_some()
+                            && item.program().is_some_and(|(_, program)| {
+                                program.iter().any(|instruction| {
+                                    matches!(
+                                        instruction,
+                                        Instruction::CreateAttackingSourceCopyWithCounters(_)
+                                    )
+                                })
+                            })
+                        {
+                            item.source_copy_recipe = Some(Box::new(
+                                before
+                                    .copy_recipe
+                                    .unwrap_or_else(|| CopyRecipe::new(before.card)),
+                            ));
+                        }
                     }
                     item.refresh_counter_quantities(|kind| before.counters.get(kind));
                 }

@@ -38,6 +38,7 @@ impl Game {
                     item: item.clone(),
                     keywords,
                     permanent_keywords: true,
+                    post_entry_counters_from_source: None,
                     attack: temporary_tokens::TokenAttack::None,
                     cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                 },
@@ -127,6 +128,7 @@ impl Game {
                     item: item.clone(),
                     keywords,
                     permanent_keywords: true,
+                    post_entry_counters_from_source: None,
                     attack: temporary_tokens::TokenAttack::None,
                     cleanup: temporary_tokens::TokenCleanup::NextEndStepExile {
                         ability: exile_ability,

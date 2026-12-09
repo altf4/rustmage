@@ -9112,6 +9112,7 @@ impl Game {
                                 item: item.clone(),
                                 keywords: Keywords::HASTE,
                                 permanent_keywords: false,
+                                post_entry_counters_from_source: None,
                                 attack: temporary_tokens::TokenAttack::None,
                                 cleanup: temporary_tokens::TokenCleanup::NextEndStepDestroy,
                             },
@@ -9134,6 +9135,7 @@ impl Game {
                                 item: item.clone(),
                                 keywords: Keywords::NONE,
                                 permanent_keywords: false,
+                                post_entry_counters_from_source: None,
                                 attack: if attacking
                                     && self.attacking_return_combat(item.controller)
                                 {
@@ -9171,6 +9173,7 @@ impl Game {
                                 item: item.clone(),
                                 keywords,
                                 permanent_keywords: false,
+                                post_entry_counters_from_source: None,
                                 attack: temporary_tokens::TokenAttack::None,
                                 cleanup,
                             },
@@ -9187,6 +9190,11 @@ impl Game {
                         self.stage_temporary_copy_creation(&item, recipe);
                     }
                 }
+                Instruction::CreateAttackingSourceCopyWithCounters(kind) => {
+                    if let Some(recipe) = self.recipe_for_subject(&item, Subject::Source) {
+                        self.stage_tapped_attacking_copy(&item, recipe, Some(kind));
+                    }
+                }
                 Instruction::CreateCopyWithExceptionsAndDelayedSacrifice(exceptions) => {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
                         self.stage_copy_creation_inner(
@@ -9198,6 +9206,7 @@ impl Game {
                                     item: item.clone(),
                                     keywords: Keywords::NONE,
                                     permanent_keywords: false,
+                                    post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
                                     cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                                 },
@@ -9219,6 +9228,7 @@ impl Game {
                                     item: item.clone(),
                                     keywords,
                                     permanent_keywords: false,
+                                    post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
                                     cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                                 },
@@ -9423,6 +9433,7 @@ impl Game {
                                     item: item.clone(),
                                     keywords: Keywords::NONE,
                                     permanent_keywords: false,
+                                    post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
                                     cleanup: temporary_tokens::TokenCleanup::NextEndStepExile {
                                         ability,

@@ -3338,7 +3338,12 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch::copy(player, recipe, amount, false, completion));
     }
 
-    pub(super) fn stage_tapped_attacking_copy(&mut self, item: &SpellView, recipe: CopyRecipe) {
+    pub(super) fn stage_tapped_attacking_copy(
+        &mut self,
+        item: &SpellView,
+        recipe: CopyRecipe,
+        post_entry_counters_from_source: Option<CounterKind>,
+    ) {
         self.stage_copy_token_batch(TokenBatch::copy(
             item.controller,
             recipe,
@@ -3350,6 +3355,7 @@ impl Game {
                 permanent_keywords: false,
                 attack: temporary_tokens::TokenAttack::ChooseDefender,
                 cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                post_entry_counters_from_source,
             })),
         ));
     }
@@ -3384,6 +3390,7 @@ impl Game {
                 item: item.clone(),
                 keywords: Keywords::NONE,
                 permanent_keywords: false,
+                post_entry_counters_from_source: None,
                 attack: temporary_tokens::TokenAttack::DefendingPlayer,
                 cleanup: temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
             })),
@@ -3406,6 +3413,7 @@ impl Game {
                 item: item.clone(),
                 keywords: Keywords::NONE,
                 permanent_keywords: false,
+                post_entry_counters_from_source: None,
                 attack: temporary_tokens::TokenAttack::None,
                 cleanup: temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
             })),
@@ -4221,7 +4229,7 @@ impl Game {
                                 } else {
                                     batch.recipes.clone()
                                 };
-                                self.create_copy_groups_with_instructions(
+                                let created = self.create_copy_groups_with_instructions(
                                     batch.player,
                                     &batch.groups,
                                     &recipes,
@@ -4229,6 +4237,20 @@ impl Game {
                                     Some(context),
                                 );
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
+                                    if let Some(kind) = context.post_entry_counters_from_source {
+                                        state.work.push_front(Work::CreatedTokens {
+                                            player: batch.player,
+                                            created,
+                                            completion: Box::new(
+                                                TokenCompletion::PostEntryCounters {
+                                                    kind,
+                                                    amount: AmountValue::SourceCounterQuantity(
+                                                        kind,
+                                                    ),
+                                                },
+                                            ),
+                                        });
+                                    }
                                     assert!(entry.replacement_resume.is_none());
                                     entry.replacement_resume = Some(state);
                                     return self.advance_entries_with_resume(resume_program);

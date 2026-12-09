@@ -3450,6 +3450,9 @@ pub enum Instruction {
     /// Copy the frozen source card after it has left the graveyard as an
     /// activation cost; sacrifice the resulting token at the next end step.
     CreateSourceCopyWithDelayedSacrifice,
+    /// Copy the exact source tapped and attacking, then put its counters of this kind
+    /// on each resulting token. Sacrifice those tokens at the next end step.
+    CreateAttackingSourceCopyWithCounters(CounterKind),
     /// One token with copiable exceptions and a separate next-end-step sacrifice.
     CreateCopyWithExceptionsAndDelayedSacrifice(CopyExceptions),
     /// Copiable exceptions plus a temporary, noncopiable keyword grant and delayed sacrifice.
