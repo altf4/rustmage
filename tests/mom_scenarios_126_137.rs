@@ -350,3 +350,62 @@ fn chandra_copies_once_and_can_spend_variable_loyalty_to_damage_two_targets() {
     assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
     assert_eq!(game.state.players[PLAYER.other().index()].life, 12);
 }
+
+#[test]
+fn chandra_can_split_two_colored_mana_or_allow_one_qualified_spell_from_five_exiles() {
+    let mut game = scenario(PLAYER);
+    let walker = put(&mut game, PLAYER, "Chandra, Hope's Beacon", Zone::Hand);
+    let land = put(&mut game, PLAYER, "Island", Zone::Library);
+    let first = put(&mut game, PLAYER, "Shock", Zone::Library);
+    let second = put(&mut game, PLAYER, "Opt", Zone::Library);
+    cast(&mut game, walker, None);
+    settle(&mut game);
+
+    let mut mana = game.clone();
+    mana.state.players[PLAYER.index()].mana = [0; 6];
+    announce_activation(&mut mana, walker, 0);
+    if matches!(mana.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut mana);
+    }
+    assert_eq!(mana.counter_count(walker, CounterKind::Loyalty), 7);
+    pass_pair(&mut mana);
+    let production = [1, 0, 0, 1, 0, 0];
+    act(&mut mana, Action::ChooseMana { production });
+    settle(&mut mana);
+    assert_eq!(mana.state.players[PLAYER.index()].mana, production);
+
+    announce_activation(&mut game, walker, 1);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 6);
+    game.move_object(walker, Zone::Graveyard);
+    settle(&mut game);
+    let view = game.observe(PLAYER);
+    let [allowance] = view.paid_exile_allowances.as_slice() else {
+        panic!("expected one allowance from Chandra's ability");
+    };
+    assert_eq!(allowance.objects.len(), 5);
+    let announce = |game: &Game, card| Action::AnnounceExileAllowance {
+        object: game.object_ref(card),
+        allowance: allowance.id,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    };
+    let illegal = announce(&game, land);
+    reject(&mut game, illegal);
+    let first = announce(&game, first);
+    act(&mut game, first);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(PLAYER.other()),
+        },
+    );
+    finish_targets(&mut game);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[PLAYER.other().index()].life, 18);
+    let second = announce(&game, second);
+    reject(&mut game, second);
+}
