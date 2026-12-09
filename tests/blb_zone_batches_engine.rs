@@ -27,6 +27,20 @@ const LEAVE_OBSERVER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const GRAVEYARD_COHORT_OBSERVER: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
+            kinds: 1 | 16,
+            relation: CastRelation::You,
+            destinations: &[Zone::Graveyard],
+            ..DepartureRule::ANY
+        }),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..LEAVE_OBSERVER
+};
+
 const ENTER_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -193,6 +207,89 @@ fn one_predeparture_observer_sees_an_exiled_group_even_when_it_also_leaves() {
             );
         }
     }
+}
+
+#[test]
+fn controlled_artifact_or_creature_graveyard_cohorts_keep_the_departed_observer() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &GRAVEYARD_COHORT_OBSERVER),
+        (named("Opt"), &ANIMATE),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let earlier = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let borrowed = put(
+        &mut game,
+        player.other(),
+        "Swiftfoot Boots",
+        Zone::Battlefield,
+    );
+    game.record_control(game.object_ref(borrowed), player, None);
+    let dual = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+    let animation = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, animation, Some(Target::Card(dual)));
+    settle(&mut game);
+    assert_eq!(game.object_view(dual).kinds, 1 | 16);
+    let opposing = put(&mut game, player.other(), "Short Bow", Zone::Battlefield);
+    let redirected = put(&mut game, player, "Expedition Map", Zone::Battlefield);
+    game.add_counter(redirected, CounterKind::Finality, 1);
+
+    let source_before = game.object_ref(source);
+    let mut self_only = game.clone();
+    self_only.move_object(source, Zone::Graveyard);
+    assert_eq!(self_only.state.pending_triggers.len(), 1);
+    self_only.prepare_triggers();
+    settle(&mut self_only);
+    assert_eq!(self_only.hand_count(player), 1);
+
+    let [first, second, third, opposing_before, redirected_before] =
+        [earlier, borrowed, dual, opposing, redirected].map(|id| game.object_ref(id));
+    let mut events = game.move_objects_raw(&[earlier], Zone::Graveyard);
+    events.extend(game.move_objects_raw(
+        &[source, borrowed, dual, opposing, redirected],
+        Zone::Graveyard,
+    ));
+    game.finish_zone_events(&events, &[]);
+    assert_ne!(game.object_ref(source), source_before);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(redirected).zone, Zone::Exile);
+    assert_eq!(game.state.pending_triggers.len(), 2);
+    for (trigger, primary) in game
+        .state
+        .pending_triggers
+        .iter()
+        .zip([first, source_before])
+    {
+        assert_eq!(trigger.source.unwrap().object, source_before);
+        assert_eq!(trigger.controller, player);
+        assert_eq!(trigger.event_object.as_ref().unwrap().object, primary);
+    }
+    let cohort = game.state.pending_triggers[1]
+        .event_object
+        .as_ref()
+        .unwrap();
+    let participants = cohort.semantic_objects.as_deref().unwrap();
+    for object in [second, third] {
+        assert_eq!(
+            participants
+                .iter()
+                .filter(|&&id| id == DamageSourceRef::Object(object))
+                .count(),
+            1
+        );
+    }
+    for object in [first, opposing_before, redirected_before] {
+        assert!(!participants.contains(&DamageSourceRef::Object(object)));
+    }
+    game.prepare_triggers();
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 2);
 }
 
 #[test]
