@@ -127,6 +127,7 @@ pub struct CreatureDamageShieldView {
 pub enum CreatureDamageShieldScope {
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
+    ControlledCreaturesFromColors(u8),
 }
 impl CreatureDamageShieldScope {
     fn is_default(&self) -> bool {
@@ -1874,6 +1875,10 @@ impl Game {
                     let (applies, kind) = match shield.scope {
                         CreatureDamageShieldScope::ControlledCreatures => (
                             controlled_creature,
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::ControlledCreaturesFromColors(colors) => (
+                            controlled_creature && event.source.facts.colors & colors != 0,
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures => (

@@ -1015,3 +1015,97 @@ fn mom_turn_damage_increase_applies_to_both_players_and_battles() {
     assert_ne!(game.state.turn, turn);
     assert!(game.observe(p).player_or_battle_damage_increases.is_empty());
 }
+
+#[test]
+fn color_filtered_shield_tracks_live_creatures_and_expires_at_cleanup() {
+    const SHIELD: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::PlayerHexproofThisTurn,
+                Instruction::GrantPermanentsThisTurn(Keywords::HEXPROOF),
+                Instruction::PreventControlledCreatureDamageFromColorsThisTurn(4 | 8),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &SHIELD)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let creature = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let to_lose = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let to_gain = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+        let walker = put(
+            &mut game,
+            player,
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 10);
+        let red = put(&mut game, opponent, "Shock", Zone::Exile);
+        let black = put(&mut game, player, "Corrupted Conviction", Zone::Exile);
+        let blue = put(&mut game, opponent, "Negate", Zone::Exile);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        let shields = game.observe(opponent).creature_damage_shields;
+        assert_eq!(shields.len(), 1);
+        assert_eq!(
+            shields[0].scope,
+            CreatureDamageShieldScope::ControlledCreaturesFromColors(4 | 8)
+        );
+        let gained = game.object_ref(to_gain);
+        let lost = game.object_ref(to_lose);
+        game.change_controller(gained, player);
+        game.change_controller(lost, opponent);
+        assert!(game.keywords(creature).contains(Keywords::HEXPROOF));
+        assert!(!game.keywords(to_gain).contains(Keywords::HEXPROOF));
+
+        let hit = |game: &mut Game, source, target, preventable| {
+            game.apply_damage_batch(&[DamageEvent {
+                source: game.damage_source(source),
+                target,
+                amount: 1,
+                combat: false,
+                preventable,
+            }]);
+            assert!(!game.advance_replacements(false));
+        };
+        for (source, target, preventable) in [
+            (red, Target::Card(creature), true),
+            (black, Target::Card(to_gain), true),
+            (blue, Target::Card(creature), true),
+            (red, Target::Card(to_lose), true),
+            (red, Target::Card(to_gain), false),
+            (red, Target::Card(walker), true),
+            (red, Target::Player(player), true),
+        ] {
+            hit(&mut game, source, target, preventable);
+        }
+        for card in [creature, to_lose, to_gain] {
+            assert_eq!(game.object_view(card).damage, 1);
+        }
+        assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 9);
+        assert_eq!(game.state.players[player.index()].life, 19);
+
+        let turn = game.state.turn;
+        for _ in 0..32 {
+            if game.state.turn != turn {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(
+                    action,
+                    Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+                )
+            });
+        }
+        assert_ne!(game.state.turn, turn);
+        assert!(game.observe(player).creature_damage_shields.is_empty());
+        assert!(!game.keywords(creature).contains(Keywords::HEXPROOF));
+        hit(&mut game, red, Target::Card(creature), true);
+        assert_eq!(game.object_view(creature).damage, 1);
+    }
+}

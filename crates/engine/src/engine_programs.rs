@@ -6925,6 +6925,11 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::ControlledCreatures,
                     ),
+                Instruction::PreventControlledCreatureDamageFromColorsThisTurn(colors) => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::ControlledCreaturesFromColors(colors),
+                    ),
                 Instruction::PreventCreatureDamageToControllerAndCreaturesThisTurn => self
                     .prevent_creature_damage_this_turn(
                         &item,
