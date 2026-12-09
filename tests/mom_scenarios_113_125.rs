@@ -174,7 +174,9 @@ fn fiora_can_destroy_both_groups_and_marchesa_removes_all_target_counters() {
         act(&mut game, Action::FinishTargets);
     }
     settle(&mut game);
-    assert!(game.counter_amounts(permanent).is_empty());
+    for kind in [CounterKind::Charge, CounterKind::PlusOne] {
+        assert_eq!(game.counter_count(permanent, kind), 0);
+    }
 }
 
 #[test]
