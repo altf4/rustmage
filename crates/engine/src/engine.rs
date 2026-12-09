@@ -6323,6 +6323,7 @@ impl Game {
                                 Action::ChooseSharedCreature { object }
                             }
                             EffectChoiceKind::GraveyardCreatures { .. }
+                            | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
                             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
                             | EffectChoiceKind::ReturnRememberedCreature
                             | EffectChoiceKind::ReturnGraveyardToHand { .. } => {

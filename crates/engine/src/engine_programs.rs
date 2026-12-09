@@ -7436,6 +7436,11 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::ChooseGraveyardReturnFromEach { kinds } => {
+                    if self.start_graveyard_return_from_each(&item, kinds) {
+                        return;
+                    }
+                }
                 Instruction::ReturnGraveyardManaValue { kinds, value } => {
                     self.return_graveyard_mana_value(&item, kinds, value);
                 }
@@ -13268,6 +13273,9 @@ impl Game {
                 }
                 Instruction::AddCreatureTypes { subject, types } => {
                     self.add_creature_types(&item, subject, types)
+                }
+                Instruction::AddControlledCreatureTypes(types) => {
+                    self.add_controlled_creature_types(&item, types);
                 }
                 Instruction::ChangeCreatureTypesUntilEndTurn {
                     subject,

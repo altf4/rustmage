@@ -1555,16 +1555,46 @@ impl Game {
         subject: Subject,
         types: &'static [&'static str],
     ) {
-        let Some(source) = item.source else {
-            return;
-        };
-        assert!(types.iter().all(|t| crate::cards::is_creature_type(t)));
         let recipients: Vec<_> = self
             .keyword_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .map(|id| self.object_ref(id))
             .collect();
+        self.add_permanent_creature_types(item, recipients, types);
+    }
+
+    pub(super) fn add_controlled_creature_types(
+        &mut self,
+        item: &SpellView,
+        types: &'static [&'static str],
+    ) {
+        let recipients = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == item.controller
+                    && self.is_creature(id))
+                .then(|| self.object_ref(id))
+            })
+            .collect();
+        self.add_permanent_creature_types(item, recipients, types);
+    }
+
+    fn add_permanent_creature_types(
+        &mut self,
+        item: &SpellView,
+        recipients: Vec<ObjectRef>,
+        types: &'static [&'static str],
+    ) {
+        let Some(source) = item.source else {
+            return;
+        };
+        assert!(types.iter().all(|t| crate::cards::is_creature_type(t)));
         if recipients.is_empty() {
             return;
         }

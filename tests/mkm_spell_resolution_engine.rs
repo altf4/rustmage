@@ -94,6 +94,18 @@ const TARGETED_FORK: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const MIXED_GRAVEYARD_ENTRIES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(10)),
+            Instruction::ChooseGraveyardReturnFromEach { kinds: 1 | 64 },
+            Instruction::AddControlledCreatureTypes(&["Phyrexian"]),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap_or_else(|| panic!("unknown fixture {name}"))
 }
@@ -117,6 +129,153 @@ fn copies(game: &Game, player: Player, name: &str) -> Vec<ObjectView> {
             (view.is_token() && view.card == named(name)).then_some(view)
         })
         .collect()
+}
+
+fn graveyard_choice(game: &Game, id: CardId) -> Action {
+    Action::SelectGraveyardReturn {
+        object: game.object_ref(id),
+    }
+}
+
+fn ready_graveyard_choice(game: &mut Game, player: Player) {
+    for _ in 0..16 {
+        if game.state.pending == (Pending::EffectChoice { player }) {
+            return;
+        }
+        act(game, Action::Pass);
+    }
+    panic!("expected the resolving graveyard choice");
+}
+
+#[test]
+fn mixed_graveyard_entries_are_one_batch_and_each_spell_copy_gets_its_own_choices() {
+    let _rules = fixture_rules::activate(&[
+        (named("Divination"), &MIXED_GRAVEYARD_ENTRIES),
+        (named("Opt"), &TARGETED_FORK),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut g = scenario(player);
+    let reserve = put(&mut g, player, "Bear Cub", Zone::Graveyard);
+    let existing = put(&mut g, player, "Grizzly Bears", Zone::Battlefield);
+    let token = spawn(&mut g, player, Card::DrakeToken, Zone::Battlefield);
+    let enemy = put(&mut g, opponent, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut g, opponent, "Bear Cub", Zone::Graveyard);
+    let walker = put(
+        &mut g,
+        opponent,
+        "Ajani, Caller of the Pride",
+        Zone::Graveyard,
+    );
+    put(&mut g, player, "Forest", Zone::Library);
+    let milled = put(&mut g, player, "Shivan Dragon", Zone::Library);
+    let stale = graveyard_choice(&g, milled);
+    for _ in 0..2 {
+        put(&mut g, opponent, "Forest", Zone::Library);
+    }
+    let spell = put(&mut g, player, "Divination", Zone::Hand);
+    let fork = put(&mut g, player, "Opt", Zone::Hand);
+    cast(&mut g, spell, None);
+    if g.actor() != Some(player) {
+        act(&mut g, Action::Pass);
+    }
+    cast(&mut g, fork, Some(Target::Spell(spell)));
+    ready_graveyard_choice(&mut g, player);
+    assert!(g.state.resolving.as_ref().unwrap().item.is_copy);
+    assert!(g.state.players.iter().all(|p| p.library.is_empty()));
+    assert_eq!(g.object_view(milled).zone, Zone::Graveyard);
+    assert_eq!(g.state.resolving.as_ref().unwrap().milled.len(), 20);
+    reject(&mut g, stale);
+    reject(&mut g, Action::FinishGraveyardReturn);
+
+    let first = graveyard_choice(&g, milled);
+    let actions = g.legal_actions();
+    let index = actions.iter().position(|action| action == &first).unwrap();
+    let checkpoint = g.snapshot();
+    let mut indexed = g.clone();
+    indexed.apply_index(player, g.revision(), index).unwrap();
+    act(&mut g, first);
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(indexed.snapshot(), checkpoint);
+    assert_eq!(g.object_view(milled).zone, Zone::Graveyard);
+    let same_owner = graveyard_choice(&g, reserve);
+    reject(&mut g, same_owner);
+    let walker_choice = graveyard_choice(&g, walker);
+    act(&mut g, walker_choice);
+    for id in [milled, walker] {
+        let card = g.object_view(id);
+        assert_eq!(card.zone, Zone::Battlefield);
+        assert_eq!(card.controller, player);
+    }
+    assert_eq!(g.object_view(walker).owner, opponent);
+    for id in [existing, token, milled] {
+        assert!(g.has_subtype(id, "Phyrexian"));
+    }
+    assert!(g.has_subtype(existing, "Bear"));
+    assert!(!g.has_subtype(walker, "Phyrexian"));
+    assert!(!g.has_subtype(enemy, "Phyrexian"));
+
+    ready_graveyard_choice(&mut g, player);
+    assert!(!g.state.resolving.as_ref().unwrap().item.is_copy);
+    let first = graveyard_choice(&g, second);
+    act(&mut g, first);
+    assert_eq!(g.object_view(second).zone, Zone::Graveyard);
+    let last = graveyard_choice(&g, reserve);
+    act(&mut g, last);
+    settle(&mut g);
+    for id in [second, reserve] {
+        assert_eq!(g.object_view(id).controller, player);
+        assert!(g.has_subtype(id, "Phyrexian"));
+    }
+    let late = put(&mut g, player, "Hill Giant", Zone::Battlefield);
+    assert!(!g.has_subtype(late, "Phyrexian"));
+    let same = g.object_ref(existing);
+    g.record_control(same, opponent, None);
+    assert!(g.has_subtype(existing, "Phyrexian"));
+    g.apply_temporary_copy(
+        same,
+        CopyRecipe::new(named("Short Bow")),
+        CopyDeadline::EndOfTurn,
+    );
+    assert!(!g.is_creature(existing));
+    assert!(!g.has_subtype(existing, "Phyrexian"));
+    g.expire_temporary_copies(true);
+    assert_eq!(g.object_ref(existing), same);
+    assert!(g.has_subtype(existing, "Phyrexian"));
+    g.move_object(existing, Zone::Graveyard);
+    g.move_object(existing, Zone::Battlefield);
+    assert_ne!(g.object_ref(existing), same);
+    assert!(!g.has_subtype(existing, "Phyrexian"));
+}
+
+#[test]
+fn mixed_graveyard_entries_skip_a_graveyard_when_its_mill_was_replaced() {
+    let _rules = fixture_rules::activate(&[(named("Divination"), &MIXED_GRAVEYARD_ENTRIES)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut g = scenario(player);
+    let replacement = put(&mut g, opponent, "Rest in Peace", Zone::Battlefield);
+    let chosen = put(&mut g, player, "Bear Cub", Zone::Graveyard);
+    let alternative = put(&mut g, player, "Grizzly Bears", Zone::Graveyard);
+    let missed = put(&mut g, opponent, "Hill Giant", Zone::Library);
+    let spell = put(&mut g, player, "Divination", Zone::Hand);
+    cast(&mut g, spell, None);
+    ready_graveyard_choice(&mut g, player);
+    assert_eq!(g.object_view(missed).zone, Zone::Exile);
+    let options = g.observe(player).effect_choice.unwrap();
+    assert_eq!(options.required[player.index()], 1);
+    assert_eq!(
+        options.candidates,
+        [g.object_ref(chosen), g.object_ref(alternative)]
+    );
+    let exact = graveyard_choice(&g, chosen);
+    act(&mut g, exact);
+    settle(&mut g);
+    assert!(g.has_subtype(chosen, "Phyrexian"));
+    assert_eq!(g.object_view(alternative).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(replacement).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(spell).zone, Zone::Exile);
 }
 
 const PRIVATE_SUBTYPE_REVEAL: CardRules = CardRules {

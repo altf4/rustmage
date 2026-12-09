@@ -1867,6 +1867,9 @@ pub enum EffectChoiceKind {
     TargetGraveyardPermanentToBattlefield {
         maximum_mana_value: u64,
     },
+    GraveyardPermanentFromEachPlayer {
+        kinds: u16,
+    },
     /// Choose a creature card from the exact graveyard receipts of this program's destruction.
     ReturnRememberedCreature,
     /// Optionally choose one still-exiled creature card used to craft this source.
@@ -4396,6 +4399,11 @@ pub enum Instruction {
     ChooseGraveyardReturnWithCounter(CounterKind),
     /// Put one creature card from either graveyard onto the battlefield under your control.
     ChooseGraveyardReturnFromEither,
+    /// Choose one matching permanent card from each graveyard that has one;
+    /// put all chosen cards onto the battlefield together under your control.
+    ChooseGraveyardReturnFromEach {
+        kinds: u16,
+    },
     ReturnGraveyardManaValue {
         kinds: u16,
         value: AmountValue,
@@ -5576,6 +5584,8 @@ pub enum Instruction {
         subject: Subject,
         types: &'static [&'static str],
     },
+    /// Permanently add creature types to the current controlled creature cohort.
+    AddControlledCreatureTypes(&'static [&'static str]),
     /// Change the exact recipients' creature types until cleanup.
     ChangeCreatureTypesUntilEndTurn {
         subject: Subject,

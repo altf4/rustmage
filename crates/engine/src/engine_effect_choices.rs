@@ -485,6 +485,12 @@ impl Game {
             }
             _ => None,
         };
+        if let EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds } = choice.kind {
+            return self.graveyard_return_kind_matches(object, kinds)
+                && !choice.selected[player.index()]
+                    .iter()
+                    .any(|prior| self.state.objects[prior.card as usize].owner == o.owner);
+        }
         if let Some((kinds, subtype)) = graveyard_filter {
             return o.zone == Zone::Graveyard
                 && o.owner == player
@@ -1315,6 +1321,42 @@ impl Game {
         )
     }
 
+    fn graveyard_return_kind_matches(&self, object: ObjectRef, kinds: u16) -> bool {
+        let o = &self.state.objects[object.card as usize];
+        self.object_ref(object.card) == object
+            && o.zone == Zone::Graveyard
+            && o.is_card()
+            && self.current_kinds(object.card) & kinds != 0
+    }
+
+    pub(super) fn start_graveyard_return_from_each(
+        &mut self,
+        item: &SpellView,
+        kinds: u16,
+    ) -> bool {
+        let kinds = kinds & crate::cards::PERMANENT_KINDS;
+        let mut eligible = [false; 2];
+        for (id, object) in self.state.objects.iter().enumerate() {
+            if !eligible[object.owner.index()]
+                && self.graveyard_return_kind_matches(self.object_ref(id as CardId), kinds)
+            {
+                eligible[object.owner.index()] = true;
+            }
+        }
+        let amount: u32 = eligible.into_iter().map(u32::from).sum();
+        amount != 0
+            && self.start_effect_choice_inner(
+                item,
+                EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds },
+                PlayerSet::Controller,
+                evidence::cost(0).filter,
+                amount,
+                None,
+                false,
+                None,
+            )
+    }
+
     fn graveyard_return_allows_either_owner(&self) -> bool {
         self.state.resolving.as_ref().is_some_and(|resolution| {
             matches!(
@@ -1457,6 +1499,9 @@ impl Game {
         let movements = choice.selected[player.index()]
             .iter()
             .filter(|r| {
+                if let EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds } = choice.kind {
+                    return self.graveyard_return_kind_matches(**r, kinds);
+                }
                 self.object_ref(r.card) == **r
                     && self.state.objects[r.card as usize].zone == Zone::Graveyard
                     && (self.state.objects[r.card as usize].owner == player || either_owner)
@@ -2435,7 +2480,12 @@ impl Game {
             };
             return true;
         }
-        if let EffectChoiceKind::GraveyardCreatures { maximum, .. } = choice.kind.payment_kind() {
+        let graveyard_return_limit = match choice.kind.payment_kind() {
+            EffectChoiceKind::GraveyardCreatures { maximum, .. } => Some(maximum),
+            EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. } => Some(choice.amount),
+            _ => None,
+        };
+        if let Some(maximum) = graveyard_return_limit {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[player.index()].len() >= maximum as usize {
                 self.finish_graveyard_return_selection();
