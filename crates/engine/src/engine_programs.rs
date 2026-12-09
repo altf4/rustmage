@@ -12206,6 +12206,27 @@ impl Game {
                     let size = self.item_amount(size, &item);
                     self.create_sized_token(item.controller, token, size);
                 }
+                Instruction::CreateTokenSizedFromSourcePower {
+                    token,
+                    multiplier,
+                    keywords,
+                } => {
+                    let size = self
+                        .signed_source_power(&item)
+                        .checked_mul(i128::from(multiplier))
+                        .capacity("copiable token size exhausted");
+                    let recipe = CopyRecipe::new(token)
+                        .with_sampled_size(copies::SampledTokenSize::signed(size));
+                    self.stage_copy_creation_inner(
+                        item.controller,
+                        recipe,
+                        1,
+                        replacements::TokenCompletion::Keywords {
+                            source: item.source.expect("powered token source").object,
+                            keywords,
+                        },
+                    );
+                }
                 Instruction::CreateSizedTokenThenCleanup {
                     token,
                     power,

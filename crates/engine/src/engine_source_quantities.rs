@@ -54,6 +54,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
     let mut result = SelectedQuantities::default();
     for instruction in program {
         match *instruction {
+            Instruction::CreateTokenSizedFromSourcePower { .. } => result.power = true,
             Instruction::Modal(modes)
             | Instruction::ModalOnce(modes)
             | Instruction::ModalOncePerTurn(modes)
@@ -470,6 +471,18 @@ impl Game {
         };
         // An ordinary calculated +X/+X bonus treats a negative X as zero (CR107.1b).
         value.max(0) as u128
+    }
+    pub(super) fn signed_source_power(&self, item: &SpellView) -> i128 {
+        item.source.map_or(0, |source| {
+            if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object {
+                self.stats(source.id).power
+            } else {
+                item.source_quantity_lki
+                    .as_ref()
+                    .and_then(|facts| facts.power)
+                    .unwrap_or(source.facts.power)
+            }
+        })
     }
     pub(super) fn source_equipment_quantity(&self, item: &SpellView) -> u128 {
         let Some(source) = item.source else {

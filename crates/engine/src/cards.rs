@@ -4134,6 +4134,12 @@ pub enum Instruction {
         token: Card,
         size: AmountValue,
     },
+    /// Sample this exact source's signed power and grant temporary keywords to all creation results.
+    CreateTokenSizedFromSourcePower {
+        token: Card,
+        multiplier: u16,
+        keywords: Keywords,
+    },
     /// Create a token with sampled copiable power, fixed toughness and delayed cleanup.
     CreateSizedTokenThenCleanup {
         token: Card,

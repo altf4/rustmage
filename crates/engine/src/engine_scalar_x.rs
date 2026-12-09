@@ -896,17 +896,7 @@ impl Game {
             }
             AmountValue::DeclaredAttackerCount => item.declared_attacker_count(),
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
-            AmountValue::SourcePower => item.source.map_or(0, |source| {
-                if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object {
-                    self.stats(source.id).power.max(0) as u128
-                } else {
-                    item.source_quantity_lki
-                        .as_ref()
-                        .and_then(|facts| facts.power)
-                        .unwrap_or(source.facts.power)
-                        .max(0) as u128
-                }
-            }),
+            AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
             AmountValue::LifeEventAmount => {
                 item.life_event.expect("saved life event").amount.max(0) as u128
             }
