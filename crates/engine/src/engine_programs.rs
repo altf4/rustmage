@@ -6488,6 +6488,18 @@ impl Game {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
+                Instruction::IfTargetCardKinds { group, kinds, skip } => {
+                    let matched = item.targets.iter().any(|&bound| {
+                        bound.group == group
+                            && self.same_target_object(bound)
+                            && matches!(bound.target, Target::Card(id)
+                                if self.state.objects[id as usize].is_card()
+                                    && self.current_kinds(id) & kinds != 0)
+                    });
+                    if !matched {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
                 Instruction::IfEventObjectSubtype { subtype, skip } => {
                     if !self.event_object_has_subtype(&item, subtype) {
                         self.state.resolving.as_mut().unwrap().pc += skip;
