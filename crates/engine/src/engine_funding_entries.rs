@@ -497,6 +497,9 @@ impl FundingState<'_> {
                 .count()
         };
         match guard {
+            StepGuard::OpponentCastSpellWithAnyColorThisTurn(colors) => {
+                self.game.opponent_cast_spell_with_any_color(player, colors)
+            }
             StepGuard::SourceUnprepared => {
                 let object = ability_world::CharacteristicWorld::object(self, source.card);
                 object.zone == Zone::Battlefield

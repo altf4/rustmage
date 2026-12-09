@@ -70,6 +70,17 @@ impl TurnEventHistory {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn opponent_cast_spell_with_any_color(
+        &self,
+        player: Player,
+        colors: &[crate::cards::ChoiceColor],
+    ) -> bool {
+        let cast = self.state.players[player.other().index()]
+            .turn_facts
+            .cast_spell_colors;
+        colors.iter().any(|color| cast & (1 << color.index()) != 0)
+    }
+
     fn turn_event_history_mut(&mut self) -> &mut TurnEventHistory {
         Arc::make_mut(
             self.state

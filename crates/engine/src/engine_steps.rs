@@ -499,12 +499,7 @@ impl Game {
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let (value, minimum, maximum) = match guard {
             StepGuard::OpponentCastSpellWithAnyColorThisTurn(colors) => {
-                let cast_colors = self.state.players[player.other().index()]
-                    .turn_facts
-                    .cast_spell_colors;
-                return colors
-                    .iter()
-                    .any(|color| cast_colors & (1 << color.index()) != 0);
+                return self.opponent_cast_spell_with_any_color(player, colors);
             }
             StepGuard::SourceUnprepared => {
                 return self.on_battlefield(source.card)
