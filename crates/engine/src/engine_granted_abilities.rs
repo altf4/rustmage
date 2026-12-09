@@ -97,6 +97,7 @@ impl Game {
                         a.condition.event(),
                         TriggerCondition::SelfCrewsOrSaddles
                             | TriggerCondition::ScryOrSurveil
+                            | TriggerCondition::ScryToBottom
                             | TriggerCondition::Proliferated(_)
                             | TriggerCondition::PermanentCardsEnterYourGraveyard
                             | TriggerCondition::CreatureCardsEnterYourGraveyard

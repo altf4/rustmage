@@ -258,7 +258,12 @@ impl Game {
                     .get_or_insert_default(),
             );
         }
-        if triggers().any(|ability| ability.condition.event() == TriggerCondition::ScryOrSurveil) {
+        if triggers().any(|ability| {
+            matches!(
+                ability.condition.event(),
+                TriggerCondition::ScryOrSurveil | TriggerCondition::ScryToBottom
+            )
+        }) {
             register(&mut self.state.scry_sources);
         }
         if triggers().any(|ability| {

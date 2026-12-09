@@ -2220,6 +2220,9 @@ pub struct SpellView {
     pub discard_event: Option<DiscardTriggerView>,
     pub draw_event: Option<DrawTriggerView>,
     pub life_event: Option<LifeTriggerView>,
+    /// Number chosen for the bottom during the scry that created this trigger.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scried_to_bottom: Option<std::num::NonZeroU32>,
     /// Non-targeted player captured when an ability triggered.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub event_player: Option<Player>,

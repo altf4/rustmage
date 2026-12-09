@@ -236,7 +236,7 @@ impl Game {
             .collect();
         if remaining.is_empty() {
             if amount != 0 {
-                self.scry_or_surveil_event(player);
+                self.scry_or_surveil_event(player, 0);
             }
             return false;
         }
@@ -326,7 +326,12 @@ impl Game {
         }
         self.refresh_controllers();
         self.finish_zone_events(&events, &[]);
-        self.scry_or_surveil_event(player);
+        let bottom = if choice.surveil {
+            0
+        } else {
+            choice.bottom.len()
+        };
+        self.scry_or_surveil_event(player, bottom);
         for reference in return_cards {
             if self.object_ref(reference.card) == reference
                 && self.state.objects[reference.card as usize].zone == Zone::Graveyard
@@ -337,15 +342,25 @@ impl Game {
         self.run_program();
     }
 
-    fn scry_or_surveil_event(&mut self, player: Player) {
+    fn scry_or_surveil_event(&mut self, player: Player, bottom: usize) {
+        let bottom =
+            std::num::NonZeroU32::new(u32::try_from(bottom).capacity("scry count exhausted"));
         self.state.players[player.index()].scried_or_surveilled_this_turn = true;
         let sources = self.indexed_trigger_sources(&self.state.scry_sources);
         for (source, grant) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                if ability.condition.event() == TriggerCondition::ScryOrSurveil
+                let event = ability.condition.event();
+                let records_bottom = event == TriggerCondition::ScryToBottom && bottom.is_some();
+                if (records_bottom || event == TriggerCondition::ScryOrSurveil)
                     && source.controller == player
+                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    && records_bottom
                 {
-                    self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    self.state
+                        .pending_triggers
+                        .last_mut()
+                        .unwrap()
+                        .scried_to_bottom = bottom;
                 }
             }
         }
@@ -1232,6 +1247,7 @@ impl Game {
                     TriggerCondition::SelfEvidence => same && event.evidence_collected,
                     TriggerCondition::EvidenceCollected
                     | TriggerCondition::ScryOrSurveil
+                    | TriggerCondition::ScryToBottom
                     | TriggerCondition::DiscoveredYou
                     | TriggerCondition::Proliferated(_)
                     | TriggerCondition::Chapter { .. } => false,
@@ -2047,6 +2063,7 @@ impl Game {
             discard_event: None,
             draw_event: None,
             life_event: None,
+            scried_to_bottom: None,
             source_counter_payment: None,
             loyalty_counters_paid: 0,
             exiled_symbol_cards: None,
@@ -5217,6 +5234,18 @@ impl Game {
                 Instruction::IfLinkedExileSharesCardType { skip } => {
                     if !self.linked_exiles_share_card_type(&item) {
                         self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
+                Instruction::ExileLibraryBottomForScryLinked => {
+                    if let Some(bottom) = item.scried_to_bottom {
+                        let ids = self.state.players[item.controller.index()]
+                            .library
+                            .iter()
+                            .copied()
+                            .filter(|&id| self.state.objects[id as usize].is_card())
+                            .take(bottom.get() as usize)
+                            .collect::<Vec<_>>();
+                        self.exile_objects_linked(&item, &ids);
                     }
                 }
                 Instruction::ExileTargetLibraryLinked(amount) => {
@@ -11935,7 +11964,7 @@ impl Game {
                         };
                         return;
                     }
-                    self.scry_or_surveil_event(item.controller);
+                    self.scry_or_surveil_event(item.controller, 0);
                 }
                 Instruction::CounterRelatedUnlessSacrifice(_)
                 | Instruction::CounterRelatedUnlessSacrificeSubtype(_) => {

@@ -270,6 +270,7 @@ impl Game {
             discard_event: None,
             draw_event: None,
             life_event: None,
+            scried_to_bottom: None,
             source_counter_payment: None,
             exiled_symbol_cards: None,
             craft_materials: None,

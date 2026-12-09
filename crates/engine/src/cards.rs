@@ -3301,6 +3301,7 @@ pub enum Instruction {
     ExileAllTargets,
     ExileTargetLibraryLinked(u16),
     ExileControllerLibraryTopLinked(u16),
+    ExileLibraryBottomForScryLinked,
     /// The same exact linked cohort, with no player granted look or play access.
     ExileControllerLibraryTopLinkedFaceDown(u16),
     GrantLinkedExilePlay,
@@ -9042,6 +9043,7 @@ pub enum TriggerCondition {
     ControlledCreatureAttacksOrBlocks,
     /// The controller completed a positive scry or surveil instruction.
     ScryOrSurveil,
+    ScryToBottom,
     /// The controller completed a qualifying bending action.
     BendsYou,
     /// This player’s declared attacker caused its own ability to trigger.

@@ -127,6 +127,7 @@ impl Game {
             || self.can_play_foreign_stash(player, card)
             || self.can_cast_warped(player, card)
             || self.has_printed_cost_exile_permission(player, card)
+            || self.has_linked_play_permission(player, card)
     }
     fn can_cast_self_from_exile(&self, player: Player, card: CardId) -> bool {
         self.state.objects.get(card as usize).is_some_and(|object| {
@@ -169,6 +170,7 @@ impl Game {
                     && !p.cast_only
             })
             || self.has_linked_life_play_permission(player, card)
+            || self.has_linked_play_permission(player, card)
     }
     pub(super) fn select_ordinary_paid_exile_cast(&mut self, stack: u64) {
         if let Some(approval) = self
