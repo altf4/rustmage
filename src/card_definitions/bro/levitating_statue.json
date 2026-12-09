@@ -4,7 +4,7 @@
   "oracle_id": "259ca16d-7753-402b-bcd0-2425500dee99",
   "facts_sha256": "bce28c57719a0ce675c20081fc7e5fe0f1ddd911cc4373d470066c83d2affc21",
   "physical_metadata_sha256": "7b365eaf4167131cc7e631d43dc89462308d06fdd3361147b75d2fcf0c784f26",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LevitatingStatue.java",
   "java_sha256": "f4606fe7f9fb4ea7d4aa2ef9865700984a406fa59e4131bc77e85c81076a5846",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/236/levitating-statue",
     "card_api": "https://api.scryfall.com/cards/9c0a17e2-e019-4686-9795-651da2d2955c",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::statue_retains_counters_when_animation_expires_and_liberator_checks_payment"
 }

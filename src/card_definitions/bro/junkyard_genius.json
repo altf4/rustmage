@@ -4,7 +4,7 @@
   "oracle_id": "68d4d753-5e53-48a6-8ba2-56020893c239",
   "facts_sha256": "a60cb4e547b4f3ec5903bd0d3038706bf56a80df9d909a5ef28bf8ccbfeef8d7",
   "physical_metadata_sha256": "ce4663fb1f3156890f2ee0433046f4eadd4207409f1e438f98ecb41a84daa9d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JunkyardGenius.java",
   "java_sha256": "c6b41ed763a9f1cdb2492dfa35f44b638b6047345d750cc08340ed4ad2f61ddb",
@@ -108,5 +108,6 @@
     "uri": "https://scryfall.com/card/bro/214/junkyard-genius",
     "card_api": "https://api.scryfall.com/cards/a15b0676-b698-4160-8d2f-a22a1011bac0",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::junkyard_genius_spends_another_permanent_and_pumps_only_others"
 }

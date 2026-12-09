@@ -4,7 +4,7 @@
   "oracle_id": "e790f7e6-45f5-45df-b8e5-bcbda4f69f8a",
   "facts_sha256": "cb63151be3862cf14ae5f5f21c40dfc7e54dd574f479f29797034cee11f71cb4",
   "physical_metadata_sha256": "c40c1241f8b410d0edfada87f55aaec94760016a85286288888197ad18b496ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TocasiaDigSiteMentor.java",
   "java_sha256": "027f4260a64b91257b2825eef35c71cbb199b4a46ee753854fca2560cf73781d",
@@ -143,5 +143,6 @@
     "uri": "https://scryfall.com/card/bro/224/tocasia-dig-site-mentor",
     "card_api": "https://api.scryfall.com/cards/919a32a6-b66d-4a75-a02f-fa1c4c87b738",
     "type_line": "Legendary Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::mishra_and_tocasia_grant_zone_and_recipient_specific_abilities"
 }

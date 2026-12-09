@@ -4,7 +4,7 @@
   "oracle_id": "68cf7415-b434-4284-89b4-c7d44a003eb8",
   "facts_sha256": "2a33c61e217183fa9b5d9bf738f400dffa09bf4c7cc0f8aeb4fdadeeeec8c665",
   "physical_metadata_sha256": "f1dc31e2aa5637737ae224db4f97b9d833e7c05d9dcd7c63e9728a98b976c84d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SaheeliFiligreeMaster.java",
   "java_sha256": "66dfd9a211e5c415eee26dbf802882dbae1ae143c53bafed616d8bbe79cdb0a4",
@@ -143,5 +143,6 @@
     "uri": "https://scryfall.com/card/bro/219/saheeli-filigree-master",
     "card_api": "https://api.scryfall.com/cards/a3657562-323c-40d0-a261-d029ed549695",
     "type_line": "Legendary Planeswalker — Saheeli"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::saheeli_pays_with_an_untapped_artifact_and_creates_independent_effects"
 }

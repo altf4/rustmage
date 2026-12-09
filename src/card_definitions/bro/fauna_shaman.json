@@ -4,7 +4,7 @@
   "oracle_id": "35b8fa77-4e85-418b-b335-cd1af127075c",
   "facts_sha256": "d4eaeaccfe657b2e514d215677fae31cfd3a431a52980c44f74cc349c950e148",
   "physical_metadata_sha256": "36c1b8c6ccbb7e5f70ce14dbc065061fb1c51f4f0e4f5a10a4f2e86917f36d73",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaunaShaman.java",
   "java_sha256": "adef37adb83e7ba56d2843452d765810358cdc823aa5394f26b249170615f67d",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/179/fauna-shaman",
     "card_api": "https://api.scryfall.com/cards/b8b906eb-3223-474c-9b74-eda2c280f9c5",
     "type_line": "Creature — Elf Shaman"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::fauna_filters_the_discard_and_reveals_the_library_creature"
 }

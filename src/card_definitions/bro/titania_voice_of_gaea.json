@@ -4,7 +4,7 @@
   "oracle_id": "42bccda5-1754-4619-b94f-7a72f934a718",
   "facts_sha256": "82bc444d6bce77dd790fedd6b55258ed9495d189eb9d7d71a1849844882c1689",
   "physical_metadata_sha256": "bd471c5d214e5004552b6b97d6bbc6e7c99163b9c4a1c57cfdbea39ce403d1bf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TitaniaVoiceOfGaea.java",
   "java_sha256": "5b81567db9429d3b9fc4b0390a5159c4f23a151513b3d6d1bb108b4ae020ac6a",
@@ -123,5 +123,6 @@
     "uri": "https://scryfall.com/card/bro/193/titania-voice-of-gaea",
     "card_api": "https://api.scryfall.com/cards/deeb6a21-23b0-44f1-b70e-5899bb9d4a84",
     "type_line": "Legendary Creature — Elemental"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::titania_monitors_her_graveyard_and_melds_only_the_owned_pair"
 }

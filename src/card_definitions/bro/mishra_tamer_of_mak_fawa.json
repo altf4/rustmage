@@ -4,7 +4,7 @@
   "oracle_id": "3be40d81-9be5-4f39-8ce4-920c26cf2748",
   "facts_sha256": "14ea1883748089ea117a4705cfabe44bae968d1be9ec6a5c9fa9bd8f25ca02ae",
   "physical_metadata_sha256": "41b4999103f03f7ff5fcfd02518bb78eeafcfb82769a362185564708c0b6c6ae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishraTamerOfMakFawa.java",
   "java_sha256": "cd671af8d3f740477136f4ac21fd97859f37d7542d08b018aeae3584f64c0727",
@@ -128,5 +128,6 @@
     "uri": "https://scryfall.com/card/bro/217/mishra-tamer-of-mak-fawa",
     "card_api": "https://api.scryfall.com/cards/585a753d-a692-474a-bc28-48dd93b73ace",
     "type_line": "Legendary Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::mishra_and_tocasia_grant_zone_and_recipient_specific_abilities"
 }

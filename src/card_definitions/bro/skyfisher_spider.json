@@ -4,7 +4,7 @@
   "oracle_id": "67158085-4807-4f0e-8599-c55ec7ec252e",
   "facts_sha256": "6f15743e8fe953479187cbf0272ed1b229c17445ce2f3eddbbad94b6fcf8543b",
   "physical_metadata_sha256": "b9734dacd231218287bdee16b95a07c7cdb25abe1d2c086d6db421e1cf89a067",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkyfisherSpider.java",
   "java_sha256": "9cdd4fda11cda1b2fee6a37a6f42c4ec98fe40fe4783693407d7e2b29c711a97",
@@ -113,5 +113,6 @@
     "uri": "https://scryfall.com/card/bro/221/skyfisher-spider",
     "card_api": "https://api.scryfall.com/cards/87300ac8-8b6f-4c37-8058-beb59eaa66be",
     "type_line": "Creature — Spider"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::skyfisher_uses_a_reflexive_target_and_optional_life_gain_cost"
 }

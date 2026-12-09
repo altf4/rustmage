@@ -4,7 +4,7 @@
   "oracle_id": "e3bad2e2-1024-4261-b3d7-82a6998416fd",
   "facts_sha256": "58c691ca4ed78fd46b9799013959d15bb6c05766802c3a4647c34e25f6475d81",
   "physical_metadata_sha256": "021580849bf5a6522ef5a19ff20da08944924b60e10e5892c4b31dea80b41d4f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AeronautsWings.java",
   "java_sha256": "a1efbf47927224a4d45da9df3b5a9a01c67417a400990a97441a5550381d7a92",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/231/aeronauts-wings",
     "card_api": "https://api.scryfall.com/cards/fcc65821-e4e7-471c-941c-9d3e25ae8bb9",
     "type_line": "Artifact — Equipment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::wings_and_power_suit_follow_the_equipped_creature"
 }

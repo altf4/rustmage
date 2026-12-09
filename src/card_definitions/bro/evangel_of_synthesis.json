@@ -4,7 +4,7 @@
   "oracle_id": "dc0bc051-2d5c-4b7f-9902-4f9d5ef8f19d",
   "facts_sha256": "4cf32fa1d21d57734ef718eb9494ea667f3c1da9800a799f2a4d261c776b7562",
   "physical_metadata_sha256": "d082a5feb4517edf4d0d65d221323cc639615c97b31d68b00cc003c9c852081f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EvangelOfSynthesis.java",
   "java_sha256": "4c1abd694d407443b3f6961e89a7cb1713eb9b11f9f603ffc66263f0e6513135",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/209/evangel-of-synthesis",
     "card_api": "https://api.scryfall.com/cards/e8b60003-a987-49b0-a0f8-bb825c97da4d",
     "type_line": "Creature — Phyrexian Human Cleric"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::evangel_loots_and_modifies_itself_after_the_second_draw"
 }

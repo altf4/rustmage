@@ -4,7 +4,7 @@
   "oracle_id": "26a623a1-60c9-47e3-af96-616e29551865",
   "facts_sha256": "cf35b0b36a36a6d8a2012ff09d8b7d5091ff023f1c69904aacc1db881f6d4aa7",
   "physical_metadata_sha256": "bb869841feb0b8c8c0bcefac9947771219e629a2af7d20e4e5a348c6a307dc04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishraClaimedByGix.java",
   "java_sha256": "facf0d0910609c81789ce258f4d82fe7ec48f5a5be3330ae14ff4ff96d166bbf",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/216/mishra-claimed-by-gix",
     "card_api": "https://api.scryfall.com/cards/a469d7ec-42de-45de-9d8f-469bb979de58",
     "type_line": "Legendary Creature — Phyrexian Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::mishra_drains_for_the_attack_and_melds_while_attacking"
 }

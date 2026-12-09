@@ -4,7 +4,7 @@
   "oracle_id": "06bea0b2-1d0f-4d64-a13e-723d08042e83",
   "facts_sha256": "b168275ac097ca98ac3011d392c55656dae4a2a4c158338a2a65f8d0ae2ce272",
   "physical_metadata_sha256": "2c11b66e9d742d6e3a6cc47e047f751e617089464a9c2c25c356771331016b46",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArbalestEngineers.java",
   "java_sha256": "d1d6535d8e11492f575a163b4b1bdd87246460341a3153691e705084d61428c1",
@@ -108,5 +108,6 @@
     "uri": "https://scryfall.com/card/bro/206/arbalest-engineers",
     "card_api": "https://api.scryfall.com/cards/df343bf9-f535-42c7-a2d0-8adfd068b354",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::engineers_and_mightstone_apply_each_selected_mode"
 }

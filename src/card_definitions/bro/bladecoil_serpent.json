@@ -4,7 +4,7 @@
   "oracle_id": "e469bb22-57f1-4555-b3c0-9ea108e6cc12",
   "facts_sha256": "875bb5a2c087ef0e1ce1bd6a42f6377b9965a955181c139e7744bbf155e0a7b3",
   "physical_metadata_sha256": "1b66b638672c961b8c665424f60220b7e390281faec71287c5b4e6b0dc78e7b0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BladecoilSerpent.java",
   "java_sha256": "303485673d2e96ac2db1a66e88b6ef23f1ae8b78508ae5e57d5ca49dc89545cc",
@@ -123,5 +123,6 @@
     "uri": "https://scryfall.com/card/bro/229/bladecoil-serpent",
     "card_api": "https://api.scryfall.com/cards/08c5a528-d16d-4cb9-b532-b85648c8395a",
     "type_line": "Artifact Creature — Serpent"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::bladecoil_has_three_independent_colored_pair_triggers"
 }

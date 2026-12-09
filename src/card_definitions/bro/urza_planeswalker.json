@@ -4,7 +4,7 @@
   "oracle_id": "759406d7-44ae-4260-9ef5-3bb2c92f751a",
   "facts_sha256": "dd4a824e98cef60f22f03aa7033a8bb6ab7c74dab639a6d1a5f1e63f8f1bd4ae",
   "physical_metadata_sha256": "d117525a23f536c78f6b78a76b87855db1d513f7c5587f3905dde85a1184521b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrzaPlaneswalker.java",
   "java_sha256": "00eb78f190178529a34a55a473b22a2b311186da60ad2407eb710eaa5a7f11e0",
@@ -163,5 +163,6 @@
     "uri": "https://scryfall.com/card/bro/238b/urza-planeswalker",
     "card_api": "https://api.scryfall.com/cards/40a01679-3224-427e-bd1d-b797b0ab68b7",
     "type_line": "Legendary Planeswalker — Urza"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::urzas_sorcery_activation_resolves_conditionally_and_its_back_has_two_loyalty_uses"
 }

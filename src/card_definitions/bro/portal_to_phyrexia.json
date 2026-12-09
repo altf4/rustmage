@@ -4,7 +4,7 @@
   "oracle_id": "301d1d8e-d3fc-4010-8b29-4724fa0b31cd",
   "facts_sha256": "d9efa7e7e0ddd2f2f9a03f0389432ccfddc62d40b4c57191420afd8e24822319",
   "physical_metadata_sha256": "2b93db1561c6f0d3081248beff16af4f23bb7a3b25af49c67ce6ddcdecd62efd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PortalToPhyrexia.java",
   "java_sha256": "b64fcbfeced430964146df66c0bb2d64bc3e02f7e271a3b92dc6b1deb68d4e0a",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/240/portal-to-phyrexia",
     "card_api": "https://api.scryfall.com/cards/5f608efc-0dbc-4cc3-aadd-ed473bfc29ab",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::portal_sacrifices_opposing_creatures_and_reanimates_with_phyrexian_type"
 }

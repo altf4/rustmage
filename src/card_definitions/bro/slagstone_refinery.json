@@ -4,7 +4,7 @@
   "oracle_id": "a23c4378-9242-46a0-9f62-ca91f0baa428",
   "facts_sha256": "45c946f383ab66dbf45e9bf29120b38ca0a5a178317461b870569b1f9f70914d",
   "physical_metadata_sha256": "893a12c80b655aa52716210bbc7ae8afbf85911e32c026dc5880376f1874dd2d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SlagstoneRefinery.java",
   "java_sha256": "bd21ea0b75ba80a27a1b3be2cb54b789a5c45ca6746a43a15847ddaa3548d623",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/243/slagstone-refinery",
     "card_api": "https://api.scryfall.com/cards/d7dbfa72-2025-455c-8cc4-afbf6c8e141a",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::refinery_reacts_to_itself_and_other_nontoken_artifacts_in_both_zones"
 }

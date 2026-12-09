@@ -4,7 +4,7 @@
   "oracle_id": "c396db03-bf11-4e20-b630-4f9aa8fd78da",
   "facts_sha256": "f80c719660f003e65bfe0930d81cf4efec7d3c2a9421411a186f3cb3b056f209",
   "physical_metadata_sha256": "375c6cb9fde94d1cc61c45eed4d18cc59416364c028d3f08857d74a87f8108b4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheMightstoneAndWeakstone.java",
   "java_sha256": "6b14bd347b04f1c20ce68bb297fd14372853dfc8e617c92d164d3653b36eade0",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/238/the-mightstone-and-weakstone",
     "card_api": "https://api.scryfall.com/cards/02aea379-b444-46a3-82f4-3038f698d4f4",
     "type_line": "Legendary Artifact — Powerstone"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::engineers_and_mightstone_apply_each_selected_mode"
 }

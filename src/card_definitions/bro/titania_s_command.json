@@ -4,7 +4,7 @@
   "oracle_id": "7aae0a3d-8882-4485-a126-f06ea6593dcb",
   "facts_sha256": "f9a1ce92772b75badf3a69818b0a085b6d57af7806aa849eaa1165b98daaeff0",
   "physical_metadata_sha256": "e7066b30f0bd355681cda095bc66d3853aece4e42c8bc3bd097459e85b0ea73c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TitaniasCommand.java",
   "java_sha256": "454055d36f7a26933862cd1dfe5ad24abc3eb595e10471145251f699b538f352",
@@ -118,5 +118,6 @@
     "uri": "https://scryfall.com/card/bro/194/titanias-command",
     "card_api": "https://api.scryfall.com/cards/753567c7-c484-4c0d-8128-7710e23c428f",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::titanias_command_orders_distinct_modes_and_samples_the_graveyard"
 }

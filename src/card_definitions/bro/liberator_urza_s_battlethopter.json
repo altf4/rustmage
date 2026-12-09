@@ -4,7 +4,7 @@
   "oracle_id": "798a4a6f-7443-4e8e-afcb-0a694fdfcbb3",
   "facts_sha256": "80a80e189f4b10ce0c10cd6e1f407a29aa8e96fab7a5bf7cbaa4e51ce8535b6d",
   "physical_metadata_sha256": "fe70478bdaccc5ce4373be36248c27c8dadd7548fad48916b0ee11b2e3dc2bf1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LiberatorUrzasBattlethopter.java",
   "java_sha256": "ea9ea8e9199eb7da8c3636b67b89db537855ff80b467475beb0c2a185f81bdca",
@@ -158,5 +158,6 @@
     "uri": "https://scryfall.com/card/bro/237/liberator-urzas-battlethopter",
     "card_api": "https://api.scryfall.com/cards/c31e6768-bcab-43c4-bfc1-76e961689ae9",
     "type_line": "Legendary Artifact Creature — Thopter"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_legends.rs::statue_retains_counters_when_animation_expires_and_liberator_checks_payment"
 }
