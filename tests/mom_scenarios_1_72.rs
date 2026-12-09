@@ -2119,7 +2119,14 @@ fn jin_guards_the_transform_and_saga_resolves_draw_bounce_and_free_cast() {
     cast(&mut ward, removal, Some(Target::Card(jin)));
     pass_pair(&mut ward);
     assert_eq!(ward.actor(), Some(opponent));
-    assert_eq!(ward.observe(opponent).payment_request.unwrap().generic, 2);
+    assert_eq!(
+        ward.observe(opponent)
+            .resolution_payment
+            .unwrap()
+            .cost
+            .generic,
+        2
+    );
     act(&mut ward, Action::DeclineResolutionMana);
     settle(&mut ward);
     assert_eq!(ward.object_view(jin).zone, Zone::Battlefield);
