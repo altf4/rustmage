@@ -1,0 +1,44 @@
+{
+  "name": "@token/one-green-phyrexian-horror",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/PhyrexianHorrorGreenToken.java",
+  "java_sha256": "1ec092ec1b73f48a914dfd4ecc2818c3ea0efa0640ab7f3529219c736c1819ec",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_gallery_source": "https://magic.wizards.com/en/news/card-preview/the-tokens-of-phyrexia-all-will-be-one",
+  "scryfall_reference": {
+    "scryfall_id": "1f5fc2cb-a172-418a-a0f3-1a63a5f1aa2c",
+    "set": "tone",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/tone/7/phyrexian-horror",
+    "card_api": "https://api.scryfall.com/cards/1f5fc2cb-a172-418a-a0f3-1a63a5f1aa2c",
+    "type_line": "Token Creature — Phyrexian Horror"
+  },
+  "scryfall_art_variants": [],
+  "catalogue_id": 6680,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "complete": true,
+  "physical_metadata_sha256": "38b91fbb3abc1c94d51eccae6df0a631015aa03a2042c6638314e708dc4322c3"
+}

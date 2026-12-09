@@ -1,0 +1,28 @@
+{
+  "name": "Thirsting Roots",
+  "catalogue_id": 6639,
+  "oracle_id": "c0ef21d5-f4bf-4417-b701-d98c2dbbaa43",
+  "facts_sha256": "ce1571195b7c11e8c11e8d66a14d2c68c647911cfd2d6a3784369a7aa9e44dc2",
+  "physical_metadata_sha256": "0c21488e64b921fadba58559da69f54a2b3d3b7ff534a48e4235c1530fe9627a",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThirstingRoots.java",
+  "java_sha256": "1d4d1edcac1279300f38cbc8b105924b3c1170f52c24a92425b93d1f36ebfa2e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    }
+  ]
+}

@@ -26,6 +26,7 @@ pub enum ManaRestrictionView {
     ArtifactActivation,
     ArtifactSpellOrActivation,
     ArtifactSpellOrArtifactActivation,
+    ArtifactSpellOrBattlefieldArtifactActivation,
     ExceptNonArtifactSpells,
     SubtypeSpellOrActivation(&'static str),
     InstantSorcery,
@@ -42,6 +43,7 @@ pub enum ManaRestrictionView {
     CreatureSpell(CreatureType),
     EquipmentSpellOrEquip,
     CreatureActivation,
+    CreatureSpellsOrActivations,
     BattlefieldCreatureActivation,
     LandActivation,
     AbilityActivation,
@@ -225,6 +227,9 @@ impl Quality {
                     ManaRestrictionView::EquipmentSpellOrEquip
                 }
                 ManaRestriction::CreatureActivation => ManaRestrictionView::CreatureActivation,
+                ManaRestriction::CreatureSpellsOrActivations => {
+                    ManaRestrictionView::CreatureSpellsOrActivations
+                }
                 ManaRestriction::BattlefieldCreatureActivation => {
                     ManaRestrictionView::BattlefieldCreatureActivation
                 }
@@ -242,6 +247,9 @@ impl Quality {
                 ManaRestriction::ArtifactSpellOrArtifactActivation => {
                     ManaRestrictionView::ArtifactSpellOrArtifactActivation
                 }
+                ManaRestriction::ArtifactSpellOrBattlefieldArtifactActivation => {
+                    ManaRestrictionView::ArtifactSpellOrBattlefieldArtifactActivation
+                }
                 ManaRestriction::ExceptNonArtifactSpells => {
                     ManaRestrictionView::ExceptNonArtifactSpells
                 }
@@ -251,6 +259,11 @@ impl Quality {
                 ManaRestriction::InstantSorcery => ManaRestrictionView::InstantSorcery,
                 ManaRestriction::NoncreatureSpell => ManaRestrictionView::NoncreatureSpell,
                 ManaRestriction::CreatureSpells => ManaRestrictionView::CreatureSpells,
+                ManaRestriction::CreatureSpellSubtype(subtype) => {
+                    ManaRestrictionView::CreatureSpell(
+                        CreatureType::from_name(subtype).expect("typed creature mana restriction"),
+                    )
+                }
                 ManaRestriction::SpellSubtypeAny(subtypes) => {
                     ManaRestrictionView::SpellSubtypeAny(subtypes)
                 }
@@ -345,6 +358,13 @@ impl Quality {
             ManaRestrictionView::CreatureActivation => {
                 matches!(purpose, Purpose::Activation(facts) if facts.kinds & CREATURE_KIND != 0)
             }
+            ManaRestrictionView::CreatureSpellsOrActivations => match purpose {
+                Purpose::Spell(facts) => facts.kinds & CREATURE_KIND != 0,
+                Purpose::Activation(facts) => {
+                    facts.on_battlefield && facts.kinds & CREATURE_KIND != 0
+                }
+                _ => false,
+            },
             ManaRestrictionView::BattlefieldCreatureActivation => {
                 matches!(purpose, Purpose::Activation(facts)
                     if facts.on_battlefield && facts.kinds & CREATURE_KIND != 0)
@@ -372,6 +392,11 @@ impl Quality {
             },
             ManaRestrictionView::ArtifactSpellOrArtifactActivation => match purpose {
                 Purpose::Spell(facts) | Purpose::Activation(facts) => facts.kinds & 16 != 0,
+                _ => false,
+            },
+            ManaRestrictionView::ArtifactSpellOrBattlefieldArtifactActivation => match purpose {
+                Purpose::Spell(facts) => facts.kinds & 16 != 0,
+                Purpose::Activation(facts) => facts.kinds & 16 != 0 && facts.on_battlefield,
                 _ => false,
             },
             ManaRestrictionView::ExceptNonArtifactSpells => {
@@ -456,6 +481,11 @@ impl Purpose {
             Self::Spell(mut spell) => {
                 spell.subtypes =
                     subtypes::spell_subtypes(world, caster, spell.card, spell.subtypes);
+                spell.kinds = characteristic_layers::add_nonland_permanent_artifact(
+                    world,
+                    caster,
+                    spell.kinds,
+                );
                 Self::Spell(spell)
             }
             Self::FaceUp { object, .. } => Self::face_up(world, object),
@@ -549,7 +579,7 @@ impl From<DamageFacts> for Source {
             linked_mana_source: None,
             activation_object: None,
             activation_slot: None,
-            on_battlefield: false,
+            on_battlefield: facts.battlefield,
             equip: false,
         }
     }
@@ -1637,6 +1667,7 @@ impl Game {
         };
         if item.kind == StackKind::Spell {
             let mut source = Source::printed(identity.card);
+            source.kinds = self.spell_face_kinds(identity.object, identity.card);
             source.mana_value = item.mana_value();
             source.subtypes = identity.facts.granted_subtypes;
             source.foreign_stash = item.cast.is_some_and(|c| c.stash_origin);
@@ -1683,6 +1714,7 @@ impl Game {
         definition: Card,
     ) -> Purpose {
         let mut source = Source::printed(definition);
+        source.kinds = self.spell_face_kinds(self.object_ref(card), definition);
         if let Some(a) = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
                 && a.item

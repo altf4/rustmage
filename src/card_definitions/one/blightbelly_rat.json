@@ -1,0 +1,29 @@
+{
+  "name": "Blightbelly Rat",
+  "catalogue_id": 6446,
+  "oracle_id": "b0102259-7a2c-470e-b04b-4a1f615d057c",
+  "facts_sha256": "a09733447868c065245596044a0f080ea23e71ac094f0841ada04f11f11a7400",
+  "physical_metadata_sha256": "79d51fed09097d61e2e8bd87767b11327b2e307eafc1e67a17280ef005ca564a",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlightbellyRat.java",
+  "java_sha256": "fdf83952c1a82e1aa8d80ff3e67228160bf702db14c8b14f7709a90ef65678c5",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    }
+  ]
+}

@@ -212,8 +212,24 @@ pub(super) trait CharacteristicWorld {
         discounts
     }
 
+    #[cfg(feature = "test-support")]
     fn activation_generic_discount(
         &self,
+        source: CardId,
+        definition: Card,
+        ability: u16,
+    ) -> power_up::ActivationDiscounts {
+        self.activation_generic_discount_for_actor(
+            self.object(source).controller,
+            source,
+            definition,
+            ability,
+        )
+    }
+
+    fn activation_generic_discount_for_actor(
+        &self,
+        actor: Player,
         source: CardId,
         definition: Card,
         ability: u16,
@@ -307,9 +323,18 @@ pub(super) trait CharacteristicWorld {
                 0
             }
         });
+        let other_equip = if definition.activation(ability).is_equip()
+            && self.object(source).zone == Zone::Battlefield
+            && self.is_equipment(source)
+        {
+            self.other_equip_activation_reduction(actor, source)
+        } else {
+            0
+        };
         let ordinary = exhaust::generic_discount(self, source, definition, ability)
             .saturating_add(authored)
             .saturating_add(equip)
+            .saturating_add(other_equip)
             .saturating_add(power_up)
             .saturating_add(artifact_token)
             .saturating_add(subtype)
@@ -325,6 +350,37 @@ pub(super) trait CharacteristicWorld {
         self.controlled_activation_discounts(source)
             .with_ordinary(u64::from(ordinary))
     }
+    fn other_equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
+        let query = std::cell::OnceCell::new();
+        self.static_sources()
+            .iter()
+            .copied()
+            .filter(|&id| {
+                let provider = self.object(id);
+                id != source && provider.zone == Zone::Battlefield && provider.controller == actor
+            })
+            .flat_map(|id| {
+                self.definition(id)
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(move |group| {
+                        group.fragments.iter().map(move |fragment| (id, fragment))
+                    })
+            })
+            .filter_map(|(id, fragment)| {
+                let StaticAbilityFragment::OtherEquipActivationReduction(amount) = *fragment else {
+                    return None;
+                };
+                query
+                    .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                    .continuous_fragment_available(id, |candidate| {
+                        std::ptr::eq(candidate, fragment)
+                    })
+                    .then_some(amount)
+            })
+            .fold(0, u32::saturating_add)
+    }
+
     fn activation_power_up_costs(
         &self,
         object: ObjectRef,
@@ -962,6 +1018,32 @@ pub(super) trait CharacteristicWorld {
             printed || synthetic
         })
     }
+    fn graveyard_entry_prohibited(&self, id: CardId) -> bool {
+        let card = self.object(id);
+        if card.zone != Zone::Graveyard
+            || !card.is_card()
+            || self.kinds(id) & crate::cards::PERMANENT_KINDS == 0
+        {
+            return false;
+        }
+        let prohibits = |fragment: &StaticAbilityFragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::GraveyardPermanentEntryProhibited
+            )
+        };
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        self.static_sources().iter().any(|&source| {
+            let provider = self.object(source);
+            provider.zone == Zone::Battlefield
+                && provider
+                    .card
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| group.fragments.iter().any(prohibits))
+                && query.continuous_fragment_available(source, prohibits)
+        })
+    }
     /// A true prohibition is distinct from a replacement or prevention.
     fn graveyard_exile_prohibited(&self, id: CardId) -> bool {
         if self.object(id).zone != Zone::Graveyard || !self.object(id).is_card() {
@@ -1227,6 +1309,11 @@ pub(super) trait CharacteristicWorld {
                 .then_some(())
                 .filter(|_| self.kinds(id) & 16 != 0)
                 .map(|_| ability),
+            StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { colors, ability } => {
+                (self.controlled_creature_trigger_applies(source, id, true, false)
+                    && self.colors(id) & colors != 0)
+                    .then_some(ability)
+            }
             StaticAbilityFragment::ControlledSubtypeCastTrigger {
                 ability,
                 other,
@@ -1938,6 +2025,9 @@ pub(super) trait CharacteristicWorld {
         }
         let member = match effect.recipients {
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
+            LiveStatRecipients::EquippedCreaturesYouControl => {
+                target.controller == provider.controller && self.equipped(id)
+            }
             LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller
                     && self.reference(id) != source
@@ -2121,12 +2211,14 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     let object = world.object(target.card);
     let recipient = target.card;
     let same_controller = object.controller == controller;
+    let kinds =
+        characteristic_layers::add_nonland_permanent_artifact(world, controller, aura.kind_mask());
     let source_subtypes = std::cell::OnceCell::new();
     object.zone == Zone::Battlefield
         && world.reference(recipient) == target
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(recipient)
-            .protects_from_controller(colors, aura.kind_mask(), !same_controller)
+            .protects_from_controller(colors, kinds, !same_controller)
         && !world.protected_from_subtype(recipient, |subtype| {
             source_subtypes.get_or_init(&subtypes).has(aura, subtype)
         })
@@ -2245,6 +2337,9 @@ impl ManaProduction {
                     u32::from(if meets_threshold { at_least } else { below });
                 Self::Fixed(mana)
             }
+            // Announcements offer the colorless selection marker; the paid
+            // sacrifice binds the actual output before mana is produced.
+            Self::SacrificeManaValue(_) => Self::Fixed([0; 6]),
             Self::SourcePower { color } => {
                 let mut mana = [0; 6];
                 mana[usize::from(color)] = u32::try_from(world.power(source).max(0))

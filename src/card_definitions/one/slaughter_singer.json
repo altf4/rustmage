@@ -1,0 +1,38 @@
+{
+  "name": "Slaughter Singer",
+  "catalogue_id": 6613,
+  "oracle_id": "1c832491-6b78-49c6-baf2-63f17847f5f5",
+  "facts_sha256": "48871c57bbccf59a9f2ab1a66f8ff8693bf1a3fbc03c7a692b5fe4b280caa4c2",
+  "physical_metadata_sha256": "59a22206a523b578f3f76ef8204fefc8036a37d98384a7ebda72a62d5ab7ac71",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SlaughterSinger.java",
+  "java_sha256": "b468e1d79eddcdb32ba26021c4a62c64e2b1246bd9d304f2720659d2b0f8bbaf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksAllTriggeredAbility.java",
+      "sha256": "685d9b004cf03f55ada70dbaa555a1d606f9ed316c2ee75457b43e51c82d650a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/AbilityPredicate.java",
+      "sha256": "6e8ecc0108fde867fbb47c3afbc24e5dd30a0e9de97efc5e06950498f0b32dda"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/AnotherPredicate.java",
+      "sha256": "08af228d7593501bbdabbbab0dd9659f100b53611006951ad0c4dea3a70f2742"
+    }
+  ]
+}

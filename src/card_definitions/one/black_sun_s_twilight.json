@@ -1,0 +1,29 @@
+{
+  "name": "Black Sun's Twilight",
+  "catalogue_id": 6440,
+  "oracle_id": "af105cda-1f7c-4868-9407-a97c46bd762d",
+  "facts_sha256": "502792207c633249ebf199251202042ee490e8251cc2130a15345b4c97330a1e",
+  "physical_metadata_sha256": "e4ed2692ab82b608b2f44dfc0e69ee75772b8ed9bc73e7a4666729ab71ae8568",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlackSunsTwilight.java",
+  "java_sha256": "ae379b5ebe1996e1c1539efeb9f8f7afffad1d91261bfaa2eeb67605efe3ee49",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/SignInversionDynamicValue.java",
+      "sha256": "4c4175b8acbc1aeafe355bcad4f1fece8983c36ee7b506fae1de38563dde6da0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ]
+}

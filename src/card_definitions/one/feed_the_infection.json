@@ -1,0 +1,24 @@
+{
+  "name": "Feed the Infection",
+  "catalogue_id": 6490,
+  "oracle_id": "405a2cf9-62a0-460c-bf2a-ce4c351b61ce",
+  "facts_sha256": "58a34a59c16023332b2323933d8c0b32cc52c13517c8456f470fffe8f413d73a",
+  "physical_metadata_sha256": "3a42740cb959487a1f919d450eca03edd5f92a4ab289deb0925cbb96f4013596",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FeedTheInfection.java",
+  "java_sha256": "50e3f2f529a05f4b0ae464635ca0633425be1fe063cba4004c1c64c81da14d81",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    }
+  ]
+}

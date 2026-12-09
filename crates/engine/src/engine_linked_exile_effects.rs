@@ -443,16 +443,10 @@ impl Game {
             }
             LinkedExileMode::CopyWhileAttached => {
                 let event = resolution.item.attachment_trigger.as_deref().copied();
-                if let Some(event) = event
-                    && self.exact_attachment_event_is_live(&event)
-                {
-                    self.apply_temporary_copy(
-                        event.recipient,
+                if let Some(event) = event {
+                    self.apply_attachment_event_copy(
+                        &event,
                         CopyRecipe::new(self.state.objects[object.card as usize].card),
-                        CopyDeadline::WhileAttached {
-                            source: event.grantor,
-                            origin: event.origin.unwrap(),
-                        },
                     );
                 }
             }

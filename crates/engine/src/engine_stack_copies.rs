@@ -193,7 +193,8 @@ impl Game {
             TargetRule::YourSpellKinds { kinds } => {
                 item.kind == StackKind::Spell
                     && item.controller == controller
-                    && item.source.expect("spell source exists").card.kind_mask() & u16::from(kinds)
+                    && self.current_kinds(item.source.expect("spell source exists").id)
+                        & u16::from(kinds)
                         != 0
             }
             TargetRule::SpellTargetsControlledArtifactOrCreature => {
@@ -760,7 +761,7 @@ impl Game {
             gained_keywords: Keywords::NONE,
             counters: InitialCounters::default(),
             used_abilities: 0,
-            loyalty_activated_this_turn: false,
+            loyalty_usage: LoyaltyUsage::UNUSED,
             class_level: 1,
             attached_to: None,
             attached_to_player: None,

@@ -166,7 +166,7 @@ impl Game {
             return f.selected.first().copied().map(|r| (r, food_cost()));
         }
         if a.additional_cost()
-            .is_some_and(|s| s.kind.counter_requirement().is_some())
+            .is_some_and(|s| s.kind.counter_requirement(None).is_some())
         {
             return None;
         }

@@ -596,6 +596,25 @@ impl Game {
             .push(row.clone());
         self.materialize_copy_row(&row, false);
     }
+    pub(super) fn apply_attachment_event_copy(
+        &mut self,
+        event: &AttachmentTriggerView,
+        recipe: CopyRecipe,
+    ) {
+        if let Some(origin) = event.origin
+            && self.exact_attachment_event_is_live(event)
+        {
+            self.apply_temporary_copy(
+                event.recipient,
+                recipe,
+                CopyDeadline::WhileAttached {
+                    source: event.grantor,
+                    origin,
+                },
+            );
+        }
+    }
+
     pub(super) fn apply_temporary_copy(
         &mut self,
         object: ObjectRef,

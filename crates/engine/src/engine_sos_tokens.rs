@@ -76,6 +76,7 @@ impl Game {
                     amount: counters.clone(),
                     effect: true,
                     entry_index: None,
+                    phyrexian_life: 0,
                     private: false,
                 })
             })

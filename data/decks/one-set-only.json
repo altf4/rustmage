@@ -1,0 +1,421 @@
+{
+  "decks": [
+    {
+      "id": "white_corrupted",
+      "name": "White Toxic and Corrupted",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 24
+        },
+        {
+          "name": "Crawling Chorus",
+          "oracle_id": "99ba0d4f-b2bf-48ea-95d6-b6b85ee077ab",
+          "count": 4
+        },
+        {
+          "name": "Jawbone Duelist",
+          "oracle_id": "14af3ec5-d90a-4560-a70a-8645765f1253",
+          "count": 4
+        },
+        {
+          "name": "Duelist of Deep Faith",
+          "oracle_id": "30d69e88-2bf6-43b8-8678-2cf37f6a5cf5",
+          "count": 4
+        },
+        {
+          "name": "Incisor Glider",
+          "oracle_id": "e51f89c8-3d7f-4f1a-bc35-67b92db20e10",
+          "count": 4
+        },
+        {
+          "name": "Flensing Raptor",
+          "oracle_id": "5d55c397-3828-4e4b-8a61-8c7272ba4800",
+          "count": 4
+        },
+        {
+          "name": "Annex Sentry",
+          "oracle_id": "be31fa46-d5ac-4c85-9c19-3f0e2b1f223b",
+          "count": 4
+        },
+        {
+          "name": "Ossification",
+          "oracle_id": "e29bfd62-286f-4982-813f-7086573c333b",
+          "count": 4
+        },
+        {
+          "name": "Goldwarden's Helm",
+          "oracle_id": "4c35f41a-55e4-49ca-b211-f57d7b1b90f6",
+          "count": 4
+        },
+        {
+          "name": "Skrelv's Hive",
+          "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "blue_proliferate",
+      "name": "Blue Oil, Proliferate, and Jace",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 24
+        },
+        {
+          "name": "Glistener Seer",
+          "oracle_id": "bcbb318d-0ebc-48a2-afd7-69cf5351893d",
+          "count": 4
+        },
+        {
+          "name": "Ichor Synthesizer",
+          "oracle_id": "e82f46f3-143b-46ae-ab5d-4aa177437a64",
+          "count": 4
+        },
+        {
+          "name": "Thrummingbird",
+          "oracle_id": "eac94269-4baa-4b8e-a0fd-d6b227d1cde3",
+          "count": 4
+        },
+        {
+          "name": "Experimental Augury",
+          "oracle_id": "2ee08dcd-5558-45be-b619-8a550f3865ad",
+          "count": 4
+        },
+        {
+          "name": "Prologue to Phyresis",
+          "oracle_id": "3f661b58-e8ca-412c-bdac-af151162de12",
+          "count": 4
+        },
+        {
+          "name": "Serum Snare",
+          "oracle_id": "fbc7350c-d392-44bf-92f7-8dd4743a73b4",
+          "count": 4
+        },
+        {
+          "name": "Distorted Curiosity",
+          "oracle_id": "6ebbf025-2996-46f2-ac23-992909251525",
+          "count": 4
+        },
+        {
+          "name": "Jace, the Perfected Mind",
+          "oracle_id": "03dafab4-841f-41cb-8f2e-8188f5177837",
+          "count": 4
+        },
+        {
+          "name": "Mesmerizing Dose",
+          "oracle_id": "195ab0c7-0848-4803-a299-9155e1f56a85",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "black_corrupted",
+      "name": "Black Toxic and Corrupted",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 24
+        },
+        {
+          "name": "Bilious Skulldweller",
+          "oracle_id": "83bf5610-a798-4508-88d2-c60d96f60d23",
+          "count": 4
+        },
+        {
+          "name": "Pestilent Syphoner",
+          "oracle_id": "1b27303b-756e-45b9-956f-6bbbd83d31ab",
+          "count": 4
+        },
+        {
+          "name": "Blightbelly Rat",
+          "oracle_id": "b0102259-7a2c-470e-b04b-4a1f615d057c",
+          "count": 4
+        },
+        {
+          "name": "Bonepicker Skirge",
+          "oracle_id": "c42833e6-3e42-4bd6-acbc-d8e284e9833e",
+          "count": 4
+        },
+        {
+          "name": "Infectious Inquiry",
+          "oracle_id": "66051196-53ea-4461-b241-205df9395b3b",
+          "count": 4
+        },
+        {
+          "name": "Drown in Ichor",
+          "oracle_id": "e4912bc3-bee9-4a2f-a13e-3a99018f8a65",
+          "count": 4
+        },
+        {
+          "name": "Anoint with Affliction",
+          "oracle_id": "402c3afe-7041-41a3-8fcd-64a060c12d4a",
+          "count": 4
+        },
+        {
+          "name": "Scheming Aspirant",
+          "oracle_id": "cf4a3b1a-4b87-473e-be1f-3aa3da45c28e",
+          "count": 4
+        },
+        {
+          "name": "Sheoldred's Headcleaver",
+          "oracle_id": "a7df9a4e-d556-4345-9884-0724a3f9d5f8",
+          "count": 2
+        },
+        {
+          "name": "Vraska, Betrayal's Sting",
+          "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "red_mirrodin",
+      "name": "Red For Mirrodin! and Oil",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 24
+        },
+        {
+          "name": "Cacophony Scamp",
+          "oracle_id": "4854a41e-db49-462f-ae57-0ba4005bae75",
+          "count": 4
+        },
+        {
+          "name": "Sawblade Scamp",
+          "oracle_id": "8cac286c-1a17-4ee1-9858-d7a2f8c09037",
+          "count": 4
+        },
+        {
+          "name": "Barbed Batterfist",
+          "oracle_id": "93c2b91d-7d4e-483c-a11f-4a525f881503",
+          "count": 4
+        },
+        {
+          "name": "Hexgold Halberd",
+          "oracle_id": "c43b176a-9001-4fe4-bd9b-809880134067",
+          "count": 4
+        },
+        {
+          "name": "Bladegraft Aspirant",
+          "oracle_id": "644c785d-3061-44bc-9f78-bc939c565bf4",
+          "count": 4
+        },
+        {
+          "name": "Urabrask's Forge",
+          "oracle_id": "7c4b2203-a937-4d91-8e39-2283fe686b45",
+          "count": 4
+        },
+        {
+          "name": "Vulshok Splitter",
+          "oracle_id": "6253f9d4-83ff-4a0b-b465-e9f9a565f664",
+          "count": 4
+        },
+        {
+          "name": "Volt Charge",
+          "oracle_id": "c57907d1-c5a1-45c7-80a8-38fedf86dd19",
+          "count": 4
+        },
+        {
+          "name": "Hexgold Slash",
+          "oracle_id": "573a3afb-3a2a-41b7-ac1a-9685b90bffa3",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "green_toxic",
+      "name": "Green Toxic, Oil, and Nissa",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 24
+        },
+        {
+          "name": "Evolving Adaptive",
+          "oracle_id": "e350c2d5-0ca2-4b9c-b01f-a3c31cbf8d10",
+          "count": 4
+        },
+        {
+          "name": "Venerated Rotpriest",
+          "oracle_id": "eafd7ba5-691d-4f8d-94bb-70a5612245a1",
+          "count": 4
+        },
+        {
+          "name": "Branchblight Stalker",
+          "oracle_id": "ae685a9b-4cb8-4a8a-935d-378102431c51",
+          "count": 4
+        },
+        {
+          "name": "Armored Scrapgorger",
+          "oracle_id": "0d3a4db2-df79-4946-8f87-b174cf9c293c",
+          "count": 4
+        },
+        {
+          "name": "Bloated Contaminator",
+          "oracle_id": "090018e0-4dcb-4b3c-b4e0-7ba62de0484d",
+          "count": 4
+        },
+        {
+          "name": "Viral Spawning",
+          "oracle_id": "9945c7eb-97a9-42df-a051-1ea514973280",
+          "count": 4
+        },
+        {
+          "name": "Infectious Bite",
+          "oracle_id": "7b740cd6-e07d-4273-8a7f-e084bdaf0f1c",
+          "count": 4
+        },
+        {
+          "name": "Venomous Brutalizer",
+          "oracle_id": "766c3528-2c5c-4e92-aa85-b1e0e115d491",
+          "count": 4
+        },
+        {
+          "name": "Nissa, Ascended Animist",
+          "oracle_id": "9c8845d6-fa65-4731-b348-dc724fc2d285",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "white_corrupted",
+      "p1": "black_corrupted",
+      "runs": [
+        {
+          "seed": 2026120901,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120901,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120901,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120901,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "blue_proliferate",
+      "p1": "red_mirrodin",
+      "runs": [
+        {
+          "seed": 2026120902,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120902,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120902,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120902,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "green_toxic",
+      "p1": "blue_proliferate",
+      "runs": [
+        {
+          "seed": 2026120903,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120903,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120903,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120903,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "red_mirrodin",
+      "p1": "white_corrupted",
+      "runs": [
+        {
+          "seed": 2026120904,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120904,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120904,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120904,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "black_corrupted",
+      "p1": "green_toxic",
+      "runs": [
+        {
+          "seed": 2026120905,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120905,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120905,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120905,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

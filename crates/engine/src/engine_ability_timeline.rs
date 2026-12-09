@@ -1,6 +1,7 @@
 //! Sparse, owned chronology for effects that must survive later ability removal.
 use super::*;
 use crate::cards::StaticAbilityFragment;
+use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -13,6 +14,10 @@ pub struct AbilitySourceTimestampView {
 pub enum KeywordEffectOrigin {
     Resolution {
         source: ObjectRef,
+    },
+    ResolutionToxic {
+        source: ObjectRef,
+        amount: u32,
     },
     /// Source-independent loss of exactly the recorded keyword mask until cleanup.
     ResolutionRemoval {
@@ -77,6 +82,7 @@ impl Card {
                     matches!(
                         fragment,
                         StaticAbilityFragment::BorrowGraveyardActivations(..)
+                            | StaticAbilityFragment::BorrowAllGraveyardLandActivations
                             | StaticAbilityFragment::InheritControlledCreatureActivations
                             | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
@@ -109,6 +115,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenBasicLandType
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                            | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                             | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | StaticAbilityFragment::ControlledNonlandAllColors
                             | StaticAbilityFragment::AttachedSubtype(..)
@@ -135,9 +142,13 @@ impl Card {
                             | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                            | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
+                            | StaticAbilityFragment::AttachmentToxic(_)
+                            | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                             | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
                             | StaticAbilityFragment::AttachmentKeywords(..)
+                            | StaticAbilityFragment::AttachmentConditionalBonus { .. }
                             | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
                             | StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | StaticAbilityFragment::AdditionalTriggers {
@@ -156,6 +167,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                             | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
+                            | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                             | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                             | StaticAbilityFragment::AttachmentTrigger(..)
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop
@@ -230,6 +242,7 @@ impl Game {
                             | StaticAbilityFragment::OtherCreaturesFood(_)
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                            | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                             | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | StaticAbilityFragment::ControlledNonlandAllColors
                     )
@@ -386,6 +399,61 @@ impl Game {
                     rules,
                     timestamp,
                     expires_turn,
+                });
+        }
+    }
+    pub(super) fn grant_toxic_to_other_controlled_toxic_creatures(
+        &mut self,
+        item: &SpellView,
+        amount: u32,
+        duration: crate::cards::AnimationDuration,
+    ) {
+        let source = item.source.expect("toxic grant source").object;
+        let query = self.characteristic_query();
+        let ids: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == item.controller
+                    && self.object_ref(id) != source
+                    && query.kinds(id) & 1 != 0
+                    && query.toxic_value(id) != 0)
+                    .then_some(id)
+            })
+            .collect();
+        self.grant_toxic(&ids, source, amount, duration);
+    }
+
+    pub(super) fn grant_toxic(
+        &mut self,
+        ids: &[CardId],
+        source: ObjectRef,
+        amount: u32,
+        duration: crate::cards::AnimationDuration,
+    ) {
+        if ids.is_empty() || amount == 0 {
+            return;
+        }
+        let timestamp = self.next_role_timestamp();
+        for &id in ids {
+            let recipient = self.object_ref(id);
+            self.state
+                .roles
+                .as_mut()
+                .unwrap()
+                .keyword_effects
+                .push(KeywordEffectView {
+                    recipient,
+                    origin: KeywordEffectOrigin::ResolutionToxic { source, amount },
+                    keywords: Keywords::NONE,
+                    rules: Keywords::NONE,
+                    timestamp,
+                    expires_turn: (duration == crate::cards::AnimationDuration::EndOfTurn)
+                        .then_some(self.state.turn),
                 });
         }
     }

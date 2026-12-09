@@ -40,7 +40,7 @@ impl Game {
             });
     }
 
-    fn is_exact_face_up_exile_card(&self, reference: ObjectRef) -> bool {
+    pub(super) fn is_exact_face_up_exile_card(&self, reference: ObjectRef) -> bool {
         self.state
             .objects
             .get(reference.card as usize)

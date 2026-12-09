@@ -72,11 +72,14 @@ impl Game {
                 .as_ref()
                 .is_some_and(|r| self.spell_has_split_second(&r.item))
     }
-    pub(super) fn static_casting_prohibited(&self, actor: Player) -> bool {
+    pub(super) fn casting_prohibited_for(&self, actor: Player) -> bool {
         use crate::cards::StaticAbilityFragment::{
             OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast, SpellCastLimit,
         };
 
+        if self.state.casting_prohibited || self.state.player_casting_prohibited[actor.index()] {
+            return true;
+        }
         let attacked = self.attacked_player_or_planeswalker_controllers(actor);
         let cast_count = self.state.players[actor.index()].spells_cast_this_turn;
         self.nonmana_actions_prohibited()

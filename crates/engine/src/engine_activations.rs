@@ -229,6 +229,7 @@ impl Game {
         }
         self.state.replacements.is_some()
     }
+    #[cfg(feature = "test-support")]
     pub(super) fn activation_generic_discount(
         &self,
         source: CardId,
@@ -239,14 +240,30 @@ impl Game {
             self, source, definition, ability,
         )
     }
+
+    pub(super) fn activation_generic_discount_for_actor(
+        &self,
+        actor: Player,
+        source: CardId,
+        definition: Card,
+        ability: u16,
+    ) -> power_up::ActivationDiscounts {
+        ability_world::CharacteristicWorld::activation_generic_discount_for_actor(
+            self, actor, source, definition, ability,
+        )
+    }
     pub(super) fn item_activation_discount(
         &self,
         item: &SpellView,
     ) -> power_up::ActivationDiscounts {
         match (item.kind, item.source) {
-            (StackKind::ActivatedAbility { ability }, Some(source)) => {
-                self.activation_generic_discount(source.id, source.card, ability)
-            }
+            (StackKind::ActivatedAbility { ability }, Some(source)) => self
+                .activation_generic_discount_for_actor(
+                    item.controller,
+                    source.id,
+                    source.card,
+                    ability,
+                ),
             _ => power_up::ActivationDiscounts::default(),
         }
     }
@@ -530,7 +547,7 @@ impl Game {
         }
         if let Some(change) = ability.cost.loyalty
             && (!sorcery
-                || object.loyalty_activated_this_turn
+                || !object.loyalty_usage.can_activate(actor)
                 || (change < 0 && object.counters.loyalty < u64::from(change.unsigned_abs())))
         {
             return false;
@@ -744,7 +761,7 @@ impl Game {
             }
             if ability.crew_minimum().is_some() || ability.saddle_minimum().is_some() {
                 if self
-                    .activation_mana_costs(card, object.card, index as u16, 0)
+                    .activation_mana_costs(actor, card, object.card, index as u16, 0)
                     .any(|cost| {
                         self.initial_activation_target_fundable(
                             FundingGoal {
@@ -779,8 +796,17 @@ impl Game {
                 ability,
                 self.counter_amounts(card),
                 |counter_payment| {
+                    let packet = self.activation_packet(actor, card, index as u16);
+                    let equipment_target_discount =
+                        self.item_has_equipment_activation_target_discount(&packet);
                     let fundable = || {
-                        self.activation_mana_costs(card, object.card, index as u16, 0)
+                        if equipment_target_discount {
+                            return self.initial_activation_packet_target_fundable(
+                                &packet,
+                                &counter_payment,
+                            );
+                        }
+                        self.activation_mana_costs(actor, card, object.card, index as u16, 0)
                             .any(|cost| {
                                 self.initial_activation_target_fundable(
                                     FundingGoal {
@@ -802,7 +828,6 @@ impl Game {
                             })
                     };
                     let modes = ability.modes();
-                    let packet = self.activation_packet(actor, card, index as u16);
                     let targets_available = ability.declares_target_value_x()
                         || modes.map_or_else(
                             || self.item_targets_available(&packet, ability.targets),
@@ -842,7 +867,7 @@ impl Game {
                     }
                     // A direct action cannot declare which optional whole-cost
                     // route it pays; expose the explicit announcement instead.
-                    if ability.phyrexian_activation_mana().is_some()
+                    if ability.has_phyrexian_activation_cost()
                         || ability.equip_discard_alternative()
                         || self.first_equip_zero_available(actor, ability)
                     {
@@ -858,10 +883,24 @@ impl Game {
                     {
                         return false;
                     }
-                    if object
-                        .card
-                        .activation_target_reduction(index as u16)
-                        .is_some()
+                    if equipment_target_discount
+                        && (modes.is_some()
+                            || ability.has_x_cost()
+                            || ability.source_counter_cost().is_some()
+                            || ability
+                                .targets
+                                .single()
+                                .is_none_or(|spec| spec.max != 1 || spec.min != 1))
+                    {
+                        // Multi-target and optional-target costs need an owned target
+                        // announcement before the final amount may be specified.
+                        return false;
+                    }
+                    if equipment_target_discount
+                        || object
+                            .card
+                            .activation_target_reduction(index as u16)
+                            .is_some()
                         || object
                             .card
                             .activation_target_counter_discount(index as u16)
@@ -891,7 +930,9 @@ impl Game {
                     }
                     let mut done = false;
                     let mut seen = std::collections::HashSet::new();
-                    for cost in self.activation_mana_costs(card, object.card, index as u16, 0) {
+                    for cost in
+                        self.activation_mana_costs(actor, card, object.card, index as u16, 0)
+                    {
                         let cost = cast_origins::activation_payment_cost(
                             self,
                             actor,
@@ -1097,6 +1138,7 @@ impl Game {
             source_counter_lki: None,
             source_quantity_lki: None,
             event_player: None,
+            counter_placement: None,
             event_object: None,
             manifest_event: None,
             sacrificed_toughness: None,

@@ -1,0 +1,24 @@
+{
+  "name": "Soulless Jailer",
+  "catalogue_id": 6616,
+  "oracle_id": "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9",
+  "facts_sha256": "1a0b347156adf32afb371497152e0105cf1efaf229137a5d6d5d51b6bc77a562",
+  "physical_metadata_sha256": "ddc0f817c8bb3a8e00b3638b844a7b98705ceee7485e52d1e5862d0662fc378f",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SoullessJailer.java",
+  "java_sha256": "ef76c3fe9026123a7c6397ec2ff501678793c971ac4dc83c8d0cfdfa69c69372",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/ContinuousRuleModifyingEffectImpl.java",
+      "sha256": "0f9822b6683144489e62ea1fa0e99c8e1e928479c90f8941e3794d57044e5948"
+    }
+  ]
+}

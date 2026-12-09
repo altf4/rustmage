@@ -29,13 +29,15 @@ pub struct ChosenSourceShieldView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub permanent: Option<ObjectRef>,
     pub turn: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub combat_token: Option<Card>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Shield {
     view: ChosenSourceShieldView,
     item: SpellView,
-    ability: u16,
+    ability: Option<u16>,
     permanent_spell: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -120,6 +122,8 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::AddBasicLandType { subject, .. }
         | Instruction::SetCreatureTypes { subject, .. }
         | Instruction::GrantKeywords { subject, .. }
+        | Instruction::GrantChosenColorHexproof(subject)
+        | Instruction::CannotBeBlockedByChosenColor(subject)
         | Instruction::DoubleCounterKind { subject, .. }
         | Instruction::PutCounters { subject, .. }
         | Instruction::PutCountersMixed { subject, .. }
@@ -580,12 +584,42 @@ impl Game {
                 chosen,
                 permanent: None,
                 turn: self.state.turn,
+                combat_token: None,
             },
             item,
-            ability,
+            ability: Some(ability),
             permanent_spell,
         });
         self.run_program();
+    }
+    pub(super) fn shield_target_combat_damage_for_tokens(&mut self, item: &SpellView, token: Card) {
+        let Some(target) = item.targets.iter().find_map(|bound| {
+            bound.object.filter(|object| {
+                self.same_target_object(*bound) && self.on_battlefield(object.card)
+            })
+        }) else {
+            return;
+        };
+        let roles = self.state.roles.get_or_insert_with(Default::default);
+        let id = roles.next_acquisition();
+        roles
+            .source_prevention
+            .get_or_insert_with(Default::default)
+            .shields
+            .push(Shield {
+                view: ChosenSourceShieldView {
+                    id,
+                    source: item.source.expect("prevention source").object,
+                    controller: item.controller,
+                    chosen: DamageSourceRef::Object(target),
+                    permanent: None,
+                    turn: self.state.turn,
+                    combat_token: Some(token),
+                },
+                item: item.clone(),
+                ability: None,
+                permanent_spell: false,
+            });
     }
     pub(super) fn capture_source_prevention_departure(&mut self, before: &ObjectView) {
         if let Some(state) = self
@@ -649,19 +683,28 @@ impl Game {
             .shields
             .iter()
             .filter(|shield| {
+                let recipient_matches = if shield.view.combat_token.is_some() {
+                    event.combat && matches!(event.target, Target::Player(_))
+                } else {
+                    event.target == Target::Player(shield.view.controller)
+                };
                 shield.view.turn == self.state.turn
-                    && event.target == Target::Player(shield.view.controller)
+                    && recipient_matches
                     && (shield.view.chosen == DamageSourceRef::Object(event.source.reference)
                         || shield.view.permanent == Some(event.source.reference))
             })
             .map(|shield| DamagePreventionView {
                 source: shield.view.source,
                 source_card: shield.item.source.expect("prevention source").card,
-                kind: DamagePreventionKind::ChosenSource(shield.view.id),
+                kind: if shield.view.combat_token.is_some() {
+                    DamagePreventionKind::CombatSourceForTokens(shield.view.id)
+                } else {
+                    DamagePreventionKind::ChosenSource(shield.view.id)
+                },
             })
             .collect()
     }
-    pub(super) fn consume_source_prevention(&mut self, id: u64, event: &DamageEvent) {
+    fn remove_source_shield(&mut self, id: u64) -> Shield {
         let state = self
             .state
             .roles
@@ -679,6 +722,29 @@ impl Game {
         if state.shields.is_empty() && state.choice.is_none() {
             self.state.roles.as_mut().unwrap().source_prevention = None;
         }
+        shield
+    }
+    pub(super) fn consume_combat_prevention(&mut self, id: u64) -> (Player, Card) {
+        let shield = self.remove_source_shield(id);
+        (
+            shield.view.controller,
+            shield.view.combat_token.expect("combat prevention shield"),
+        )
+    }
+    pub(super) fn expire_combat_source_prevention(&mut self) {
+        if let Some(roles) = &mut self.state.roles
+            && let Some(state) = &mut roles.source_prevention
+        {
+            state
+                .shields
+                .retain(|shield| shield.view.combat_token.is_none());
+            if state.shields.is_empty() && state.choice.is_none() {
+                roles.source_prevention = None;
+            }
+        }
+    }
+    pub(super) fn consume_source_prevention(&mut self, id: u64, event: &DamageEvent) {
+        let shield = self.remove_source_shield(id);
         assert!(event.amount > 0 && event.preventable);
         let mut item = shield.item;
         item.damage_event = Some(DamageTriggerView {
@@ -691,7 +757,11 @@ impl Game {
         // The reflexive clause names the exact source, whose controller is
         // read when it resolves. The damage amount remains an event-time fact.
         let pending = self.state.pending_triggers.len();
-        self.queue_reflexive(&item, shield.ability, Some(event.source.reference));
+        self.queue_reflexive(
+            &item,
+            shield.ability.expect("prevention followup"),
+            Some(event.source.reference),
+        );
         if let Some(packet) = self.state.pending_triggers.get_mut(pending) {
             let object = packet.event_object.get_or_insert_with(|| {
                 Box::new(EventObjectView {

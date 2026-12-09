@@ -1,5 +1,48 @@
 //! Immutable printed symbols, independently of payment alternatives or reductions.
-use super::{Card, ChoiceColor};
+use super::{Card, ChoiceColor, ManaCost, PhyrexianSymbol};
+
+/// Replace the printed primary assignment of each flexible symbol in turn,
+/// keeping distinct mana and life totals and dropping duplicate assignments.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(crate) fn phyrexian_payment_options(
+    base: ManaCost,
+    symbols: impl IntoIterator<Item = PhyrexianSymbol>,
+) -> Vec<(ManaCost, u16)> {
+    let mut options = vec![(base, 0u16)];
+    for symbol in symbols {
+        let (primary, secondary) = symbol.colors();
+        let mut expanded = Vec::new();
+        for &(cost, life) in &options {
+            let mut discounted = cost;
+            discounted.colored[primary.index()] = discounted.colored[primary.index()]
+                .checked_sub(1)
+                .expect("Phyrexian symbol requires its primary color in the mana base");
+            let alternate_color = secondary.map(|color| {
+                let mut alternative = discounted;
+                alternative.colored[color.index()] = alternative.colored[color.index()]
+                    .checked_add(1)
+                    .expect("Phyrexian mana quantity");
+                (alternative, life)
+            });
+            for option in [
+                (cost, life),
+                (
+                    discounted,
+                    life.checked_add(2).expect("Phyrexian life cost"),
+                ),
+            ]
+            .into_iter()
+            .chain(alternate_color)
+            {
+                if !expanded.contains(&option) {
+                    expanded.push(option);
+                }
+            }
+        }
+        options = expanded;
+    }
+    options
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn count(cost: &str, color: ChoiceColor) -> u64 {

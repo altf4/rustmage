@@ -1,0 +1,28 @@
+{
+  "name": "Viral Spawning",
+  "catalogue_id": 6661,
+  "oracle_id": "9945c7eb-97a9-42df-a051-1ea514973280",
+  "facts_sha256": "907540e5194aecd5ae44028f3c3c4f361267dcf0ea7bbcc67f4f4f0f3c6c1a82",
+  "physical_metadata_sha256": "60661436c6693ca9a20b3f66a145fcc4fa5766351fe47bf312e272c3c7db6c98",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/ViralSpawning.java",
+  "java_sha256": "808a4aacc593cc56aef75877ef5a82ddca430273f1f09593340371a94dd26f05",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CorruptedCondition.java",
+      "sha256": "fc044e3134eba78a616b9b6a5338176660438e92636ca2e957e5d43c5dc05e68"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashbackAbility.java",
+      "sha256": "6a3cea9f6a49b61f425bf267cc280a991d4d1315322b11059cd0604e0dd76e87"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PhyrexianBeastToxicToken.java",
+      "sha256": "91b054173ac1d3ccd655da8545b3444f74dbbed916a34786b751767ef59ec424"
+    }
+  ]
+}

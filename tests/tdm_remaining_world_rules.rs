@@ -1869,10 +1869,8 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 #[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
     assert_eq!(std::mem::size_of::<Object>(), 160);
-    // The shared state now includes Star Trek's sparse source permissions,
-    // exact counter facts, and player history. The permanent record stays
-    // at 160 bytes; this pins the expanded inline State footprint.
-    assert_eq!(std::mem::size_of::<State>(), 5744);
+    // Track the shared footprint as player history and scoped turn rules grow.
+    assert_eq!(std::mem::size_of::<State>(), 5776);
     if let Ok(path) = std::env::var("RUSTMAGE_TDM_WORLD_LAYOUT") {
         let layout = serde_json::json!({
             "Object":std::mem::size_of::<Object>(),"ObjectView":std::mem::size_of::<ObjectView>(),
@@ -2622,7 +2620,7 @@ fn source_world_completion_counter_batch_and_single_recipient_conditions_preserv
         (old[2], &plus, p.other()),
         (old[3], &plus, p),
     ];
-    g.counter_batch_added(rows.iter().copied());
+    g.counter_batch_added(rows.iter().copied(), [None, None]);
     g.self_counters_added(old[0], CounterKind::PlusOne, 1, p);
     stack_event_observers(&mut g);
     g.move_objects_raw(&[a, b, c, land], Zone::Graveyard);

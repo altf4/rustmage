@@ -268,3 +268,242 @@ fn town_discount_uses_other_controlled_towns_in_projection_and_payment() {
         drawn + 1
     );
 }
+
+const ARTIFACT_FUEL: AdditionalCost = AdditionalCost {
+    kind: EffectChoiceKind::Sacrifice,
+    filter: SacrificeFilter {
+        keywords: Keywords::NONE,
+        source_only: false,
+        kinds: 16,
+        nonland: false,
+        other: false,
+        tokens: None,
+        artifact_enchantment_or_token: false,
+        subtype: None,
+    },
+};
+const ARTIFACT_FUEL_MANA: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            tap: true,
+            additional: Some(ARTIFACT_FUEL),
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::SacrificeManaValue(ChoiceColor::Red),
+            quality: &ManaQuality {
+                restriction: ManaRestriction::ArtifactSpellOrBattlefieldArtifactActivation,
+                spell_bonus: ManaSpellBonus::None,
+                retention: ManaRetention::Step,
+            },
+        })],
+        ..GENERIC_DRAW
+    }],
+    ..CardRules::EMPTY
+};
+const OFF_BATTLEFIELD_ARTIFACT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Graveyard,
+        ..GENERIC_DRAW
+    }],
+    ..CardRules::EMPTY
+};
+
+fn announce_fuel_mana(card: CardId) -> Action {
+    Action::AnnounceMana {
+        card,
+        ability: 0,
+        production: [0; 6],
+        counter_payment: Counters::default(),
+    }
+}
+
+fn choose_fuel(game: &mut Game, artifact: ObjectRef) {
+    act(game, Action::ChooseAdditionalCost { object: artifact });
+    if matches!(game.state.pending, Pending::PayCosts { .. })
+        && game
+            .state
+            .announcing
+            .as_ref()
+            .is_some_and(|a| matches!(a.item.kind, StackKind::ActivatedAbility { .. }))
+    {
+        pay(game);
+    }
+}
+
+#[test]
+fn one_scaled_cost_cold_artifact_payment_filters_the_exact_fuel_and_replays_its_receipt() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ARTIFACT_FUEL_MANA)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let large = put(&mut game, player, "Meteor Golem", Zone::Battlefield);
+        let small = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        let foreign = put(&mut game, opponent, "Meteor Golem", Zone::Battlefield);
+        let spell = put(&mut game, player, "Hedron Archive", Zone::Hand);
+        let nonartifact = put(&mut game, player, "Hill Giant", Zone::Hand);
+        game.state.players[player.index()].mana = [0; 6];
+
+        reject(&mut game, Action::AnnounceCast { card: nonartifact });
+        game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+            game.state.clone(),
+            player,
+            spell,
+        )));
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut game, announce_fuel_mana(source));
+        for invalid in [small, foreign, source] {
+            let object = game.object_ref(invalid);
+            reject(&mut game, Action::ChooseAdditionalCost { object });
+        }
+        let large = game.object_ref(large);
+        let action = Action::ChooseAdditionalCost { object: large };
+        let checkpoint = game.snapshot();
+        let revision = game.revision();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == action)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, index).unwrap();
+        if matches!(indexed.state.pending, Pending::PayCosts { .. })
+            && indexed
+                .state
+                .announcing
+                .as_ref()
+                .is_some_and(|a| matches!(a.item.kind, StackKind::ActivatedAbility { .. }))
+        {
+            pay(&mut indexed);
+        }
+        choose_fuel(&mut game, large);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        assert_eq!(
+            indexed.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+
+        let receipt = game
+            .state
+            .cast_rollback
+            .as_ref()
+            .unwrap()
+            .events
+            .last()
+            .unwrap();
+        assert_eq!(receipt.production, [0, 0, 0, 7, 0, 0]);
+        let cast_rollback_mana::ManaEventKind::Activated { additional, .. } = &receipt.kind else {
+            panic!("expected exact mana activation receipt");
+        };
+        assert_eq!(
+            *additional,
+            Some((ARTIFACT_FUEL, additional_costs::ManaCostObjects::One(large)))
+        );
+        assert_eq!(game.object_view(large.card).zone, Zone::Graveyard);
+        assert!(game.object_view(source).tapped);
+        let mut rollback = game.clone();
+        let mut discard_mana = game.clone();
+        rollback.finish_cast_rollback(false);
+        discard_mana.finish_cast_rollback(false);
+        act(&mut rollback, Action::ChooseManaRollback { keep: true });
+        act(
+            &mut discard_mana,
+            Action::ChooseManaRollback { keep: false },
+        );
+        assert_eq!(rollback.object_view(spell).zone, Zone::Hand);
+        assert_eq!(rollback.object_view(large.card).zone, Zone::Graveyard);
+        assert_eq!(
+            rollback.state.players[player.index()].mana,
+            [0, 0, 0, 7, 0, 0]
+        );
+        assert_eq!(discard_mana.object_view(large.card).zone, Zone::Battlefield);
+        assert!(!discard_mana.object_view(source).tapped);
+        assert_eq!(discard_mana.state.players[player.index()].mana, [0; 6]);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+        assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 3, 0, 0]);
+    }
+}
+
+#[test]
+fn one_scaled_cost_uses_copiable_mana_value_even_when_replaced_and_limits_activation_to_artifacts()
+{
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &ARTIFACT_FUEL_MANA),
+        (
+            Card::from_name("Hedron Archive").unwrap(),
+            &OFF_BATTLEFIELD_ARTIFACT,
+        ),
+        (Card::from_name("Bear Cub").unwrap(), &NONARTIFACT),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let artifact = game.object_ref(artifact);
+    let golem = Card::from_name("Meteor Golem").unwrap();
+    game.apply_temporary_copy(artifact, CopyRecipe::new(golem), CopyDeadline::EndOfTurn);
+    let off_battlefield = put(&mut game, player, "Hedron Archive", Zone::Graveyard);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let boots = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+    put(
+        &mut game,
+        player.other(),
+        "Rest in Peace",
+        Zone::Battlefield,
+    );
+    game.state.players[player.index()].mana = [0; 6];
+    act(&mut game, announce_fuel_mana(source));
+    choose_fuel(&mut game, artifact);
+    assert_eq!(game.object_view(artifact.card).zone, Zone::Exile);
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 7, 0, 0]);
+    assert_eq!(
+        game.observe(player).mana_lots[0].restriction,
+        ManaRestrictionView::ArtifactSpellOrBattlefieldArtifactActivation
+    );
+
+    reject(&mut game, activate(off_battlefield));
+    reject(&mut game, activate(bear));
+    act(&mut game, activate(boots));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(bear),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(boots).attached_to,
+        Some(game.object_ref(bear))
+    );
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 6, 0, 0]);
+}
+
+#[test]
+fn one_scaled_cost_allows_zero_mana_output_without_opening_a_second_mana_choice() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &ARTIFACT_FUEL_MANA)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let token = game.state.objects.len() as CardId;
+    let treasure = Card::from_name("@token/b60f6cd3b44b22bd289fe4e2").unwrap();
+    game.create_tokens(player, treasure, 1, false);
+    game.state.players[player.index()].mana = [0; 6];
+    act(&mut game, announce_fuel_mana(source));
+    let token = game.object_ref(token);
+    choose_fuel(&mut game, token);
+    assert!(!game.on_battlefield(token.card));
+    assert!(game.object_view(source).tapped);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    assert!(game.observe(player).mana_lots.is_empty());
+}

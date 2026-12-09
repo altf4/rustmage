@@ -1,0 +1,29 @@
+{
+  "name": "Annihilating Glare",
+  "catalogue_id": 6424,
+  "oracle_id": "a75087aa-41bd-4e0f-a118-61b5209356f5",
+  "facts_sha256": "2142cfc822b24cf3b3de250366e7fe8f6543b56d83f9aa633bbeec21c2bc34e0",
+  "physical_metadata_sha256": "bcaf089d3797e89f605d03a32221c42d638c56617ffe3d1658662956784cad67",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AnnihilatingGlare.java",
+  "java_sha256": "dbd3684e5218897a648fd95a231f6bc157dc5686d7913110270fea3341f1a9a3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/OrCost.java",
+      "sha256": "a36fc6c29c41ef6d0673a6e40c9992c8f5b6c9bb64f9559d4011d0b9593fcf10"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/GenericManaCost.java",
+      "sha256": "aa33b85567960c3a5eba6e72ee50b1ca29b7d26281235e3e1d4d5403f94029b5"
+    }
+  ]
+}

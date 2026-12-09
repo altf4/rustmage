@@ -84,6 +84,7 @@ fn place(game: &mut Game, object: CardId, placed_by: Player, amount: Counters, e
             amount,
             effect,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         }],
         ResumeMode::Pending,

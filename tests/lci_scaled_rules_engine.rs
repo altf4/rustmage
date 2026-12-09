@@ -114,6 +114,7 @@ const DESTROY_EXACT: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::DestroyManaValueExactly {
             kinds: 16,
+            excluded: 2,
             amount: AmountValue::ChosenX,
         }],
     ),
@@ -308,6 +309,37 @@ fn exact_mana_value_destroys_qualifying_artifacts_on_both_sides() {
     assert_eq!(game.object_view(two).zone, Zone::Graveyard);
     assert_eq!(game.object_view(low).zone, Zone::Battlefield);
     assert_eq!(game.object_view(other_kind).zone, Zone::Battlefield);
+}
+
+#[test]
+fn exact_mana_value_exclusion_uses_all_of_a_permanents_live_types() {
+    let _rules = fixture_rules::activate(&[(named("Opt"), &DESTROY_EXACT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let land = put(&mut game, player, "Forest", Zone::Battlefield);
+    game.change_object_form(
+        game.object_ref(land),
+        AnimationSpec {
+            artifact: true,
+            base: Some((3, 3)),
+            creature_types: AnimationCreatureTypes::Unchanged,
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::EndOfTurn,
+        },
+        characteristic_layers::AnimationTypeMode::PreserveCardTypes,
+    );
+    assert_eq!(game.object_view(land).kinds & (2 | 16), 2 | 16);
+    let treasure = Card::from_catalogue_id(5302);
+    game.create_tokens(player, treasure, 1, false);
+    let token = game.controlled_token_ids(player).next().unwrap();
+    assert_eq!(game.object_view(token).kinds & 16, 16);
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 0 });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert!(!game.on_battlefield(token));
 }
 
 #[test]

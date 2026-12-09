@@ -1,0 +1,48 @@
+{
+  "name": "Nissa, Ascended Animist",
+  "catalogue_id": 6568,
+  "oracle_id": "9c8845d6-fa65-4731-b348-dc724fc2d285",
+  "facts_sha256": "7643ae044ce90c317cd79124959fae4b1c41ebcb208456f5f2883cd4bb392fbb",
+  "physical_metadata_sha256": "6bbbd3e30befdcfcf6333101682a59f40e91a2b85e7164ca7fcb806a55942eba",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NissaAscendedAnimist.java",
+  "java_sha256": "ca0c77a2c638eed5cf4614d8462eace1130ccb29f3f9c425ceac6ef5f3f2bcd9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/LoyaltyAbility.java",
+      "sha256": "9e648c878fd77eaa324aa746254377711cf4929573ed960055ee57f342b9ce79"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CompleatedAbility.java",
+      "sha256": "4b4384d5e2b5be33db2a57f90ea93ac3a4e9a2a4b29f910b95e30bcdc929d69d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/PermanentsOnBattlefieldCount.java",
+      "sha256": "5379ebfc3d684f5e1b4209f1423d842a38604fff48bf0805da46842d6bb54f5d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityControlledEffect.java",
+      "sha256": "4d0179305bf4650cd782fa4f3c2df12c5966416ecebe5a9fd239a9e32e649e59"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PhyrexianHorrorGreenToken.java",
+      "sha256": "1ec092ec1b73f48a914dfd4ecc2818c3ea0efa0640ab7f3529219c736c1819ec"
+    }
+  ]
+}

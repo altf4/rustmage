@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -99,6 +99,230 @@ fn prevention_places_counters_through_replacement_even_when_damage_cannot_be_pre
             if unpreventable { 2 } else { 0 }
         );
     }
+}
+
+const REFLECT: ReplacementSpec = ReplacementSpec::PreventSelfDamageWithReflexive { ability: 0 };
+const REFLECTOR: CardRules = CardRules {
+    effect: Effect::Creature(5, 5),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Reflexive,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::Any,
+            predicate: &TargetPredicate::OtherThanSource,
+        }),
+        program: &[Instruction::DamageScaled(
+            AmountValue::PreventedDamageAmount,
+        )],
+    }],
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, REFLECT)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[REFLECT],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const DOUBLE_DAMAGE: ReplacementSpec = ReplacementSpec::DoubleOpponentDamage;
+const DOUBLER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE_DAMAGE)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[DOUBLE_DAMAGE],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn prevention_reflexive_carries_only_its_prevented_amount_through_choice_and_restore() {
+    let doubler = Card::from_name("Swiftfoot Boots").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &REFLECTOR), (doubler, &DOUBLER)]);
+    for attacker in [Player::P0, Player::P1] {
+        let defender = attacker.other();
+        let mut game = scenario(attacker);
+        let recipient = put(&mut game, defender, "Hill Giant", Zone::Battlefield);
+        let double_source = spawn(&mut game, attacker, doubler, Zone::Battlefield);
+        game.add_counter(recipient, CounterKind::Shield, 1);
+        let shock = put(&mut game, attacker, "Shock", Zone::Hand);
+        cast(&mut game, shock, Some(Target::Card(recipient)));
+        pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(defender));
+        assert!(matches!(game.state.pending, Pending::Replacement { .. }));
+        assert!(
+            !game
+                .legal_actions()
+                .iter()
+                .any(|action| matches!(action, Action::ChooseTarget { .. }))
+        );
+        let reflect = Action::ChooseReplacement {
+            source: game.object_ref(recipient),
+            ability: 0,
+        };
+        let double = Action::ChooseReplacement {
+            source: game.object_ref(double_source),
+            ability: 0,
+        };
+        let shield = Action::ChooseDamagePrevention {
+            source: game.object_ref(recipient),
+            prevention: DamagePreventionKind::ShieldCounter,
+        };
+        let snapshot = game.snapshot();
+        let mut shield_first = game.clone();
+        act(&mut shield_first, shield);
+        settle(&mut shield_first);
+        assert_eq!(shield_first.object_view(recipient).damage, 0);
+        assert_eq!(
+            shield_first.counter_count(recipient, CounterKind::Shield),
+            0
+        );
+        assert_eq!(shield_first.state.players[attacker.index()].life, 20);
+
+        let mut reflect_first = game.clone();
+        act(&mut reflect_first, reflect.clone());
+        reject(
+            &mut reflect_first,
+            Action::ChooseTarget {
+                target: Target::Card(recipient),
+            },
+        );
+        act(
+            &mut reflect_first,
+            Action::ChooseTarget {
+                target: Target::Player(attacker),
+            },
+        );
+        settle(&mut reflect_first);
+        assert_eq!(reflect_first.state.players[attacker.index()].life, 18);
+        assert_eq!(
+            reflect_first.counter_count(recipient, CounterKind::Shield),
+            1
+        );
+
+        let mut indexed = game.clone();
+        let slot = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == double)
+            .unwrap();
+        indexed
+            .apply_index(defender, game.revision(), slot)
+            .unwrap();
+        act(&mut game, double);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        act(&mut game, reflect);
+        assert_eq!(game.object_view(shock).zone, Zone::Graveyard);
+        assert!(matches!(game.state.pending, Pending::Targets { .. }));
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(attacker),
+            },
+        );
+        if game.actor() != Some(attacker) {
+            act(&mut game, Action::Pass);
+        }
+        let bounce = put(&mut game, attacker, "Unsummon", Zone::Hand);
+        cast(&mut game, bounce, Some(Target::Card(recipient)));
+        settle(&mut game);
+        assert_eq!(game.object_view(recipient).zone, Zone::Hand);
+        assert_eq!(game.state.players[attacker.index()].life, 16);
+
+        indexed.restore(&snapshot).unwrap();
+        assert_eq!(snapshot, indexed.snapshot());
+    }
+}
+
+#[test]
+fn unpreventable_damage_never_creates_the_prevention_reflexive() {
+    let unpreventable = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &REFLECTOR),
+        (unpreventable, &UNPREVENTABLE),
+    ]);
+    let attacker = Player::P0;
+    let mut game = scenario(attacker);
+    spawn(&mut game, attacker, unpreventable, Zone::Battlefield);
+    let recipient = put(&mut game, attacker.other(), "Hill Giant", Zone::Battlefield);
+    let shock = put(&mut game, attacker, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(recipient)));
+    settle(&mut game);
+    assert_eq!(game.object_view(recipient).damage, 2);
+    assert_eq!(game.state.players[attacker.index()].life, 20);
+}
+
+const DAMAGE_GROUP: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::PermanentsDealPowerDamage {
+            filters: &[BattlefieldFilter {
+                kinds: 1,
+                relation: 0,
+                nonland: false,
+                tapped: None,
+                without: Keywords::NONE,
+                subtype: Some("Bear"),
+                max_mana: u32::MAX,
+            }],
+            exclude_source: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const TRIGGER_DOUBLER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AdditionalTriggers {
+            scope: AdditionalTriggerScope::ControlledPermanent,
+            condition: StatValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn simultaneous_sources_produce_one_reflexive_from_the_same_prevention_effect() {
+    let group = Card::from_name("Opt").unwrap();
+    let trigger_doubler = Card::from_name("Swiftfoot Boots").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &REFLECTOR),
+        (group, &DAMAGE_GROUP),
+        (trigger_doubler, &TRIGGER_DOUBLER),
+    ]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut game = scenario(attacker);
+    put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    spawn(&mut game, defender, trigger_doubler, Zone::Battlefield);
+    let recipient = put(&mut game, defender, "Hill Giant", Zone::Battlefield);
+    let spell = spawn(&mut game, attacker, group, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(recipient)));
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(defender));
+    assert_eq!(game.object_view(recipient).damage, 0);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(attacker),
+        },
+    );
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    assert_eq!(game.state.players[attacker.index()].life, 16);
 }
 
 #[test]

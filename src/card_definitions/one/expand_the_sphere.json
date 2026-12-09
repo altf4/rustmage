@@ -1,0 +1,28 @@
+{
+  "name": "Expand the Sphere",
+  "catalogue_id": 6485,
+  "oracle_id": "0fac3187-9b86-4854-854b-a4c203526a64",
+  "facts_sha256": "d5004f5685af4f7eb2855281906e84b40079680746220c529dc59d9897565b5c",
+  "physical_metadata_sha256": "687738493de5b0b15897e1cce81142fec471922c82a6730c49c9e30e9949bba8",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/ExpandTheSphere.java",
+  "java_sha256": "0124fbb9d29f8f99f5f59ef2d43cd3f493e92a79da9dd77484a3d1cdd12e5ba4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryControllerEffect.java",
+      "sha256": "cc0bb76bbe72170384f1183391f2f0eb0195335400d7ab0e5c7c374a0cffe5f7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetCard.java",
+      "sha256": "e4ac7e19f604b43a36475592a0d13f75fcd6e21b287a813a2381b9b42ca4740e"
+    }
+  ]
+}

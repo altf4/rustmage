@@ -173,19 +173,19 @@ impl Game {
                     _ => unreachable!(),
                 }]
                 .program;
+                let counter = program.iter().find_map(|instruction| match instruction {
+                    Instruction::ScheduleDelayedDeathReturnWithCounter(counter) => {
+                        Some((*counter, 1))
+                    }
+                    _ => None,
+                });
                 if dies
-                    && let Some(counter) =
-                        program.iter().find_map(|instruction| match instruction {
-                            Instruction::ScheduleDelayedDeathReturnWithCounter(counter) => {
-                                Some(*counter)
-                            }
-                            _ => None,
-                        })
+                    && (counter.is_some() || program.contains(&Instruction::ResolveDelayedReturn))
                 {
                     packet.return_link = Some(Box::new(return_links::ReturnLinkView::from_event(
                         event,
                         event.before.owner,
-                        Some((counter, 1)),
+                        counter,
                         false,
                         false,
                     )));

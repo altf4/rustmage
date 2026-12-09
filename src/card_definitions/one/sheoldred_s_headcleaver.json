@@ -1,0 +1,24 @@
+{
+  "name": "Sheoldred's Headcleaver",
+  "catalogue_id": 6607,
+  "oracle_id": "a7df9a4e-d556-4345-9884-0724a3f9d5f8",
+  "facts_sha256": "7c9acf6453a6fd65b92032fcd3ed2fd17421b8b0f7a17d21c2715f4e72c0a555",
+  "physical_metadata_sha256": "4c6de97a9d52706224b3994b8121a6cdc02ff52aada96a6cf2633b9eda7f1a5a",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SheoldredsHeadcleaver.java",
+  "java_sha256": "c06fe003abefc05b2af4ba00294c8467e6e3f01cf9aa399faaf7d46e4f1c02f1",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Mirran Safehouse",
+  "catalogue_id": 6553,
+  "oracle_id": "08826de5-a2d7-4732-a5f7-f580507a7844",
+  "facts_sha256": "a24aef998fe1b5a432565b49904adbb93487988a54a0bc414269d29d10c563bd",
+  "physical_metadata_sha256": "1a480494b2fd6364dffc56919db03a2497ecbe322b208ded80c9cc803da52304",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MirranSafehouse.java",
+  "java_sha256": "150ffd30fdee59b7150f682bb948d6f4b227be3fb61de60192e3be6a4237831c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ]
+}

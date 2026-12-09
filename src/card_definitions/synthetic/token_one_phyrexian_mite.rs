@@ -1,0 +1,9 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    keywords: Keywords::CANT_BLOCK,
+    extras: &CardExtras {
+        toxic: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

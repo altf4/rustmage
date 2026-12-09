@@ -1,0 +1,73 @@
+{
+  "name": "@token/one-phyrexian-mite",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/PhyrexianMiteToken.java",
+  "java_sha256": "83d4772326a0b6e5fe12c0fc07c5b8cefe10c415f43785ab9e0673b19fc40086",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBlockSourceEffect.java",
+      "sha256": "8e20a86a1c2b5442b9281b9eb4910a3f341c30e5007204a29f1a68be3bdced20"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_gallery_source": "https://magic.wizards.com/en/news/card-preview/the-tokens-of-phyrexia-all-will-be-one",
+  "scryfall_reference": {
+    "scryfall_id": "a0b4b9cc-b0a4-4383-881b-e843e5d8a8c1",
+    "set": "tone",
+    "collector_number": "12",
+    "uri": "https://scryfall.com/card/tone/12/phyrexian-mite",
+    "card_api": "https://api.scryfall.com/cards/a0b4b9cc-b0a4-4383-881b-e843e5d8a8c1",
+    "type_line": "Token Artifact Creature — Phyrexian Mite"
+  },
+  "scryfall_art_variants": [
+    {
+      "scryfall_id": "96ec91a9-659a-455f-98e0-cd30b6c6c2a4",
+      "set": "tone",
+      "collector_number": "11",
+      "uri": "https://scryfall.com/card/tone/11/phyrexian-mite",
+      "card_api": "https://api.scryfall.com/cards/96ec91a9-659a-455f-98e0-cd30b6c6c2a4",
+      "type_line": "Token Artifact Creature — Phyrexian Mite"
+    }
+  ],
+  "catalogue_id": 6677,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "complete": true,
+  "physical_metadata_sha256": "13592568c5bcf337a994dfac48cc21ef9e03e5a6c230331bcb19a3eb4f9f89cb"
+}

@@ -8,6 +8,8 @@ pub enum SourceLinkedEffectKind {
     RemoveAbilities,
     /// Replace types and abilities with those of a Treasure while the source remains.
     Treasure,
+    /// The recipient alone anchors the Treasure type and ability replacement.
+    TreasureForIncarnation,
     /// Source-independent Treasure form and mana grant for the exact returned permanent.
     ReturnedTreasure,
     /// Type replacement and blue mana grant, ending at the captured controller's next turn.
@@ -31,6 +33,12 @@ pub enum SourceLinkedEffectKind {
     Control,
     /// One fixed resolving controller; losing source control ends both effects forever.
     ControlAndCombatLockWhileControlled,
+    /// Independent attack and block restriction until the captured controller's next turn.
+    CombatLockUntilNextTurn,
+    /// The exact recipient cannot block until cleanup, independent of the source.
+    BlockLockUntilCleanup,
+    /// Exact player-qualified attack requirement until the captured controller's next turn.
+    AttackPlayerUntilNextTurn,
 }
 impl SourceLinkedEffectKind {
     pub(super) fn removes_abilities(self) -> bool {
@@ -38,23 +46,31 @@ impl SourceLinkedEffectKind {
             self,
             Self::RemoveAbilities
                 | Self::Treasure
+                | Self::TreasureForIncarnation
                 | Self::RemoveAbilitiesUntilEndOfTurn
                 | Self::RemoveAbilitiesUntilNextTurn
                 | Self::BlankLandWhileBlighted
         )
     }
     pub(super) fn grants_treasure_mana(self) -> bool {
-        matches!(self, Self::Treasure | Self::ReturnedTreasure)
+        matches!(
+            self,
+            Self::Treasure | Self::TreasureForIncarnation | Self::ReturnedTreasure
+        )
     }
     fn survives_source_departure(self) -> bool {
         matches!(
             self,
             Self::ReturnedTreasure
+                | Self::TreasureForIncarnation
                 | Self::RemoveAbilitiesUntilEndOfTurn
                 | Self::RemoveAbilitiesUntilNextTurn
                 | Self::BlankLandWhileBlighted
                 | Self::GrantTwoColorlessUntilSourceCast
                 | Self::PreventActivationsUntilUntapped
+                | Self::CombatLockUntilNextTurn
+                | Self::BlockLockUntilCleanup
+                | Self::AttackPlayerUntilNextTurn
         )
     }
 }
@@ -414,13 +430,18 @@ impl Game {
         }
         self.refresh_copy_grant_availability();
     }
-    pub(super) fn expire_temporary_ability_removals(&mut self) {
+    pub(super) fn expire_cleanup_source_effects(&mut self) {
         let changed = if let Some(roles) = &mut self.state.roles {
-            let before = roles.source_linked_effects.len();
-            roles
-                .source_linked_effects
-                .retain(|row| row.kind != SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn);
-            before != roles.source_linked_effects.len()
+            let mut abilities_changed = false;
+            roles.source_linked_effects.retain(|row| match row.kind {
+                SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn => {
+                    abilities_changed = true;
+                    false
+                }
+                SourceLinkedEffectKind::BlockLockUntilCleanup => false,
+                _ => true,
+            });
+            abilities_changed
         } else {
             false
         };
@@ -617,6 +638,8 @@ impl Game {
                     row.kind,
                     SourceLinkedEffectKind::LandUntilControllerNextTurn
                         | SourceLinkedEffectKind::RemoveAbilitiesUntilNextTurn
+                        | SourceLinkedEffectKind::CombatLockUntilNextTurn
+                        | SourceLinkedEffectKind::AttackPlayerUntilNextTurn
                 ) || row.controller != player
             });
             before != roles.source_linked_effects.len()

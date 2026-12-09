@@ -189,6 +189,9 @@ impl Game {
             ResolvedStatValue::Stat(value) => {
                 Some(self.stat_value(value, item.source?.object, item.controller))
             }
+            ResolvedStatValue::ActivePlayerStat(value) => {
+                Some(self.stat_value(value, item.source?.object, self.state.active))
+            }
             ResolvedStatValue::Threshold {
                 value,
                 minimum,

@@ -1,0 +1,23 @@
+{
+  "name": "Paladin of Predation",
+  "catalogue_id": 6575,
+  "oracle_id": "fb5a02ce-6080-47f9-815a-fef3758d753b",
+  "facts_sha256": "24b54cdbfa01a4611231d2ce8d0aff344b3648a4323f01e4627405f3bf336df9",
+  "physical_metadata_sha256": "2df0c5d4328a44681031976d0dc8539326e9b1fe584081ff2a8b3e3f1353c5ca",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PaladinOfPredation.java",
+  "java_sha256": "9790ed228691f3906c50834857dea4ba1cc4ee786f7102d8a0e6226241ff3000",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DauntAbility.java",
+      "sha256": "c993aad0af01a2479b23a8752136b1fda361fc28da3e1b921be9d6d945906a02"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    }
+  ]
+}

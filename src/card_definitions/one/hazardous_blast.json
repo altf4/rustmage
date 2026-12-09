@@ -1,0 +1,24 @@
+{
+  "name": "Hazardous Blast",
+  "catalogue_id": 6510,
+  "oracle_id": "ffd666c7-a8ca-4467-8733-878efb127268",
+  "facts_sha256": "fa79fc3719921b2242431c1828f00ee6ff1aab72ee9c04a3c64d7b5c9420cb5d",
+  "physical_metadata_sha256": "b3ead83fd0e3e3f6b59d68d566e6ea421da47160d3bb1acdba270704a1760eb5",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HazardousBlast.java",
+  "java_sha256": "cb277d12a30373d831d5158803d748c31c73c61e5f48918964044fceffd10c89",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBlockAllEffect.java",
+      "sha256": "bff5c8d8c7c8d1789e9c4e910f94d05a938935cdfadd8097ea1cb5c51c6851a8"
+    }
+  ]
+}

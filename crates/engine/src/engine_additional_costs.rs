@@ -58,13 +58,15 @@ pub(super) fn counter_cost_bearer<W: ability_world::CharacteristicWorld + ?Sized
     world: &W,
     actor: Player,
     reference: ObjectRef,
-    kinds: u16,
+    requirement: CounterCostRequirement,
 ) -> bool {
     let object = world.object(reference.card);
     object.zone == Zone::Battlefield
         && world.reference(reference.card) == reference
         && object.controller == actor
-        && (kinds == 0 || world.kinds(reference.card) & kinds != 0)
+        && requirement.excluded_source != Some(reference)
+        && (requirement.bearer_kinds == 0
+            || world.kinds(reference.card) & requirement.bearer_kinds != 0)
 }
 
 /// A craft material is tested in its current zone, including abilities gained
@@ -271,8 +273,8 @@ impl Game {
             return false;
         }
         let spec = spec.in_zone(o.zone);
-        if let Some(requirement) = spec.kind.counter_requirement()
-            && (!counter_cost_bearer(world, actor, object, requirement.bearer_kinds)
+        if let Some(requirement) = spec.kind.counter_requirement(Some(source))
+            && (!counter_cost_bearer(world, actor, object, requirement)
                 || requirement
                     .kind
                     .is_some_and(|kind| world.counter_count(object.card, kind) == 0))
@@ -300,6 +302,7 @@ impl Game {
                 _ => false,
             },
             EffectChoiceKind::Discard
+            | EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardNamed(_)
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary
@@ -320,6 +323,7 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemovePermanentCounters { .. }
+            | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::TapPermanents(_) => o.controller == actor,
             _ => false,
         };
@@ -329,6 +333,7 @@ impl Game {
                 && (matches!(
                     spec.kind.payment_kind(),
                     EffectChoiceKind::Discard
+                        | EffectChoiceKind::DiscardCards(_)
                         | EffectChoiceKind::DiscardNamed(_)
                         | EffectChoiceKind::DiscardMatchingLegendary
                         | EffectChoiceKind::DiscardLegendary
@@ -414,6 +419,7 @@ impl Game {
             | EffectChoiceKind::ExileGraveyardRange { .. }
             | EffectChoiceKind::ExileGraveyardSymbols { .. } => Zone::Graveyard,
             EffectChoiceKind::Discard
+            | EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardNamed(_)
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary
@@ -430,6 +436,7 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemovePermanentCounters { .. }
+            | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::TapPermanents(_) => Zone::Battlefield,
             _ => return false,
         };
@@ -491,6 +498,9 @@ impl Game {
         cost: ManaCost,
         definition: Card,
     ) -> bool {
+        if self.spell_origin_prohibited(card, definition) {
+            return false;
+        }
         let skips_additional = definition.mana_alternative_replaces_additional(cost);
         let Some(cost) = self.spell_total_for_definition(actor, card, cost, definition) else {
             return false;
@@ -621,6 +631,7 @@ impl Game {
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
                 | EffectChoiceKind::ExileGraveyardCards(_)
+                | EffectChoiceKind::DiscardCards(_)
                 | EffectChoiceKind::ExileGraveyardRange { .. }
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
@@ -682,6 +693,7 @@ impl Game {
             EffectChoiceKind::BeholdMany(n) | EffectChoiceKind::ExileGraveyardCards(n) => {
                 usize::from(n)
             }
+            EffectChoiceKind::DiscardCards(n) => usize::from(n.get()),
             EffectChoiceKind::TapPermanents(n) | EffectChoiceKind::SacrificePermanents(n) => {
                 n as usize
             }
@@ -818,7 +830,7 @@ impl Game {
             return self.preview_ordered_activation_cost(goal, spec, true);
         }
         let source = goal.source.as_ref().expect("activation source").0;
-        if spec.kind.counter_requirement().is_some() {
+        if spec.kind.counter_requirement(Some(source)).is_some() {
             let purpose = self.funding_purpose(&goal);
             let selected = self
                 .state
@@ -839,6 +851,7 @@ impl Game {
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
                 | EffectChoiceKind::ExileGraveyardCards(_)
+                | EffectChoiceKind::DiscardCards(_)
                 | EffectChoiceKind::ExileGraveyardRange { .. }
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
@@ -893,6 +906,7 @@ impl Game {
                     EffectChoiceKind::BeholdMany(_)
                         | EffectChoiceKind::TapPermanents(_)
                         | EffectChoiceKind::ExileGraveyardCards(_)
+                        | EffectChoiceKind::DiscardCards(_)
                         | EffectChoiceKind::ExileGraveyardRange { .. }
                         | EffectChoiceKind::ExileGraveyardSymbols { .. }
                         | EffectChoiceKind::ExileCraftNonlands(_)
@@ -957,6 +971,7 @@ impl Game {
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
                 | EffectChoiceKind::ExileGraveyardCards(_)
+                | EffectChoiceKind::DiscardCards(_)
                 | EffectChoiceKind::ExileGraveyardRange { .. }
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
@@ -1063,6 +1078,7 @@ impl Game {
             EffectChoiceKind::BeholdMany(n)
             | EffectChoiceKind::ExileGraveyardCards(n)
             | EffectChoiceKind::SacrificeDifferentNames(n) => Some(usize::from(n)),
+            EffectChoiceKind::DiscardCards(n) => Some(usize::from(n.get())),
             EffectChoiceKind::SacrificePermanents(n) | EffectChoiceKind::TapPermanents(n) => {
                 Some(n as usize)
             }
@@ -1106,6 +1122,22 @@ impl Game {
         };
         if spec.kind.variable_cost_minimum().is_some() {
             self.pay_variable_additional_cost(a, spec);
+            return;
+        }
+        if let EffectChoiceKind::DiscardCards(amount) = spec.kind {
+            let group = a
+                .additional_group
+                .as_deref()
+                .expect("selected discard group");
+            let source = a.item.source.expect("cost has an object source").object;
+            assert_eq!(group.len(), usize::from(amount.get()));
+            assert!(group.iter().enumerate().all(|(index, &object)| {
+                !group[..index].contains(&object)
+                    && self.additional_candidate(spec, a.item.controller, source, object)
+            }));
+            let cards = group.iter().map(|object| object.card).collect::<Vec<_>>();
+            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
+            a.additional_paid = true;
             return;
         }
         if spec.kind == EffectChoiceKind::DiscardHand {
@@ -1249,17 +1281,15 @@ impl Game {
             a.additional_paid = true;
             return;
         }
-        if let Some(requirement) = spec.kind.counter_requirement() {
+        if let Some(requirement) = spec
+            .kind
+            .counter_requirement(a.item.source.map(|source| source.object))
+        {
             let selected = a.creature_counter_cost.as_ref().unwrap();
             assert_eq!(selected.len(), usize::from(requirement.amount));
             assert!(selected.iter().all(|&(object, kind)| {
                 requirement.kind.is_none_or(|expected| expected == kind)
-                    && counter_cost_bearer(
-                        self,
-                        a.item.controller,
-                        object,
-                        requirement.bearer_kinds,
-                    )
+                    && counter_cost_bearer(self, a.item.controller, object, requirement)
             }));
             self.pay_selected_creature_counters(&mut a.item, selected);
             a.additional_paid = true;
@@ -1457,10 +1487,12 @@ impl Game {
             }
             EffectChoiceKind::Blight(_)
             | EffectChoiceKind::BlightXCost
+            | EffectChoiceKind::DrawChosenCreatureToxic
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
+            | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
@@ -1484,6 +1516,7 @@ impl Game {
             | EffectChoiceKind::FilteredCost { .. }
             | EffectChoiceKind::SacrificeManaValue { .. }
             | EffectChoiceKind::DiscardHand
+            | EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardOneMatchingOr { .. }
             | EffectChoiceKind::TargetAttackingReturn { .. }
             | EffectChoiceKind::AmassGoblins(_)
@@ -1507,6 +1540,7 @@ impl Game {
             | EffectChoiceKind::NamedSearch { .. }
             | EffectChoiceKind::CopyExiledTriggerCreature
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+            | EffectChoiceKind::CopyRememberedExileCastFree { .. }
             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
             | EffectChoiceKind::TransferSuspectToEventCreature
             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
@@ -1525,6 +1559,7 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemovePermanentCounters { .. }
+            | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::BeholdMany(_)
             | EffectChoiceKind::TapPermanents(_)
             | EffectChoiceKind::TapAnyUntappedPermanents
@@ -1630,21 +1665,29 @@ impl Game {
                 self.move_object(object.card, Zone::Hand);
             }
             EffectChoiceKind::Sacrifice => {
-                if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| match instruction {
-                        Instruction::SearchSacrificedManaValue { .. } => true,
-                        Instruction::DamageScaled(amount)
-                        | Instruction::GainLifeScaled(_, amount)
-                        | Instruction::ExileTopPlayScaled { amount, .. } => {
-                            amount.any_leaf(|leaf| {
-                                matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))
-                            })
-                        }
-                        _ => false,
+                let mana_output = a.mana_output.as_mut().filter(|output| {
+                    matches!(output.recipe, ManaProduction::SacrificeManaValue(_))
+                });
+                if mana_output.is_some()
+                    || a.item.program().is_some_and(|(_, program)| {
+                        program.iter().any(|instruction| match instruction {
+                            Instruction::SearchSacrificedManaValue { .. } => true,
+                            Instruction::DamageScaled(amount)
+                            | Instruction::GainLifeScaled(_, amount)
+                            | Instruction::ExileTopPlayScaled { amount, .. } => {
+                                amount.any_leaf(|leaf| {
+                                    matches!(leaf, AmountValue::SacrificeCostManaValueWithBonus(_))
+                                })
+                            }
+                            _ => false,
+                        })
                     })
-                }) {
-                    a.item.sacrificed_mana_value =
-                        Some(Box::new(self.object_mana_value(object.card)));
+                {
+                    let mana_value = self.object_mana_value(object.card);
+                    a.item.sacrificed_mana_value = Some(Box::new(mana_value));
+                    if let Some(output) = mana_output {
+                        output.recipe = output.recipe.with_sacrifice_mana_value(mana_value);
+                    }
                 }
                 if a.item.program().is_some_and(|(_, program)| {
                     program.iter().any(|i| {

@@ -1,0 +1,29 @@
+{
+  "name": "Volt Charge",
+  "catalogue_id": 6665,
+  "oracle_id": "c57907d1-c5a1-45c7-80a8-38fedf86dd19",
+  "facts_sha256": "76ee190da6ebe79030d7ef9d5f50b89450249d781b5dc92d8b935da7c08f5a0c",
+  "physical_metadata_sha256": "3a68c4d6dc57e17f0e7c3b0f65781488db71d7c2a41338703d340f2f0e4c44de",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VoltCharge.java",
+  "java_sha256": "a0679d5747c4fbb62be8da93063b10c5669105d32cc629a62ea9e59b72ed5ab2",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/ProliferateEffect.java",
+      "sha256": "b6f4e1da90b6a0ed7ff2a0bcb76f05eac05bd3f87c62bda4b543740c48469b9f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ]
+}

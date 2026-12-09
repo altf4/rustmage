@@ -1,0 +1,34 @@
+{
+  "name": "Churning Reservoir",
+  "catalogue_id": 6462,
+  "oracle_id": "9d1c5987-3572-4bf9-b01c-eb6e98a7da77",
+  "facts_sha256": "946996a9a97f412601f2defe9bdad54216eecf3c5cdfc589c5def84a374ca759",
+  "physical_metadata_sha256": "d3ca87432de746600ec89f90ed971cb4963b78c053bb21bc8ada5b64c24f05b1",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChurningReservoir.java",
+  "java_sha256": "8f5e457ab322912142814b29976fac24e7cad85562458890d45483441c3634d4",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ActivateIfConditionActivatedAbility.java",
+      "sha256": "9f9d45f4e624eaa78c99f720c00a3302f6936e7b5246bf76ae15f9e75ba327b0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/events/ZoneChangeEvent.java",
+      "sha256": "eba0b01196de4b4ee1c99ca60b2734755800c5eedbc724f5573216d38b77df1e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PhyrexianGoblinToken.java",
+      "sha256": "ccb2ac8df1ca3452507d6a4a2b3fe994af49e19a4fc272eed0f409bc24a5039b"
+    }
+  ]
+}

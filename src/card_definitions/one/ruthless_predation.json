@@ -1,0 +1,28 @@
+{
+  "name": "Ruthless Predation",
+  "catalogue_id": 6599,
+  "oracle_id": "478e59b8-03ad-4f8e-8c18-6ab5ad77a6f8",
+  "facts_sha256": "6c4ca3bebdd757fe496960efaa937b92e8e260ac1838215c4a4e0acf5a39f8d8",
+  "physical_metadata_sha256": "b52b8a378e3b9ded0aa331a81cb3dc87918a28dfbe2f24892a73029ac9f3dedb",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RuthlessPredation.java",
+  "java_sha256": "2e814b1c06b5afefaf1bb6559f354c8c5fe0b4605d166b88f5500aeb3903ac74",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/FightTargetsEffect.java",
+      "sha256": "e562370eb9b15a7fc0db16f44b32e8dce627719fc405b2bc09eb8dad21f8edc2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ]
+}

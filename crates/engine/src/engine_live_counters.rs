@@ -184,12 +184,59 @@ impl Game {
             amount,
         );
     }
+    /// Clear counters by instruction, as distinct from changing incarnation.
+    pub(super) fn remove_all_counters(&mut self, id: CardId) {
+        let amounts = self.counter_amounts(id);
+        if self.on_battlefield(id) {
+            let controller = self.state.objects[id as usize].controller;
+            self.record_named_counter_removal(controller, amounts.named_mask());
+        }
+        self.set_counters(id, Counters::default());
+    }
+
+    pub(super) fn source_for_counter_payment(
+        &self,
+        item: &SpellView,
+        kind: CounterKind,
+        amount: u64,
+    ) -> Option<CardId> {
+        let source = item.source?;
+        (self.on_battlefield(source.id)
+            && self
+                .source_counter_quantity_live(source.object, kind)
+                .is_some_and(|count| count >= amount))
+        .then_some(source.id)
+    }
+
+    pub(super) fn complete_optional_source_counters(&mut self, skip_to: usize) {
+        let resolution = self.state.resolving.as_ref().unwrap();
+        let Some(Instruction::MayPaySourceCounters { kind, amount, .. }) = resolution
+            .program
+            .get(resolution.pc.saturating_sub(1))
+            .copied()
+        else {
+            return;
+        };
+        if let Some(source) = self.source_for_counter_payment(&resolution.item, kind, amount) {
+            self.pay_counters(source, &Counters::of(kind, amount));
+        } else {
+            self.state.resolving.as_mut().unwrap().pc = skip_to;
+        }
+    }
+
     pub(super) fn pay_counters(&mut self, id: CardId, payment: &Counters) {
         if payment.is_empty() {
             return;
         }
         let mut counters = self.counter_amounts(id).to_owned();
         counters.pay(payment);
+        if payment.named.is_some() && self.on_battlefield(id) {
+            let controller = self.state.objects[id as usize].controller;
+            self.record_named_counter_removal(
+                controller,
+                CounterAmounts::from(payment).named_mask(),
+            );
+        }
         self.set_counters(id, counters);
     }
 }

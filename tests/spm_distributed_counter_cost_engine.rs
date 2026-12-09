@@ -1,4 +1,4 @@
-//! The activation's untargeted counter payment uses its final live artifacts.
+//! Distributed counter costs choose exact counters on current permanents.
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
@@ -46,6 +46,25 @@ const DRAW: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const MIXED_FILTERED_DRAW: CardRules = CardRules {
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            generic: 2,
+            mana_component: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::RemoveOtherPermanentCounters {
+                    amount: NonZeroU16::new(3).unwrap(),
+                    bearer_kinds: 1 | 16 | 64,
+                },
+                filter: DRAW.activated[0].cost.additional.unwrap().filter,
+            }),
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        ..BASE
+    }],
+    ..DRAW
+};
 const COLORLESS_TWO: Mana = [0, 0, 0, 0, 0, 2];
 const PRODUCE: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -64,6 +83,14 @@ const PRODUCE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const PRODUCE_SHIELD: CardRules = CardRules {
+    extras: &CardExtras {
+        activation_put_counters: &[(0, CounterKind::Shield, 1)],
+        ..CardExtras::EMPTY
+    },
+    ..PRODUCE
+};
+
 fn draw_activation(card: CardId) -> Action {
     Action::AnnounceActivate {
         card,
@@ -73,10 +100,11 @@ fn draw_activation(card: CardId) -> Action {
 }
 
 fn remove(object: ObjectRef) -> Action {
-    Action::ChooseCreatureCounterCost {
-        object,
-        counter: CounterKind::PlusOne,
-    }
+    remove_counter(object, CounterKind::PlusOne)
+}
+
+fn remove_counter(object: ObjectRef, counter: CounterKind) -> Action {
+    Action::ChooseCreatureCounterCost { object, counter }
 }
 
 #[test]
@@ -212,6 +240,168 @@ fn mana_window_can_create_the_missing_counter_on_a_noncreature_artifact() {
     assert_eq!(game.counter_count(artifact, CounterKind::PlusOne), 2);
     act(&mut game, remove(object));
     assert_eq!(game.counter_count(artifact, CounterKind::PlusOne), 0);
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 1);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+}
+
+#[test]
+fn mixed_payment_uses_other_controlled_permanents_of_any_matching_type() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Solemn Simulacrum").unwrap(),
+        &MIXED_FILTERED_DRAW,
+    )]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Solemn Simulacrum", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(
+        &mut game,
+        player.other(),
+        "Swiftfoot Boots",
+        Zone::Battlefield,
+    );
+    let land = put(&mut game, player, "Island", Zone::Battlefield);
+    game.add_counter(source, CounterKind::Indestructible, 3);
+    game.add_counter(enemy, CounterKind::Charge, 3);
+    game.add_counter(land, CounterKind::Time, 3);
+    game.add_counter(artifact, CounterKind::Charge, 1);
+    game.add_counter(creature, CounterKind::PlusOne, 1);
+    reject(&mut game, draw_activation(source));
+
+    let walker = put(
+        &mut game,
+        player,
+        "Liliana, Dreadhorde General",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 2);
+    game.add_counter(artifact, CounterKind::Shield, 1);
+    assert!(!game.is_creature(artifact));
+    assert!(!game.is_creature(walker));
+    act(&mut game, draw_activation(source));
+    let artifact_ref = game.object_ref(artifact);
+    let creature_ref = game.object_ref(creature);
+    let walker_ref = game.object_ref(walker);
+
+    // The observer sees the ordered cost only when it can see the payer's choices.
+    let observation = game.observe(player);
+    let cost = observation.additional_cost.unwrap();
+    assert!(matches!(
+        cost.kind,
+        EffectChoiceKind::RemoveOtherPermanentCounters {
+            bearer_kinds: 81,
+            ..
+        }
+    ));
+    assert!(game.observe(player.other()).additional_cost.is_none());
+
+    for (id, kind) in [
+        (source, CounterKind::Indestructible),
+        (enemy, CounterKind::Charge),
+        (land, CounterKind::Time),
+        (artifact, CounterKind::PlusOne),
+    ] {
+        let object = game.object_ref(id);
+        reject(&mut game, remove_counter(object, kind));
+    }
+    reject(
+        &mut game,
+        remove_counter(
+            ObjectRef {
+                card: artifact,
+                generation: artifact_ref.generation + 1,
+            },
+            CounterKind::Charge,
+        ),
+    );
+
+    let first = remove_counter(artifact_ref, CounterKind::Charge);
+    act(&mut game, first.clone());
+    reject(&mut game, first);
+    act(&mut game, remove(creature_ref));
+    assert_eq!(game.counter_count(artifact, CounterKind::Charge), 1);
+    assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 1);
+
+    let checkpoint = game.snapshot();
+    let third = remove_counter(walker_ref, CounterKind::Loyalty);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == third)
+        .unwrap();
+    let revision = game.revision();
+    let mut raw = game.clone();
+    act(&mut raw, third);
+    game.apply_index(player, revision, index).unwrap();
+    assert_eq!(game.snapshot(), raw.snapshot());
+    pay(&mut raw);
+    pay(&mut game);
+    assert_eq!(game.snapshot(), raw.snapshot());
+    assert!(game.state.stack[0].targets.is_empty());
+    assert_eq!(game.counter_count(artifact, CounterKind::Charge), 0);
+    assert_eq!(game.counter_count(artifact, CounterKind::Shield), 1);
+    assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 0);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 1);
+    assert_eq!(game.counter_count(source, CounterKind::Indestructible), 3);
+    assert_eq!(game.counter_count(enemy, CounterKind::Charge), 3);
+    assert_eq!(game.counter_count(land, CounterKind::Time), 3);
+
+    game.restore(&checkpoint).unwrap();
+    assert_eq!(
+        game.apply_index(player, revision, index),
+        Err(Error::StaleRevision)
+    );
+    act(&mut game, remove_counter(artifact_ref, CounterKind::Shield));
+    pay(&mut game);
+    assert_eq!(game.counter_count(artifact, CounterKind::Shield), 0);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 2);
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 1);
+}
+
+#[test]
+fn mixed_payment_can_use_a_different_counter_kind_created_during_mana_payment() {
+    let _rules = fixture_rules::activate(&[
+        (
+            Card::from_name("Solemn Simulacrum").unwrap(),
+            &MIXED_FILTERED_DRAW,
+        ),
+        (Card::from_name("Swiftfoot Boots").unwrap(), &PRODUCE_SHIELD),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    let source = put(&mut game, player, "Solemn Simulacrum", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    game.add_counter(artifact, CounterKind::Charge, 1);
+    game.add_counter(creature, CounterKind::PlusOne, 1);
+    let artifact_ref = game.object_ref(artifact);
+    let creature_ref = game.object_ref(creature);
+
+    act(&mut game, draw_activation(source));
+    reject(&mut game, remove_counter(artifact_ref, CounterKind::Charge));
+    choose(&mut game, |action| {
+        matches!(action,
+            Action::ActivateMana { card, .. } | Action::AnnounceMana { card, .. } if *card == artifact
+        )
+    });
+    if game.state.mana_announcement_stack.is_some() {
+        pay(&mut game);
+    }
+    assert_eq!(game.counter_count(artifact, CounterKind::Shield), 1);
+    pay(&mut game);
+    choose(&mut game, |action| {
+        matches!(action, Action::ChooseCastCost { .. })
+    });
+    act(&mut game, remove_counter(artifact_ref, CounterKind::Charge));
+    act(&mut game, remove_counter(artifact_ref, CounterKind::Shield));
+    act(&mut game, remove(creature_ref));
+    assert_eq!(game.counter_count(artifact, CounterKind::Charge), 0);
+    assert_eq!(game.counter_count(artifact, CounterKind::Shield), 0);
+    assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 0);
     settle(&mut game);
     assert_eq!(game.hand_count(player), 1);
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);

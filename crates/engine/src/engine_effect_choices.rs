@@ -207,6 +207,10 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && resolution.milled.contains(&object);
         }
+        if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
+            return player == self.state.resolving.as_ref().unwrap().item.controller
+                && self.remembered_exile_copy_candidate(object, excluded_kinds);
+        }
         if let EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds } = choice.kind {
             let id = object.card;
             return self.on_battlefield(id)
@@ -248,6 +252,12 @@ impl Game {
             let item = &self.state.resolving.as_ref().unwrap().item;
             return item.controller == player
                 && self.transformation_filter_matches(item, object, filter);
+        }
+        if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].controller == player
+                && self.is_creature(object.card);
         }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
             let card = &self.state.objects[object.card as usize];
@@ -308,9 +318,9 @@ impl Game {
         if choice.kind.ordered_permanent_choice() {
             return self.ordered_permanent_candidate(choice, player, object);
         }
-        if let EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(maximum) = choice.kind {
+        if choice.kind.chooses_one_creature_per_controller() {
             return self.object_ref(object.card) == object
-                && self.creature_survives_sweep(object.card, maximum)
+                && self.creature_survives_sweep(object.card, choice.kind)
                 && choice.selected[player.index()].iter().all(|survivor| {
                     self.state.objects[survivor.card as usize].controller != o.controller
                 });
@@ -779,7 +789,9 @@ impl Game {
                                     && self.hand_entry_payment_legal(player, object)
                             })
                     }
-                    EffectChoiceKind::HandExileCopy => o.card.is_creature() || o.card.is_artifact(),
+                    EffectChoiceKind::HandExileCopy => {
+                        self.current_kinds(object.card) & (1 | 16) != 0
+                    }
                     EffectChoiceKind::HandPlot { maximum } => {
                         !o.card.is_land() && o.card.fixed_mana_value() <= u64::from(maximum)
                     }
@@ -1003,8 +1015,15 @@ impl Game {
             None,
         )
     }
-    fn creature_survives_sweep(&self, card: CardId, maximum: i128) -> bool {
-        self.on_battlefield(card) && self.is_creature(card) && self.stats(card).power <= maximum
+    fn creature_survives_sweep(&self, card: CardId, kind: EffectChoiceKind) -> bool {
+        self.on_battlefield(card)
+            && self.is_creature(card)
+            && match kind {
+                EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(maximum) => {
+                    self.stats(card).power <= maximum
+                }
+                _ => true,
+            }
     }
 
     pub(super) fn start_repeated_life_choice(&mut self, repetitions: u128, life: u16) {
@@ -1306,7 +1325,8 @@ impl Game {
         &mut self,
         item: &SpellView,
         maximum: u32,
-        optional_mana_budget: Option<u64>,
+        mana_budget: u64,
+        optional: bool,
     ) -> bool {
         if maximum == 0 {
             return false;
@@ -1315,12 +1335,12 @@ impl Game {
             item,
             EffectChoiceKind::GraveyardCreatures {
                 maximum,
-                total_mana_value: optional_mana_budget.unwrap_or(u64::MAX),
+                total_mana_value: mana_budget,
             },
             PlayerSet::Controller,
             evidence::cost(0).filter,
             0,
-            optional_mana_budget.map(|_| 0),
+            optional.then_some(0),
             false,
             None,
         )
@@ -1478,10 +1498,15 @@ impl Game {
         let resolution = self.state.resolving.as_ref().unwrap();
         let item = &resolution.item;
         let player = item.controller;
-        let entry_counter = match resolution.program.get(resolution.pc.saturating_sub(1)) {
+        let instruction = resolution.program.get(resolution.pc.saturating_sub(1));
+        let entry_counter = match instruction {
             Some(Instruction::ChooseGraveyardReturnWithCounter(counter)) => Some((*counter, 1)),
             _ => None,
         };
+        let tapped = matches!(
+            instruction,
+            Some(Instruction::ChooseGraveyardCreatureReturnTappedAtMost(_))
+        );
         if matches!(
             choice.kind,
             EffectChoiceKind::ReturnUpToGraveyardToHand { .. }
@@ -1514,7 +1539,7 @@ impl Game {
                     && self.state.objects[r.card as usize].card.is_creature()
             })
             .map(|r| {
-                let mut movement = self.entry_move(r.card, Zone::Battlefield, false);
+                let mut movement = self.entry_move(r.card, Zone::Battlefield, tapped);
                 movement.controller = player;
                 movement.effect_counter = entry_counter;
                 movement
@@ -1969,6 +1994,7 @@ impl Game {
         if matches!(
             kind,
             EffectChoiceKind::ReturnToHandCounting
+                | EffectChoiceKind::ReturnCombatDamageContributor
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                 | EffectChoiceKind::TapAnyUntappedPermanents
@@ -2033,11 +2059,11 @@ impl Game {
             self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
             return self.advance_effect_choice();
         }
-        if let EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(maximum) = kind {
+        if kind.chooses_one_creature_per_controller() {
             let mut eligible = [false; 2];
             for (index, object) in self.state.objects.iter().enumerate() {
                 let slot = &mut eligible[object.controller.index()];
-                if !*slot && self.creature_survives_sweep(index as CardId, maximum) {
+                if !*slot && self.creature_survives_sweep(index as CardId, kind) {
                     *slot = true;
                 }
             }
@@ -2118,10 +2144,9 @@ impl Game {
                     PlayerSet::Controller,
                     "one exact graveyard return chooser"
                 );
-                assert_eq!(
-                    total_mana_value,
-                    u64::MAX,
-                    "exact count has no combined mana budget"
+                assert!(
+                    total_mana_value == u64::MAX || maximum == 1,
+                    "a mandatory multi-card choice cannot use a combined mana budget"
                 );
                 let count = u32::try_from(available.min(maximum as usize))
                     .capacity("choice count exhausted");
@@ -2565,6 +2590,15 @@ impl Game {
             let excluded = choice.selected[controller.other().index()].first().copied();
             return self.offer_free_casts_after_exclusion(controller, excluded, maximum_casts);
         }
+        if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let controller = resolution.item.controller;
+            let choice = resolution.choice.take().unwrap();
+            let selected = choice.selected[controller.index()].first().copied();
+            return selected.is_some_and(|object| {
+                self.offer_remembered_exile_copy(controller, object, excluded_kinds)
+            });
+        }
         if matches!(
             choice.kind,
             EffectChoiceKind::TransformPermanent(_)
@@ -2588,6 +2622,17 @@ impl Game {
             if let Some(object) = selected {
                 self.turn_manifest_face_up(object, player);
             }
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
+            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let amount = choice.selected[controller.index()]
+                .first()
+                .map_or(0, |object| {
+                    self.characteristic_query().toxic_value(object.card)
+                });
+            self.state.resolving.as_mut().unwrap().choice = None;
+            self.draw_many(controller, u128::from(amount));
             return false;
         }
         if choice.kind == EffectChoiceKind::CloakFromHand {
@@ -2794,13 +2839,10 @@ impl Game {
             }
             return false;
         }
-        if matches!(
-            choice.kind,
-            EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
-        ) {
+        if choice.kind.chooses_one_creature_per_controller() {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             let survivors = &choice.selected[player.index()];
-            let destroyed = self
+            let remaining = self
                 .state
                 .objects
                 .iter()
@@ -2811,10 +2853,17 @@ impl Game {
                     (object.zone == Zone::Battlefield
                         && self.is_creature(card)
                         && !survivors.contains(&reference))
-                    .then_some(reference)
-                })
-                .collect::<Vec<_>>();
-            self.destroy_objects_outcome(destroyed);
+                    .then_some((object.controller, reference))
+                });
+            if choice.kind == EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice {
+                let sacrifices = remaining
+                    .map(|(controller, object)| (controller, object.card))
+                    .collect::<Vec<_>>();
+                self.sacrifice_batch(&sacrifices);
+            } else {
+                let destroyed = remaining.map(|(_, object)| object).collect::<Vec<_>>();
+                self.destroy_objects_outcome(destroyed);
+            }
             return false;
         }
         if matches!(choice.kind, EffectChoiceKind::RememberPermanents { .. }) {
@@ -3501,6 +3550,11 @@ impl Game {
             .collect();
         if !ids.is_empty() {
             let events = self.move_objects_raw(&ids, Zone::Hand);
+            if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
+                // The chosen return is a resolution cost (CR 118.11–12).
+                // A replacement can modify the move without undoing its payment.
+                self.state.resolving.as_mut().unwrap().moved_count = Some(ids.len() as u64);
+            }
             if matches!(
                 choice.kind,
                 EffectChoiceKind::ReturnToHandCounting

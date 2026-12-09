@@ -141,7 +141,8 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                     | AdditionalTriggerScope::ControlledLandOrSubtypeEntry(_) => {
                         matches!(cause, TriggerCause::Entry(_))
                     }
-                    AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath => {
+                    AdditionalTriggerScope::ControlledPermanentCreatureDeath
+                    | AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath => {
                         matches!(cause, TriggerCause::CreatureDeath)
                     }
                     // The source view carries all ordinary extras into event
@@ -191,6 +192,10 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                     | AdditionalTriggerScope::ControlledPermanentAttack
                     | AdditionalTriggerScope::ControlledPermanentEntry => {
                         recipient.controller == object.controller
+                    }
+                    AdditionalTriggerScope::ControlledPermanentCreatureDeath => {
+                        recipient.zone == Zone::Battlefield
+                            && recipient.controller == object.controller
                     }
                     AdditionalTriggerScope::ControlledPermanentLifeGain => {
                         matches!(cause, TriggerCause::LifeGain(player) if player == object.controller)
@@ -254,10 +259,8 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn register_trigger_multiplier_source(&mut self, id: CardId) {
-        if !self.state.objects[id as usize]
-            .card
-            .has_additional_triggers()
-        {
+        let card = self.state.objects[id as usize].card;
+        if !card.has_additional_triggers() && !card.has_opponent_entry_trigger_prohibition() {
             return;
         }
         let state = self

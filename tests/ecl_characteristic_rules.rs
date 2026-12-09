@@ -678,3 +678,67 @@ fn attacking_you_quantity_excludes_permanent_defenders_and_departed_attackers() 
         0
     );
 }
+
+#[test]
+fn multicolored_protection_checks_current_source_colors_in_every_rule_path() {
+    const MULTICOLORED: CardRules = CardRules {
+        keywords: Keywords::PROTECTION_MULTICOLORED,
+        ..PROTECTED
+    };
+    let helix = Card::from_name("Lightning Helix").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &MULTICOLORED),
+        (helix, &DAMAGE),
+        (Card::Shock, &DAMAGE),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let bearer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let spell = put(&mut game, player, "Lightning Helix", Zone::Hand);
+        reject(&mut game, Action::AnnounceCast { card: spell });
+        let red_spell = put(&mut game, player, "Shock", Zone::Hand);
+        cast(&mut game, red_spell, Some(Target::Card(bearer)));
+        settle(&mut game);
+        assert_eq!(game.state.objects[bearer as usize].damage, 2);
+
+        let equipment = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+        let source = game.object_ref(equipment);
+        let target = game.object_ref(bearer);
+        assert!(equipment::can_attach(&game, source, target));
+        paint(&mut game, equipment, 0b00101);
+        assert!(!equipment::can_attach(&game, source, target));
+
+        // Source color is captured in the damage event even if it later changes.
+        let blocker = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        paint(&mut game, blocker, 0b00101);
+        let mut hit = DamageEvent {
+            source: game.damage_source(blocker),
+            target: Target::Card(bearer),
+            amount: 2,
+            preventable: true,
+            combat: true,
+        };
+        game.state.step = Step::Blockers;
+        game.state.pending = Pending::Blockers;
+        game.state.attackers.push(AttackDeclaration {
+            card: bearer,
+            defender: Some(CombatDefender::Player(player.other())),
+            blocked: false,
+        });
+        let block = Action::Block {
+            blocker,
+            attacker: bearer,
+        };
+        reject(&mut game, block.clone());
+        paint(&mut game, blocker, 0b00100);
+        assert!(game.legal_actions().contains(&block));
+
+        game.apply_damage_batch(&[hit]);
+        game.advance_replacements(true);
+        assert_eq!(game.state.objects[bearer as usize].damage, 2);
+        hit.preventable = false;
+        game.apply_damage_batch(&[hit]);
+        game.advance_replacements(true);
+        assert_eq!(game.state.objects[bearer as usize].damage, 4);
+    }
+}

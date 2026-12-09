@@ -1,0 +1,24 @@
+{
+  "name": "Gleeful Demolition",
+  "catalogue_id": 6502,
+  "oracle_id": "66465bc1-4a34-4951-be53-57f90002976a",
+  "facts_sha256": "3327fea3f05b76ae81c03d3833a91c9c2d03c87e4acf6e43e6639505cbb49533",
+  "physical_metadata_sha256": "6546034bd5e93eadb373432dc2f32dd091ca83500e73f1d331581f2070e5727d",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GleefulDemolition.java",
+  "java_sha256": "6cd30fd006c39fb6c935279e79e4aa75403bebce517c51c7960f4e955bea4ebb",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PhyrexianGoblinToken.java",
+      "sha256": "ccb2ac8df1ca3452507d6a4a2b3fe994af49e19a4fc272eed0f409bc24a5039b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ]
+}

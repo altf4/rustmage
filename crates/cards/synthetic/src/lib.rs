@@ -2390,9 +2390,79 @@ use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/emblem_mom_teferi_akosa.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
 }
+pub(super) mod card_6676 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_doublestrike_samurai.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6677 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_phyrexian_mite.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6678 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_red_rebel.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6679 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_red_phyrexian_horror.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6680 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_green_phyrexian_horror.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6681 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_phyrexian_beast_toxic.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6682 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_phyrexian_golem.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6683 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_the_hollow_sentinel.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6684 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_one_drone.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_6685 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/emblem_one_koth_fire_of_resistance.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
 }
 #[rustfmt::skip]
-pub static ENTRIES: [CatalogueEntry; 340] = [
+pub static ENTRIES: [CatalogueEntry; 350] = [
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Meager Meal", oracle_id: Some("0296d57e-e5b9-456f-bb21-eb584adefb4c"), mana_cost: "{B}", type_line: "Sorcery — Adventure", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5183::RULES.keywords, deck_limit: authored::card_5183::RULES.deck_limit }, effect: authored::card_5183::RULES.checked_effect(), triggers: authored::card_5183::RULES.triggers, activated: authored::card_5183::RULES.activated, enters: authored::card_5183::RULES.enters, entry: authored::card_5183::RULES.entry, kind: 4, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 0 }, rules: &authored::card_5183::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Seek Thrills", oracle_id: Some("06374e6d-62fa-4833-81cd-b4d0a35e7365"), mana_cost: "{2}{G}{U}{R}", type_line: "Instant — Adventure", oracle_keywords: &["Mill"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5184::RULES.keywords, deck_limit: authored::card_5184::RULES.deck_limit }, effect: authored::card_5184::RULES.checked_effect(), triggers: authored::card_5184::RULES.triggers, activated: authored::card_5184::RULES.activated, enters: authored::card_5184::RULES.enters, entry: authored::card_5184::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 1, 0, 1, 1, 0], generic: 2 }, rules: &authored::card_5184::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Twice the Rage", oracle_id: Some("0f222f3d-f02b-42b9-aedf-fb7ed92d4889"), mana_cost: "{1}{R}", type_line: "Instant — Adventure", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5185::RULES.keywords, deck_limit: authored::card_5185::RULES.deck_limit }, effect: authored::card_5185::RULES.checked_effect(), triggers: authored::card_5185::RULES.triggers, activated: authored::card_5185::RULES.activated, enters: authored::card_5185::RULES.enters, entry: authored::card_5185::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_5185::RULES },
@@ -2733,6 +2803,16 @@ CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/mom-sol
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/mom-warrior-tag-team", oracle_id: None, mana_cost: "", type_line: "Creature — Warrior", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6079::RULES.keywords, deck_limit: authored::card_6079::RULES.deck_limit }, effect: authored::card_6079::RULES.checked_effect(), triggers: authored::card_6079::RULES.triggers, activated: authored::card_6079::RULES.activated, enters: authored::card_6079::RULES.enters, entry: authored::card_6079::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6079::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/mom-wrenn-realmbreaker", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6080::RULES.keywords, deck_limit: authored::card_6080::RULES.deck_limit }, effect: authored::card_6080::RULES.checked_effect(), triggers: authored::card_6080::RULES.triggers, activated: authored::card_6080::RULES.activated, enters: authored::card_6080::RULES.enters, entry: authored::card_6080::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6080::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/mom-teferi-akosa", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6081::RULES.keywords, deck_limit: authored::card_6081::RULES.deck_limit }, effect: authored::card_6081::RULES.checked_effect(), triggers: authored::card_6081::RULES.triggers, activated: authored::card_6081::RULES.activated, enters: authored::card_6081::RULES.enters, entry: authored::card_6081::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6081::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-doublestrike-samurai", oracle_id: None, mana_cost: "", type_line: "Creature — Samurai", oracle_keywords: &["Double strike"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6676::RULES.keywords, deck_limit: authored::card_6676::RULES.deck_limit }, effect: authored::card_6676::RULES.checked_effect(), triggers: authored::card_6676::RULES.triggers, activated: authored::card_6676::RULES.activated, enters: authored::card_6676::RULES.enters, entry: authored::card_6676::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6676::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-phyrexian-mite", oracle_id: None, mana_cost: "", type_line: "Artifact Creature — Phyrexian Mite", oracle_keywords: &["Toxic"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6677::RULES.keywords, deck_limit: authored::card_6677::RULES.deck_limit }, effect: authored::card_6677::RULES.checked_effect(), triggers: authored::card_6677::RULES.triggers, activated: authored::card_6677::RULES.activated, enters: authored::card_6677::RULES.enters, entry: authored::card_6677::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6677::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-red-rebel", oracle_id: None, mana_cost: "", type_line: "Creature — Rebel", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6678::RULES.keywords, deck_limit: authored::card_6678::RULES.deck_limit }, effect: authored::card_6678::RULES.checked_effect(), triggers: authored::card_6678::RULES.triggers, activated: authored::card_6678::RULES.activated, enters: authored::card_6678::RULES.enters, entry: authored::card_6678::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6678::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-red-phyrexian-horror", oracle_id: None, mana_cost: "", type_line: "Creature — Phyrexian Horror", oracle_keywords: &["Haste", "Trample"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6679::RULES.keywords, deck_limit: authored::card_6679::RULES.deck_limit }, effect: authored::card_6679::RULES.checked_effect(), triggers: authored::card_6679::RULES.triggers, activated: authored::card_6679::RULES.activated, enters: authored::card_6679::RULES.enters, entry: authored::card_6679::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6679::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-green-phyrexian-horror", oracle_id: None, mana_cost: "", type_line: "Creature — Phyrexian Horror", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6680::RULES.keywords, deck_limit: authored::card_6680::RULES.deck_limit }, effect: authored::card_6680::RULES.checked_effect(), triggers: authored::card_6680::RULES.triggers, activated: authored::card_6680::RULES.activated, enters: authored::card_6680::RULES.enters, entry: authored::card_6680::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6680::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-phyrexian-beast-toxic", oracle_id: None, mana_cost: "", type_line: "Creature — Phyrexian Beast", oracle_keywords: &["Toxic"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6681::RULES.keywords, deck_limit: authored::card_6681::RULES.deck_limit }, effect: authored::card_6681::RULES.checked_effect(), triggers: authored::card_6681::RULES.triggers, activated: authored::card_6681::RULES.activated, enters: authored::card_6681::RULES.enters, entry: authored::card_6681::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6681::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-phyrexian-golem", oracle_id: None, mana_cost: "", type_line: "Artifact Creature — Phyrexian Golem", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6682::RULES.keywords, deck_limit: authored::card_6682::RULES.deck_limit }, effect: authored::card_6682::RULES.checked_effect(), triggers: authored::card_6682::RULES.triggers, activated: authored::card_6682::RULES.activated, enters: authored::card_6682::RULES.enters, entry: authored::card_6682::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6682::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-the-hollow-sentinel", oracle_id: None, mana_cost: "", type_line: "Legendary Artifact Creature — Phyrexian Golem", oracle_keywords: &[], standard_legal: false, legendary: true, implemented: true, keywords: authored::card_6683::RULES.keywords, deck_limit: authored::card_6683::RULES.deck_limit }, effect: authored::card_6683::RULES.checked_effect(), triggers: authored::card_6683::RULES.triggers, activated: authored::card_6683::RULES.activated, enters: authored::card_6683::RULES.enters, entry: authored::card_6683::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6683::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/one-drone", oracle_id: None, mana_cost: "", type_line: "Artifact Creature — Drone", oracle_keywords: &["Deathtouch"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6684::RULES.keywords, deck_limit: authored::card_6684::RULES.deck_limit }, effect: authored::card_6684::RULES.checked_effect(), triggers: authored::card_6684::RULES.triggers, activated: authored::card_6684::RULES.activated, enters: authored::card_6684::RULES.enters, entry: authored::card_6684::RULES.entry, kind: 17, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6684::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/one-koth-fire-of-resistance", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_6685::RULES.keywords, deck_limit: authored::card_6685::RULES.deck_limit }, effect: authored::card_6685::RULES.checked_effect(), triggers: authored::card_6685::RULES.triggers, activated: authored::card_6685::RULES.activated, enters: authored::card_6685::RULES.enters, entry: authored::card_6685::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_6685::RULES },
 ];
 }
 pub use cards::ENTRIES;

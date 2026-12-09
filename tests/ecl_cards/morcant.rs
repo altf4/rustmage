@@ -463,3 +463,45 @@ fn ecl_morcant_selected_counter_recipient_never_rebinds_a_reentered_incarnation(
         assert_eq!(g.counter_count(recipient, CounterKind::Charge), 7);
     }
 }
+
+#[test]
+fn proliferate_triggers_only_from_the_qualified_graveyard_and_returns_the_exact_card() {
+    use rustmage_core::cards::authored::CardRules;
+    const RECURSIVE: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::InZone {
+                zone: TargetZone::Graveyard,
+                event: &TriggerCondition::Proliferated(CastRelation::You),
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &RECURSIVE)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = setup(player);
+        let elves = source_and_elves(&mut game, player);
+        let recursive = named(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+        let opposing = named(&mut game, player.other(), "Grizzly Bears", Zone::Graveyard);
+        let battlefield = named(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        activate(&mut game, elves, false);
+        assert_eq!(game.object_view(recursive).zone, Zone::Graveyard);
+
+        // Selecting no recipients still completes a proliferate event.
+        checked(&mut game, Action::FinishProliferate);
+        assert_eq!(game.state.stack.len(), 1);
+        let mut moved = game.clone();
+        moved.move_object(recursive, Zone::Exile);
+        moved.move_object(recursive, Zone::Graveyard);
+        settle(&mut moved);
+        assert_eq!(moved.object_view(recursive).zone, Zone::Graveyard);
+
+        settle(&mut game);
+        assert_eq!(game.object_view(recursive).zone, Zone::Hand);
+        assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(battlefield).zone, Zone::Battlefield);
+    }
+}

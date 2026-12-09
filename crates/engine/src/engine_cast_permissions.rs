@@ -72,6 +72,23 @@ impl Card {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// The source is already on the stack when casting restrictions are checked.
+    pub(super) fn spell_origin_prohibited(&self, card: CardId, definition: Card) -> bool {
+        if !matches!(
+            self.state.objects[card as usize].zone,
+            Zone::Graveyard | Zone::Exile
+        ) || self.spell_face_kinds(self.object_ref(card), definition) & 1 != 0
+        {
+            return false;
+        }
+        self.state.static_sources.iter().any(|&source| {
+            self.active_rule_fragment(source, |fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
+                )
+            })
+        })
+    }
     pub(super) fn spell_graveyard_requirement_holds(
         &self,
         actor: Player,
@@ -203,6 +220,8 @@ impl Game {
         object.zone == Zone::Graveyard
             && object.owner == player
             && object.is_card()
+            && (kind != GraveyardCastKind::Play
+                || !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, card))
             && ((kind == GraveyardCastKind::Play
                 && object.card.is_land()
                 && object.card.has_mayhem_land()
@@ -311,6 +330,18 @@ impl Game {
                     })
                 })
         })
+    }
+
+    /// Only the printed or self-granted cost, independent of external flashback grants.
+    pub(super) fn self_flashback_available(&self, actor: Player, card: CardId) -> bool {
+        let object = &self.state.objects[card as usize];
+        object.zone == Zone::Graveyard
+            && object.owner == actor
+            && object.is_card()
+            && object.card.flashback_cost().is_some()
+            && object.card.flashback_condition().is_none_or(|condition| {
+                self.stat_value(condition, self.object_ref(card), actor) != 0
+            })
     }
 
     pub(super) fn visit_granted_flashback_casts(
@@ -751,6 +782,9 @@ impl Game {
         } = alternative;
         let source_alternative = method.allows_printed_alternative() && mana_base.is_some();
         let object = &self.state.objects[card as usize];
+        if method == CastMethod::Flashback && !self.self_flashback_available(actor, card) {
+            return false;
+        }
         if method == CastMethod::GraveyardAdditionalCosts
             && (object.zone != Zone::Graveyard
                 || object.owner != actor
@@ -843,7 +877,9 @@ impl Game {
         {
             return false;
         }
-        if !self.spell_graveyard_requirement_holds(actor, card, definition) {
+        if self.spell_origin_prohibited(card, definition)
+            || !self.spell_graveyard_requirement_holds(actor, card, definition)
+        {
             return false;
         }
         if flash_surcharge && definition.flash_surcharge().is_none() {
@@ -957,27 +993,6 @@ impl Game {
         {
             item.x = Some(0);
         }
-        let available = |plan| {
-            self.cast_definition_targets_available(plan, actor, self.object_ref(card), definition)
-        };
-        let teamwork = definition.teamwork().is_some();
-        let kicker_changes_targets = definition.kicked_targets().is_some();
-        let bargain_changes_targets = definition.bargain_targets().is_some();
-        if !teamwork && !kicker_changes_targets && !bargain_changes_targets {
-            let targets_available = match definition.effect() {
-                Effect::Modal(modes) => modes.iter().enumerate().any(|(index, mode)| {
-                    self.item_mode_eligible(&item, index) && available(mode.targets)
-                }),
-                _ => available(self.target_spec(&item)),
-            };
-            if !targets_available
-                && !definition
-                    .gift()
-                    .is_some_and(|gift| available(gift.promised_targets))
-            {
-                return false;
-            }
-        }
         let scalar_x = warp.map_or_else(
             || {
                 definition.x_symbols() > 0
@@ -1012,6 +1027,39 @@ impl Game {
         let scalar_x = waterbend_x
             || (!source_alternative || matches!(method, CastMethod::BeamMeUpGranted(_)))
                 && scalar_x;
+        let chooses_scalar_x = scalar_x
+            || (!source_alternative
+                && definition.x_symbols() > 0
+                && matches!(
+                    method,
+                    CastMethod::LinkedExileCounterCost | CastMethod::GrantedMayhem
+                ));
+        let available = |plan| {
+            self.cast_definition_targets_available(plan, actor, self.object_ref(card), definition)
+        };
+        let teamwork = definition.teamwork().is_some();
+        let kicker_changes_targets = definition.kicked_targets().is_some();
+        let bargain_changes_targets = definition.bargain_targets().is_some();
+        if !teamwork && !kicker_changes_targets && !bargain_changes_targets {
+            let targets_available = match definition.effect() {
+                Effect::Modal(modes) => modes.iter().enumerate().any(|(index, mode)| {
+                    self.item_mode_eligible(&item, index) && available(mode.targets)
+                }),
+                Effect::Spell(plan, _) | Effect::Aura(plan)
+                    if chooses_scalar_x && plan.chosen_x_mana_ceiling().is_some() =>
+                {
+                    available(plan)
+                }
+                _ => available(self.target_spec(&item)),
+            };
+            if !targets_available
+                && !definition
+                    .gift()
+                    .is_some_and(|gift| available(gift.promised_targets))
+            {
+                return false;
+            }
+        }
         if object.zone == Zone::Library
             && library_top.is_none()
             && method != CastMethod::LibraryLife
@@ -1120,14 +1168,7 @@ impl Game {
         {
             a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }
-        if scalar_x
-            || (!source_alternative
-                && definition.x_symbols() > 0
-                && matches!(
-                    method,
-                    CastMethod::LinkedExileCounterCost | CastMethod::GrantedMayhem
-                ))
-        {
+        if chooses_scalar_x {
             return !self
                 .scalar_x_intervals_with_announcement(actor, card, definition, Some(&a))
                 .is_empty();
@@ -1137,6 +1178,9 @@ impl Game {
                 || self.teamwork_intent_fundable(&a, true);
         }
         let fundable = |choice: &Announcement| {
+            if choice.spell_sacrifice_mana_value_x() && choice.item.x.is_none() {
+                return self.visit_spell_sacrifice_x(choice, |_| true);
+            }
             if bargain_changes_targets {
                 return self.visit_bargain_choices(choice, |_| true);
             }

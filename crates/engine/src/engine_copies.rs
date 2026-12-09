@@ -5,7 +5,7 @@ use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct CopyRecipe {
-    /// A creation-time copiable X/X base, not a layer-seven modifier or counters.
+    /// Copiable base power and toughness sampled during creation.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) sampled_size: Option<SampledTokenSize>,
     /// The complete immutable copiable definition, including fixed token exceptions.
@@ -22,13 +22,14 @@ pub struct CopyRecipe {
     #[serde(skip)]
     pub(super) faces: Option<CopyFaces>,
 }
-/// Signed sampled base with a niche for None and the recipe's existing alignment.
+/// Signed sampled power with matching or fixed toughness.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SampledTokenSize {
     upper: std::num::NonZeroU64,
     lower: u64,
     negative: bool,
+    fixed_toughness: Option<i16>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SampledTokenSize {
@@ -41,7 +42,12 @@ impl SampledTokenSize {
             upper: std::num::NonZeroU64::new(((magnitude >> 64) as u64) + 1).unwrap(),
             lower: magnitude as u64,
             negative: size < 0,
+            fixed_toughness: None,
         }
+    }
+    pub(super) fn with_toughness(mut self, toughness: i16) -> Self {
+        self.fixed_toughness = (self.value() != i128::from(toughness)).then_some(toughness);
+        self
     }
     pub fn value(self) -> i128 {
         let magnitude = (u128::from(self.upper.get() - 1) << 64) | u128::from(self.lower);
@@ -52,10 +58,25 @@ impl SampledTokenSize {
             i128::try_from(magnitude).expect("validated positive token size")
         }
     }
+    pub(super) fn base(self) -> Stats {
+        let power = self.value();
+        Stats {
+            power,
+            toughness: self.fixed_toughness.map_or(power, i128::from),
+        }
+    }
 }
 impl Serialize for SampledTokenSize {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_i128(self.value())
+        if let Some(toughness) = self.fixed_toughness {
+            use serde::ser::SerializeStruct;
+            let mut base = serializer.serialize_struct("SampledTokenSize", 2)?;
+            base.serialize_field("power", &self.value())?;
+            base.serialize_field("toughness", &toughness)?;
+            base.end()
+        } else {
+            serializer.serialize_i128(self.value())
+        }
     }
 }
 
@@ -228,17 +249,12 @@ impl CopyRecipe {
         base | self.exceptions.add_colors
     }
     pub(super) fn copiable_base(self) -> Option<Stats> {
-        self.sampled_size
-            .map(|size| Stats {
-                power: size.value(),
-                toughness: size.value(),
+        self.sampled_size.map(SampledTokenSize::base).or_else(|| {
+            self.exceptions.base.map(|(power, toughness)| Stats {
+                power: i128::from(power),
+                toughness: i128::from(toughness),
             })
-            .or_else(|| {
-                self.exceptions.base.map(|(power, toughness)| Stats {
-                    power: i128::from(power),
-                    toughness: i128::from(toughness),
-                })
-            })
+        })
     }
     /// Preserve every nondefault copiable field for an ability's source LKI.
     /// Comparing with the constructor includes future recipe extensions too.
@@ -442,7 +458,7 @@ impl Game {
                     gained_keywords: Keywords::NONE,
                     counters: InitialCounters::default(),
                     used_abilities: 0,
-                    loyalty_activated_this_turn: false,
+                    loyalty_usage: LoyaltyUsage::UNUSED,
                     class_level: 1,
                     attached_to: None,
                     attached_to_player: None,

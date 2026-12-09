@@ -69,7 +69,18 @@ impl Game {
             .objects
             .iter()
             .enumerate()
-            .filter_map(|(id, object)| (object.zone == Zone::Battlefield).then_some(id as CardId))
+            .filter_map(|(id, object)| {
+                let observes = object.zone == Zone::Battlefield
+                    || (object.zone == Zone::Graveyard
+                        && object.card.triggers().iter().any(|ability| {
+                            ability.condition.origin() == Some(TargetZone::Graveyard)
+                                && matches!(
+                                    ability.condition.event(),
+                                    TriggerCondition::Proliferated(_)
+                                )
+                        }));
+                observes.then_some(id as CardId)
+            })
             .collect();
         let sources = self.indexed_trigger_sources(&ids);
         for (source, grant) in sources {

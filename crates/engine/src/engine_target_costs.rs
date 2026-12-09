@@ -165,6 +165,27 @@ impl Game {
         })
     }
 
+    pub(super) fn visit_costed_activation_target_completions(
+        &self,
+        a: &Announcement,
+        extra: Option<Target>,
+        finished: bool,
+        emit: &mut impl FnMut(&[BoundTarget]) -> bool,
+    ) -> bool {
+        let mut targets = a.item.targets.clone();
+        if let Some(target) = extra {
+            let mut bound = self.bind_target(target);
+            bound.group = a.group;
+            targets.push(bound);
+        }
+        let completion = CostedTargetCompletion {
+            item: &a.item,
+            plan: a.plan,
+            optional_targets_help: true,
+        };
+        self.costed_target_completion(&completion, &mut targets, a.group, finished, 0, emit)
+    }
+
     pub(super) fn target_payment_fundable(
         &self,
         a: &Announcement,
@@ -624,13 +645,13 @@ impl Game {
             return false;
         }
         if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && Self::activation_target_sensitive(
+            && (Self::activation_target_sensitive(
                 a.item
                     .source
                     .expect("cost announcement has object source")
                     .card,
                 ability,
-            )
+            ) || self.item_has_equipment_activation_target_discount(&a.item))
         {
             return self.announcement_activation_target_fundable(a, extra, finished);
         }

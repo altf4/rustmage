@@ -249,6 +249,7 @@ impl Game {
     }
     pub(super) fn activation_mana_costs(
         &self,
+        actor: Player,
         source: CardId,
         definition: Card,
         ability: u16,
@@ -264,7 +265,7 @@ impl Game {
             // fit after its color reduction; target-aware funding recomputes
             // the exact total from the raw choice before accepting any target.
             discounts: self
-                .activation_generic_discount(source, definition, ability)
+                .activation_generic_discount_for_actor(actor, source, definition, ability)
                 .with_ordinary(5 * u64::from(definition.activation_target_color_discount(ability))),
             generic_increase: ability_world::CharacteristicWorld::named_activation_generic_increase(
                 self, source,

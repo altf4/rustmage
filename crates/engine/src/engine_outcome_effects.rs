@@ -48,6 +48,71 @@ impl Game {
         (events, observers)
     }
 
+    pub(super) fn destroy_targets_remember_copies(&mut self, item: &SpellView, minimum_x: u32) {
+        self.state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .remembered_copy_recipes = None;
+        if item.x.unwrap_or(0) < minimum_x {
+            self.destroy_targets_outcome(&item.targets);
+            return;
+        }
+        let copies: std::collections::BTreeMap<_, _> = Self::destruction_targets(&item.targets)
+            .filter(|&object| {
+                self.on_battlefield(object.card) && self.object_ref(object.card) == object
+            })
+            .map(|object| (object, self.copiable_recipe(object)))
+            .collect();
+        let (events, observers) =
+            self.destroy_objects_batch(Self::destruction_targets(&item.targets));
+        let recipes: Vec<_> = events
+            .iter()
+            .filter(|event| event.moved)
+            .filter_map(|event| copies.get(&event.before.reference).copied())
+            .collect();
+        // Linked returns can suspend resolution before the creation instruction.
+        self.state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .remembered_copy_recipes = (!recipes.is_empty()).then(|| recipes.into());
+        self.finish_zone_events(&events, &observers);
+    }
+
+    pub(super) fn destroy_creatures_except_remembered(&mut self) {
+        let entrants = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .remembered_objects
+            .as_ref()
+            .map(|objects| {
+                objects
+                    .iter()
+                    .copied()
+                    .collect::<std::collections::HashSet<_>>()
+            });
+        let targets = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                let reference = self.object_ref(id);
+                (object.zone == Zone::Battlefield
+                    && self.is_creature(id)
+                    && entrants
+                        .as_ref()
+                        .is_none_or(|entrants| !entrants.contains(&reference)))
+                .then_some(reference)
+            })
+            .collect::<Vec<_>>();
+        self.destroy_objects_outcome(targets);
+    }
+
     pub(super) fn destroy_targets_remember_creature_cards(&mut self, item: &SpellView) {
         let (events, observers) =
             self.destroy_objects_batch(Self::destruction_targets(&item.targets));

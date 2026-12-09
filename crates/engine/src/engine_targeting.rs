@@ -88,7 +88,7 @@ pub(super) struct ActivationCostChoice {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SpellAlternative {
     None,
-    PhyrexianLife,
+    Phyrexian(u16),
     Evoke,
     Impending,
 }
@@ -277,7 +277,7 @@ impl Announcement {
     }
     pub(super) fn counter_cost_spec(&self) -> Option<AdditionalCost> {
         self.additional_cost()
-            .filter(|cost| cost.kind.counter_requirement().is_some())
+            .filter(|cost| cost.kind.counter_requirement(None).is_some())
     }
     pub(super) fn has_compound_sneak_cost(&self) -> bool {
         self.item
@@ -305,7 +305,9 @@ impl Announcement {
         match self.activation_cost_route {
             ActivationCostRoute::FirstEquipZero => return None,
             ActivationCostRoute::DiscardCard => return Some(equip_costs::discard_cost()),
-            ActivationCostRoute::Printed | ActivationCostRoute::PhyrexianLife => {}
+            ActivationCostRoute::Printed
+            | ActivationCostRoute::PhyrexianLife
+            | ActivationCostRoute::PhyrexianMultipleLife(_) => {}
         }
         if let Some((_, additional)) = self.self_graveyard_cast_cost() {
             return Some(additional);
@@ -463,11 +465,6 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
-                        EffectChoiceKind::SacrificeManaValue { value: None } => {
-                            cost.kind = EffectChoiceKind::SacrificeManaValue {
-                                value: self.item.x.map(u64::from),
-                            };
-                        }
                         EffectChoiceKind::TapXPermanents => {
                             let amount = self.item.x.filter(|&amount| amount != 0)?;
                             cost.kind = EffectChoiceKind::TapPermanents(amount);
@@ -498,6 +495,17 @@ impl Announcement {
             | StackKind::InherentRule { .. }
             | StackKind::SiegeDefeat => None,
         }
+        .map(|mut cost| {
+            if matches!(
+                cost.kind,
+                EffectChoiceKind::SacrificeManaValue { value: None }
+            ) {
+                cost.kind = EffectChoiceKind::SacrificeManaValue {
+                    value: self.item.x.map(u64::from),
+                };
+            }
+            cost
+        })
     }
 
     fn warp_cost_options(&self) -> crate::cards::ManaCostOptions {
@@ -578,18 +586,19 @@ impl Announcement {
         }
     }
 
-    pub(super) fn phyrexian_activation_mana(&self) -> Option<ManaCost> {
-        let StackKind::ActivatedAbility { ability } = self.item.kind else {
-            return None;
-        };
-        self.item
-            .source?
-            .card
-            .activation(ability)
-            .phyrexian_activation_mana()
+    fn phyrexian_activation(&self) -> Option<&'static ActivatedAbility> {
+        if let StackKind::ActivatedAbility { ability } = self.item.kind {
+            return Some(self.item.source?.card.activation(ability))
+                .filter(|definition| definition.has_phyrexian_activation_cost());
+        }
+        None
     }
 
-    pub(super) fn phyrexian_spell_mana(&self) -> Option<ManaCost> {
+    pub(super) fn has_phyrexian_activation_cost(&self) -> bool {
+        self.phyrexian_activation().is_some()
+    }
+
+    fn phyrexian_spell(&self) -> Option<Card> {
         if self.source_mana_alternative().is_some() || self.waterbend_alternative().is_some() {
             return None;
         }
@@ -601,13 +610,11 @@ impl Announcement {
             | CastMethod::LinkedExileCounterCost => {}
             _ => return None,
         }
-        let card = self.item.source?.card;
-        let color = card.phyrexian_spell_symbol()?;
-        let (mut colored, generic) = card.cost();
-        colored[color.index()] = colored[color.index()]
-            .checked_sub(1)
-            .expect("Phyrexian spell base must include its printed color");
-        Some(ManaCost { colored, generic })
+        Some(self.item.source?.card).filter(|card| card.has_phyrexian_spell_cost())
+    }
+
+    pub(super) fn has_phyrexian_spell_cost(&self) -> bool {
+        self.phyrexian_spell().is_some()
     }
 
     fn cost_route_options(&self) -> impl Iterator<Item = AnnouncementCostChoice> + '_ {
@@ -853,19 +860,35 @@ impl Announcement {
                 (cost, ActivationCostRoute::Printed, alternative)
             })
             .chain(impending)
-            .chain(self.phyrexian_spell_mana().map(|cost| {
-                (
-                    cost,
-                    ActivationCostRoute::Printed,
-                    SpellAlternative::PhyrexianLife,
+            .chain(self.phyrexian_spell().into_iter().flat_map(|card| {
+                let (colored, generic) = card.cost();
+                crate::cards::mana_symbols::phyrexian_payment_options(
+                    ManaCost { colored, generic },
+                    card.phyrexian_spell_symbols(),
                 )
+                .into_iter()
+                .skip(1)
+                .map(|(cost, life)| {
+                    (
+                        cost,
+                        ActivationCostRoute::Printed,
+                        SpellAlternative::Phyrexian(life),
+                    )
+                })
             }))
-            .chain(self.phyrexian_activation_mana().map(|cost| {
-                (
-                    cost,
-                    ActivationCostRoute::PhyrexianLife,
-                    SpellAlternative::None,
-                )
+            .chain(self.phyrexian_activation().into_iter().flat_map(|ability| {
+                ability
+                    .phyrexian_activation_costs()
+                    .into_iter()
+                    .skip(1)
+                    .map(|(cost, life)| {
+                        let route = if life == 2 {
+                            ActivationCostRoute::PhyrexianLife
+                        } else {
+                            ActivationCostRoute::PhyrexianMultipleLife(life)
+                        };
+                        (cost, route, SpellAlternative::None)
+                    })
             }))
             .chain(self.equip_zero_available.then_some((
                 ManaCost {
@@ -931,7 +954,7 @@ impl Announcement {
                     })
             })
             .filter(|(cost, _, _, alternative)| {
-                *alternative == SpellAlternative::PhyrexianLife
+                matches!(alternative, SpellAlternative::Phyrexian(_))
                     || self
                         .item
                         .cast
@@ -1075,18 +1098,23 @@ impl Announcement {
         self.cost_route_options().nth(index)?.additional_cost_route
     }
     pub(super) fn phyrexian_spell_life_for_index(&self, index: usize) -> Option<u32> {
-        self.phyrexian_spell_mana()?;
-        self.cost_route_options()
-            .nth(index)
-            .filter(|choice| choice.spell_alternative == SpellAlternative::PhyrexianLife)
-            .map(|_| 2)
+        self.phyrexian_spell()?;
+        match self.cost_route_options().nth(index)?.spell_alternative {
+            SpellAlternative::Phyrexian(life) if life != 0 => Some(u32::from(life)),
+            _ => None,
+        }
     }
     pub(super) fn select_cost(&mut self, index: usize) {
         let choice = self.cost_route_options().nth(index).expect("cost option");
-        if choice.spell_alternative == SpellAlternative::PhyrexianLife {
-            self.add_target_life_costs(std::iter::once(2));
-        }
+        let phyrexian_life = match choice.spell_alternative {
+            SpellAlternative::Phyrexian(life) if life != 0 => {
+                self.add_target_life_costs(std::iter::once(u32::from(life)));
+                life
+            }
+            _ => 0,
+        };
         if let Some(cast) = &mut self.item.cast {
+            cast.phyrexian_life = phyrexian_life;
             cast.evoked = choice.spell_alternative == SpellAlternative::Evoke;
             cast.impending = choice.spell_alternative == SpellAlternative::Impending;
             cast.additional_cost_route = choice.additional_cost_route;
@@ -1258,8 +1286,10 @@ struct TargetSourceCharacteristics<'a> {
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
     attachment: Option<ObjectRef>,
+    attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
     source_quantities: Option<&'a SourceQuantityView>,
+    source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
     damaged_player: Option<Player>,
     acquired_link_cohort: Option<u64>,
@@ -1272,8 +1302,10 @@ impl<'a> TargetSourceCharacteristics<'a> {
             snapshot: None,
             target_lki: None,
             attachment: None,
+            attachment_event_recipient: None,
             spell: Some(definition),
             source_quantities: None,
+            source_counters: None,
             event_object: None,
             damaged_player: None,
             acquired_link_cohort: None,
@@ -1289,8 +1321,13 @@ impl<'a> TargetSourceCharacteristics<'a> {
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
             attachment: item.source_attachment,
+            attachment_event_recipient: item
+                .attachment_trigger
+                .as_ref()
+                .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
             source_quantities: item.source_quantity_lki.as_deref(),
+            source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
             damaged_player: item.damage_event.map(|event| event.player),
             acquired_link_cohort: item.linked_activation_cohort(),
@@ -1493,6 +1530,23 @@ impl Game {
         source: ObjectRef,
         definition: Card,
     ) -> bool {
+        // Before an X declaration, the base cast check asks whether there is
+        // any candidate. The scalar domain then intersects the minimum X for
+        // a legal target with the affordable intervals.
+        let plan = if plan.single().is_some_and(|spec| {
+            matches!(
+                spec.rule,
+                TargetRule::ManaValueAtMost {
+                    amount: AmountValue::ChosenX,
+                    maximum: None,
+                    ..
+                }
+            )
+        }) {
+            plan.bind_chosen_x_mana_ceiling(u32::MAX)
+        } else {
+            plan
+        };
         self.target_specs_available_in_world(
             world,
             plan,
@@ -1501,6 +1555,50 @@ impl Game {
             Some(TargetSourceCharacteristics::for_spell(source, definition)),
             true,
         )
+    }
+
+    pub(super) fn minimum_cast_target_x(
+        &self,
+        plan: TargetPlan,
+        actor: Player,
+        source: ObjectRef,
+        definition: Card,
+    ) -> Option<u32> {
+        let Some((spec, base)) = plan.chosen_x_mana_ceiling() else {
+            return Some(0);
+        };
+        if spec.min == 0 {
+            return Some(0);
+        }
+        let minimum = usize::from(spec.min);
+        let qualification = TargetSourceCharacteristics::for_spell(source, definition);
+        if let Some(world) = self.cast_departure(source, actor) {
+            self.minimum_target_x_in_world(&world, *base, minimum, actor, source, qualification)
+        } else {
+            self.minimum_target_x_in_world(self, *base, minimum, actor, source, qualification)
+        }
+    }
+
+    fn minimum_target_x_in_world<W: CharacteristicWorld>(
+        &self,
+        world: &W,
+        rule: TargetRule,
+        minimum: usize,
+        actor: Player,
+        source: ObjectRef,
+        qualification: TargetSourceCharacteristics<'_>,
+    ) -> Option<u32> {
+        let mut values = Vec::new();
+        self.visit_targets_in_world(world, rule, actor, source, Some(qualification), |target| {
+            if let Target::Card(id) = target
+                && id != source.card
+                && let Ok(value) = u32::try_from(world.mana_value(id))
+            {
+                values.push(value);
+            }
+            false
+        });
+        (values.len() >= minimum).then(|| *values.select_nth_unstable(minimum - 1).1)
     }
 
     pub(super) fn targets_available(
@@ -2348,57 +2446,100 @@ impl Game {
         }
     }
 
-    fn opposing_artifact_ability_blocks<W: CharacteristicWorld + ?Sized>(
+    fn ability_source_controller<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> Option<Player> {
+        let source = qualification.map_or(source, |q| q.reference);
+        if self.state.objects.get(source.card as usize).is_some()
+            && world.reference(source.card) == source
+            && world.object(source.card).zone != Zone::PhasedOut
+        {
+            let current = world.object(source.card);
+            (matches!(current.zone, Zone::Battlefield | Zone::Stack)
+                || current.zone == Zone::Command && current.card.is_emblem())
+            .then_some(current.controller)
+        } else {
+            qualification.and_then(|q| {
+                q.target_lki.map(|facts| facts.controller).or_else(|| {
+                    q.snapshot.and_then(|facts| {
+                        (facts.battlefield || facts.card.is_emblem()).then_some(facts.controller)
+                    })
+                })
+            })
+        }
+    }
+
+    fn opposing_source_blocks<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         id: CardId,
-        _controller: Player,
+        controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> bool {
+        use crate::cards::StaticAbilityFragment::{
+            CannotBeTargetedByOpposingArtifactAbilities,
+            CannotBeTargetedByOpposingSourcesWithoutColor,
+        };
         let object = world.object(id);
         if object.zone != Zone::Battlefield {
             return false;
         }
-        if !object.card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(fragment,
-                    crate::cards::StaticAbilityFragment::CannotBeTargetedByOpposingArtifactAbilities)
-            })
-        }) {
-            return false;
-        }
-        let query = characteristic_query::CharacteristicQuery::in_world(world);
-        if !query.continuous_fragment_available(id, |fragment| {
-            matches!(
-                fragment,
-                crate::cards::StaticAbilityFragment::CannotBeTargetedByOpposingArtifactAbilities
-            )
-        }) {
+        let restrictions = || {
+            world
+                .recipe(id)
+                .definition
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+                .filter(|fragment| {
+                    matches!(
+                        fragment,
+                        CannotBeTargetedByOpposingArtifactAbilities
+                            | CannotBeTargetedByOpposingSourcesWithoutColor(_)
+                    )
+                })
+        };
+        if restrictions().next().is_none() {
             return false;
         }
         let qualification = self.target_source_context(source, qualification);
-        let source_controller = if self.state.objects.get(source.card as usize).is_some()
-            && world.reference(source.card) == source
-        {
-            let current = world.object(source.card);
-            matches!(current.zone, Zone::Battlefield | Zone::Stack).then_some(current.controller)
+        let spell = qualification.is_some_and(|q| q.spell.is_some());
+        let opposing_controller = if spell {
+            Some(controller)
         } else {
-            qualification.and_then(|source| {
-                source.target_lki.map(|facts| facts.controller).or_else(|| {
-                    source
-                        .snapshot
-                        .and_then(|facts| facts.battlefield.then_some(facts.controller))
-                })
-            })
+            self.ability_source_controller(world, source, qualification)
         };
-        if source_controller.is_none_or(|controller| object.controller == controller) {
+        let Some(opposing_controller) =
+            opposing_controller.filter(|&controller| object.controller != controller)
+        else {
             return false;
-        }
-        qualification.is_some_and(|source| source.snapshot.is_some() && source.spell.is_none())
-            && self
-                .target_source_qualities(world, source, qualification)
-                .is_some_and(|(_, kinds)| kinds & 16 != 0)
+        };
+        let ability = qualification.is_some_and(|q| q.snapshot.is_some() && q.spell.is_none());
+        let qualities = std::cell::OnceCell::new();
+        let source_qualities =
+            || self.target_source_qualities(world, opposing_controller, source, qualification);
+        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        restrictions().any(|fragment| {
+            let blocks = match *fragment {
+                CannotBeTargetedByOpposingArtifactAbilities if ability => qualities
+                    .get_or_init(source_qualities)
+                    .is_some_and(|(_, kinds)| kinds & 16 != 0),
+                CannotBeTargetedByOpposingSourcesWithoutColor(color) if spell || ability => {
+                    qualities
+                        .get_or_init(source_qualities)
+                        .is_some_and(|(colors, _)| colors & (1 << color.index()) == 0)
+                }
+                _ => false,
+            };
+            blocks
+                && query.continuous_fragment_available(id, |candidate| {
+                    std::ptr::eq(candidate, fragment)
+                })
+        })
     }
 
     /// Only qualified recipients inspect source facts; ordinary targets keep their fast path.
@@ -2446,7 +2587,8 @@ impl Game {
         {
             return false;
         }
-        let Some((colors, kinds)) = self.target_source_qualities(world, source, qualification)
+        let Some((colors, kinds)) =
+            self.target_source_qualities(world, controller, source, qualification)
         else {
             return false;
         };
@@ -2617,16 +2759,30 @@ impl Game {
     fn target_source_qualities<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
+        controller: Player,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
     ) -> Option<(u8, u16)> {
         let qualification = self.target_source_context(source, qualification);
         let source = qualification.map_or(source, |q| q.reference);
         if let Some(definition) = qualification.and_then(|q| q.spell) {
-            // A spell uses its chosen face even in preflight, before it reaches the stack.
-            Some((definition.colors(), definition.kind_mask()))
+            // Preflight uses the chosen face before the proposed spell is on the stack.
+            if self.state.objects.get(source.card as usize).is_some()
+                && world.reference(source.card) == source
+                && world.object(source.card).zone == Zone::Stack
+                && self.effective_spell_card(source.card) == definition
+            {
+                Some((world.colors(source.card), world.kinds(source.card)))
+            } else {
+                let kinds = self.spell_face_kinds(source, definition);
+                Some((
+                    definition.colors(),
+                    characteristic_layers::add_nonland_permanent_artifact(world, controller, kinds),
+                ))
+            }
         } else if self.state.objects.get(source.card as usize).is_some()
             && world.reference(source.card) == source
+            && world.object(source.card).zone != Zone::PhasedOut
         {
             Some((world.colors(source.card), world.kinds(source.card)))
         } else {
@@ -2739,7 +2895,8 @@ impl Game {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|o|
                     o.zone == Zone::Exile && o.is_card() && o.owner == controller
                     && !self.exiled_face_down(world.reference(id))
-                    && o.card.flashback_cost().is_some()));
+                    && o.card.flashback_cost().is_some()
+                    && o.card.flashback_condition().is_none()));
             }
             TargetRule::ExileWithWarp => {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|o|
@@ -2895,6 +3052,19 @@ impl Game {
                         };
                         power.is_some_and(|power| i128::from(world.mana_value(id)) < power)
                     }
+                    TargetPredicate::ManaValueLessThanSourceCounter(kind) => {
+                        let count = if lookup(source.card)
+                            .is_some_and(|_| world.reference(source.card) == source)
+                        {
+                            world.counter_count(source.card, kind)
+                        } else {
+                            qualification
+                                .and_then(|source| source.source_counters)
+                                .and_then(|counters| counters.iter().find(|row| row.kind == kind))
+                                .map_or(0, |row| row.count)
+                        };
+                        world.mana_value(id) < count
+                    }
                     TargetPredicate::CrewedSourceThisTurn => self
                         .crew_contributors(source)
                         .contains(&world.reference(id)),
@@ -2914,6 +3084,9 @@ impl Game {
                         }),
                     TargetPredicate::OtherThanSource => self.object_ref(id) != source,
                     TargetPredicate::OtherThanPhysicalSource => id != source.card,
+                    TargetPredicate::OtherThanAttachmentEventRecipient => qualification
+                        .and_then(|q| q.attachment_event_recipient)
+                        .is_some_and(|recipient| world.reference(id) != recipient),
                     TargetPredicate::OtherThanSourceAttachment
                     | TargetPredicate::OtherThanAuraAttachment => {
                         let attached = if self.on_battlefield(source.card)
@@ -3014,6 +3187,7 @@ impl Game {
                     TargetPredicate::WithoutKeyword(keyword) => {
                         !characteristics().keywords(id).contains(keyword)
                     }
+                    TargetPredicate::HasToxic => characteristics().toxic_value(id) != 0,
                     TargetPredicate::WithoutKinds(kinds) => world.kinds(id) & kinds == 0,
                     TargetPredicate::WithoutSubtype(subtype) => !has_subtype(id, subtype),
                     TargetPredicate::Token => object.is_token(),
@@ -3061,13 +3235,7 @@ impl Game {
                 let Some(obj) = lookup(id) else {
                     return false;
                 };
-                if self.opposing_artifact_ability_blocks(
-                    world,
-                    id,
-                    controller,
-                    source,
-                    qualification,
-                ) {
+                if self.opposing_source_blocks(world, id, controller, source, qualification) {
                     return false;
                 }
                 let battlefield_keywords =
@@ -3078,7 +3246,7 @@ impl Game {
                             && keywords.contains(Keywords::PROTECTION_OPPONENTS))
                         || keywords.has_qualified_protection()
                             && self
-                                .target_source_qualities(world, source, qualification)
+                                .target_source_qualities(world, controller, source, qualification)
                                 .is_some_and(|(colors, kinds)| {
                                     keywords.protects_from(colors, kinds)
                                 })
@@ -3459,6 +3627,7 @@ impl Game {
                 exile_play_surcharge: 0,
                 evoked: false,
                 impending: false,
+                phyrexian_life: 0,
                 additional_cost_route: None,
                 beheld_type: None,
                 behold_type_declared: false,
@@ -3502,6 +3671,7 @@ impl Game {
             source_counter_lki: None,
             source_quantity_lki: None,
             event_player: None,
+            counter_placement: None,
             event_object: None,
             manifest_event: None,
             sacrificed_toughness: None,
@@ -3724,7 +3894,11 @@ impl Game {
         }
         let plan = self.target_spec(&item);
         assert!(
-            matches!(item.kind, StackKind::ActivatedAbility { ability } if item.x.is_none() && source.card.activation(ability).declares_target_value_x())
+            item.x.is_none()
+                && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
+                    || item.kind == StackKind::Spell
+                        && source.card.x_symbols() != 0
+                        && plan.chosen_x_mana_ceiling().is_some())
                 || self.item_targets_available(&item, plan)
                 || source.card.gift().is_some_and(|gift| {
                     self.item_targets_available(&item, gift.promised_targets)
@@ -4213,6 +4387,8 @@ impl Game {
         }
         if announcement.trigger {
             self.continue_trigger_order();
+        } else if self.finish_committed_remembered_exile_copy() {
+            self.run_program();
         } else {
             self.state.pending =
                 self.state
@@ -4309,7 +4485,9 @@ impl Game {
             crate::SearchFilter::AnyOf(filters) => filters
                 .iter()
                 .any(|filter| self.object_search_filter_matches(*filter, id)),
-            filter => filter.matches(self.state.objects[id as usize].card),
+            filter => filter.matches_with_kinds(self.state.objects[id as usize].card, || {
+                self.current_kinds(id)
+            }),
         }
     }
 }

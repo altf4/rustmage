@@ -59,6 +59,7 @@ impl Game {
                     },
                     effect: false,
                     entry_index: None,
+                    phyrexian_life: 0,
                     private: false,
                 })
             })

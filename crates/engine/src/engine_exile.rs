@@ -342,12 +342,13 @@ impl Game {
         }
     }
 
-    fn random_graveyard_card(
+    fn random_graveyard_cards(
         &mut self,
         player: Player,
+        amount: usize,
         eligible: impl Fn(Card) -> bool,
-    ) -> Option<CardId> {
-        let candidates: Vec<_> = self
+    ) -> Vec<CardId> {
+        let mut candidates: Vec<_> = self
             .state
             .objects
             .iter()
@@ -360,19 +361,23 @@ impl Game {
                 .then_some(id as CardId)
             })
             .collect();
-        let index = match candidates.len() {
-            0 => return None,
-            1 => 0,
-            len => self.state.rng.below(len as u64) as usize,
-        };
-        Some(candidates[index])
+        if candidates.len() > amount {
+            for index in 0..amount {
+                let remaining = candidates.len() - index;
+                let selected = index + self.state.rng.below(remaining as u64) as usize;
+                candidates.swap(index, selected);
+            }
+            candidates.truncate(amount);
+        }
+        candidates
     }
 
     pub(super) fn exile_random_graveyard_play(&mut self, player: Player) {
-        let Some(card) = self.random_graveyard_card(player, |_| true) else {
+        let cards = self.random_graveyard_cards(player, 1, |_| true);
+        if cards.is_empty() {
             return;
-        };
-        let events = self.move_objects_raw(&[card], Zone::Exile);
+        }
+        let events = self.move_objects_raw(&cards, Zone::Exile);
         for event in &events {
             if event.moved && event.destination == Zone::Exile {
                 self.grant_exile_play_permission(player, event.after, false);
@@ -382,10 +387,13 @@ impl Game {
     }
 
     pub(super) fn exile_random_graveyard_permanent(&mut self, player: Player) -> Option<Card> {
-        let card = self.random_graveyard_card(player, |card| {
+        let cards = self.random_graveyard_cards(player, 1, |card| {
             card.kind_mask() & (1 | 2 | 16 | 32 | 64 | crate::cards::BATTLE_KIND) != 0
-        })?;
-        let events = self.move_objects_raw(&[card], Zone::Exile);
+        });
+        if cards.is_empty() {
+            return None;
+        }
+        let events = self.move_objects_raw(&cards, Zone::Exile);
         self.finish_zone_events(&events, &[]);
         let event = &events[0];
         let exiled = &self.state.objects[event.after.card as usize];
@@ -395,6 +403,17 @@ impl Game {
             && exiled.zone == Zone::Exile
             && self.object_ref(event.after.card) == event.after)
             .then(|| exiled.card.front_face())
+    }
+
+    pub(super) fn exile_random_graveyard_remember(&mut self, player: Player, amount: u16) {
+        let cards = self.random_graveyard_cards(player, usize::from(amount), |_| true);
+        let events = self.move_objects_raw(&cards, Zone::Exile);
+        self.state.resolving.as_mut().unwrap().milled = events
+            .iter()
+            .filter(|event| event.moved && event.was_card && event.destination == Zone::Exile)
+            .flat_map(ZoneChange::objects_after)
+            .collect();
+        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn exile_top_play_from(
@@ -1123,24 +1142,15 @@ impl Game {
             Vec::new()
         };
         // Static sources are already registered for every member of the batch.
-        // No moves occur during dispatch, so compute this union just once.
-        let entry_suppression = if !events
+        let entry_rules = if events
             .iter()
             .any(|event| event.moved && event.destination == Zone::Battlefield)
         {
-            0
+            self.entry_trigger_rules()
         } else {
-            self.state.static_sources.iter().fold(0, |mask, &id| {
-                if self.printed_abilities_available(id) {
-                    mask | self.state.objects[id as usize]
-                        .card
-                        .entry_trigger_suppression()
-                } else {
-                    mask
-                }
-            })
+            entry_batch_triggers::EntryTriggerRules::default()
         };
-        self.batch_entry_triggers(events, &sources, entry_suppression);
+        self.batch_entry_triggers(events, &sources, entry_rules);
         for event in events {
             self.queue_room_entry_unlock(event);
         }
@@ -1154,7 +1164,7 @@ impl Game {
                     self.self_attachment_triggers(entered.reference, recipient);
                     self.aura_attachment_triggers(&entered, recipient, &sources);
                 }
-                if entered.kinds & entry_suppression != 0 {
+                if entry_rules.suppresses_entrant(&entered) {
                     continue;
                 }
                 if entered.is_token() {
@@ -1170,6 +1180,7 @@ impl Game {
             let tokens = &token_entered[source.controller.index()];
             let opponent_tokens = &token_entered[source.controller.other().index()];
             if source.zone != Zone::Battlefield
+                || entry_rules.suppresses_source(source)
                 || (tokens.is_empty() && opponent_tokens.is_empty() && exile_creatures.is_empty())
             {
                 continue;
@@ -1213,10 +1224,10 @@ impl Game {
             {
                 self.state.known_hand.push(event.after);
             }
-            self.zone_triggers(event, death_sources, &sources, entry_suppression);
+            self.zone_triggers(event, death_sources, &sources, entry_rules);
             if event.moved && event.destination == Zone::Battlefield {
                 let entrant = self.object_view(event.after.card);
-                if entrant.kinds & 1 != 0 && entrant.kinds & entry_suppression == 0 {
+                if entrant.kinds & 1 != 0 && !entry_rules.suppresses_entrant(&entrant) {
                     self.queue_turn_callbacks(
                         crate::cards::TurnCallbackEvent::CreatureEntry,
                         entrant.controller,
@@ -1258,6 +1269,7 @@ impl Game {
                 placements
                     .iter()
                     .map(|(object, amount, player)| (*object, amount, *player)),
+                [None; 2],
             );
         }
         for event in events {

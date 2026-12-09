@@ -17,6 +17,9 @@ pub(super) struct PlayerCounterEvent {
     pub player: Player,
     pub kind: PlayerCounterKind,
     pub amount: u64,
+    /// The event that established the turn's poison prohibition can continue
+    /// through the remaining replacement effects.
+    pub applied_poison_limit: bool,
     pub effect_origin: u64,
     pub applied_self: Vec<EffectIdentity>,
     pub applied_external: Vec<(ObjectRef, u16)>,
@@ -49,6 +52,7 @@ impl PlayerCounterEvents {
             player,
             kind,
             amount,
+            applied_poison_limit: false,
             effect_origin,
             applied_self: Vec::new(),
             applied_external: Vec::new(),
@@ -102,6 +106,7 @@ impl PlayerCounterEvents {
         applied.push(effect);
         let inherited_external = event.applied_external.clone();
         let origin = event.effect_origin;
+        let applied_poison_limit = event.applied_poison_limit;
         let mut descendants = Vec::with_capacity(outcomes.len());
         for outcome in outcomes {
             let id = self.allocate_id();
@@ -110,6 +115,7 @@ impl PlayerCounterEvents {
                 player: outcome.player,
                 kind: outcome.kind,
                 amount: outcome.amount,
+                applied_poison_limit,
                 effect_origin: origin,
                 applied_self: applied.clone(),
                 applied_external: inherited_external.clone(),

@@ -1,6 +1,6 @@
 //! Owned, event-local replacement ordering. Immutable programs stay in the catalogue.
 use super::*;
-use crate::cards::{AnimationSpec, ReplacementFilter, ReplacementSpec};
+use crate::cards::{AnimationSpec, PlayerCounterKind, ReplacementFilter, ReplacementSpec};
 use std::collections::VecDeque;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -148,11 +148,13 @@ pub enum DamagePreventionKind {
     ProtectionSubtype,
     SourceLinkedDamage,
     ChosenSource(u64),
+    CombatSourceForTokens(u64),
     UntilNextTurn,
     ThisTurn,
     ControlledCreaturesThisTurn(u64),
     CreatureSourcesThisTurn(u64),
     ProtectionColorless,
+    ProtectionMulticolored,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -244,6 +246,8 @@ pub(super) struct CounterPlacement {
     pub amount: Counters,
     pub effect: bool,
     pub entry_index: Option<usize>,
+    /// Life paid for Phyrexian mana symbols by this exact entrant's cast.
+    pub phyrexian_life: u16,
     pub private: bool,
 }
 /// A replacement owned by the exact resolving effect that produced its event.
@@ -444,6 +448,7 @@ pub(super) enum TokenCompletion {
     AttackThisCombat,
     CounterOtherWizards,
     Suspect,
+    RememberEntrants,
     RecordCreatedAura,
     Counters {
         kind: CounterKind,
@@ -547,6 +552,28 @@ struct TokenBatch {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TokenBatch {
+    fn fixed(
+        player: Player,
+        token: Card,
+        amount: u128,
+        tapped: bool,
+        completion: TokenCompletion,
+    ) -> Self {
+        Self {
+            first_this_turn: None,
+            optional: None,
+            recipes: Vec::new(),
+            player,
+            groups: vec![TokenGroupView {
+                token,
+                amount,
+                tapped,
+            }],
+            effect: true,
+            used: Vec::new(),
+            completion,
+        }
+    }
     fn copy(
         player: Player,
         recipe: CopyRecipe,
@@ -634,10 +661,45 @@ struct DamageBatch {
     heals: Vec<ObjectRef>,
     damage_counters: Vec<(ObjectRef, Player, u64)>,
     damage_mills: Vec<(Player, u128)>,
+    prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
+    prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
     used_preventions: Vec<(ObjectRef, DamagePreventionKind)>,
     ordered_event: bool,
     next: usize,
     used: Vec<DamageReplacementId>,
+}
+impl DamageBatch {
+    fn prevented_for_tokens_bytes(&self) -> usize {
+        self.prevented_for_tokens
+            .as_ref()
+            .map_or(0, |rows| rows.len() * std::mem::size_of::<(u64, u128)>())
+    }
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct DamagePreventionReceipt {
+    effect: ReplacementEffectView,
+    packet: SpellView,
+}
+fn visit_prevention_triggers(
+    receipts: &mut Option<SharedVec<DamagePreventionReceipt>>,
+    visit: &mut impl FnMut(&mut SpellView),
+) {
+    if let Some(receipts) = receipts {
+        for receipt in receipts {
+            visit(&mut receipt.packet);
+        }
+    }
+}
+
+fn prevention_trigger_bytes(receipts: &Option<SharedVec<DamagePreventionReceipt>>) -> usize {
+    receipts.as_ref().map_or(0, |receipts| {
+        receipts.len() * std::mem::size_of::<DamagePreventionReceipt>()
+            + receipts
+                .iter()
+                .map(|receipt| receipt.packet.owned_bytes())
+                .sum::<usize>()
+    })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -692,6 +754,7 @@ enum Work {
         events: Vec<DamageEvent>,
         remembering: Option<u64>,
         results: DamageResults,
+        prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     },
     Counters(CounterBatch),
     Tokens(TokenBatch),
@@ -731,6 +794,9 @@ impl ReplacementState {
         {
             visit(&mut context.item);
         }
+        if let Some(Event::Damage(batch)) = &mut self.active {
+            visit_prevention_triggers(&mut batch.prevention_triggers, visit);
+        }
         for work in &mut self.work {
             match work {
                 Work::Tokens(batch) => batch.completion.visit_owned_packets(visit),
@@ -747,6 +813,15 @@ impl ReplacementState {
                     {
                         visit(&mut context.item);
                     }
+                }
+                Work::Damage(batch) => {
+                    visit_prevention_triggers(&mut batch.prevention_triggers, visit);
+                }
+                Work::DamageResults {
+                    prevention_triggers,
+                    ..
+                } => {
+                    visit_prevention_triggers(prevention_triggers, visit);
                 }
                 _ => (),
             }
@@ -801,6 +876,8 @@ impl ReplacementState {
                             + b.damage_counters.len()
                                 * std::mem::size_of::<(ObjectRef, Player, u64)>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
+                            + prevention_trigger_bytes(&b.prevention_triggers)
+                            + b.prevented_for_tokens_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
@@ -810,12 +887,16 @@ impl ReplacementState {
                     }
                     Work::DamageMills(rows) => rows.len() * std::mem::size_of::<(Player, u128)>(),
                     Work::DamageResults {
-                        events, results, ..
+                        events,
+                        results,
+                        prevention_triggers,
+                        ..
                     } => {
                         events.len() * std::mem::size_of::<DamageEvent>()
                             + results.gains.len() * std::mem::size_of::<LifeTriggerView>()
                             + results.excess_noncombat_recipients.len()
                                 * std::mem::size_of::<ObjectRef>()
+                            + prevention_trigger_bytes(prevention_triggers)
                     }
                     Work::Proliferate(b) => b.used.len() * std::mem::size_of::<(ObjectRef, u16)>(),
                     Work::Counters(b) => counter_bytes(b),
@@ -848,6 +929,8 @@ impl ReplacementState {
                             + b.damage_counters.len()
                                 * std::mem::size_of::<(ObjectRef, Player, u64)>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
+                            + prevention_trigger_bytes(&b.prevention_triggers)
+                            + b.prevented_for_tokens_bytes()
                             + b.used_preventions.len()
                                 * std::mem::size_of::<(ObjectRef, DamagePreventionKind)>()
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
@@ -1037,6 +1120,11 @@ fn counter_applies(spec: ReplacementSpec, p: &CounterPlacement) -> bool {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn modify_counter(spec: ReplacementSpec, p: &mut CounterPlacement) {
+    if spec == ReplacementSpec::Compleated {
+        p.amount.loyalty = p.amount.loyalty.saturating_sub(u64::from(p.phyrexian_life));
+        return;
+    }
+
     let (kind, factor, add) = match spec {
         ReplacementSpec::Counters {
             kind, factor, add, ..
@@ -1112,7 +1200,23 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
             }
         }
     }
-    // The counter replacement variants above affect a general set of
+    // Compleated is the entering permanent's own replacement effect. CR 616.1
+    // lets its controller choose the order with external counter effects.
+    if p.phyrexian_life != 0 && p.amount.loyalty > 0 {
+        for (index, spec) in p.card.replacement_effects().iter().enumerate() {
+            let ability = u16::try_from(index).expect("immutable replacement index");
+            if *spec == ReplacementSpec::Compleated
+                && !used.contains(&CounterReplacementId::Printed(p.object, ability))
+            {
+                out.push(CounterReplacement::Printed(ReplacementEffectView {
+                    source: p.object,
+                    source_card: p.card,
+                    ability,
+                }));
+            }
+        }
+    }
+    // The other printed counter replacement variants affect a general set of
     // permanents. Under CR 614.12 they cannot apply from the incoming
     // permanent itself; self-only entry effects are handled by the entry plan.
     if p.kind & 1 != 0
@@ -1302,6 +1406,24 @@ impl Game {
         player: Player,
         kind: crate::cards::PlayerCounterKind,
     ) -> bool {
+        self.turn_poison_prohibition_applies(player, kind)
+            || self.player_counters_prohibited_by_static_ability(player, kind)
+    }
+
+    fn turn_poison_prohibition_applies(
+        &self,
+        player: Player,
+        kind: crate::cards::PlayerCounterKind,
+    ) -> bool {
+        kind == crate::cards::PlayerCounterKind::Poison
+            && self.state.players[player.index()].poison_counters_prohibited_until_cleanup
+    }
+
+    fn player_counters_prohibited_by_static_ability(
+        &self,
+        player: Player,
+        kind: crate::cards::PlayerCounterKind,
+    ) -> bool {
         let world = self.characteristic_query();
         self.state.static_sources.iter().any(|&id| {
             let source = &self.state.objects[id as usize];
@@ -1346,6 +1468,10 @@ impl Game {
                         object.controller == placed_by
                             && ability_world::CharacteristicWorld::value(&world, condition, id) != 0
                     }
+                    ReplacementSpec::FirstPoisonCountersToController => {
+                        player == object.controller
+                            && kind == crate::cards::PlayerCounterKind::Poison
+                    }
                     _ => player_counter_rule_matches(
                         spec,
                         object.controller,
@@ -1372,6 +1498,29 @@ impl Game {
             }
         }
         out
+    }
+
+    fn apply_player_counter_replacement(
+        &mut self,
+        batch: &mut CounterBatch,
+        choice: ReplacementEffectView,
+    ) {
+        let event = batch.player_events.event_mut(batch.next_player);
+        let spec = choice.source_card.replacement_effects()[choice.ability as usize];
+        if spec == ReplacementSpec::FirstPoisonCountersToController {
+            self.state.players[event.player.index()].poison_counters_prohibited_until_cleanup =
+                true;
+            event.applied_poison_limit = true;
+            event.amount = 1;
+        } else {
+            event.amount = modified_player_counters(spec, event.amount);
+        }
+        let id = event.id;
+        assert!(
+            batch
+                .player_events
+                .mark_external(id, (choice.source, choice.ability))
+        );
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1673,8 +1822,10 @@ impl Game {
                             && event.source.controller == object.controller
                             && self.entered_this_turn(event.source.reference)
                     }
-                    ReplacementSpec::DoubleOpponentDamage => {
-                        event.source.controller == object.controller
+                    ReplacementSpec::DoubleOpponentDamage
+                    | ReplacementSpec::DoubleOpponentNoncombatDamage => {
+                        (matches!(spec, ReplacementSpec::DoubleOpponentDamage) || !event.combat)
+                            && event.source.controller == object.controller
                             && self.damage_recipient_controller(event) != object.controller
                     }
                     ReplacementSpec::ConditionalDoubleControlledNoncombatDamage { condition } => {
@@ -1746,7 +1897,8 @@ impl Game {
                     | ReplacementSpec::HealPreviousDamageToSelf => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source)
                     }
-                    ReplacementSpec::PreventAllDamageToSelf => {
+                    ReplacementSpec::PreventAllDamageToSelf
+                    | ReplacementSpec::PreventSelfDamageWithReflexive { .. } => {
                         self.damage_prevention_allowed(event)
                             && matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source)
                     }
@@ -1953,6 +2105,11 @@ impl Game {
             if keywords.contains(Keywords::PROTECTION_COLORLESS) && event.source.facts.colors == 0 {
                 add(DamagePreventionKind::ProtectionColorless);
             }
+            if keywords.contains(Keywords::PROTECTION_MULTICOLORED)
+                && event.source.facts.colors.count_ones() > 1
+            {
+                add(DamagePreventionKind::ProtectionMulticolored);
+            }
             if keywords.contains(Keywords::PROTECTION_OPPONENTS)
                 && self.state.objects[id as usize].controller != event.source.controller
             {
@@ -1990,7 +2147,7 @@ impl Game {
             .then_some(recipient.card)
     }
 
-    fn modify_damage(&self, choice: ReplacementEffectView, batch: &mut DamageBatch) {
+    fn modify_damage(&mut self, choice: ReplacementEffectView, batch: &mut DamageBatch) {
         let event = &mut batch.events[batch.next];
         match choice.source_card.replacement_effects()[usize::from(choice.ability)] {
             ReplacementSpec::DoubleControlledChosenTypeDamage
@@ -1998,6 +2155,7 @@ impl Game {
             | ReplacementSpec::DoubleCreatureDamage
             | ReplacementSpec::DoubleEnteredCreatureDamage
             | ReplacementSpec::DoubleOpponentDamage
+            | ReplacementSpec::DoubleOpponentNoncombatDamage
             | ReplacementSpec::ConditionalDoubleControlledNoncombatDamage { .. }
             | ReplacementSpec::DoubleEquippedDamage => Self::double_damage(event),
             ReplacementSpec::MultiplyControlledDamage(factor) => {
@@ -2069,9 +2227,79 @@ impl Game {
                     event.amount = 0;
                 }
             }
+            ReplacementSpec::PreventSelfDamageWithReflexive { ability } => {
+                let prevented = u128::try_from(std::mem::take(&mut event.amount))
+                    .expect("positive preventable damage");
+                self.capture_prevention_trigger(
+                    choice,
+                    ability,
+                    prevented,
+                    &mut batch.prevention_triggers,
+                );
+            }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
             | ReplacementSpec::PreventAllDamageToSelf => event.amount = 0,
             _ => unreachable!(),
+        }
+    }
+
+    fn capture_prevention_trigger(
+        &mut self,
+        effect: ReplacementEffectView,
+        ability: u16,
+        prevented: u128,
+        receipts: &mut Option<SharedVec<DamagePreventionReceipt>>,
+    ) {
+        let receipts = receipts.get_or_insert_with(Default::default);
+        if let Some(receipt) = receipts.iter_mut().find(|receipt| receipt.effect == effect) {
+            // CR 615.13: one occurrence per effect for the simultaneous damage it prevented.
+            let event = receipt
+                .packet
+                .event_object
+                .as_mut()
+                .expect("prevention event");
+            let EventObjectFacts::DamagePrevented { amount } = &mut event.facts else {
+                unreachable!("prevention receipt owns the prevented total");
+            };
+            *amount = amount
+                .checked_add(prevented)
+                .capacity("prevented damage amount exhausted");
+            return;
+        }
+
+        let source = self.object_view(effect.source.card);
+        let ability = usize::from(ability);
+        assert_eq!(
+            source.card.triggers()[ability].condition,
+            TriggerCondition::Reflexive
+        );
+        assert!(self.queue_trigger(&source, ability));
+        let mut packet = self
+            .state
+            .pending_triggers
+            .pop()
+            .expect("queued reflexive trigger");
+        // CR 603.12: this new reflexive ability is not a triggered ability the
+        // permanent has, so abilities that add triggers from it do not apply.
+        packet.additional_triggers = 0;
+        packet.set_event_object(EventObjectView {
+            object: effect.source,
+            facts: EventObjectFacts::DamagePrevented { amount: prevented },
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
+        });
+        receipts.push(DamagePreventionReceipt { effect, packet });
+    }
+
+    fn queue_damage_prevention_triggers(
+        &mut self,
+        receipts: Option<SharedVec<DamagePreventionReceipt>>,
+    ) {
+        if let Some(receipts) = receipts {
+            self.state
+                .pending_triggers
+                .extend(receipts.into_iter().map(|receipt| receipt.packet));
         }
     }
     fn add_damage(event: &mut DamageEvent, amount: u64) {
@@ -2086,7 +2314,7 @@ impl Game {
             .checked_mul(2)
             .capacity("damage replacement quantity exhausted");
     }
-    fn apply_damage_replacement(&self, choice: DamageReplacement, batch: &mut DamageBatch) {
+    fn apply_damage_replacement(&mut self, choice: DamageReplacement, batch: &mut DamageBatch) {
         let original_target = batch.events[batch.next].target;
         match choice {
             DamageReplacement::Printed(effect) => self.modify_damage(effect, batch),
@@ -2103,7 +2331,11 @@ impl Game {
         batch.ordered_event |= batch.events[batch.next].target != original_target;
         batch.used.push(choice.id());
     }
-    fn apply_chosen_damage_replacement(&self, id: DamageReplacementId, batch: &mut DamageBatch) {
+    fn apply_chosen_damage_replacement(
+        &mut self,
+        id: DamageReplacementId,
+        batch: &mut DamageBatch,
+    ) {
         let choice = self
             .damage_replacements(&batch.events[batch.next], &batch.used)
             .into_iter()
@@ -2171,6 +2403,8 @@ impl Game {
             heals: Vec::new(),
             damage_counters: Vec::new(),
             damage_mills: Vec::new(),
+            prevention_triggers: None,
+            prevented_for_tokens: None,
             used_preventions: Vec::new(),
             ordered_event: false,
             next: 0,
@@ -2203,6 +2437,7 @@ impl Game {
         &mut self,
         mut placements: Vec<CounterPlacement>,
         player_counters: [[u64; 5]; 2],
+        player_placed_by: Option<Player>,
         proliferated: Option<Player>,
         completion: Option<Box<CounterCompletion>>,
         mode: ResumeMode,
@@ -2272,11 +2507,13 @@ impl Game {
             self.materialize_face_up(object);
         }
         // Commit the complete world before any placement observer sees it.
+        let mut player_placements = [0u128; 2];
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
-                if !self.player_counters_prohibited(player, kind) {
-                    self.state.players[player.index()]
-                        .add_player_counter(kind, player_counters[player.index()][kind.index()]);
+                let amount = player_counters[player.index()][kind.index()];
+                if amount > 0 && !self.player_counters_prohibited_by_static_ability(player, kind) {
+                    self.state.players[player.index()].add_player_counter(kind, amount);
+                    player_placements[player.index()] += u128::from(amount);
                 }
             }
         }
@@ -2330,11 +2567,23 @@ impl Game {
                 }
             }
         }
+        let mut player_placements_iter = [self.state.active, self.state.active.other()]
+            .into_iter()
+            .filter_map(|player| {
+                let amount = player_placements[player.index()];
+                (amount != 0).then_some(CounterPlacementView {
+                    recipient: CounterRecipient::Player(player),
+                    placed_by: player_placed_by.unwrap_or(player),
+                    amount,
+                })
+            });
+        let player_placements = [player_placements_iter.next(), player_placements_iter.next()];
         self.counter_batch_added(
             placements
                 .iter()
                 .filter(|p| p.entry_index.is_none())
                 .map(|p| (p.object, &p.amount, p.placed_by)),
+            player_placements,
         );
         for (object, before) in lore {
             self.lore_counters_added(object, before);
@@ -2397,6 +2646,7 @@ impl Game {
                     power: self.stats(object.card).power,
                     effect: true,
                     entry_index: None,
+                    phyrexian_life: 0,
                     private: false,
                 })
             })
@@ -2450,10 +2700,11 @@ impl Game {
         }
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
-                if self.player_counters_prohibited(player, kind)
-                    && !self_effects
-                        .iter()
-                        .any(|effect| effect.player == player && effect.kind == kind)
+                if self.turn_poison_prohibition_applies(player, kind)
+                    || (self.player_counters_prohibited_by_static_ability(player, kind)
+                        && !self_effects
+                            .iter()
+                            .any(|effect| effect.player == player && effect.kind == kind))
                 {
                     player_counters[player.index()][kind.index()] = 0;
                 }
@@ -2493,6 +2744,7 @@ impl Game {
             self.commit_counter_placements(
                 placements,
                 player_counters,
+                player_placed_by,
                 proliferated,
                 completion,
                 mode,
@@ -2569,6 +2821,7 @@ impl Game {
             amount: Counters::of(kind, amount),
             effect: true,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         };
         self.stage_counter_placements_inner(
@@ -2661,9 +2914,44 @@ impl Game {
             amount: Counters::of(kind, amount),
             effect: false,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         };
         self.stage_counter_placements(vec![placement], ResumeMode::ActivationCosts);
+    }
+    /// Toxic applies once per source and recipient in one combat damage step.
+    /// Combine those quantities into one poison counter event per recipient
+    /// before applying the player's counter replacements.
+    fn toxic_combat_counters(
+        &self,
+        events: &[DamageEvent],
+    ) -> player_counter_events::PlayerCounterEvents {
+        let mut seen = std::collections::BTreeSet::new();
+        let mut totals = [0u64; 2];
+        for event in events {
+            let Target::Player(player) = event.target else {
+                continue;
+            };
+            if event.combat
+                && event.amount > 0
+                && event.source.facts.toxic != 0
+                && seen.insert((player, event.source.reference))
+            {
+                // In ordinary combat only the attacking player assigns combat damage to a player.
+                assert_eq!(event.source.controller, self.state.active);
+                totals[player.index()] = totals[player.index()]
+                    .checked_add(event.source.facts.toxic)
+                    .capacity("toxic combat counter total exhausted");
+            }
+        }
+        let mut counters = player_counter_events::PlayerCounterEvents::default();
+        for player in [self.state.active, self.state.active.other()] {
+            let amount = totals[player.index()];
+            if amount != 0 {
+                counters.push(player, PlayerCounterKind::Poison, amount, 0);
+            }
+        }
+        counters
     }
     fn wither_damage_counters(&self, events: &[DamageEvent]) -> Vec<CounterPlacement> {
         events
@@ -2698,6 +2986,7 @@ impl Game {
                     // comes from a spell or ability effect (CR614.16).
                     effect: !event.combat,
                     entry_index: None,
+                    phyrexian_life: 0,
                     private: false,
                 };
                 (!placement_prohibited(self, &placement)).then_some(placement)
@@ -2748,6 +3037,7 @@ impl Game {
             amount: Counters::of(CounterKind::MinusOne, u64::from(amount)),
             effect: false,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         };
         self.stage_counter_placements(vec![placement], ResumeMode::CastCosts);
@@ -2888,6 +3178,7 @@ impl Game {
                     amount,
                     effect: true,
                     entry_index: None,
+                    phyrexian_life: 0,
                     private: false,
                 })
             })
@@ -3105,11 +3396,10 @@ impl Game {
                 false,
             );
             self.self_counters_added(object, kind, amount, placed_by);
-            self.counter_batch_added(std::iter::once((
-                object,
-                &Counters::of(kind, amount),
-                placed_by,
-            )));
+            self.counter_batch_added(
+                std::iter::once((object, &Counters::of(kind, amount), placed_by)),
+                [None; 2],
+            );
             if kind == CounterKind::Lore {
                 self.lore_counters_added(self.object_ref(id), before);
             }
@@ -3613,20 +3903,8 @@ impl Game {
             return;
         }
 
-        let batch = TokenBatch {
-            first_this_turn: Some(first_this_turn),
-            optional: None,
-            recipes: Vec::new(),
-            player,
-            groups: vec![TokenGroupView {
-                token,
-                amount,
-                tapped,
-            }],
-            effect: true,
-            used: Vec::new(),
-            completion,
-        };
+        let mut batch = TokenBatch::fixed(player, token, amount, tapped, completion);
+        batch.first_this_turn = Some(first_this_turn);
         if !entry_required
             && self.state.replacements.is_none()
             && matches!(batch.completion, TokenCompletion::None)
@@ -3844,8 +4122,10 @@ impl Game {
                         events,
                         remembering,
                         results,
+                        prevention_triggers,
                     }) => {
                         self.commit_unprevented_damage_batch(&events, remembering, &results);
+                        self.queue_damage_prevention_triggers(prevention_triggers);
                         continue;
                     }
                     Some(Work::Counters(batch)) => state.active = Some(Event::Counters(batch)),
@@ -4014,24 +4294,39 @@ impl Game {
                                 .work
                                 .push_front(Work::DamageCounters(batch.damage_counters));
                         }
+                        if let Some(receipts) = batch.prevented_for_tokens {
+                            for (id, amount) in receipts.into_iter().rev() {
+                                let (player, token) = self.consume_combat_prevention(id);
+                                state.work.push_front(Work::Tokens(TokenBatch::fixed(
+                                    player,
+                                    token,
+                                    amount,
+                                    false,
+                                    TokenCompletion::None,
+                                )));
+                            }
+                        }
                         let results = self.prepare_damage_results(&events);
                         let placements = self.wither_damage_counters(&events);
-                        if placements.is_empty() {
+                        let player_events = self.toxic_combat_counters(&events);
+                        if placements.is_empty() && player_events.events().is_empty() {
                             self.commit_unprevented_damage_batch(
                                 &events,
                                 batch.remembering,
                                 &results,
                             );
+                            self.queue_damage_prevention_triggers(batch.prevention_triggers);
                         } else {
                             state.work.push_front(Work::DamageResults {
                                 events,
                                 remembering: batch.remembering,
                                 results,
+                                prevention_triggers: batch.prevention_triggers,
                             });
                             state.work.push_front(Work::Counters(CounterBatch {
-                                player_events: Default::default(),
+                                player_events,
                                 self_effects: Vec::new(),
-                                player_placed_by: None,
+                                player_placed_by: Some(self.state.active),
                                 player_effect: [false; 2],
                                 next_player: 0,
                                 proliferated: None,
@@ -4080,7 +4375,16 @@ impl Game {
                 }
                 Event::Counters(batch) => {
                     if let Some((player, kind)) = current_player_counter(batch, self.state.active) {
-                        let amount = batch.player_events.events()[batch.next_player].amount;
+                        let event = &batch.player_events.events()[batch.next_player];
+                        let amount = event.amount;
+                        if !event.applied_poison_limit
+                            && self.turn_poison_prohibition_applies(player, kind)
+                        {
+                            batch.player_events.event_mut(batch.next_player).amount = 0;
+                            batch.next_player += 1;
+                            batch.used.clear();
+                            continue;
+                        }
                         let own: Vec<_> = batch
                             .self_effects
                             .iter()
@@ -4113,7 +4417,7 @@ impl Game {
                                 return true;
                             }
                         }
-                        if self.player_counters_prohibited(player, kind) {
+                        if self.player_counters_prohibited_by_static_ability(player, kind) {
                             batch.player_events.event_mut(batch.next_player).amount = 0;
                             batch.next_player += 1;
                             batch.used.clear();
@@ -4132,20 +4436,7 @@ impl Game {
                                 batch.next_player += 1;
                                 batch.used.clear();
                             }
-                            [only] => {
-                                batch.player_events.event_mut(batch.next_player).amount =
-                                    modified_player_counters(
-                                        only.source_card.replacement_effects()
-                                            [only.ability as usize],
-                                        amount,
-                                    );
-                                let id = batch.player_events.events()[batch.next_player].id;
-                                assert!(
-                                    batch
-                                        .player_events
-                                        .mark_external(id, (only.source, only.ability))
-                                );
-                            }
+                            [only] => self.apply_player_counter_replacement(batch, *only),
                             _ => {
                                 self.state.pending = Pending::Replacement { player };
                                 self.state.replacements = Some(state);
@@ -4162,6 +4453,7 @@ impl Game {
                         self.commit_counter_placements(
                             batch.placements,
                             totals,
+                            batch.player_placed_by,
                             batch.proliferated,
                             batch.completion,
                             state.mode,
@@ -4310,6 +4602,7 @@ impl Game {
                                     batch.completion,
                                     TokenCompletion::CounterOtherWizards
                                         | TokenCompletion::Suspect
+                                        | TokenCompletion::RememberEntrants
                                         | TokenCompletion::RecordCreatedAura
                                         | TokenCompletion::AttackThisCombat
                                         | TokenCompletion::AnimateNoncreatures(_)
@@ -4408,6 +4701,11 @@ impl Game {
                 self.on_battlefield(object.card) && self.object_ref(object.card) == *object
             })
             .collect();
+        if matches!(completion, TokenCompletion::RememberEntrants) {
+            self.state.resolving.as_mut().unwrap().remembered_objects =
+                (!created.is_empty()).then(|| created.into());
+            return;
+        }
         if matches!(completion, TokenCompletion::Suspect) {
             for object in created {
                 self.set_suspected(object, true);
@@ -4743,12 +5041,7 @@ impl Game {
                     .into_iter()
                     .find(|c| c.source == source && c.ability == ability)
                     .unwrap();
-                batch.player_events.event_mut(batch.next_player).amount = modified_player_counters(
-                    choice.source_card.replacement_effects()[ability as usize],
-                    amount,
-                );
-                let id = batch.player_events.events()[batch.next_player].id;
-                assert!(batch.player_events.mark_external(id, (source, ability)));
+                self.apply_player_counter_replacement(batch, choice);
             }
             Event::Counters(batch) => {
                 self.apply_counter_replacement(
@@ -4843,8 +5136,26 @@ impl Game {
         } else {
             let event = &mut batch.events[batch.next];
             if self.damage_prevention_allowed(event) {
-                if let DamagePreventionKind::ChosenSource(id) = choice.kind {
-                    self.consume_source_prevention(id, event);
+                match choice.kind {
+                    DamagePreventionKind::ChosenSource(id) => {
+                        self.consume_source_prevention(id, event)
+                    }
+                    DamagePreventionKind::CombatSourceForTokens(id) => {
+                        let amount = u128::try_from(event.amount).expect("positive damage packet");
+                        let receipts = batch
+                            .prevented_for_tokens
+                            .get_or_insert_with(Default::default);
+                        if let Some((_, total)) =
+                            receipts.iter_mut().find(|(shield, _)| *shield == id)
+                        {
+                            *total = total
+                                .checked_add(amount)
+                                .capacity("prevented damage quantity exhausted");
+                        } else {
+                            receipts.push((id, amount));
+                        }
+                    }
+                    _ => (),
                 }
                 event.amount = 0;
             }

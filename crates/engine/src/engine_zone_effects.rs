@@ -269,11 +269,11 @@ impl Game {
             .objects
             .iter()
             .enumerate()
-            .filter(|(_, o)| {
+            .filter(|(id, o)| {
                 o.zone == Zone::Graveyard
                     && o.owner == item.controller
                     && o.is_card()
-                    && o.card.kind_mask() & kinds != 0
+                    && self.object_kinds(*id as CardId, o) & kinds != 0
                     && u128::from(o.card.fixed_mana_value()) == value
             })
             .map(|(id, _)| self.entry_move(id as CardId, Zone::Battlefield, false))
@@ -293,20 +293,21 @@ impl Game {
             .objects
             .iter()
             .enumerate()
-            .filter_map(|(id, object)| {
-                let kinds = object.card.kind_mask();
-                (object.zone == Zone::Graveyard
+            .filter(|(id, object)| {
+                object.zone == Zone::Graveyard
                     && object.owner == item.controller
                     && object.is_card()
-                    && kinds & required_kinds != 0
-                    && kinds & excluded_kinds == 0
+                    && {
+                        let kinds = self.object_kinds(*id as CardId, object);
+                        kinds & required_kinds != 0 && kinds & excluded_kinds == 0
+                    }
                     && maximum_mana_value
-                        .is_none_or(|maximum| object.card.fixed_mana_value() <= maximum))
-                .then(|| {
-                    let mut movement = self.entry_move(id as CardId, Zone::Battlefield, tapped);
-                    movement.controller = item.controller;
-                    movement
-                })
+                        .is_none_or(|maximum| object.card.fixed_mana_value() <= maximum)
+            })
+            .map(|(id, _)| {
+                let mut movement = self.entry_move(id as CardId, Zone::Battlefield, tapped);
+                movement.controller = item.controller;
+                movement
             })
             .collect();
         self.stage_entries(moves, None);

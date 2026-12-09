@@ -297,6 +297,7 @@ impl Game {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::ControlledCombatDamageCohort(_)
+                                | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
                         )
                     })
             })
@@ -323,15 +324,18 @@ impl Game {
         for id in observers {
             let source = self.object_view(id);
             for (index, ability) in source.trigger_templates() {
-                let TriggerCondition::ControlledCombatDamageCohort(subtype) =
-                    ability.condition.event()
-                else {
-                    continue;
+                let subtype = match ability.condition.event() {
+                    TriggerCondition::ControlledCombatDamageCohort(subtype) => Some(subtype),
+                    TriggerCondition::ControlledCreatureCombatDamagePlayerCohort => None,
+                    _ => continue,
                 };
                 let mut cohorts = std::collections::BTreeMap::<_, (u128, Vec<_>)>::new();
                 for &(recipient, event) in &hits {
                     if event.source.controller == source.controller
-                        && event.source.facts.has_subtype(subtype)
+                        && subtype.map_or(
+                            matches!(recipient, CombatDamageRecipient::Player(_)),
+                            |subtype| event.source.facts.has_subtype(subtype),
+                        )
                     {
                         let (amount, contributors) = cohorts.entry(recipient).or_default();
                         *amount = amount

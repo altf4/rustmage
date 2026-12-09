@@ -1,0 +1,29 @@
+{
+  "name": "Ichorplate Golem",
+  "catalogue_id": 6516,
+  "oracle_id": "2feca0cd-6bd3-4e19-8cfd-81d7bd1118ee",
+  "facts_sha256": "929a4f337a22e124bf382e800f58a5c095233989d84dcb65c34325aa74541cec",
+  "physical_metadata_sha256": "81035e9e998b0ad97f513cb6571e90b8a6927c307fb1332617fec1692aec3c1b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IchorplateGolem.java",
+  "java_sha256": "cf57cfe61ca35c4aea19172f7039c973947a00ab83cece82f2074f0f989eda1f",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersTargetEffect.java",
+      "sha256": "18b3e30b6245d685aa6e3915025590aa64647ce760831f93bffaa5129181c8a0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    }
+  ]
+}

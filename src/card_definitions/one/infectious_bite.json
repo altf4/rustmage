@@ -1,0 +1,28 @@
+{
+  "name": "Infectious Bite",
+  "catalogue_id": 6521,
+  "oracle_id": "7b740cd6-e07d-4273-8a7f-e084bdaf0f1c",
+  "facts_sha256": "96a24a1148103318fe499966f0ac1584b48fb0762b29a38907f4da5f59037785",
+  "physical_metadata_sha256": "4b6ae8e40e4f74e08c6c1faa10ce4cf6826a0143ac0f933cd60af4591029ce35",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/InfectiousBite.java",
+  "java_sha256": "d96b45d9f3265338e4b960aded6c80e1481b034a57ea049fbd88853ca61f4bcc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageWithPowerFromOneToAnotherTargetEffect.java",
+      "sha256": "cbe6b025fef2b13a46fcdddb02a0342eecd99af9db39d292c22b1f942d2729a3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersPlayersEffect.java",
+      "sha256": "19bec394a38bb292483813cbab76d3769454aeeadb1cfa7ecd6643ee09f5907e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ]
+}

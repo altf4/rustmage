@@ -1,0 +1,28 @@
+{
+  "name": "Cephalopod Sentry",
+  "catalogue_id": 6456,
+  "oracle_id": "e8270c29-1887-4d3f-b70f-6b79ada8fe47",
+  "facts_sha256": "032351c83c877e8ac0655ef28e590407ba11eb346a269cf38fb51949004630bb",
+  "physical_metadata_sha256": "32e89be22e229ddb954515b3c5b07bc25d07ba47913cbf92ec2e683a529b79f7",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CephalopodSentry.java",
+  "java_sha256": "f2317de9d9785fad53eefd0ecfdec2892a67d8b430b204484841120d0d524227",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/ArtifactYouControlCount.java",
+      "sha256": "92087ef848245fb2f446712fb82cfc54bd7d12bf00b8babd522e4ba655a52a6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/SetBasePowerSourceEffect.java",
+      "sha256": "07d7b0ba8fdb6f3e6eeb405c2768a37677e7fded311795af1425dc2bfdb9bbd1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    }
+  ]
+}

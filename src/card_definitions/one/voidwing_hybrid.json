@@ -1,0 +1,33 @@
+{
+  "name": "Voidwing Hybrid",
+  "catalogue_id": 6664,
+  "oracle_id": "0dab592c-a230-408d-a383-044e561dbe5d",
+  "facts_sha256": "d1e90fc1580d6d3ee3bb14165d0a54bf628e6ad04e87edf00bc082e7d9aa063d",
+  "physical_metadata_sha256": "7e175b657775ff0398b3ab19217ece1d75fac4ecf5a6fd0bcfa04601daaec9dc",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VoidwingHybrid.java",
+  "java_sha256": "180727d31edbd4f649e03dc186531b72e5f7809b9b2ab97f650030edd81faa78",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ProliferatedControllerTriggeredAbility.java",
+      "sha256": "be2c9daf15fecf2a2b27e80d3566ff53d04b2899d610400b32446a265ac19f1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnSourceFromGraveyardToHandEffect.java",
+      "sha256": "36a1255bbe73cc6e97976aa6749cbc9c458b58b2fa3541010a79722ca4e78e70"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ToxicAbility.java",
+      "sha256": "c992f4c87fa65f6aef37315c5199104ae5b5d1929fff8a28ad3e5f95732562bd"
+    }
+  ]
+}

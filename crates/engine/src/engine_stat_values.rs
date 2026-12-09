@@ -168,6 +168,18 @@ impl Game {
                     .turn_facts
                     .artifact_entered,
             ),
+            StatValue::ArtifactEntriesThisTurn => {
+                i128::from(world.zone_change_turn_history().artifact_entries[owner.index()])
+            }
+            StatValue::NamedCounterRemovedOrPermanentSentToGraveyard(kind) => {
+                let history = world.zone_change_turn_history();
+                i128::from(
+                    (history.removed_named_counters[owner.index()]
+                        | history.graveyard_permanent_named_counters)
+                        & kind.history_bit()
+                        != 0,
+                )
+            }
             StatValue::SourceEnteredUnderYourControlThisTurn => {
                 i128::from(world.entry_controller_this_turn(source) == Some(owner))
             }
@@ -208,17 +220,18 @@ impl Game {
                 .count()
                 as i128,
             StatValue::ControlledCreaturesWithCounter(kind)
-            | StatValue::ControlledLandsWithCounter(kind) => {
-                let required = if matches!(value, StatValue::ControlledLandsWithCounter(_)) {
-                    2
-                } else {
-                    1
+            | StatValue::ControlledLandsWithCounter(kind)
+            | StatValue::ControlledPermanentsWithCounter(kind) => {
+                let required = match value {
+                    StatValue::ControlledCreaturesWithCounter(_) => 1,
+                    StatValue::ControlledLandsWithCounter(_) => 2,
+                    _ => 0,
                 };
                 objects()
                     .filter(|&(id, object)| {
                         object.zone == Zone::Battlefield
                             && object.controller == owner
-                            && kinds(id, object) & required != 0
+                            && (required == 0 || kinds(id, object) & required != 0)
                             && counter_count(id, kind) > 0
                     })
                     .count() as i128
@@ -497,6 +510,15 @@ impl Game {
                     card.zone == Zone::Graveyard && card.owner == owner && card.is_card()
                 })
                 .count() as i128,
+            StatValue::LargestGraveyard => {
+                let mut counts = [0i128; 2];
+                for (_, card) in objects() {
+                    if card.zone == Zone::Graveyard && card.is_card() {
+                        counts[card.owner.index()] += 1;
+                    }
+                }
+                counts[0].max(counts[1])
+            }
             StatValue::GraveyardInstantSorceryAdventure => {
                 adventure::graveyard_instant_sorcery_adventure_count(
                     owner,
@@ -664,6 +686,9 @@ impl Game {
             }
             StatValue::PermanentsSacrificedThisTurn => {
                 i128::from(self.state.players[owner.index()].permanents_sacrificed_this_turn)
+            }
+            StatValue::OpponentPoisonCounters => {
+                i128::from(self.state.players[owner.other().index()].poison_counters)
             }
             StatValue::SpellsCastThisTurn => {
                 i128::from(self.state.players[owner.index()].spells_cast_this_turn)
@@ -871,6 +896,22 @@ impl Game {
                 values.dedup();
                 values.len() as i128
             }
+            StatValue::DistinctBasicOrTypedLandNames(types) => {
+                let mut names: Vec<_> = objects()
+                    .filter(|&(id, land)| {
+                        land.zone == Zone::Battlefield
+                            && land.controller == owner
+                            && kinds(id, land) & 2 != 0
+                            && (land.card.is_basic_land()
+                                || types.iter().any(|kind| subtypes(id).has(land.card, kind)))
+                    })
+                    .map(|(id, _)| crate::card_names::comparison_key(names(id)))
+                    .filter(|name| !name.is_empty())
+                    .collect();
+                names.sort_unstable();
+                names.dedup();
+                names.len() as i128
+            }
             StatValue::DistinctNames(filter) => {
                 let mut names: Vec<_> = objects()
                     .filter(|&(id, o)| {
@@ -941,7 +982,7 @@ impl Game {
                 .count_ones() as i128,
             StatValue::GraveyardCardTypes => objects()
                 .filter(|(_, o)| o.zone == Zone::Graveyard && o.is_card())
-                .fold(0u16, |mask, (_, o)| mask | o.card.kind_mask())
+                .fold(0u16, |mask, (id, o)| mask | kinds(id, o))
                 .count_ones() as i128,
             StatValue::GroupsOf { value, size } => {
                 self.stat_value_with(
@@ -1140,6 +1181,7 @@ impl Game {
             }
             AmountValue::PaidSourceCounterQuantity(_)
             | AmountValue::TargetPlayerHandSize
+            | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::TargetPlayerCreatureCount
@@ -1148,6 +1190,7 @@ impl Game {
             | AmountValue::MilledCreatures
             | AmountValue::MilledSubtypeCount(_)
             | AmountValue::MovedCount
+            | AmountValue::MovedCountShortfall(_)
             | AmountValue::CapturedEntryResultCount
             | AmountValue::RememberedCount
             | AmountValue::RememberedExileManaValue
@@ -1189,6 +1232,7 @@ impl Game {
             | AmountValue::DiscardEventAmount
             | AmountValue::DiscardedCardManaValue
             | AmountValue::DamageEventAmount
+            | AmountValue::PreventedDamageAmount
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount
             | AmountValue::ManaAbilityOutput

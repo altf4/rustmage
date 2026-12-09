@@ -1,0 +1,53 @@
+{
+  "name": "Kaito, Dancing Shadow",
+  "catalogue_id": 6527,
+  "oracle_id": "17fd42f6-f388-4ffc-8fec-ca9ada2506ee",
+  "facts_sha256": "947f8bec7e0fb31762a00cdb96ef505658350850ef35d2b5df9d6e90473368c4",
+  "physical_metadata_sha256": "e90b35ea913c73cafa015a757bd831e29b5ef340290ba5c8cf8cffff7cbb5296",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KaitoDancingShadow.java",
+  "java_sha256": "3e285fdafd5fb9fc4007f9b3226c469fc3fca8e5bc16797c85ebf7bed42fa6ec",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/LoyaltyAbility.java",
+      "sha256": "9e648c878fd77eaa324aa746254377711cf4929573ed960055ee57f342b9ce79"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/OneOrMoreCombatDamagePlayerTriggeredAbility.java",
+      "sha256": "bd049af604d636cbafb61dcbb6ef46b80207734f4f606bc6c902f017ada0a2e1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/DamagedPlayerThisCombatWatcher.java",
+      "sha256": "8ca4eee7d72952a34d3ea89408adf35a3f69ccc7d048cd90456e719a2ca2144b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantAttackTargetEffect.java",
+      "sha256": "745af4db8a76dd55650f772f7ae70c05999db2fa3ebbfd6be782513515943c12"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBlockTargetEffect.java",
+      "sha256": "a8b1a9a047746f0ea70d42f8847828d3334cfe9c33dfb6af870717e1aec0ae5f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/DroneToken.java",
+      "sha256": "dec56ec0f86139e4276b73d8b3b602dc38115dbfc2b1e5642f314366479db65b"
+    }
+  ]
+}

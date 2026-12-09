@@ -288,6 +288,7 @@ impl EntryProjection {
                             | F::OtherCreaturesFood(_)
                             | F::ControlledLandsAllBasicTypes
                             | F::ControlledNontokenArtifactsAreLands
+                            | F::ControlledNonlandPermanentsAreArtifacts
                             | F::NonbasicLandTypeWhileCounter { .. }
                             | F::ControlledNonlandAllColors
                     )
@@ -570,6 +571,9 @@ impl FundingState<'_> {
             }
             StepGuard::AttachedControllerTurn => {
                 steps::attached_controller_turn(self, source, self.active)
+            }
+            StepGuard::AttachedCreatureHasToxic => {
+                steps::attached_creature_has_toxic(self, source, movement.attachment)
             }
             StepGuard::OtherControlledCreatureWithAttachedSubtype(subtype) => {
                 steps::other_controlled_creature_with_attached_subtype(
@@ -1084,6 +1088,7 @@ impl FundingState<'_> {
         let initial = initial || actual.is_some_and(|batch| batch.copying);
         let actual = actual.filter(|batch| !batch.copying);
         for movement in &mut moves {
+            movement.apply_entry_prohibitions(self);
             movement.refresh_printed_land_abilities(self, |m| {
                 self.preview_entry_view(&m.replacement_preview())
             });
@@ -1704,6 +1709,7 @@ impl FundingState<'_> {
                         amount: m.counters.clone(),
                         effect: true,
                         entry_index: Some(index),
+                        phyrexian_life: m.intrinsic_entry_phyrexian_life(),
                         private: false,
                     },
                     Vec::new(),
@@ -1886,7 +1892,7 @@ impl FundingState<'_> {
             o.growth = Stats::default();
             o.counters = m.counters.hot();
             o.used_abilities = 0;
-            o.loyalty_activated_this_turn = false;
+            o.loyalty_usage = LoyaltyUsage::UNUSED;
             o.class_level = 1;
             o.damage = 0;
             o.damaged_this_turn = false;
@@ -2362,6 +2368,10 @@ impl FundingState<'_> {
                 .expect("projected battlefield entry");
             entry.controller = controller;
             entry.creature_types = creature_types;
+            if kinds & 16 != 0 {
+                next.zone_change_turn_history
+                    .record_artifact_entry(controller, 1);
+            }
             if kinds & 2 != 0 {
                 let count = &mut projection.lands_entered[controller.index()];
                 *count = count
@@ -2465,6 +2475,7 @@ impl FundingState<'_> {
             power: self.power(object.card),
             effect: true,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         };
         // All replacement choices use the same completed entry world; earlier
@@ -2805,6 +2816,7 @@ impl<'g> FundingState<'g> {
             power: self.power(object.card),
             effect,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         };
         replacements::counter_outcomes(
@@ -2887,6 +2899,13 @@ impl<'g> FundingState<'g> {
         });
         let source_counter_cost =
             definition.and_then(|(definition, index)| definition.activation_put_counter(index));
+        let needs_sacrifice_value = step
+            .output
+            .as_ref()
+            .is_some_and(|output| matches!(output.recipe, ManaProduction::SacrificeManaValue(_)));
+        if needs_sacrifice_value && step.external.is_none() {
+            return false;
+        }
         let counter_followup = definition.and_then(|(definition, index)| {
             let followup = definition.activation(index).mana_counter_followup()?;
             let source = step.output.as_ref().map_or_else(
@@ -3006,7 +3025,15 @@ impl<'g> FundingState<'g> {
                     reference,
                     departed.then_some(destination),
                     external,
-                    &mut |world| {
+                    needs_sacrifice_value,
+                    &mut |world, sacrifice_value| {
+                        let bound_step = sacrifice_value.map(|value| {
+                            let mut bound = step.clone();
+                            let output = bound.output.as_mut().expect("scaled mana output");
+                            output.recipe = output.recipe.with_sacrifice_mana_value(value);
+                            bound
+                        });
+                        let step = bound_step.as_ref().unwrap_or(step);
                         let bonus = bonus.with_event_effects(world, self.actor, tap_source);
                         world.visit_output(step, &bonus, counter_followup, goal, emit)
                     },
@@ -3019,14 +3046,15 @@ impl<'g> FundingState<'g> {
         source: ObjectRef,
         source_departure: Option<Zone>,
         external: Option<(&ExternalManaCost, AdditionalCost)>,
-        emit: &mut dyn FnMut(&Self) -> bool,
+        needs_sacrifice_value: bool,
+        emit: &mut dyn FnMut(&Self, Option<u64>) -> bool,
     ) -> bool {
         // Match pay_activation followed by pay_additional_cost. These are
         // ordered cost components; a source's departure can remove a replacement
         // or change control before the selected permanent's departure.
         let mut after_source = |world: &Self| {
             let Some((cost, spec)) = external else {
-                return emit(world);
+                return emit(world, None);
             };
             let objects = cost.selection.objects();
             if let Some(threshold) = evidence::threshold(spec) {
@@ -3036,7 +3064,9 @@ impl<'g> FundingState<'g> {
                     threshold,
                     objects,
                     cost.exact,
-                    &mut |objects| world.cost_departures(objects, Zone::Exile, emit),
+                    &mut |objects| {
+                        world.cost_departures(objects, Zone::Exile, &mut |world| emit(world, None))
+                    },
                 );
             }
             if objects
@@ -3058,13 +3088,21 @@ impl<'g> FundingState<'g> {
                         };
                         resource.object.tapped = true;
                     }
-                    emit(&next)
+                    emit(&next, None)
                 }
                 EffectChoiceKind::Sacrifice => {
-                    world.cost_departures(objects, Zone::Graveyard, emit)
+                    let value = if needs_sacrifice_value {
+                        let [object] = objects else {
+                            return false;
+                        };
+                        Some(CharacteristicWorld::mana_value(world, object.card))
+                    } else {
+                        None
+                    };
+                    world.cost_departures(objects, Zone::Graveyard, &mut |world| emit(world, value))
                 }
                 EffectChoiceKind::ExileGraveyard => {
-                    world.cost_departures(objects, Zone::Exile, emit)
+                    world.cost_departures(objects, Zone::Exile, &mut |world| emit(world, None))
                 }
                 _ => false,
             }

@@ -1,0 +1,34 @@
+{
+  "name": "Urabrask's Forge",
+  "catalogue_id": 6652,
+  "oracle_id": "7c4b2203-a937-4d91-8e39-2283fe686b45",
+  "facts_sha256": "f179adcb63ee264d70c0fbca0858de5e00971cfc42a9026c57af5e9a7301ba6e",
+  "physical_metadata_sha256": "62f225a66c487376ce400c98d6d55d319a56490ac990701d5c1a83d49f68b67e",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UrabrasksForge.java",
+  "java_sha256": "061c77c40f1f0f73cfeb82452adc7b1df1e48c24f80c6a0755161acda9c1f89d",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfCombatTriggeredAbility.java",
+      "sha256": "c8f16a3b46db04f428d1bebc9c1ee8171d14dc9879ff0f6f825a2b49909f2f41"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/delayed/AtTheBeginOfNextEndStepDelayedTriggeredAbility.java",
+      "sha256": "9f3272690e0ade9a48526bd13165b3015a71d8bbed9d86a997af960d5f3214a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PhyrexianHorrorRedToken.java",
+      "sha256": "07cd87e30760d6eda57bca81d385d89bb599498083e19cf8b6f89da7f263b2d7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeTargetEffect.java",
+      "sha256": "c45c32e2c47bd7f62480c732af33864bcac93ec246a9cf7e292dd32a2d10917c"
+    }
+  ]
+}

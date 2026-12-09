@@ -357,7 +357,31 @@ impl Game {
     }
 
     pub(super) fn attacks_each_combat(&self, id: CardId) -> bool {
-        self.attack_requirement_count::<1>(id) != 0
+        self.attack_requirement_count::<1>(id) != 0 || self.player_attack_requirement_count(id) != 0
+    }
+
+    pub(super) fn has_player_attack_requirements(&self) -> bool {
+        self.state.roles.as_ref().is_some_and(|roles| {
+            roles.source_linked_effects.iter().any(|row| {
+                row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                    && source_linked_effects::active(self, row)
+            })
+        })
+    }
+
+    fn player_attack_requirement_count(&self, id: CardId) -> usize {
+        let recipient = self.object_ref(id);
+        self.state.roles.as_ref().map_or(0, |roles| {
+            roles
+                .source_linked_effects
+                .iter()
+                .filter(|row| {
+                    row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                        && row.recipient == recipient
+                        && source_linked_effects::active(self, row)
+                })
+                .count()
+        })
     }
 
     fn attack_requirement_count<const LIMIT: usize>(&self, id: CardId) -> usize {
@@ -421,7 +445,18 @@ impl Game {
             })
             .take(LIMIT - found)
             .count();
-        found + printed
+        let found = found + printed;
+        if found == LIMIT {
+            return found;
+        }
+        let controller = self.state.objects[id as usize].controller;
+        found + self.state.static_sources.iter().copied().filter(|&provider| {
+            self.state.objects[provider as usize].controller == controller
+                && self.active_rule_fragment(provider, |fragment| {
+                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(subtype)
+                        if self.has_subtype(id, subtype))
+                })
+        }).take(LIMIT - found).count()
     }
 
     /// A partial declaration may need to be revised after consuming a limited slot.
@@ -429,11 +464,12 @@ impl Game {
         self.state.static_sources.iter().any(|&id| {
             self.on_battlefield(id) && self.state.objects[id as usize].card
                 .static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment|
-                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit)))
+                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
+                        | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit)))
         })
     }
 
-    /// A layer-six grant on this exact planeswalker limits its declared attackers.
+    /// An available printed or granted ability limits attacks on this exact planeswalker.
     pub(super) fn planeswalker_attack_limited(&self, walker: ObjectRef) -> bool {
         let Some(object) = self.state.objects.get(walker.card as usize) else {
             return false;
@@ -443,6 +479,21 @@ impl Game {
             || self.current_kinds(walker.card) & 64 == 0
         {
             return false;
+        }
+        let self_limit = |fragment: &crate::cards::StaticAbilityFragment| {
+            matches!(
+                fragment,
+                crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit
+            )
+        };
+        if object
+            .card
+            .static_ability_groups()
+            .iter()
+            .any(|group| group.fragments.iter().any(self_limit))
+            && self.continuous_fragment_available(walker.card, self_limit)
+        {
+            return true;
         }
         let view = self.object_view(walker.card);
         self.state.static_sources.iter().copied().any(|provider| {
@@ -477,6 +528,22 @@ impl Game {
             .self_granted_abilities
             .as_deref()
             .map_or(&[][..], |rows| rows.as_slice());
+        let requires_subtypes = self.state.static_sources.iter().copied().any(|source| {
+            self.active_rule_fragment(source, |fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
+                )
+            })
+        });
+        let global_candidates = requires_subtypes
+            .then_some(&self.state.objects)
+            .into_iter()
+            .flat_map(|objects| objects.iter().enumerate())
+            .filter(|(_, object)| {
+                object.zone == Zone::Battlefield && object.controller == self.state.active
+            })
+            .map(|(id, _)| id as CardId);
         self.state
             .static_sources
             .iter()
@@ -536,6 +603,8 @@ impl Game {
                     })
                     .map(|(_, row)| row.blocker.card)
             }))
+            .filter(move |_| !requires_subtypes)
+            .chain(global_candidates)
     }
     pub(super) fn combat_requires_company(&self, id: CardId) -> bool {
         self.active_rule_fragment(id, |fragment| {
@@ -569,7 +638,7 @@ impl Game {
             .map(|attack| {
                 self.attack_requirement_count::<{ usize::MAX }>(attack.card)
                     + if attack.defender == Some(CombatDefender::Player(actor.other())) {
-                        player_preference
+                        player_preference + self.player_attack_requirement_count(attack.card)
                     } else {
                         0
                     }
@@ -589,7 +658,7 @@ impl Game {
     ) -> Option<usize> {
         let fixed = if extending { chosen } else { &[] };
         let global = self.global_attack_requirements();
-        let require_all = global != [0; 2] || company;
+        let require_all = global != [0; 2] || company || self.has_player_attack_requirements();
         let all_controlled = require_all
             .then_some(&self.state.objects)
             .into_iter()
@@ -603,10 +672,11 @@ impl Game {
             .chain(all_controlled)
             .filter_map(|id| {
                 let count = self.attack_requirement_count::<{ usize::MAX }>(id);
-                ((count > 0 || company)
+                let player_count = self.player_attack_requirement_count(id);
+                ((count > 0 || player_count > 0 || company)
                     && !fixed.iter().any(|attack| attack.card == id)
                     && self.can_declare_attacker(actor, id))
-                .then_some((id, count))
+                .then_some((id, count, player_count))
             })
             .peekable();
         let fixed_score = self.attack_requirement_score(actor, fixed);
@@ -636,8 +706,8 @@ impl Game {
         let mut free_count = fixed.len();
         let mut best_single = 0;
         let mut edges = Vec::new();
-        for (id, requirements) in eligible {
-            let allowed_alone = company && fixed.is_empty() && !self.combat_requires_company(id);
+        for (id, requirements, player_requirements) in eligible {
+            let allowed_alone = company && fixed.is_empty() && !self.attack_requires_company(id);
             // A voluntarily selected taxable attack is already paid for purposes
             // of maximizing the remaining requirements; no unchosen attacker is
             // compelled to pay the tax.
@@ -651,7 +721,7 @@ impl Game {
             if player_free {
                 // In a two-player game, only creatures of the effect's
                 // controller can attack another player besides that controller.
-                let score = requirements + global[actor.index()];
+                let score = requirements + player_requirements + global[actor.index()];
                 free += score;
                 free_count += 1;
                 if allowed_alone {
@@ -732,6 +802,7 @@ impl Game {
             // its first restricted attacker. Most choices need no matching.
             if self.attack_declaration_has_company(&chosen)
                 && self.global_attack_requirements() == [0; 2]
+                && !self.has_player_attack_requirements()
                 && self.attack_requirement_sources().all(|id| {
                     self.state.objects[id as usize].controller != actor
                         || !self.attacks_each_combat(id)
@@ -856,7 +927,11 @@ impl Game {
         }
         let global = self.global_attack_requirements();
         let company = self.has_combat_company_rule(actor);
-        if !company && global == [0; 2] && !self.has_planeswalker_attack_limit_provider() {
+        if !company
+            && global == [0; 2]
+            && !self.has_player_attack_requirements()
+            && !self.has_planeswalker_attack_limit_provider()
+        {
             let taxes = std::cell::OnceCell::new();
             return self.attack_requirement_sources().all(|id| {
                 !self.attacks_each_combat(id)
@@ -910,7 +985,11 @@ impl Game {
     pub(super) fn combat_restricted(&self, id: CardId, attack: bool) -> bool {
         self.state.roles.as_ref().is_some_and(|roles| {
             roles.source_linked_effects.iter().any(|row| {
-                row.kind == SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
+                (matches!(
+                    row.kind,
+                    SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
+                        | SourceLinkedEffectKind::CombatLockUntilNextTurn
+                ) || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))
                     && row.recipient == self.object_ref(id)
                     && source_linked_effects::active(self, row)
             })

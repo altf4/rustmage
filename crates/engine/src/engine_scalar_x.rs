@@ -190,8 +190,23 @@ impl Game {
                 }) && a.library_top_cast_permission().is_none()
             },
         ) && self.state.resolving.is_none();
+        let plan = current.map_or_else(
+            || match card.effect() {
+                Effect::Spell(plan, _) | Effect::Aura(plan) => plan,
+                _ => TargetPlan::NONE,
+            },
+            |announcement| announcement.plan,
+        );
+        let Some(minimum) = self.minimum_cast_target_x(plan, actor, self.object_ref(id), card)
+        else {
+            return Vec::new();
+        };
+        let minimum = u64::from(minimum);
         let end = self.scalar_x_end(card);
-        let mut cuts = vec![0, end];
+        if minimum >= end {
+            return Vec::new();
+        }
+        let mut cuts = vec![minimum, end];
         if ordinary_library {
             cast_origins::add_library_spell_value_cuts(self, actor, card, &mut cuts);
         }
@@ -236,7 +251,7 @@ impl Game {
                 }
             }
         }
-        cuts.retain(|&cut| cut <= end);
+        cuts.retain(|&cut| (minimum..=end).contains(&cut));
         cuts.sort_unstable();
         cuts.dedup();
         let (colored, generic) = card.cost();
@@ -245,6 +260,7 @@ impl Game {
             if let Some(a) = current {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
+                candidate.plan = candidate.plan.bind_chosen_x_mana_ceiling(x);
                 return candidate
                     .cost_options()
                     .any(|cost| self.announcement_cost_fundable(&candidate, cost));
@@ -433,6 +449,8 @@ impl Game {
             self.sacrifice_discount_intervals(a)
         } else if a.blight_x_cost() {
             self.blight_x_intervals(a)
+        } else if a.spell_sacrifice_mana_value_x() {
+            self.spell_sacrifice_x_intervals(a)
         } else if a.declares_target_value_x() {
             self.target_value_x_intervals(a)
         } else if a.item.kind == StackKind::Spell
@@ -488,6 +506,9 @@ impl Game {
                     .moved_count
                     .expect("quantity requires a saved resolution count"),
             ),
+            AmountValue::MovedCountShortfall(target) => {
+                u128::from(target).saturating_sub(self.item_amount(AmountValue::MovedCount, item))
+            }
             AmountValue::RememberedExileManaValue => self
                 .exact_remembered_exile()
                 .map_or(0, |object| u128::from(self.object_mana_value(object.card))),
@@ -522,6 +543,17 @@ impl Game {
                     }
                 })
                 .unwrap_or(0),
+            AmountValue::TargetPlayerCounterDeficit { kind, total } => {
+                item.targets
+                    .iter()
+                    .find_map(|bound| match bound.target {
+                        Target::Player(player) => Some(u128::from(total.saturating_sub(
+                            self.state.players[player.index()].player_counter(kind),
+                        ))),
+                        _ => None,
+                    })
+                    .unwrap_or(0)
+            }
             AmountValue::TargetDamagedThisTurn(group) => {
                 u128::from(item.targets.iter().any(|&bound| {
                     bound.group == group
@@ -749,6 +781,9 @@ impl Game {
                 }
             }
             AmountValue::CounterPlacementAmount => {
+                if let Some(placement) = item.counter_placement.as_deref() {
+                    return placement.amount;
+                }
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::CountersPlaced { amount }) => u128::from(*amount),
                     _ => unreachable!("counter-placement amount requires its frozen event"),
@@ -808,6 +843,14 @@ impl Game {
                         })
                         .expect("saved damage event"),
                 }
+            }
+            AmountValue::PreventedDamageAmount => {
+                let Some(EventObjectFacts::DamagePrevented { amount }) =
+                    item.event_object.as_deref().map(|event| &event.facts)
+                else {
+                    unreachable!("prevention trigger requires actual prevented damage");
+                };
+                *amount
             }
             AmountValue::CreatureCombatDamageAmount => {
                 item.creature_combat_event

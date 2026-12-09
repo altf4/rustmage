@@ -65,6 +65,8 @@ pub enum AdditionalTriggerScope {
     ControlledLandOrSubtypeEntry(&'static str),
     /// Any permanent entering caused a controlled permanent's ability to trigger.
     ControlledPermanentEntry,
+    /// A creature dying causes the triggered ability of a permanent you control.
+    ControlledPermanentCreatureDeath,
     /// Grant the bearer a multiplier for death triggers of itself and emblems it owns.
     EquippedCreatureAndOwnedEmblemDeath,
     /// Only abilities triggered by a creature attacking, never other events.
@@ -189,6 +191,10 @@ pub enum StaticAbilityFragment {
     LookAtOpponentFaceDownCreatures,
     /// Cards in graveyards cannot be exiled by any player.
     GraveyardCardsCannotBeExiled,
+    /// Permanent cards cannot move directly from any graveyard to the battlefield.
+    GraveyardPermanentEntryProhibited,
+    /// Noncreature spells may not be cast from either named public zone.
+    NoncreatureGraveyardOrExileCastsProhibited,
     /// Replace a controlled permanent's move to a graveyard with no move.
     PreventControlledPermanentGraveyardMove,
     /// Replace this controller's life payments with top-library exile when possible.
@@ -219,6 +225,7 @@ pub enum StaticAbilityFragment {
     Storied,
     /// This source continuously acquires activations from matching cards in its controller graveyard.
     BorrowGraveyardActivations(&'static str),
+    BorrowAllGraveyardLandActivations,
     /// Gain the activated abilities of controlled creatures with no name in common.
     InheritControlledCreatureActivations,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
@@ -397,6 +404,9 @@ pub enum StaticAbilityFragment {
     ControlledLandsAllBasicTypes,
     /// This controller’s nontoken artifacts are also lands.
     ControlledNontokenArtifactsAreLands,
+    /// Add artifact to controlled nonland permanents, their permanent spells,
+    /// and owned nonland permanent cards in other zones.
+    ControlledNonlandPermanentsAreArtifacts,
     NonbasicLandsEnterTapped,
     OpponentNonbasicLandsEnterTapped,
     /// Set all nonbasic land subtypes while the source has the specified counter.
@@ -493,6 +503,8 @@ pub enum StaticAbilityFragment {
     ControlledPlaneswalkersSurviveZeroLoyalty,
     /// Grant controlled planeswalkers the one-attacker restriction.
     ControlledPlaneswalkerAttackLimit,
+    /// Only one creature may be declared attacking this source per combat.
+    SourcePlaneswalkerAttackLimit,
     ControlledSubtypeKeywords {
         subtype: &'static str,
         keywords: Keywords,
@@ -509,6 +521,17 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     /// Each other controlled permanent of this subtype has an instance of Riot.
+    /// Give other controlled creatures of this subtype one Toxic instance each.
+    OtherControlledSubtypeToxic {
+        subtype: &'static str,
+        amount: u32,
+    },
+    /// Give the exact attached creature one Toxic instance.
+    AttachmentToxic(u32),
+    ControlledToxicCreatureKeywords {
+        condition: StatValue,
+        keywords: Keywords,
+    },
     GrantRiotToOtherControlledSubtype(&'static str),
     /// Live layer-six grant; virtual taps and control/subtype changes requalify recipients.
     ControlledUntappedSubtypeKeywords {
@@ -543,6 +566,8 @@ pub enum StaticAbilityFragment {
     /// This permanent cannot be the target of an ability from an artifact source
     /// controlled by an opponent; this is not hexproof and cannot be disabled as such.
     CannotBeTargetedByOpposingArtifactAbilities,
+    /// Opposing spells or opposing ability sources must have this color to target the permanent.
+    CannotBeTargetedByOpposingSourcesWithoutColor(ChoiceColor),
     CannotBeBlockedByArtifactCreatures,
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
@@ -694,6 +719,11 @@ pub enum StaticAbilityFragment {
     },
     AttachmentTurnStats(Stats),
     AttachmentKeywords(Keywords),
+    /// Evaluate the earlier-layer condition for the attachment and its controller.
+    AttachmentConditionalBonus {
+        condition: StatValue,
+        bonus: EquipmentSpec,
+    },
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
@@ -719,6 +749,11 @@ pub enum StaticAbilityFragment {
     /// Each controlled permanent with both the artifact and creature types
     /// owns this indexed trigger in layer six, including artifact tokens.
     ControlledArtifactCreatureTrigger {
+        ability: u16,
+    },
+    /// Other controlled creatures with any listed color gain the self-tap trigger.
+    OtherControlledColoredCreatureTapTrigger {
+        colors: u8,
         ability: u16,
     },
     /// Each controlled permanent of this subtype owns the indexed cast trigger.
@@ -821,6 +856,10 @@ pub enum StaticAbilityFragment {
         filters: &'static [CreatureFilter],
         stats: Stats,
     },
+    ControlledCreaturesWithCounterBonus {
+        kind: CounterKind,
+        stats: Stats,
+    },
     /// Scale one live layer-7c effect across the union of its creature groups.
     CreatureGroupScaling {
         filters: &'static [CreatureFilter],
@@ -874,6 +913,10 @@ pub enum StaticAbilityFragment {
     RoomUnlockReduction(u32),
     /// Generic reduction for equip activations targeting this exact permanent.
     EquipTargetReduction(u32),
+    /// Generic reduction for a controlled Equipment's activation targeting this permanent.
+    EquipmentAbilityTargetReduction(u32),
+    /// Generic reduction for equip activations of other Equipment by this source's controller.
+    OtherEquipActivationReduction(u32),
     /// Optional replacement of the first equip activation's whole cost.
     FirstEquipZeroCost {
         condition: StatValue,
@@ -886,6 +929,7 @@ pub enum StaticAbilityFragment {
     CantAttackAlone,
     /// Source attacks every combat when independently able to attack.
     AttacksEachCombat,
+    ControlledSubtypeAttacksEachCombat(&'static str),
     /// Flying creatures cannot attack this controller or block their creatures.
     FlyingCombatRestriction,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.
@@ -898,12 +942,17 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         blocker_keyword: Keywords,
     },
+    ControlledSubtypeCannotBeBlockedBySubtype {
+        attacker: &'static str,
+        blocker: &'static str,
+    },
     ControlledSubtypeIgnoresLegendRule(&'static str),
     /// Rules restriction evaluated after all derived power modifications.
     CannotBeBlockedIfSourcePowerAtMost(i128),
     CannotBeBlockedByCreaturesWithLessPower,
     CannotBeBlockedByNamelessCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
+    CannotBeBlockedByCreaturesWithKeyword(Keywords),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.
@@ -916,6 +965,8 @@ pub enum StaticAbilityFragment {
         blocker_minimum: i128,
     },
     EntryTriggerSuppression(u16, u16),
+    /// Permanents entering cannot cause opposing permanents' abilities to trigger.
+    OpponentPermanentEntryTriggersProhibited,
     OpponentEntryTapped(u16, u16),
     /// Creatures enter tapped for either player unless they have this subtype.
     CreaturesEnterTappedExceptSubtype(&'static str),
@@ -930,6 +981,7 @@ pub enum StaticAbilityFragment {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CreatureSubtypeGrant {
     Named(&'static str),
+    OtherNamed(&'static str),
     Chosen,
 }
 

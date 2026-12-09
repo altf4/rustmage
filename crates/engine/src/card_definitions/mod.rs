@@ -442,6 +442,8 @@ pub const fn object(kinds: u8) -> TargetRule {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardExtras {
+    /// Printed total toxic value before copy exceptions and continuous effects.
+    pub toxic: u32,
     /// Explicit source-audited absence/presence of rules abilities, including outside the battlefield.
     pub has_rules_abilities: Option<bool>,
     pub transforming_double_face: bool,
@@ -576,6 +578,8 @@ pub struct CardExtras {
     pub offspring_cost: Option<ManaCost>,
     pub offspring_copy: Option<Card>,
     pub flashback_cost: Option<ManaCost>,
+    /// A self-granted flashback cost active only in its owner's graveyard.
+    pub flashback_condition: Option<StatValue>,
     pub flashback_cost_alternatives: &'static [ManaCost],
     pub flashback_additional: Option<AdditionalCost>,
     pub target_cost_reduction: Option<&'static TargetSpellReduction>,
@@ -591,6 +595,8 @@ pub struct CardExtras {
     pub cost_alternatives: &'static [ManaCost],
     /// One printed Phyrexian symbol, included in the face's colored base cost.
     pub phyrexian_spell_symbol: Option<ChoiceColor>,
+    /// Each symbol's primary color is included in the canonical colored base.
+    pub phyrexian_spell_symbols: &'static [PhyrexianSymbol],
     /// Printed evoke routes, also present among the ordinary alternative costs.
     pub evoke_costs: &'static [ManaCost],
     pub cost_alternative_guard: Option<StepGuard>,
@@ -626,6 +632,7 @@ pub struct CardExtras {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CardExtras {
     pub const EMPTY: Self = Self {
+        toxic: 0,
         has_rules_abilities: None,
         transforming_double_face: false,
         meld_face: false,
@@ -738,6 +745,7 @@ impl CardExtras {
         offspring_cost: None,
         offspring_copy: None,
         flashback_cost: None,
+        flashback_condition: None,
         flashback_cost_alternatives: &[],
         flashback_additional: None,
         target_cost_reduction: None,
@@ -751,6 +759,7 @@ impl CardExtras {
         cost_reductions: &[],
         cost_alternatives: &[],
         phyrexian_spell_symbol: None,
+        phyrexian_spell_symbols: &[],
         evoke_costs: &[],
         cost_alternative_guard: None,
         mana_alternative_replaces_additional: false,

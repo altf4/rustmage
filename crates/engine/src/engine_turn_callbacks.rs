@@ -1,4 +1,4 @@
-//! Owned turn-duration delayed triggers; sources and recipients never rebind.
+//! Owned turn-duration delayed triggers with exact event subjects.
 use super::*;
 use crate::cards::TurnCallbackEvent;
 
@@ -47,7 +47,7 @@ impl Game {
                 && event.destination == Zone::Graveyard
                 && event.before.kinds & 1 != 0
             {
-                self.queue_matching_turn_callbacks(None, |row| {
+                self.queue_matching_turn_callbacks(None, None, |row| {
                     let controlled = row.item.controller == event.before.controller;
                     match row.event {
                         TurnCallbackEvent::AnyCreatureDeath => true,
@@ -59,6 +59,29 @@ impl Game {
                     }
                 });
             }
+        }
+    }
+
+    pub(super) fn declared_block_turn_callbacks(&mut self, declared: &[CardId]) {
+        if !self.state.combat_rules.as_ref().is_some_and(|rules| {
+            rules
+                .turn_callbacks
+                .iter()
+                .any(|row| row.event == TurnCallbackEvent::AnyCreatureBlocks)
+        }) {
+            return;
+        }
+        // A creature can be assigned to more than one attacker in the same
+        // declaration. Record one event for that exact blocker.
+        for (index, &id) in declared.iter().enumerate() {
+            if declared[..index].contains(&id) {
+                continue;
+            }
+            let blocker = self.object_ref(id);
+            let controller = self.state.objects[id as usize].controller;
+            self.queue_matching_turn_callbacks(Some(blocker), Some(controller), |row| {
+                row.event == TurnCallbackEvent::AnyCreatureBlocks
+            });
         }
     }
 
@@ -107,7 +130,7 @@ impl Game {
                 && self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object)
                 .then(|| self.object_name(object.card));
-            self.queue_matching_turn_callbacks(Some(object), |row| match row.event {
+            self.queue_matching_turn_callbacks(Some(object), None, |row| match row.event {
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayerOrPlaneswalker => {
                     row.item.controller == controller
                 }
@@ -168,7 +191,7 @@ impl Game {
         object: Option<ObjectRef>,
         noncreature: bool,
     ) {
-        self.queue_matching_turn_callbacks(object, |row| {
+        self.queue_matching_turn_callbacks(object, None, |row| {
             row.item.controller == caster
                 && match row.event {
                     TurnCallbackEvent::SpellCast => object.is_some(),
@@ -184,13 +207,14 @@ impl Game {
         actor: Player,
         object: Option<ObjectRef>,
     ) {
-        self.queue_matching_turn_callbacks(object, |row| {
+        self.queue_matching_turn_callbacks(object, None, |row| {
             row.event == event && row.item.controller == actor
         });
     }
     fn queue_matching_turn_callbacks(
         &mut self,
         object: Option<ObjectRef>,
+        event_player: Option<Player>,
         mut matches: impl FnMut(&TurnCallbackView) -> bool,
     ) {
         let Some(rules) = self.state.combat_rules.as_mut() else {
@@ -201,12 +225,24 @@ impl Game {
             if !matches(row) {
                 return true;
             }
-            ready.push(row.item.clone());
+            ready.push((row.event, row.item.clone()));
             !row.once
         });
-        for mut item in ready {
+        for (event, mut item) in ready {
             item.id = self.next_stack_id();
             item.entering_object = object;
+            item.event_player = event_player.or(item.event_player);
+            if event == TurnCallbackEvent::AnyCreatureBlocks
+                && let (Some(object), Some(controller)) = (object, event_player)
+            {
+                item.set_event_object(EventObjectView {
+                    object,
+                    facts: EventObjectFacts::Controller(controller),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+            }
             self.state.pending_triggers.push(item);
         }
     }

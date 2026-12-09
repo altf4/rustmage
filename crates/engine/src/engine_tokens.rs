@@ -281,7 +281,7 @@ impl Game {
                     gained_keywords: Keywords::NONE,
                     counters: InitialCounters::default(),
                     used_abilities: 0,
-                    loyalty_activated_this_turn: false,
+                    loyalty_usage: LoyaltyUsage::UNUSED,
                     class_level: 1,
                     attached_to: None,
                     attached_to_player: None,
@@ -394,7 +394,7 @@ impl Game {
         object.gained_keywords = Keywords::NONE;
         object.counters = InitialCounters::default();
         object.used_abilities = 0;
-        object.loyalty_activated_this_turn = false;
+        object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.class_level = 1;
         object.attached_to = None;
         object.attached_to_player = None;

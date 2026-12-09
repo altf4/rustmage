@@ -187,12 +187,12 @@ impl Game {
             .checked_add(1)
             .capacity("turn free-cast grants exhausted");
     }
-    pub(super) fn turn_spell_reduction(&self, player: Player, card: Card) -> u64 {
+    pub(super) fn turn_spell_reduction(&self, player: Player, card: Card, kinds: u16) -> u64 {
         let Some(rows) = self.state.turn_cast_grants.as_ref() else {
             return 0;
         };
         let row = &rows[player.index()];
-        let artifact = if card.kind_mask() & 16 != 0 {
+        let artifact = if kinds & 16 != 0 {
             row.ordinary.artifact_generic_reduction
         } else {
             0

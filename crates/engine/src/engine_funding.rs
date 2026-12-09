@@ -508,7 +508,7 @@ struct ResourceKey {
     entered: bool,
     counters: InitialCounters,
     used: u64,
-    loyalty_activated_this_turn: bool,
+    loyalty_usage: LoyaltyUsage,
     dealt_damage_this_incarnation: bool,
     dealt_combat_damage_this_incarnation: bool,
     gained: Keywords,
@@ -985,6 +985,9 @@ impl<'g> FundingState<'g> {
                 amount: u32::MAX,
             },
             ManaProduction::AnyColorChangingSource(amount) => ManaProduction::any_color(amount),
+            ManaProduction::SacrificeManaValue(_) => {
+                production.with_sacrifice_mana_value(u64::from(u32::MAX))
+            }
             ManaProduction::SourcePower { color } => {
                 let mut mana = [0; 6];
                 mana[usize::from(color)] = u32::MAX;
@@ -1157,7 +1160,11 @@ impl<'g> FundingState<'g> {
         let retain_permanent_counter_bearers =
             goal.source.as_ref().is_some_and(|(_, index, _, card, ..)| {
                 card.activation(*index).cost.additional.is_some_and(|cost| {
-                    matches!(cost.kind, EffectChoiceKind::RemovePermanentCounters { .. })
+                    matches!(
+                        cost.kind,
+                        EffectChoiceKind::RemovePermanentCounters { .. }
+                            | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
+                    )
                 })
             });
         let inheritance_possible = inherited_activations::has_provider(game);
@@ -1355,11 +1362,13 @@ impl<'g> FundingState<'g> {
                                     fragment,
                                     StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                                         | StaticAbilityFragment::ControlledActivationReduction { .. }
+                                        | StaticAbilityFragment::OtherEquipActivationReduction(_)
                                         | StaticAbilityFragment::ControlledCreatureKindBonus { .. }
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                                        | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::ControlledNonlandAllColors
                                         | StaticAbilityFragment::SourceAdditionalCardTypes(_)
@@ -1432,6 +1441,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::SacrificePermanents(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileGraveyardCards(_)
+                            | EffectChoiceKind::DiscardCards(_)
                     ) {
                         return None;
                     }
@@ -1533,7 +1543,7 @@ impl<'g> FundingState<'g> {
             && a.additional_cost().is_some_and(|s| {
                 evidence::threshold(s).is_some()
                     || matches!(s.kind, EffectChoiceKind::ExileGraveyardSymbols { .. })
-                    || s.kind.counter_requirement().is_some()
+                    || s.kind.counter_requirement(None).is_some()
             })
         {
             // Preserve exact additional-cost witnesses while nested mana
@@ -2831,7 +2841,9 @@ impl<'g> FundingState<'g> {
                         funding_cost_payments(
                             pool,
                             ability.cost,
-                            self.activation_generic_discount(entry.id, definition, index),
+                            self.activation_generic_discount_for_actor(
+                                goal.actor, entry.id, definition, index,
+                            ),
                             self.named_activation_generic_increase(entry.id),
                             self.activation_power_up_costs(source, definition, index)
                                 .as_deref(),
@@ -3160,6 +3172,10 @@ impl<'g> FundingState<'g> {
             let mut counters =
                 live_counters::amounts(&self.named_counters, reference, object.counters).to_owned();
             counters.pay(&step.counters);
+            if step.counters.named.is_some() && object.zone == Zone::Battlefield {
+                self.zone_change_turn_history.removed_named_counters[object.controller.index()] |=
+                    CounterAmounts::from(&step.counters).named_mask();
+            }
             object.counters = counters.hot();
             if !step.counters.is_empty() {
                 self.expire_projected_basic_land_types(reference, &counters);
@@ -3217,6 +3233,11 @@ impl<'g> FundingState<'g> {
                     self.permanent_left_battlefield[controller.index()] = true;
                     self.zone_change_turn_history.permanent_put_into_graveyard |=
                         destination == Zone::Graveyard;
+                    if destination == Zone::Graveyard {
+                        let counters = CharacteristicWorld::counter_amounts(self, id).named_mask();
+                        self.zone_change_turn_history
+                            .graveyard_permanent_named_counters |= counters;
+                    }
                     self.void_active_this_turn |= kinds & 2 == 0;
                     if destination == Zone::Graveyard && kinds & 1 != 0 {
                         self.creatures_died = self
@@ -3283,6 +3304,9 @@ impl<'g> FundingState<'g> {
         if amount.get(CounterKind::Time) != 0 {
             let mut counters = amount.to_owned();
             counters.remove(CounterKind::Time, 1);
+            let controller = self.object(source.card).controller;
+            self.zone_change_turn_history.removed_named_counters[controller.index()] |=
+                CounterKind::Time.history_bit();
             self.expire_projected_basic_land_types(source, &counters);
             live_counters::set(&mut self.named_counters, source, counters.named);
         }
@@ -3473,7 +3497,7 @@ impl<'g> FundingState<'g> {
             || self
                 .resources
                 .iter()
-                .any(|r| r.object.card.graveyard_activation_subtype().is_some())
+                .any(|r| r.object.card.graveyard_activation_scope().is_some())
             || self.named_counters.is_some()
             || self.counter_placement_history.is_some()
             || self
@@ -3510,12 +3534,18 @@ impl<'g> FundingState<'g> {
                 // guarded mana definitions need their entry history in this key;
                 // borrowed/virtual-entry worlds already retain exact identities.
                 entered: r.object.card.activations().iter().any(|ability| {
-                    ability.guard == ActivationGuard::SourceEnteredOrControlsBasicLand
-                        && ability.mana_production().is_some()
+                    matches!(
+                        ability.guard,
+                        ActivationGuard::SourceEnteredOrControlsBasicLand
+                            | ActivationGuard::StatAtLeast {
+                                value: StatValue::SourceEnteredThisTurn,
+                                ..
+                            }
+                    ) && ability.mana_production().is_some()
                 }) && self.entered_this_turn(self.reference(r.id)),
                 counters: r.object.counters,
                 used: r.object.used_abilities,
-                loyalty_activated_this_turn: r.object.loyalty_activated_this_turn,
+                loyalty_usage: r.object.loyalty_usage,
                 dealt_damage_this_incarnation: r.object.dealt_damage_this_incarnation,
                 dealt_combat_damage_this_incarnation: r.object.dealt_combat_damage_this_incarnation,
                 gained: r.object.gained_keywords,
@@ -4322,7 +4352,7 @@ impl<'g> FundingState<'g> {
                 resource
                     .object
                     .card
-                    .graveyard_activation_subtype()
+                    .graveyard_activation_scope()
                     .is_some()
             })
             || !self.game.state.tap_sources.is_empty()
@@ -4666,6 +4696,7 @@ impl<'g> FundingState<'g> {
                                     StaticAbilityFragment::ChosenBasicLandType
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                                        | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::AttachmentMana(_)
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)
@@ -4833,7 +4864,7 @@ impl<'g> FundingState<'g> {
         if self
             .resources
             .iter()
-            .any(|r| r.object.card.graveyard_activation_subtype().is_some())
+            .any(|r| r.object.card.graveyard_activation_scope().is_some())
         {
             return true;
         }
@@ -6006,7 +6037,7 @@ impl Game {
             && a.item
                 .cast
                 .is_some_and(|cast| cast.additional_cost_route.is_none())
-            || a.cost.is_none() && a.phyrexian_spell_mana().is_some()
+            || a.cost.is_none() && a.has_phyrexian_spell_cost()
         {
             // A total may be shared by two branches with different nonmana costs.
             return a.cost_options().enumerate().any(|(index, amount)| {
@@ -6086,6 +6117,9 @@ impl Game {
         }
         if a.blight_x_cost() {
             return self.blight_x_cost_fundable(a, cost, a.item.x.unwrap_or(0));
+        }
+        if a.spell_sacrifice_mana_value_x() {
+            return a.item.x.is_some() && self.behold_announcement_fundable(a, cost);
         }
         if a.nonmana_x() {
             let mut proposal = a.clone();
@@ -6237,13 +6271,13 @@ impl Game {
             return self.behold_announcement_fundable(a, cost);
         }
         if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && Self::activation_target_sensitive(
+            && (Self::activation_target_sensitive(
                 a.item
                     .source
                     .expect("cost announcement has object source")
                     .card,
                 ability,
-            )
+            ) || self.item_has_equipment_activation_target_discount(&a.item))
         {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
@@ -6290,6 +6324,7 @@ impl Game {
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
                     | EffectChoiceKind::ExileGraveyardCards(_)
+                    | EffectChoiceKind::DiscardCards(_)
                     | EffectChoiceKind::ExileGraveyardSymbols { .. }
             ) {
                 return self.group_cost_fundable(
@@ -7819,11 +7854,18 @@ type CounterCostFundingKey = (FundingKey, Vec<(ObjectRef, CounterKind, u64, bool
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingState<'_> {
-    fn remove_cost_counter(&mut self, r: ObjectRef, kind: CounterKind, bearer_kinds: u16) -> bool {
+    fn remove_cost_counter(
+        &mut self,
+        r: ObjectRef,
+        kind: CounterKind,
+        requirement: CounterCostRequirement,
+    ) -> bool {
         let Some(index) = self.resources.iter().position(|v| v.id == r.card) else {
             return false;
         };
-        if !additional_costs::counter_cost_bearer(self, self.actor, r, bearer_kinds) {
+        if requirement.kind.is_some_and(|required| kind != required)
+            || !additional_costs::counter_cost_bearer(self, self.actor, r, requirement)
+        {
             return false;
         }
         let mut counters =
@@ -7832,7 +7874,12 @@ impl FundingState<'_> {
             return false;
         }
         counters.remove(kind, 1);
-        self.resources[index].object.counters = counters.hot();
+        let object = &mut self.resources[index].object;
+        if kind.is_named() {
+            self.zone_change_turn_history.removed_named_counters[object.controller.index()] |=
+                kind.history_bit();
+        }
+        object.counters = counters.hot();
         self.expire_projected_basic_land_types(r, &counters);
         live_counters::set(&mut self.named_counters, r, counters.named);
         if kind == CounterKind::Blight {
@@ -7849,14 +7896,14 @@ impl FundingState<'_> {
         let CounterCostRequirement {
             amount,
             kind: required_kind,
-            bearer_kinds,
+            ..
         } = requirement;
         if selected.len() > usize::from(amount) {
             return false;
         }
         let mut after = self.clone();
         for &(r, kind) in selected {
-            if !after.remove_cost_counter(r, kind, bearer_kinds) {
+            if !after.remove_cost_counter(r, kind, requirement) {
                 return false;
             }
         }
@@ -7871,7 +7918,7 @@ impl FundingState<'_> {
                         &after,
                         after.actor,
                         *source,
-                        bearer_kinds,
+                        requirement,
                     ) {
                         return 0;
                     }
@@ -7901,7 +7948,7 @@ impl FundingState<'_> {
                     &after,
                     self.actor,
                     after.reference(r.id),
-                    bearer_kinds,
+                    requirement,
                 )
             })
             .map(|r| {
@@ -7924,8 +7971,10 @@ impl FundingState<'_> {
             .objects
             .iter()
             .enumerate()
-            .filter(|(_, object)| {
-                object.zone == Zone::Battlefield && object.controller == self.actor
+            .filter(|&(id, object)| {
+                object.zone == Zone::Battlefield
+                    && object.controller == self.actor
+                    && requirement.excluded_source != Some(self.reference(id as CardId))
             })
             .map(|(id, _)| {
                 // Include other types in case tapping changes a type layer.
@@ -7944,6 +7993,7 @@ impl FundingState<'_> {
                     .filter(|&&choice| choice == (reference, kind))
                     .count();
                 self.reference(reference.card) != reference
+                    || requirement.excluded_source == Some(reference)
                     || object.zone != Zone::Battlefield
                     || object.controller != self.actor
                     || previous as u64 >= self.counter_amounts(reference.card).get(kind)
@@ -8051,12 +8101,7 @@ impl FundingState<'_> {
                     r,
                     kind,
                     ability_world::CharacteristicWorld::counter_count(self, r.card, kind),
-                    additional_costs::counter_cost_bearer(
-                        self,
-                        self.actor,
-                        r,
-                        requirement.bearer_kinds,
-                    ),
+                    additional_costs::counter_cost_bearer(self, self.actor, r, requirement),
                 )
             })
             .collect();
@@ -8086,7 +8131,10 @@ impl Game {
         let goal = self.funding_goal(announcement);
         let requirement = announcement
             .counter_cost_spec()
-            .and_then(|cost| cost.kind.counter_requirement())
+            .and_then(|cost| {
+                cost.kind
+                    .counter_requirement(announcement.item.source.map(|source| source.object))
+            })
             .expect("distributed counter cost");
         let selected = announcement.creature_counter_cost.as_deref();
         // A selectable prefix can depend on future mana abilities. Only
@@ -8115,7 +8163,8 @@ impl Game {
         spec: AdditionalCost,
         selected: &[(ObjectRef, CounterKind)],
     ) -> bool {
-        let requirement = spec.kind.counter_requirement().unwrap();
+        let source = goal.source.as_ref().map(|(source, ..)| *source);
+        let requirement = spec.kind.counter_requirement(source).unwrap();
         if selected
             .iter()
             .any(|&(_, kind)| requirement.kind.is_some_and(|required| kind != required))

@@ -296,6 +296,7 @@ impl Game {
         &mut self,
         event: &ZoneChange,
         entered: &ObjectView,
+        entry_rules: entry_batch_triggers::EntryTriggerRules,
     ) {
         if entered.kinds & 2 == 0 {
             return;
@@ -321,12 +322,14 @@ impl Game {
             .collect();
         for grant in grants {
             let source = self.object_view(grant.recipient.card);
-            if !source.grant_available(
-                grant.grantor,
-                grant.granting_card,
-                grant.ability,
-                Some(grant.timestamp),
-            ) {
+            if entry_rules.suppresses_source(&source)
+                || !source.grant_available(
+                    grant.grantor,
+                    grant.granting_card,
+                    grant.ability,
+                    Some(grant.timestamp),
+                )
+            {
                 continue;
             }
             if self.queue_zone_trigger_from(

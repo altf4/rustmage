@@ -209,6 +209,7 @@ fn color(g: &mut Game, card: CardId, mask: u8) {
             expires_turn: None,
             expires_at_next_turn_of: None,
             while_source_tapped: None,
+            while_source_on_battlefield: None,
         });
     assert_eq!(g.object_view(card).colors, mask);
 }

@@ -31,6 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::DestroyManaValueExactly {
                 kinds: 16,
+                excluded: 0,
                 amount: AmountValue::ChosenX,
             },
         ],

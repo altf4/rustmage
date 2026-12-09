@@ -42,7 +42,7 @@ impl Game {
             ChosenCardTypeSpellTax, OpponentGraveyardOrExileSpellTax, OpponentNoncreatureSpellTax,
         };
 
-        let kinds = definition.kind_mask();
+        let kinds = self.spell_face_kinds_for(actor, self.object_ref(card), definition);
         let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
         // A creature cast from neither taxed zone needs a chosen-type tax
         // to have any applicable generic increase.
@@ -631,7 +631,7 @@ impl Game {
             && self.affinity_grants(actor, definition) == 0
         {
             return SpellCostReduction {
-                generic: self.turn_spell_reduction(actor, definition),
+                generic: self.turn_spell_reduction(actor, definition, definition.kind_mask()),
                 ..SpellCostReduction::default()
             };
         }
@@ -659,6 +659,11 @@ impl Game {
         subtypes: GrantedSubtypes,
     ) -> SpellCostReduction {
         let recipient = world.object(id);
+        let kinds = characteristic_layers::add_nonland_permanent_artifact(
+            world,
+            actor,
+            self.spell_face_kinds(world.reference(id), definition),
+        );
         let subtypes = subtypes::spell_subtypes(world, actor, definition, subtypes);
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let applies = |rule: &crate::cards::SpellReduction, source: CardId| {
@@ -693,11 +698,13 @@ impl Game {
                         value.toughness > value.power
                     }
                 }
-                _ => rule
-                    .filter
-                    .matches_mana_value_with(definition, mana_value, |subtype| {
-                        subtypes.has(definition, subtype)
-                    }),
+                _ => rule.filter.matches_characteristics(
+                    definition,
+                    mana_value,
+                    kinds,
+                    |subtype| subtypes.has(definition, subtype),
+                    |wanted| definition.keywords().intersects(wanted),
+                ),
             }) && match rule.turn {
                 CostTurn::Any => true,
                 CostTurn::Graveyard => {
@@ -829,7 +836,7 @@ impl Game {
         // Raw scalar requirements fit u64; discounts above u64::MAX are
         // equivalent and impose no artificial reducer-count limit.
         let mut reduction = SpellCostReduction {
-            generic: self.turn_spell_reduction(actor, definition),
+            generic: self.turn_spell_reduction(actor, definition, kinds),
             ..SpellCostReduction::default()
         };
         let affinity_grants = self.affinity_grants(actor, definition);

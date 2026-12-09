@@ -21,6 +21,7 @@ fn put_counters(game: &mut Game, card: CardId, amount: Counters) {
             amount,
             effect: true,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         }],
         ResumeMode::Pending,

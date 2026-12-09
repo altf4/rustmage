@@ -79,6 +79,18 @@ impl Game {
                     && self.same_target_object(*bound)
             })
     }
+
+    pub(super) fn equipment_attached_to_target_group<'a>(
+        &'a self,
+        item: &'a SpellView,
+        group: u16,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        item.targets
+            .iter()
+            .filter(move |bound| bound.group == group && self.same_target_object(**bound))
+            .filter_map(|bound| bound.object)
+            .flat_map(|recipient| self.source_equipment_refs(recipient))
+    }
     pub(super) fn unattach_event_object(&mut self, item: &SpellView) {
         if let Some(event) = &item.event_object
             && self.unattach(event.object)
@@ -256,6 +268,32 @@ impl Game {
             .collect();
         self.order_equipment_attachments(item, recipient, equipment)
     }
+    pub(super) fn event_equipment_for_source(
+        &self,
+        item: &SpellView,
+    ) -> Option<(ObjectRef, Vec<ObjectRef>)> {
+        let recipient = item.source()?.object;
+        let event = item.event_object.as_ref()?;
+        let EventObjectFacts::AttachedEquipment(saved) = &event.facts else {
+            return None;
+        };
+        if !self.on_battlefield(recipient.card) || self.object_ref(recipient.card) != recipient {
+            return None;
+        }
+        let mut equipment = if self.on_battlefield(event.object.card)
+            && self.object_ref(event.object.card) == event.object
+        {
+            self.source_equipment_refs(event.object).collect()
+        } else {
+            saved.clone()
+        };
+        equipment.retain(|&object| {
+            self.equipment_can_attach(object, recipient)
+                && self.state.objects[object.card as usize].attached_to != Some(recipient)
+        });
+        (!equipment.is_empty()).then_some((recipient, equipment))
+    }
+
     pub(super) fn attach_selected_equipment_to_attached(
         &mut self,
         item: &SpellView,

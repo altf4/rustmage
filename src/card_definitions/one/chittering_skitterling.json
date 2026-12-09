@@ -1,0 +1,29 @@
+{
+  "name": "Chittering Skitterling",
+  "catalogue_id": 6460,
+  "oracle_id": "864fc52a-e9f4-4254-901e-b949d96b34eb",
+  "facts_sha256": "af74246334975c48980e2b1790dd24bc4bd96ee869a2935387ecf428e857fba5",
+  "physical_metadata_sha256": "f760448f3cb3359373299b37f1f44f395f8c9e51c5ce463730f19f61c3db12da",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChitteringSkitterling.java",
+  "java_sha256": "e6fb22fb065485266f8157ee8d46d2d2169cd0d679267da4b3f59bb440b9e87c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CorruptedCondition.java",
+      "sha256": "fc044e3134eba78a616b9b6a5338176660438e92636ca2e957e5d43c5dc05e68"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/LimitedTimesPerTurnActivatedAbility.java",
+      "sha256": "11b6039cca03fb60836b3339e38e2b2dccfb7a47bfa599964d14ebf12696cdf7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    }
+  ]
+}

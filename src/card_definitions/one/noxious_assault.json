@@ -1,0 +1,33 @@
+{
+  "name": "Noxious Assault",
+  "catalogue_id": 6570,
+  "oracle_id": "95c0611a-b6f1-4cb8-8b47-73aa9c2a7d2c",
+  "facts_sha256": "31323a68601c09e031da27be087b67eb84f0ed516ad22eb34c9d95952a00881e",
+  "physical_metadata_sha256": "c28efe22ccaa72d05934f046441026dc394682627f7bb070603ecaa5aca5e8b1",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NoxiousAssault.java",
+  "java_sha256": "8135bd288ff15b3b93481b701857b3a2fe3620d389ddfa27826de517f286aef8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/DelayedTriggeredAbility.java",
+      "sha256": "6f74a2ccfd069f65ed3ae7e7c99a7d6933043d586b0c43e1c11f0d557f9e41ff"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateDelayedTriggeredAbilityEffect.java",
+      "sha256": "537fdb546ad334c8e75d07346e68cf02ee4fa38bf830cbbd041ef491234f0661"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddPoisonCounterTargetEffect.java",
+      "sha256": "72b3c24c0e4c3f7f71a97e3a4990d066939f05be911fec8517f3bd2b073301d5"
+    }
+  ]
+}

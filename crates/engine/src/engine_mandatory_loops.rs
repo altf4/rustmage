@@ -3,7 +3,7 @@
 //! This is not a decision-count heuristic. Unsupported programs, optional
 //! choices and any unexplained state change leave the game running normally.
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{SpellReductionAmount, StaticAbilityFragment};
 
 fn pure_exiler(card: Card) -> bool {
     let triggers = card.triggers();
@@ -181,6 +181,10 @@ fn normalized(mut after: State, before: &State, ids: &[CardId]) -> Option<State>
             before.players[p].nonland_permanents_entered_this_turn;
         after.players[p].lands_entered_this_turn = before.players[p].lands_entered_this_turn;
     }
+    turn_facts::TurnEventHistory::normalize_inert_artifact_entries(
+        before.turn_event_history.as_deref(),
+        &mut after.turn_event_history,
+    );
     if !roles::same_inert_loop_timestamps(before, &after, ids) {
         return None;
     }
@@ -244,6 +248,14 @@ impl Game {
                     || o.card
                         .cost_alternative_guard()
                         .is_some_and(|g| g != StepGuard::Always)
+                    || o.card.cost_reductions().iter().any(|reduction| {
+                        reduction.guard != StepGuard::Always
+                            || matches!(
+                                reduction.amount,
+                                SpellReductionAmount::Stat { .. }
+                                    | SpellReductionAmount::ColoredStat { .. }
+                            )
+                    })
                     || (o.zone != Zone::Battlefield
                         && o.card
                             .triggers()

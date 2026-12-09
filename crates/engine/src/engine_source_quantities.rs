@@ -92,13 +92,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::SelectLibraryToHandRememberCount(effect)
             | Instruction::SelectLibraryThenMayTransform(effect)
             | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
-                match effect.look {
-                    LibraryLook::Amount(value)
-                    | LibraryLook::UntilNonlandCount(value)
-                    | LibraryLook::UntilCount { amount: value, .. } => amount(value, &mut result),
-                    _ => (),
-                }
-                if let Some(value) = effect.maximum_mana_value {
+                for value in effect.sampled_amounts() {
                     amount(value, &mut result);
                 }
             }
@@ -109,6 +103,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::IfAmountParity { value, .. }
             | Instruction::PutLandCards { maximum: value, .. }
             | Instruction::DestroyTargetsAtMostManaValue(value)
+            | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DiscardScaled(_, value)
@@ -512,6 +507,13 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
         | Instruction::SelectLibraryThenMayTransform(effect)
         | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
             filter(effect.spec.filter)
+                || match effect.look {
+                    LibraryLook::UntilMatch(quality)
+                    | LibraryLook::UntilMatchBelowManaValue {
+                        filter: quality, ..
+                    } => filter(quality),
+                    _ => false,
+                }
         }
         Instruction::Modal(modes)
         | Instruction::ModalOnce(modes)

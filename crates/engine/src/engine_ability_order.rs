@@ -62,6 +62,7 @@ pub(super) struct LayerSixObject {
     pub granted_decayed_instances: usize,
     pub riot_instances: usize,
     pub granted_riot_instances: usize,
+    pub granted_toxic: u64,
     pub grants: Vec<GrantedAbilityKey>,
     /// Independently acquired self-owned static/activated ability instances.
     pub self_grants: Vec<u64>,
@@ -102,12 +103,15 @@ impl LayerSixObject {
         self.granted_decayed_instances = 0;
         self.riot_instances = 0;
         self.granted_riot_instances = 0;
+        self.granted_toxic = 0;
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug)]
 pub(super) struct LayerSixGrant {
     pub recipient: CardId,
+    pub toxic: u32,
+    pub requires_toxic: bool,
     pub keywords: Keywords,
     pub abilities: Vec<GrantedAbilityKey>,
     pub mana: Vec<GrantedManaAbility>,
@@ -170,6 +174,55 @@ impl LayerSixEffect {
     fn active(&self, objects: &[LayerSixObject]) -> bool {
         self.started_earlier || self.provider.is_none_or(|id| objects[id as usize].printed)
     }
+
+    fn grants(&self) -> &[LayerSixGrant] {
+        match &self.action {
+            LayerSixAction::GrantEach(rows)
+            | LayerSixAction::RemoveAndGrant(rows)
+            | LayerSixAction::RemovePrintedAndGrant(rows)
+            | LayerSixAction::RemoveKeywordsAndGrant { grants: rows, .. } => rows,
+            _ => &[],
+        }
+    }
+
+    fn changes_toxic_presence<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        id: CardId,
+        object: &LayerSixObject,
+    ) -> bool {
+        let removes = self.recipients.contains(&id)
+            && matches!(
+                self.action,
+                LayerSixAction::Remove | LayerSixAction::RemoveAndGrant(_)
+            );
+        let removes_printed = removes
+            || self.recipients.contains(&id)
+                && matches!(self.action, LayerSixAction::RemovePrintedAndGrant(_));
+        let adds = self
+            .grants()
+            .iter()
+            .any(|row| row.recipient == id && row.toxic > 0);
+        if !removes_printed && !adds {
+            return false;
+        }
+        let printed = intrinsic_toxic(world, id, object);
+        let acquired = object.granted_toxic != 0;
+        (printed || acquired) != (adds || printed && !removes_printed || acquired && !removes)
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn intrinsic_toxic<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    object: &LayerSixObject,
+) -> bool {
+    if !object.printed || world.face_down(id) {
+        return false;
+    }
+    let recipe = world.recipe(id);
+    recipe.definition.printed_toxic() != 0 || recipe.exceptions.add_toxic != 0
 }
 
 /// Find a dependency-free component, with timestamp order ONLY inside an actual
@@ -270,7 +323,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     && !matches!(
                         effect.action,
                         LayerSixAction::InheritCreatureActivations { .. }
-                    ))
+                    )
+                    && !effect.grants().iter().any(|grant| grant.requires_toxic))
             {
                 continue;
             }
@@ -313,7 +367,15 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     }),
                     _ => false,
                 };
-                if source_dependency || donor_dependency {
+                let toxic_dependency = effect.grants().iter().any(|row| {
+                    row.requires_toxic
+                        && other.changes_toxic_presence(
+                            world,
+                            row.recipient,
+                            &objects[row.recipient as usize],
+                        )
+                });
+                if source_dependency || donor_dependency || toxic_dependency {
                     dependencies[i].push(j);
                 }
             }
@@ -388,7 +450,17 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         {
             for row in rows {
                 let object = &mut objects[row.recipient as usize];
+                if row.requires_toxic
+                    && object.granted_toxic == 0
+                    && !intrinsic_toxic(world, row.recipient, object)
+                {
+                    continue;
+                }
                 object.grant_keywords(row.keywords);
+                object.granted_toxic = object
+                    .granted_toxic
+                    .checked_add(u64::from(row.toxic))
+                    .capacity("toxic value exhausted");
                 object.grants.extend_from_slice(&row.abilities);
                 object.mana.extend_from_slice(&row.mana);
             }

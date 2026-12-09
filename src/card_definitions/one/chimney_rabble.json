@@ -1,0 +1,29 @@
+{
+  "name": "Chimney Rabble",
+  "catalogue_id": 6459,
+  "oracle_id": "f6b499d5-0e39-46ce-9de9-f64a2cc2cb32",
+  "facts_sha256": "96c536eae59914941cd0662d2411bec3b2e61e9fd204fb0abf280ee8f44bbff3",
+  "physical_metadata_sha256": "1f05c3ecb7e5e41eae697f98964a4e8a971fe38f8b208dc5628b696f5ab1e299",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChimneyRabble.java",
+  "java_sha256": "739edf221b5ddfbebde5ab50540b37b9702632e1e1ea22bf1db8a07b1a0f291c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PhyrexianGoblinToken.java",
+      "sha256": "ccb2ac8df1ca3452507d6a4a2b3fe994af49e19a4fc272eed0f409bc24a5039b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    }
+  ]
+}

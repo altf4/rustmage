@@ -359,10 +359,14 @@ impl Game {
                 outside,
             } => {
                 let object = &self.state.objects[card as usize];
+                let definition = face.definition(object.card)?;
                 if !self.source_play_available(actor, source, kind)
                     || object.owner != actor
                     || !object.is_card()
-                    || !kind.accepts(face.definition(object.card)?)
+                    || !kind.accepts_kinds(
+                        definition,
+                        self.spell_face_kinds_for(actor, self.object_ref(card), definition),
+                    )
                     || if outside {
                         object.zone != Zone::Outside
                             || self.state.outside_play.as_ref().is_none_or(|offer| {

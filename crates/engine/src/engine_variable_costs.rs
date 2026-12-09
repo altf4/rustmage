@@ -23,7 +23,7 @@ pub struct PaidAdditionalCostView {
     /// Effective Klingon subtype of a creature actually sacrificed as this cost.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub sacrificed_klingon: bool,
-    /// Effective card types at the actual discard, when its characteristics are defined.
+    /// Union of effective card types of actual discards with defined characteristics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discarded_kinds: Option<u16>,
 }
