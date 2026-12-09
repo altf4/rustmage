@@ -14939,10 +14939,22 @@ impl Game {
                     filters,
                     kind,
                     amount,
+                }
+                | Instruction::PutOtherPermanentGroupCounters {
+                    filters,
+                    kind,
+                    amount,
                 } => {
+                    let excluded = match instruction {
+                        Instruction::PutOtherPermanentGroupCounters { .. } => {
+                            item.source.map(|s| s.object)
+                        }
+                        _ => None,
+                    };
                     let changes = self
                         .battlefield_group(&item, filters)
                         .into_iter()
+                        .filter(|&id| Some(self.object_ref(id)) != excluded)
                         .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);

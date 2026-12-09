@@ -208,3 +208,70 @@ fn life_gain_uses_actual_damage_to_the_final_recipient_even_above_lethal() {
         assert_eq!(game.counter_count(recipient, CounterKind::Shield), 0);
     }
 }
+
+#[test]
+fn group_counters_include_kindred_and_exclude_only_the_exact_source() {
+    const GROUP: CardRules = CardRules {
+        effect: Effect::Creature(2, 1),
+        activated: &[ActivatedAbility {
+            origin: ActivationOrigin::Battlefield,
+            guard: ActivationGuard::Always,
+            cost: ActivationCost::ZERO,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::PutOtherPermanentGroupCounters {
+                filters: &[BattlefieldFilter {
+                    kinds: 0,
+                    relation: 0,
+                    nonland: false,
+                    tapped: None,
+                    without: Keywords::NONE,
+                    subtype: Some("Goblin"),
+                    max_mana: u32::MAX,
+                }],
+                kind: CounterKind::PlusOne,
+                amount: 1,
+            }],
+            sorcery: false,
+            once_per_turn: false,
+            exhaust: false,
+            cycling: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let goblin = Card::from_name("Goblin Piker").unwrap();
+    let _rules = fixture_rules::activate(&[(goblin, &GROUP)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, goblin, Zone::Battlefield);
+    let other = spawn(&mut game, p, goblin, Zone::Battlefield);
+    let kindred = put(&mut game, p, "Boggart Mischief", Zone::Battlefield);
+    let enemy = put(&mut game, p.other(), "Boggart Mischief", Zone::Battlefield);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    assert_eq!(game.object_view(kindred).kinds & 1, 0);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut game);
+    for blinked in [false, true] {
+        let mut branch = game.clone();
+        if blinked {
+            branch.move_object(source, Zone::Exile);
+            branch.move_object(source, Zone::Battlefield);
+        }
+        settle(&mut branch);
+        for (id, n) in [
+            (source, u64::from(blinked)),
+            (other, 1),
+            (kindred, 1),
+            (enemy, 0),
+            (bear, 0),
+        ] {
+            assert_eq!(branch.counter_count(id, CounterKind::PlusOne), n);
+        }
+    }
+}

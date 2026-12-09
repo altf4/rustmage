@@ -6477,6 +6477,12 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u32,
     },
+    /// Place counters on matching permanents other than this exact source incarnation.
+    PutOtherPermanentGroupCounters {
+        filters: &'static [BattlefieldFilter],
+        kind: CounterKind,
+        amount: u32,
+    },
     /// Apply one simultaneous counter event to the union of live creature clauses.
     PutCreatureGroupCounters {
         filters: &'static [CreatureFilter],
