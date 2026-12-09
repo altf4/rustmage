@@ -1,1 +1,14 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCountersOnConvokers(CounterKind::Flying)],
+    }],
+    extras: &CardExtras {
+        convoke: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

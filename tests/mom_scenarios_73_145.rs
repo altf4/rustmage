@@ -483,3 +483,341 @@ fn tidal_terror_cycles_for_an_island_or_taps_two_other_creatures_to_evade_blocks
         },
     );
 }
+
+fn send_unblocked_attacker(game: &mut Game, attacker: CardId) {
+    game.state.step = Step::BeginCombat;
+    pass_pair(game);
+    act(game, Action::Attack { card: attacker });
+    act(game, Action::FinishAttackers);
+    pass_pair(game);
+    act(game, Action::FinishBlockers);
+    pass_pair(game);
+}
+
+#[test]
+fn wicked_slumber_can_put_both_stun_counters_on_the_same_tapped_creature() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let first = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let second = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let spell = put(&mut game, player, "Wicked Slumber", Zone::Hand);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Card(first), Target::Card(second)],
+    );
+    pass_pair(&mut game);
+    let chosen = Action::ChooseEffectObject {
+        object: game.object_ref(first),
+    };
+    act(&mut game, chosen.clone());
+    act(&mut game, chosen);
+    settle(&mut game);
+    assert!(game.object_view(first).tapped && game.object_view(second).tapped);
+    assert_eq!(game.counter_count(first, CounterKind::Stun), 2);
+    assert_eq!(game.counter_count(second, CounterKind::Stun), 0);
+}
+
+#[test]
+fn zephyr_singer_puts_flying_counters_only_on_its_convoke_receipt() {
+    use rustmage_core::engine::convoke::ConvokeContribution;
+
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let contributor = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let bystander = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let singer = put(&mut game, player, "Zephyr Singer", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 2, 0, 0, 0, 1];
+    act(&mut game, Action::AnnounceCast { card: singer });
+    act(&mut game, Action::BeginConvoke);
+    let object = game.object_ref(contributor);
+    act(
+        &mut game,
+        Action::ChooseConvoker {
+            object,
+            contribution: ConvokeContribution::Generic,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, singer), (3, 4));
+    assert!(
+        game.keywords(singer)
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
+    assert_eq!(game.counter_count(contributor, CounterKind::Flying), 1);
+    assert!(game.keywords(contributor).contains(Keywords::FLYING));
+    assert_eq!(game.counter_count(bystander, CounterKind::Flying), 0);
+}
+
+#[test]
+fn mindstinger_draws_after_the_transformed_creature_actually_hits_a_player() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let agent = put(&mut game, player, "Aetherblade Agent", Zone::Battlefield);
+    assert_eq!(stats(&game, agent), (1, 1));
+    assert!(game.keywords(agent).contains(Keywords::DEATHTOUCH));
+    activate(&mut game, agent, 0);
+    activation_route(&mut game, player, ActivationCostRoute::Printed);
+    settle(&mut game);
+    assert_eq!(stats(&game, agent), (3, 3));
+    assert!(game.keywords(agent).contains(Keywords::DEATHTOUCH));
+    send_unblocked_attacker(&mut game, agent);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.other().index()].life, 17);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn archpriest_can_lend_its_reanimation_trigger_and_deathtouch_along_with_backup() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let priest = put(&mut game, player, "Archpriest of Shadows", Zone::Hand);
+    let attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let dead = put(&mut game, player, "Hill Giant", Zone::Graveyard);
+    let foreign = put(&mut game, player.other(), "Hill Giant", Zone::Graveyard);
+    cast(&mut game, priest, None);
+    pass_pair(&mut game);
+    target(&mut game, attacker);
+    settle(&mut game);
+    assert_eq!(stats(&game, attacker), (3, 3));
+    assert!(game.keywords(attacker).contains(Keywords::DEATHTOUCH));
+    assert!(game.keywords(priest).contains(Keywords::DEATHTOUCH));
+    send_unblocked_attacker(&mut game, attacker);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(foreign),
+        },
+    );
+    target(&mut game, dead);
+    settle(&mut game);
+    assert_eq!(game.object_view(dead).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(foreign).zone, Zone::Graveyard);
+    game.finish_cleanup();
+    assert!(!game.keywords(attacker).contains(Keywords::DEATHTOUCH));
+    assert_eq!(game.counter_count(attacker, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn battle_fan_flashes_in_to_protect_one_recipient_and_can_equip_a_different_one() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let fan = put(&mut game, player, "Bladed Battle-Fan", Zone::Hand);
+    let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let opponent = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    game.state.active = player.other();
+    cast(&mut game, fan, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opponent),
+        },
+    );
+    target(&mut game, first);
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (3, 2));
+    assert!(game.keywords(first).contains(Keywords::INDESTRUCTIBLE));
+    game.finish_cleanup();
+    assert!(!game.keywords(first).contains(Keywords::INDESTRUCTIBLE));
+    game.state.active = player;
+    game.state.priority = player;
+    game.state.step = Step::Main1;
+    activate(&mut game, fan, 0);
+    target(&mut game, second);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (2, 2));
+    assert_eq!(stats(&game, second), (3, 2));
+    assert!(!game.keywords(second).contains(Keywords::INDESTRUCTIBLE));
+}
+
+#[test]
+fn blightsower_makes_a_saproling_when_transformed_and_again_when_it_dies() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let thallid = put(&mut game, player, "Blightreaper Thallid", Zone::Battlefield);
+    let removal = put(&mut game, player, "Deadly Derision", Zone::Hand);
+    activate(&mut game, thallid, 0);
+    activation_route(&mut game, player, ActivationCostRoute::PhyrexianLife);
+    settle(&mut game);
+    assert_eq!(stats(&game, thallid), (3, 3));
+    let saprolings = |branch: &Game| {
+        branch
+            .observe(player)
+            .objects
+            .into_iter()
+            .filter(|object| {
+                object.zone == Zone::Battlefield
+                    && object.is_token()
+                    && object.has_subtype("Phyrexian")
+                    && object.has_subtype("Saproling")
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(saprolings(&game).len(), 1);
+    cast(&mut game, removal, Some(Target::Card(thallid)));
+    settle(&mut game);
+    assert_eq!(game.object_view(thallid).zone, Zone::Graveyard);
+    let tokens = saprolings(&game);
+    assert_eq!(tokens.len(), 2);
+    assert!(
+        tokens
+            .iter()
+            .all(|token| token.colors == 16 && (token.power, token.toughness) == (1, 1))
+    );
+}
+
+#[test]
+fn processor_incubates_using_last_known_power_and_huntmaster_spends_its_exact_costs() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let processor = put(&mut game, player, "Bloated Processor", Zone::Battlefield);
+    let huntmaster = put(
+        &mut game,
+        player,
+        "Compleated Huntmaster",
+        Zone::Battlefield,
+    );
+    let ally = put(&mut game, player, "Goldvein Pick", Zone::Battlefield);
+    let invalid = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let removal = put(&mut game, player, "Deadly Derision", Zone::Hand);
+    let incubators = |branch: &Game| {
+        let mut counters: Vec<_> = branch
+            .observe(player)
+            .objects
+            .into_iter()
+            .filter_map(|object| {
+                (object.zone == Zone::Battlefield
+                    && object.is_token()
+                    && object.has_subtype("Incubator"))
+                .then(|| branch.counter_count(object.id, CounterKind::PlusOne))
+            })
+            .collect();
+        counters.sort_unstable();
+        counters
+    };
+
+    let mut processor_branch = game.clone();
+    activate(&mut processor_branch, processor, 0);
+    let invalid = processor_branch.object_ref(invalid);
+    reject(
+        &mut processor_branch,
+        Action::ChooseAdditionalCost { object: invalid },
+    );
+    let sacrifice = processor_branch.object_ref(huntmaster);
+    act(
+        &mut processor_branch,
+        Action::ChooseAdditionalCost { object: sacrifice },
+    );
+    pay(&mut processor_branch);
+    settle(&mut processor_branch);
+    assert_eq!(stats(&processor_branch, processor), (4, 3));
+    assert_eq!(
+        processor_branch.object_view(huntmaster).zone,
+        Zone::Graveyard
+    );
+    cast(
+        &mut processor_branch,
+        removal,
+        Some(Target::Card(processor)),
+    );
+    settle(&mut processor_branch);
+    assert_eq!(incubators(&processor_branch), [4]);
+
+    activate(&mut game, huntmaster, 0);
+    let source = game.object_ref(huntmaster);
+    reject(&mut game, Action::ChooseAdditionalCost { object: source });
+    let artifact = game.object_ref(ally);
+    act(&mut game, Action::ChooseAdditionalCost { object: artifact });
+    assert!(!game.object_view(huntmaster).tapped);
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(huntmaster).tapped);
+    assert_eq!(game.object_view(ally).zone, Zone::Graveyard);
+    assert_eq!(incubators(&game), [3]);
+}
+
+#[test]
+fn nightmare_can_convoke_to_shrink_one_creature_and_aetherborn_grants_lifelink() {
+    use rustmage_core::engine::convoke::ConvokeContribution;
+
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let nightmare = put(&mut game, player, "Collective Nightmare", Zone::Hand);
+    let aetherborn = put(&mut game, player, "Consuming Aetherborn", Zone::Hand);
+    let convoker = put(&mut game, player, "Vampire Nighthawk", Zone::Battlefield);
+    let attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let enemy = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 2];
+    act(&mut game, Action::AnnounceCast { card: nightmare });
+    target(&mut game, enemy);
+    act(&mut game, Action::BeginConvoke);
+    let object = game.object_ref(convoker);
+    act(
+        &mut game,
+        Action::ChooseConvoker {
+            object,
+            contribution: ConvokeContribution::Black,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(convoker).tapped);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+
+    game.state.players[player.index()].mana = [8; 6];
+    cast(&mut game, aetherborn, None);
+    pass_pair(&mut game);
+    target(&mut game, attacker);
+    settle(&mut game);
+    assert_eq!(stats(&game, attacker), (3, 3));
+    assert!(game.keywords(aetherborn).contains(Keywords::LIFELINK));
+    assert!(game.keywords(attacker).contains(Keywords::LIFELINK));
+    send_unblocked_attacker(&mut game, attacker);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    game.finish_cleanup();
+    assert!(!game.keywords(attacker).contains(Keywords::LIFELINK));
+}
+
+#[test]
+fn deadly_derision_targets_a_planeswalker_and_requires_a_live_target_to_create_treasure() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let walker = put(
+        &mut game,
+        player.other(),
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    let derision = put(&mut game, player, "Deadly Derision", Zone::Hand);
+    cast(&mut game, derision, Some(Target::Card(walker)));
+    let count = |branch: &Game| {
+        branch
+            .observe(player)
+            .objects
+            .into_iter()
+            .filter(|object| {
+                object.zone == Zone::Battlefield
+                    && object.is_token()
+                    && object.has_subtype("Treasure")
+            })
+            .count()
+    };
+    let mut lost = game.clone();
+    lost.move_object(walker, Zone::Exile);
+    settle(&mut lost);
+    assert_eq!(count(&lost), 0);
+    settle(&mut game);
+    assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
+    assert_eq!(count(&game), 1);
+}
