@@ -914,3 +914,443 @@ fn mascot_keeps_its_four_card_choice_private_and_has_ward_three() {
     settle(&mut game);
     assert!(game.on_battlefield(mascot));
 }
+
+fn cast_siege(game: &mut Game, player: Player, name: &str) -> CardId {
+    let battle = put(game, player, name, Zone::Hand);
+    cast(game, battle, None);
+    pass_pair(game);
+    assert_eq!(
+        game.object_view(battle).battle_protector,
+        Some(player.other())
+    );
+    battle
+}
+
+fn announce_transformed(game: &mut Game, battle: CardId) {
+    let player = game.state.active;
+    let dealer = put(game, player, "Hill Giant", Zone::Battlefield);
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Card(battle),
+        amount: i128::from(game.counter_count(battle, CounterKind::Defense)),
+        preventable: true,
+        combat: false,
+    }]);
+    game.prepare_triggers();
+    assert_eq!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::SiegeDefeat
+    );
+    pass_pair(game);
+    let object = game.object_ref(battle);
+    act(
+        game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Back,
+        },
+    );
+}
+
+fn pay_transformed(game: &mut Game) {
+    pay(game);
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(game, Action::FinishResolutionCasts);
+    }
+}
+
+#[test]
+fn amonkhet_mills_and_reuses_the_exact_opposing_graveyard_creature() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let donor = put(&mut game, p.other(), "Grizzly Bears", Zone::Library);
+    let discard = put(&mut game, p.other(), "Shock", Zone::Hand);
+    let battle = cast_siege(&mut game, p, "Invasion of Amonkhet // Lazotep Convert");
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card: discard });
+    settle(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    assert_eq!(game.hand_count(p), 1);
+    assert_eq!(game.state.players[p.other().index()].library.len(), 6);
+    announce_transformed(&mut game, battle);
+    pay_transformed(&mut game);
+    pass_pair(&mut game);
+    let object = game.object_ref(donor);
+    act(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(object),
+        },
+    );
+    assert_eq!(stats(&game, battle), (4, 4));
+    let copy = game.object_view(battle);
+    assert!(copy.has_subtype("Zombie") && copy.has_subtype("Bear"));
+    assert_eq!(copy.colors, 4 | 16);
+    assert_eq!(game.object_ref(donor), object);
+}
+
+#[test]
+fn azgol_and_moag_use_live_sacrifices_and_controller_relative_counters() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let victim = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let azgol = cast_siege(&mut game, p, "Invasion of Azgol // Ashen Reaper");
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    pass_pair(&mut game);
+    let object = game.object_ref(victim);
+    act(&mut game, Action::Sacrifice { object });
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 19);
+    announce_transformed(&mut game, azgol);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    assert!(game.keywords(azgol).contains(Keywords::MENACE));
+
+    let controlled = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let own = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    game.record_control(game.object_ref(controlled), p, None);
+    game.record_control(game.object_ref(own), p.other(), None);
+    let moag = cast_siege(&mut game, p, "Invasion of Moag // Bloomwielder Dryads");
+    settle(&mut game);
+    assert_eq!(game.counter_count(controlled, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(own, CounterKind::PlusOne), 0);
+    announce_transformed(&mut game, moag);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    choose_target(&mut game, controlled);
+    settle(&mut game);
+    assert_eq!(stats(&game, azgol), (4, 3));
+    assert_eq!(game.counter_count(controlled, CounterKind::PlusOne), 2);
+    assert_eq!(stats(&game, moag), (3, 3));
+}
+
+#[test]
+fn ergamon_exchanges_a_discard_and_the_back_can_find_a_battle() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Shock", Zone::Hand);
+    let replacement = put(&mut game, p, "Island", Zone::Library);
+    let ergamon = cast_siege(&mut game, p, "Invasion of Ergamon // Truga Cliffcharger");
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card: first });
+    settle(&mut game);
+    assert_eq!(treasure_count(&game, p), 1);
+    assert_eq!(game.object_view(replacement).zone, Zone::Hand);
+    announce_transformed(&mut game, ergamon);
+    pay_transformed(&mut game);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card: replacement });
+    let battle = put(&mut game, p, "@fixture/siege-front", Zone::Library);
+    act(&mut game, Action::ChooseSearch { card: battle });
+    if matches!(game.state.pending, Pending::EffectSearch { .. }) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert_eq!(game.object_view(battle).zone, Zone::Hand);
+    assert!(game.keywords(ergamon).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn kaladesh_kylem_and_xerex_resolve_both_physical_faces() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let kaladesh = cast_siege(
+        &mut game,
+        p,
+        "Invasion of Kaladesh // Aetherwing, Golden-Scale Flagship",
+    );
+    settle(&mut game);
+    let thopter = game.controlled_token_ids(p).next().unwrap();
+    assert_eq!(stats(&game, thopter), (1, 1));
+    assert!(game.keywords(thopter).contains(Keywords::FLYING));
+    announce_transformed(&mut game, kaladesh);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    start_activation(&mut game, kaladesh, 0);
+    let object = game.object_ref(thopter);
+    act(&mut game, Action::ChooseCrewer { object });
+    act(&mut game, Action::FinishCrew);
+    settle(&mut game);
+    assert_eq!(stats(&game, kaladesh), (2, 4));
+
+    let kylem = cast_siege(&mut game, p, "Invasion of Kylem // Valor's Reach Tag Team");
+    choose_target(&mut game, thopter);
+    act(&mut game, Action::FinishTargets);
+    settle(&mut game);
+    assert_eq!(stats(&game, thopter), (3, 1));
+    assert!(
+        game.keywords(thopter)
+            .contains(Keywords::VIGILANCE.union(Keywords::HASTE))
+    );
+    announce_transformed(&mut game, kylem);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    let warriors = game
+        .controlled_token_ids(p)
+        .filter(|&id| game.object_view(id).has_subtype("Warrior"))
+        .collect::<Vec<_>>();
+    assert_eq!(warriors.len(), 2);
+    assert!(warriors.iter().all(|&id| stats(&game, id) == (3, 2)));
+
+    let enemy = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let xerex = cast_siege(&mut game, p, "Invasion of Xerex // Vertex Paladin");
+    choose_target(&mut game, enemy);
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Hand);
+    announce_transformed(&mut game, xerex);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, xerex), (8, 8));
+    assert!(game.keywords(xerex).contains(Keywords::FLYING));
+}
+
+#[test]
+fn lorwyn_and_tolvada_filter_live_power_and_nonbattle_permanent_kinds() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    for _ in 0..2 {
+        put(&mut game, p, "Forest", Zone::Battlefield);
+    }
+    let elf = put(&mut game, p.other(), "Llanowar Elves", Zone::Battlefield);
+    let large = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let valid = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let lorwyn = cast_siege(&mut game, p, "Invasion of Lorwyn // Winnowing Forces");
+    for invalid in [elf, large] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(invalid),
+            },
+        );
+    }
+    choose_target(&mut game, valid);
+    settle(&mut game);
+    assert_eq!(game.object_view(valid).zone, Zone::Graveyard);
+    announce_transformed(&mut game, lorwyn);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, lorwyn), (2, 2));
+
+    let land = put(&mut game, p, "Forest", Zone::Graveyard);
+    let rejected_battle = put(&mut game, p, "@fixture/siege-front", Zone::Graveyard);
+    let tolvada = cast_siege(&mut game, p, "Invasion of Tolvada // The Broken Sky");
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(rejected_battle),
+        },
+    );
+    choose_target(&mut game, land);
+    settle(&mut game);
+    assert!(game.on_battlefield(land));
+    assert_eq!(stats(&game, lorwyn), (3, 3));
+    announce_transformed(&mut game, tolvada);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    let spirit = game
+        .controlled_token_ids(p)
+        .find(|&id| game.object_view(id).has_subtype("Spirit"))
+        .unwrap();
+    assert_eq!(stats(&game, spirit), (2, 1));
+    assert!(
+        game.keywords(spirit)
+            .contains(Keywords::FLYING.union(Keywords::LIFELINK))
+    );
+}
+
+#[test]
+fn capenna_queues_a_separate_exile_and_cannon_uses_live_shared_types() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let fodder = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+    let recipient = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let unrelated = put(&mut game, p, "Savannah Lions", Zone::Battlefield);
+    let capenna = cast_siege(
+        &mut game,
+        p,
+        "Invasion of New Capenna // Holy Frazzle-Cannon",
+    );
+    assert!(game.state.stack.last().unwrap().targets.is_empty());
+    pass_pair(&mut game);
+    let object = game.object_ref(fodder);
+    act(&mut game, Action::Sacrifice { object });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    choose_target(&mut game, enemy);
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Exile);
+    announce_transformed(&mut game, capenna);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    activate(&mut game, capenna, 0, Some(Target::Card(recipient)));
+    settle(&mut game);
+    open_attack(&mut game, &[recipient]);
+    settle(&mut game);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(other, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(unrelated, CounterKind::PlusOne), 0);
+}
+
+#[test]
+fn new_phyrexia_retains_x_and_teferi_taps_only_at_resolution() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let target = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let expensive = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let battle = put(
+        &mut game,
+        p,
+        "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
+        Zone::Hand,
+    );
+    act(&mut game, Action::AnnounceCast { card: battle });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    settle(&mut game);
+    let knights = game.controlled_token_ids(p).collect::<Vec<_>>();
+    assert_eq!(knights.len(), 2);
+    assert!(
+        knights.iter().all(
+            |&id| stats(&game, id) == (2, 2) && game.keywords(id).contains(Keywords::VIGILANCE)
+        )
+    );
+    announce_transformed(&mut game, battle);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    assert_eq!(game.counter_count(battle, CounterKind::Loyalty), 4);
+    activate(&mut game, battle, 2, None);
+    assert!(game.state.stack.last().unwrap().targets.is_empty());
+    assert!(knights.iter().all(|&id| !game.object_view(id).tapped));
+    pass_pair(&mut game);
+    for id in knights {
+        let object = game.object_ref(id);
+        act(&mut game, Action::ChooseEffectObject { object });
+    }
+    act(&mut game, Action::FinishEffectChoice);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(expensive),
+        },
+    );
+    choose_target(&mut game, target);
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Library);
+}
+
+#[test]
+fn pyrulea_draws_the_revealed_double_face_and_grants_trample_to_transformed_peers() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let peer = put(&mut game, p, "@token/incubator", Zone::Battlefield);
+    game.add_counter(peer, CounterKind::PlusOne, 1);
+    activate(&mut game, peer, 0, None);
+    settle(&mut game);
+    let double = put(
+        &mut game,
+        p,
+        "Invasion of Xerex // Vertex Paladin",
+        Zone::Library,
+    );
+    let ordinary = put(&mut game, p, "Grizzly Bears", Zone::Library);
+    let land = put(&mut game, p, "Forest", Zone::Library);
+    let pyrulea = cast_siege(&mut game, p, "Invasion of Pyrulea // Gargantuan Slabhorn");
+    pass_pair(&mut game);
+    for card in [ordinary, land] {
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card,
+                destination: LibraryDestination::Bottom,
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: double,
+            destination: LibraryDestination::Top,
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(double).zone, Zone::Hand);
+    assert!(
+        game.observe(p.other())
+            .known_hand
+            .contains(&game.object_ref(double))
+    );
+    announce_transformed(&mut game, pyrulea);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, pyrulea), (4, 4));
+    assert!(game.keywords(peer).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn alara_leaves_an_unselected_hit_exiled_and_the_back_resolves_both_target_groups() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let copied = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let target = put(&mut game, p.other(), "Swiftfoot Boots", Zone::Battlefield);
+    let first = put(&mut game, p, "Grizzly Bears", Zone::Library);
+    let second = put(&mut game, p, "Shock", Zone::Library);
+    let land = put(&mut game, p, "Forest", Zone::Library);
+    let alara = cast_siege(&mut game, p, "Invasion of Alara // Awaken the Maelstrom");
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishResolutionCasts);
+    let object = game.object_ref(second);
+    act(&mut game, Action::SelectMilled { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Exile);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+    assert_eq!(game.object_view(land).zone, Zone::Library);
+    announce_transformed(&mut game, alara);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    choose_target(&mut game, target);
+    pay_transformed(&mut game);
+    pass_pair(&mut game);
+    if game
+        .legal_actions()
+        .contains(&Action::ChooseHandCard { object: None })
+    {
+        act(&mut game, Action::ChooseHandCard { object: None });
+    }
+    let object = game.object_ref(copied);
+    act(&mut game, Action::ChooseEffectObject { object });
+    let created = game.controlled_token_ids(p).next().unwrap();
+    for card in [copied, copied, created] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::ChooseEffectObject { object });
+    }
+    settle(&mut game);
+    assert_eq!(game.hand_count(p.other()), 2);
+    assert_eq!(game.counter_count(copied, CounterKind::PlusOne), 2);
+    assert_eq!(stats(&game, created), (3, 3));
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+}
