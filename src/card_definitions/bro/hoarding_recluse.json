@@ -4,7 +4,7 @@
   "oracle_id": "5fc09704-56cf-4e47-bd96-27ac34434941",
   "facts_sha256": "9e28f43b9df6127c2792af67a51e7a1ccf9609ba4fcc6782e36fabbf5e9b8ab5",
   "physical_metadata_sha256": "80589168deabd928635ddf4010447219ab2252e4d4ab36d276585433cdf02b9b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoardingRecluse.java",
   "java_sha256": "5ea1ade598b801dc20990d967c957418cc343c0add82c29cd7a2877dd6803ce6",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/186/hoarding-recluse",
     "card_api": "https://api.scryfall.com/cards/6559afec-6bb8-4501-8805-4eb108443048",
     "type_line": "Creature — Spider"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::recluse_and_drake_bottom_only_eligible_graveyard_objects"
 }

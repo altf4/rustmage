@@ -4,7 +4,7 @@
   "oracle_id": "f7156897-2b02-4ecd-868d-d4d59244e9ed",
   "facts_sha256": "df1765f8659bb2043e004d2a8e43097d398400407d6bcd7529a7577a17df04ff",
   "physical_metadata_sha256": "ee200f3e5c6265ef4de2526562ba5f823668ac3d99591a55b176eee555c9ea0d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThirdPathIconoclast.java",
   "java_sha256": "51fd3409b7a27b89a0586ae5ad057d6e4d616e85d118a3f6fa2dfd4b3518065c",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/223/third-path-iconoclast",
     "card_api": "https://api.scryfall.com/cards/f1a21287-e244-4960-84fb-c4f6e5c346d9",
     "type_line": "Creature — Human Monk"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::iconoclast_creates_artifact_soldiers_on_noncreature_cast"
 }

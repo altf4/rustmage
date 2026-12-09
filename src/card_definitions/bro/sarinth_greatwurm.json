@@ -4,7 +4,7 @@
   "oracle_id": "5b5b9390-bb3a-4f71-809a-cfe2a6566b59",
   "facts_sha256": "6119cc37b63067e863c3088dac905fcc767ac75a3de2030330a11b057c3b9567",
   "physical_metadata_sha256": "6c35dcfeb9e2125317b776acd11c9963c2c1d34ada959590b6243a3bc91394b3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SarinthGreatwurm.java",
   "java_sha256": "6c5dd037298443d7b3772638bad9ced30233935ce0155b036bea0777bc269a54",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/220/sarinth-greatwurm",
     "card_api": "https://api.scryfall.com/cards/eaee6fcb-23de-4347-84b6-1e9849a537fc",
     "type_line": "Creature — Wurm"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::greatwurm_and_retrieval_unit_create_tapped_powerstones"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "dacf7f0d-9ce2-4e28-98a5-e7ec270a4c83",
   "facts_sha256": "cb2fb5f65dfe2d3a211a747b389dd3b915445ea71ac75506c3379f4cb9a644d8",
   "physical_metadata_sha256": "de01563621d3d6f3f2565a86cfe5f8b630f609bcddba1b26e5313dc40ab98e02",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SarinthSteelseeker.java",
   "java_sha256": "765ab24755272b5776d8463357764b845da76081bafefb4e47818fc79f10f7ef",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/189/sarinth-steelseeker",
     "card_api": "https://api.scryfall.com/cards/d96761b2-eb9c-4963-a496-ba53a01f4b17",
     "type_line": "Creature — Human Artificer Scout"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::artifact_entries_trigger_patrol_dissident_and_steelseeker"
 }

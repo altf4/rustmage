@@ -4,7 +4,7 @@
   "oracle_id": "ef625caf-c5d3-47f4-b1fb-bd040c5d864c",
   "facts_sha256": "a809980e74ecb00db15ae08a173252c92e60989d302a73da20ba2fe53bbe3b72",
   "physical_metadata_sha256": "85e71a9dd39bbeeb0bbf4483bab5dd2ea5e804b5bea9b138ef872f7646addf1d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PerimeterPatrol.java",
   "java_sha256": "cb47e829792c2b29ca43ade1d4fcdb7b21c37f6fc9de335ff5d5022ef8f4e091",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/188/perimeter-patrol",
     "card_api": "https://api.scryfall.com/cards/d4719bc1-4c27-45d8-89f7-8c76ccf946d2",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::artifact_entries_trigger_patrol_dissident_and_steelseeker"
 }

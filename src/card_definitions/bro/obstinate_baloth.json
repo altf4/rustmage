@@ -4,7 +4,7 @@
   "oracle_id": "ee2ab1ab-be1e-4e56-99f2-7784f7350b41",
   "facts_sha256": "0cac697a25a2f28b349f94044a389795459eef9c1dab81c973e4c2dd4f9e4009",
   "physical_metadata_sha256": "d98dd29c19f68fe2880ba4429762eefa981eaf52693b1786646c17163142d999",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/ObstinateBaloth.java",
   "java_sha256": "5561cf00caa67dac28b6f9a1ace894406df7cb958af860b8f3e7a14e551c2844",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/187/obstinate-baloth",
     "card_api": "https://api.scryfall.com/cards/e1b7809f-f3a3-439e-8bae-c083842de1bf",
     "type_line": "Creature — Beast"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::baloth_replaces_opposing_discard_with_entry_life"
 }

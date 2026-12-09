@@ -4,7 +4,7 @@
   "oracle_id": "18da85d4-2a51-45c0-a18c-bce9bc39fa64",
   "facts_sha256": "9f6b2ff389f447a39e51e3e82dfe2eb29fd12e917a2f124e7bf9621cac5938c5",
   "physical_metadata_sha256": "82211b10f9ab4875e1305061ca592bd1c1bd2ddc92c18a7cc63f0a1cd303c5d3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GnarlrootPallbearer.java",
   "java_sha256": "60a0f5e303e4868ad359c94d806ecabf64f95613ce505a066162546263d20002",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/184/gnarlroot-pallbearer",
     "card_api": "https://api.scryfall.com/cards/b7382154-ac8f-40ca-94e4-2f0533c0cf20",
     "type_line": "Creature — Treefolk Druid"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::gift_and_pallbearer_affect_current_creatures"
 }

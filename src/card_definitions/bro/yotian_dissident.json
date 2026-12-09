@@ -4,7 +4,7 @@
   "oracle_id": "6ad61622-a70f-423c-99e3-b1ef6ead0b31",
   "facts_sha256": "43eef1193af45c3fae5c2ef4600af295be1f07c41e41674c6abdd1d99e446961",
   "physical_metadata_sha256": "84e50aa7dfeca5656391c2e841dd3837a4cefd64b429fd99337fdf90c2966673",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YotianDissident.java",
   "java_sha256": "0e58f33ff8de7768b9aa5e35321982182cf421dc4e121defe182106d82201b54",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/227/yotian-dissident",
     "card_api": "https://api.scryfall.com/cards/1eb02f00-c188-4193-a049-d26f7643e5da",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::artifact_entries_trigger_patrol_dissident_and_steelseeker"
 }

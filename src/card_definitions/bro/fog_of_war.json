@@ -4,7 +4,7 @@
   "oracle_id": "103ca069-0bfe-4976-bee1-75406273875d",
   "facts_sha256": "0e32389bdc094d1063e44445fae12d948b99b0976a8f43a7af5c710041f38bdc",
   "physical_metadata_sha256": "ef2f0b5abada7372738d8f1a7ae61b9ae829efb1507aec26bd975df645a4d9be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FogOfWar.java",
   "java_sha256": "c19299d3f5656a0ff7bbdc4f78f4532104163cae01bb8633e6d929f719ed04cc",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/180/fog-of-war",
     "card_api": "https://api.scryfall.com/cards/37096c19-32c9-448a-94e9-f5fe2d74e3a3",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::fog_counts_both_sides_and_prevents_small_combat_sources"
 }

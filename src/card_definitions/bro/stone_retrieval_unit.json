@@ -4,7 +4,7 @@
   "oracle_id": "31d9a771-09ae-4cd4-bd19-6012f839a9e8",
   "facts_sha256": "92ebc00712ce700b25bbb7660358ee00c517eae7cbe1b13ebc1d305d3a547df6",
   "physical_metadata_sha256": "28607c61c216e0a1c96d8efb38160ffd1f744671c53826bec32522a14c460a04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StoneRetrievalUnit.java",
   "java_sha256": "2f9b3842b986e39458ba1ee4f0f7f24396fc50b094eb77865871d23c8617be08",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/248/stone-retrieval-unit",
     "card_api": "https://api.scryfall.com/cards/e8a36d1f-f6cc-4962-9ad6-589f7b3e5f95",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::greatwurm_and_retrieval_unit_create_tapped_powerstones"
 }

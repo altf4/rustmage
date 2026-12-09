@@ -4,7 +4,7 @@
   "oracle_id": "2cb95721-56c8-4008-8055-579a5a97fc8b",
   "facts_sha256": "5ed079be03860d959e202b64bf3b74f6a4757f24a869c75576dc1ff1d9380ce5",
   "physical_metadata_sha256": "0237c3d1114710284750e90db062d367fc4792d27d690349da925c94dc6d8c11",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GaeasGift.java",
   "java_sha256": "df996e19bd7a313f37d8cd948dc7626e082237829a37272d41be969849eaf5e4",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/182/gaeas-gift",
     "card_api": "https://api.scryfall.com/cards/5503186a-46fe-4956-8ae3-5ab3343f8a93",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::gift_and_pallbearer_affect_current_creatures"
 }

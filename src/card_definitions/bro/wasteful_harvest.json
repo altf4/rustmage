@@ -4,7 +4,7 @@
   "oracle_id": "d44627c0-1617-4706-bbeb-0169745364c7",
   "facts_sha256": "e9e5e22777c03df45a739cbc6f0ef9c5f05bdc74d124eaf273f78a082798693d",
   "physical_metadata_sha256": "67e8850ce2bfcee876eec846af83baafb6ce6019cdd063fbec8061aedf395ac9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WastefulHarvest.java",
   "java_sha256": "b4fd20975a238abab81c264590a207579854be0d72325ae2980c42f1595a0397",
@@ -43,5 +43,6 @@
     "uri": "https://scryfall.com/card/bro/196/wasteful-harvest",
     "card_api": "https://api.scryfall.com/cards/00a0c819-36d1-442b-bec5-e6df58a122c0",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::harvest_recovers_only_a_permanent_from_this_mill"
 }

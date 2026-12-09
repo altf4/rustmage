@@ -4,7 +4,7 @@
   "oracle_id": "e60b23ba-2258-4da1-b873-452ee215846b",
   "facts_sha256": "d9b5592be156fce05f42ff05e1464e89f72a3fc5c4421401ff13e972bdeb594a",
   "physical_metadata_sha256": "063fd3f6eb5e2f749e7e5510aa846b237d850665ccedee73d3e51e9f821a7059",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FallajiVanguard.java",
   "java_sha256": "bef0341d7815b6948ef69c97b8e92a2157dc0bbbfe04afd3472f5c402fec7cf2",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/210/fallaji-vanguard",
     "card_api": "https://api.scryfall.com/cards/ffe9ee1c-5eb3-4d63-a641-0ec5adf7b058",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::vanguard_pumps_any_creature_for_each_controlled_entrant"
 }

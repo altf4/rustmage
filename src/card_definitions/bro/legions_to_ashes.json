@@ -4,7 +4,7 @@
   "oracle_id": "dc29cb25-57f5-4cac-9764-efa644b41296",
   "facts_sha256": "98fc99b43072cae5d6d316eb91278be8e20014751443609f9e902f46e828a448",
   "physical_metadata_sha256": "ba5fe13223903c78c2006835789f87081e67d1794ae5531b0b757c47ddc57569",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LegionsToAshes.java",
   "java_sha256": "a4f08d197c93a3cd783451838a09005bb9c89fb768ba3de5ade75540b17cfee3",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/215/legions-to-ashes",
     "card_api": "https://api.scryfall.com/cards/94faea39-4540-4adc-b9bd-78fefd09ecdf",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::legions_exiles_only_the_targets_controllers_namesakes"
 }

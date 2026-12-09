@@ -4,7 +4,7 @@
   "oracle_id": "b7618312-6835-4851-9651-b5402001b3b0",
   "facts_sha256": "213e799d70563dfbe32d293033f3c8bbcd834267f6fe5d17f6af0c00a48f390e",
   "physical_metadata_sha256": "094895f4eba1da9e3a01325930fa34594f8f41edf10425910c22d10b9bf459ae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SwiftgearDrake.java",
   "java_sha256": "5f08417b6bc0d19719168cd16b3de278671a8e95e6af874556ec9518f1042650",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/251/swiftgear-drake",
     "card_api": "https://api.scryfall.com/cards/d5ae38a2-2f95-4750-9b59-53eb1771e5ab",
     "type_line": "Artifact Creature — Drake"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_basics.rs::recluse_and_drake_bottom_only_eligible_graveyard_objects"
 }
