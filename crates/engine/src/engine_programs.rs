@@ -1181,6 +1181,7 @@ impl Game {
                 let matched = match ability.condition.event() {
                     TriggerCondition::SelfDiesWithCounters
                     | TriggerCondition::InZone { .. }
+                    | TriggerCondition::ManaSpentAboveSourcePower(_)
                     | TriggerCondition::ManaSpentBelowValue(_)
                     | TriggerCondition::ManaSpent { .. }
                     | TriggerCondition::CreatureManaSpent { .. }
@@ -2111,6 +2112,7 @@ impl Game {
                 definition.triggers()[index].program,
                 definition.triggers()[index].targets,
                 source,
+                condition.requires_mana_spent_above_source_power(),
             ),
             sacrificed_toughness: None,
             sacrificed_mana_value: None,
@@ -2253,6 +2255,12 @@ impl Game {
                 .intersects(keywords),
             CastFilter::SourceChosenCreatureType => {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
+            }
+            CastFilter::CreaturePowerAtLeast(minimum) => {
+                spell_traits.kinds & 1 != 0
+                    && spell_traits
+                        .source
+                        .is_some_and(|id| self.stats(id).power >= i128::from(minimum))
             }
             CastFilter::CreatureManaValueEqualsSourcePower => {
                 card.is_creature() && i128::from(mana_value) == source.power
@@ -2834,6 +2842,7 @@ impl Game {
                         ability.condition,
                         source.reference,
                         cast_event.as_ref(),
+                        None,
                     )
                     && (!ability.condition.requires_opponents_turn()
                         || self.state.active != source.controller)
@@ -2915,6 +2924,8 @@ impl Game {
                     let chosen_x = mode_count.or_else(|| stack.and_then(|i| self.state.stack[i].x));
                     self.state.pending_triggers.last_mut().unwrap().x = chosen_x;
                     if ability.condition.mana_spent_rule().is_some()
+                            || ability.condition.requires_mana_spent_above_source_power()
+                            || ability.condition.requires_mana_spent_below_value()
                             || ability.condition.requires_treasure_mana()
                             || ability.condition.creature_mana_spent_minimum().is_some()
                             || cast_symbol_quantities::selected(ability.program)
@@ -4257,6 +4268,9 @@ impl Game {
                 item.trigger_definition().triggers()[ability as usize].condition,
                 item.source.expect("triggered ability has source").object,
                 item.cast_event.as_deref(),
+                item.source_quantity_lki
+                    .as_ref()
+                    .and_then(|facts| facts.power),
             ) || !self.trigger_item_guards_hold(
                 &item,
                 item.trigger_definition().triggers()[ability as usize].condition,

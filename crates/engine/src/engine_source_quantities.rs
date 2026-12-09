@@ -239,9 +239,10 @@ impl Game {
         program: &[Instruction],
         targets: TargetPlan,
         source: &ObjectView,
+        compare_cast_mana_to_power: bool,
     ) -> Option<Box<SourceQuantityView>> {
         let mut quantities = selected(program);
-        quantities.power |= targets.reads_source_power();
+        quantities.power |= targets.reads_source_power() || compare_cast_mana_to_power;
         let chosen_type = targets.reads_source_creature_type() || reads_chosen_type(program);
         (quantities != SelectedQuantities::default() || chosen_type).then(|| {
             Box::new(SourceQuantityView {
@@ -302,7 +303,7 @@ impl Game {
             || targets.reads_source_power()
         {
             item.source_quantity_lki =
-                self.source_quantity_facts(program, targets, &self.object_view(source.card));
+                self.source_quantity_facts(program, targets, &self.object_view(source.card), false);
         } else {
             item.source_quantity_lki = None;
         }

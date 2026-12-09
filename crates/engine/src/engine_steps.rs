@@ -310,6 +310,7 @@ impl Game {
             | TriggerCondition::OncePerIncarnation(event)
             | TriggerCondition::DuringOpponentsTurn(event)
             | TriggerCondition::TreasureManaSpent(event)
+            | TriggerCondition::ManaSpentAboveSourcePower(event)
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }
             | TriggerCondition::CreatureManaSpent { event, .. }
@@ -341,6 +342,7 @@ impl Game {
             | TriggerCondition::OncePerIncarnation(event)
             | TriggerCondition::DuringOpponentsTurn(event)
             | TriggerCondition::TreasureManaSpent(event)
+            | TriggerCondition::ManaSpentAboveSourcePower(event)
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }
             | TriggerCondition::CreatureManaSpent { event, .. } => {

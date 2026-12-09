@@ -692,6 +692,9 @@ impl Game {
                             |subtype| subtypes.has(definition, subtype),
                         )
                 }
+                CastFilter::CreaturePowerAtLeast(minimum) => {
+                    kinds & 1 != 0 && stats(id).power >= i128::from(minimum)
+                }
                 CastFilter::CreatureToughnessGreaterThanPower => {
                     definition.is_creature() && {
                         let value = stats(id);

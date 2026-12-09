@@ -200,6 +200,7 @@ impl Game {
         condition: TriggerCondition,
         source: ObjectRef,
         event: Option<&CastPaymentEvent>,
+        departed_power: Option<i128>,
     ) -> bool {
         if condition.requires_treasure_mana()
             && !event.is_some_and(|event| event.treasure_mana_spent)
@@ -210,6 +211,21 @@ impl Game {
             && !event.is_some_and(|event| event.creature_mana_spent >= minimum.get())
         {
             return false;
+        }
+        if condition.requires_mana_spent_above_source_power() {
+            let Some(event) = event else {
+                return false;
+            };
+            let power =
+                if self.on_battlefield(source.card) && self.object_ref(source.card) == source {
+                    Some(self.stats(source.card).power)
+                } else {
+                    departed_power
+                };
+            let spent = event.payment.into_iter().map(i128::from).sum::<i128>();
+            if power.is_none_or(|power| spent <= power) {
+                return false;
+            }
         }
         if condition.requires_mana_spent_below_value()
             && !event.is_some_and(|event| {

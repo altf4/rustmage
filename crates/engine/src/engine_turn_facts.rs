@@ -451,6 +451,7 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         | TriggerCondition::CastFromExile(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
+        | TriggerCondition::ManaSpentAboveSourcePower(event)
         | TriggerCondition::ManaSpentBelowValue(event)
         | TriggerCondition::ManaSpent { event, .. }
         | TriggerCondition::CreatureManaSpent { event, .. } => condition_uses_facts(*event),
