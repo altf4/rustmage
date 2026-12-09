@@ -8734,6 +8734,8 @@ pub enum TriggerCondition {
     ControlledPermanentWithSubtypeDies(&'static str),
     /// One pre-departure event per controlled permanent matching any of these subtypes, including self.
     ControlledPermanentWithSubtypeDiesAny(&'static [&'static str]),
+    /// The exact source dies, or another controlled nontoken permanent with this subtype dies.
+    SelfOrOtherControlledNontokenSubtypeDies(&'static str),
     /// A creature controlled by this observer was legendary immediately before it died.
     ControlledLegendaryCreatureDies,
     OtherCreatureCountersAdded {

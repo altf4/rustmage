@@ -34,6 +34,15 @@ const MUTANT_OBSERVER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const SELF_OR_GOBLIN: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies("Goblin"),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -95,6 +104,86 @@ fn change_type(g: &mut Game, id: CardId, kinds: AnimationTypeMode, types: Animat
         },
         kinds,
     );
+}
+
+#[test]
+fn a_dying_source_observes_itself_and_each_other_currently_controlled_nontoken_subtype() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SELF_OR_GOBLIN),
+        (Card::from_name("Day of Judgment").unwrap(), &SWEEP),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let controlled_creature = put(&mut game, player, "Goblin Boarders", Zone::Battlefield);
+    let controlled_kindred = put(&mut game, opponent, "Firdoch Core", Zone::Battlefield);
+    let opposed_creature = put(&mut game, player, "Goblin Boarders", Zone::Battlefield);
+    game.change_controller(game.object_ref(controlled_kindred), player);
+    game.change_controller(game.object_ref(opposed_creature), opponent);
+    let kindred = game.object_view(controlled_kindred);
+    assert!(!kindred.is_creature() && kindred.has_subtype("Goblin"));
+    assert_ne!(kindred.owner, kindred.controller);
+
+    let goblin = game.object_view(controlled_creature).card;
+    let groups = [Card::GrizzlyBears, goblin].map(|token| TokenGroupView {
+        token,
+        amount: 1,
+        tapped: false,
+    });
+    let recipes = groups.map(|group| Some(CopyRecipe::new(group.token)));
+    let copies = game.create_copy_groups_inner(player, &groups, &recipes, None);
+    assert_eq!(copies.len(), 2);
+    assert!(!game.advance_entries());
+    let source_token = copies[0];
+    let goblin_token = copies[1];
+    assert!(game.object_view(source_token.card).is_token());
+    assert!(game.object_view(goblin_token.card).is_token());
+    assert!(game.object_view(goblin_token.card).has_subtype("Goblin"));
+    assert!(!game.object_view(source).has_subtype("Goblin"));
+    assert!(!game.object_view(source_token.card).has_subtype("Goblin"));
+
+    let source_refs = [game.object_ref(source), source_token];
+    let other_refs = [game.object_ref(controlled_creature), kindred.reference];
+    let sweep = put(&mut game, player, "Day of Judgment", Zone::Hand);
+    cast(&mut game, sweep, None);
+    act(&mut game, Action::Pass);
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(opponent, game.revision(), index)
+        .unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(indexed.snapshot(), saved);
+
+    for source_ref in source_refs {
+        let packets = packets(&game, source_ref.card);
+        assert_eq!(packets.len(), 3);
+        for reference in [source_ref, other_refs[0], other_refs[1]] {
+            assert_eq!(
+                packets
+                    .iter()
+                    .filter(|packet| {
+                        packet.controller == player
+                            && packet.source.unwrap().object == source_ref
+                            && packet.event_object.as_ref().unwrap().object == reference
+                    })
+                    .count(),
+                1,
+                "exact departure {reference:?}",
+            );
+        }
+    }
+    drain(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 26);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
 }
 
 #[test]

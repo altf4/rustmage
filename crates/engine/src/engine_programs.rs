@@ -963,6 +963,12 @@ impl Game {
                             source.controller == event.before.controller
                                 && event.before.has_subtype(subtype)
                         }
+                        TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(subtype) => {
+                            source.reference == event.before.reference
+                                || (source.controller == event.before.controller
+                                    && !event.before.is_token()
+                                    && event.before.has_subtype(subtype))
+                        }
                         TriggerCondition::Sacrificed { filter: f, .. }
                         | TriggerCondition::SacrificedByOpponent { filter: f }
                         | TriggerCondition::SacrificedByAny { filter: f } => {
@@ -1304,6 +1310,7 @@ impl Game {
                     | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
                     | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
+                    | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
