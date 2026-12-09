@@ -6073,6 +6073,8 @@
     17,
     20,
     0,
+    0,
+    0,
     0
   ],
   "aliases": [
@@ -7123,6 +7125,14 @@
     [
       "@token/hob-wolf",
       5412
+    ],
+    [
+      "@token/incubator",
+      6068
+    ],
+    [
+      "@token/incubator-phyrexian",
+      6069
     ],
     [
       "@token/insect_warrior_1_1_black_flying",
@@ -32933,6 +32943,18 @@
       "name": "Human Token",
       "subtypes": "Human",
       "colors": 1
+    },
+    {
+      "factory_identity": "@token/incubator",
+      "name": "Incubator Token",
+      "subtypes": "Incubator",
+      "colors": 0
+    },
+    {
+      "factory_identity": "@token/incubator-phyrexian",
+      "name": "Phyrexian Token",
+      "subtypes": "Phyrexian",
+      "colors": 0
     }
   ],
   "emblems": [
@@ -208166,6 +208188,62 @@
         0
       ],
       "generic": 0
+    },
+    {
+      "index": 6068,
+      "module": "card_6068",
+      "path": "synthetic/token_incubator.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/incubator",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Artifact — Incubator",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 16,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "back_face": 6069
+    },
+    {
+      "index": 6069,
+      "module": "card_6069",
+      "path": "synthetic/token_incubator_phyrexian.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/incubator-phyrexian",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Artifact Creature — Phyrexian",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 17,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "face_parent": 6068
     }
   ]
 }

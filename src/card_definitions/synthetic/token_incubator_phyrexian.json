@@ -1,0 +1,28 @@
+{
+  "name": "@token/incubator-phyrexian",
+  "catalogue_id": 6069,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "complete": true,
+  "physical_metadata_sha256": "a41770c1e7eddeffb84c66c5fbe50b74e19d6356bef939c4ccdefafd7a2dae91",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/Phyrexian00Token.java",
+  "java_sha256": "a5ee8dc45f02ecebbf3205fcb0e492ca846b742fab83762e353231d16ed0f519",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/march-of-the-machine-release-notes",
+  "rules_notes": [
+    "The back face has zero base power and toughness and no abilities. Transforming does not reset counters or create a new battlefield object."
+  ],
+  "xmage_dependencies": [
+    {
+      "path": "Mage/src/main/java/mage/game/permanent/token/IncubatorToken.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "bdf1852e60634909d0dfd05a7e1bcb44c0c7a872a0aec06bd0036bce5b9661f5"
+    },
+    {
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "has_rules_abilities": false
+}

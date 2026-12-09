@@ -3,6 +3,161 @@ use crate::ecl_scenarios::{cast, checked, named, settle, setup};
 use rustmage_core::cards::*;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::*;
+
+const INCUBATOR: Card = Card::from_catalogue_id(6068);
+const CREATE_INCUBATORS: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::CreateTokensEnteringWithCounters {
+                token: INCUBATOR,
+                amount: 1,
+                kind: CounterKind::PlusOne,
+                counters: AmountValue::Fixed(3),
+            },
+            Instruction::CreateTokensEnteringWithCounters {
+                token: INCUBATOR,
+                amount: 1,
+                kind: CounterKind::PlusOne,
+                counters: AmountValue::Fixed(0),
+            },
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const COPY_INCUBATOR_TEST: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        authored::one(authored::object(16)),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const OBSERVE_INCUBATOR_CREATURE_ENTRY: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OtherCreatureEntersYou,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn ecl_incubator_factory_creates_and_copies_both_transforming_faces() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &CREATE_INCUBATORS),
+        (Card::from_name("Opt").unwrap(), &COPY_INCUBATOR_TEST),
+        (
+            Card::from_name("Bear Cub").unwrap(),
+            &OBSERVE_INCUBATOR_CREATURE_ENTRY,
+        ),
+    ]);
+    let back = Card::from_name("@token/incubator-phyrexian").unwrap();
+    assert_eq!(Card::from_name("@token/incubator"), Some(INCUBATOR));
+    assert_eq!(INCUBATOR.back_face(), Some(back));
+    assert_eq!(back.face_parent(), Some(INCUBATOR));
+    for (face, name, subtype) in [
+        (INCUBATOR, "Incubator Token", "Incubator"),
+        (back, "Phyrexian Token", "Phyrexian"),
+    ] {
+        let metadata = face.token_info().unwrap();
+        assert_eq!(metadata.name, name);
+        assert_eq!(metadata.subtypes, subtype);
+        assert_eq!(metadata.colors, 0);
+    }
+
+    let mut game = setup(player);
+    named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let create = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, create, None, &[]);
+    settle(&mut game);
+    let originals: Vec<_> = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, object)| object.zone == Zone::Battlefield && object.card == INCUBATOR)
+        .map(|(id, _)| game.object_ref(id as CardId))
+        .collect();
+    let [original, empty] = originals.as_slice() else {
+        panic!("expected exactly two created Incubators");
+    };
+    assert_eq!(game.counter_count(original.card, CounterKind::PlusOne), 3);
+    assert_eq!(game.counter_count(empty.card, CounterKind::PlusOne), 0);
+    let front = game.object_view(original.card);
+    assert!(front.is_token() && front.has_subtype("Incubator"));
+    assert_eq!(front.kinds, 16);
+    assert_eq!(front.colors, 0);
+
+    let copy_front = named(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, copy_front, None, &[Target::Card(original.card)]);
+    settle(&mut game);
+    let front_copy = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .find_map(|(id, object)| {
+            let reference = game.object_ref(id as CardId);
+            (object.zone == Zone::Battlefield
+                && object.card == INCUBATOR
+                && !originals.contains(&reference))
+            .then_some(reference)
+        })
+        .unwrap();
+    assert_eq!(game.counter_count(front_copy.card, CounterKind::PlusOne), 0);
+
+    for object in [*original, front_copy] {
+        checked(
+            &mut game,
+            Action::Activate {
+                card: object.card,
+                ability: 0,
+                target: None,
+                payment: [0, 0, 0, 0, 0, 2],
+                counter_payment: Counters::default(),
+            },
+        );
+        settle(&mut game);
+    }
+    assert_ne!(
+        game.state.objects[front_copy.card as usize].zone,
+        Zone::Battlefield
+    );
+    let transformed = game.object_view(original.card);
+    assert_eq!(transformed.reference, *original);
+    assert_eq!(transformed.card, back);
+    assert!(transformed.is_token() && transformed.has_subtype("Phyrexian"));
+    assert_eq!(transformed.kinds, 17);
+    assert_eq!(transformed.colors, 0);
+    assert_eq!((transformed.power, transformed.toughness), (3, 3));
+    assert!(!game.legal_actions().iter().any(|action| matches!(
+        action,
+        Action::Activate { card, .. } | Action::AnnounceActivate { card, .. }
+            if *card == original.card
+    )));
+
+    let copy_back = named(&mut game, player, "Opt", Zone::Hand);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    cast(&mut game, copy_back, None, &[Target::Card(original.card)]);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 21);
+    let living_faces: Vec<_> = game
+        .state
+        .objects
+        .iter()
+        .filter(|object| {
+            object.zone == Zone::Battlefield && [INCUBATOR, back].contains(&object.card)
+        })
+        .map(|object| object.card)
+        .collect();
+    assert_eq!(living_faces, [back, INCUBATOR]);
+}
+
 const ALL_COLOR_PROTECTION: Keywords = Keywords::PROTECTION_WHITE
     .union(Keywords::PROTECTION_BLUE)
     .union(Keywords::PROTECTION_BLACK)
