@@ -4367,6 +4367,11 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         exile: bool,
     },
+    /// Simultaneously destroy other permanents with none of these live kinds or subtype.
+    DestroyOtherPermanentsExcept {
+        kinds: u16,
+        subtype: &'static str,
+    },
     /// Freeze a non-targeted battlefield group, then return it simultaneously.
     /// An all-or-nothing, simultaneous fixed exchange of exactly two legal objects.
     ExchangeControlTargets,

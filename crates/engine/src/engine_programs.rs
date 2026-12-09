@@ -7355,6 +7355,9 @@ impl Game {
                 Instruction::MoveBattlefield { filters, exile } => {
                     self.move_battlefield_group(&item, filters, exile);
                 }
+                Instruction::DestroyOtherPermanentsExcept { kinds, subtype } => {
+                    self.destroy_other_permanents_except(&item, kinds, subtype);
+                }
                 Instruction::ExchangeControlTargets => self.exchange_control_targets(&item, None),
                 Instruction::ExchangeControlTargetGroup(group) => {
                     self.exchange_control_targets(&item, Some(group))
