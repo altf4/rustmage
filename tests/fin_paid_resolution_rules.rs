@@ -231,7 +231,7 @@ fn repeated_free_hand_casts_include_cards_returned_by_a_cost_and_hold_triggers()
                 face: CastFace::Normal,
             })
     );
-    let first_stack = game.state.stack.last().unwrap().id;
+    assert_eq!(game.state.stack.last().unwrap().source().unwrap().id, first);
     let second_action = cast_from_hand(&game, donor);
     let saved = game.snapshot();
     let index = game
@@ -253,7 +253,7 @@ fn repeated_free_hand_casts_include_cards_returned_by_a_cost_and_hold_triggers()
     act(
         &mut game,
         Action::ChooseTarget {
-            target: Target::Stack(first_stack),
+            target: Target::Spell(first),
         },
     );
     if matches!(game.state.pending, Pending::PayCosts { .. }) {
