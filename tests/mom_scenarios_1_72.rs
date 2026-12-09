@@ -1860,3 +1860,310 @@ fn heliod_recovers_a_non_god_and_casts_off_turn_at_the_live_draw_discount() {
     assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
     assert_eq!(game.state.players[player.index()].mana[4], 0);
 }
+
+#[test]
+fn artistic_refusal_convokes_and_resolves_the_two_modes_in_order() {
+    use rustmage_core::engine::convoke::ConvokeContribution;
+    let opponent = Player::P0;
+    let player = opponent.other();
+    let mut game = scenario(opponent);
+    let original = put(&mut game, opponent, "Bear Cub", Zone::Hand);
+    let convoker = put(&mut game, player, "Omen Hawker", Zone::Battlefield);
+    let spell = put(&mut game, player, "Artistic Refusal", Zone::Hand);
+    let discard = game.top_library_card(player).unwrap();
+    cast(&mut game, original, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseMode { mode: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(original),
+        },
+    );
+    act(&mut game, Action::BeginConvoke);
+    let object = game.object_ref(convoker);
+    act(
+        &mut game,
+        Action::ChooseConvoker {
+            object,
+            contribution: ConvokeContribution::Blue,
+        },
+    );
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(original).zone, Zone::Graveyard);
+    assert!(game.object_view(convoker).tapped);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    act(&mut game, Action::Discard { card: discard });
+    settle(&mut game);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+}
+
+#[test]
+fn complete_the_circuit_allows_off_turn_sorcery_and_two_independent_retargets() {
+    use rustmage_core::engine::convoke::ConvokeContribution;
+    let opponent = Player::P0;
+    let player = opponent.other();
+    let mut game = scenario(opponent);
+    let convoker = put(&mut game, player, "Omen Hawker", Zone::Battlefield);
+    let circuit = put(&mut game, player, "Complete the Circuit", Zone::Hand);
+    let spell = put(&mut game, player, "Scorching Shot", Zone::Hand);
+    let targets = [(); 3].map(|_| put(&mut game, opponent, "Hill Giant", Zone::Battlefield));
+    act(&mut game, Action::Pass);
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::AnnounceCast { card: circuit });
+    act(&mut game, Action::BeginConvoke);
+    let object = game.object_ref(convoker);
+    act(
+        &mut game,
+        Action::ChooseConvoker {
+            object,
+            contribution: ConvokeContribution::Blue,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(convoker).tapped);
+    act(&mut game, Action::Pass);
+    cast(&mut game, spell, Some(Target::Card(targets[0])));
+    pass_pair(&mut game);
+    for target in &targets[1..] {
+        act(
+            &mut game,
+            Action::SetStackTarget {
+                index: 0,
+                target: Target::Card(*target),
+            },
+        );
+        act(&mut game, Action::FinishStackTargets);
+    }
+    assert_eq!(
+        game.state.stack.iter().filter(|item| item.is_copy).count(),
+        2
+    );
+    settle(&mut game);
+    for target in targets {
+        assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn arcavios_finds_an_owned_graveyard_spell_and_invocation_can_retarget_its_copy() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Lightning Strike", Zone::Graveyard);
+    let foreign = put(
+        &mut game,
+        player.other(),
+        "Lightning Strike",
+        Zone::Graveyard,
+    );
+    let siege = cast_siege(&mut game, player, "Invasion of Arcavios", 7);
+    pass_pair(&mut game);
+    let rng = game.state.rng;
+    act(
+        &mut game,
+        Action::OpenCombinedSearchSource {
+            source: CombinedSearchSource::Graveyard,
+        },
+    );
+    reject(&mut game, Action::ChooseSearch { card: foreign });
+    act(&mut game, Action::ChooseSearch { card: spell });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.state.rng, rng);
+    assert_eq!(game.object_view(spell).zone, Zone::Hand);
+    assert!(game
+        .observe(player.other())
+        .known_hand
+        .contains(&game.object_ref(spell)));
+
+    defeat_siege(&mut game, player, siege);
+    assert_eq!(game.object_view(siege).name, "Invocation of the Founders");
+    let victim = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Player(player.other()),
+        },
+    );
+    act(&mut game, Action::FinishStackTargets);
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.other().index()].life, 17);
+}
+
+fn next_saga_chapter(game: &mut Game) {
+    game.state.step = Step::Draw;
+    pass_pair(game);
+}
+
+#[test]
+fn elesh_damage_tax_and_argent_chapters_preserve_only_the_listed_permanents() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let elesh = put(&mut game, player, "Elesh Norn", Zone::Battlefield);
+    assert!(game.keywords(elesh).contains(Keywords::VIGILANCE));
+    let costs = [(); 3].map(|_| put(&mut game, player, "Bear Cub", Zone::Battlefield));
+    let ordinary = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let phyrexian = put(
+        &mut game,
+        opponent,
+        "Alabaster Host Sanctifier",
+        Zone::Battlefield,
+    );
+    let artifact = put(&mut game, opponent, "Short Bow", Zone::Battlefield);
+    let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    let ignored = put(
+        &mut game,
+        opponent,
+        "Phyrexian Awakening",
+        Zone::Battlefield,
+    );
+
+    let mut damage = game.clone();
+    act(&mut damage, Action::Pass);
+    let shock = put(&mut damage, opponent, "Shock", Zone::Hand);
+    cast(&mut damage, shock, Some(Target::Player(player)));
+    pass_pair(&mut damage);
+    pass_pair(&mut damage);
+    let mut kept = damage.clone();
+    choose(&mut kept, |action| {
+        matches!(action, Action::PayResolutionMana { .. })
+    });
+    settle(&mut kept);
+    assert_eq!(kept.state.players[opponent.index()].life, 20);
+    act(&mut damage, Action::DeclineResolutionMana);
+    settle(&mut damage);
+    assert_eq!(damage.state.players[opponent.index()].life, 18);
+
+    let original = game.object_ref(elesh);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: elesh,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(&mut game, Action::ChooseAdditionalCost { object: original });
+    for card in costs {
+        let object = game.object_ref(card);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    pay(&mut game);
+    for card in costs {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(elesh).name, "The Argent Etchings");
+    assert_ne!(game.object_ref(elesh), original);
+    pass_pair(&mut game);
+    while matches!(game.state.pending, Pending::EffectChoice { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseEffectObject { .. })
+        });
+    }
+    settle(&mut game);
+    let tokens = named_token(&game, "@token/incubator-phyrexian");
+    assert_eq!(tokens.len(), 5);
+    for &token in &tokens {
+        assert_eq!(game.counter_count(token, CounterKind::PlusOne), 2);
+    }
+
+    next_saga_chapter(&mut game);
+    settle(&mut game);
+    for &token in &tokens {
+        assert_eq!(stats(&game, token), (3, 3));
+        assert!(game.keywords(token).contains(Keywords::DOUBLE_STRIKE));
+    }
+    next_saga_chapter(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(elesh).name, "Elesh Norn");
+    assert_eq!(game.object_view(ordinary).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(ignored).zone, Zone::Graveyard);
+    for card in tokens.into_iter().chain([phyrexian, artifact, land]) {
+        assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn jin_guards_the_transform_and_saga_resolves_draw_bounce_and_free_cast() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let jin = put(&mut game, player, "Jin-Gitaxias", Zone::Battlefield);
+    for _ in 0..15 {
+        put(&mut game, player, "Forest", Zone::Library);
+    }
+    for _ in 0..5 {
+        put(&mut game, player, "Forest", Zone::Hand);
+    }
+    let free_spell = put(&mut game, player, "Knight of the New Coalition", Zone::Hand);
+    let activation = Action::AnnounceActivate {
+        card: jin,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, activation.clone());
+
+    let mut ward = game.clone();
+    act(&mut ward, Action::Pass);
+    let removal = put(&mut ward, opponent, "Murder", Zone::Hand);
+    cast(&mut ward, removal, Some(Target::Card(jin)));
+    pass_pair(&mut ward);
+    assert_eq!(ward.actor(), Some(opponent));
+    assert_eq!(ward.observe(opponent).payment_request.unwrap().generic, 2);
+    act(&mut ward, Action::DeclineResolutionMana);
+    settle(&mut ward);
+    assert_eq!(ward.object_view(jin).zone, Zone::Battlefield);
+
+    let draw = put(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, draw, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 3);
+    let human = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let phyrexian = put(
+        &mut game,
+        opponent,
+        "Alabaster Host Sanctifier",
+        Zone::Battlefield,
+    );
+
+    act(&mut game, activation);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(jin).name, "The Great Synthesis");
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 12);
+    assert_eq!(game.maximum_hand_size(player), None);
+    next_saga_chapter(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(human).zone, Zone::Hand);
+    assert_eq!(game.object_view(phyrexian).zone, Zone::Battlefield);
+
+    next_saga_chapter(&mut game);
+    pass_pair(&mut game);
+    assert!(game.observe(opponent).resolution_free_casts.is_none());
+    let object = game.object_ref(free_spell);
+    act(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    act(&mut game, Action::FinishResolutionCasts);
+    settle(&mut game);
+    assert_eq!(game.object_view(jin).name, "Jin-Gitaxias");
+    assert_eq!(game.maximum_hand_size(player), Some(7));
+    assert_eq!(game.object_view(free_spell).zone, Zone::Battlefield);
+}
