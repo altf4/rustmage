@@ -479,6 +479,80 @@ fn opponent_graveyard_modes_lock_at_cast_and_the_spell_remains_a_legal_copy_targ
 }
 
 #[test]
+fn copied_cohort_keeps_noncopiable_haste_when_its_delayed_sacrifice_is_countered() {
+    const HASTY_COHORT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[
+                Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
+                    amount: 5,
+                    keywords: Keywords::HASTE,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Opt"), &HASTY_COHORT)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Doubling Season", Zone::Battlefield);
+    let original = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    let lands = [(); 3].map(|_| put(&mut game, opponent, "Island", Zone::Battlefield));
+    cast(&mut game, spell, Some(Target::Card(original)));
+    settle(&mut game);
+
+    let cohort = copies(&game, player, "Bear Cub");
+    assert_eq!(cohort.len(), 10);
+    assert!(!game.keywords(original).contains(Keywords::HASTE));
+    for token in &cohort {
+        assert!(game.keywords(token.id).contains(Keywords::HASTE));
+        let recipe = game.copiable_recipe(token.reference);
+        assert!(!recipe.intrinsic_keywords().contains(Keywords::HASTE));
+    }
+
+    game.move_object(original, Zone::Exile);
+    game.state.step = Step::Main2;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.step, Step::End);
+    assert_eq!(game.state.stack.len(), 1);
+    let trigger = game.state.stack[0].id;
+    let mut sacrificed = game.clone();
+    settle(&mut sacrificed);
+    assert!(copies(&sacrificed, player, "Bear Cub").is_empty());
+
+    act(&mut game, Action::Pass);
+    for land in lands {
+        act(&mut game, Action::TapMana { card: land });
+    }
+    let counter = put(&mut game, opponent, "Tishana's Tidebinder", Zone::Hand);
+    cast(&mut game, counter, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Stack(trigger),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    let turn = game.state.turn;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.state.turn > turn);
+    for token in cohort {
+        assert_eq!(game.object_ref(token.id), token.reference);
+        assert!(game.on_battlefield(token.id));
+        assert!(game.keywords(token.id).contains(Keywords::HASTE));
+    }
+}
+
+#[test]
 fn each_legal_target_contributes_the_declared_number_to_one_token_batch() {
     let _rules = fixture_rules::activate(&[(named("Divination"), &MULTIPLE_TARGET_COPIES)]);
     for player in [Player::P0, Player::P1] {

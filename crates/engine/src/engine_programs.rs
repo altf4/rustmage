@@ -9295,6 +9295,28 @@ impl Game {
                         );
                     }
                 }
+                Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
+                    amount,
+                    keywords,
+                } => {
+                    if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
+                        self.stage_copy_creation_inner(
+                            item.controller,
+                            recipe,
+                            u128::from(amount),
+                            replacements::TokenCompletion::TemporaryTokens(Box::new(
+                                temporary_tokens::TokenInstructions {
+                                    item: item.clone(),
+                                    keywords,
+                                    permanent_keywords: true,
+                                    post_entry_counters_from_source: None,
+                                    attack: temporary_tokens::TokenAttack::None,
+                                    cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                                },
+                            )),
+                        );
+                    }
+                }
                 Instruction::CreateHastyCopyWithSagaLore { maximum } => {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
                         self.stage_copy_creation_inner(

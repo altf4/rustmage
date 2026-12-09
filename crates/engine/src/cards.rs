@@ -3473,6 +3473,12 @@ pub enum Instruction {
     },
     CreateHastyCopyWithDelayedSacrifice,
     CreateHastyCopiesWithDelayedSacrifice(AmountValue),
+    /// Copy the target, grant noncopiable keywords without expiry, and
+    /// sacrifice the resulting cohort at the next end step.
+    CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
+        amount: u16,
+        keywords: Keywords,
+    },
     /// Copy the target, grant haste, offer each resulting Saga extra lore,
     /// then sacrifice the exact tokens at the controller's next end step.
     CreateHastyCopyWithSagaLore {
