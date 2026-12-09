@@ -403,10 +403,10 @@ fn filtered_free_graveyard_cast_uses_current_cards_and_pays_mandatory_costs() {
         reject(&mut game, second);
         act(&mut game, Action::FinishResolutionCasts);
     }
-    let cast = game.state.stack.last().unwrap().cast.unwrap();
-    assert_eq!(cast.origin, Zone::Graveyard);
-    assert_eq!(cast.method, CastMethod::Free);
-    assert_eq!(cast.payment, [0; 6]);
+    let payment = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(payment.origin, Zone::Graveyard);
+    assert_eq!(payment.method, CastMethod::Free);
+    assert_eq!(payment.payment, [0; 6]);
     assert_eq!(game.object_view(fodder).zone, Zone::Graveyard);
     let mut countered = game.clone();
     let counterspell = put(&mut countered, player, "Negate", Zone::Hand);
