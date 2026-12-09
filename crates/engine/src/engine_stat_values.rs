@@ -233,6 +233,9 @@ impl Game {
                 }
                 present.into_iter().filter(|present| *present).count() as i128
             }
+            StatValue::ControlledTransformedPermanents => objects()
+                .filter(|&(id, object)| object.controller == owner && world.is_transformed(id))
+                .count() as i128,
             StatValue::ControlledTwoColorPairs => {
                 let pairs = objects()
                     .filter(|(_, object)| {

@@ -393,6 +393,7 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }
                                         | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
+                                        | crate::cards::StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                                         | crate::cards::StaticAbilityFragment::ControlledCreatureTrigger { .. }
                                         | crate::cards::StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
                                 )

@@ -237,6 +237,21 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
+        StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
+            other,
+            keywords,
+            ward,
+        } => {
+            if !world.controlled_transformed_matches(source, id, other) {
+                return None;
+            }
+            return Some(LayerSixGrant {
+                recipient: id,
+                keywords,
+                abilities: vec![triggered(ward)],
+                mana: Vec::new(),
+            });
+        }
         StaticAbilityFragment::SourceCelebrationCreatureForm {
             keywords,
             activation,
@@ -1004,6 +1019,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                         | StaticAbilityFragment::ControlledPermanentWard { .. }
                         | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
+                        | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                         | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                         | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
                         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }

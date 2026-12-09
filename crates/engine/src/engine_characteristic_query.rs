@@ -780,6 +780,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             keywords = keywords.union(grant);
                         }
+                        StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
+                            other,
+                            keywords: grant,
+                            ..
+                        } if self.world.controlled_transformed_matches(
+                            self.object_ref(source), id, other,
+                        ) => {
+                            keywords = keywords.union(grant);
+                        }
                         StaticAbilityFragment::ControlledPermanentKeywords {
                             kinds,
                             other,
@@ -1261,6 +1270,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         } if self.world.own_turn_source_or_controlled_creature_kind(
                             source, recipient, kinds,
                         ) =>
+                        {
+                            Some(ward)
+                        }
+                        StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
+                            other,
+                            ward,
+                            ..
+                        } if self
+                            .world
+                            .controlled_transformed_matches(source, recipient, other) =>
                         {
                             Some(ward)
                         }

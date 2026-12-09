@@ -1,6 +1,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
 const GRANT: Keywords = Keywords::TRAMPLE.union(Keywords::LIFELINK);
@@ -262,4 +263,182 @@ fn filtered_ward_qualifies_legendary_lands_and_other_kindred_permanents() {
         assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
         assert_eq!(game.object_view(target).zone, Zone::Battlefield);
     }
+}
+
+const TRANSFORMED_SCALING: ScalingModifier = ScalingModifier {
+    subject: Subject::Source,
+    value: StatValue::ControlledTransformedPermanents,
+    stats: Stats {
+        power: 1,
+        toughness: 0,
+    },
+};
+const TRANSFORMED_GROUPS: &[StaticAbilityGroup] = &[
+    StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
+                other: true,
+                keywords: Keywords::FIRST_STRIKE,
+                ward: 0,
+            },
+        ],
+    },
+    StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            0,
+            TRANSFORMED_SCALING,
+        )],
+    },
+];
+const TRANSFORMED_PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    static_groups: TRANSFORMED_GROUPS,
+    extras: &CardExtras {
+        static_ability_groups: TRANSFORMED_GROUPS,
+        scaling_modifiers: &[TRANSFORMED_SCALING],
+        ..CardExtras::EMPTY
+    },
+    triggers: SOURCE.triggers,
+    ..CardRules::EMPTY
+};
+const TRANSFORMED_GRANT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::GrantControlledTransformedPermanentsThisTurn(
+            Keywords::VIGILANCE,
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn enter_back(game: &mut Game, player: Player, front: Card) -> CardId {
+    let id = spawn(game, player, front, Zone::Exile);
+    let entry = game
+        .source_return_entry(game.object_ref(id), Zone::Exile, true, Some(player))
+        .unwrap();
+    game.stage_entries(vec![entry], None);
+    settle(game);
+    let face = game.object_view(id).face.unwrap();
+    assert!(face.back);
+    assert_eq!(face.transforms, 0);
+    id
+}
+
+#[test]
+fn transformed_counts_follow_physical_faces_and_temporary_grants_freeze_recipients() {
+    let front = Card::from_name("@fixture/siege-front").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (front.back_face().unwrap(), &TRANSFORMED_PROVIDER),
+        (Card::from_name("Opt").unwrap(), &TRANSFORMED_GRANT),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let provider = enter_back(&mut game, player, front);
+    let iceberg = Card::from_name("Inverted Iceberg").unwrap();
+    let enters_back = enter_back(&mut game, player, iceberg);
+    let opponent_back = enter_back(&mut game, player.other(), iceberg);
+    let turns_later = spawn(&mut game, player, iceberg, Zone::Battlefield);
+    let copied_back = game.recipe(enters_back);
+    let physical_copy = game.create_copy_groups_inner(
+        player,
+        &[TokenGroupView {
+            token: copied_back.definition,
+            amount: 1,
+            tapped: false,
+        }],
+        &[Some(copied_back)],
+        None,
+    )[0];
+    let single = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.apply_temporary_copy(
+        game.object_ref(single),
+        copied_back,
+        CopyDeadline::EndOfTurn,
+    );
+    let modal = put(&mut game, player, "Gwen Stacy", Zone::Hand);
+    act(&mut game, Action::AnnounceBack { card: modal });
+    pay(&mut game);
+    settle(&mut game);
+
+    for id in [
+        provider,
+        enters_back,
+        opponent_back,
+        physical_copy.card,
+        modal,
+    ] {
+        assert!(game.is_transformed(id));
+    }
+    for id in [turns_later, single] {
+        assert!(!game.is_transformed(id));
+    }
+    for id in [enters_back, physical_copy.card, modal] {
+        assert!(game.keywords(id).contains(Keywords::FIRST_STRIKE));
+    }
+    for id in [provider, opponent_back, turns_later, single] {
+        assert!(!game.keywords(id).contains(Keywords::FIRST_STRIKE));
+    }
+    assert_eq!(stats(&game, provider), (6, 3));
+
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    game.transform_permanent(physical_copy);
+    game.transform_permanent(game.object_ref(turns_later));
+    assert!(!game.is_transformed(physical_copy.card));
+    assert!(game.is_transformed(turns_later));
+    assert!(
+        !game
+            .keywords(physical_copy.card)
+            .contains(Keywords::FIRST_STRIKE)
+    );
+    assert!(
+        game.keywords(physical_copy.card)
+            .contains(Keywords::VIGILANCE)
+    );
+    assert!(game.keywords(turns_later).contains(Keywords::FIRST_STRIKE));
+    assert!(!game.keywords(turns_later).contains(Keywords::VIGILANCE));
+    game.apply_temporary_copy(
+        game.object_ref(enters_back),
+        CopyRecipe::new(Card::from_name("Hill Giant").unwrap()),
+        CopyDeadline::EndOfTurn,
+    );
+    assert!(game.is_transformed(enters_back));
+    assert!(game.keywords(enters_back).contains(Keywords::FIRST_STRIKE));
+    game.move_object(enters_back, Zone::Exile);
+    assert!(!game.is_transformed(enters_back));
+    assert_eq!(stats(&game, provider), (5, 3));
+}
+
+#[test]
+fn transformed_ward_is_granted_to_the_exact_recipient_and_survives_its_provider() {
+    let front = Card::from_name("@fixture/siege-front").unwrap();
+    let _rules = fixture_rules::activate(&[(front.back_face().unwrap(), &TRANSFORMED_PROVIDER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let provider = enter_back(&mut game, player, front);
+    let recipient = enter_back(
+        &mut game,
+        player,
+        Card::from_name("Inverted Iceberg").unwrap(),
+    );
+    let spell = target_from_opponent(&mut game, recipient);
+    assert_eq!(game.state.stack.len(), 2);
+    let ward = game.state.stack.last().unwrap();
+    assert_eq!(ward.source.unwrap().object, game.object_ref(recipient));
+    assert_eq!(
+        ward.attachment_trigger.as_ref().unwrap().grantor,
+        game.object_ref(provider)
+    );
+    game.move_object(provider, Zone::Exile);
+    assert!(!game.keywords(recipient).contains(Keywords::FIRST_STRIKE));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::DeclineResolutionMana);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(recipient).zone, Zone::Battlefield);
 }

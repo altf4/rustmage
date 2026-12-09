@@ -5397,16 +5397,26 @@ impl Game {
                 Instruction::PlayerHexproofThisTurn => {
                     self.state.players[item.controller.index()].hexproof_until_end_turn = true;
                 }
-                Instruction::GrantPermanentsThisTurn(keywords) => {
+                Instruction::GrantPermanentsThisTurn(keywords)
+                | Instruction::GrantControlledTransformedPermanentsThisTurn(keywords) => {
+                    let transformed = matches!(
+                        instruction,
+                        Instruction::GrantControlledTransformedPermanentsThisTurn(_)
+                    );
                     let ids: Vec<_> = self
                         .state
                         .objects
                         .iter()
                         .enumerate()
                         .filter_map(|(id, object)| {
+                            let id = id as CardId;
                             (object.zone == Zone::Battlefield
-                                && object.controller == item.controller)
-                                .then_some(id as CardId)
+                                && object.controller == item.controller
+                                && (!transformed
+                                    || ability_world::CharacteristicWorld::is_transformed(
+                                        self, id,
+                                    )))
+                            .then_some(id)
                         })
                         .collect();
                     self.grant_keyword_effects(

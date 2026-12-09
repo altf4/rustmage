@@ -3505,6 +3505,8 @@ pub enum Instruction {
     PlayerHexproofThisTurn,
     HarnessSource,
     GrantPermanentsThisTurn(Keywords),
+    /// Grant keywords through cleanup to the permanents that are transformed now.
+    GrantControlledTransformedPermanentsThisTurn(Keywords),
     /// Grant only creatures currently controlled by the resolving controller.
     GrantControlledCreaturesThisTurn(Keywords),
     DamageTargetAndController {
@@ -6517,6 +6519,8 @@ pub enum StatValue {
     SourceAttackedBattleThisTurn,
     /// Distinct pairs among controlled permanents that have exactly two colors.
     ControlledTwoColorPairs,
+    /// Controlled double-faced permanents with the back face currently up.
+    ControlledTransformedPermanents,
     UnlockedRoomDoors,
     DifferentUnlockedRoomNames,
     /// The source has not dealt combat damage in its current incarnation.

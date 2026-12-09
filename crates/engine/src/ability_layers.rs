@@ -722,6 +722,12 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
         ward: u16,
     },
+    /// Grant keywords and one indexed ward to each matching back-face-up permanent.
+    ControlledTransformedKeywordsAndWard {
+        other: bool,
+        keywords: Keywords,
+        ward: u16,
+    },
     /// Grant a creature the indexed ordinary activation template. Tapping the
     /// distinct attachment is an additional cost only when printed explicitly.
     AttachmentActivation {

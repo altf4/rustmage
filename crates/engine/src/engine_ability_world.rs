@@ -608,6 +608,22 @@ pub(super) trait CharacteristicWorld {
         self.stored_recipe(id)
             .unwrap_or_else(|| CopyRecipe::new(self.definition(id)))
     }
+    fn is_transformed(&self, id: CardId) -> bool {
+        // CR 701.27h. Use physical face structure, including the recipe of a
+        // double-faced token. A copied back-face definition alone is insufficient.
+        self.object(id).zone == Zone::Battlefield
+            && matches!(
+                self.recipe(id).face_structure(),
+                copies::CopyFaces::Double { back_up: true, .. }
+            )
+            && !self.face_down(id)
+            && !self.roles().is_some_and(|roles| {
+                roles
+                    .melded_permanents
+                    .iter()
+                    .any(|row| row.object == self.reference(id))
+            })
+    }
     fn copiable_name(&self, id: CardId) -> &'static str {
         self.recipe(id)
             .overrides
@@ -1462,6 +1478,20 @@ pub(super) trait CharacteristicWorld {
             && filter
                 .subtype
                 .is_none_or(|subtype| self.subtypes(id).has(self.definition(id), subtype))
+    }
+
+    fn controlled_transformed_matches(
+        &self,
+        source: ObjectRef,
+        recipient: CardId,
+        other: bool,
+    ) -> bool {
+        let provider = self.object(source.card);
+        provider.zone == Zone::Battlefield
+            && self.reference(source.card) == source
+            && (!other || recipient != source.card)
+            && self.object(recipient).controller == provider.controller
+            && self.is_transformed(recipient)
     }
 
     fn conditional_ward_ability(

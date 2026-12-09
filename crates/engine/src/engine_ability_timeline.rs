@@ -150,6 +150,7 @@ impl Card {
                             | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                             | StaticAbilityFragment::ControlledPermanentWard { .. }
                             | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
+                            | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
                             | StaticAbilityFragment::ControlledCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
                             | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
