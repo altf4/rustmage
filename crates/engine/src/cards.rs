@@ -4321,6 +4321,12 @@ pub enum Instruction {
     DiscardUpToDraw {
         maximum: u16,
     },
+    /// Each selected player may discard up to the resolved amount, then draws
+    /// as many cards as they actually discarded.
+    DiscardUpToDrawScaled {
+        players: PlayerSet,
+        maximum: AmountValue,
+    },
     /// Mandatory opponent sacrifice, falling back to discard only if none is legal.
     OpponentSacrificeIfAbleElseDiscard {
         any: &'static [CostMatch],

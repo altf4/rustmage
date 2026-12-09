@@ -952,6 +952,7 @@ impl Game {
         players: PlayerSet,
         bonus: u16,
         required_all: bool,
+        limit: Option<usize>,
     ) -> bool {
         let mut participants = [false; 2];
         for player in self.program_players(players, item) {
@@ -986,7 +987,7 @@ impl Game {
                 players: participants,
                 finished: [false; 2],
                 bonus,
-                limit: None,
+                limit,
             }),
             kind: EffectChoiceKind::Discard,
             filter: evidence::cost(0).filter,
@@ -1007,22 +1008,6 @@ impl Game {
             equipment_recipient: None,
             blight_copy_attacking: false,
         }));
-        self.advance_effect_choice()
-    }
-    pub(super) fn start_discard_up_to_one_draw(&mut self, item: &SpellView) -> bool {
-        self.start_discard_up_to_draw(item, 1)
-    }
-    pub(super) fn start_discard_up_to_draw(&mut self, item: &SpellView, maximum: u16) -> bool {
-        self.start_discard_any_draw(item, PlayerSet::Controller, 0, false);
-        if let Some(choice) = self
-            .state
-            .resolving
-            .as_mut()
-            .and_then(|r| r.choice.as_mut())
-            && let Some(draw) = &mut choice.discard_draw
-        {
-            draw.limit = Some(usize::from(maximum));
-        }
         self.advance_effect_choice()
     }
     pub(super) fn start_greatest_power_choice(&mut self, item: &SpellView) -> bool {

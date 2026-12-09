@@ -10209,7 +10209,20 @@ impl Game {
                     }
                 }
                 Instruction::DiscardUpToDraw { maximum } => {
-                    if self.start_discard_up_to_draw(&item, maximum) {
+                    if self.start_discard_any_draw(
+                        &item,
+                        PlayerSet::Controller,
+                        0,
+                        false,
+                        Some(usize::from(maximum)),
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::DiscardUpToDrawScaled { players, maximum } => {
+                    let maximum =
+                        usize::try_from(self.item_amount(maximum, &item)).unwrap_or(usize::MAX);
+                    if self.start_discard_any_draw(&item, players, 0, false, Some(maximum)) {
                         return;
                     }
                 }
@@ -10250,7 +10263,8 @@ impl Game {
                     }
                 }
                 Instruction::DiscardUpToOneDraw => {
-                    if self.start_discard_up_to_one_draw(&item) {
+                    if self.start_discard_any_draw(&item, PlayerSet::Controller, 0, false, Some(1))
+                    {
                         return;
                     }
                 }
@@ -10259,7 +10273,7 @@ impl Game {
                     bonus,
                     required_all,
                 } => {
-                    if self.start_discard_any_draw(&item, players, bonus, required_all) {
+                    if self.start_discard_any_draw(&item, players, bonus, required_all, None) {
                         return;
                     }
                 }
