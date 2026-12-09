@@ -95,6 +95,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::Mobilize { amount: value, .. }
         | Instruction::CounterUnlessPayScaled { amount: value, .. }
         | Instruction::PutCountersScaled { amount: value, .. }
+        | Instruction::PutPlayerCountersScaled { amount: value, .. }
         | Instruction::PutPermanentCountersScaled { amount: value, .. }
         | Instruction::PutPermanentCountersWithColors { amount: value, .. }
         | Instruction::PutLegendaryPermanentCountersScaled { amount: value, .. }

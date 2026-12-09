@@ -129,6 +129,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::CastHandPermanentFreeUpTo(value)
             | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
             | Instruction::PutCountersScaled { amount: value, .. }
+            | Instruction::PutPlayerCountersScaled { amount: value, .. }
             | Instruction::PutPermanentCountersScaled { amount: value, .. }
             | Instruction::PutPermanentCountersWithColors { amount: value, .. }
             | Instruction::PutLegendaryPermanentCountersScaled { amount: value, .. }

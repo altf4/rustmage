@@ -6656,6 +6656,20 @@ impl Game {
                         replacements::ResumeMode::Program,
                     );
                 }
+                Instruction::PutPlayerCountersScaled { players, kind, amount } => {
+                    let amount = u64::try_from(self.item_amount(amount, &item))
+                        .capacity("player counter quantity exhausted");
+                    let mut counters = [[0; 5]; 2];
+                    for player in self.program_players(players, &item) {
+                        counters[player.index()][kind.index()] = amount;
+                    }
+                    self.effect_counters_with_players(
+                        Vec::new(),
+                        counters,
+                        item.controller,
+                        replacements::ResumeMode::Program,
+                    );
+                }
                 Instruction::ExileAttackingCreatures(players) => {
                     self.exile_attacking_creatures(players, &item)
                 }

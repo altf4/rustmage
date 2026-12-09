@@ -4643,6 +4643,12 @@ pub enum Instruction {
     },
     CounterRelated,
     AddPoison(PlayerSet, u16),
+    /// Sample one resolved quantity and place that many counters on each selected player.
+    PutPlayerCountersScaled {
+        players: PlayerSet,
+        kind: PlayerCounterKind,
+        amount: AmountValue,
+    },
     #[allow(dead_code, reason = "Gated typed proliferate foundation")]
     MayOpponent {
         skip: usize,
