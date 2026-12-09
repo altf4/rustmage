@@ -6077,7 +6077,7 @@ impl Game {
                             let id = index as CardId;
                             (object.zone == Zone::Battlefield
                                 && players.contains(&object.controller)
-                                && query.kinds(id) & 2 == 0)
+                                && ability_world::CharacteristicWorld::kinds(&query, id) & 2 == 0)
                                 .then_some(id)
                         })
                         .collect::<Vec<_>>();

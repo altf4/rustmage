@@ -566,6 +566,7 @@ impl FundingState<'_> {
                 state.turn_facts.played_from_outside_own_hand
             }
             StepGuard::NoCardPlayedFromExileThisTurn => !state.turn_facts.played_card_from_exile,
+            StepGuard::CastNoncreatureSpellThisTurn => state.turn_facts.noncreature_spell_kinds != 0,
             StepGuard::NoSpellCastFromOwnHandThisTurn => !state.turn_facts.cast_spell_from_own_hand,
             StepGuard::CastManaValueAtLeastFourThisTurn => {
                 state.turn_facts.cast_mana_value_at_least_four
