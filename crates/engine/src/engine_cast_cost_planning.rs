@@ -231,7 +231,7 @@ impl FundingState<'_> {
         if goal
             .source
             .as_ref()
-            .is_some_and(|(object, index, _, card, _, ..)| {
+            .is_some_and(|(object, index, _, card, ..)| {
                 *object == source && {
                     let cost = card.activation(*index).cost;
                     cost.sacrifice || cost.exile_self
@@ -2456,7 +2456,7 @@ impl Game {
         spec: AdditionalCost,
         craft: bool,
     ) -> bool {
-        let Some((source, _, _, _, _, ..)) = goal.source.as_ref() else {
+        let Some((source, ..)) = goal.source.as_ref() else {
             return false;
         };
         let purpose = self.funding_purpose(&goal);

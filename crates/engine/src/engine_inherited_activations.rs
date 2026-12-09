@@ -584,9 +584,8 @@ impl DonorInventories {
         &self,
         world: &W,
         recipient: CardId,
-        line: u16,
         donors: &[CardId],
-        spend_any_color: bool,
+        (line, spend_any_color): (u16, bool),
         objects: &mut [LayerSixObject],
         slots: &mut Vec<borrowed_activations::SlotRow>,
     ) {

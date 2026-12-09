@@ -331,9 +331,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             donors.inherit(
                 world,
                 effect.provider.expect("inheriting source"),
-                *line,
                 sources,
-                *spend_any_color,
+                (*line, *spend_any_color),
                 &mut objects,
                 &mut inherited_slots,
             );
