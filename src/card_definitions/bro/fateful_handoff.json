@@ -4,7 +4,7 @@
   "oracle_id": "1ecde43f-e418-437b-8b8f-efe120f96cb3",
   "facts_sha256": "a90da32c32ddcdb2be94e00e26dc40a6b8a7333515d3b9f1c9e18d3260666ca0",
   "physical_metadata_sha256": "68c744552ec995e7c458ac4f6d047588881f670e6ec1758935c4836572934cbd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FatefulHandoff.java",
   "java_sha256": "e813823dd17a5a73b08a2d995401d06378bcab805f2fee62b48086a71f31c6b2",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/94/fateful-handoff",
     "card_api": "https://api.scryfall.com/cards/0bbed8f9-3615-428b-8d0d-18291c5a99be",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

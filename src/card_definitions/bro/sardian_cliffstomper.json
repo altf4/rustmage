@@ -4,7 +4,7 @@
   "oracle_id": "20f3bc44-c7fa-4d5a-adb9-2dd1d2d66ffe",
   "facts_sha256": "9e085f939e02222c616d6b72aad35f1c7010ee6bc2c330962a69bf49eb86d9b2",
   "physical_metadata_sha256": "4e8d3c7230922b85ad5981feef214d6315f773829846445a27aeb712e4c2674d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SardianCliffstomper.java",
   "java_sha256": "35158dc8f78336d8c50403869b01f325c323e87f9bb70afbc26740bb135f0e9a",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/151/sardian-cliffstomper",
     "card_api": "https://api.scryfall.com/cards/c1c42d56-5b0e-4624-8831-77280f8d56cf",
     "type_line": "Creature — Minotaur Barbarian"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

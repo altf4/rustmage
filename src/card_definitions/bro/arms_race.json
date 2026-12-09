@@ -4,7 +4,7 @@
   "oracle_id": "e801c5bd-68e6-4a74-bed3-addd18db3b2b",
   "facts_sha256": "2f96b5443324b35a0a91a8471d3f55a1db95d5a183c1f62b377fac73db6b7340",
   "physical_metadata_sha256": "baa14c2f531298e298f90564621869489bb2b9b0d84e2650d7d2c80784c6de5f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArmsRace.java",
   "java_sha256": "6a6784176e49dc308709b3667f7b62d1be9a02e7030259ea492afcc06aa256f0",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/126/arms-race",
     "card_api": "https://api.scryfall.com/cards/cd83b2c3-bb06-42db-83bf-8903a126512c",
     "type_line": "Enchantment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

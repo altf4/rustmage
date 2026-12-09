@@ -4,7 +4,7 @@
   "oracle_id": "c5cbd852-c42f-4592-a0bb-a8bffa2dd2f4",
   "facts_sha256": "5b4519f81516f0d741fd1c7a6bdccd2c3e6744598f6d0a69d01b37c2c2e454fb",
   "physical_metadata_sha256": "48e539bbe11c79d61c4ff860a9149a7a3f24636b0c06b7d1d0e9223362ce51e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HostileNegotiations.java",
   "java_sha256": "8cc40e0ded2243647ae454abe3015ee96933220e7f45987bcb5afb566206d6af",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/105/hostile-negotiations",
     "card_api": "https://api.scryfall.com/cards/f827a9a0-7b72-49e2-85fa-adcce1e8fdda",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

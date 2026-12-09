@@ -4,7 +4,7 @@
   "oracle_id": "8c308ebf-df5e-4f47-9b97-5c31944fe91c",
   "facts_sha256": "2b175e2347a4d4f193d37ef17a638ee0b50e3a6ee39f908d358e7e817e4c9b57",
   "physical_metadata_sha256": "e59fc72287d5c545addd238cdfc263a2d07c77c38b6eaff02b8073f5ffade83c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreamsOfSteelAndOil.java",
   "java_sha256": "d2aed060dfd25949ceea62958cd4e2c23ad65df270867ac327fc69d374ff34e7",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/92/dreams-of-steel-and-oil",
     "card_api": "https://api.scryfall.com/cards/261ac92e-c61a-4c11-aa6a-9ae1cb703e5c",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

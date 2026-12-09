@@ -4,7 +4,7 @@
   "oracle_id": "b82d8bdf-e292-490a-aee7-d830cc2c29df",
   "facts_sha256": "e8b98917c6ee0e99853d8f47354c49bf134c4fe0fc76e8ab754908872c10746f",
   "physical_metadata_sha256": "a5cb203e7962e2f348e867717a59104eac6cbca0628ff704834b12b847971620",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OverTheTop.java",
   "java_sha256": "e87db6917f9113a322e7c0b55631482e4c2443f8d003b1de66b1ade802e3be62",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/146/over-the-top",
     "card_api": "https://api.scryfall.com/cards/01eb9702-55c5-41b2-8bef-63d33dafa599",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

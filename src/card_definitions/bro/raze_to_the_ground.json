@@ -4,7 +4,7 @@
   "oracle_id": "efe24eed-e1e2-4807-ae61-2e5be529ae3c",
   "facts_sha256": "0b8f20652ec8d0e9f141737906864158ea0ab18d91d77f0fd479c81ead617d1c",
   "physical_metadata_sha256": "63703a4143914caa135c1faafa6d77351176b74927c77e2e415308ff25897270",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RazeToTheGround.java",
   "java_sha256": "0bde8a880cb224137096e3e6fd2a1abeebd0bb0a7004437b27539afade3e9b4d",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/149/raze-to-the-ground",
     "card_api": "https://api.scryfall.com/cards/838b25d2-7615-4375-a5e6-3d762c9072a5",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "ede2354a-64b0-402c-8fbe-9da90f811a9b",
   "facts_sha256": "ed1081dcba568892a58486f8771865c4389b5562e7decfdf2782affc8acab22d",
   "physical_metadata_sha256": "e9eddcc6f75027a602f6554b6b2d9f0dae83e451f9dda695d3b483209aba4249",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishrasDomination.java",
   "java_sha256": "3937ec0efaadcdb390564c6473531c32414cd9bdb79d0f931595927636740063",
@@ -118,5 +118,6 @@
     "uri": "https://scryfall.com/card/bro/142/mishras-domination",
     "card_api": "https://api.scryfall.com/cards/87c71fb1-a30b-4e0e-a6d6-4656cfff2da1",
     "type_line": "Enchantment — Aura"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

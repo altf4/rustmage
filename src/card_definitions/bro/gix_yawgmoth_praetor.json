@@ -4,7 +4,7 @@
   "oracle_id": "928d977e-cff0-4e0e-83bb-16d73a754f35",
   "facts_sha256": "73eaad5c5020f201e5e5e40cb931578d75c0ade9101f0130b157c48e91ce6701",
   "physical_metadata_sha256": "924da39dabf02d05f8af2a91ed2dd12ca64c0366b47c549dd851460ec095b07b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GixYawgmothPraetor.java",
   "java_sha256": "317e7663628fb887ed86362d39c95e9e51038724c6e4993aa6b790622306ee14",
@@ -168,5 +168,6 @@
     "uri": "https://scryfall.com/card/bro/95/gix-yawgmoth-praetor",
     "card_api": "https://api.scryfall.com/cards/2c76f7e0-37e7-4e87-93a3-a25ba0674645",
     "type_line": "Legendary Creature — Phyrexian Praetor"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

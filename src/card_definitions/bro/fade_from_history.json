@@ -4,7 +4,7 @@
   "oracle_id": "533767ca-7208-4c88-b160-375479b68285",
   "facts_sha256": "1120109961779f76e54f84f42b1e50730fa176cfe3b7b0b79e825342efa47a2b",
   "physical_metadata_sha256": "2126819416e0e9e854d148aa14c87330049cc190b2574b59b67f2c4ee92a23e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FadeFromHistory.java",
   "java_sha256": "db76e4266ec027dcfb88b3f9e22ec09b5bb2c3cc08e4eb7b0c9c032fccb3fbe6",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/177/fade-from-history",
     "card_api": "https://api.scryfall.com/cards/71f13f67-e852-4a6a-8f32-b16195e53ec3",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

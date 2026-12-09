@@ -4,7 +4,7 @@
   "oracle_id": "c912a43b-8994-434e-84c0-f4cf58abbd42",
   "facts_sha256": "bb3f9da8b9abe74a937aacc43c4d86b456757b35cf9fdc0dd9160680834dd82e",
   "physical_metadata_sha256": "2a61a0ea6d37b8b79079b53a516e9c56f0a5f4257272172ae9ea8d6acf5ac0c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MechanizedWarfare.java",
   "java_sha256": "7ee43698c914028f441e9d82cca0f6bd98f7709110d1ee629be81cbf2c82732c",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/139/mechanized-warfare",
     "card_api": "https://api.scryfall.com/cards/ba2d026f-bdca-4376-9d70-c81c707598e8",
     "type_line": "Enchantment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }

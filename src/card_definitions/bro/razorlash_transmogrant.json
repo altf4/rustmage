@@ -4,7 +4,7 @@
   "oracle_id": "580996d4-db9a-4b57-a0e1-a2dbb524121a",
   "facts_sha256": "18e4f8734e52e2200b35450aa729cc9f6fc1c782af0fcec81b278f79c8d8cb11",
   "physical_metadata_sha256": "5ea6ac1fc853a840cf5c1c83a78502bae368f4ddb7cca80de897fbc4c85566d9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RazorlashTransmogrant.java",
   "java_sha256": "dfb6f82ec3a2445548fa7cc40cd39857eea819f803f94b003abc4db4bf9439a5",
@@ -133,5 +133,6 @@
     "uri": "https://scryfall.com/card/bro/122/razorlash-transmogrant",
     "card_api": "https://api.scryfall.com/cards/edfaf8cc-7819-4ec2-8d79-e3b0c1814590",
     "type_line": "Artifact Creature — Zombie"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_resolution.rs"
 }
