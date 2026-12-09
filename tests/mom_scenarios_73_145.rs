@@ -184,3 +184,302 @@ fn zhalfirin_shapecraft_changes_base_stats_then_draws_only_if_its_target_is_lega
     game.finish_cleanup();
     assert_eq!(stats(&game, victim), (3, 3));
 }
+
+fn activate(game: &mut Game, card: CardId, ability: u16) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+}
+
+fn activation_route(game: &mut Game, controller: Player, route: ActivationCostRoute) {
+    let cost = game
+        .observe(controller)
+        .cost_choices
+        .into_iter()
+        .find(|choice| choice.activation_route == Some(route))
+        .unwrap()
+        .index;
+    act(game, Action::ChooseActivationCost { cost });
+    pay(game);
+}
+
+#[test]
+fn rona_loots_untaps_and_can_take_a_land_from_the_damage_sources_controller() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let rona = put(
+        &mut game,
+        player,
+        "Rona, Herald of Invasion",
+        Zone::Battlefield,
+    );
+    let discard = put(&mut game, player, "Island", Zone::Hand);
+    let legend = put(&mut game, player, "Zul Ashur, Lich Lord", Zone::Hand);
+    activate(&mut game, rona, 0);
+    if game.state.pending == Pending::PayCosts {
+        pay(&mut game);
+    }
+    pass_pair(&mut game);
+    act(&mut game, Action::Discard { card: discard });
+    settle(&mut game);
+    assert!(game.object_view(rona).tapped);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+
+    cast(&mut game, legend, None);
+    settle(&mut game);
+    assert!(!game.object_view(rona).tapped);
+    let life = game.state.players[player.index()].life;
+    let object = game.object_ref(rona);
+    activate(&mut game, rona, 1);
+    activation_route(&mut game, player, ActivationCostRoute::PhyrexianLife);
+    settle(&mut game);
+    assert_eq!(game.object_ref(rona), object);
+    assert_eq!(game.state.players[player.index()].life, life - 2);
+    assert_eq!(stats(&game, rona), (5, 5));
+    assert!(game.keywords(rona).contains(Keywords::TRAMPLE));
+
+    let shock = put(&mut game, opponent, "Shock", Zone::Hand);
+    let mountain = put(&mut game, opponent, "Mountain", Zone::Hand);
+    act(&mut game, Action::Pass);
+    cast(&mut game, shock, Some(Target::Card(rona)));
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(mountain).zone, Zone::Exile);
+    let mut decline = game.clone();
+    choose(&mut decline, |action| {
+        matches!(action, Action::ChooseOptional { accept: false })
+    });
+    settle(&mut decline);
+    assert_eq!(decline.object_view(mountain).zone, Zone::Exile);
+    choose(&mut game, |action| {
+        matches!(action, Action::ChooseOptional { accept: true })
+    });
+    settle(&mut game);
+    assert_eq!(game.object_view(mountain).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(mountain).owner, opponent);
+    assert_eq!(game.object_view(mountain).controller, player);
+}
+
+#[test]
+fn skyclave_invader_offers_the_exact_private_top_land_or_puts_the_card_in_hand() {
+    let player = Player::P1;
+    for (name, is_land) in [("Island", true), ("Bear Cub", false)] {
+        let mut game = scenario(player);
+        let flyer = put(&mut game, player, "Skyclave Aerialist", Zone::Battlefield);
+        let under = put(&mut game, player, "Forest", Zone::Library);
+        let top = put(&mut game, player, name, Zone::Library);
+        assert_eq!(stats(&game, flyer), (2, 1));
+        assert!(game.keywords(flyer).contains(Keywords::FLYING));
+
+        activate(&mut game, flyer, 0);
+        activation_route(&mut game, player, ActivationCostRoute::Printed);
+        pass_pair(&mut game);
+        pass_pair(&mut game);
+        assert_eq!(stats(&game, flyer), (2, 4));
+        assert!(game.keywords(flyer).contains(Keywords::FLYING));
+        let visible = game.observe(player).library_selection.unwrap();
+        assert_eq!(visible.remaining.len(), 1);
+        assert_eq!(visible.remaining[0].reference, game.object_ref(top));
+        assert_eq!(visible.candidates.len(), usize::from(is_land));
+        assert!(game.observe(player.other()).library_selection.is_none());
+        reject(&mut game, Action::SelectLibrary { card: under });
+        let mut keep = game.clone();
+        act(&mut keep, Action::FinishLibrarySelection);
+        assert_eq!(keep.object_view(top).zone, Zone::Hand);
+        assert_eq!(keep.state.players[player.index()].cards_drawn_this_turn, 0);
+        if is_land {
+            act(&mut game, Action::SelectLibrary { card: top });
+            act(&mut game, Action::FinishLibrarySelection);
+            assert_eq!(game.object_view(top).zone, Zone::Battlefield);
+            assert!(!game.object_view(top).tapped);
+        } else {
+            reject(&mut game, Action::SelectLibrary { card: top });
+        }
+    }
+}
+
+#[test]
+fn see_double_checks_the_opponents_graveyard_and_copies_both_kinds_without_being_copied() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let modal = put(&mut game, player, "See Double", Zone::Hand);
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    let creature = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, shock, Some(Target::Player(opponent)));
+    if game.actor() != Some(player) {
+        act(&mut game, Action::Pass);
+    }
+    for _ in 0..8 {
+        put(&mut game, player, "Forest", Zone::Graveyard);
+    }
+    for _ in 0..7 {
+        put(&mut game, opponent, "Forest", Zone::Graveyard);
+    }
+    let mut below = game.clone();
+    act(&mut below, Action::AnnounceCast { card: modal });
+    reject(&mut below, Action::ChooseMode { mode: 2 });
+    let eighth = put(&mut game, opponent, "Forest", Zone::Graveyard);
+    act(&mut game, Action::AnnounceCast { card: modal });
+    act(&mut game, Action::ChooseMode { mode: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(shock),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    pay(&mut game);
+    game.move_object(eighth, Zone::Exile);
+
+    if game.actor() != Some(opponent) {
+        act(&mut game, Action::Pass);
+    }
+    let another = put(&mut game, opponent, "See Double", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: another });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(modal),
+        },
+    );
+    pay(&mut game);
+    while game.state.stack.len() == 3 {
+        act(&mut game, Action::Pass);
+    }
+    assert!(game.state.stack.iter().all(|item| !item.is_copy));
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishStackTargets);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 16);
+    let tokens: Vec<_> = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .filter(|view| view.zone == Zone::Battlefield && view.is_token())
+        .collect();
+    assert_eq!(tokens.len(), 1);
+    assert_eq!(tokens[0].controller, player);
+    assert_eq!((tokens[0].power, tokens[0].toughness), (2, 2));
+    assert!(tokens[0].has_subtype("Bear"));
+}
+
+#[test]
+fn stasis_field_replaces_abilities_and_base_stats_until_the_aura_leaves() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = put(
+        &mut game,
+        player.other(),
+        "Spectral Sailor",
+        Zone::Battlefield,
+    );
+    let aura = put(&mut game, player, "Stasis Field", Zone::Hand);
+    game.add_counter(creature, CounterKind::PlusOne, 1);
+    cast(&mut game, aura, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(creature))
+    );
+    assert_eq!(stats(&game, creature), (1, 3));
+    assert!(game.keywords(creature).contains(Keywords::DEFENDER));
+    assert!(!game.keywords(creature).contains(Keywords::FLYING));
+    act(&mut game, Action::Pass);
+    reject(
+        &mut game,
+        Action::AnnounceActivate {
+            card: creature,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    game.move_object(aura, Zone::Graveyard);
+    assert_eq!(stats(&game, creature), (2, 2));
+    assert!(game.keywords(creature).contains(Keywords::FLYING));
+    activate(&mut game, creature, 0);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[player.other().index()].cards_drawn_this_turn,
+        1
+    );
+}
+
+#[test]
+fn tidal_terror_cycles_for_an_island_or_taps_two_other_creatures_to_evade_blocks() {
+    let player = Player::P1;
+    let mut cycling = scenario(player);
+    let terror = put(&mut cycling, player, "Tidal Terror", Zone::Hand);
+    let island = put(&mut cycling, player, "Island", Zone::Library);
+    let mountain = put(&mut cycling, player, "Mountain", Zone::Library);
+    activate(&mut cycling, terror, 0);
+    pay(&mut cycling);
+    assert_eq!(cycling.object_view(terror).zone, Zone::Graveyard);
+    pass_pair(&mut cycling);
+    reject(&mut cycling, Action::ChooseSearch { card: mountain });
+    act(&mut cycling, Action::ChooseSearch { card: island });
+    act(&mut cycling, Action::FinishSearch);
+    assert_eq!(cycling.object_view(island).zone, Zone::Hand);
+
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Tidal Terror", Zone::Battlefield);
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let opposing = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    game.state.step = Step::BeginCombat;
+    pass_pair(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::DeclineResolutionMana);
+    assert!(!decline.object_view(ally).tapped);
+    assert!(
+        !decline
+            .keywords(attacker)
+            .contains(Keywords::CANT_BE_BLOCKED)
+    );
+    let opposing_ref = game.object_ref(opposing);
+    reject(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: opposing_ref,
+        },
+    );
+    for helper in [ally, other] {
+        let object = game.object_ref(helper);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+        assert!(!game.object_view(helper).tapped);
+    }
+    act(&mut game, Action::PayResolutionMana { payment: [0; 6] });
+    assert!(game.object_view(ally).tapped);
+    assert!(game.object_view(other).tapped);
+    assert!(game.keywords(attacker).contains(Keywords::CANT_BE_BLOCKED));
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: opposing,
+            attacker,
+        },
+    );
+}
