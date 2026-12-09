@@ -222,7 +222,7 @@ fn rona_loots_untaps_and_can_take_a_land_from_the_damage_sources_controller() {
     let discard = put(&mut game, player, "Island", Zone::Hand);
     let legend = put(&mut game, player, "Zul Ashur, Lich Lord", Zone::Hand);
     activate(&mut game, rona, 0);
-    if game.state.pending == Pending::PayCosts {
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
         pay(&mut game);
     }
     pass_pair(&mut game);
