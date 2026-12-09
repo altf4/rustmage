@@ -531,11 +531,24 @@ fn phyrexian_transform_faces_use_the_correct_color_or_life_route() {
                 counter_payment: Counters::default(),
             },
         );
-        if let Some(action) = game.legal_actions().into_iter().find(|action| {
-            matches!(action, Action::ChooseActivationCost { cost }
-                if *cost == if mana { ActivationCostRoute::Printed } else { ActivationCostRoute::PhyrexianLife })
-        }) {
-            act(&mut game, action);
+        if game
+            .legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::ChooseActivationCost { .. }))
+        {
+            let route = if mana {
+                ActivationCostRoute::Printed
+            } else {
+                ActivationCostRoute::PhyrexianLife
+            };
+            let cost = game
+                .observe(player)
+                .cost_choices
+                .iter()
+                .find(|choice| choice.activation_route == Some(route))
+                .unwrap()
+                .index;
+            act(&mut game, Action::ChooseActivationCost { cost });
         }
         act(&mut game, Action::PayCosts { payment });
         settle(&mut game);
@@ -796,12 +809,12 @@ fn tiller_triggers_for_targets_on_the_battlefield_and_skips_players() {
     let strike = put(&mut game, player, "Lightning Strike", Zone::Hand);
     cast(&mut game, strike, Some(Target::Player(player.other())));
     settle(&mut game);
-    assert!(named_token(&game, "Incubator Token").is_empty());
+    assert!(named_token(&game, "@token/incubator").is_empty());
 
     let strike = put(&mut game, player, "Lightning Strike", Zone::Hand);
     cast(&mut game, strike, Some(Target::Card(tiller)));
     pass_pair(&mut game);
-    let tokens = named_token(&game, "Incubator Token");
+    let tokens = named_token(&game, "@token/incubator");
     assert_eq!(tokens.len(), 1);
     assert_eq!(game.counter_count(tokens[0], CounterKind::PlusOne), 2);
     assert_eq!(game.object_view(tiller).damage, 0);
