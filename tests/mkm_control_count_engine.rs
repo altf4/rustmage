@@ -366,6 +366,7 @@ fn reflexive_target_limit_uses_the_actual_tap_count() {
                         other: false,
                         tokens: None,
                         artifact_enchantment_or_token: false,
+                        subtype: None,
                     },
                     amount: 0,
                     optional_skip: None,

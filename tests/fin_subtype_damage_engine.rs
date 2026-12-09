@@ -236,6 +236,10 @@ fn as_unblocked_assignment_is_owned_per_strike_and_honors_the_battle_defender() 
     );
 
     let mut removed = game.clone();
+    for _ in 0..2 {
+        let card = put(&mut removed, player, "Plains", Zone::Battlefield);
+        act(&mut removed, Action::TapMana { card });
+    }
     let removal = put(&mut removed, player, "Disenchant", Zone::Hand);
     cast(&mut removed, removal, Some(Target::Card(grantor)));
     settle(&mut removed);
@@ -293,6 +297,8 @@ fn as_unblocked_assignment_checks_live_subtype_and_allows_a_departed_blocker() {
             attacker,
             blocker,
         );
+        let island = put(&mut game, player, "Island", Zone::Battlefield);
+        act(&mut game, Action::TapMana { card: island });
         let bounce = put(&mut game, player, "Unsummon", Zone::Hand);
         cast(&mut game, bounce, Some(Target::Card(blocker)));
         settle(&mut game);
