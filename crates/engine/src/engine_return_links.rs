@@ -422,6 +422,24 @@ impl Game {
             })));
         self.finish_zone_events(&events, &[]);
     }
+    pub(super) fn unearth_source(&mut self, item: &SpellView) {
+        let Some(source) = item.source else { return };
+        let card = &self.state.objects[source.id as usize];
+        if card.zone != Zone::Graveyard
+            || self.object_ref(source.id) != source.object
+            || card.owner != item.controller
+        {
+            return;
+        }
+        let mut movement = self.entry_move(source.id, Zone::Battlefield, false);
+        movement.controller = item.controller;
+        movement.keywords_after = Some((source.object, Keywords::HASTE));
+        movement.keywords_after_permanent = true;
+        movement.exile_on_exit = true;
+        movement.delayed_return_exile = Some(Box::new(item.clone()));
+        self.stage_entries(vec![movement], None);
+    }
+
     /// Register only an actually successful return, after its replacement choices.
     pub(super) fn register_delayed_return_exile(&mut self, item: &SpellView, object: ObjectRef) {
         self.register_delayed_return(

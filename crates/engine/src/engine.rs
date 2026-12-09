@@ -3841,6 +3841,9 @@ pub struct ObjectView {
     pub cast_for_warp: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_for_impending: bool,
+    /// An external replacement exiles this exact permanent if it would leave for another zone.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exile_on_exit: bool,
     pub damage: i128,
     pub damaged_this_turn: bool,
     pub dealt_damage_this_turn: bool,
@@ -11907,7 +11910,7 @@ impl Game {
                             && matches!(row.origin, KeywordEffectOrigin::Resolution { .. })))
             });
         }
-        self.forget_stack_graveyard_exile(before.reference);
+        self.forget_object_zone_replacements(before.reference);
         self.forget_cast_entry_counters(before.reference);
         self.capture_turn_callback_source_departure(&before);
         self.capture_source_prevention_departure(&before);

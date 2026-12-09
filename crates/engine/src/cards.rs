@@ -4889,6 +4889,8 @@ pub enum Instruction {
     ReturnSourceAsEnchantment,
     /// Return the exact graveyard source and legal targets together, tapped.
     ReturnSourceAndTargetsTapped,
+    /// Return this card from your graveyard with the effects of CR 702.84a.
+    Unearth,
     ReturnSourceToBattlefield {
         tapped: bool,
     },
@@ -10073,6 +10075,25 @@ impl ManaCounterFollowup {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivatedAbility {
+    pub const fn unearth(mana: ManaCost) -> Self {
+        Self {
+            origin: ActivationOrigin::Graveyard,
+            cost: ActivationCost {
+                generic: mana.generic,
+                colored: mana.colored,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Unearth],
+            sorcery: true,
+            once_per_turn: false,
+            exhaust: false,
+            cycling: false,
+            guard: ActivationGuard::Always,
+        }
+    }
+
     pub(crate) fn lifetime_use_limit(&self) -> bool {
         self.exhaust || self.guard.once_per_incarnation()
     }

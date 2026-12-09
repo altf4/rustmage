@@ -7512,6 +7512,7 @@ impl Game {
                         self.stage_entries(vec![movement], None);
                     }
                 }
+                Instruction::Unearth => self.unearth_source(&item),
                 Instruction::ReturnSourceToBattlefield { tapped } => {
                     if self.object_ref(
                         item.source

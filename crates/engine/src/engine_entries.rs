@@ -26,6 +26,8 @@ pub(super) struct EntryMove {
     pub riot: Option<riot::Preparation>,
     pub copy_preparation: Option<Box<entry_copies::Preparation>>,
     pub delayed_return_exile: Option<Box<SpellView>>,
+    /// A resolved replacement effect on the exact entrant, independent of its abilities.
+    pub exile_on_exit: bool,
     pub choice: Option<EntryChoiceValue>,
     pub gift: Option<Box<GiftContext>>,
     pub before: ObjectView,
@@ -405,6 +407,7 @@ impl EntryMove {
             riot: None,
             copy_preparation: None,
             delayed_return_exile: None,
+            exile_on_exit: false,
             choice: None,
             gift: None,
             face_down: None,
@@ -1453,6 +1456,9 @@ impl Game {
                 }
                 if let Some(materials) = movement.craft_materials.as_deref() {
                     self.register_craft_materials(event.after, materials);
+                }
+                if movement.exile_on_exit {
+                    self.mark_exile_on_exit(event.after);
                 }
                 if let Some(item) = &movement.delayed_return_exile {
                     self.register_delayed_return_exile(item, event.after);
