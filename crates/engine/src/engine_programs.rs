@@ -10334,6 +10334,11 @@ impl Game {
                     spec,
                     characteristic_layers::AnimationTypeMode::AddCreature,
                 ),
+                Instruction::AnimateTargetsUntilNextTurn {
+                    creature_types,
+                    base,
+                    keywords,
+                } => self.animate_targets_until_next_turn(&item, creature_types, base, keywords),
                 Instruction::AnimateTargetsWhileSourceTapped {
                     creature_types,
                     colors,

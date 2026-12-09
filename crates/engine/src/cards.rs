@@ -5129,6 +5129,12 @@ pub enum Instruction {
         kind: crate::engine::SelfGrantedAbilityKind,
     },
     AnimateTargets(AnimationSpec),
+    /// Add creature type, base stats, and keywords until the resolving controller's next turn.
+    AnimateTargetsUntilNextTurn {
+        creature_types: AnimationCreatureTypes,
+        base: (i128, i128),
+        keywords: Keywords,
+    },
     /// Add creature type and set colors, keywords and a size captured at resolution.
     AnimateTargetsScaled {
         creature_types: AnimationCreatureTypes,
