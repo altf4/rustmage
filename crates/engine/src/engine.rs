@@ -5752,6 +5752,9 @@ impl Game {
                     && self.face_up_payment().is_none()
                     && self.state.room_unlock_payment().is_none()
                     && self.state.combat_payment.is_none()
+                    // The successive mana choices still reverse one casting proposal.
+                    // No player would receive priority between retained payments.
+                    && !matches!(self.state.pending, Pending::ManaRollback { .. })
                 {
                     self.state_based_actions();
                     if self.state.entry_batch.is_some() {
