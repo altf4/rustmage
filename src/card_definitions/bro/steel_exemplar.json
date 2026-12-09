@@ -4,7 +4,7 @@
   "oracle_id": "ab3b72e3-9a49-4c95-8016-22fa02ad7663",
   "facts_sha256": "b49512f5dc328fda619a758390e9f5a00327ffae2582c11335e1d2f09b1fd378",
   "physical_metadata_sha256": "f4146f52a5baa42d6ab2a23d562beee70743529d44aa1a871ddf23a3ba6a0c3f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SteelExemplar.java",
   "java_sha256": "b9a9c396e067bb21020d9b5f2f764ffdcb3f8927a5ae8013e6c8997283a43e73",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/246/steel-exemplar",
     "card_api": "https://api.scryfall.com/cards/386c139a-13fc-49ca-923d-45faca4f9a2f",
     "type_line": "Artifact Creature — Wizard"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::exemplar_and_champion_use_actual_colored_payments"
 }

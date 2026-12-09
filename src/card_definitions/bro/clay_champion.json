@@ -4,7 +4,7 @@
   "oracle_id": "80920ac0-2bbe-4439-a937-282f63e23141",
   "facts_sha256": "43b96443ffc9cf352e12bfb62550e141e03ad38fa3d87cf2f91b0132049ca867",
   "physical_metadata_sha256": "9d28759aa7ad372591cd56ebb4a625e37094645b9c43937547418740296049b4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClayChampion.java",
   "java_sha256": "ee8aa89877df0a65b7379f931dd56eb4a78e51acee41e76a20aba791897358b6",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/230/clay-champion",
     "card_api": "https://api.scryfall.com/cards/625f3b20-4b9a-4f61-8afe-31a761711b43",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::exemplar_and_champion_use_actual_colored_payments"
 }

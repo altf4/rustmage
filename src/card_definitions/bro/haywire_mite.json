@@ -4,7 +4,7 @@
   "oracle_id": "749d2994-44e7-40d3-8630-7bebed239e9e",
   "facts_sha256": "63555cde701ad50e9b7905981bd8e1053eacb97db9b7337ace3329ec455070be",
   "physical_metadata_sha256": "5b496eb2de0e87c0350ec24eb81d50c545662742b9d8c8668f6ace1020fe0ce4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HaywireMite.java",
   "java_sha256": "da465d41173f2b62e56f8201e70cda00d8185f57b02ec567a42257d8dc99f72a",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/199/haywire-mite",
     "card_api": "https://api.scryfall.com/cards/847a175e-ead1-4596-baf3-5f7f57859e0b",
     "type_line": "Artifact Creature — Insect"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::mite_sacrifices_to_exile_a_noncreature_and_gains_life"
 }

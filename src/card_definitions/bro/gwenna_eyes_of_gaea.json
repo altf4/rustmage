@@ -4,7 +4,7 @@
   "oracle_id": "7d95e72a-461e-4993-a190-847466a4b17c",
   "facts_sha256": "3595909fd78a9cf83a73f1ed59491f4657cdad2355bfccb325510e5a5a2c0234",
   "physical_metadata_sha256": "4ae3e9b2280dee604804524a94994cbfd6972de7270da0b70d9a7c9613298840",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GwennaEyesOfGaea.java",
   "java_sha256": "dc549109eab748060de01c1fba346f9528d479cdd414ae39462243cb1d6a9646",
@@ -123,5 +123,6 @@
     "uri": "https://scryfall.com/card/bro/185/gwenna-eyes-of-gaea",
     "card_api": "https://api.scryfall.com/cards/7ee387b7-18e4-41b7-aefe-f2b5954e3051",
     "type_line": "Legendary Creature — Elf Druid Scout"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::gwenna_and_battery_bearer_check_actual_cast_characteristics"
 }

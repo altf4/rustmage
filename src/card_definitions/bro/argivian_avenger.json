@@ -4,7 +4,7 @@
   "oracle_id": "d215cd4a-412c-4632-ab2d-de51103e6a7d",
   "facts_sha256": "3a391a557297eaf23f6c3162ddbdf8c07a922ac85394f1fa705681de3d13d625",
   "physical_metadata_sha256": "acd87555e47506a294b046e14a94e107b3ae6a8395cce5370d23eb400eccd996",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArgivianAvenger.java",
   "java_sha256": "e968319ead66fc5c8b9fc473b99a48e2062d9759d7ae9c25b4dac6d4974820c8",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/232/argivian-avenger",
     "card_api": "https://api.scryfall.com/cards/28e3bf5a-0a90-46d3-bcfe-9a47df41b72b",
     "type_line": "Artifact Creature — Shapeshifter"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::avenger_chooses_keywords_only_as_the_ability_resolves"
 }

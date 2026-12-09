@@ -4,7 +4,7 @@
   "oracle_id": "78d710ea-fbf5-4855-b874-b53478bf4a87",
   "facts_sha256": "2bba6a2cde322a79eae986844c883917583d098b95dd28eb234da148fb915988",
   "physical_metadata_sha256": "cc73fe4e0342a3b78369bafe5e105733c466bec7fc7cc8c438f6dd2b95b5b32d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThranSpider.java",
   "java_sha256": "83a2f1c3390d8890e7a0a75e0c9f01757782807ae4a99601514d9c42c9dac45e",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/254/thran-spider",
     "card_api": "https://api.scryfall.com/cards/e72e0ddb-3dd4-4db3-aa05-dec8691432a0",
     "type_line": "Artifact Creature — Spider"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::spider_gives_both_players_powerstones_and_can_reveal_an_artifact"
 }

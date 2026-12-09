@@ -4,7 +4,7 @@
   "oracle_id": "6a448862-e8d8-4a08-8e3d-5460afa29b4d",
   "facts_sha256": "9e051380058394c77027bd1d10f3231edba328f90d584ad6c12a6b0df5540020",
   "physical_metadata_sha256": "00b5088d245a97fb4a217112e84f44c07f02f40b93d4a3f83bcb7d74c4cb413d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrzaPrinceOfKroog.java",
   "java_sha256": "4b9d575db959ee06765effce23bf54947aec5e307f4990002e8978e6056d50b1",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/226/urza-prince-of-kroog",
     "card_api": "https://api.scryfall.com/cards/5a7329cd-95af-4d71-984f-f5f28982520c",
     "type_line": "Legendary Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::tawnos_and_urza_create_distinct_copiable_artifacts"
 }

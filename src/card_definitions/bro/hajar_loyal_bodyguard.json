@@ -4,7 +4,7 @@
   "oracle_id": "63584001-7f58-42ee-b072-914baa66c78a",
   "facts_sha256": "1a3e8945722e20f5f253f8238c6f3ddf3b3c06bc57ec62c0630ff93b31802fdc",
   "physical_metadata_sha256": "3ae88539299b99c6777dadd215ee6031344933b7b6a9249bf63aa6392c1ddd62",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HajarLoyalBodyguard.java",
   "java_sha256": "dc0955b3b55fb4137b31563102d126e941f810a301e32c480cd919cd30259154",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/211/hajar-loyal-bodyguard",
     "card_api": "https://api.scryfall.com/cards/5a0a2f82-57d3-45d8-b1c8-357883c62728",
     "type_line": "Legendary Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::hajar_harbin_and_tactician_limit_their_creature_groups"
 }

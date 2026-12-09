@@ -4,7 +4,7 @@
   "oracle_id": "b28dcb41-5e47-4719-892f-da009a5d50b4",
   "facts_sha256": "5673abef6cf59d02073cd93dd03d329e818d5a4f35af6b402b9903a55938a5ce",
   "physical_metadata_sha256": "0d7d4df9b11b181f8aad28d68d9a9ebbf40b37816340b53551868b73a4d31813",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheStoneBrain.java",
   "java_sha256": "9f4cb605b1ae45d898fd6f4570b05637aadbc8e54955757e084bb7f3405ba1ea",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/247/the-stone-brain",
     "card_api": "https://api.scryfall.com/cards/3570ebf2-a94c-4621-8808-b06e6e830c06",
     "type_line": "Legendary Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::the_stone_brain_names_after_resolution_and_counts_hand_results"
 }

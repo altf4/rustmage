@@ -4,7 +4,7 @@
   "oracle_id": "10c2428f-6e4a-4b92-9087-720242a5c25c",
   "facts_sha256": "40cb0a02d2317d02f1aad0e173ae0860bc231cbcbab2272e80537b78f67a4add",
   "physical_metadata_sha256": "637c6d304e7b34044bee95a55fc4579d8aa4df7ead814c1f834d006988138834",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QueenKaylaBinKroog.java",
   "java_sha256": "2cb1f01ce0d98bdc7f236f194cb1253eda8ad5b4db86aa27898109f61b21e180",
@@ -128,5 +128,6 @@
     "uri": "https://scryfall.com/card/bro/218/queen-kayla-bin-kroog",
     "card_api": "https://api.scryfall.com/cards/685c9767-eaa7-4e16-b245-816181e2fc36",
     "type_line": "Legendary Creature — Human Noble"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::kayla_returns_one_of_each_discarded_mana_value"
 }

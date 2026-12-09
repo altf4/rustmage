@@ -4,7 +4,7 @@
   "oracle_id": "0d9d7f04-6319-4596-8b74-de5a794936e5",
   "facts_sha256": "ab3f65f3c559736f561460a4e5769899f86630cf04e84460752959c0e79403c5",
   "physical_metadata_sha256": "84046716bc7774afe5be2168b73d3303e44a13fd51279da1563ddc52aacb5806",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YotianTactician.java",
   "java_sha256": "25edb7f4527c93ed45c9878077f9165d0c291e535c85cd5acb97b1ada80a6d7b",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/228/yotian-tactician",
     "card_api": "https://api.scryfall.com/cards/760c0369-c2e4-4bd7-a301-9f707f5f48a8",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::hajar_harbin_and_tactician_limit_their_creature_groups"
 }

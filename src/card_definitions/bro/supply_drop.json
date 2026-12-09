@@ -4,7 +4,7 @@
   "oracle_id": "9594b8e0-a176-447a-a52e-e1a77175b748",
   "facts_sha256": "c2c06935361512c104250a2b25db1096387a2edb92d8158c3ba7d565c765e7ed",
   "physical_metadata_sha256": "42f02b866490aad2d6f65112f2dfd06019772a27b43381a816165abfc9739e48",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SupplyDrop.java",
   "java_sha256": "4b84f03eb03ae655a4996e3a751f01143bd2b4643f7c8234906738d493ae889c",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/250/supply-drop",
     "card_api": "https://api.scryfall.com/cards/82a5d3e9-bada-448b-894d-9d4e7e0463c7",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::cave_guard_and_supply_drop_pay_their_own_costs"
 }

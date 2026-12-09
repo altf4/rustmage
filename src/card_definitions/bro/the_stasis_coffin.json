@@ -4,7 +4,7 @@
   "oracle_id": "a46bfaf5-e631-4603-850a-f0074395b2f5",
   "facts_sha256": "d96e76225b80f58d2a8f37ca5c9d36ecc2f0ae055b955cbd6318009df075eacd",
   "physical_metadata_sha256": "5bee9b39eaf4ddd977c1eb99ea1fbc0ace7005316dd6f5c92fef0930173e56eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheStasisCoffin.java",
   "java_sha256": "7cf908141f3d50e6ff7a35f610d6a90928f324c8aaff2ed2b219152cb93eb7ba",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/245/the-stasis-coffin",
     "card_api": "https://api.scryfall.com/cards/45537ac3-fc61-4253-a782-7f3e436b2aa6",
     "type_line": "Legendary Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::coffin_protects_its_controller_after_exiling_itself"
 }

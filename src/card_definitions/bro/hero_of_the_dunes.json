@@ -4,7 +4,7 @@
   "oracle_id": "eb6f936e-8dba-49da-84fc-de240b11b8e4",
   "facts_sha256": "63e8954efa987c5897cb70b5cdbb7052eeca8c55f3f76cbdc370ea0cc803633e",
   "physical_metadata_sha256": "d5c8bf6ff19d12fe5dcdb4b41f8267ee6d3324f4b61ee43a25026f89a35e1b99",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeroOfTheDunes.java",
   "java_sha256": "401e4678910cdd9597e698a3b41e102afc741a243efcabd5515350252766ae4a",
@@ -118,5 +118,6 @@
     "uri": "https://scryfall.com/card/bro/213/hero-of-the-dunes",
     "card_api": "https://api.scryfall.com/cards/9c6c72d5-f08e-4e46-a5cb-26d1fc0a71c8",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::hero_returns_a_small_artifact_and_boosts_only_small_creatures"
 }

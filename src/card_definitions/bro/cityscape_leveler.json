@@ -4,7 +4,7 @@
   "oracle_id": "d4d65797-2b92-4265-9169-133120c86c7f",
   "facts_sha256": "e3c766ed049bd0bb1ae57a4af6bdbae71bac9847052e564a0b26af13a8c30ceb",
   "physical_metadata_sha256": "2097f8ee77667f48965e671dc1432e7a8008e8a8b8cc46012e1bd2afd5725bee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CityscapeLeveler.java",
   "java_sha256": "eb5fd5a7e7b524f88cfabad9cb44edc75fc96b00be23b3cc28bcd48f61b4bd03",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/233/cityscape-leveler",
     "card_api": "https://api.scryfall.com/cards/67a87278-4c82-4056-8354-253d86b0ef3d",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::leveler_destroys_and_uses_the_targets_controller"
 }

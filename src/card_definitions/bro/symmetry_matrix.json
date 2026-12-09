@@ -4,7 +4,7 @@
   "oracle_id": "2f6d129c-e6ad-4f35-b8b1-56a101fdd5db",
   "facts_sha256": "41a31c72d083a5d9e1bc4d1eb47729ab6b6e637025a336e09049b8ff5e15f80d",
   "physical_metadata_sha256": "c7cef91371db7aba8639aabe200550d938bca21290a8d8884ca53a776cfb97b4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SymmetryMatrix.java",
   "java_sha256": "3f015c23526524a214e8530878c707f203b6b9833ca13b7afc64fc373351c7e9",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/252/symmetry-matrix",
     "card_api": "https://api.scryfall.com/cards/786bce65-1c04-45fc-b81b-e7590afbd117",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::matrix_checks_equal_stats_and_optional_generic_payment"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "a44ceede-9934-4d4e-8b8c-e087b3ef74d4",
   "facts_sha256": "1a27ca97be02f00c7804c4bd639fa19a572a588933202f2114da47138d058c3b",
   "physical_metadata_sha256": "7d4f2abe3d5ae8e1596ef0cae8a1cfa514086537a8a4347e02c6486962aab658",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeethingWurmlet.java",
   "java_sha256": "12a82c9f95f3452debef1dc015661e11faef50c27fd682c6ee8faf5a545ccabd",
@@ -118,5 +118,6 @@
     "uri": "https://scryfall.com/card/bro/192/teething-wurmlet",
     "card_api": "https://api.scryfall.com/cards/2350027a-f3a4-4cba-9dfc-27e33bddb3be",
     "type_line": "Creature — Wurm"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::wurmlet_checks_three_artifacts_and_first_resolved_trigger"
 }

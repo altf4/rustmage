@@ -4,7 +4,7 @@
   "oracle_id": "de6fd93e-16d8-4855-a655-1cc0755c5d15",
   "facts_sha256": "d60e228536caf88ab50b3274e639cc64dcfb0b047b1eed343f2faf7a06ec7d63",
   "physical_metadata_sha256": "0961b0c98ffe8c188bf7dc5a7141251d97e05188f775a6a28b79c5add8493866",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BatteryBearer.java",
   "java_sha256": "5145b350a975cef200489539e0682fdec4515ad6bca52884f57492310850615d",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/207/battery-bearer",
     "card_api": "https://api.scryfall.com/cards/bb5306d6-0f08-429a-8590-1b8136f953a9",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_green_abilities.rs::gwenna_and_battery_bearer_check_actual_cast_characteristics"
 }
