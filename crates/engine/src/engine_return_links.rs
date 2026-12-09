@@ -175,6 +175,7 @@ pub(super) fn modification(kind: ReturnKind) -> Option<(&'static [&'static str],
         ReturnKind::Demon => Some((&["Demon"], Keywords::NONE)),
         ReturnKind::Angel => Some((&["Angel"], Keywords::FLYING)),
         ReturnKind::HeroFinality => Some((&["Hero"], Keywords::NONE)),
+        ReturnKind::AdditionalCreatureTypes(types) => Some((types, Keywords::NONE)),
         ReturnKind::Revival
         | ReturnKind::FlyingRobot
         | ReturnKind::Treasure
@@ -736,6 +737,7 @@ impl Game {
         let counter = match kind {
             ReturnKind::WithoutAbilities
             | ReturnKind::SkeletonWithoutAbilities
+            | ReturnKind::AdditionalCreatureTypes(_)
             | ReturnKind::Treasure => None,
             ReturnKind::Revival => {
                 let amount = link.counter.expect("captured revival counters").1;

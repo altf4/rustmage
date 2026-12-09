@@ -5772,6 +5772,8 @@ pub enum Instruction {
         animation: &'static AnimationSpec,
         x_counters: Option<CounterKind>,
     },
+    /// Return legal graveyard targets under your control with additional creature types on entry.
+    ReturnGraveyardTargetsWithCreatureTypes(&'static [&'static str]),
     /// Return exact exile targets tapped under the ability controller.
     ReturnExiledTargetTappedWithCounters(&'static [(CounterKind, u64)]),
     /// Return first, freeze entry observers, then counter only successful exact results.
@@ -8208,6 +8210,7 @@ pub enum ReturnKind {
     Treasure,
     Demon,
     Angel,
+    AdditionalCreatureTypes(&'static [&'static str]),
     Revival,
     HeroFinality,
     Persist,

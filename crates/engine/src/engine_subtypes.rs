@@ -1817,13 +1817,13 @@ impl Game {
         if m.as_entry_skeleton_source().is_some() && m.before.kinds & CREATURE_OR_KINDRED != 0 {
             result.insert("Skeleton");
         }
-        if include_return_effect && m.before.kinds & CREATURE_OR_KINDRED != 0 {
-            match m.return_modification.map(|(kind, _)| kind) {
-                Some(ReturnKind::Angel) => result.insert("Angel"),
-                Some(ReturnKind::Demon) => result.insert("Demon"),
-                Some(ReturnKind::HeroFinality) => result.insert("Hero"),
-                _ => {}
-            }
+        if include_return_effect
+            && m.before.kinds & CREATURE_OR_KINDRED != 0
+            && let Some((types, _)) = m
+                .return_modification
+                .and_then(|(kind, _)| return_links::modification(kind))
+        {
+            result.add_creature_types(types);
         }
         if m.entry_kinds() & CREATURE_OR_KINDRED != 0 {
             result.add_creature_types(m.cast_added_creature_types);

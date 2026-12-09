@@ -14365,6 +14365,32 @@ impl Game {
                 } => {
                     self.return_graveyard_targets_animated(&item, animation, x_counters);
                 }
+                Instruction::ReturnGraveyardTargetsWithCreatureTypes(types) => {
+                    assert!(
+                        types
+                            .iter()
+                            .all(|subtype| crate::cards::is_creature_type(subtype))
+                    );
+                    let source = item.source.expect("creature type effect source").object;
+                    let moves = item
+                        .targets
+                        .iter()
+                        .filter(|&&bound| self.same_target_object(bound))
+                        .filter_map(|bound| bound.object)
+                        .filter(|object| {
+                            self.state.objects[object.card as usize].zone == Zone::Graveyard
+                        })
+                        .map(|object| {
+                            let mut movement =
+                                self.entry_move(object.card, Zone::Battlefield, false);
+                            movement.controller = item.controller;
+                            movement.return_modification =
+                                Some((ReturnKind::AdditionalCreatureTypes(types), source));
+                            movement
+                        })
+                        .collect();
+                    self.stage_entries(moves, None);
+                }
                 Instruction::ReturnToBattlefieldWithCounters(amounts) => {
                     self.return_targets_with_counter_events(
                         &item,
