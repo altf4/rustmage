@@ -454,6 +454,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
                             | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn
@@ -468,6 +469,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
+                            | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited
@@ -573,6 +575,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::RetainDamageDuringCleanup
                             | crate::cards::StaticAbilityFragment::RetainManaColor(_)
                             | crate::cards::StaticAbilityFragment::CantGainLife
+                            | crate::cards::StaticAbilityFragment::CantPayLifeForSpellsOrNonmanaAbilities
                             | crate::cards::StaticAbilityFragment::OpponentsCantGainLife
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerCantGainLife
                             | crate::cards::StaticAbilityFragment::LookAtOpponentFaceDownCreatures

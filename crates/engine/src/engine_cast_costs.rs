@@ -549,6 +549,11 @@ impl Game {
                 self.state.announcing = Some(a);
             }
             CastCostClause::Life(amount) | CastCostClause::AlternativeLife(amount) => {
+                debug_assert!(life_loss::cost_payment_allowed(
+                    self,
+                    life_loss::item_cost_is_restricted(&a.item),
+                    i128::from(amount),
+                ));
                 self.pay_life(a.item.controller, i128::from(amount));
                 let c = a.cast_costs.as_mut().unwrap();
                 c.clauses[usize::from(index)].paid = true;

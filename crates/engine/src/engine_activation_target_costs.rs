@@ -32,8 +32,9 @@ impl Game {
         }
         let a = self.state.announcing.as_ref().unwrap();
         let source = a.item.source.expect("activation source");
-        let increase =
-            ability_world::CharacteristicWorld::named_activation_generic_increase(self, source.id);
+        let increase = ability_world::CharacteristicWorld::named_activation_generic_increase_for(
+            self, source.id, false,
+        );
         let discount = self.item_activation_discount(&a.item);
         let target_discount = if source.card.activation_target_color_discount(ability) != 0 {
             let target = a
@@ -107,7 +108,9 @@ impl Game {
         a.activation_totals(
             a.raw_activation_choice(),
             discount,
-            ability_world::CharacteristicWorld::named_activation_generic_increase(self, source.id),
+            ability_world::CharacteristicWorld::named_activation_generic_increase_for(
+                self, source.id, false,
+            ),
         )
     }
 
@@ -509,8 +512,9 @@ impl Game {
             unreachable!("equipment activation");
         };
         let source = a.item.source.expect("equipment activation source");
-        let increase =
-            ability_world::CharacteristicWorld::named_activation_generic_increase(self, source.id);
+        let increase = ability_world::CharacteristicWorld::named_activation_generic_increase_for(
+            self, source.id, false,
+        );
         let base_discounts = self.item_activation_discount(&a.item);
         let fund = |choice: &Announcement| {
             let target_discount = if source.card.activation_target_color_discount(ability) != 0 {

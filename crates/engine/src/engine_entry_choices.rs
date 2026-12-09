@@ -1,7 +1,7 @@
 //! Mandatory as-entry values, owned by exact incarnation and shared by search branches.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{ChoiceColor, ChosenModifier, NoncreatureCardType};
+use crate::cards::{ChoiceColor, ChosenModifier};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -105,9 +105,10 @@ impl Game {
             EntryChoiceKind::CardName | EntryChoiceKind::CardNameAfterOpponentHand => {
                 crate::CardName::all().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
-            EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand => NoncreatureCardType::ALL
-                .into_iter()
-                .any(|kind| emit(EntryChoiceValue::CardType(kind))),
+            kind @ (EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
+            | EntryChoiceKind::NonlandNoncreatureCardType) => kind
+                .card_type_choices()
+                .any(|card_type| emit(EntryChoiceValue::CardType(card_type))),
             EntryChoiceKind::ManaValueParity => [ManaValueParity::Odd, ManaValueParity::Even]
                 .into_iter()
                 .any(|parity| emit(EntryChoiceValue::ManaValueParity(parity))),

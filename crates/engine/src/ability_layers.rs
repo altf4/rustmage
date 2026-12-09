@@ -139,6 +139,8 @@ pub enum StaticAbilityFragment {
     SourceMaxSpeedActivation(u16),
     /// Generic increase for activations whose actual source has this chosen name.
     NamedActivationGenericIncrease(u32),
+    /// Generic increase for nonmana activations of sources with the chosen name.
+    NamedNonmanaActivationGenericIncrease(u32),
     /// During own turn, ignore spent exhaust use before the first exhaust activation.
     ReuseExhaustBeforeFirstActivationOwnTurn,
     /// Generic reduction for exhaust abilities of other controlled permanents.
@@ -270,6 +272,8 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Generic increase for opposing spells with the source's chosen name.
+    OpponentNamedSpellTax(u32),
     /// Optional payment of 2 life to subtract one strictly colored mana.
     OptionalLifeForColoredPermanent(crate::cards::ChoiceColor),
     /// Generic cost increase on opposing casts from a graveyard or exile.
@@ -601,6 +605,7 @@ pub enum StaticAbilityFragment {
     /// The controller's first positive batch of coin flips comes up heads and is won.
     FirstCoinFlipsHeads,
     CantGainLife,
+    CantPayLifeForSpellsOrNonmanaAbilities,
     OpponentsCantGainLife,
     EnchantedPlayerCantGainLife,
     DamageCantBePrevented,

@@ -25,6 +25,8 @@ pub enum SourceLinkedEffectKind {
     GrantTwoColorlessUntilSourceCast,
     PreventDamageBy,
     PreventUntap,
+    /// The recipient cannot phase in while the resolving controller controls the source.
+    PreventPhaseIn,
     /// Source-independent prohibition ending at the recipient’s first untap.
     PreventActivationsUntilUntapped,
     /// One extra instance of each trigger of this exact creature while the
@@ -58,6 +60,13 @@ impl SourceLinkedEffectKind {
             Self::Treasure | Self::TreasureForIncarnation | Self::ReturnedTreasure
         )
     }
+    fn ends_on_source_control_loss(self) -> bool {
+        matches!(
+            self,
+            Self::PreventUntap | Self::PreventPhaseIn | Self::ControlAndCombatLockWhileControlled
+        )
+    }
+
     fn survives_source_departure(self) -> bool {
         matches!(
             self,
@@ -110,13 +119,12 @@ pub(super) fn active<W: CharacteristicWorld + ?Sized>(
         || (world.object(row.source.card).zone == Zone::Battlefield
             && world.reference(row.source.card) == row.source))
         && (row.kind == SourceLinkedEffectKind::PreventDamageBy
-            || (world.object(row.recipient.card).zone == Zone::Battlefield
+            || ((world.object(row.recipient.card).zone == Zone::Battlefield
+                || (row.kind == SourceLinkedEffectKind::PreventPhaseIn
+                    && world.object(row.recipient.card).zone == Zone::PhasedOut))
                 && world.reference(row.recipient.card) == row.recipient))
-        && (!matches!(
-            row.kind,
-            SourceLinkedEffectKind::PreventUntap
-                | SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-        ) || world.object(row.source.card).controller == row.controller)
+        && (!row.kind.ends_on_source_control_loss()
+            || world.object(row.source.card).controller == row.controller)
         && (row.kind != SourceLinkedEffectKind::PreventActivationsUntilUntapped
             || world.object(row.recipient.card).tapped)
         && (row.kind != SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
@@ -157,17 +165,13 @@ impl Game {
         let Some(source) = item.source else {
             return;
         };
-        // CR611.2b: an already-ended duration never starts. The preceding tap
-        // remains independent and has already happened even when this fails.
+        // CR 611.2b: an already-ended duration never starts.
         if !kind.survives_source_departure()
             && (!self.on_battlefield(source.object.card)
                 || self.object_ref(source.object.card) != source.object
-                || (matches!(
-                    kind,
-                    SourceLinkedEffectKind::PreventUntap
-                        | SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-                ) && self.state.objects[source.object.card as usize].controller
-                    != item.controller))
+                || (kind.ends_on_source_control_loss()
+                    && self.state.objects[source.object.card as usize].controller
+                        != item.controller))
             || (kind == SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
                 && !self.state.objects[source.object.card as usize].tapped)
         {
@@ -494,11 +498,14 @@ impl Game {
             });
         }
     }
-    pub(super) fn forget_phased_tapped_source_effects(&mut self, phased: &[ObjectRef]) {
+    pub(super) fn forget_phased_source_effects(&mut self, phased: &[ObjectRef]) {
         if let Some(state) = &mut self.state.roles {
             state.source_linked_effects.retain(|row| {
-                row.kind != SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
-                    || !phased.contains(&row.source)
+                !matches!(
+                    row.kind,
+                    SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
+                        | SourceLinkedEffectKind::PreventPhaseIn
+                ) || !phased.contains(&row.source)
             });
         }
     }
@@ -513,14 +520,9 @@ impl Game {
     }
     pub(super) fn end_control_linked_effects(&mut self, reference: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
-            state.source_linked_effects.retain(|row| {
-                row.source != reference
-                    || !matches!(
-                        row.kind,
-                        SourceLinkedEffectKind::PreventUntap
-                            | SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-                    )
-            });
+            state
+                .source_linked_effects
+                .retain(|row| row.source != reference || !row.kind.ends_on_source_control_loss());
         }
     }
     pub(super) fn source_linked_effect_views(&self) -> Option<Vec<SourceLinkedEffectView>> {

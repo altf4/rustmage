@@ -3598,12 +3598,18 @@ impl Game {
         group: TokenGroupView,
         recipe: Option<CopyRecipe>,
     ) {
-        if players.is_empty() || group.amount == 0 {
-            return;
-        }
-        let remaining = players
-            .iter()
-            .map(|&player| TokenBatch {
+        self.stage_simultaneous_token_groups(players.iter().map(|&player| (player, group)), recipe);
+    }
+
+    pub(super) fn stage_simultaneous_token_groups(
+        &mut self,
+        groups: impl IntoIterator<Item = (Player, TokenGroupView)>,
+        recipe: Option<CopyRecipe>,
+    ) {
+        let remaining: VecDeque<_> = groups
+            .into_iter()
+            .filter(|(_, group)| group.amount != 0)
+            .map(|(player, group)| TokenBatch {
                 first_this_turn: None,
                 optional: None,
                 recipes: vec![recipe],
@@ -3614,6 +3620,9 @@ impl Game {
                 completion: TokenCompletion::CollectSimultaneous,
             })
             .collect();
+        if remaining.is_empty() {
+            return;
+        }
         let state = self.state.replacements.get_or_insert_with(|| {
             Box::new(ReplacementState {
                 work: VecDeque::new(),

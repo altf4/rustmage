@@ -6579,6 +6579,7 @@ impl Game {
                             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                             | EffectChoiceKind::TapAnyUntappedPermanents
+                            | EffectChoiceKind::PhaseOutControlledPermanents { .. }
                             | EffectChoiceKind::MeldPartner(_)
                             | EffectChoiceKind::OwnedMeldPartner(..) => {
                                 Action::ChooseEffectObject { object }
@@ -10513,6 +10514,9 @@ impl Game {
                         self.finish_sacrifice_selection()
                     }
                     EffectChoiceKind::TapAnyUntappedPermanents => self.finish_tap_selection(),
+                    EffectChoiceKind::PhaseOutControlledPermanents { .. } => {
+                        self.finish_phase_out_selection();
+                    }
                     EffectChoiceKind::BottomHandRememberCount => self.finish_hand_library_choice(),
                     EffectChoiceKind::BlinkControlledCreatures => self.finish_repeat_blink_choice(),
                     EffectChoiceKind::ExileControlledPermanentsRemember => {

@@ -1046,6 +1046,7 @@ pub enum EntryChoiceKind {
     NonlandCardName,
     CardNameAfterOpponentHand,
     NoncreatureCardTypeAfterOpponentHand,
+    NonlandNoncreatureCardType,
     ManaValueParity,
     LandCardName,
     Color,
@@ -1061,6 +1062,12 @@ impl EntryChoiceKind {
             self,
             Self::CardNameAfterOpponentHand | Self::NoncreatureCardTypeAfterOpponentHand
         )
+    }
+
+    pub(crate) fn card_type_choices(self) -> impl Iterator<Item = NoncreatureCardType> {
+        NoncreatureCardType::ALL
+            .into_iter()
+            .filter(move |&kind| self.matches(EntryChoiceValue::CardType(kind)))
     }
 
     pub(crate) const fn creature_type_names(self) -> Option<&'static [&'static str]> {
@@ -1080,6 +1087,9 @@ impl EntryChoiceKind {
         }
         if let Self::CreatureTypes(names) = self {
             return matches!(value, EntryChoiceValue::CreatureType(kind) if names.contains(&kind.name()));
+        }
+        if self == Self::NonlandNoncreatureCardType {
+            return matches!(value, EntryChoiceValue::CardType(kind) if kind != NoncreatureCardType::Land);
         }
         if self == Self::NonlandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_land());
@@ -1836,6 +1846,10 @@ pub enum EffectChoiceKind {
     ExileOpposingPermanentsByEachPlayer(u64),
     /// Choose up to one nonbasic land per controller for a simultaneous destruction.
     DestroyNonbasicLandsForEachPlayer,
+    PhaseOutControlledPermanents {
+        kinds: u16,
+        maximum: u32,
+    },
     /// Choose one legal controlled creature for the resolving Equipment source.
     EquipmentRecipient,
     /// Select an eligible controlled creature for this exact graveyard attachment.
@@ -2253,6 +2267,7 @@ impl EffectChoiceKind {
                 | Self::ExileControlledPermanentsRemember
                 | Self::ExileFaceUpDisguiseCreatures
                 | Self::DestroyNonbasicLandsForEachPlayer
+                | Self::PhaseOutControlledPermanents { .. }
         )
     }
     pub(crate) fn counter_requirement(
@@ -3468,6 +3483,10 @@ pub enum Instruction {
     BlinkUntilEndStep {
         under_owner: bool,
     },
+    /// Exile the exact source and return the card under its owner at the next end step.
+    BlinkSourceUntilEndStep,
+    /// Exile the exact surviving creatures that crewed the source this turn and return them tapped.
+    BlinkCrewContributorsUntilEndStep,
     /// Exile one targeted permanent and return it under its owner on that owner's next end step.
     BlinkUntilOwnersEndStep,
     /// Schedule an owner-controlled return with one entry counter for each
@@ -4778,6 +4797,7 @@ pub enum Instruction {
         kinds: u16,
         maximum: AmountValue,
     },
+    DestroyNonlandsAtMostManaValue(AmountValue),
     /// Simultaneously destroy permanents of these kinds at exactly this mana value.
     DestroyManaValueExactly {
         kinds: u16,
@@ -4802,6 +4822,10 @@ pub enum Instruction {
     },
     /// Destroy all creatures, remembering the controller's creature cards actually put into their graveyard.
     DestroyAllCreaturesRememberOwned,
+    /// Record each successful destruction by the creature's last controller.
+    DestroyCreaturesRememberControllers,
+    /// Give each player one token per recorded destruction of a creature they controlled.
+    CreateTokensForDestroyedCreatures(Card),
     /// Destroy one simultaneous creature group excluding any of these live type bits.
     DestroyCreaturesWithoutKinds(u16),
     /// Destroy one simultaneous creature group with the indicated live legendary status.
@@ -4810,6 +4834,14 @@ pub enum Instruction {
     DestroyOtherDamagedCreatures,
     /// Change the status of every current permanent of any listed kind in one event.
     PhaseOutAll(u16),
+    /// Choose up to the amount of controlled permanents, then phase them out together.
+    PhaseOutChosenControlled {
+        kinds: u16,
+        maximum: AmountValue,
+    },
+    /// Phase out one target. It cannot phase in while the resolving controller
+    /// continues to control the exact source.
+    PhaseOutTargetWhileSourceControlled,
     /// Simultaneously return the controller's nonland permanent cards.
     ReturnOwnedGraveyardNonlandPermanents,
     /// Simultaneously return the controller's nonland permanent cards up to this mana value.
@@ -8549,6 +8581,7 @@ impl CreatureCastQualifier {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CastFilter {
     SourceChosenCreatureType,
+    SourceChosenCardType,
     CreaturePowerAtLeast(i32),
     CreatureToughnessGreaterThanPower,
     CreatureManaValueEqualsSourcePower,
@@ -8688,6 +8721,7 @@ impl CastFilter {
             | Self::CasterOffTurn { .. }
             | Self::SourceChosenColor
             | Self::SourceChosenCreatureType
+            | Self::SourceChosenCardType
             | Self::CreaturePowerAtLeast(_)
             | Self::CreatureToughnessGreaterThanPower
             | Self::CreatureManaValueEqualsSourcePower

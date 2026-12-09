@@ -3769,8 +3769,8 @@ impl Game {
                 .source
                 .filter(|_| matches!(item.kind, StackKind::ActivatedAbility { .. }))
                 .map_or(0, |s| {
-                    ability_world::CharacteristicWorld::named_activation_generic_increase(
-                        self, s.id,
+                    ability_world::CharacteristicWorld::named_activation_generic_increase_for(
+                        self, s.id, false,
                     )
                 }),
             activation_choice: None,
@@ -4019,8 +4019,10 @@ impl Game {
                 .source
                 .filter(|_| matches!(item.kind, StackKind::ActivatedAbility { .. }))
                 .map_or(0, |s| {
-                    ability_world::CharacteristicWorld::named_activation_generic_increase(
-                        self, s.id,
+                    ability_world::CharacteristicWorld::named_activation_generic_increase_for(
+                        self,
+                        s.id,
+                        production.is_some(),
                     )
                 }),
             activation_choice: None,

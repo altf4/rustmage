@@ -513,6 +513,10 @@ pub(super) trait CharacteristicWorld {
         (query.stats(card).power, bonus)
     }
     fn named_activation_generic_increase(&self, id: CardId) -> u32 {
+        self.named_activation_generic_increase_for(id, true)
+    }
+
+    fn named_activation_generic_increase_for(&self, id: CardId, mana_ability: bool) -> u32 {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         self.static_sources()
             .iter()
@@ -531,11 +535,13 @@ pub(super) trait CharacteristicWorld {
                     .iter()
                     .flat_map(|g| g.fragments)
                     .fold(total, |total, fragment| {
-                        let crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(
-                            amount,
-                        ) = *fragment
-                        else {
-                            return total;
+                        use crate::cards::StaticAbilityFragment::*;
+                        let amount = match *fragment {
+                            NamedActivationGenericIncrease(amount) => amount,
+                            NamedNonmanaActivationGenericIncrease(amount) if !mana_ability => {
+                                amount
+                            }
+                            _ => return total,
                         };
                         if query.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)

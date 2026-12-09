@@ -797,7 +797,9 @@ impl Game {
         if matches!(spec.kind.payment_kind(), EffectChoiceKind::BlightCost(_)) {
             return self.preview_blight_activation(goal, spec);
         }
-        if spec.kind == EffectChoiceKind::ReturnTappedCreature {
+        if spec.kind == EffectChoiceKind::ReturnTappedCreature
+            || spec.kind.additional_life_payment().is_some()
+        {
             return self.preview_ordered_activation_cost(goal, spec, false);
         }
         if spec.kind == EffectChoiceKind::DiscardXCards(None) {
@@ -1043,7 +1045,7 @@ impl Game {
         else {
             return false;
         };
-        if self.state.players[a.item.controller.index()].life < i128::from(amount) {
+        if amount > 0 && self.state.players[a.item.controller.index()].life < i128::from(amount) {
             return false;
         }
         self.discard_or_life_route_fundable(a)
@@ -1427,6 +1429,11 @@ impl Game {
         if let Some(amount) = spec.kind.additional_life_payment()
             && a.additional_life
         {
+            debug_assert!(life_loss::cost_payment_allowed(
+                self,
+                life_loss::item_cost_is_restricted(&a.item),
+                i128::from(amount),
+            ));
             self.pay_life(a.item.controller, i128::from(amount));
             a.additional_paid = true;
             return;
@@ -1509,6 +1516,7 @@ impl Game {
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
+            | EffectChoiceKind::PhaseOutControlledPermanents { .. }
             | EffectChoiceKind::ColorCounter { .. }
             | EffectChoiceKind::CounterDistribution { .. }
             | EffectChoiceKind::CountersOnTarget { .. }

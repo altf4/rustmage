@@ -148,6 +148,10 @@ name = "dmu_defiler_engine"
 path = "tests/dmu_defiler_engine.rs"
 
 [[test]]
+name = "dmu_destruction_engine"
+path = "tests/dmu_destruction_engine.rs"
+
+[[test]]
 name = "dmu_domain_counters_engine"
 path = "tests/dmu_domain_counters_engine.rs"
 
@@ -168,6 +172,14 @@ name = "dmu_legendary_mana_engine"
 path = "tests/dmu_legendary_mana_engine.rs"
 
 [[test]]
+name = "dmu_life_payment_engine"
+path = "tests/dmu_life_payment_engine.rs"
+
+[[test]]
+name = "dmu_phasing_engine"
+path = "tests/dmu_phasing_engine.rs"
+
+[[test]]
 name = "dmu_phyresis_engine"
 path = "tests/dmu_phyresis_engine.rs"
 
@@ -182,6 +194,10 @@ path = "tests/dmu_resolution_x_engine.rs"
 [[test]]
 name = "dmu_shared_values_engine"
 path = "tests/dmu_shared_values_engine.rs"
+
+[[test]]
+name = "dmu_spell_cost_filters_engine"
+path = "tests/dmu_spell_cost_filters_engine.rs"
 
 [[test]]
 name = "dmu_toughness_combat_engine"

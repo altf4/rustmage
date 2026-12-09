@@ -1355,12 +1355,10 @@ impl FundingState<'_> {
                 crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
                     choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
                 }
-                crate::cards::EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand => choices
-                    .extend(
-                        crate::cards::NoncreatureCardType::ALL
-                            .into_iter()
-                            .map(EntryChoiceValue::CardType),
-                    ),
+                crate::cards::EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
+                | crate::cards::EntryChoiceKind::NonlandNoncreatureCardType => {
+                    choices.extend(kind.card_type_choices().map(EntryChoiceValue::CardType));
+                }
                 crate::cards::EntryChoiceKind::ManaValueParity => choices.extend(
                     [ManaValueParity::Odd, ManaValueParity::Even]
                         .into_iter()

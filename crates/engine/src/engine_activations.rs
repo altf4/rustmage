@@ -883,7 +883,11 @@ impl Game {
                     {
                         return false;
                     }
-                    if mana_loyalty_placement_prohibited(self, self.object_ref(card), ability)
+                    if !life_loss::activation_payment_allowed(
+                        self,
+                        ability,
+                        ActivationCostRoute::Printed,
+                    ) || mana_loyalty_placement_prohibited(self, self.object_ref(card), ability)
                         || printed_counter_placement_prohibited(
                             self,
                             self.object_ref(card),
@@ -1261,6 +1265,9 @@ impl Game {
     ) -> bool {
         let source = item.source.expect("activated ability has an object source");
         let cost: ActivationCost = definition.cost;
+        debug_assert!(life_loss::activation_payment_allowed(
+            self, definition, route
+        ));
         self.record_cast_mana_activation(item, payment, &counter_payment);
         self.spend_mana_for(item.controller, payment, self.purpose_for_item(item));
         if matches!(

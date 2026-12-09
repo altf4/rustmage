@@ -15,6 +15,7 @@ enum CostWeight {
 #[derive(Clone)]
 pub(super) struct CostContext {
     actor: Player,
+    restrict_life_payment: bool,
     source: ObjectRef,
     source_tap_reserved: bool,
     source_counter_reservation: Counters,
@@ -115,6 +116,7 @@ impl CostContext {
             teammates: c.teammates.clone(),
             teamwork_exact: false,
             actor: a.item.controller,
+            restrict_life_payment: life_loss::item_cost_is_restricted(&a.item),
             mana: a
                 .convoke
                 .as_ref()
@@ -555,6 +557,7 @@ impl FundingState<'_> {
                                 | CostReduction(..)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
+                                | OpponentNamedSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
                                 | SpellCastLimitExceptCreatureType { .. }
@@ -1421,7 +1424,13 @@ impl FundingState<'_> {
                     }
                 }
                 CastCostClause::Life(amount) | CastCostClause::AlternativeLife(amount) => {
-                    if amount == 0 || self.life >= i128::from(amount) {
+                    if (amount == 0 || self.life >= i128::from(amount))
+                        && life_loss::cost_payment_allowed(
+                            self,
+                            c.restrict_life_payment,
+                            i128::from(amount),
+                        )
+                    {
                         let mut next = self.clone();
                         next.pay_projected_life(next.actor, amount, &[]);
                         if next.complete_cost_rows(&later, &rest) {
@@ -2070,7 +2079,10 @@ impl FundingState<'_> {
             });
         }
         if let Some(life) = spec.kind.additional_life_payment() {
-            if !c.exact && self.life >= i128::from(life) {
+            if !c.exact
+                && (life == 0 || self.life >= i128::from(life))
+                && life_loss::cost_payment_allowed(self, c.restrict_life_payment, i128::from(life))
+            {
                 let mut next = self.clone();
                 next.pay_projected_life(next.actor, life, &[]);
                 if next.complete_cost_rows(later, remaining) {
@@ -2479,7 +2491,7 @@ impl Game {
         spec: AdditionalCost,
         craft: bool,
     ) -> bool {
-        let Some((source, ..)) = goal.source.as_ref() else {
+        let Some((source, index, _, definition, ..)) = goal.source.as_ref() else {
             return false;
         };
         let purpose = self.funding_purpose(&goal);
@@ -2491,6 +2503,7 @@ impl Game {
             tap_payment_used: 0,
             mana_closed,
             actor: goal.actor,
+            restrict_life_payment: goal.nonmana_activation(),
             source: *source,
             source_tap_reserved: goal.reserves_source_tap(*source),
             source_counter_reservation: Counters::default(),
@@ -2520,6 +2533,14 @@ impl Game {
             teammates: Vec::new(),
             teamwork_exact: false,
         })));
+        if spec.kind.additional_life_payment().is_some()
+            && !goal.requires_mana()
+            && !definition.activation(*index).cost.mana_component
+        {
+            return goal.activation_life_payable(&world)
+                && world.obligations(&goal)
+                && world.cost_completion();
+        }
         world.reachable(&goal, &mut HashSet::new())
     }
     pub(in crate::engine) fn teamwork_proposal_fundable(&self, a: &Announcement) -> bool {
@@ -2878,6 +2899,8 @@ impl Game {
                 teammates: Vec::new(),
                 teamwork_exact: false,
                 actor: goal.actor,
+                restrict_life_payment: matches!(purpose, mana_lots::Purpose::Spell(_))
+                    || goal.nonmana_activation(),
                 mana: None,
                 source_tap_reserved: false,
                 source_counter_reservation: Counters::default(),
@@ -3101,6 +3124,7 @@ impl Game {
                         .map_or_else(Vec::new, |c| c.teammates.clone()),
                     teamwork_exact: false,
                     actor: goal.actor,
+                    restrict_life_payment: true,
                     mana: (extra.contains(&CastCostClause::Mana)
                         || additional.is_some_and(|s| {
                             matches!(
@@ -3184,6 +3208,8 @@ impl Game {
             tap_payment_used: 0,
             mana_closed,
             actor: goal.actor,
+            restrict_life_payment: goal.nonmana_activation()
+                || matches!(purpose, mana_lots::Purpose::Spell(_)),
             source,
             source_tap_reserved: goal.reserves_source_tap(source),
             source_counter_reservation: Counters::default(),

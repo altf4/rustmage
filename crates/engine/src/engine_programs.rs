@@ -64,6 +64,7 @@ pub(super) struct ResolutionFacts {
     pub targets: Vec<TargetCardFacts>,
     pub damage: Option<RememberedDamage>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
+    pub destroyed_creature_counts: [u64; 2],
     /// X paid by a variable mana payment within this program.
     pub resolution_x: Option<u32>,
 }
@@ -2321,6 +2322,9 @@ impl Game {
                 .intersects(keywords),
             CastFilter::SourceChosenCreatureType => {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
+            }
+            CastFilter::SourceChosenCardType => {
+                matches!(source.entry_choice, Some(EntryChoiceValue::CardType(kind)) if kind.spell_mask() & spell_traits.kinds != 0)
             }
             CastFilter::CreaturePowerAtLeast(minimum) => {
                 spell_traits.kinds & 1 != 0
@@ -7400,6 +7404,10 @@ impl Game {
                 Instruction::BlinkUntilEndStep { under_owner } => {
                     self.blink_group_until_end_step(&item, under_owner, false, false, None)
                 }
+                Instruction::BlinkSourceUntilEndStep => self.blink_source_until_end_step(&item),
+                Instruction::BlinkCrewContributorsUntilEndStep => {
+                    self.blink_crew_contributors_until_end_step(&item);
+                }
                 Instruction::BlinkUntilOwnersEndStep => {
                     self.blink_target_until_owners_end_step(&item)
                 }
@@ -7934,7 +7942,12 @@ impl Game {
                 Instruction::ReturnGraveyardManaValue { kinds, value } => {
                     self.return_graveyard_mana_value(&item, kinds, value);
                 }
-                Instruction::DestroyManaValue { kinds, maximum } => {
+                Instruction::DestroyManaValue { maximum, .. }
+                | Instruction::DestroyNonlandsAtMostManaValue(maximum) => {
+                    let (kinds, nonland) = match instruction {
+                        Instruction::DestroyManaValue { kinds, .. } => (kinds, false),
+                        _ => (0, true),
+                    };
                     let maximum =
                         u32::try_from(self.item_amount(maximum, &item)).unwrap_or(u32::MAX);
                     self.move_battlefield_group(
@@ -7942,7 +7955,7 @@ impl Game {
                         &[BattlefieldFilter {
                             kinds,
                             relation: -1,
-                            nonland: false,
+                            nonland,
                             tapped: None,
                             without: Keywords::NONE,
                             subtype: None,
@@ -8014,6 +8027,12 @@ impl Game {
                 Instruction::DestroyAllCreaturesRememberOwned => {
                     self.destroy_creatures_recording_graveyard(None, true, Some(item.controller));
                 }
+                Instruction::DestroyCreaturesRememberControllers => {
+                    self.destroy_creatures_recording_controllers();
+                }
+                Instruction::CreateTokensForDestroyedCreatures(token) => {
+                    self.create_tokens_for_destroyed_creatures(token);
+                }
                 Instruction::DestroyCreaturesWithoutKinds(excluded) => {
                     self.destroy_creatures_without_kinds(excluded);
                 }
@@ -8024,6 +8043,25 @@ impl Game {
                     self.destroy_other_damaged_creatures(item.source.map(|source| source.object));
                 }
                 Instruction::PhaseOutAll(kinds) => self.phase_out_all(kinds),
+                Instruction::PhaseOutChosenControlled { kinds, maximum } => {
+                    let maximum =
+                        u32::try_from(self.item_amount(maximum, &item)).unwrap_or(u32::MAX);
+                    if maximum != 0
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::PhaseOutControlledPermanents { kinds, maximum },
+                            PlayerSet::Controller,
+                            evidence::cost(0).filter,
+                            0,
+                            None,
+                        )
+                    {
+                        return;
+                    }
+                }
+                Instruction::PhaseOutTargetWhileSourceControlled => {
+                    self.phase_out_target_while_source_controlled(&item);
+                }
                 Instruction::ReturnOwnedGraveyardNonlandPermanents
                 | Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(_) => {
                     let maximum = match instruction {

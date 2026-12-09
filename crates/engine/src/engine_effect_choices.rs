@@ -315,6 +315,15 @@ impl Game {
             return false;
         }
         let o = &self.state.objects[object.card as usize];
+        if let EffectChoiceKind::PhaseOutControlledPermanents { kinds, maximum } = choice.kind {
+            let selected = &choice.selected[player.index()];
+            return self.on_battlefield(object.card)
+                && o.controller == player
+                && self.object_ref(object.card) == object
+                && self.current_kinds(object.card) & kinds != 0
+                && selected.len() < maximum as usize
+                && !selected.contains(&object);
+        }
         if choice.kind == EffectChoiceKind::DestroyNonbasicLandsForEachPlayer {
             return self.nonbasic_land_choice(object)
                 && choice.selected[player.index()].iter().all(|selected| {
@@ -2200,6 +2209,10 @@ impl Game {
                             seats | (1 << land.controller.index())
                         })
                         .count_ones()
+                } else if let EffectChoiceKind::PhaseOutControlledPermanents { maximum, .. } = kind
+                {
+                    u32::try_from(available.min(maximum as usize))
+                        .capacity("choice count exhausted")
                 } else {
                     u32::try_from(available).capacity("choice count exhausted")
                 };
@@ -2521,6 +2534,16 @@ impl Game {
             }
             self.state.pending = Pending::EffectChoice { player };
             return true;
+        }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::PhaseOutControlledPermanents { .. }
+        ) {
+            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            if choice.selected[controller.index()].len() >= choice.amount as usize {
+                self.finish_phase_out_selection();
+                return false;
+            }
         }
         if choice.kind.any_number_selection()
             || matches!(

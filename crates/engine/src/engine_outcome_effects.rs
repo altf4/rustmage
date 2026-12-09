@@ -337,6 +337,59 @@ impl Game {
         self.finish_zone_events(&events, &observers);
     }
 
+    pub(super) fn destroy_creatures_recording_controllers(&mut self) {
+        let creatures = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield && self.is_creature(id))
+                    .then(|| self.object_ref(id))
+            })
+            .collect::<Vec<_>>();
+        let (events, observers) = self.destroy_objects_batch(creatures);
+        let mut counts = [0u64; 2];
+        for event in events.iter().filter(|event| event.moved) {
+            counts[event.before.controller.index()] += 1;
+        }
+        self.state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .facts
+            .get_or_insert_with(Default::default)
+            .destroyed_creature_counts = counts;
+        self.finish_zone_events(&events, &observers);
+    }
+
+    pub(super) fn create_tokens_for_destroyed_creatures(&mut self, token: Card) {
+        let counts = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .facts
+            .as_mut()
+            .map_or([0; 2], |facts| {
+                std::mem::take(&mut facts.destroyed_creature_counts)
+            });
+        self.stage_simultaneous_token_groups(
+            [self.state.active, self.state.active.other()].map(|player| {
+                (
+                    player,
+                    TokenGroupView {
+                        token,
+                        amount: u128::from(counts[player.index()]),
+                        tapped: false,
+                    },
+                )
+            }),
+            None,
+        );
+    }
+
     pub(super) fn opponent_sacrifice_else_discard(
         &mut self,
         item: &SpellView,
