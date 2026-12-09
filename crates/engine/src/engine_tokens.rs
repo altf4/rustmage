@@ -101,7 +101,9 @@ impl Game {
                     || card.entry_tapped() != EntryTapped::Never)
         }) || self.state.static_sources.iter().any(|&id| {
             let source = &self.state.objects[id as usize];
-            source.zone == Zone::Battlefield && source.card.controlled_entry_untapped() != 0
+            source.zone == Zone::Battlefield
+                && (source.card.controlled_entry_untapped() != 0
+                    || entry_tap::subtype_entry_tap_provider(self, id, None))
         })
     }
     #[allow(clippy::too_many_arguments)] // Bindings preserve the allocation-free ordinary token path.

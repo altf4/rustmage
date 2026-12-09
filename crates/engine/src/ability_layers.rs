@@ -255,6 +255,11 @@ pub enum StaticAbilityFragment {
     OpponentGraveyardOrExileSpellTax(u32),
     /// Each player can cast at most this many spells per turn.
     SpellCastLimit(u64),
+    /// Each player can cast only this many spells without the stated creature type.
+    SpellCastLimitExceptCreatureType {
+        maximum: std::num::NonZeroU64,
+        subtype: &'static str,
+    },
     /// Each opponent spell targeting this permanent costs an additional life payment.
     OpponentSpellsTargetingSourceLifeCost(u32),
     /// Increase both players' spell costs for the type chosen as this source entered.
@@ -878,6 +883,8 @@ pub enum StaticAbilityFragment {
     },
     EntryTriggerSuppression(u16, u16),
     OpponentEntryTapped(u16, u16),
+    /// Creatures enter tapped for either player unless they have this subtype.
+    CreaturesEnterTappedExceptSubtype(&'static str),
     ControlledEntryUntapped,
     /// Controlled creatures enter tapped and attacking while you control an attacker.
     ControlledCreatureEntryTappedAttacking,

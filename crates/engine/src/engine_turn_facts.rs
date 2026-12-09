@@ -275,6 +275,23 @@ impl Game {
                 })
     }
 
+    pub(super) fn spells_cast_with_creature_type(&self, player: Player, subtype: &str) -> u64 {
+        self.state
+            .creature_type_casts
+            .iter()
+            .flat_map(|casts| casts.iter())
+            .filter(|cast| {
+                cast.controller == player
+                    && cast
+                        .subtypes
+                        .as_deref()
+                        .copied()
+                        .unwrap_or_default()
+                        .has(cast.card, subtype)
+            })
+            .count() as u64
+    }
+
     pub(super) fn record_creature_type_cast(
         &mut self,
         event: &CastPaymentEvent,

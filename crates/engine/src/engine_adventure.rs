@@ -213,6 +213,11 @@ impl Game {
         let Some(definition) = definition else {
             return false;
         };
+        if !self.spell_creature_type_limit_allows(actor, definition, || {
+            subtypes::initial_subtypes(self, id)
+        }) {
+            return false;
+        }
         let rule_origin = match object.zone {
             Zone::Library => Some(self.can_cast_library_face(actor, id, definition)),
             Zone::Graveyard => Some(self.has_graveyard_cast_face(actor, id, face)),

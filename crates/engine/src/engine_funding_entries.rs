@@ -966,12 +966,15 @@ impl FundingState<'_> {
     }
     fn initialize_entry_tap(&self, m: &mut entries::EntryMove) -> Vec<entry_tap::EntryTapEffect> {
         let mut effects = Vec::new();
-        let kinds = if m.requires_characteristic_preview(self) {
+        let subtype_rules = entry_tap::subtype_entry_tap_needed(self);
+        let preview = if subtype_rules || m.requires_characteristic_preview(self) {
             self.preview_entry_view(&m.replacement_preview())
-                .map_or_else(|| m.entry_kinds(), |view| view.kinds)
         } else {
-            m.entry_kinds()
+            None
         };
+        let kinds = preview
+            .as_ref()
+            .map_or_else(|| m.entry_kinds(), |view| view.kinds);
         for source in
             entry_tap::controlled_creature_attacking_entry_sources(self, m.controller, kinds)
         {
@@ -1015,7 +1018,10 @@ impl FundingState<'_> {
                     m.controller,
                     kinds,
                     m.before.card.is_basic_land(),
-                )
+                ) || (subtype_rules
+                    && preview.as_ref().is_some_and(|view| {
+                        entry_tap::subtype_entry_tap_provider(self, id, Some(view))
+                    }))
             })
             .collect::<Vec<_>>();
         if effects.is_empty() && !matches!(m.intrinsic_entry_tapped(), EntryTapped::UnlessBehold(_))

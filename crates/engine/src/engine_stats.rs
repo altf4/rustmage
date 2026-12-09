@@ -433,6 +433,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GrantGraveyardBeamMeUp
                             | crate::cards::StaticAbilityFragment::AttachedCannotBeBeamedUp
                             | crate::cards::StaticAbilityFragment::SpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
@@ -459,6 +460,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                             | crate::cards::StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped
+                            | crate::cards::StaticAbilityFragment::CreaturesEnterTappedExceptSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledNonlandAllColors
                             | crate::cards::StaticAbilityFragment::SpellImprovise(_)
                             | crate::cards::StaticAbilityFragment::EntryMode(_)

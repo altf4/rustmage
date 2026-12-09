@@ -878,6 +878,19 @@ impl Game {
         if let Some(permission) = paid_graveyard {
             item.add_cast_creature_types(permission.additional_types);
         }
+        if !self.spell_creature_type_limit_allows(actor, definition, || {
+            let mut types = if method == CastMethod::Disguise {
+                GrantedSubtypes::default()
+            } else {
+                subtypes::initial_subtypes(self, card)
+            };
+            if let Some(permission) = paid_graveyard {
+                types.add_creature_types(permission.additional_types);
+            }
+            types
+        }) {
+            return false;
+        }
         if method == CastMethod::Airbend {
             Self::configure_airbend_cast(&mut item, flash_surcharge);
         }

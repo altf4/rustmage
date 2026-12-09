@@ -7217,6 +7217,11 @@ impl Game {
                         }
                         continue;
                     }
+                    if !self.spell_creature_type_limit_allows(actor, obj.card, || {
+                        subtypes::initial_subtypes(self, card)
+                    }) {
+                        continue;
+                    }
                     if obj.card.flash_surcharge().is_some()
                         && self.flash_surcharge_cast_fundable(actor, card, flashback)
                         && emit(Action::AnnounceFlashSurcharge { card })
@@ -11114,6 +11119,20 @@ impl Game {
             kinds |= 2;
         }
         let basic = object.card.is_basic_land();
+        if entry_tap::subtype_entry_tap_needed(self) {
+            let mut movement = self.entry_move(id, Zone::Battlefield, false);
+            movement.controller = controller;
+            if self
+                .ghost_entry_preview(&movement.replacement_preview())
+                .is_some_and(|view| {
+                    self.state.static_sources.iter().any(|&source| {
+                        entry_tap::subtype_entry_tap_provider(self, source, Some(&view))
+                    })
+                })
+            {
+                return true;
+            }
+        }
         self.external_entry_kinds_require_tapped(kinds, controller, basic)
             || (!(kinds & 2 != 0
                 && !basic

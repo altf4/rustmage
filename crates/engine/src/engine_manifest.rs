@@ -486,17 +486,18 @@ impl Game {
         let Some(definition) = self.disguise_cast_definition(id) else {
             return false;
         };
-        3u32.checked_add(surcharge).is_some_and(|generic| {
-            self.spell_can_fund_for_definition(
-                player,
-                id,
-                ManaCost {
-                    colored: [0; 6],
-                    generic,
-                },
-                definition,
-            )
-        })
+        self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
+            && 3u32.checked_add(surcharge).is_some_and(|generic| {
+                self.spell_can_fund_for_definition(
+                    player,
+                    id,
+                    ManaCost {
+                        colored: [0; 6],
+                        generic,
+                    },
+                    definition,
+                )
+            })
     }
 
     /// Begin a face-down spell with only its public copiable values on the

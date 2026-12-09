@@ -38,6 +38,38 @@ pub struct EntryTapView {
     pub tapped: bool,
     pub effects: Vec<EntryTapEffect>,
 }
+pub(super) fn subtype_entry_tap_provider<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    entrant: Option<&ObjectView>,
+) -> bool {
+    use crate::cards::StaticAbilityFragment::CreaturesEnterTappedExceptSubtype;
+
+    let source = world.object(id);
+    let qualifies = |fragment: &crate::cards::StaticAbilityFragment| match *fragment {
+        CreaturesEnterTappedExceptSubtype(subtype) => {
+            entrant.is_none_or(|view| view.is_creature() && !view.has_subtype(subtype))
+        }
+        _ => false,
+    };
+    source.zone == Zone::Battlefield
+        && source
+            .card
+            .static_ability_groups()
+            .iter()
+            .any(|group| group.fragments.iter().any(qualifies))
+        && world.fragment_available(id, qualifies)
+}
+
+pub(super) fn subtype_entry_tap_needed<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> bool {
+    world
+        .static_sources()
+        .iter()
+        .any(|&id| subtype_entry_tap_provider(world, id, None))
+}
+
 pub(super) fn external_tap_provider<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
@@ -121,12 +153,15 @@ pub(super) fn controlled_creature_attacking_entry_sources<
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn entry_tap_effects(&self, movement: &entries::EntryMove) -> Vec<EntryTapEffect> {
-        let kinds = if movement.requires_characteristic_preview(self) {
+        let subtype_rules = subtype_entry_tap_needed(self);
+        let preview = if subtype_rules || movement.requires_characteristic_preview(self) {
             self.ghost_entry_preview(&movement.replacement_preview())
-                .map_or_else(|| movement.entry_kinds(), |view| view.kinds)
         } else {
-            movement.entry_kinds()
+            None
         };
+        let kinds = preview
+            .as_ref()
+            .map_or_else(|| movement.entry_kinds(), |view| view.kinds);
         let mut effects = Vec::new();
         for source in controlled_creature_attacking_entry_sources(self, movement.controller, kinds)
         {
@@ -156,7 +191,8 @@ impl Game {
             }
         }
         // Preserve the legacy fast path when no new untapped effect applies.
-        if effects.is_empty()
+        if !subtype_rules
+            && effects.is_empty()
             && !matches!(
                 movement.intrinsic_entry_tapped(),
                 EntryTapped::UnlessBehold(_)
@@ -171,7 +207,11 @@ impl Game {
                 movement.controller,
                 kinds,
                 movement.before.card.is_basic_land(),
-            ) {
+            ) || (subtype_rules
+                && preview
+                    .as_ref()
+                    .is_some_and(|view| subtype_entry_tap_provider(self, id, Some(view))))
+            {
                 effects.push(EntryTapEffect {
                     source: self.object_ref(id),
                     intrinsic: false,

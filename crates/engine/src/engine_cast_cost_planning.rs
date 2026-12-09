@@ -549,6 +549,7 @@ impl FundingState<'_> {
                                 | OpponentNoncreatureSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
+                                | SpellCastLimitExceptCreatureType { .. }
                                 | ChosenCardTypeSpellTax(_)
                                 | AdditionalTriggers { .. }
                                 | AttachedChosenColor

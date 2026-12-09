@@ -101,6 +101,48 @@ impl Game {
                         }))))
             })
     }
+    pub(super) fn spell_creature_type_limit_allows(
+        &self,
+        actor: Player,
+        definition: Card,
+        initial_subtypes: impl Fn() -> GrantedSubtypes,
+    ) -> bool {
+        use crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType;
+
+        let cast_count = self.state.players[actor.index()].spells_cast_this_turn;
+        if cast_count == 0 {
+            return true;
+        }
+        let mut proposed = None;
+        !self.state.static_sources.iter().any(|&id| {
+            self.on_battlefield(id)
+                && self.state.objects[id as usize]
+                    .card
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+                    .any(|fragment| {
+                        let SpellCastLimitExceptCreatureType { maximum, subtype } = *fragment
+                        else {
+                            return false;
+                        };
+                        if cast_count < maximum.get() {
+                            return false;
+                        }
+                        let proposed = proposed.get_or_insert_with(|| {
+                            subtypes::spell_subtypes(self, actor, definition, initial_subtypes())
+                        });
+                        !proposed.has(definition, subtype)
+                            && self.continuous_fragment_available(id, |other| {
+                                std::ptr::eq(other, fragment)
+                            })
+                            && cast_count
+                                .saturating_sub(self.spells_cast_with_creature_type(actor, subtype))
+                                >= maximum.get()
+                    })
+        })
+    }
+
     pub(super) fn put_power_excess_counters(&mut self, item: &SpellView, filter: CreatureFilter) {
         let Some(source) = item.source else {
             return;
