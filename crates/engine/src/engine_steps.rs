@@ -287,6 +287,7 @@ impl Game {
             | TriggerCondition::TreasureManaSpent(event)
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }
+            | TriggerCondition::CreatureManaSpent { event, .. }
             | TriggerCondition::InterveningIf { event, .. } => {
                 self.trigger_time_guards_hold(*event, source)
             }
@@ -309,7 +310,8 @@ impl Game {
             | TriggerCondition::DuringOpponentsTurn(event)
             | TriggerCondition::TreasureManaSpent(event)
             | TriggerCondition::ManaSpentBelowValue(event)
-            | TriggerCondition::ManaSpent { event, .. } => {
+            | TriggerCondition::ManaSpent { event, .. }
+            | TriggerCondition::CreatureManaSpent { event, .. } => {
                 self.trigger_guards_hold(*event, player, source, tapped)
             }
             TriggerCondition::InterveningIf { guard, event } => {

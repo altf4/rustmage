@@ -1111,6 +1111,7 @@ impl Game {
                     | TriggerCondition::InZone { .. }
                     | TriggerCondition::ManaSpentBelowValue(_)
                     | TriggerCondition::ManaSpent { .. }
+                    | TriggerCondition::CreatureManaSpent { .. }
                     | TriggerCondition::TreasureManaSpent(_)
                     | TriggerCondition::Granted(_)
                     | TriggerCondition::OncePerTurn(_)
@@ -2583,22 +2584,7 @@ impl Game {
                 .checked_add(1)
                 .capacity("creature spell count exhausted");
         }
-        let cast_event = stack.and_then(|i| {
-            let item = &self.state.stack[i];
-            item.cast
-                .zip(item.source)
-                .map(|(cast, source)| CastPaymentEvent {
-                    mana_value: item.mana_value(),
-                    stack_id: item.id,
-                    object: source.object,
-                    card: source.card,
-                    controller: item.controller,
-                    payment: cast.payment,
-                    treasure_mana_spent: cast.treasure_mana_spent,
-                    cave_mana_spent: item.cave_mana_spent(),
-                    web_slinging_return_mana_value: cast.web_slinging_return_mana_value,
-                })
-        });
+        let cast_event = stack.and_then(|i| self.state.stack[i].actual_cast_event());
         let indexed = self.indexed_trigger_sources(&self.state.cast_sources);
         let controlled = self.controlled_cast_trigger_sources(caster);
         let sources = indexed
@@ -6574,26 +6560,32 @@ impl Game {
                     let mut mana = [0; 6];
                     mana[usize::from(color)] = u32::try_from(self.item_amount(amount, &item))
                         .capacity("mana representation exhausted");
+                    let quality = self
+                        .item_mana_quality(&item, ManaProduction::Fixed(mana))
+                        .unwrap_or(mana_lots::Quality::ORDINARY);
                     self.add_quality_mana(
                         item.controller,
                         mana,
                         Some(mana_lots::Quality {
                             retention,
-                            ..mana_lots::Quality::ORDINARY
+                            ..quality
                         }),
                     );
                 }
                 Instruction::AddTurnColorlessManaExceptNonArtifactSpells(amount) => {
                     let amount = u32::try_from(self.item_amount(amount, &item))
                         .capacity("mana representation exhausted");
+                    let mana = [0, 0, 0, 0, 0, amount];
+                    let quality = self
+                        .item_mana_quality(&item, ManaProduction::Fixed(mana))
+                        .unwrap_or(mana_lots::Quality::ORDINARY);
                     self.add_quality_mana(
                         item.controller,
-                        [0, 0, 0, 0, 0, amount],
+                        mana,
                         Some(mana_lots::Quality {
                             retention: crate::cards::ManaRetention::Turn,
                             restriction: mana_lots::ManaRestrictionView::ExceptNonArtifactSpells,
-                            producer: item.source.map(|source| source.object),
-                            ..mana_lots::Quality::ORDINARY
+                            ..quality
                         }),
                     );
                 }
@@ -9494,7 +9486,8 @@ impl Game {
                     let mut mana = [0; 6];
                     mana[color.index()] =
                         u32::try_from(amount).capacity("mana representation exhausted");
-                    self.add_mana(item.controller, mana);
+                    let quality = self.item_mana_quality(&item, ManaProduction::Fixed(mana));
+                    self.add_quality_mana(item.controller, mana, quality);
                 }
                 Instruction::RetainManaColorThisTurn(color) => {
                     self.retain_mana_color_until_cleanup(item.controller, color);
@@ -10062,12 +10055,13 @@ impl Game {
                             second,
                             total,
                         });
-                        self.require_mana_split_capacity(item.controller, production);
-                        self.state.pending = Pending::EffectMana {
-                            player: item.controller,
+                        let quality = self.item_mana_quality(&item, production);
+                        self.offer_effect_mana(
+                            item.controller,
                             production,
-                            recipients: std::array::from_fn(|i| i == item.controller.index()),
-                        };
+                            std::array::from_fn(|i| i == item.controller.index()),
+                            quality,
+                        );
                         return;
                     }
                 }
@@ -10121,11 +10115,9 @@ impl Game {
                         recipients[player.index()] = true;
                     }
                     if recipients.iter().any(|&recipient| recipient) {
-                        self.state.pending = Pending::EffectMana {
-                            player: item.controller,
-                            production: ManaProduction::any_color(amount),
-                            recipients,
-                        };
+                        let production = ManaProduction::any_color(amount);
+                        let quality = self.item_mana_quality(&item, production);
+                        self.offer_effect_mana(item.controller, production, recipients, quality);
                         return;
                     }
                 }
@@ -10166,16 +10158,12 @@ impl Game {
                         production @ (ManaProduction::Choice { .. }
                         | ManaProduction::Combination { .. }
                         | ManaProduction::Split(_)) => {
-                            self.require_mana_split_capacity(item.controller, production);
-                            self.state.pending = Pending::EffectMana {
-                                player: item.controller,
+                            self.offer_effect_mana(
+                                item.controller,
                                 production,
-                                recipients: std::array::from_fn(|i| i == item.controller.index()),
-                            };
-                            if quality.is_some() {
-                                self.state.mana_lots.get_or_insert_default().effect_quality =
-                                    quality;
-                            }
+                                std::array::from_fn(|i| i == item.controller.index()),
+                                quality,
+                            );
                             return;
                         }
                     }

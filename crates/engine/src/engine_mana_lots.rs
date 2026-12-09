@@ -118,6 +118,8 @@ pub struct ManaSourcePayment {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub(super) struct SpellManaProvenance {
     pub sources: Vec<ManaSourcePayment>,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub creature_mana_spent: u64,
     #[serde(skip)]
     pub convokers: Option<SharedVec<ObjectRef>>,
 }
@@ -153,6 +155,7 @@ pub(super) struct Quality {
     /// Frozen at production, including when a cost sacrifices the source.
     pub cave_source: bool,
     pub treasure_source: bool,
+    pub creature_source: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn quality_from_world<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -175,6 +178,7 @@ impl Quality {
         producer: None,
         cave_source: false,
         treasure_source: false,
+        creature_source: false,
     };
     pub(super) fn with_producer<W: ability_world::CharacteristicWorld + ?Sized>(
         mut self,
@@ -186,6 +190,8 @@ impl Quality {
         self.producer = Some(world.reference(source));
         self.cave_source = subtypes.has(card, "Cave");
         self.treasure_source = subtypes.has(card, "Treasure");
+        self.creature_source = world.object(source).zone == Zone::Battlefield
+            && world.kinds(source) & CREATURE_KIND != 0;
         self
     }
     pub(super) fn capture<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -304,6 +310,7 @@ impl Quality {
             && self.spell_bonus == other.spell_bonus
             && self.retention == other.retention
             && self.treasure_source == other.treasure_source
+            && self.creature_source == other.creature_source
             && self.producer == other.producer
             && self.cave_source == other.cave_source
             && identity(self.copy_source) == identity(other.copy_source)
@@ -559,6 +566,8 @@ pub struct ManaLotView {
     pub cave_source: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_source: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub creature_source: bool,
     pub amounts: Mana,
 }
 /// One scalar allocation domain; large pools never enumerate a Cartesian product.
@@ -632,6 +641,7 @@ pub(super) struct SpendRequest {
     /// Public spending rules can group multiple exact producer receipts.
     groups: Vec<SpendingLot>,
     group_by_lot: Vec<Option<usize>>,
+    distinguish_creature_mana: bool,
     fungible: [u128; 6],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -646,7 +656,8 @@ struct SpendGuide {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpendGuide {
     fn new(request: &SpendRequest, witnesses: Vec<Vec<Mana>>) -> Self {
-        let (classes, class_by_lot) = group_lots(&request.lots, |_| false);
+        let (classes, class_by_lot) =
+            group_lots(&request.lots, request.distinguish_creature_mana, |_| false);
         let class = |row: usize| class_by_lot[row].map_or(0, |index| index + 1);
         let group_class = request
             .groups
@@ -1001,6 +1012,8 @@ impl Game {
                 .facts
                 .granted_subtypes
                 .has(source.facts.card, "Treasure");
+            quality.creature_source =
+                source.facts.battlefield && source.facts.kinds & CREATURE_KIND != 0;
         }
         (quality != Quality::ORDINARY).then_some(quality)
     }
@@ -1111,6 +1124,23 @@ impl Game {
         self.add_mana(actor, mana);
         if let Some(quality) = quality {
             self.add_produced_mana_lot(actor, mana, quality);
+        }
+    }
+    pub(super) fn offer_effect_mana(
+        &mut self,
+        player: Player,
+        production: ManaProduction,
+        recipients: [bool; 2],
+        quality: Option<Quality>,
+    ) {
+        self.require_mana_split_capacity(player, production);
+        self.state.pending = Pending::EffectMana {
+            player,
+            production,
+            recipients,
+        };
+        if quality.is_some() {
+            self.state.mana_lots.get_or_insert_default().effect_quality = quality;
         }
     }
     pub(super) fn add_produced_mana_lot(&mut self, actor: Player, mana: Mana, quality: Quality) {
@@ -1358,7 +1388,33 @@ impl Game {
             && cast_symbol_quantities::uses_cave_mana(spell)
     }
 
-    fn spending_lots(&self, lots: &[Lot]) -> (Vec<SpendingLot>, Vec<Option<usize>>) {
+    /// The origin is always stored. Distinguish otherwise equivalent lots at
+    /// payment only if a public cast observer can use the distinction.
+    fn distinguishes_creature_mana(&self, lots: &[Lot]) -> bool {
+        lots.iter().any(|lot| lot.quality.creature_source)
+            && (self.state.cast_sources.iter().any(|&id| {
+                self.state.objects[id as usize].zone != Zone::PhasedOut
+                    && self.has_trigger(id, |ability| {
+                        ability.condition.creature_mana_spent_minimum().is_some()
+                    })
+            }) || self.state.temporary_abilities.as_ref().is_some_and(|rows| {
+                rows.iter().any(|grant| {
+                    (grant.permanent || grant.expires_turn == self.state.turn)
+                        && self.on_battlefield(grant.recipient.card)
+                        && self.object_ref(grant.recipient.card) == grant.recipient
+                        && grant.granting_card.triggers()[usize::from(grant.ability)]
+                            .condition
+                            .creature_mana_spent_minimum()
+                            .is_some()
+                })
+            }))
+    }
+
+    fn spending_lots(
+        &self,
+        lots: &[Lot],
+        distinguish_creature_mana: bool,
+    ) -> (Vec<SpendingLot>, Vec<Option<usize>>) {
         let copyable_trigger = !lots.is_empty()
             && (self.state.cast_sources.iter().any(|&id| {
                 !self.is_face_down(self.object_ref(id)) && self.observes_own_source_mana(id)
@@ -1373,14 +1429,14 @@ impl Game {
                         .turned()
                         .is_some_and(|(_, face)| Self::has_source_mana_trigger(face, false))
             }));
-        group_lots(lots, |source| {
+        group_lots(lots, distinguish_creature_mana, |source| {
             self.observes_mana_producer(source, copyable_trigger)
         })
     }
 
     /// Project only differences that can change a later funding action.
     pub(super) fn funding_lot_key(&self, lots: &[Lot]) -> Vec<Lot> {
-        group_lots(lots, |_| false)
+        group_lots(lots, self.distinguishes_creature_mana(lots), |_| false)
             .0
             .into_iter()
             .map(|group| group.lot)
@@ -1402,7 +1458,9 @@ impl Game {
             let groups = if let Some(choice) = current {
                 &choice.request.groups
             } else {
-                ordinary = self.spending_lots(lots).0;
+                ordinary = self
+                    .spending_lots(lots, self.distinguishes_creature_mana(lots))
+                    .0;
                 &ordinary
             };
             views.extend(groups.iter().map(|group| {
@@ -1421,6 +1479,7 @@ impl Game {
                     }),
                     cave_source: quality.cave_source,
                     treasure_source: quality.treasure_source,
+                    creature_source: quality.creature_source,
                     amounts: group
                         .lot
                         .amounts
@@ -1663,7 +1722,8 @@ impl Game {
             selected
         } else {
             // A payment may leave Cave mana available for a later cast.
-            let (groups, group_by_lot) = self.spending_lots(&lots);
+            let distinguish_creature_mana = self.distinguishes_creature_mana(&lots);
+            let (groups, group_by_lot) = self.spending_lots(&lots, distinguish_creature_mana);
             let mut fungible = ordinary;
             for (lot, group) in lots.iter().zip(&group_by_lot) {
                 if group.is_none() {
@@ -1683,6 +1743,7 @@ impl Game {
                 ordinary,
                 groups,
                 group_by_lot,
+                distinguish_creature_mana,
                 fungible,
             };
             let selected = if let Some(witnesses) = state.prepared.take() {
@@ -1712,10 +1773,14 @@ impl Game {
                 && let Some(source) = original.quality.producer
             {
                 let amount = allocation.into_iter().map(u64::from).sum();
-                let sources = &mut outcome
-                    .provenance
-                    .get_or_insert_with(Default::default)
-                    .sources;
+                let provenance = outcome.provenance.get_or_insert_with(Default::default);
+                if original.quality.creature_source {
+                    provenance.creature_mana_spent = provenance
+                        .creature_mana_spent
+                        .checked_add(amount)
+                        .capacity("creature mana payment exhausted");
+                }
+                let sources = &mut provenance.sources;
                 if let Some(payment) = sources.iter_mut().find(|payment| {
                     payment.source == source && payment.cave == original.quality.cave_source
                 }) {
@@ -1863,6 +1928,7 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn group_lots(
     lots: &[Lot],
+    distinguish_creature_mana: bool,
     mut keep_producer: impl FnMut(ObjectRef) -> bool,
 ) -> (Vec<SpendingLot>, Vec<Option<usize>>) {
     let mut groups: Vec<SpendingLot> = Vec::new();
@@ -1870,6 +1936,7 @@ fn group_lots(
     for (index, lot) in lots.iter().enumerate() {
         let key = Quality {
             producer: lot.quality.producer.filter(|&source| keep_producer(source)),
+            creature_source: distinguish_creature_mana && lot.quality.creature_source,
             ..lot.quality
         };
         if key == Quality::ORDINARY {
@@ -1930,6 +1997,7 @@ fn lift_spending_allocation(
 /// spending group. The common empty-pool case emits without recursion.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn visit_allocations(
+    game: &Game,
     pool: [u128; 6],
     lots: &[Lot],
     purpose: Purpose,
@@ -1978,7 +2046,8 @@ pub(super) fn visit_allocations(
             remaining[color] += amount;
         }
     }
-    let (groups, group_by_lot) = group_lots(lots, |_| false);
+    let (groups, group_by_lot) =
+        group_lots(lots, game.distinguishes_creature_mana(lots), |_| false);
     let grouped: Vec<_> = groups.into_iter().map(|group| group.lot).collect();
     let unattributed = ordinary(pool, lots);
     let mut lift = |grouped_spend: Vec<[u64; 6]>| {

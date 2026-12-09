@@ -45,6 +45,64 @@ const SOURCE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const WHITE_THREE: Mana = [3, 0, 0, 0, 0, 0];
+const WHITE_ONE: Mana = [1, 0, 0, 0, 0, 0];
+const CREATURE_TAP: ManaProduction = ManaProduction::Tagged {
+    production: &ManaProduction::any_color(1),
+    quality: &ManaQuality {
+        restriction: ManaRestriction::CreatureSpells,
+        spell_bonus: ManaSpellBonus::None,
+        retention: ManaRetention::Step,
+    },
+};
+const CREATURE_RECEIPT: TriggeredAbility = TriggeredAbility {
+    condition: TriggerCondition::CreatureManaSpent {
+        minimum: std::num::NonZeroU64::new(3).unwrap(),
+        event: &TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::Creature,
+            ordinal: None,
+        },
+    },
+    targets: TargetPlan::NONE,
+    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+};
+const RALLY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::ControlledPermanentKeywords {
+                kinds: 1,
+                other: false,
+                keywords: Keywords::VIGILANCE,
+            },
+            StaticAbilityFragment::ControlledPermanentTapMana {
+                kinds: 1,
+                production: CREATURE_TAP,
+            },
+        ],
+    }],
+    triggers: &[CREATURE_RECEIPT],
+    ..CardRules::EMPTY
+};
+const PRODUCES_THREE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        program: &[Instruction::AddMana(ManaProduction::Fixed(WHITE_THREE))],
+        ..producer(true, false)
+    }],
+    ..CardRules::EMPTY
+};
+const ANIMATE: AnimationSpec = AnimationSpec {
+    artifact: false,
+    creature_types: AnimationCreatureTypes::Unchanged,
+    base: Some((2, 2)),
+    keywords: Keywords::NONE,
+    duration: AnimationDuration::EndOfTurn,
+};
+
 fn ready(game: &mut Game, goal: impl Fn(&Game) -> bool) {
     for _ in 0..48 {
         if goal(game) {
@@ -77,6 +135,202 @@ fn generate(game: &mut Game, source: CardId) {
         game,
         |action| matches!(action, Action::ActivateMana { card, production, .. } if *card == source && *production == WHITE_TWO),
     );
+}
+
+fn creature_mana_for_cast(game: &Game, card: CardId) -> u64 {
+    game.state
+        .stack
+        .iter()
+        .find(|spell| {
+            spell.kind == StackKind::Spell && spell.source.is_some_and(|source| source.id == card)
+        })
+        .unwrap()
+        .actual_cast_event()
+        .unwrap()
+        .creature_mana_spent
+}
+
+#[test]
+fn creature_mana_receipt_uses_exact_granted_producers_and_restricts_spending() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &RALLY)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let ally = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let other_ally = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);
+    let opponent = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let instant = put(&mut game, player, "Opt", Zone::Hand);
+    let creature = put(&mut game, player, "Hill Giant", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 0];
+    assert!(game.keywords(source).contains(Keywords::VIGILANCE));
+    assert!(game.keywords(ally).contains(Keywords::VIGILANCE));
+    assert!(!game.keywords(opponent).contains(Keywords::VIGILANCE));
+    let grantor = game.object_ref(source);
+    let tap = |card, production| Action::TapGrantedMana {
+        card,
+        grantor,
+        production,
+    };
+    reject(&mut game, tap(opponent, WHITE_ONE));
+    let mut sick = game.clone();
+    sick.state.objects[ally as usize].summoning_sick = true;
+    reject(&mut sick, tap(ally, WHITE_ONE));
+
+    let blue = [0, 1, 0, 0, 0, 0];
+    act(&mut game, tap(source, blue));
+    act(&mut game, tap(ally, WHITE_ONE));
+    act(&mut game, tap(other_ally, WHITE_ONE));
+    reject(&mut game, Action::AnnounceCast { card: instant });
+    for lot in game.observe(player).mana_lots {
+        assert!(lot.creature_source);
+        assert_eq!(lot.restriction, ManaRestrictionView::CreatureSpells);
+    }
+    cast(&mut game, creature, None);
+    assert_eq!(creature_mana_for_cast(&game, creature), 3);
+    let paid = game
+        .state
+        .stack
+        .iter()
+        .find(|spell| spell.kind == StackKind::Spell)
+        .unwrap()
+        .mana_provenance
+        .as_ref()
+        .unwrap();
+    for producer in [source, ally, other_ally] {
+        assert!(
+            paid.sources.iter().any(|receipt| {
+                receipt.source == game.object_ref(producer) && receipt.amount == 1
+            })
+        );
+    }
+    quiet(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn creature_mana_receipt_freezes_production_and_follows_the_chosen_amount() {
+    let _fixture = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &RALLY),
+        (card("Short Bow"), &PRODUCES_THREE),
+    ]);
+    let player = Player::P0;
+    for creature_at_production in [false, true] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [3, 0, 0, 1, 0, 0];
+        put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let producer = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        let spell = put(&mut game, player, "Hill Giant", Zone::Hand);
+        let object = game.object_ref(producer);
+        if creature_at_production {
+            game.change_object_form(
+                object,
+                ANIMATE,
+                characteristic_layers::AnimationTypeMode::AddCreature,
+            );
+        }
+        choose(&mut game, |action| {
+            matches!(action,
+                Action::ActivateMana { card, production, .. } if *card == producer && *production == WHITE_THREE
+            )
+        });
+        if creature_at_production {
+            game.move_object(producer, Zone::Exile);
+        } else {
+            game.change_object_form(
+                object,
+                ANIMATE,
+                characteristic_layers::AnimationTypeMode::AddCreature,
+            );
+        }
+        assert_eq!(
+            game.mana_lots(player)[0].quality.creature_source,
+            creature_at_production
+        );
+        act(&mut game, Action::AnnounceCast { card: spell });
+        pay(&mut game);
+        if !creature_at_production {
+            assert_eq!(creature_mana_for_cast(&game, spell), 0);
+            quiet(&mut game);
+            assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+            continue;
+        }
+        assert_eq!(game.state.pending, Pending::ManaLotSpend { player });
+        let saved = game.snapshot();
+        for amount in [2, 3] {
+            let mut raw = game.clone();
+            let mut indexed = game.clone();
+            let spend = Action::ChooseManaLotSpend { amount };
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|a| a == &spend)
+                .unwrap();
+            indexed.apply_index(player, game.revision(), index).unwrap();
+            act(&mut raw, spend);
+            assert_eq!(raw.snapshot(), indexed.snapshot());
+            assert_eq!(creature_mana_for_cast(&raw, spell), u64::from(amount));
+            quiet(&mut raw);
+            assert_eq!(
+                raw.state.players[player.index()].cards_drawn_this_turn,
+                u64::from(amount == 3)
+            );
+            indexed.restore(&saved).unwrap();
+            assert_eq!(indexed.snapshot(), saved);
+        }
+    }
+}
+
+#[test]
+fn creature_mana_receipt_excludes_convoke_and_unspent_creature_mana() {
+    const CONVOKE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ConvokeCreatureSpells],
+        }],
+        ..CardRules::EMPTY
+    };
+    const LIVING_PRODUCER: CardRules = CardRules {
+        effect: Effect::Creature(1, 1),
+        ..PRODUCES_THREE
+    };
+    let _fixture = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &RALLY),
+        (card("Short Bow"), &CONVOKE),
+        (card("Llanowar Elves"), &LIVING_PRODUCER),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 0];
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let producer = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let convokers =
+        std::array::from_fn::<_, 3, _>(|_| put(&mut game, player, "Bear Cub", Zone::Battlefield));
+    let spell = put(&mut game, player, "Hill Giant", Zone::Hand);
+    choose(&mut game, |action| {
+        matches!(action,
+            Action::ActivateMana { card, production, .. } if *card == producer && *production == WHITE_THREE
+        )
+    });
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::BeginConvoke);
+    for card in convokers {
+        let object = game.object_ref(card);
+        act(
+            &mut game,
+            Action::ChooseConvoker {
+                object,
+                contribution: ConvokeContribution::Generic,
+            },
+        );
+    }
+    pay(&mut game);
+    assert_eq!(creature_mana_for_cast(&game, spell), 0);
+    assert_eq!(game.state.players[player.index()].mana[0], 3);
+    quiet(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
 }
 
 #[test]
@@ -523,6 +777,7 @@ fn neutral_exact_producer_rows_share_one_funding_allocation() {
     assert!(game.funding_lot_key(lots).is_empty());
     let mut plans = Vec::new();
     mana_lots::visit_allocations(
+        &game,
         [12, 0, 0, 0, 0, 0],
         lots,
         mana_lots::Purpose::Other,

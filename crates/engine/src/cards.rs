@@ -8455,6 +8455,11 @@ pub enum TriggerCondition {
     },
     ManaSpentBelowValue(&'static TriggerCondition),
     TreasureManaSpent(&'static TriggerCondition),
+    /// Require actual mana spent from sources that produced it as creatures.
+    CreatureManaSpent {
+        minimum: std::num::NonZeroU64,
+        event: &'static TriggerCondition,
+    },
     ManaSpent {
         minimum: u64,
         increment: bool,
@@ -9030,6 +9035,7 @@ impl TriggerCondition {
             | Self::PlayFromOutsideOwnHand(event)
             | Self::TreasureManaSpent(event)
             | Self::ManaSpent { event, .. }
+            | Self::CreatureManaSpent { event, .. }
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. } => event.requires_mana_spent_below_value(),
             _ => false,
@@ -9048,9 +9054,33 @@ impl TriggerCondition {
             | Self::PlayFromOutsideOwnHand(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
+            | Self::CreatureManaSpent { event, .. }
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. } => event.requires_treasure_mana(),
             _ => false,
+        }
+    }
+    pub(crate) fn creature_mana_spent_minimum(self) -> Option<std::num::NonZeroU64> {
+        match self {
+            Self::CreatureManaSpent { minimum, event } => Some(
+                event
+                    .creature_mana_spent_minimum()
+                    .map_or(minimum, |nested| minimum.max(nested)),
+            ),
+            Self::InZone { event, .. }
+            | Self::Granted(event)
+            | Self::OncePerTurn(event)
+            | Self::OncePerIncarnation(event)
+            | Self::DuringOpponentsTurn(event)
+            | Self::CastFromHand(event)
+            | Self::CastFromExile(event)
+            | Self::PlayFromOutsideOwnHand(event)
+            | Self::TreasureManaSpent(event)
+            | Self::ManaSpentBelowValue(event)
+            | Self::ManaSpent { event, .. }
+            | Self::When { event, .. }
+            | Self::InterveningIf { event, .. } => event.creature_mana_spent_minimum(),
+            _ => None,
         }
     }
     /// The ownership bit distinguishes the actor's own hand from another hand.
@@ -9075,6 +9105,7 @@ impl TriggerCondition {
             | Self::TreasureManaSpent(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
+            | Self::CreatureManaSpent { event, .. }
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. } => event.matches_play_origin(origin),
             _ => true,
@@ -9100,6 +9131,7 @@ impl TriggerCondition {
             | Self::TreasureManaSpent(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
+            | Self::CreatureManaSpent { event, .. }
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. } => event.origin(),
             _ => None,
@@ -9120,6 +9152,7 @@ impl TriggerCondition {
             | Self::PlayFromOutsideOwnHand(e)
             | Self::TreasureManaSpent(e)
             | Self::ManaSpentBelowValue(e)
+            | Self::CreatureManaSpent { event: e, .. }
             | Self::When { event: e, .. }
             | Self::InterveningIf { event: e, .. } => e.mana_spent_rule(),
             _ => None,
@@ -9140,7 +9173,8 @@ impl TriggerCondition {
             | Self::InterveningIf { event: e, .. }
             | Self::TreasureManaSpent(e)
             | Self::ManaSpentBelowValue(e)
-            | Self::ManaSpent { event: e, .. } => e.is_granted(),
+            | Self::ManaSpent { event: e, .. }
+            | Self::CreatureManaSpent { event: e, .. } => e.is_granted(),
             _ => false,
         }
     }
@@ -9157,6 +9191,7 @@ impl TriggerCondition {
             | Self::TreasureManaSpent(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
+            | Self::CreatureManaSpent { event, .. }
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. } => event.requires_opponents_turn(),
             _ => false,
@@ -9177,7 +9212,8 @@ impl TriggerCondition {
             | Self::InterveningIf { event, .. }
             | Self::TreasureManaSpent(event)
             | Self::ManaSpentBelowValue(event)
-            | Self::ManaSpent { event, .. } => event.event(),
+            | Self::ManaSpent { event, .. }
+            | Self::CreatureManaSpent { event, .. } => event.event(),
             event => event,
         }
     }
@@ -9192,6 +9228,7 @@ impl TriggerCondition {
             | Self::TreasureManaSpent(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
+            | Self::CreatureManaSpent { event, .. }
             | Self::DuringOpponentsTurn(event)
             | Self::CastFromHand(event)
             | Self::CastFromExile(event)

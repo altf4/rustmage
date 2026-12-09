@@ -669,6 +669,7 @@ fn funding_cost_payments(
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn funding_allocations(
+    game: &Game,
     pool: [u128; 6],
     lots: &[mana_lots::Lot],
     purpose: mana_lots::Purpose,
@@ -679,7 +680,7 @@ fn funding_allocations(
     if deferred.is_some() {
         emit(Vec::new());
     } else {
-        mana_lots::visit_allocations(pool, lots, purpose, payment, emit);
+        mana_lots::visit_allocations(game, pool, lots, purpose, payment, emit);
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2464,6 +2465,7 @@ impl<'g> FundingState<'g> {
                                 return;
                             }
                             funding_allocations(
+                                self.game,
                                 self.mana,
                                 &self.lots,
                                 purpose,
@@ -2559,6 +2561,7 @@ impl<'g> FundingState<'g> {
                                 return;
                             }
                             funding_allocations(
+                                self.game,
                                 self.mana,
                                 &self.lots,
                                 purpose,
@@ -2829,6 +2832,7 @@ impl<'g> FundingState<'g> {
                                     return;
                                 }
                                 funding_allocations(
+                                    self.game,
                                     self.mana,
                                     &self.lots,
                                     purpose,
@@ -5372,6 +5376,7 @@ impl<'g> FundingState<'g> {
                     return;
                 }
                 mana_lots::visit_allocations(
+                    world.game,
                     world.mana,
                     &world.lots,
                     purpose,

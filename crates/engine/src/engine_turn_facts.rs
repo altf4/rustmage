@@ -409,7 +409,8 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
         | TriggerCondition::ManaSpentBelowValue(event)
-        | TriggerCondition::ManaSpent { event, .. } => condition_uses_facts(*event),
+        | TriggerCondition::ManaSpent { event, .. }
+        | TriggerCondition::CreatureManaSpent { event, .. } => condition_uses_facts(*event),
         _ => false,
     }
 }

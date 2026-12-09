@@ -3291,7 +3291,7 @@ impl<'g> FundingState<'g> {
             if found {
                 return;
             }
-            mana_lots::visit_allocations(self.mana, &self.lots, purpose, payment, |allocation| {
+            let visit_allocation = |allocation: Vec<[u64; 6]>| {
                 if found {
                     return;
                 }
@@ -3431,7 +3431,15 @@ impl<'g> FundingState<'g> {
                         });
                     found = finish(external);
                 }
-            });
+            };
+            mana_lots::visit_allocations(
+                self.game,
+                self.mana,
+                &self.lots,
+                purpose,
+                payment,
+                visit_allocation,
+            );
         });
         found
     }

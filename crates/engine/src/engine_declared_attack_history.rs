@@ -78,7 +78,8 @@ fn collect(condition: TriggerCondition, result: &mut Vec<&'static str>) {
         | TriggerCondition::CastFromExile(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
-        | TriggerCondition::ManaSpent { event, .. } => collect(*event, result),
+        | TriggerCondition::ManaSpent { event, .. }
+        | TriggerCondition::CreatureManaSpent { event, .. } => collect(*event, result),
         _ => (),
     }
 }

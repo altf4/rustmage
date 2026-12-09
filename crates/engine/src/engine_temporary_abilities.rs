@@ -128,22 +128,7 @@ impl Game {
             return;
         };
         let rows = rows.to_vec();
-        let event = stack.and_then(|index| {
-            let item = &self.state.stack[index];
-            item.cast
-                .zip(item.source)
-                .map(|(cast, source)| CastPaymentEvent {
-                    mana_value: item.mana_value(),
-                    stack_id: item.id,
-                    object: source.object,
-                    card: source.card,
-                    controller: item.controller,
-                    payment: cast.payment,
-                    treasure_mana_spent: cast.treasure_mana_spent,
-                    cave_mana_spent: item.cave_mana_spent(),
-                    web_slinging_return_mana_value: cast.web_slinging_return_mana_value,
-                })
-        });
+        let event = stack.and_then(|index| self.state.stack[index].actual_cast_event());
         let owner = event
             .as_ref()
             .map(|e| self.state.objects[e.object.card as usize].owner);

@@ -92,6 +92,9 @@ pub struct CastPaymentEvent {
     /// Number of actual paid units produced by Cave sources.
     #[serde(skip_serializing_if = "mana_lots::is_zero")]
     pub cave_mana_spent: u64,
+    /// Actual paid units whose producer was a creature when it made the mana.
+    #[serde(skip_serializing_if = "mana_lots::is_zero")]
+    pub creature_mana_spent: u64,
     /// Actual Web-slinging return receipt; absent for other casts and uncast copies.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub web_slinging_return_mana_value: Option<u64>,
@@ -103,7 +106,12 @@ impl SpellView {
         provenance: Option<Box<mana_lots::SpellManaProvenance>>,
     ) {
         if let Some(prior) = &mut self.mana_provenance {
-            prior.sources = provenance.map_or_else(Vec::new, |paid| paid.sources);
+            let (sources, creature_mana_spent) = provenance.map_or_else(
+                || (Vec::new(), 0),
+                |paid| (paid.sources, paid.creature_mana_spent),
+            );
+            prior.sources = sources;
+            prior.creature_mana_spent = creature_mana_spent;
         } else {
             self.mana_provenance = provenance;
         }
@@ -151,6 +159,10 @@ impl SpellView {
                 payment: cast.payment,
                 treasure_mana_spent: cast.treasure_mana_spent,
                 cave_mana_spent: self.cave_mana_spent(),
+                creature_mana_spent: self
+                    .mana_provenance
+                    .as_ref()
+                    .map_or(0, |paid| paid.creature_mana_spent),
                 web_slinging_return_mana_value: cast.web_slinging_return_mana_value,
             })
     }
@@ -187,6 +199,11 @@ impl Game {
     ) -> bool {
         if condition.requires_treasure_mana()
             && !event.is_some_and(|event| event.treasure_mana_spent)
+        {
+            return false;
+        }
+        if let Some(minimum) = condition.creature_mana_spent_minimum()
+            && !event.is_some_and(|event| event.creature_mana_spent >= minimum.get())
         {
             return false;
         }
