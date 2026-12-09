@@ -861,14 +861,24 @@ impl Game {
                     .count(),
             )
             .capacity("stat count exhausted"),
-            StatValue::Count(filter) => i128::try_from(
-                objects()
-                    .filter(|&(id, o)| {
-                        Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+            StatValue::Count(filter) | StatValue::OwnTurnCountAtLeast { filter, .. } => {
+                let threshold = if let StatValue::OwnTurnCountAtLeast { minimum, .. } = value {
+                    if self.state.active != owner {
+                        return 0;
+                    }
+                    usize::from(minimum)
+                } else {
+                    0
+                };
+                let count = objects()
+                    .filter(|&(id, object)| {
+                        Self::count_object_matches(
+                            filter, source, owner, id, object, subtypes, kinds,
+                        )
                     })
-                    .count(),
-            )
-            .capacity("stat count exhausted"),
+                    .count();
+                if count >= threshold { count as i128 } else { 0 }
+            }
             StatValue::LargestControlledCreatureTypeGroup => {
                 let mut counts = [0usize; crate::cards::CREATURE_TYPES.len()];
                 for (id, object) in objects().filter(|&(id, object)| {

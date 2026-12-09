@@ -7435,6 +7435,11 @@ pub enum StatValue {
         color: ChoiceColor,
     },
     Count(CountFilter),
+    /// Return the entire filtered count on your turn when it meets this threshold.
+    OwnTurnCountAtLeast {
+        filter: CountFilter,
+        minimum: u16,
+    },
     /// Every kind bit must occur on one matching object; ordinary Count is a union.
     CountAllKinds(CountFilter),
     NamedCount {
