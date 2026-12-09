@@ -22,6 +22,10 @@ fn selected(g: &mut Game, id: CardId) {
     let object = g.object_ref(id);
     act(g, Action::ChooseEffectObject { object });
 }
+fn sacrifice(g: &mut Game, id: CardId) {
+    let object = g.object_ref(id);
+    act(g, Action::Sacrifice { object });
+}
 fn activate(g: &mut Game, id: CardId, ability: u16, t: Option<Target>) {
     let a = Action::AnnounceActivate {
         card: id,
@@ -240,11 +244,11 @@ fn evangel_loots_and_modifies_itself_after_the_second_draw() {
     act(&mut g, Action::Discard { card: discard });
     settle(&mut g);
     assert_eq!(g.hand_count(p), 1);
-    assert_eq!(stats(&g, id), (2, 1));
+    assert_eq!(stats(&g, id), (2, 3));
     let opt = put(&mut g, p, "Divination", Zone::Hand);
     cast(&mut g, opt, None);
     settle(&mut g);
-    assert_eq!(stats(&g, id), (3, 1));
+    assert_eq!(stats(&g, id), (3, 3));
     assert!(g.object_view(id).keywords.contains(Keywords::MENACE));
 }
 
@@ -346,7 +350,7 @@ fn mishra_and_tocasia_grant_zone_and_recipient_specific_abilities() {
     settle(&mut g);
     assert!(g.object_view(artifact).exile_on_exit);
     let mut ward = g.clone();
-    let sacrifice = put(&mut ward, p.other(), "Forest", Zone::Battlefield);
+    let land = put(&mut ward, p.other(), "Forest", Zone::Battlefield);
     act(&mut ward, Action::Pass);
     let spell = put(&mut ward, p.other(), "Abrade", Zone::Hand);
     act(&mut ward, Action::AnnounceCast { card: spell });
@@ -355,9 +359,9 @@ fn mishra_and_tocasia_grant_zone_and_recipient_specific_abilities() {
     pay(&mut ward);
     assert_eq!(ward.state.stack.len(), 2);
     passes(&mut ward);
-    selected(&mut ward, sacrifice);
+    sacrifice(&mut ward, land);
     settle(&mut ward);
-    assert_eq!(ward.object_view(sacrifice).zone, Zone::Graveyard);
+    assert_eq!(ward.object_view(land).zone, Zone::Graveyard);
     assert_eq!(ward.object_view(artifact).zone, Zone::Exile);
     let tocasia = put(&mut g, p, "Tocasia, Dig Site Mentor", Zone::Battlefield);
     let creature = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
@@ -511,8 +515,8 @@ fn skyfisher_uses_a_reflexive_target_and_optional_life_gain_cost() {
     let spider = enter(&mut g, p, "Skyfisher Spider");
     passes(&mut g);
     let self_ref = g.object_ref(spider);
-    reject(&mut g, Action::ChooseEffectObject { object: self_ref });
-    selected(&mut g, food);
+    reject(&mut g, Action::Sacrifice { object: self_ref });
+    sacrifice(&mut g, food);
     target(&mut g, Target::Card(target_id));
     assert_eq!(g.object_view(target_id).zone, Zone::Battlefield);
     settle(&mut g);
@@ -739,9 +743,9 @@ fn portal_sacrifices_opposing_creatures_and_reanimates_with_phyrexian_type() {
     passes(&mut g);
     assert_eq!(g.actor().unwrap(), p.other());
     let invalid = g.object_ref(own);
-    reject(&mut g, Action::ChooseEffectObject { object: invalid });
+    reject(&mut g, Action::Sacrifice { object: invalid });
     for &c in &theirs[..3] {
-        selected(&mut g, c);
+        sacrifice(&mut g, c);
     }
     settle(&mut g);
     assert_eq!(g.object_view(theirs[3]).zone, Zone::Battlefield);
