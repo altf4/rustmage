@@ -59,6 +59,14 @@ pub(super) struct RememberedDamage {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct ResolutionFacts {
+    pub targets: Vec<TargetCardFacts>,
+    pub damage: Option<RememberedDamage>,
+    pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Resolution {
     /// A battlefield assimilation's type effect follows its counter event.
@@ -71,8 +79,8 @@ pub(super) struct Resolution {
     pub linked_copy: Option<Box<linked_copies::LinkedCopyCapture>>,
     pub blight_copy: Option<Box<CopyRecipe>>,
     pub cascade: Option<Box<cascade::CascadeState>>,
-    #[allow(clippy::box_collection)]
-    pub target_card_facts: Option<Box<Vec<TargetCardFacts>>>,
+    /// Captured facts used only by programs that read targets, damage or revealed cards.
+    pub facts: Option<Box<ResolutionFacts>>,
     pub exile_continuation: Option<Box<return_links::ExileContinuation>>,
     /// A count owned by the current repeating instruction until it advances.
     pub repeated_instruction_remaining: Option<u32>,
@@ -96,9 +104,7 @@ pub(super) struct Resolution {
     exiled_library_land: bool,
     exiled_library_nonland: bool,
     pub remembered_draws: Option<u64>,
-    pub remembered_damage: Option<Box<RememberedDamage>>,
     pub remembered_objects: Option<SharedVec<ObjectRef>>,
-    pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub remembered_copy_recipes: Option<SharedVec<CopyRecipe>>,
     pub sacrificed_power: Option<Box<i128>>,
     pub sacrificed_mana_value: Option<u64>,
@@ -121,6 +127,15 @@ pub(super) struct Resolution {
     pub exile_name_search: Option<Box<(Player, &'static str)>>,
     pub optional_searches: Option<Box<super::search::OptionalSearchSequence>>,
     pub choice: Option<Box<super::effect_choices::EffectChoice>>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Resolution {
+    pub(super) fn target_card_facts(&self) -> &[TargetCardFacts] {
+        self.facts
+            .as_ref()
+            .map_or(&[], |facts| facts.targets.as_slice())
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4639,39 +4654,40 @@ impl Game {
                     }
             )
         });
-        let target_card_facts = (reads_target_power || reads_target_card || reads_target_damage)
-            .then(|| {
-                Box::new(
-                    item.targets
-                        .iter()
-                        .filter_map(|bound| match bound.target {
-                            Target::Card(card) => Some(TargetCardFacts {
-                                object: self.object_ref(card),
-                                group: bound.group,
-                                power: if reads_target_power && self.is_creature(card) {
-                                    self.stats(card).power
-                                } else {
-                                    0
-                                },
-                                controller: self.state.objects[card as usize].controller,
-                                legendary: reads_target_legendary_kind
-                                    && ability_world::CharacteristicWorld::legendary(self, card),
-                                kinds: if reads_target_legendary_kind {
-                                    self.object_kinds(card, &self.state.objects[card as usize])
-                                } else {
-                                    0
-                                },
-                                mana_value: self.object_mana_value(card),
-                                damaged: reads_target_damage
-                                    && self.state.objects[card as usize].damaged_this_turn,
-                                attacking: reads_target_attacking
-                                    && self.state.attackers.iter().any(|a| a.card == card),
-                            }),
-                            _ => None,
-                        })
-                        .collect(),
-                )
-            });
+        let facts = (reads_target_power || reads_target_card || reads_target_damage).then(|| {
+            Box::new(ResolutionFacts {
+                targets: item
+                    .targets
+                    .iter()
+                    .filter_map(|bound| match bound.target {
+                        Target::Card(card) => Some(TargetCardFacts {
+                            object: self.object_ref(card),
+                            group: bound.group,
+                            power: if reads_target_power && self.is_creature(card) {
+                                self.stats(card).power
+                            } else {
+                                0
+                            },
+                            controller: self.state.objects[card as usize].controller,
+                            legendary: reads_target_legendary_kind
+                                && ability_world::CharacteristicWorld::legendary(self, card),
+                            kinds: if reads_target_legendary_kind {
+                                self.object_kinds(card, &self.state.objects[card as usize])
+                            } else {
+                                0
+                            },
+                            mana_value: self.object_mana_value(card),
+                            damaged: reads_target_damage
+                                && self.state.objects[card as usize].damaged_this_turn,
+                            attacking: reads_target_attacking
+                                && self.state.attackers.iter().any(|a| a.card == card),
+                        }),
+                        _ => None,
+                    })
+                    .collect(),
+                ..ResolutionFacts::default()
+            })
+        });
         self.state.resolving = Some(Resolution {
             pending_assimilated_form: None,
             power_difference: None,
@@ -4682,7 +4698,7 @@ impl Game {
             linked_copy: None,
             blight_copy: None,
             cascade: None,
-            target_card_facts,
+            facts,
             sacrificed_power: None,
             sacrificed_mana_value: None,
             exile_continuation: None,
@@ -4701,9 +4717,7 @@ impl Game {
             exiled_library_land: false,
             exiled_library_nonland: false,
             remembered_draws: None,
-            remembered_damage: None,
             remembered_objects: None,
-            revealed_library_batch: None,
             remembered_copy_recipes: None,
             discard_after: None,
             optional_wheel: None,
@@ -4749,8 +4763,7 @@ impl Game {
             ],
             PlayerSet::TargetController => [
                 self.state.resolving.as_ref().and_then(|r| {
-                    r.target_card_facts
-                        .as_ref()?
+                    r.target_card_facts()
                         .iter()
                         .find(|f| f.group == r.target_group)
                         .map(|f| {
@@ -9351,10 +9364,8 @@ impl Game {
                 }
                 Instruction::DrawIfTargetLegendaryKind(kinds) => {
                     let matches = self.state.resolving.as_ref().is_some_and(|r| {
-                        r.target_card_facts.as_ref().is_some_and(|facts| {
-                            facts.iter().any(|f| {
-                                f.group == r.target_group && f.legendary && f.kinds & kinds != 0
-                            })
+                        r.target_card_facts().iter().any(|f| {
+                            f.group == r.target_group && f.legendary && f.kinds & kinds != 0
                         })
                     });
                     if matches {
@@ -9363,8 +9374,7 @@ impl Game {
                 }
                 Instruction::DrawTargetControllerIfNotAttacking => {
                     let player = self.state.resolving.as_ref().and_then(|r| {
-                        r.target_card_facts
-                            .as_ref()?
+                        r.target_card_facts()
                             .iter()
                             .find(|f| f.group == r.target_group && !f.attacking)
                             .map(|f| f.controller)
@@ -9375,8 +9385,7 @@ impl Game {
                 }
                 Instruction::DrawTargetControllerIfUndamaged(amount) => {
                     let player = self.state.resolving.as_ref().and_then(|r| {
-                        r.target_card_facts
-                            .as_ref()?
+                        r.target_card_facts()
                             .iter()
                             .find(|f| f.group == r.target_group && !f.damaged)
                             .map(|f| f.controller)
@@ -13509,17 +13518,12 @@ impl Game {
                 Instruction::LoseLifeTargetController(amount)
                 | Instruction::DamageTargetController(amount) => {
                     let resolution = self.state.resolving.as_ref().unwrap();
-                    let players: Vec<_> =
-                        resolution
-                            .target_card_facts
-                            .as_ref()
-                            .map_or_else(Vec::new, |facts| {
-                                facts
-                                    .iter()
-                                    .filter(|facts| facts.group == resolution.target_group)
-                                    .map(|facts| facts.controller)
-                                    .collect()
-                            });
+                    let players: Vec<_> = resolution
+                        .target_card_facts()
+                        .iter()
+                        .filter(|facts| facts.group == resolution.target_group)
+                        .map(|facts| facts.controller)
+                        .collect();
                     if matches!(instruction, Instruction::LoseLifeTargetController(_)) {
                         for player in players {
                             self.lose_life(player, i128::from(amount));
@@ -13541,13 +13545,12 @@ impl Game {
                 }
                 Instruction::LoseLifeTargetCardManaValue(set) => {
                     let resolution = self.state.resolving.as_ref().unwrap();
-                    let amount = resolution.target_card_facts.as_ref().map_or(0, |values| {
-                        values
-                            .iter()
-                            .filter(|facts| facts.group == resolution.target_group)
-                            .map(|facts| i128::from(facts.mana_value))
-                            .sum()
-                    });
+                    let amount = resolution
+                        .target_card_facts()
+                        .iter()
+                        .filter(|facts| facts.group == resolution.target_group)
+                        .map(|facts| i128::from(facts.mana_value))
+                        .sum::<i128>();
                     for player in self.program_players(set, &item) {
                         self.lose_life(player, amount);
                     }
@@ -13856,9 +13859,9 @@ impl Game {
                         .resolving
                         .as_ref()
                         .unwrap()
-                        .target_card_facts
-                        .as_ref()
-                        .and_then(|facts| facts.iter().find(|fact| fact.group == power_group))
+                        .target_card_facts()
+                        .iter()
+                        .find(|fact| fact.group == power_group)
                         .map_or(0, |fact| fact.power.max(0));
                     let source = self.program_damage_source(&item);
                     let events: Vec<_> = item
@@ -13880,8 +13883,9 @@ impl Game {
                 | Instruction::DamagedPlayersCannotGainLifeForGame => {
                     let resolution = self.state.resolving.as_mut().unwrap();
                     let players = resolution
-                        .remembered_damage
-                        .take()
+                        .facts
+                        .as_mut()
+                        .and_then(|facts| facts.damage.take())
                         .expect("remembered damage must precede its continuation")
                         .players;
                     for player in [Player::P0, Player::P1] {
@@ -14039,8 +14043,13 @@ impl Game {
                         Instruction::DamageRememberPlayers(_)
                             | Instruction::DamageRememberPlayersScaled(_)
                     ) {
-                        self.state.resolving.as_mut().unwrap().remembered_damage =
-                            Some(Box::default());
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .unwrap()
+                            .facts
+                            .get_or_insert_with(Default::default)
+                            .damage = Some(RememberedDamage::default());
                         self.apply_damage_batch_recording(&events, Some(item.id));
                     } else {
                         self.apply_damage_batch(&events);

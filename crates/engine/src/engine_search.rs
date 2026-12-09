@@ -91,8 +91,7 @@ impl Game {
     pub(super) fn resolution_target_controller(&self) -> Option<Player> {
         let resolution = self.state.resolving.as_ref()?;
         resolution
-            .target_card_facts
-            .as_ref()?
+            .target_card_facts()
             .iter()
             .find(|fact| fact.group == resolution.target_group)
             .map(|fact| fact.controller)

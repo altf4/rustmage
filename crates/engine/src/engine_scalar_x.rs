@@ -773,9 +773,9 @@ impl Game {
             }
             AmountValue::TargetCreaturePower => {
                 let r = self.state.resolving.as_ref().unwrap();
-                r.target_card_facts
-                    .as_ref()
-                    .and_then(|facts| facts.iter().find(|f| f.group == r.target_group))
+                r.target_card_facts()
+                    .iter()
+                    .find(|f| f.group == r.target_group)
                     .map_or(0, |f| f.power.max(0) as u128)
             }
             AmountValue::EnteringCreaturePower => self
@@ -867,7 +867,7 @@ impl Game {
                     .resolving
                     .as_ref()
                     .filter(|r| r.item.id == item.id)
-                    .and_then(|r| r.remembered_damage.as_ref())
+                    .and_then(|r| r.facts.as_ref()?.damage.as_ref())
                     .expect("damage quantity requires a preceding damage receipt")
                     .amount
             }

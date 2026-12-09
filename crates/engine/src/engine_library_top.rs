@@ -624,6 +624,8 @@ impl Game {
                 .resolving
                 .as_mut()
                 .unwrap()
+                .facts
+                .get_or_insert_with(Default::default)
                 .revealed_library_batch = Some(revealed.into());
         }
         if !moves.is_empty() {
@@ -636,8 +638,9 @@ impl Game {
             .resolving
             .as_mut()
             .unwrap()
-            .revealed_library_batch
-            .take()
+            .facts
+            .as_mut()
+            .and_then(|facts| facts.revealed_library_batch.take())
         else {
             return false;
         };

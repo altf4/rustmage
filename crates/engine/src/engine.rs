@@ -12126,9 +12126,10 @@ impl Game {
                 .state
                 .resolving
                 .as_mut()
-                .and_then(|resolution| resolution.target_card_facts.as_mut())
+                .and_then(|resolution| resolution.facts.as_mut())
             {
                 for target in facts
+                    .targets
                     .iter_mut()
                     .filter(|fact| fact.object == before.reference)
                 {
@@ -13260,8 +13261,9 @@ impl Game {
                     "damage belongs to a different resolution"
                 );
                 let receipt = resolution
-                    .remembered_damage
+                    .facts
                     .as_mut()
+                    .and_then(|facts| facts.damage.as_mut())
                     .expect("remembered damage result");
                 receipt.amount = receipt
                     .amount
@@ -13806,7 +13808,7 @@ impl Game {
             revealed_library_batch: s
                 .resolving
                 .as_ref()
-                .and_then(|r| r.revealed_library_batch.as_ref())
+                .and_then(|r| r.facts.as_ref()?.revealed_library_batch.as_ref())
                 .into_iter()
                 .flatten()
                 .filter(|reference| {
@@ -15294,10 +15296,14 @@ impl Game {
                             .sacrificed_power
                             .as_ref()
                             .map_or(0, |_| std::mem::size_of::<i128>())
-                        + resolution
-                            .remembered_damage
-                            .as_deref()
-                            .map_or(0, std::mem::size_of_val)
+                        + resolution.facts.as_deref().map_or(0, |facts| {
+                            std::mem::size_of_val(facts)
+                                + std::mem::size_of_val(facts.targets.as_slice())
+                                + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
+                                    std::mem::size_of::<Vec<ObjectRef>>()
+                                        + std::mem::size_of_val(rows.as_slice())
+                                })
+                        })
                         + resolution.power_difference.as_ref().map_or(0, |effect| {
                             std::mem::size_of::<effect_choices::PowerDifferenceView>()
                                 + std::mem::size_of_val(&*effect.recipients)
@@ -15337,10 +15343,6 @@ impl Game {
                             .optional_searches
                             .as_ref()
                             .map_or(0, |_| std::mem::size_of::<search::OptionalSearchSequence>())
-                        + resolution.target_card_facts.as_ref().map_or(0, |values| {
-                            std::mem::size_of::<Vec<programs::TargetCardFacts>>()
-                                + values.len() * std::mem::size_of::<programs::TargetCardFacts>()
-                        })
                         + resolution
                             .color_sequence
                             .as_ref()
@@ -15356,13 +15358,6 @@ impl Game {
                         + resolution.proliferate.as_ref().map_or(0, |p| p.bytes())
                         + resolution.mana_payment.as_ref().map_or(0, |p| p.bytes())
                         + resolution.milled.len() * std::mem::size_of::<ObjectRef>()
-                        + resolution
-                            .revealed_library_batch
-                            .as_ref()
-                            .map_or(0, |rows| {
-                                std::mem::size_of::<Vec<ObjectRef>>()
-                                    + rows.len() * std::mem::size_of::<ObjectRef>()
-                            })
                         + resolution.remembered_objects.as_ref().map_or(0, |rows| {
                             std::mem::size_of::<Vec<ObjectRef>>()
                                 + rows.len() * std::mem::size_of::<ObjectRef>()
