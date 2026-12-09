@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b0e54e678a412e02ed656e8fa1144c506f9bbaa61f3b52048d97c00855639cd7",
+  "catalogue_version": "b48e421dcc0b3714b87b6317e302ce7f29fc3bb205edeec9e8de2f6bc41b1ac8",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6304,
+  "implemented_total": 6325,
   "token_definitions": 260,
   "emblem_definitions": 16,
   "adventure_definitions": 75,
@@ -48690,8 +48690,8 @@
     {
       "name": "Aeronaut's Wings",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/aeronaut_s_wings.rs",
       "set": "bro"
     },
@@ -48730,8 +48730,8 @@
     {
       "name": "Arbalest Engineers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/arbalest_engineers.rs",
       "set": "bro"
     },
@@ -48874,8 +48874,8 @@
     {
       "name": "Bladecoil Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/bladecoil_serpent.rs",
       "set": "bro"
     },
@@ -49162,8 +49162,8 @@
     {
       "name": "Evangel of Synthesis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/evangel_of_synthesis.rs",
       "set": "bro"
     },
@@ -49234,8 +49234,8 @@
     {
       "name": "Fauna Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/fauna_shaman.rs",
       "set": "bro"
     },
@@ -49546,8 +49546,8 @@
     {
       "name": "Junkyard Genius",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/junkyard_genius.rs",
       "set": "bro"
     },
@@ -49618,16 +49618,16 @@
     {
       "name": "Levitating Statue",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/levitating_statue.rs",
       "set": "bro"
     },
     {
       "name": "Liberator, Urza's Battlethopter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/liberator_urza_s_battlethopter.rs",
       "set": "bro"
     },
@@ -49786,8 +49786,8 @@
     {
       "name": "Mishra, Claimed by Gix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mishra_claimed_by_gix.rs",
       "set": "bro"
     },
@@ -49810,8 +49810,8 @@
     {
       "name": "Mishra, Tamer of Mak Fawa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mishra_tamer_of_mak_fawa.rs",
       "set": "bro"
     },
@@ -49938,8 +49938,8 @@
     {
       "name": "Portal to Phyrexia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/portal_to_phyrexia.rs",
       "set": "bro"
     },
@@ -50090,8 +50090,8 @@
     {
       "name": "Saheeli, Filigree Master",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/saheeli_filigree_master.rs",
       "set": "bro"
     },
@@ -50194,8 +50194,8 @@
     {
       "name": "Skyfisher Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/skyfisher_spider.rs",
       "set": "bro"
     },
@@ -50210,8 +50210,8 @@
     {
       "name": "Slagstone Refinery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/slagstone_refinery.rs",
       "set": "bro"
     },
@@ -50402,8 +50402,8 @@
     {
       "name": "The Mightstone and Weakstone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/the_mightstone_and_weakstone.rs",
       "set": "bro"
     },
@@ -50466,8 +50466,8 @@
     {
       "name": "Thran Power Suit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/thran_power_suit.rs",
       "set": "bro"
     },
@@ -50498,8 +50498,8 @@
     {
       "name": "Titania's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/titania_s_command.rs",
       "set": "bro"
     },
@@ -50514,8 +50514,8 @@
     {
       "name": "Titania, Voice of Gaea",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/titania_voice_of_gaea.rs",
       "set": "bro"
     },
@@ -50546,8 +50546,8 @@
     {
       "name": "Tocasia, Dig Site Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/tocasia_dig_site_mentor.rs",
       "set": "bro"
     },
@@ -50658,16 +50658,16 @@
     {
       "name": "Urza, Lord Protector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/urza_lord_protector.rs",
       "set": "bro"
     },
     {
       "name": "Urza, Planeswalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/urza_planeswalker.rs",
       "set": "bro"
     },
