@@ -4,7 +4,7 @@
   "oracle_id": "168f2fbb-8cf7-43e0-8bb6-5e4cc3c1e363",
   "facts_sha256": "fbf94698f6f5c88d32ecb4a6f42db980ab5c81a901e288634650f49025f37f9b",
   "physical_metadata_sha256": "3436e10baa51d605d0d385bba4265ac4c2e057b579542632271a34bab6ada9ad",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheTemporalAnchor.java",
   "java_sha256": "cab922dab9e83aaf69b038f23b0027c15273b49f182ca78f101900e0e7207a0a",
@@ -128,5 +128,6 @@
     "uri": "https://scryfall.com/card/bro/82/the-temporal-anchor",
     "card_api": "https://api.scryfall.com/cards/1a212d59-b72e-4939-a757-c131ca4323ce",
     "type_line": "Legendary Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_complex.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "f5c30dec-072c-4f02-b5d8-5eccfd1cffcf",
   "facts_sha256": "679055838f686f2da2c7f9b1dfd91b7ebec6ce4d17031b0a8a3f9316a8f101b0",
   "physical_metadata_sha256": "184ac7d862650ce97146f645c8fd656960c009ce6242fbfb8e96ffa7a4765db4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrzasCommand.java",
   "java_sha256": "834eb8b46cb474e9d6ffe9ff51a0b7760c04db84783c72b34bc89040c247d5ed",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/70/urzas-command",
     "card_api": "https://api.scryfall.com/cards/b9b4a02c-e57f-4287-943e-6bc859ac149e",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_complex.rs"
 }

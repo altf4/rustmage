@@ -4,7 +4,7 @@
   "oracle_id": "3d937cd9-b1e1-406d-9e29-3b9d3ceea3be",
   "facts_sha256": "d15124afd784e80048c5c71d83bd0cb8e67ec64b567cb2974c8df76201acf8d7",
   "physical_metadata_sha256": "55da39659842260ff7af83370a5fd51b6a22d627a04bf0814bce1dd5754ad39c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KaylasCommand.java",
   "java_sha256": "f8589346b4f182022a8fddfa01a004e2014b1611824ab5fa18edcd3286db8ea4",
@@ -128,5 +128,6 @@
     "uri": "https://scryfall.com/card/bro/9/kaylas-command",
     "card_api": "https://api.scryfall.com/cards/0737dbec-1646-41a0-adbf-706c9bd4fc7a",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_complex.rs"
 }

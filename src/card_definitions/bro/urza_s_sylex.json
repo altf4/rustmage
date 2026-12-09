@@ -4,7 +4,7 @@
   "oracle_id": "fb4d99c2-daec-430a-9ca2-5a178a96618b",
   "facts_sha256": "3332fe59c99dc0e21f1e505e8f3364e911d2811a21752bc297b09de172dc5348",
   "physical_metadata_sha256": "7695794bf7acab8c033c15e18def936f2483645eb13fe22d6bc78301b03b7619",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrzasSylex.java",
   "java_sha256": "59016b0541239ca00cb95722829415768975c5a472faabfe7cd349dca7acb58e",
@@ -148,5 +148,6 @@
     "uri": "https://scryfall.com/card/bro/40/urzas-sylex",
     "card_api": "https://api.scryfall.com/cards/3000d1c6-dbb3-4e65-b428-dbf167bb8797",
     "type_line": "Legendary Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_complex.rs"
 }

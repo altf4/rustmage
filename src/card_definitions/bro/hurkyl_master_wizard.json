@@ -4,7 +4,7 @@
   "oracle_id": "957df9f4-73e9-4540-b838-52f65d0c62ee",
   "facts_sha256": "847aedfc77e58310ce630765b3dece2b5f5b45e8394c43017900ffcc51e0ef4b",
   "physical_metadata_sha256": "783ebd886e2a26becdb85dee2810da7f38d672e93c055e0da3b16564a64992db",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HurkylMasterWizard.java",
   "java_sha256": "a2abcd706c102c966e41f2908c87d457135c4169e8d21f627643cdec72b6f0e8",
@@ -148,5 +148,6 @@
     "uri": "https://scryfall.com/card/bro/51/hurkyl-master-wizard",
     "card_api": "https://api.scryfall.com/cards/5fcee066-425f-4341-bde5-13a5bdf06f2a",
     "type_line": "Legendary Creature — Human Wizard Advisor"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_complex.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "5f0fa785-37ab-46a8-9ec0-6f8b29576d93",
   "facts_sha256": "acc4fb36495b8b6644ae1dfddb72314015186cc755b4190906260adb215ad836",
   "physical_metadata_sha256": "36e87a2ade3bbda49f4e5d2a644ac3716e1af523adc4e151a9f88ca814e9d0db",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeferiTemporalPilgrim.java",
   "java_sha256": "4d7f71003d4d25302e6691120277422a2af0fc40f17e3e93dd719cc8ecc1b08d",
@@ -128,5 +128,6 @@
     "uri": "https://scryfall.com/card/bro/66/teferi-temporal-pilgrim",
     "card_api": "https://api.scryfall.com/cards/23a4f1ec-eadf-4f1e-8821-f22293ad2580",
     "type_line": "Legendary Planeswalker — Teferi"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_complex.rs"
 }
