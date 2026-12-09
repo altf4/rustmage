@@ -5855,6 +5855,8 @@ pub enum Instruction {
         skip: usize,
     },
     ReturnChosenCreatureTypeFromGraveyard,
+    /// May deploy a matching permanent from hand with haste, then sacrifice it at the next end step.
+    PutHandPermanentHasteSacrifice(SearchFilter),
     PutHandCreatureHasteSacrifice {
         maximum_total_stats: u64,
     },

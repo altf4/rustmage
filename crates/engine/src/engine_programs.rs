@@ -12532,8 +12532,13 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::PutHandPermanentHasteSacrifice(filter) => {
+                    if self.start_filtered_hand_entry(&item, filter, 0, true) {
+                        return;
+                    }
+                }
                 Instruction::PutHandAndAttachEquipment { filter } => {
-                    if self.start_filtered_hand_entry(&item, filter, 0) {
+                    if self.start_filtered_hand_entry(&item, filter, 0, false) {
                         self.state
                             .resolving
                             .as_mut()
@@ -12550,7 +12555,7 @@ impl Game {
                     }
                 }
                 Instruction::PutHandFiltered { filter, skip } => {
-                    if self.start_filtered_hand_entry(&item, filter, skip) {
+                    if self.start_filtered_hand_entry(&item, filter, skip, false) {
                         return;
                     }
                 }

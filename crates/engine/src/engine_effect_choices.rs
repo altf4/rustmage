@@ -2,6 +2,12 @@
 use super::*;
 use crate::cards::TransformationFilter;
 use ability_world::CharacteristicWorld;
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct FilteredHandEntry {
+    filter: crate::SearchFilter,
+    haste_and_sacrifice: bool,
+}
 /// The chosen quantity and exact recipients survive interruptible draws.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -41,7 +47,7 @@ pub(super) struct EffectChoice {
     pub discard_mana_value_life: Option<Player>,
     pub hand_defender: Option<CombatDefender>,
     pub entry_life_bonus: Option<(&'static str, u16)>,
-    pub hand_entry_filter: Option<crate::SearchFilter>,
+    hand_entry_filter: Option<FilteredHandEntry>,
     pub equipment_recipient: Option<ObjectRef>,
     pub blight_copy_attacking: bool,
 }
@@ -808,8 +814,8 @@ impl Game {
                     EffectChoiceKind::HandPermanent { maximum, .. } => {
                         o.card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 256) != 0
                             && o.card.fixed_mana_value() <= maximum
-                            && choice.hand_entry_filter.is_none_or(|filter| {
-                                self.card_search_filter_matches(filter, player, object.card)
+                            && choice.hand_entry_filter.is_none_or(|entry| {
+                                self.card_search_filter_matches(entry.filter, player, object.card)
                                     && self.hand_entry_payment_legal(player, object)
                             })
                     }
@@ -1161,6 +1167,7 @@ impl Game {
         item: &SpellView,
         filter: crate::SearchFilter,
         skip: usize,
+        haste_and_sacrifice: bool,
     ) -> bool {
         // HandPermanent always retains its private optional phase even when empty.
         // Eligibility never changes the public phase or mandatory choice quota.
@@ -1179,7 +1186,10 @@ impl Game {
         );
         let resolution = self.state.resolving.as_mut().unwrap();
         let choice = resolution.choice.as_mut().expect("private hand phase");
-        choice.hand_entry_filter = Some(filter);
+        choice.hand_entry_filter = Some(FilteredHandEntry {
+            filter,
+            haste_and_sacrifice,
+        });
         choice.skip_to = Some(resolution.pc.checked_add(skip).expect("program offset"));
         assert!(choice.skip_to.unwrap() <= resolution.program.len());
         pending
@@ -2814,7 +2824,10 @@ impl Game {
             if matches!(
                 choice.kind.payment_kind(),
                 EffectChoiceKind::HandCreatureHasteSacrifice { .. }
-            ) {
+            ) || choice
+                .hand_entry_filter
+                .is_some_and(|entry| entry.haste_and_sacrifice)
+            {
                 let item = self.state.resolving.as_ref().unwrap().item.clone();
                 movement.keywords_after = Some((choice.source, Keywords::HASTE));
                 movement.keywords_after_permanent = true;
