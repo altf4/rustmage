@@ -4,7 +4,7 @@
   "oracle_id": "239fea8d-c49d-40bc-96e1-b84d328a0e1e",
   "facts_sha256": "8f4ef73f047290eed6fad4b78ffee15fc529f066a7653e6e22a5a2e6019cc866",
   "physical_metadata_sha256": "ed028e5c9e3edad3af073d52ff9d4ba18bed262fd379e1162b3feb0db041f6c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TransmograntAltar.java",
   "java_sha256": "55960773d449f711388ca868b347ab77328bfef8cb2fc869fcbe13b1e37639f5",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/124/transmogrant-altar",
     "card_api": "https://api.scryfall.com/cards/ca28d210-a35d-491e-beda-76b95d09dc2d",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

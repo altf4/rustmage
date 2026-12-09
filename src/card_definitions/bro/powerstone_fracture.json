@@ -4,7 +4,7 @@
   "oracle_id": "f13baf38-27fc-4c5d-8fee-459eefdb32da",
   "facts_sha256": "aae96c2e675228e41227abaa42c1ba496598a7841e3f241e4ef66f2b423da7bd",
   "physical_metadata_sha256": "07affc9cf94b21c573d3aabb00774fd83cd3dc76159c67d278665b43c4f832ca",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PowerstoneFracture.java",
   "java_sha256": "29f28d4afa374db3ab00dd985154ca76999bfb181a1b650420108a6b4aec0b54",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/112/powerstone-fracture",
     "card_api": "https://api.scryfall.com/cards/2323301f-565a-4c0f-bffd-18386ccd1f7a",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

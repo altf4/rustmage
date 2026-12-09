@@ -4,7 +4,7 @@
   "oracle_id": "3808afb9-962f-48ba-94c5-6b3eae7053d0",
   "facts_sha256": "01e56d8233f2a1aebaa594b37a2b4070a6b4a8a3e48e744f8afb7956777f05a8",
   "physical_metadata_sha256": "0f7fd8cd42c2f876137d35391cc7f752177627c0c8271f4fe3cde76ed1cadf9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DredgingClaw.java",
   "java_sha256": "785953b4af6d31b3e4bb4dc52899648bfa61b84e4467960676c08e8bbde76898",
@@ -113,5 +113,6 @@
     "uri": "https://scryfall.com/card/bro/119/dredging-claw",
     "card_api": "https://api.scryfall.com/cards/c8e133a2-631f-43f6-9fdd-e542d4d15e10",
     "type_line": "Artifact — Equipment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

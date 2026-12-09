@@ -4,7 +4,7 @@
   "oracle_id": "7fa1430f-cd2e-4071-a161-e32a61e33714",
   "facts_sha256": "bed6b9b997d091a404210fc1ff892451afbd75b2e3c11086b1911e0d92c2e650",
   "physical_metadata_sha256": "ef181a54c57187791ce0f4f218e5a7c0c57be72d13b078206054a9e8130efabe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SiblingRivalry.java",
   "java_sha256": "7c3415d10ff4a53f064d91e89fc70e47d5531390166164c8586be1caf28d78f4",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/152/sibling-rivalry",
     "card_api": "https://api.scryfall.com/cards/c44b24de-60b4-4855-9111-f1237f71bc4d",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "4eba0e29-985b-4763-9a70-0946ba044b43",
   "facts_sha256": "60bab9dac58a4db360bf427410e940ce95c58dbaa48c10fd24ef0b3524f08b74",
   "physical_metadata_sha256": "d037244a82cec031c9be5473afe350fec8fcd4835abdfdb3e9fedcc283fc8497",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishraExcavationProdigy.java",
   "java_sha256": "1cafdd20c96e160e37c20a585f620ee2c0a7f768f4f3b333b41d116ebd082cd9",
@@ -108,5 +108,6 @@
     "uri": "https://scryfall.com/card/bro/140/mishra-excavation-prodigy",
     "card_api": "https://api.scryfall.com/cards/f5d02416-8578-40a5-bf31-d1ef9b8764f1",
     "type_line": "Legendary Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

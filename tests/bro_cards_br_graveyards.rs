@@ -328,9 +328,7 @@ fn dragon_engine_and_scrapwork_mutt_discard_only_when_the_option_is_taken() {
         let accept = if expected == 3 {
             Action::ChooseOptional { accept: true }
         } else {
-            Action::ChooseEffectObject {
-                object: g.object_ref(hand),
-            }
+            Action::Discard { card: hand }
         };
         advance_to(&mut g, &accept);
         act(&mut g, accept);

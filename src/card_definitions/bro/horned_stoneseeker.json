@@ -4,7 +4,7 @@
   "oracle_id": "78d74d6a-e1aa-4d70-92c3-b5338959d2fb",
   "facts_sha256": "f7b901c435ba6691973ac6d9fd248dff1dfff667ab4df59d8624990060e485e0",
   "physical_metadata_sha256": "21584ec0d9a8b217e28e0b4dc7828d5c40c38fb08b4d3a25fcf2ebd4918e146b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HornedStoneseeker.java",
   "java_sha256": "391006306e1ea6ac8f7e622940a031ce23e1658804f3e05fbfeb5599ce428fd7",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/138/horned-stoneseeker",
     "card_api": "https://api.scryfall.com/cards/5cd965a9-caa2-42a3-b2f9-e4f57341ac27",
     "type_line": "Creature — Lizard"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

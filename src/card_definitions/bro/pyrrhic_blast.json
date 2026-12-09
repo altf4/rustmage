@@ -4,7 +4,7 @@
   "oracle_id": "98ec58aa-8776-4a19-bff8-e288a9bd6bac",
   "facts_sha256": "8b60dfb649118940014ee2e24eeac25db08810d4a278eb44b69ec51074f4529f",
   "physical_metadata_sha256": "d0829eec4481f7cf1f023c44823130e9ba78d36bb284e535b1223ae054ef80de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PyrrhicBlast.java",
   "java_sha256": "0738765ae733e28cc8cb2f42cbec2ecd500f1ac0267da8b5d746b82afa0a9bf8",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/148/pyrrhic-blast",
     "card_api": "https://api.scryfall.com/cards/a523d5a7-58b1-45a3-81a7-078da02fda16",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

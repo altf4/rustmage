@@ -4,7 +4,7 @@
   "oracle_id": "01cf689c-5a64-4ecf-b45d-3f385c9b212b",
   "facts_sha256": "b7ac5fc82a067fdaba865d04eec8a1dea96c9a164b2236bac923f5db6dd68bfa",
   "physical_metadata_sha256": "4fb2ef170a95b002b82cc8bd68c5d741e452c91235569881046644165ec3f001",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/Thraxodemon.java",
   "java_sha256": "a29e8652cf617a04e93c9c311449e5c36a34eb639f834e0623eb2203406610bb",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/115/thraxodemon",
     "card_api": "https://api.scryfall.com/cards/fc59ca3b-d417-4cf2-99a3-89816bf2bd09",
     "type_line": "Creature — Demon"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

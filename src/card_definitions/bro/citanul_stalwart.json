@@ -4,7 +4,7 @@
   "oracle_id": "ce291948-125d-493d-8770-8b3aac515f9b",
   "facts_sha256": "4b29bbbabe186b3d774d7d33f85978bd6f9180f671f726037a8a7289cc0b81d3",
   "physical_metadata_sha256": "0ddcc6786aa6ff932518aeaad16c46f2551730ded19620b3f6d2752ce1dd99a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CitanulStalwart.java",
   "java_sha256": "b63acb40fc9ef51225c52fc14e62ebf034c8aede4b67e86eedcaf035bcc8c26d",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/175/citanul-stalwart",
     "card_api": "https://api.scryfall.com/cards/a842a945-21d9-432c-b970-6da65b16f309",
     "type_line": "Creature — Elf Druid Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

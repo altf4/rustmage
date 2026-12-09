@@ -4,7 +4,7 @@
   "oracle_id": "0dbcc5d8-9533-48fd-a69d-bbc6c72aaac5",
   "facts_sha256": "aebef86cb6acecf921674fe4a5667a2cd3bdb42b78223a0cba0a53b14baae5a3",
   "physical_metadata_sha256": "72075b6dcb8276d505b2a6d8b77b00f94b57c24f7815a80b06af7ccff93a1527",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArgothianSprite.java",
   "java_sha256": "58985b5bbf20bf7a75b4c140f34cc7283140d4d501b94c2c169983771edaacb0",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/168/argothian-sprite",
     "card_api": "https://api.scryfall.com/cards/b5dbc383-7e08-4701-8d4a-6b99b74fe358",
     "type_line": "Creature — Faerie"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

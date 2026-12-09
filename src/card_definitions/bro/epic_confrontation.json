@@ -4,7 +4,7 @@
   "oracle_id": "31123cb5-2dd5-4f2b-a2fd-8f87095972c6",
   "facts_sha256": "b68aa2bbaf08350c85904d49f29c7661a00e6ff560f60983e73b2c036dec96b4",
   "physical_metadata_sha256": "d4c90c15b1c14ddff03b7f791118630be7a7fdd580fddfe42b79e1dc782e447e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EpicConfrontation.java",
   "java_sha256": "a60a7d7b5556329bfbfde9cc8de5f7a59ffd266c5b4a3a4f05f78eef37e69122",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/176/epic-confrontation",
     "card_api": "https://api.scryfall.com/cards/35ba6c05-a4c2-422b-a4cb-852b3aef77a5",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

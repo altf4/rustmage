@@ -4,7 +4,7 @@
   "oracle_id": "173e86f4-17f3-44f5-8073-78e7e2e12c4a",
   "facts_sha256": "9bd3188bc361c0b59c992abdbe10879ae7e391e007149e5dff51eebea99a99f3",
   "physical_metadata_sha256": "4ba63fbc460551b3012c14dd54d81cc132c053e3ac57cde112f0f2a0896aa225",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BitterReunion.java",
   "java_sha256": "c79c748de7ee65b2f42a18632339c3e5214f5800eb8d00c14bc62b1fe5976d44",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/127/bitter-reunion",
     "card_api": "https://api.scryfall.com/cards/345a1c80-41d6-43b1-83ab-1aa56dd06b1b",
     "type_line": "Enchantment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

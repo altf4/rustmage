@@ -4,7 +4,7 @@
   "oracle_id": "767c82a7-ed42-4ef3-9d79-dd95e48f4326",
   "facts_sha256": "99142cf44b664e66035f01d9e1fe48da28d4313bb71af77f63feaad613640ca0",
   "physical_metadata_sha256": "f0cb35f36f5f6844fb1395d1b58df1cb6e41f80ff3e84e3710d38d56e2a53560",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TransmograntsCrown.java",
   "java_sha256": "142a643b233157fd0a5c5d93e1cb5aca1f68dbe6c3688b071282a0bef7278823",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/125/transmogrants-crown",
     "card_api": "https://api.scryfall.com/cards/dc913ed6-3032-4b45-a6c1-6a4208a7e00a",
     "type_line": "Artifact — Equipment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

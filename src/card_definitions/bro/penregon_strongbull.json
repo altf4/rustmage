@@ -4,7 +4,7 @@
   "oracle_id": "a4e34111-aefd-4c61-a6e3-ac8895799c3f",
   "facts_sha256": "2476046e0718e5ea83caab7f861cd39fcd35b938346e2f0bddab48ff63d1bfcb",
   "physical_metadata_sha256": "007555e739481c3cb0c010c257f8404b8e4622c8f3afe610cac416606823d460",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PenregonStrongbull.java",
   "java_sha256": "f977e1a1279fc5e6065f143783f0da7bf44a4f8b6aafe28db683f09390370e43",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/147/penregon-strongbull",
     "card_api": "https://api.scryfall.com/cards/1c2deb43-7134-4f9c-b02d-78407a8986b1",
     "type_line": "Creature — Minotaur"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

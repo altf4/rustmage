@@ -4,7 +4,7 @@
   "oracle_id": "4acacdd2-a736-43a2-ad67-891b9bd124f8",
   "facts_sha256": "da3daa769801bc51923401258835bc1d83ada810180f57e53ba3d2c58317f20f",
   "physical_metadata_sha256": "cd9b77763b507c55c39ab6bc1c5e3d11f73cc478c64eb2d5fd3b3b6f0e77c33c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlloyAnimist.java",
   "java_sha256": "b088cfd7366eb1a1bbe06ad8c27efa24789897f897aeda9b26432e6c2bafbd52",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/166/alloy-animist",
     "card_api": "https://api.scryfall.com/cards/71a49b18-a339-401c-ab77-fcd04772cf69",
     "type_line": "Creature — Human Druid"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

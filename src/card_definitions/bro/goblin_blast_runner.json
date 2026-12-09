@@ -4,7 +4,7 @@
   "oracle_id": "8b69da01-3ba5-4a61-9e26-e879b6d8b63e",
   "facts_sha256": "40b6cde933847bf77562529e7043e954668f39d5c62476e828509441dcadad8e",
   "physical_metadata_sha256": "b192b22c268068bef6158ecb3cf5b0cfabc5d7c6c1c45592afd100118a923ea2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoblinBlastRunner.java",
   "java_sha256": "f042a8921a91d0794c1d26374a35c03ec5e3517690afdc849a2823d5ee3f5303",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/137/goblin-blast-runner",
     "card_api": "https://api.scryfall.com/cards/bd77c575-93a4-44ec-8940-adcbfc6e7a84",
     "type_line": "Creature — Goblin"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

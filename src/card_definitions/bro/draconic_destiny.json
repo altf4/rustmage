@@ -4,7 +4,7 @@
   "oracle_id": "f034137e-c19f-48af-a2f2-f767bf87a275",
   "facts_sha256": "437a8030ce0232d918b9b051a1093da2de19bdbed9f36f6bcdd33aa6f9d3deac",
   "physical_metadata_sha256": "acbad2706ee992dd6518a31d4aaebd4fe94ab2bb7faa357b59ade000877fd92b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DraconicDestiny.java",
   "java_sha256": "d73e885848f1f47fd3cbf40cf33e8c9d60425fe2c42379a09b234f7d2933b150",
@@ -133,5 +133,6 @@
     "uri": "https://scryfall.com/card/bro/130/draconic-destiny",
     "card_api": "https://api.scryfall.com/cards/f71240ad-1daf-419a-aaeb-5f9d5079c3dd",
     "type_line": "Enchantment — Aura"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }

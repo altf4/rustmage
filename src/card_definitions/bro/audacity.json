@@ -4,7 +4,7 @@
   "oracle_id": "4eb8d877-ee46-4bbe-99da-fee9e238ca58",
   "facts_sha256": "ecdc835eda4e8ff1f42a69b82fd808979aee5df77d398e0c265d6faef418edc4",
   "physical_metadata_sha256": "f0cd744e0f80c0d9fa44f34ee805d1f1d068e471a1795a51fae9855d6da68c9b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/Audacity.java",
   "java_sha256": "38483fda35479f55e9e193e670acda13c6367e887242f186a874335b24e4e8bd",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/169/audacity",
     "card_api": "https://api.scryfall.com/cards/40b0813a-38cf-4a07-81d6-91d24af8b549",
     "type_line": "Enchantment — Aura"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_activations.rs"
 }
