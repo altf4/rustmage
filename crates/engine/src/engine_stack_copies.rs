@@ -788,6 +788,7 @@ impl Game {
             cast.behold_exiled = None;
             // The permission-created replacement is external to copiable values.
             cast.exile_on_graveyard = false;
+            cast.bottom_on_graveyard = false;
             cast.spend_any_mana = false;
         }
         copy.copy_event = None;

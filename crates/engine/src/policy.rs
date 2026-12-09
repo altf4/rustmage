@@ -428,6 +428,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceLibraryLife { .. }
             | Action::AnnounceLibraryTop { .. }
             | Action::AnnounceExileFree { .. }
+            | Action::AnnounceExileFreeWithBottomReplacement { .. }
             | Action::AnnounceLinkedFree { .. }
             | Action::AnnounceLinkedPaid { .. }
             | Action::AnnounceLinkedWaterbend { .. }

@@ -397,6 +397,10 @@ pub enum TargetRule {
     LinkedExileCreature {
         ability_origin: Option<Option<u64>>,
     },
+    /// A card exiled by the exact linked ability, including noncreatures.
+    LinkedExileCard {
+        ability_origin: Option<Option<u64>>,
+    },
     /// A physical face-up card in exile with the specified ownership relation.
     FaceUpExiledCard {
         owner: CastRelation,
@@ -2989,6 +2993,9 @@ pub enum Instruction {
     /// The same exact linked cohort, with no player granted look or play access.
     ExileControllerLibraryTopLinkedFaceDown(u16),
     GrantLinkedExilePlay,
+    /// Permit the exact exiled target to be cast for free this turn, replacing
+    /// that spell's move to a graveyard with a move to its owner's library bottom.
+    GrantExiledTargetFreeCastWithBottomReplacement,
     ChooseLinkedCreatureReturn,
     ChooseLinkedCreatureReturnWithCounters(u64),
     /// Choose one face-up creature card linked to this exact source ability.
@@ -3329,6 +3336,12 @@ pub enum Instruction {
     },
     CastTargetedGraveyardFree,
     CastOpponentGraveyardFreeThenExile,
+    /// Offer one free cast from the specified graveyards, using the chosen spell face.
+    CastOneGraveyardFreeThenExile {
+        players: PlayerSet,
+        spell_kinds: u8,
+        maximum_mana_value: u64,
+    },
     /// Offer one paid cast of a surviving exact graveyard target during resolution.
     CastTargetedGraveyardPaid {
         spend_any_mana: bool,

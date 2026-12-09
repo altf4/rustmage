@@ -5028,6 +5028,9 @@ impl Game {
                     self.exile_controller_library_top_linked(&item, amount, face_down);
                 }
                 Instruction::GrantLinkedExilePlay => self.grant_linked_exile_play(&item),
+                Instruction::GrantExiledTargetFreeCastWithBottomReplacement => {
+                    self.grant_exiled_target_free_cast_with_bottom_replacement(&item);
+                }
                 Instruction::ExileGraveyardCaptureMutantCopy => {
                     self.exile_targets_linked(&item, true)
                 }
@@ -7609,7 +7612,26 @@ impl Game {
                     return;
                 }
                 Instruction::CastOpponentGraveyardFreeThenExile => {
-                    if self.offer_opponent_graveyard_free_cast(item.controller) {
+                    if self.offer_graveyard_free_cast_then_exile(
+                        item.controller,
+                        [item.controller.other()],
+                        0,
+                        None,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::CastOneGraveyardFreeThenExile {
+                    players,
+                    spell_kinds,
+                    maximum_mana_value,
+                } => {
+                    if self.offer_graveyard_free_cast_then_exile(
+                        item.controller,
+                        self.program_players(players, &item),
+                        spell_kinds,
+                        Some(maximum_mana_value),
+                    ) {
                         return;
                     }
                 }

@@ -1242,13 +1242,19 @@ impl Game {
             spec.max = usize::try_from(item.x.unwrap_or(0)).unwrap_or(usize::MAX);
             return TargetPlan::Single(spec);
         }
-        if let TargetPlan::Single(mut spec) = plan
-            && matches!(spec.rule, TargetRule::LinkedExileCreature { .. })
-        {
-            spec.rule = TargetRule::LinkedExileCreature {
-                ability_origin: Some(item.source_ability_origin),
-            };
-            return TargetPlan::Single(spec);
+        if let TargetPlan::Single(mut spec) = plan {
+            let ability_origin = Some(item.source_ability_origin);
+            match spec.rule {
+                TargetRule::LinkedExileCreature { .. } => {
+                    spec.rule = TargetRule::LinkedExileCreature { ability_origin };
+                    return TargetPlan::Single(spec);
+                }
+                TargetRule::LinkedExileCard { .. } => {
+                    spec.rule = TargetRule::LinkedExileCard { ability_origin };
+                    return TargetPlan::Single(spec);
+                }
+                _ => {}
+            }
         }
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::OtherThanEventObject { base, .. } = spec.rule
@@ -2556,9 +2562,11 @@ impl Game {
                 return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)))
                     && self.target_matches_in_world(world, *base, controller, source, target, qualification);
             }
-            TargetRule::LinkedExileCreature { ability_origin } => {
+            TargetRule::LinkedExileCreature { ability_origin }
+            | TargetRule::LinkedExileCard { ability_origin } => {
                 return matches!(target,Target::Card(id) if lookup(id).is_some_and(|o|
-                    o.zone==Zone::Exile && o.is_card() && world.kinds(id) & 1 != 0
+                    o.zone==Zone::Exile && o.is_card()
+                    && (!matches!(rule, TargetRule::LinkedExileCreature { .. }) || world.kinds(id) & 1 != 0)
                     && self.linked_exile_for_cohort(
                         source,
                         ability_origin.unwrap_or_else(||self.copy_ability_origin(source)),
@@ -3270,6 +3278,7 @@ impl Game {
                 spend_any_mana: self.exile_cast_modifiers(actor, card).0
                     || self.resolution_offer_spends_any_mana(actor, card),
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).1,
+                bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
                 gift: None,

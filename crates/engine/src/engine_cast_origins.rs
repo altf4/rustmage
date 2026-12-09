@@ -1274,26 +1274,43 @@ impl Game {
             player: item.controller,
         };
     }
-    pub(super) fn offer_opponent_graveyard_free_cast(&mut self, player: Player) -> bool {
+    pub(super) fn offer_graveyard_free_cast_then_exile(
+        &mut self,
+        player: Player,
+        owners: impl IntoIterator<Item = Player>,
+        spell_kinds: u8,
+        maximum_mana_value: Option<u64>,
+    ) -> bool {
+        let owner_mask = owners
+            .into_iter()
+            .fold(0u8, |mask, owner| mask | (1 << owner.index()));
         let remaining: Vec<_> = self
             .state
             .objects
             .iter()
             .enumerate()
             .filter(|(_, object)| {
-                object.owner == player.other() && object.zone == Zone::Graveyard && object.is_card()
+                owner_mask & (1 << object.owner.index()) != 0
+                    && object.zone == Zone::Graveyard
+                    && object.is_card()
             })
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect();
         if remaining.is_empty() {
             return false;
         }
-        self.offer_exact_free_casts(player, remaining, Zone::Graveyard, None, false);
-        self.state
-            .resolution_free_casts
-            .as_mut()
-            .unwrap()
-            .exile_on_graveyard = true;
+        // This instruction allows one cast. The existing inclusive budget
+        // imposes the per-face mana-value ceiling on that one cast.
+        self.offer_exact_free_casts(
+            player,
+            remaining,
+            Zone::Graveyard,
+            maximum_mana_value,
+            false,
+        );
+        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        offer.spell_kinds = spell_kinds;
+        offer.exile_on_graveyard = true;
         true
     }
 

@@ -383,20 +383,24 @@ impl Game {
         if source.card.keywords().contains(Keywords::REBOUND) {
             self.state.zone_rules.get_or_insert_default();
         }
-        if self
-            .state
-            .resolution_free_casts
-            .as_ref()
-            .is_some_and(|offer| {
-                offer.pending_cast == Some(item.id)
-                    && offer.paid.is_some_and(|paid| paid.bottom_on_graveyard)
-            })
+        if cast.bottom_on_graveyard
+            || self
+                .state
+                .resolution_free_casts
+                .as_ref()
+                .is_some_and(|offer| {
+                    offer.pending_cast == Some(item.id)
+                        && offer.paid.is_some_and(|paid| paid.bottom_on_graveyard)
+                })
         {
-            self.state
+            let rows = &mut self
+                .state
                 .zone_rules
                 .get_or_insert_default()
-                .graveyard_bottom_spells
-                .push(source.object);
+                .graveyard_bottom_spells;
+            if !rows.contains(&source.object) {
+                rows.push(source.object);
+            }
         }
         if cast.exile_on_graveyard {
             let rows = &mut self
@@ -432,7 +436,7 @@ impl Game {
             }
         }
     }
-    fn stack_graveyard_exile(&self, object: ObjectRef) -> bool {
+    pub(super) fn stack_graveyard_exile(&self, object: ObjectRef) -> bool {
         self.state
             .zone_rules
             .as_ref()

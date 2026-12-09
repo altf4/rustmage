@@ -259,6 +259,7 @@ impl Game {
                     spend_any_mana: false,
                     cast_only: true,
                     exile_on_graveyard: false,
+                    bottom_on_graveyard: false,
                     life_instead_of_mana: false,
                     without_paying_mana_cost: false,
                     free_cast_subtype: None,

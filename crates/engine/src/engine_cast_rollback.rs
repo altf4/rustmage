@@ -278,6 +278,7 @@ impl Game {
             | Action::AnnounceExileLife { card, .. }
             | Action::AnnounceLibraryLife { card, .. }
             | Action::AnnounceExileFree { card, .. }
+            | Action::AnnounceExileFreeWithBottomReplacement { card, .. }
             | Action::AnnounceLinkedFree { card, .. }
             | Action::AnnounceLinkedExileCounterCost { card, .. }
             | Action::AnnounceFlashSurcharge { card }

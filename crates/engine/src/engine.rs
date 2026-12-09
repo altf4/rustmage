@@ -1136,6 +1136,12 @@ define_actions! {
     AnnounceFreeGraveyardAdditionalCosts { card: CardId, face: CastFace, flash_surcharge: bool },
     AnnounceFreeGraveyardPermanent { card: CardId, face: CastFace, flash_surcharge: bool, permission: ObjectRef, permanent_type: PermanentType },
     AnnounceExileFree { card: CardId, face: CastFace, flash_surcharge: bool },
+    /// A free exile cast with a replacement for this spell's graveyard move.
+    AnnounceExileFreeWithBottomReplacement {
+        card: CardId,
+        face: CastFace,
+        flash_surcharge: bool,
+    },
     AnnounceFreeFromPermission { card: CardId, face: CastFace, flash_surcharge: bool, permission: ObjectRef },
     AnnounceGrantedFlashback { card: CardId, flash_surcharge: bool },
     AnnounceGrantedZeroFlashback { card: CardId, flash_surcharge: bool },
@@ -1807,6 +1813,8 @@ pub struct CastInfo {
     pub spend_any_mana: bool,
     /// Exact spell replacement: only a stack-to-graveyard move becomes exile.
     pub exile_on_graveyard: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub bottom_on_graveyard: bool,
     /// Player who cast this exact spell; stack control changes do not alter history.
     pub caster: Player,
     /// Historical cast fact retained by this packet; copies are never cast.
@@ -8827,10 +8835,20 @@ impl Game {
                 card,
                 face,
                 flash_surcharge,
+            }
+            | Action::AnnounceExileFreeWithBottomReplacement {
+                card,
+                face,
+                flash_surcharge,
             } => {
+                let bottom_on_graveyard = matches!(
+                    action,
+                    Action::AnnounceExileFreeWithBottomReplacement { .. }
+                );
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
                 Self::configure_exile_free_cast(&mut item, flash_surcharge);
+                item.cast.as_mut().unwrap().bottom_on_graveyard = bottom_on_graveyard;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnounceFreeFromPermission {

@@ -55,8 +55,10 @@ impl Game {
         .then_some(item.controller);
         let dream = self.mark_dream_spell_resolving(item);
         let face = item.cast.map_or(CastFace::Normal, |cast| cast.face);
-        let competing_face =
-            face == CastFace::Adventure && self.state.objects[source.id as usize].flashback;
+        let competing_face = face == CastFace::Adventure
+            && self.state.objects[source.id as usize].flashback
+            || matches!(face, CastFace::Adventure | CastFace::Omen)
+                && self.stack_graveyard_exile(source.object);
         if rebound.is_none()
             && !dream
             && !plot
