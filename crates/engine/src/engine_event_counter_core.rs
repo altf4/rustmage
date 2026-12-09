@@ -110,9 +110,10 @@ impl Game {
         }
         for ((dealer, recipient), amount) in hits {
             let source = self.object_view(dealer.card);
+            let receipt = CreatureCombatEventView { dealer, amount };
             for (index, ability) in source.trigger_templates() {
                 if !ability.condition.is_granted() && ability.condition.event() == condition {
-                    self.queue_combat_damage_recipient(&source, index, None, recipient, amount);
+                    self.queue_combat_damage_recipient(&source, index, None, recipient, receipt);
                 }
             }
             for grant in grants
@@ -131,8 +132,67 @@ impl Game {
                         usize::from(grant.ability),
                         Some(Box::new(grant.context())),
                         recipient,
-                        amount,
+                        receipt,
                     );
+                }
+            }
+        }
+    }
+
+    pub(super) fn attached_combat_damage_player_or_battle_triggers(
+        &mut self,
+        events: &[DamageEvent],
+    ) {
+        if !events.iter().any(|event| event.combat && event.amount > 0) {
+            return;
+        }
+        let condition = TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle;
+        let observes = |ability: &crate::cards::TriggeredAbility| {
+            !ability.condition.is_granted() && ability.condition.event() == condition
+        };
+        let observers: Vec<_> = self
+            .state
+            .damage_sources
+            .iter()
+            .copied()
+            .filter_map(|id| {
+                let bearer = self.state.objects[id as usize].attached_to?;
+                (self.on_battlefield(id)
+                    && self.on_battlefield(bearer.card)
+                    && self.object_ref(bearer.card) == bearer
+                    && self.has_trigger(id, observes))
+                .then_some((id, bearer))
+            })
+            .collect();
+        for (id, dealer) in observers {
+            let mut hits = std::collections::BTreeMap::<_, u128>::new();
+            for event in events.iter().filter(|event| {
+                event.combat
+                    && event.amount > 0
+                    && event.source.reference == dealer
+                    && event.source.facts.battlefield
+                    && event.source.facts.is_creature()
+            }) {
+                let Some(recipient) = self.combat_damage_recipient(event.target) else {
+                    continue;
+                };
+                let amount = hits.entry(recipient).or_default();
+                *amount = amount
+                    .checked_add(event.amount as u128)
+                    .capacity("equipped combat damage exhausted");
+            }
+            if hits.is_empty() {
+                continue;
+            }
+            let source = self.object_view(id);
+            for (index, ability) in source.trigger_templates() {
+                if observes(ability) {
+                    for (&recipient, &amount) in &hits {
+                        let receipt = CreatureCombatEventView { dealer, amount };
+                        self.queue_combat_damage_recipient(
+                            &source, index, None, recipient, receipt,
+                        );
+                    }
                 }
             }
         }
@@ -228,21 +288,20 @@ impl Game {
         index: usize,
         grant: Option<Box<AttachmentTriggerView>>,
         recipient: CombatDamageRecipient,
-        amount: u128,
+        receipt: CreatureCombatEventView,
     ) {
         if !self.queue_trigger_from(source, index, grant) {
             return;
         }
         let trigger = self.state.pending_triggers.last_mut().unwrap();
-        let dealer = source.reference;
-        trigger.creature_combat_event = Some(Box::new(CreatureCombatEventView { dealer, amount }));
+        trigger.creature_combat_event = Some(Box::new(receipt));
         match recipient {
             CombatDamageRecipient::Player(player) => {
                 trigger.event_player = Some(player);
                 trigger.damage_event = Some(DamageTriggerView {
-                    dealer: Some(dealer),
+                    dealer: Some(receipt.dealer),
                     player,
-                    amount,
+                    amount: receipt.amount,
                     combat: true,
                 });
             }

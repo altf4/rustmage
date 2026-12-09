@@ -1259,6 +1259,7 @@ impl Game {
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
+                    | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
                     | TriggerCondition::DamagedCreatureDies
                     | TriggerCondition::StateCounterAtLeast { .. }
                     | TriggerCondition::OwnUntapStepUntaps
@@ -1345,6 +1346,7 @@ impl Game {
                     | TriggerCondition::SelfAttacksOrBlocks
                     | TriggerCondition::SelfBlocksCreatureWithKeyword(_)
                     | TriggerCondition::SelfBlocksOrBecomesBlockedByCreature
+                    | TriggerCondition::SelfBecomesBlockedByCreature
                     | TriggerCondition::SelfBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
@@ -3673,6 +3675,11 @@ impl Game {
     ) {
         for pair in first_new_block..self.state.blocks.len() {
             let (blocker, attacker) = self.state.blocks[pair];
+            self.block_subject_triggers(
+                attacker,
+                blocker,
+                TriggerCondition::SelfBecomesBlockedByCreature,
+            );
             for (id, other) in [(blocker, attacker), (attacker, blocker)] {
                 self.block_subject_triggers(
                     id,

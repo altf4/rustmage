@@ -427,6 +427,8 @@ pub enum TargetRule {
     DamagedPlayerPermanent {
         kinds: u8,
     },
+    /// A planeswalker the damaged player controls or a Battle that player protects.
+    DamagedPlayerPlaneswalkerOrProtectedBattle,
     /// Bind the controller or owner to the player from the captured damage event.
     DamagedPlayerObject {
         zone: TargetZone,
@@ -8540,6 +8542,8 @@ pub enum TriggerCondition {
     ControlledCombatDamageCohort(&'static str),
     AttachedDealtCombatDamage,
     AttachedDealtCombatDamageToPlayer,
+    /// One occurrence per player or Battle damaged by this attachment's creature.
+    AttachedDealtCombatDamageToPlayerOrBattle,
     ControlledCreatureCombatDamageOwnTurn,
     DamagedCreatureDies,
     /// Historical placement event: before < threshold <= after. Never a live recheck.
@@ -8822,6 +8826,8 @@ pub enum TriggerCondition {
     SelfBlocksCreatureWithKeyword(Keywords),
     /// One event for each opposing creature paired with this source by a block.
     SelfBlocksOrBecomesBlockedByCreature,
+    /// One event for each creature that blocks this attacker.
+    SelfBecomesBlockedByCreature,
     /// One trigger when this attacker becomes blocked, regardless of blocker count.
     SelfBecomesBlocked,
     /// One event for each controlled attacker of this subtype newly blocked.

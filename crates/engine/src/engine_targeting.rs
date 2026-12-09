@@ -2976,6 +2976,17 @@ impl Game {
                             && (world.kinds(id) & 1 != 0
                                 || world.kinds(id) & (64 | crate::cards::BATTLE_KIND) != 0)
                     }
+                    TargetRule::DamagedPlayerPlaneswalkerOrProtectedBattle => {
+                        let Some(player) = qualification.and_then(|facts| facts.damaged_player)
+                        else {
+                            return false;
+                        };
+                        let kinds = world.kinds(id);
+                        obj.zone == Zone::Battlefield
+                            && (kinds & 64 != 0 && obj.controller == player
+                                || kinds & crate::cards::BATTLE_KIND != 0
+                                    && world.battle_protector(world.reference(id)) == Some(player))
+                    }
                     TargetRule::Object {
                         zone,
                         kinds,

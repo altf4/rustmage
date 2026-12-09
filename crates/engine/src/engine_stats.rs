@@ -292,6 +292,7 @@ impl Game {
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
+                    | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
                     | TriggerCondition::ControlledCreatureCombatDamageOwnTurn
             )
         }) {
