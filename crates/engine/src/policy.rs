@@ -762,6 +762,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AttackPlaneswalker { .. }
             | Action::AttackBattle { .. }
             | Action::Block { .. } => 60,
+            Action::ChooseDamageAsUnblocked { accept, .. } => 50 + i128::from(*accept),
             Action::AssignDamage { amount, .. } => 50 + *amount,
             Action::Bottom { .. } | Action::Discard { .. } => 50,
             Action::PutTrigger { .. } => 50,

@@ -1,6 +1,6 @@
 //! Cold combat history, resolved requirements and exact damage accounting.
 use super::*;
-use crate::cards::{CombatRequirement, CombatRequirementDuration};
+use crate::cards::{CombatRequirement, CombatRequirementDuration, StaticAbilityFragment};
 
 #[path = "engine_block_requirements.rs"]
 mod block_requirements;
@@ -112,6 +112,21 @@ impl CombatRulesState {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn may_assign_combat_damage_as_unblocked(&self, attacker: CardId) -> bool {
+        let controller = self.state.objects[attacker as usize].controller;
+        self.state.static_sources.iter().copied().any(|source| {
+            self.state.objects[source as usize].controller == controller
+                && self.active_rule_fragment(source, |fragment| match fragment {
+                    StaticAbilityFragment::ControlledCombatDamageAsUnblocked {
+                        excluded_subtype,
+                    } => {
+                        excluded_subtype.is_none_or(|subtype| !self.has_subtype(attacker, subtype))
+                    }
+                    _ => false,
+                })
+        })
+    }
+
     pub(super) fn distribute_counters(&mut self, item: &SpellView, kind: CounterKind) {
         let changes = item
             .target_allocations

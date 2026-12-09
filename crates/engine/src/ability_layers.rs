@@ -231,6 +231,10 @@ pub enum StaticAbilityFragment {
     AttachedCreaturePreventsSourceAttack,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
+    /// Controlled attackers may assign their combat damage as though unblocked.
+    ControlledCombatDamageAsUnblocked {
+        excluded_subtype: Option<&'static str>,
+    },
     /// Controlled creatures with greater toughness use it when station resolves.
     ControlledStationWithGreaterToughness,
     /// Attached creature assigns combat damage with toughness only when greater.

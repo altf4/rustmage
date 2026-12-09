@@ -1336,6 +1336,7 @@ define_actions! {
         attacker: CardId,
     },
     FinishBlockers,
+    ChooseDamageAsUnblocked { source: ObjectRef, accept: bool },
     AssignDamage {
         target: Target,
         #[serde(deserialize_with = "deserialize_damage_amount")]
@@ -2938,6 +2939,7 @@ struct DamageChoice {
     remaining: i128,
     trample: bool,
     prior_blockers_lethal: bool,
+    as_unblocked_available: bool,
 }
 
 /// Damage-relevant characteristics captured while a source exists in its zone.
@@ -5325,6 +5327,9 @@ impl Game {
             return None;
         }
         let choice = self.state.damage_choices.last().expect("damage choice");
+        if choice.as_unblocked_available {
+            return None;
+        }
         let minimum = if choice.blockers.len() == 1 && choice.trample {
             if choice.prior_blockers_lethal {
                 self.lethal_assignment(choice.source, choice.blockers[0])
@@ -7720,6 +7725,15 @@ impl Game {
                 }
             }
             Pending::Damage => {
+                let choice = s.damage_choices.last().expect("damage choice");
+                if choice.as_unblocked_available {
+                    return [false, true].into_iter().any(|accept| {
+                        emit(Action::ChooseDamageAsUnblocked {
+                            source: choice.source.reference,
+                            accept,
+                        })
+                    });
+                }
                 let range = self.damage_assignment_range().unwrap();
                 if range.maximum - range.minimum <= 64 {
                     for amount in range.minimum..=range.maximum {
@@ -7731,7 +7745,6 @@ impl Game {
                         }
                     }
                 } else {
-                    let choice = s.damage_choices.last().unwrap();
                     let lethal = self
                         .lethal_assignment(choice.source, choice.blockers[0])
                         .clamp(range.minimum, range.maximum);
@@ -10011,6 +10024,21 @@ impl Game {
                         .collect();
                     self.start_combat_payment(actor, generic, CombatDeclaration::Block(blocks));
                 }
+            }
+            Action::ChooseDamageAsUnblocked { accept, .. } => {
+                if accept {
+                    let choice = self.state.damage_choices.pop().unwrap();
+                    if let Some(target) = self.combat_defender_target(choice.defender) {
+                        self.queue_hit(choice.source, target, choice.remaining, true);
+                    }
+                } else {
+                    self.state
+                        .damage_choices
+                        .last_mut()
+                        .unwrap()
+                        .as_unblocked_available = false;
+                }
+                self.advance_damage_choices();
             }
             Action::AssignDamage { target, amount } => {
                 let Target::Card(blocker) = target else {
@@ -13159,15 +13187,20 @@ impl Game {
                 if let Some(target) = defender {
                     self.queue_hit(source, target, power, true);
                 }
-            } else if !blockers.is_empty() && power > 0 {
-                self.state.damage_choices.push(DamageChoice {
-                    source,
-                    defender: attacker.defender,
-                    blockers,
-                    remaining: power,
-                    trample,
-                    prior_blockers_lethal: true,
-                });
+            } else if power > 0 {
+                let as_unblocked_available = (defender.is_some() || !blockers.is_empty())
+                    && self.may_assign_combat_damage_as_unblocked(attacker.card);
+                if as_unblocked_available || !blockers.is_empty() {
+                    self.state.damage_choices.push(DamageChoice {
+                        source,
+                        defender: attacker.defender,
+                        blockers,
+                        remaining: power,
+                        trample,
+                        prior_blockers_lethal: true,
+                        as_unblocked_available,
+                    });
+                }
             }
         }
         self.advance_damage_choices();
@@ -13175,6 +13208,16 @@ impl Game {
 
     fn advance_damage_choices(&mut self) {
         while let Some(choice) = self.state.damage_choices.last() {
+            if choice.as_unblocked_available {
+                self.state.pending = Pending::Damage;
+                return;
+            }
+            // A still-blocked attacker with no remaining blockers and no
+            // alternative assignment deals no damage (CR510.1c).
+            if choice.blockers.is_empty() {
+                self.state.damage_choices.pop();
+                continue;
+            }
             let forced = choice.remaining == 0
                 || (choice.blockers.len() == 1
                     && (!choice.trample
