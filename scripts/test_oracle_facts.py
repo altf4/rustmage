@@ -57,6 +57,58 @@ class _FactsFixture(unittest.TestCase):
 
 
 class OracleFactsTests(_FactsFixture):
+    def load_supplemental_body_fixture(self, card, *, status='not_legal'):
+        document = copy.deepcopy(self.supplement)
+        card = dict(card, oracle_id=CUTTER)
+        document['cards'][0].update(
+            facts=card, facts_sha256=oracle_facts.digest(card), standard_status=status)
+        self.write_supplement(document)
+        return oracle_facts.load(self.root)
+
+    def test_archived_bodies_accept_a_single_pin_or_two_face_pins(self):
+        normal = dict(name='Archived Fixture', layout='normal', oracle_text_sha256='a'*64)
+        faces = [dict(name='Archived Front', oracle_text_sha256='b'*64),
+                 dict(name='Archived Back', oracle_text_sha256='c'*64)]
+        for card in [normal, *[dict(name='Archived Front // Archived Back', layout=layout,
+                                    card_faces=faces) for layout in ('transform', 'modal_dfc')]]:
+            with self.subTest(layout=card['layout']):
+                facts, standard_ids = self.load_supplemental_body_fixture(card)
+                self.assertEqual(facts[CUTTER], dict(card, oracle_id=CUTTER))
+                self.assertEqual(standard_ids, {self.legal['oracle_id']})
+
+    def test_archived_faces_reject_invalid_missing_or_mixed_pins(self):
+        front = dict(name='Archived Front', oracle_text_sha256='a'*64)
+        back = dict(name='Archived Back', oracle_text_sha256='b'*64)
+        card = dict(name='Archived Front // Archived Back', layout='transform',
+                    card_faces=[front, back])
+        cases = {
+            'missing faces': {key: value for key, value in card.items() if key != 'card_faces'},
+            'nonlist faces': dict(card, card_faces=None),
+            'one face': dict(card, card_faces=[front]),
+            'three faces': dict(card, card_faces=[front, back, back]),
+            'malformed face': dict(card, card_faces=[front, 'invalid']),
+            'missing face name': dict(card, card_faces=[front, dict(oracle_text_sha256='b'*64)]),
+            'reordered faces': dict(card, card_faces=[back, front]),
+            'duplicate face': dict(card, card_faces=[front, front]),
+            'missing pin': dict(card, card_faces=[front, dict(name=back['name'])]),
+            'short pin': dict(card, card_faces=[front, dict(back, oracle_text_sha256='b'*63)]),
+            'uppercase pin': dict(card, card_faces=[front, dict(back, oracle_text_sha256='B'*64)]),
+            'nonstring pin': dict(card, card_faces=[front, dict(back, oracle_text_sha256=None)]),
+            'mixed representation': dict(card, card_faces=[front, dict(name=back['name'], oracle_text='')]),
+            'inline face with pin': dict(card, card_faces=[front, dict(back, oracle_text='')]),
+            'inline body': dict(card, oracle_text=''),
+            'competing pin': dict(card, oracle_text_sha256='0'*64),
+            'unsupported face layout': dict(card, layout='adventure'),
+        }
+        for label, invalid in cases.items():
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                self.load_supplemental_body_fixture(invalid)
+
+    def test_banned_card_cannot_replace_inline_rules_with_archive_pins(self):
+        card = dict(name='Cori-Steel Cutter', layout='normal', oracle_text_sha256='a'*64)
+        with self.assertRaisesRegex(ValueError, 'invalid archived Oracle body pin'):
+            self.load_supplemental_body_fixture(card, status='banned')
+
     def test_supplement_adds_facts_without_changing_the_legal_pool_or_snapshot(self):
         before = (self.root/'data/standard/cards.json').read_bytes()
         facts, standard_ids = oracle_facts.load(self.root)
