@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const OTHER_CREATURE: SacrificeFilter = SacrificeFilter {
@@ -285,4 +285,202 @@ fn other_creature_exclusion_is_qualified_by_the_attackers_exact_incarnation() {
         4
     );
     act(&mut game, Action::FinishResolutionCasts);
+}
+
+const OPTIONAL_SACRIFICE_CAST: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[
+            Instruction::IfKicked { skip: 2 },
+            Instruction::Grow {
+                subject: Subject::Targets,
+                power: -3,
+                toughness: -3,
+            },
+            Instruction::Skip(1),
+            Instruction::Grow {
+                subject: Subject::Targets,
+                power: -1,
+                toughness: -1,
+            },
+            Instruction::IfSacrificedVehicle { skip: 1 },
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    extras: &CardExtras {
+        kicker_cost: Some(ManaCost::ZERO),
+        kicker_additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::Sacrifice,
+            filter: SacrificeFilter {
+                kinds: 1 | 16,
+                other: false,
+                ..OTHER_CREATURE
+            },
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const COPY_KICKED_CAST: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::YourSpell),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn optional_sacrifice_is_chosen_before_payment_and_copied_as_kicked() {
+    let instant = Card::from_name("Murder").unwrap();
+    let copy = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (instant, &OPTIONAL_SACRIFICE_CAST),
+        (copy, &COPY_KICKED_CAST),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = spawn(&mut game, player, instant, Zone::Hand);
+    let copier = spawn(&mut game, player, copy, Zone::Hand);
+    let material = put(&mut game, player, "Mobile Homestead", Zone::Battlefield);
+    let spare = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let foreign = put(&mut game, opponent, "Short Bow", Zone::Battlefield);
+    let land = put(&mut game, player, "Forest", Zone::Battlefield);
+    let target = put(
+        &mut game,
+        opponent,
+        "Ghalta, Primal Hunger",
+        Zone::Battlefield,
+    );
+
+    let old_material = game.object_ref(material);
+    game.move_object(material, Zone::Graveyard);
+    game.move_object(material, Zone::Battlefield);
+    let exact = game.object_ref(material);
+    assert_ne!(old_material, exact);
+    let enchantment = put(&mut game, player, "Rest in Peace", Zone::Battlefield);
+
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let select_target = Action::ChooseTarget {
+        target: Target::Card(target),
+    };
+    reject(&mut game, Action::ChooseAdditionalCost { object: exact });
+    assert!(game.on_battlefield(material));
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseKicker { pay: false });
+    act(&mut declined, select_target.clone());
+    pay(&mut declined);
+    let ordinary = declined.state.stack.last().unwrap();
+    assert_eq!(ordinary.cast.unwrap().kicker, Some(false));
+    let ordinary_payment = ordinary.cast.unwrap().payment;
+    assert!(ordinary.paid_additional_cost.is_none());
+    settle(&mut declined);
+    assert_eq!(stats(&declined, target), (11, 11));
+    assert!(declined.on_battlefield(material));
+
+    act(&mut game, Action::ChooseKicker { pay: true });
+    reject(&mut game, Action::ChooseAdditionalCost { object: exact });
+    act(&mut game, select_target);
+    assert!(game.on_battlefield(material));
+    let cost_view = game.observe(player).additional_cost.unwrap();
+    assert_eq!(cost_view.kind, EffectChoiceKind::Sacrifice);
+    assert!(cost_view.candidates.contains(&exact));
+    assert!(cost_view.candidates.contains(&game.object_ref(spare)));
+    for invalid in [
+        old_material,
+        game.object_ref(foreign),
+        game.object_ref(land),
+        game.object_ref(enchantment),
+    ] {
+        reject(&mut game, Action::ChooseAdditionalCost { object: invalid });
+    }
+
+    let select_cost = Action::ChooseAdditionalCost { object: exact };
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == select_cost)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, select_cost.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, select_cost);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(
+        game.observe(player).additional_cost.unwrap().selected,
+        Some(exact)
+    );
+    assert!(game.on_battlefield(material));
+    let mut canceled = game.clone();
+    canceled.finish_cast_rollback(false);
+    assert_eq!(canceled.object_view(spell).zone, Zone::Hand);
+    assert_eq!(canceled.object_ref(material), exact);
+    assert!(canceled.on_battlefield(material));
+
+    pay(&mut game);
+    assert_eq!(game.object_view(material).zone, Zone::Exile);
+    assert_eq!(game.object_view(spare).zone, Zone::Battlefield);
+    let original = game.state.stack.last().unwrap();
+    let paid = *original.paid_additional_cost.as_deref().unwrap();
+    assert_eq!(
+        (paid.count, paid.selected, paid.sacrificed_vehicle),
+        (1, 1, true)
+    );
+    let cast_receipt = original.cast.unwrap();
+    assert_eq!(cast_receipt.kicker, Some(true));
+    assert_eq!(cast_receipt.payment, ordinary_payment);
+
+    cast(&mut game, copier, Some(Target::Spell(spell)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let copied = game.state.stack.last().unwrap();
+    assert!(copied.is_copy);
+    assert_eq!(copied.cast.unwrap().kicker, Some(true));
+    assert_eq!(copied.cast.unwrap().payment, [0; 6]);
+    assert_eq!(copied.paid_additional_cost.as_deref(), Some(&paid));
+    settle(&mut game);
+    assert_eq!(stats(&game, target), (6, 6));
+    assert_eq!(game.state.players[player.index()].life, 22);
+    assert_eq!(game.object_view(spare).zone, Zone::Battlefield);
+}
+
+#[test]
+fn a_treasure_needed_for_mana_cannot_also_pay_the_optional_sacrifice() {
+    let instant = Card::from_name("Murder").unwrap();
+    let _rules = fixture_rules::activate(&[(instant, &OPTIONAL_SACRIFICE_CAST)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0, 0, 1, 0, 0, 1];
+    let spell = spawn(&mut game, player, instant, Zone::Hand);
+    let target = put(
+        &mut game,
+        player.other(),
+        "Ghalta, Primal Hunger",
+        Zone::Battlefield,
+    );
+    let treasure = game.state.objects.len() as CardId;
+    game.create_tokens(player, Card::from_catalogue_id(5302), 1, false);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::ChooseKicker { pay: true });
+    assert!(game.on_battlefield(treasure));
+
+    act(&mut game, Action::ChooseKicker { pay: false });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(&mut game);
+    assert!(!game.on_battlefield(treasure));
+    settle(&mut game);
+    assert_eq!(stats(&game, target), (11, 11));
 }
