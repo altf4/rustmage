@@ -2245,7 +2245,10 @@ pub enum MilledFilter {
     Kinds(u8),
     /// Match any kind in a mask that can include Battles.
     WideKinds(u16),
-    KindsOrSubtype { kinds: u8, subtype: &'static str },
+    KindsOrSubtype {
+        kinds: u8,
+        subtype: &'static str,
+    },
     KindsOrLegendary(u16),
     Adventure,
     CreatureWithNonmanaActivation,
@@ -6046,7 +6049,10 @@ pub enum Instruction {
         amount: u32,
     },
     /// Place counters simultaneously on the current creatures declared attacking this turn.
-    PutCountersOnCreaturesThatAttackedThisTurn { kind: CounterKind, amount: u32 },
+    PutCountersOnCreaturesThatAttackedThisTurn {
+        kind: CounterKind,
+        amount: u32,
+    },
     /// Apply one simultaneous counter event to the union of the live clauses.
     ChangeControlledPermanentGroupCounters {
         filters: &'static [ControlledPermanentFilter],

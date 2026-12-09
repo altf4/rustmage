@@ -858,9 +858,10 @@ impl Announcement {
             })
             .filter(|(cost, _, _, alternative)| {
                 *alternative == SpellAlternative::PhyrexianLife
-                    || self.item
-                    .cast
-                    .is_none_or(|cast| cast.method != CastMethod::GrantedFlashback)
+                    || self
+                        .item
+                        .cast
+                        .is_none_or(|cast| cast.method != CastMethod::GrantedFlashback)
                     || (self
                         .item
                         .source
@@ -2332,7 +2333,8 @@ impl Game {
         {
             return false;
         }
-        let Some((colors, kinds)) = self.target_source_qualities(world, source, qualification) else {
+        let Some((colors, kinds)) = self.target_source_qualities(world, source, qualification)
+        else {
             return false;
         };
         if (monocolored && colors.count_ones() == 1)

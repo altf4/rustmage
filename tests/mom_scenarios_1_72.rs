@@ -345,9 +345,10 @@ fn belenon_and_dominaria_resolve_and_cast_their_defeated_faces() {
     defeat_siege(&mut game, player, dominaria);
     assert_eq!(game.object_view(dominaria).name, "Serra Faithkeeper");
     assert_eq!(stats(&game, dominaria), (5, 5));
-    assert!(game
-        .keywords(dominaria)
-        .contains(Keywords::FLYING.union(Keywords::VIGILANCE)));
+    assert!(
+        game.keywords(dominaria)
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
 }
 
 #[test]
@@ -561,9 +562,10 @@ fn phyrexian_transform_faces_use_the_correct_color_or_life_route() {
         assert_eq!(game.state.players[player.index()].mana, [0; 6]);
         if name == "Captive Weird" {
             assert_eq!(game.object_view(top).zone, Zone::Exile);
-            assert!(game
-                .legal_actions()
-                .contains(&Action::PlayLand { card: top }));
+            assert!(
+                game.legal_actions()
+                    .contains(&Action::PlayLand { card: top })
+            );
         }
         if name == "Tarkir Duneshaper" {
             assert!(game.keywords(source).contains(Keywords::TRAMPLE));
@@ -654,11 +656,12 @@ fn furnace_copy_enters_attacking_keeps_exact_counters_and_is_sacrificed() {
         })
         .unwrap();
     assert!(token.tapped);
-    assert!(game
-        .state
-        .attackers
-        .iter()
-        .any(|attacker| attacker.card == token.id));
+    assert!(
+        game.state
+            .attackers
+            .iter()
+            .any(|attacker| attacker.card == token.id)
+    );
     assert_eq!(game.counter_count(token.id, CounterKind::PlusOne), 2);
     assert_eq!(stats(&game, token.id), (5, 5));
     game.begin_step(Step::End);
@@ -708,9 +711,10 @@ fn backup_grants_keyword_sets_and_the_duelist_draws_only_once() {
     pass_pair(&mut game);
     act(&mut game, Action::ChooseKeyword { index: 5 });
     settle(&mut game);
-    assert!(game
-        .keywords(recipient)
-        .contains(Keywords::PROTECTION_COLORLESS));
+    assert!(
+        game.keywords(recipient)
+            .contains(Keywords::PROTECTION_COLORLESS)
+    );
     assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 2);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
 }
@@ -727,9 +731,10 @@ fn intervention_can_protect_a_planeswalker_without_adding_a_counter() {
     cast(&mut game, intervention, Some(Target::Card(walker)));
     pass_pair(&mut game);
     for index in 0..6 {
-        assert!(game
-            .legal_actions()
-            .contains(&Action::ChooseKeyword { index }));
+        assert!(
+            game.legal_actions()
+                .contains(&Action::ChooseKeyword { index })
+        );
     }
     act(&mut game, Action::ChooseKeyword { index: 3 });
     settle(&mut game);
@@ -1086,10 +1091,12 @@ fn intercessor_can_cycle_for_a_nonbasic_plains_or_link_a_creature_exile() {
     settle(&mut cycling);
     assert_eq!(cycling.object_view(source).zone, Zone::Graveyard);
     assert_eq!(cycling.object_view(plains).zone, Zone::Hand);
-    assert!(cycling
-        .observe(player.other())
-        .known_hand
-        .contains(&cycling.object_ref(plains)));
+    assert!(
+        cycling
+            .observe(player.other())
+            .known_hand
+            .contains(&cycling.object_ref(plains))
+    );
 
     cast(&mut game, source, None);
     pass_pair(&mut game);
@@ -1157,9 +1164,10 @@ fn halberds_attachment_is_live_and_grasp_disables_its_equip() {
     attacker_step(&mut game);
     reject(&mut game, Action::Attack { card: creature });
     game.move_object(grasp, Zone::Graveyard);
-    assert!(game
-        .legal_actions()
-        .contains(&Action::Attack { card: creature }));
+    assert!(
+        game.legal_actions()
+            .contains(&Action::Attack { card: creature })
+    );
 }
 
 #[test]
@@ -1385,9 +1393,10 @@ fn conversion_mills_both_players_and_lookout_uses_the_live_graveyard() {
     game.state.active = player;
     game.state.priority = player;
     attacker_step(&mut game);
-    assert!(game
-        .legal_actions()
-        .contains(&Action::Attack { card: lookout }));
+    assert!(
+        game.legal_actions()
+            .contains(&Action::Attack { card: lookout })
+    );
     game.move_object(graveyard[0], Zone::Exile);
     reject(&mut game, Action::Attack { card: lookout });
     assert_eq!(stats(&game, creature), (-4, 3));
@@ -1590,9 +1599,10 @@ fn sunder_puts_incubation_after_targeted_destruction_or_before_an_untargeted_cho
     pass_pair(&mut game);
     let new = game.object_ref(named_token(&game, "@token/incubator")[1]);
     assert_eq!(game.counter_count(new.card, CounterKind::PlusOne), 2);
-    assert!(game
-        .legal_actions()
-        .contains(&Action::ChooseEffectObject { object: new }));
+    assert!(
+        game.legal_actions()
+            .contains(&Action::ChooseEffectObject { object: new })
+    );
     reject(&mut game, Action::FinishEffectChoice);
     act(&mut game, Action::ChooseEffectObject { object: old });
     settle(&mut game);
@@ -1651,10 +1661,11 @@ fn ravnica_excludes_two_color_targets_then_paragon_selects_exactly_two_colors() 
     act(&mut game, Action::FinishLibrarySelection);
     settle(&mut game);
     assert_eq!(game.object_view(chosen).zone, Zone::Hand);
-    assert!(game
-        .observe(player.other())
-        .known_hand
-        .contains(&game.object_ref(chosen)));
+    assert!(
+        game.observe(player.other())
+            .known_hand
+            .contains(&game.object_ref(chosen))
+    );
     assert_eq!(game.object_view(wrong).zone, Zone::Library);
 }
 
@@ -1742,9 +1753,10 @@ fn theros_finds_auras_and_wingspan_convokes_into_epharas_third_enchantment() {
     let unused = put(&mut game, player, "Phyrexian Awakening", Zone::Library);
     let battle = cast_siege(&mut game, player, "Invasion of Theros", 4);
     pass_pair(&mut game);
-    assert!(game
-        .legal_actions()
-        .contains(&Action::ChooseSearch { card: god }));
+    assert!(
+        game.legal_actions()
+            .contains(&Action::ChooseSearch { card: god })
+    );
     reject(&mut game, Action::ChooseSearch { card: unused });
     act(&mut game, Action::ChooseSearch { card: wingspan });
     act(&mut game, Action::FinishSearch);
@@ -1782,14 +1794,17 @@ fn theros_finds_auras_and_wingspan_convokes_into_epharas_third_enchantment() {
     assert_eq!(game.object_view(wingspan).attached_to, Some(object));
     assert_eq!(stats(&game, creature), (4, 4));
     assert!(game.keywords(creature).contains(Keywords::FLYING));
-    assert!(game
-        .keywords(battle)
-        .contains(Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE)));
+    assert!(
+        game.keywords(battle)
+            .contains(Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE))
+    );
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
     game.move_object(old, Zone::Graveyard);
-    assert!(!game
-        .keywords(battle)
-        .intersects(Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE)));
+    assert!(
+        !game
+            .keywords(battle)
+            .intersects(Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE))
+    );
 }
 
 #[test]
@@ -1974,10 +1989,11 @@ fn arcavios_finds_an_owned_graveyard_spell_and_invocation_can_retarget_its_copy(
     settle(&mut game);
     assert_eq!(game.state.rng, rng);
     assert_eq!(game.object_view(spell).zone, Zone::Hand);
-    assert!(game
-        .observe(player.other())
-        .known_hand
-        .contains(&game.object_ref(spell)));
+    assert!(
+        game.observe(player.other())
+            .known_hand
+            .contains(&game.object_ref(spell))
+    );
 
     defeat_siege(&mut game, player, siege);
     assert_eq!(game.object_view(siege).name, "Invocation of the Founders");

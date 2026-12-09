@@ -10399,12 +10399,8 @@ impl Game {
             Action::ChooseSearchZones { library, graveyard } => {
                 self.choose_search_zones(library, graveyard)
             }
-            Action::OpenCombinedSearchSource { source } => {
-                self.open_combined_search_source(source)
-            }
-            Action::ChooseCombinedOutsideCard { index } => {
-                self.choose_combined_outside_card(index)
-            }
+            Action::OpenCombinedSearchSource { source } => self.open_combined_search_source(source),
+            Action::ChooseCombinedOutsideCard { index } => self.choose_combined_outside_card(index),
             Action::ChooseSearch { card } => {
                 if matches!(self.state.pending, Pending::LegendarySplitSearch { .. }) {
                     self.choose_legendary_library_card(card)

@@ -70,21 +70,24 @@ fn traumatic_revelation_can_discard_a_battle_or_decline_to_incubate() {
     pass_pair(&mut game);
     let object = Some(game.object_ref(land));
     reject(&mut game, Action::ChooseHandCard { object });
-    assert!(game
-        .observe(PLAYER)
-        .known_hand
-        .contains(&game.object_ref(land)));
+    assert!(
+        game.observe(PLAYER)
+            .known_hand
+            .contains(&game.object_ref(land))
+    );
 
     let mut discard = game.clone();
     let object = Some(discard.object_ref(siege));
     act(&mut discard, Action::ChooseHandCard { object });
     settle(&mut discard);
     assert_eq!(discard.object_view(siege).zone, Zone::Graveyard);
-    assert!(!discard
-        .state
-        .objects
-        .iter()
-        .any(|object| object.card == Card::from_catalogue_id(6068)));
+    assert!(
+        !discard
+            .state
+            .objects
+            .iter()
+            .any(|object| object.card == Card::from_catalogue_id(6068))
+    );
 
     act(&mut game, Action::ChooseHandCard { object: None });
     settle(&mut game);
@@ -231,13 +234,14 @@ fn beamtown_beatstick_gives_menace_and_creates_treasure_for_attacking_a_battle()
     pass_pair(&mut game);
     settle(&mut game);
     assert_eq!(game.counter_count(battle, CounterKind::Defense), 4);
-    assert!(game
-        .state
-        .objects
-        .iter()
-        .any(|object| object.card == Card::from_catalogue_id(5302)
-            && object.zone == Zone::Battlefield
-            && object.controller == PLAYER));
+    assert!(
+        game.state
+            .objects
+            .iter()
+            .any(|object| object.card == Card::from_catalogue_id(5302)
+                && object.zone == Zone::Battlefield
+                && object.controller == PLAYER)
+    );
 }
 
 #[test]
@@ -265,11 +269,13 @@ fn bloodfeather_only_returns_on_a_qualified_spell_damage_event_and_for_red_mana(
     );
     settle(&mut game);
     assert_eq!(game.object_view(phoenix).zone, Zone::Battlefield);
-    assert!(game.keywords(phoenix).contains(
-        Keywords::FLYING
-            .union(Keywords::CANT_BLOCK)
-            .union(Keywords::HASTE)
-    ));
+    assert!(
+        game.keywords(phoenix).contains(
+            Keywords::FLYING
+                .union(Keywords::CANT_BLOCK)
+                .union(Keywords::HASTE)
+        )
+    );
 }
 
 #[test]
@@ -478,9 +484,10 @@ fn etali_casts_from_both_exile_groups_and_the_same_transformed_creature_delivers
     assert_eq!(game.object_ref(etali), exact);
     assert_eq!(game.state.players[PLAYER.index()].life, 18);
     assert_eq!(stats(&game, etali), (11, 11));
-    assert!(game
-        .keywords(etali)
-        .contains(Keywords::TRAMPLE.union(Keywords::INDESTRUCTIBLE)));
+    assert!(
+        game.keywords(etali)
+            .contains(Keywords::TRAMPLE.union(Keywords::INDESTRUCTIBLE))
+    );
 
     game.state.objects[etali as usize].summoning_sick = false;
     game.state.step = Step::Attackers;

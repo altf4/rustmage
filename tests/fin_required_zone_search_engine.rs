@@ -176,7 +176,10 @@ fn combined_search_admits_one_private_outside_slot_and_shuffles_opened_library()
         let mut declined_outside = controlled.clone();
         act(&mut declined_outside, Action::FinishSearch);
         assert_eq!(declined_outside.state.rng, rng_before);
-        assert_eq!(declined_outside.object_view(graveyard).zone, Zone::Graveyard);
+        assert_eq!(
+            declined_outside.object_view(graveyard).zone,
+            Zone::Graveyard
+        );
         act(&mut controlled, open(CombinedSearchSource::Library));
         let controller_view = controlled.observe(player.other()).zone_search.unwrap();
         assert!(

@@ -119,9 +119,10 @@ fn reinforcement_tokens_can_convoke_both_red_spells() {
     settle(&mut game);
     assert!(game.object_view(second).tapped);
     assert_eq!(stats(&game, dragon), (4, 4));
-    assert!(game
-        .keywords(dragon)
-        .contains(Keywords::FLYING.union(Keywords::HASTE)));
+    assert!(
+        game.keywords(dragon)
+            .contains(Keywords::FLYING.union(Keywords::HASTE))
+    );
 }
 
 #[test]
@@ -176,9 +177,10 @@ fn copper_host_crusher_has_trample_and_rejects_only_the_opponents_target() {
     cast(&mut game, crusher, None);
     settle(&mut game);
     assert_eq!(stats(&game, crusher), (8, 8));
-    assert!(game
-        .keywords(crusher)
-        .contains(Keywords::TRAMPLE.union(Keywords::HEXPROOF)));
+    assert!(
+        game.keywords(crusher)
+            .contains(Keywords::TRAMPLE.union(Keywords::HEXPROOF))
+    );
 
     let friendly = put(&mut game, ACTIVE, "Arachnoid Adaptation", Zone::Hand);
     cast(&mut game, friendly, Some(Target::Card(crusher)));
@@ -285,9 +287,11 @@ fn timberland_ancient_can_be_cast_or_discarded_to_find_and_reveal_a_nonbasic_for
     cast(&mut creature, ancient, None);
     settle(&mut creature);
     assert_eq!(stats(&creature, ancient), (6, 5));
-    assert!(creature
-        .keywords(ancient)
-        .contains(Keywords::REACH.union(Keywords::TRAMPLE)));
+    assert!(
+        creature
+            .keywords(ancient)
+            .contains(Keywords::REACH.union(Keywords::TRAMPLE))
+    );
 
     game.state.players[ACTIVE.index()].mana = [0, 0, 0, 0, 0, 2];
     activate(&mut game, ancient, None);
@@ -300,10 +304,11 @@ fn timberland_ancient_can_be_cast_or_discarded_to_find_and_reveal_a_nonbasic_for
         act(&mut game, Action::FinishSearch);
     }
     assert_eq!(game.object_view(forest).zone, Zone::Hand);
-    assert!(game
-        .observe(ACTIVE.other())
-        .known_hand
-        .contains(&game.object_ref(forest)));
+    assert!(
+        game.observe(ACTIVE.other())
+            .known_hand
+            .contains(&game.object_ref(forest))
+    );
 }
 
 #[test]
@@ -628,9 +633,10 @@ fn polukranos_transforms_and_creates_one_token_of_each_hydra_when_it_dies() {
     transform_with(&mut game, source, ActivationCostRoute::Printed);
     settle(&mut game);
     assert_eq!(stats(&game, source), (6, 6));
-    assert!(game
-        .keywords(source)
-        .contains(Keywords::REACH.union(Keywords::LIFELINK)));
+    assert!(
+        game.keywords(source)
+            .contains(Keywords::REACH.union(Keywords::LIFELINK))
+    );
     let shatter = put(&mut game, ACTIVE, "Shatter the Source", Zone::Hand);
     act(&mut game, Action::AnnounceCast { card: shatter });
     act(&mut game, Action::ChooseMode { mode: 0 });
@@ -872,10 +878,11 @@ fn overgrown_pest_can_reveal_a_double_faced_nonland_but_cannot_take_a_regular_cr
     }
     settle(&mut game);
     assert_eq!(game.object_view(transforming).zone, Zone::Hand);
-    assert!(game
-        .observe(ACTIVE.other())
-        .known_hand
-        .contains(&game.object_ref(transforming)));
+    assert!(
+        game.observe(ACTIVE.other())
+            .known_hand
+            .contains(&game.object_ref(transforming))
+    );
 }
 
 #[test]
@@ -1356,9 +1363,10 @@ fn grand_evolution_mills_and_deploys_two_creatures_then_retains_fight_after_blin
     let object = game.object_ref(first);
     let rows = game.observe(ACTIVE).self_granted_abilities.unwrap();
     let grant = rows.iter().find(|grant| grant.recipient == object).unwrap();
-    assert!(rows
-        .iter()
-        .all(|grant| grant.recipient != game.object_ref(front)));
+    assert!(
+        rows.iter()
+            .all(|grant| grant.recipient != game.object_ref(front))
+    );
     act(
         &mut game,
         Action::AnnounceSelfGrantedAbility {
@@ -1480,9 +1488,10 @@ fn zendikar_searches_for_two_tapped_basics_and_its_back_face_is_a_land_only_on_t
     settle(&mut game);
     assert_eq!(game.object_view(siege).kinds, 3);
     assert_eq!(stats(&game, siege), (4, 4));
-    assert!(game
-        .keywords(siege)
-        .contains(Keywords::VIGILANCE.union(Keywords::HASTE)));
+    assert!(
+        game.keywords(siege)
+            .contains(Keywords::VIGILANCE.union(Keywords::HASTE))
+    );
     game.state.players[ACTIVE.index()].mana = [0; 6];
     choose(&mut game, |action| {
         matches!(action, Action::ActivateMana {

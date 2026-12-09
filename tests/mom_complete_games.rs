@@ -241,7 +241,7 @@ impl Coverage {
         }
         let backup_resolving = matches!(action, Action::Pass)
             && before.stack.last().is_some_and(|item| {
-                matches!(item.kind, StackKind::TriggeredAbility { .. })
+                matches!(item.kind, StackKind::TriggeredAbility { ability: 0 })
                     && item.source_identity().is_some_and(|(_, card)| {
                         matches!(
                             card.name(),
@@ -282,6 +282,9 @@ impl Coverage {
                     .events
                     .entry("back face on the battlefield")
                     .or_default() += 1;
+                if old.is_some_and(|prior| prior.is_token() && prior.has_subtype("Incubator")) {
+                    *self.events.entry("Incubator transformed").or_default() += 1;
+                }
             }
             if backup_resolving
                 && object.counters.get(CounterKind::PlusOne)
@@ -298,10 +301,16 @@ fn evidence_directory() -> Option<PathBuf> {
     Some(path)
 }
 
-fn run_pair(pair_index: usize) {
-    let workload: Workload =
-        serde_json::from_str(include_str!("../data/decks/mom-set-only.json")).unwrap();
-    let decks = load_decks(&workload);
+#[derive(Default)]
+struct WorkloadCoverage {
+    games: usize,
+    cast_colors: u8,
+    private_branches: usize,
+    events: BTreeMap<&'static str, usize>,
+}
+
+fn run_pair(workload: &Workload, pair_index: usize, overall: &mut WorkloadCoverage) {
+    let decks = load_decks(workload);
     let pairing = &workload.pairings[pair_index];
     let (left_name, left_cards) = &decks[pairing.p0.as_str()];
     let (right_name, right_cards) = &decks[pairing.p1.as_str()];
@@ -447,6 +456,12 @@ fn run_pair(pair_index: usize) {
             "{label} deterministic observations"
         );
         let replay_seconds = started.elapsed().as_secs_f64();
+        overall.games += 1;
+        overall.cast_colors |= coverage.cast_colors;
+        overall.private_branches += usize::from(coverage.private_branch);
+        for (&event, &count) in &coverage.events {
+            *overall.events.entry(event).or_default() += count;
+        }
         let summary = json!({
             "catalogue": CATALOGUE_VERSION,
             "pairing": [left_name, right_name],
@@ -483,28 +498,31 @@ fn run_pair(pair_index: usize) {
 }
 
 #[test]
-fn mom_complete_games_backup_and_convoke() {
-    run_pair(0);
-}
-
-#[test]
-fn mom_complete_games_convoke_and_transform() {
-    run_pair(1);
-}
-
-#[test]
-fn mom_complete_games_transform_and_incubate() {
-    run_pair(2);
-}
-
-#[test]
-fn mom_complete_games_incubate_and_sieges() {
-    run_pair(3);
-}
-
-#[test]
-fn mom_complete_games_sieges_and_backup() {
-    run_pair(4);
+fn mom_complete_games_exercise_all_colors_and_set_mechanics() {
+    let workload: Workload =
+        serde_json::from_str(include_str!("../data/decks/mom-set-only.json")).unwrap();
+    assert_eq!(workload.pairings.len(), 5);
+    let mut coverage = WorkloadCoverage::default();
+    for pair_index in 0..workload.pairings.len() {
+        run_pair(&workload, pair_index, &mut coverage);
+    }
+    assert_eq!(coverage.games, 20);
+    assert_eq!(coverage.cast_colors, 31, "colors from actual spell casts");
+    assert!(coverage.private_branches > 0);
+    for mechanic in [
+        "Backup placed counters",
+        "convoke contribution selected",
+        "Siege entered with protector",
+        "Siege attacked",
+        "Incubate token entered",
+        "Incubator transformed",
+        "back face on the battlefield",
+    ] {
+        assert!(
+            coverage.events.contains_key(mechanic),
+            "MOM games did not exercise {mechanic}"
+        );
+    }
 }
 
 #[test]

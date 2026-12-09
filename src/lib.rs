@@ -96,7 +96,9 @@ pub use rustmage_core::engine::{
     LifeGainReplacementEffect, ManaSplitChoiceView, MeldDepartureOrder, MeldOrderingChoice,
     MeldedPermanentView, NoncombatDamageIncreaseView, PlayerOrBattleDamageIncreaseView,
 };
-pub use rustmage_core::engine::{ExileZeroOrigin, ExileZeroUseView, PaidCastOrigin, PaidExileAllowance};
+pub use rustmage_core::engine::{
+    ExileZeroOrigin, ExileZeroUseView, PaidCastOrigin, PaidExileAllowance,
+};
 pub use rustmage_core::policy;
 pub use rustmage_core::protocol;
 pub use rustmage_core::{CapacityExceeded, CardName, PermanentType};

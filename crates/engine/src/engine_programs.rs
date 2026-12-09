@@ -6656,7 +6656,11 @@ impl Game {
                         replacements::ResumeMode::Program,
                     );
                 }
-                Instruction::PutPlayerCountersScaled { players, kind, amount } => {
+                Instruction::PutPlayerCountersScaled {
+                    players,
+                    kind,
+                    amount,
+                } => {
                     let amount = u64::try_from(self.item_amount(amount, &item))
                         .capacity("player counter quantity exhausted");
                     let mut counters = [[0; 5]; 2];
