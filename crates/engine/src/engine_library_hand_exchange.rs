@@ -99,8 +99,7 @@ impl Game {
                 self.object_ref(r.card) == *r
                     && self.state.objects[r.card as usize].zone == Zone::Exile
                     && self.state.objects[r.card as usize].is_card()
-                    && crate::cards::RecoveryFilter::Permanent
-                        .matches(self.state.objects[r.card as usize].card)
+                    && self.matches_recovery_filter(crate::cards::RecoveryFilter::Permanent, r.card)
             })
             .map(|r| self.entry_move(r.card, Zone::Battlefield, false))
             .collect();
