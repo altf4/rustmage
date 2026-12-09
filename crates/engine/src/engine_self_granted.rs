@@ -135,6 +135,40 @@ impl Game {
             }
         }
     }
+
+    pub(super) fn grant_controlled_creature_activation(&mut self, item: &SpellView, ability: u16) {
+        // CR611.2c: lock in the complete group before changing any abilities.
+        let world = self.characteristic_query();
+        let recipients: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller == item.controller
+                    && world.kinds(id) & 1 != 0)
+                    .then(|| self.object_ref(id))
+            })
+            .collect();
+        if recipients.is_empty() {
+            return;
+        }
+        let definition = item.trigger_definition();
+        let timestamp = self.next_role_timestamp();
+        let kind = SelfGrantedAbilityKind::Activated { ability };
+        for recipient in recipients {
+            self.grant_recipient_ability(
+                recipient,
+                definition,
+                kind,
+                timestamp,
+                Some(self.state.turn),
+            );
+        }
+    }
+
     pub(super) fn grant_printed_activation(
         &mut self,
         recipient: ObjectRef,

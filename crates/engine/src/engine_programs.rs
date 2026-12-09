@@ -13328,6 +13328,9 @@ impl Game {
                 Instruction::GrantTargetActivationUntilEndOfTurn(ability) => {
                     self.grant_target_activation(&item, ability);
                 }
+                Instruction::GrantControlledCreatureActivationUntilEndOfTurn(ability) => {
+                    self.grant_controlled_creature_activation(&item, ability);
+                }
                 Instruction::GrantSourceTriggerUntilEndOfTurn(ability) => {
                     if self.on_battlefield(
                         item.source

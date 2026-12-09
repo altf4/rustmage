@@ -5614,6 +5614,8 @@ pub enum Instruction {
     GrantTargetTriggerUntilEndOfTurn(u16),
     /// Lend a printed battlefield activation from this program's definition to its targets until cleanup.
     GrantTargetActivationUntilEndOfTurn(u16),
+    /// Give each creature currently controlled by the resolving player this hidden activation template until cleanup.
+    GrantControlledCreatureActivationUntilEndOfTurn(u16),
     /// Second instruction of Backup, after its ordinary counter placement.
     GrantBackupAbilities(BackupGrants),
     /// Grant keywords only to targets cast for their warp cost.
