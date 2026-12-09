@@ -5992,6 +5992,13 @@ pub enum Instruction {
         token: Card,
         amount: AmountValue,
     },
+    /// Create consecutive one-token entry events, each with the specified entry counters.
+    CreateTokensRepeatedEnteringWithCounters {
+        token: Card,
+        amount: AmountValue,
+        kind: CounterKind,
+        counters: u64,
+    },
     /// Create a fixed token batch, then put scaled counters on those exact tokens.
     /// Copy every supported counter kind from this exact source/LKI to new tokens.
     CreateTokensWithSourceCounters {

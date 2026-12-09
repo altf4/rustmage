@@ -11585,7 +11585,8 @@ impl Game {
                     let amount = self.item_amount(amount, &item);
                     self.create_tokens(item.controller, token, amount, tapped);
                 }
-                Instruction::CreateTokensRepeated { token, amount } => {
+                Instruction::CreateTokensRepeated { token, amount }
+                | Instruction::CreateTokensRepeatedEnteringWithCounters { token, amount, .. } => {
                     let remaining = self
                         .state
                         .resolving
@@ -11603,7 +11604,18 @@ impl Game {
                             resolution.repeated_instruction_remaining = Some(remaining - 1);
                             resolution.pc -= 1;
                         }
-                        self.create_tokens(item.controller, token, 1, false);
+                        let completion = match instruction {
+                            Instruction::CreateTokensRepeatedEnteringWithCounters {
+                                kind,
+                                counters,
+                                ..
+                            } if counters > 0 => replacements::TokenCompletion::EntryCounters {
+                                kind,
+                                amount: counters,
+                            },
+                            _ => replacements::TokenCompletion::None,
+                        };
+                        self.stage_token_creation(item.controller, token, 1, false, completion);
                     }
                 }
                 Instruction::PutLandCards { maximum, tapped } => {

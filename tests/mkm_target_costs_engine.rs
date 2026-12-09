@@ -31,6 +31,35 @@ const SURCHARGE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const CLUE: Card = Card::from_catalogue_id(5296);
+const INCUBATOR: Card = Card::from_catalogue_id(6068);
+const REPEAT_WITH_COUNTERS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokensRepeatedEnteringWithCounters {
+            token: INCUBATOR,
+            amount: AmountValue::ChosenX,
+            kind: CounterKind::PlusOne,
+            counters: 3,
+        }],
+    ),
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const INCUBATOR_BATCH_OBSERVER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::FilteredEntersBatchYou {
+            predicate: EntryPredicate::SubtypeAny(&["Incubator"]),
+            other: true,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
 const INVESTIGATE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -92,6 +121,46 @@ const HEXPROOF_CREATURE: CardRules = CardRules {
 fn player_target(player: Player) -> Action {
     Action::ChooseTarget {
         target: Target::Player(player),
+    }
+}
+
+#[test]
+fn repeated_entry_counters_keep_separate_events_and_apply_each_replacement() {
+    let spell = Card::from_name("No More Lies").unwrap();
+    let observer = Card::from_name("Soul-Guide Lantern").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (spell, &REPEAT_WITH_COUNTERS),
+        (observer, &INCUBATOR_BATCH_OBSERVER),
+    ]);
+    let p = Player::P0;
+    for x in [0, 2] {
+        let mut game = scenario(p);
+        spawn(&mut game, p, observer, Zone::Battlefield);
+        put(&mut game, p, "Doubling Season", Zone::Battlefield);
+        let source = spawn(&mut game, p, spell, Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: source });
+        act(&mut game, Action::ChooseX { value: x });
+        pay(&mut game);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+
+        let counters: Vec<_> = game
+            .controlled_token_ids(p)
+            .filter(|&id| game.object_view(id).card == INCUBATOR)
+            .map(|id| game.counter_count(id, CounterKind::PlusOne))
+            .collect();
+        assert_eq!(counters, vec![6; 2 * x as usize]);
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        assert_eq!(game.state.stack.len(), x as usize);
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[p.index()].cards_drawn_this_turn,
+            u64::from(x)
+        );
     }
 }
 
