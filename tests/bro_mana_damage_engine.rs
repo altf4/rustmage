@@ -25,6 +25,11 @@ const LAND: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const PAINFUL_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    ..LAND
+};
+
 const TRIPLE: ReplacementSpec = ReplacementSpec::MultiplyControlledDamage(3);
 const MULTIPLIER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -316,7 +321,7 @@ fn the_same_payment_can_unlock_its_required_colored_mana_through_prior_damage() 
         (&DISTINCT, true, 2),
     ] {
         let _scope = fixture_rules::activate(&[
-            (Card::HillGiant, &LAND),
+            (Card::HillGiant, &PAINFUL_CREATURE),
             (producer, guard),
             (fee, &FEE),
             (multiplier, &MULTIPLIER),
@@ -389,7 +394,8 @@ fn only_actual_hits_credit_the_exact_source_and_unlock_opposing_damage_guards() 
         funding::{FundingGoal, FundingState},
     };
     let shield = Card::from_name("Opt").unwrap();
-    let _scope = fixture_rules::activate(&[(Card::HillGiant, &LAND), (shield, &PROTECTION)]);
+    let _scope =
+        fixture_rules::activate(&[(Card::HillGiant, &PAINFUL_CREATURE), (shield, &PROTECTION)]);
     let p = Player::P1;
     let mut parent = scenario(p);
     let id = put(&mut parent, p, "Hill Giant", Zone::Battlefield);
@@ -450,7 +456,7 @@ fn only_actual_hits_credit_the_exact_source_and_unlock_opposing_damage_guards() 
 fn a_lifelink_painland_unlocks_a_numerical_life_gain_mana_guard_during_payment() {
     const LINK: CardRules = CardRules {
         keywords: Keywords::LIFELINK,
-        ..LAND
+        ..PAINFUL_CREATURE
     };
     const GATE: CardRules = CardRules {
         activated: &[gated_mana(StatValue::LifeGainedThisTurn, 2)],
