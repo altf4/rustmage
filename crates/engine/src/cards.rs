@@ -73,6 +73,8 @@ pub struct CopyExceptions {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub add_spirit_subtype: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub add_soldier_subtype: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub remove_legendary: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shapeshifter_rogue: bool,
@@ -131,6 +133,7 @@ impl CopyExceptions {
         add_coward_subtype: false,
         add_zombie_subtype: false,
         add_spirit_subtype: false,
+        add_soldier_subtype: false,
         remove_legendary: false,
         shapeshifter_rogue: false,
         bird: false,
@@ -214,6 +217,7 @@ impl CopyExceptions {
             add_coward_subtype: self.add_coward_subtype || other.add_coward_subtype,
             add_zombie_subtype: self.add_zombie_subtype || other.add_zombie_subtype,
             add_spirit_subtype: self.add_spirit_subtype || other.add_spirit_subtype,
+            add_soldier_subtype: self.add_soldier_subtype || other.add_soldier_subtype,
             remove_legendary: self.remove_legendary || other.remove_legendary,
             shapeshifter_rogue: self.shapeshifter_rogue || other.shapeshifter_rogue,
             bird: self.bird || other.bird,
@@ -3620,6 +3624,10 @@ pub enum Instruction {
     GrantCreatureGraveyardCast,
     SolveSource,
     ReduceArtifactSpellCostsThisTurn(u32),
+    ReduceSpellCostsOfKindsThisTurn {
+        kinds: u16,
+        amount: u32,
+    },
     ReduceFaceDownSpellCostsThisTurn(u32),
     /// Sample a generic discount for this controller's matching spell colors until cleanup.
     ReduceColoredSpellCostsThisTurn {

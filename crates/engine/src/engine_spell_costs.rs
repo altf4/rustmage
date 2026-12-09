@@ -631,7 +631,11 @@ impl Game {
             && self.affinity_grants(actor, definition) == 0
         {
             return SpellCostReduction {
-                generic: self.turn_spell_reduction(actor, definition, definition.kind_mask()),
+                generic: self.turn_spell_reduction(
+                    actor,
+                    definition,
+                    self.spell_face_kinds(self.object_ref(id), definition),
+                ),
                 ..SpellCostReduction::default()
             };
         }

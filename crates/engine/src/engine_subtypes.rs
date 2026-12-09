@@ -359,6 +359,9 @@ impl GrantedSubtypes {
                 if recipe.exceptions.add_coward_subtype {
                     self.insert("Coward");
                 }
+                if recipe.exceptions.add_soldier_subtype {
+                    self.insert("Soldier");
+                }
                 if recipe.exceptions.add_spirit_subtype {
                     self.insert("Spirit");
                 }

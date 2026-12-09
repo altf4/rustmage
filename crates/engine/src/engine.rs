@@ -262,7 +262,9 @@ pub mod cast_route_costs;
 #[doc(hidden)]
 #[path = "engine_turn_cast_grants.rs"]
 pub mod turn_cast_grants;
-pub use turn_cast_grants::{ColoredSpellReductionView, PlayerCastGrantsView};
+pub use turn_cast_grants::{
+    ColoredSpellReductionView, KindSpellReductionView, PlayerCastGrantsView,
+};
 #[doc(hidden)]
 #[path = "engine_cast_timing.rs"]
 pub mod cast_timing;
@@ -4070,6 +4072,8 @@ pub struct PlayerView {
     pub turn_cast_grants: Option<PlayerCastGrantsView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub colored_spell_reductions: Vec<ColoredSpellReductionView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub kind_spell_reductions: Vec<KindSpellReductionView>,
     pub hexproof_until_end_turn: bool,
     pub token_creation_attempted_this_turn: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -14216,6 +14220,7 @@ impl Game {
                 speed_triggered_this_turn: s.players[i].speed_triggered_this_turn,
                 turn_cast_grants: self.player_cast_grants_view(i),
                 colored_spell_reductions: self.colored_spell_reductions_view(i),
+                kind_spell_reductions: self.kind_spell_reductions_view(i),
                 turns_to_skip: s.turn_skips.as_ref().map_or(0, |v| v[i]),
                 turns_started: s.players[i].turns_started,
                 has_begun_extra_turn_this_game: s.players[i].has_begun_extra_turn_this_game,
