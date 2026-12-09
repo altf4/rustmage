@@ -54,6 +54,219 @@ fn costs(g: &mut Game) {
     }
     panic!("bounded payment");
 }
+
+const QUALIFIED_LIBRARY_EXILES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ExileUntilNonlandsCastOneThenHand {
+                count: std::num::NonZeroU16::new(2).unwrap(),
+                maximum_mana_value: 4,
+            },
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn qualified_exile_cast(g: &Game, id: CardId, face: CastFace) -> Action {
+    Action::CastExiledDuringResolution {
+        object: g.object_ref(id),
+        face,
+    }
+}
+
+#[test]
+fn qualified_library_exiles_commit_once_and_keep_the_declined_hit_in_exile() {
+    let _rules = fixture_rules::activate(&[
+        (card("Opt"), &QUALIFIED_LIBRARY_EXILES),
+        (card("Hill Giant"), &EXTRA),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let sacrifice = put(&mut g, p, "Llanowar Elves", Zone::Battlefield);
+    let unrelated = put(&mut g, p, "Bear Cub", Zone::Exile);
+    let buried = put(&mut g, p, "Bear Cub", Zone::Library);
+    let second = put(&mut g, p, "Tony Stark", Zone::Library);
+    let expensive = put(&mut g, p, "Muldrotha, the Gravetide", Zone::Library);
+    let first = put(&mut g, p, "Hill Giant", Zone::Library);
+    let land = put(&mut g, p, "Swamp", Zone::Library);
+    let stale = qualified_exile_cast(&g, first, CastFace::Normal);
+    let spell = put(&mut g, p, "Opt", Zone::Hand);
+    cast(&mut g, spell, None);
+    ready(&mut g, |g| {
+        matches!(g.state.pending, Pending::ResolutionCasts { .. })
+    });
+
+    let buried_reference = g.object_ref(buried);
+    g.remember_private_library_top(p, p, buried_reference);
+    for viewer in [p, p.other()] {
+        let view = g.observe(viewer);
+        for id in [first, second, expensive, land] {
+            assert!(
+                view.objects
+                    .iter()
+                    .any(|row| row.id == id && row.zone == Zone::Exile)
+            );
+        }
+    }
+    let valid = qualified_exile_cast(&g, first, CastFace::Normal);
+    let second_back = qualified_exile_cast(&g, second, CastFace::Back);
+    assert!(g.legal_actions().contains(&second_back));
+    reject(&mut g, stale);
+    for id in [land, expensive, unrelated, buried] {
+        let invalid = qualified_exile_cast(&g, id, CastFace::Normal);
+        reject(&mut g, invalid);
+    }
+    let saved = g.snapshot();
+    let mut expected_bottom = [land, expensive];
+    let mut rng = g.state.rng;
+    rng.shuffle(&mut expected_bottom);
+    let mut declined = g.clone();
+    act(&mut declined, Action::FinishResolutionCasts);
+    let hand_choice = declined.observe(p).milled_choice.unwrap();
+    assert_eq!(
+        hand_choice.candidates,
+        [g.object_ref(first), g.object_ref(second)]
+    );
+    assert!(declined.observe(p.other()).milled_choice.is_none());
+    assert_eq!(declined.state.players[p.index()].life, 20);
+    reject(&mut declined, Action::FinishMilledSelection);
+    let selection = Action::SelectMilled {
+        object: declined.object_ref(second),
+    };
+    let mut indexed = declined.clone();
+    let index = declined
+        .legal_actions()
+        .iter()
+        .position(|a| a == &selection)
+        .unwrap();
+    indexed.apply_index(p, declined.revision(), index).unwrap();
+    act(&mut declined, selection);
+    assert_eq!(indexed.snapshot(), declined.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(indexed.snapshot(), saved);
+    assert_eq!(declined.object_view(first).zone, Zone::Exile);
+    assert_eq!(declined.object_view(second).zone, Zone::Hand);
+
+    g.state.players[p.index()].mana = [0; 6];
+    act(&mut g, valid);
+    reject(&mut g, Action::FinishResolutionCasts);
+    let cost_object = g.object_ref(sacrifice);
+    for _ in 0..12 {
+        if g.state.announcing.is_none() {
+            break;
+        }
+        choose(&mut g, |action| {
+            matches!(
+                action,
+                Action::BeginOrderedCosts | Action::ChooseCastCost { .. } | Action::PayCosts { .. }
+            ) || *action
+                == (Action::ChooseAdditionalCost {
+                    object: cost_object,
+                })
+        });
+    }
+    assert!(g.state.announcing.is_none());
+    assert_eq!(g.object_view(sacrifice).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(first).zone, Zone::Stack);
+    assert_eq!(g.state.stack.last().unwrap().cast.unwrap().payment, [0; 6]);
+    assert_eq!(g.object_view(second).zone, Zone::Exile);
+    reject(&mut g, second_back);
+    act(&mut g, Action::FinishResolutionCasts);
+    assert_eq!(g.object_view(second).zone, Zone::Hand);
+    assert_eq!(g.object_view(first).zone, Zone::Stack);
+
+    for branch in [&mut g, &mut declined] {
+        assert_eq!(branch.state.players[p.index()].life, 21);
+        let library = &branch.state.players[p.index()].library;
+        assert_eq!(library.last(), Some(&buried));
+        assert_eq!(&library[..2], &expected_bottom);
+        assert_eq!(branch.object_view(unrelated).zone, Zone::Exile);
+        assert!(branch.state.known_hand.contains(&branch.object_ref(second)));
+        assert_eq!(
+            branch.observe(p).known_library_top[p.index()]
+                .unwrap()
+                .object,
+            buried_reference
+        );
+        assert!(branch.observe(p.other()).known_library_top[p.index()].is_none());
+        drain(branch);
+    }
+    assert_eq!(g.object_view(first).zone, Zone::Battlefield);
+}
+
+#[test]
+fn qualified_library_exiles_take_one_even_if_neither_card_can_be_cast() {
+    let _rules = fixture_rules::activate(&[
+        (card("Opt"), &QUALIFIED_LIBRARY_EXILES),
+        (card("Hill Giant"), &EXTRA),
+    ]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let second = put(&mut g, p, "Negate", Zone::Library);
+    let first = put(&mut g, p, "Hill Giant", Zone::Library);
+    let spell = put(&mut g, p, "Opt", Zone::Hand);
+    cast(&mut g, spell, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert!(matches!(g.state.pending, Pending::MilledSelection { player } if player == p));
+    let view = g.observe(p).milled_choice.unwrap();
+    assert_eq!(view.candidates, [g.object_ref(first), g.object_ref(second)]);
+    let object = g.object_ref(first);
+    act(&mut g, Action::SelectMilled { object });
+    drain(&mut g);
+    assert_eq!(g.object_view(first).zone, Zone::Hand);
+    assert_eq!(g.object_view(second).zone, Zone::Exile);
+    assert_eq!(g.state.players[p.index()].life, 21);
+}
+
+#[test]
+fn qualified_library_exiles_with_one_or_zero_hits_finish_without_an_extra_hand_choice() {
+    let _rules = fixture_rules::activate(&[(card("Opt"), &QUALIFIED_LIBRARY_EXILES)]);
+    let p = Player::P0;
+    for accept in [None, Some(false), Some(true)] {
+        let mut g = scenario(p);
+        let original = g.state.players[p.index()].library.clone();
+        let single = accept.map(|_| put(&mut g, p, "Bear Cub", Zone::Library));
+        let spell = put(&mut g, p, "Opt", Zone::Hand);
+        cast(&mut g, spell, None);
+        if let (Some(single), Some(accept)) = (single, accept) {
+            ready(&mut g, |g| {
+                matches!(g.state.pending, Pending::ResolutionCasts { .. })
+            });
+            if accept {
+                let action = qualified_exile_cast(&g, single, CastFace::Normal);
+                act(&mut g, action);
+                costs(&mut g);
+            }
+            act(&mut g, Action::FinishResolutionCasts);
+        }
+        drain(&mut g);
+        let mut returned = g.state.players[p.index()].library.clone();
+        returned.sort_unstable();
+        assert_eq!(returned, original);
+        if let (Some(single), Some(accept)) = (single, accept) {
+            assert_eq!(
+                g.object_view(single).zone,
+                if accept {
+                    Zone::Battlefield
+                } else {
+                    Zone::Hand
+                }
+            );
+        }
+        assert_eq!(g.state.players[p.index()].life, 21);
+        for viewer in [p, p.other()] {
+            let view = g.observe(viewer);
+            assert!(view.known_library_top[p.index()].is_none());
+            if single.is_none() {
+                assert_eq!(view.zone_reveals.len(), original.len());
+            }
+        }
+    }
+}
+
 const BRE: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[Instruction::ExileNonlandLifeFreeCast]),
     ..CardRules::EMPTY

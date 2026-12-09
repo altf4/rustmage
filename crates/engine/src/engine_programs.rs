@@ -4686,7 +4686,9 @@ impl Game {
                 return;
             }
             self.finish_power_difference_boost();
-            self.finish_cascade();
+            if self.finish_cascade() {
+                return;
+            }
             if self.advance_replacements(false) {
                 return;
             }
@@ -8221,6 +8223,18 @@ impl Game {
                     if self.start_exile_until_nonland_cast_or_hand(&item, |_| {
                         maximum_mana_value.checked_add(1)
                     }) {
+                        return;
+                    }
+                }
+                Instruction::ExileUntilNonlandsCastOneThenHand {
+                    count,
+                    maximum_mana_value,
+                } => {
+                    if self.start_exile_nonlands_cast_one_then_hand(
+                        item.controller,
+                        count,
+                        maximum_mana_value,
+                    ) {
                         return;
                     }
                 }

@@ -1183,7 +1183,7 @@ impl Game {
         self.offer_bounded_exact_free_casts(player, remaining, origin, count);
     }
 
-    fn offer_bounded_exact_free_casts(
+    pub(super) fn offer_bounded_exact_free_casts(
         &mut self,
         player: Player,
         remaining: Vec<ObjectRef>,

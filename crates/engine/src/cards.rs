@@ -4700,6 +4700,12 @@ pub enum Instruction {
     ExileUntilNonlandCastOrHand {
         maximum_mana_value: u64,
     },
+    /// Exile through this many qualifying nonlands. Offer one free cast, put
+    /// one remaining qualifying card into hand, and randomly bottom the misses.
+    ExileUntilNonlandsCastOneThenHand {
+        count: std::num::NonZeroU16,
+        maximum_mana_value: u64,
+    },
     /// Exile from the targeted player's library through a nonland card, then
     /// offer that exact card as a free cast only during this resolution.
     ExileTargetLibraryUntilNonlandCastFree,

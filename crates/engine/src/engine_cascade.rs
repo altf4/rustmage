@@ -33,6 +33,11 @@ pub(super) enum CascadeState {
         discover: Option<DiscoverResult>,
     },
     Discovered(DiscoverResult),
+    CastAndHand {
+        player: Player,
+        bottom: Vec<ObjectRef>,
+        choosing_hand: bool,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -40,15 +45,17 @@ impl CascadeState {
     pub(super) fn view(&self) -> Option<&CascadeView> {
         match self {
             Self::Active { view, .. } => Some(view),
-            Self::Discovered(_) => None,
+            Self::Discovered(_) | Self::CastAndHand { .. } => None,
         }
     }
 
     pub(super) fn owned_bytes(&self) -> usize {
-        std::mem::size_of::<Self>()
-            + self.view().map_or(0, |view| {
-                view.exiled.len() * std::mem::size_of::<ObjectRef>()
-            })
+        let exiled = match self {
+            Self::Active { view, .. } => view.exiled.len(),
+            Self::CastAndHand { bottom, .. } => bottom.len(),
+            Self::Discovered(_) => 0,
+        };
+        std::mem::size_of::<Self>() + exiled * std::mem::size_of::<ObjectRef>()
     }
 }
 
@@ -167,27 +174,16 @@ impl Game {
         let mut exiled = Vec::new();
         let mut eligible = None;
         let mut hit_mana_value = None;
-        while let Some(card) = self.top_library_card(player) {
-            let definition = self.state.objects[card as usize].card;
-            let events = self.move_objects_raw(&[card], Zone::Exile);
-            let moved = events
-                .iter()
-                .find(|event| event.moved && event.destination == Zone::Exile)
-                .map(|event| event.after);
-            self.finish_zone_events(&events, &[]);
-            if let Some(object) = moved {
-                exiled.push(object);
-                let mana_value = definition.fixed_mana_value();
-                if !definition.is_land() && maximum.is_none_or(|limit| mana_value < limit) {
-                    eligible = Some(object);
-                    hit_mana_value = Some(mana_value);
-                    break;
-                }
-            } else if self.top_library_card(player) == Some(card) {
-                // A prevented movement cannot make progress through this library.
-                break;
+        self.exile_library_prefix(player, |_, object, definition| {
+            exiled.push(object);
+            let mana_value = definition.fixed_mana_value();
+            if !definition.is_land() && maximum.is_none_or(|limit| mana_value < limit) {
+                eligible = Some(object);
+                hit_mana_value = Some(mana_value);
+                return true;
             }
-        }
+            false
+        });
         self.state.resolving.as_mut().unwrap().cascade = Some(Box::new(CascadeState::Active {
             view: CascadeView {
                 controller: player,
@@ -225,8 +221,73 @@ impl Game {
             self.state.pending = Pending::ResolutionCasts { player };
             return true;
         }
-        self.finish_cascade();
-        false
+        self.finish_cascade()
+    }
+
+    fn exile_library_prefix(
+        &mut self,
+        player: Player,
+        mut stop: impl FnMut(&mut Self, ObjectRef, Card) -> bool,
+    ) {
+        while let Some(card) = self.top_library_card(player) {
+            let definition = self.state.objects[card as usize].card;
+            let events = self.move_objects_raw(&[card], Zone::Exile);
+            let moved = events
+                .iter()
+                .find(|event| event.moved && event.destination == Zone::Exile)
+                .map(|event| event.after);
+            self.finish_zone_events(&events, &[]);
+            if let Some(object) = moved {
+                if stop(self, object, definition) {
+                    break;
+                }
+            } else if self.top_library_card(player) == Some(card) {
+                // A prevented movement cannot make progress through this library.
+                break;
+            }
+        }
+    }
+
+    pub(super) fn start_exile_nonlands_cast_one_then_hand(
+        &mut self,
+        player: Player,
+        count: std::num::NonZeroU16,
+        maximum_mana_value: u64,
+    ) -> bool {
+        let mut qualifying = Vec::new();
+        let mut bottom = Vec::new();
+        self.exile_library_prefix(player, |game, object, definition| {
+            // Preserve public information even if the sequence never pauses.
+            game.record_zone_reveal(definition, player, Zone::Library);
+            if !definition.is_land() && definition.fixed_mana_value() <= maximum_mana_value {
+                qualifying.push(object);
+                qualifying.len() == usize::from(count.get())
+            } else {
+                bottom.push(object);
+                false
+            }
+        });
+        let resolution = self.state.resolving.as_mut().unwrap();
+        resolution.milled.clone_from(&qualifying);
+        resolution.cascade = Some(Box::new(CascadeState::CastAndHand {
+            player,
+            bottom,
+            choosing_hand: false,
+        }));
+        if !qualifying.is_empty() {
+            let pending = self.state.pending.clone();
+            // Only the exiled card's value determined qualification. Its chosen
+            // spell face has no separate mana-value ceiling.
+            self.offer_bounded_exact_free_casts(player, qualifying, Zone::Exile, 1);
+            if self.visit_resolution_casts(player, &mut |action| {
+                matches!(action, Action::CastExiledDuringResolution { .. })
+            }) {
+                return true;
+            }
+            self.finish_resolution_free_casts();
+            self.state.pending = pending;
+        }
+        self.finish_cascade()
     }
 
     pub(super) fn start_exile_until_nonland_cast_or_hand(
@@ -307,15 +368,27 @@ impl Game {
         };
         true
     }
-    pub(super) fn finish_cascade(&mut self) {
+    pub(super) fn finish_cascade(&mut self) -> bool {
         if self.state.resolution_free_casts.is_some() {
-            return;
+            return false;
+        }
+        if let Some(CascadeState::CastAndHand {
+            player,
+            choosing_hand,
+            ..
+        }) = self
+            .state
+            .resolving
+            .as_ref()
+            .and_then(|resolution| resolution.cascade.as_deref())
+        {
+            return self.finish_exile_cast_and_hand(*player, *choosing_hand);
         }
         let Some(state) = self.state.resolving.as_mut().and_then(|r| {
             r.cascade
                 .take_if(|state| matches!(state.as_ref(), CascadeState::Active { .. }))
         }) else {
-            return;
+            return false;
         };
         let CascadeState::Active { view, discover } = *state else {
             unreachable!("only active cascades finish")
@@ -331,18 +404,68 @@ impl Game {
             }
         }
         if !view.keep_exiled {
-            self.bottom_cascade_exiles(&view);
+            self.bottom_exact_library_exiles(view.controller, &view.exiled);
         }
         if let Some(result) = discover {
             self.state.resolving.as_mut().unwrap().cascade =
                 Some(Box::new(CascadeState::Discovered(result)));
             self.queue_discover_triggers(view.controller, result.amount);
         }
+        false
     }
 
-    fn bottom_cascade_exiles(&mut self, view: &CascadeView) {
-        let mut cards: Vec<_> = view
-            .exiled
+    fn finish_exile_cast_and_hand(&mut self, player: Player, choosing_hand: bool) -> bool {
+        let resolution = self.state.resolving.as_ref().unwrap();
+        if choosing_hand && resolution.milled_selection.is_some() {
+            return true;
+        }
+        if !choosing_hand {
+            let eligible = resolution
+                .milled
+                .iter()
+                .copied()
+                .filter(|&object| {
+                    self.object_ref(object.card) == object
+                        && self.state.objects[object.card as usize].zone == Zone::Exile
+                })
+                .collect::<Vec<_>>();
+            let resolution = self.state.resolving.as_mut().unwrap();
+            resolution.milled = eligible;
+            if resolution.milled.len() > 1 {
+                if let Some(CascadeState::CastAndHand { choosing_hand, .. }) =
+                    resolution.cascade.as_deref_mut()
+                {
+                    *choosing_hand = true;
+                }
+                if self.start_milled_selection_for(
+                    player,
+                    MilledSelectionSpec {
+                        filter: MilledFilter::Any,
+                        count: MilledCount::Range {
+                            minimum: 1,
+                            maximum: 1,
+                        },
+                        destination: MilledDestination::Hand,
+                    },
+                ) {
+                    return true;
+                }
+            } else if !resolution.milled.is_empty() {
+                let eligible = std::mem::take(&mut resolution.milled);
+                self.move_milled_selection(player, &eligible, MilledDestination::Hand);
+            }
+        }
+        let resolution = self.state.resolving.as_mut().unwrap();
+        resolution.milled.clear();
+        let CascadeState::CastAndHand { bottom, .. } = *resolution.cascade.take().unwrap() else {
+            unreachable!("active cast-and-hand sequence");
+        };
+        self.bottom_exact_library_exiles(player, &bottom);
+        false
+    }
+
+    fn bottom_exact_library_exiles(&mut self, player: Player, exiled: &[ObjectRef]) {
+        let mut cards: Vec<_> = exiled
             .iter()
             .filter(|&&r| {
                 self.object_ref(r.card) == r
@@ -354,17 +477,23 @@ impl Game {
             return;
         }
         self.state.rng.shuffle(&mut cards);
-        let player = view.controller;
+        let top = self.capture_library_top_knowledge(player);
         self.forget_library_top(player);
         let events = self.move_objects_raw(&cards, Zone::Library);
         let returned: Vec<_> = events
             .iter()
-            .filter(|e| e.moved && e.destination == Zone::Library)
+            .filter(|e| {
+                e.moved
+                    && e.destination == Zone::Library
+                    && self.object_ref(e.after.card) == e.after
+                    && self.state.objects[e.after.card as usize].zone == Zone::Library
+            })
             .map(|e| e.after.card)
             .collect();
         let library = &mut self.state.players[player.index()].library;
         library.retain(|id| !returned.contains(id));
         library.splice(0..0, returned);
+        self.restore_library_top_knowledge(player, top);
         self.finish_zone_events(&events, &[]);
     }
 
