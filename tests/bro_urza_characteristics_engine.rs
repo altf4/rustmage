@@ -18,7 +18,7 @@ const COPY: CardRules = CardRules {
         one(TargetRule::Object {
             zone: TargetZone::Battlefield,
             kinds: 16,
-            relation: 1,
+            relation: 0,
             other: false,
             nonland: false,
             tapped: false,
