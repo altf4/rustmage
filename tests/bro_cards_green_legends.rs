@@ -627,44 +627,47 @@ fn urzas_sorcery_activation_resolves_conditionally_and_its_back_has_two_loyalty_
 #[test]
 fn bladecoil_has_three_independent_colored_pair_triggers() {
     let p = Player::P0;
-    let mut g = scenario(p);
-    let card = put(&mut g, p, "Bladecoil Serpent", Zone::Hand);
-    let discarded = put(&mut g, p.other(), "Island", Zone::Hand);
-    act(&mut g, Action::AnnounceCast { card });
-    if g.legal_actions().contains(&Action::ChooseX { value: 0 }) {
-        act(&mut g, Action::ChooseX { value: 0 });
-    }
-    act(
-        &mut g,
-        Action::PayCosts {
-            payment: [0, 2, 2, 2, 0, 0],
-        },
-    );
-    passes(&mut g);
-    order(&mut g);
-    assert_eq!(g.state.stack.len(), 3);
-    for _ in 0..10 {
-        if g.legal_actions()
-            .contains(&Action::Discard { card: discarded })
-        {
-            act(&mut g, Action::Discard { card: discarded });
-        } else if g.state.stack.is_empty() {
-            break;
-        } else {
-            act(&mut g, Action::Pass);
+    for (value, payment, pairs) in [(0, [0, 2, 2, 2, 0, 0], 1usize), (6, [0, 4, 4, 4, 0, 0], 2)] {
+        let mut g = scenario(p);
+        let card = put(&mut g, p, "Bladecoil Serpent", Zone::Hand);
+        let discarded: Vec<_> = (0..pairs)
+            .map(|_| put(&mut g, p.other(), "Island", Zone::Hand))
+            .collect();
+        act(&mut g, Action::AnnounceCast { card });
+        reject(&mut g, Action::PayCosts { payment });
+        act(&mut g, Action::ChooseX { value });
+        act(&mut g, Action::PayCosts { payment });
+        assert_eq!(g.state.stack[0].mana_value(), 6 + u64::from(value));
+        passes(&mut g);
+        order(&mut g);
+        assert_eq!(g.state.stack.len(), 3);
+        for _ in 0..12 {
+            if let Some(action) = g
+                .legal_actions()
+                .into_iter()
+                .find(|a| matches!(a,Action::Discard{card} if discarded.contains(card)))
+            {
+                act(&mut g, action);
+            } else if g.state.stack.is_empty() {
+                break;
+            } else {
+                act(&mut g, Action::Pass);
+            }
         }
+        for id in discarded {
+            assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+        }
+        assert_eq!(g.hand_count(p), pairs);
+        assert_eq!(stats(&g, card), (5 + pairs as i128, 4));
+        assert!(
+            g.object_view(card)
+                .keywords
+                .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
+        );
+        g.finish_cleanup();
+        assert_eq!(stats(&g, card), (5, 4));
+        assert!(!g.object_view(card).keywords.contains(Keywords::HASTE));
     }
-    assert_eq!(g.object_view(discarded).zone, Zone::Graveyard);
-    assert_eq!(g.hand_count(p), 1);
-    assert_eq!(stats(&g, card), (6, 4));
-    assert!(
-        g.object_view(card)
-            .keywords
-            .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
-    );
-    g.finish_cleanup();
-    assert_eq!(stats(&g, card), (5, 4));
-    assert!(!g.object_view(card).keywords.contains(Keywords::HASTE));
 }
 
 #[test]

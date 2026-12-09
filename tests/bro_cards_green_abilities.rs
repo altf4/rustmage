@@ -326,16 +326,25 @@ fn coffin_protects_its_controller_after_exiling_itself() {
 #[test]
 fn exemplar_and_champion_use_actual_colored_payments() {
     let p = Player::P0;
-    for (name, payment, entry, target_count) in [
-        ("Steel Exemplar", [0, 0, 0, 0, 5, 0], 2, 0),
-        ("Steel Exemplar", [3, 0, 0, 0, 2, 0], 0, 0),
-        ("Clay Champion", [2, 0, 0, 0, 2, 0], 3, 1),
+    for (name, x, payment, entry, target_count) in [
+        ("Steel Exemplar", None, [0, 0, 0, 0, 5, 0], 2, 0),
+        ("Steel Exemplar", None, [3, 0, 0, 0, 2, 0], 0, 0),
+        ("Clay Champion", Some(0), [2, 0, 0, 0, 2, 0], 3, 1),
+        ("Clay Champion", Some(4), [4, 0, 0, 0, 4, 0], 6, 2),
     ] {
         let mut g = scenario(p);
         g.state.players[p.index()].mana = payment;
         let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
         let id = put(&mut g, p, name, Zone::Hand);
-        cast(&mut g, id, None);
+        if let Some(value) = x {
+            act(&mut g, Action::AnnounceCast { card: id });
+            reject(&mut g, Action::PayCosts { payment });
+            act(&mut g, Action::ChooseX { value });
+            act(&mut g, Action::PayCosts { payment });
+            assert_eq!(g.state.stack[0].mana_value(), 4 + u64::from(value));
+        } else {
+            cast(&mut g, id, None);
+        }
         passes(&mut g);
         if name == "Clay Champion" {
             reject(
