@@ -9200,6 +9200,11 @@ pub enum TriggerCondition {
         relation: CastRelation,
         kinds: u16,
     },
+    /// One event for one or more discarded cards with any of the specified kinds.
+    DiscardedKindsOneOrMore {
+        relation: CastRelation,
+        kinds: u16,
+    },
     Ward,
     /// The first spell or ability its controller has targeted this exact permanent with this turn.
     FirstTargetedByController,

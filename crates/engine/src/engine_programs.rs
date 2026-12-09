@@ -1315,6 +1315,7 @@ impl Game {
                     | TriggerCondition::SelfCycled
                     | TriggerCondition::Discarded { .. }
                     | TriggerCondition::DiscardedKinds { .. }
+                    | TriggerCondition::DiscardedKindsOneOrMore { .. }
                     | TriggerCondition::ControlledCreatureCombatDamageOwnTurn
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)

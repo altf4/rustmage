@@ -275,7 +275,9 @@ impl Game {
         if triggers().any(|ability| {
             matches!(
                 ability.condition.event(),
-                TriggerCondition::Discarded { .. } | TriggerCondition::DiscardedKinds { .. }
+                TriggerCondition::Discarded { .. }
+                    | TriggerCondition::DiscardedKinds { .. }
+                    | TriggerCondition::DiscardedKindsOneOrMore { .. }
             )
         }) {
             register(&mut self.state.discard_sources);

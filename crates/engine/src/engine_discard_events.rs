@@ -324,6 +324,9 @@ impl Game {
                     TriggerCondition::DiscardedKinds { relation, kinds } => {
                         (relation, false, kinds)
                     }
+                    TriggerCondition::DiscardedKindsOneOrMore { relation, kinds } => {
+                        (relation, true, kinds)
+                    }
                     _ => continue,
                 };
                 for player in [self.state.active, self.state.active.other()] {
@@ -345,7 +348,10 @@ impl Game {
                         .filter(|event| {
                             event.moved
                                 && event.before.owner == player
-                                && (kinds == 0 || event.before.kinds & kinds != 0)
+                                && (kinds == 0
+                                    || self
+                                        .discarded_card_kinds(event)
+                                        .is_some_and(|known| known & kinds != 0))
                         })
                         .collect();
                     let count = u32::try_from(matching.len()).capacity("discard count exhausted");
