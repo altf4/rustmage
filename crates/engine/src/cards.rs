@@ -4706,6 +4706,8 @@ pub enum Instruction {
     CastHandFreeUpTo(AmountValue),
     /// Offer one eligible hand spell without paying its mana cost during resolution.
     CastFilteredHandFree(CastFilter),
+    /// Cast any number of spells from the controller's current hand without paying their mana costs.
+    CastAnyNumberFromHandFree,
     /// Offer one free spell from hand sharing a type with the triggering cast
     /// and with strictly lower mana value. Record whether the cast committed.
     CastHandFreeSharingCastType,

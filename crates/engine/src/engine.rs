@@ -14143,6 +14143,9 @@ impl Game {
                 })
                 .map(|offer| {
                     let mut view = offer.clone();
+                    if let std::borrow::Cow::Owned(cards) = self.resolution_cast_candidates(offer) {
+                        view.remaining = cards;
+                    }
                     if view.origin == Zone::Exile {
                         view.remaining
                             .retain(|&object| self.can_view_hideaway(viewer, object));

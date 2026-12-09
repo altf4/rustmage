@@ -1,7 +1,7 @@
 //! Paid casts from exact public objects during another ability's resolution.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -44,6 +44,58 @@ const TOP_OFFER: CardRules = CardRules {
             },
         ],
     ),
+    ..CardRules::EMPTY
+};
+const MANY_HAND_CASTS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::End,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::CastAnyNumberFromHandFree,
+            Instruction::ExileBattlefieldSourceReturn {
+                transformed: false,
+                under_owner: true,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const RETURNS_CREATURE_AS_COST: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    extras: &CardExtras {
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::ReturnTappedCreature,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 1,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const WATCHES_CASTS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::Any,
+            ordinal: None,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -102,6 +154,139 @@ fn pay_with_discard(g: &mut Game, discard: ObjectRef, island: CardId) {
         });
     }
     panic!("8-action paid child payment boundary");
+}
+
+#[test]
+fn repeated_free_hand_casts_include_cards_returned_by_a_cost_and_hold_triggers() {
+    let _rules = fixture_rules::activate(&[
+        (
+            Card::from_name("Phyrexian Arena").unwrap(),
+            &MANY_HAND_CASTS,
+        ),
+        (Card::from_name("Impact Tremors").unwrap(), &WATCHES_CASTS),
+        (Card::from_name("Opt").unwrap(), &RETURNS_CREATURE_AS_COST),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Phyrexian Arena", Zone::Battlefield);
+    put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let source_ref = game.object_ref(source);
+    let donor = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let donor_ref = game.object_ref(donor);
+    game.state.objects[donor as usize].tapped = true;
+    let first = put(&mut game, player, "Opt", Zone::Hand);
+    let counter = put(&mut game, player, "Negate", Zone::Hand);
+    let land = put(&mut game, player, "Forest", Zone::Hand);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    paid_offer(&mut game);
+    let cast_from_hand = |game: &Game, card: CardId| Action::CastFreeDuringResolution {
+        object: game.object_ref(card),
+        face: CastFace::Normal,
+    };
+    for action in [
+        cast_from_hand(&game, donor),
+        cast_from_hand(&game, land),
+        Action::PlayLand { card: land },
+    ] {
+        reject(&mut game, action);
+    }
+    assert!(game.observe(player.other()).resolution_free_casts.is_none());
+
+    let mut declined = game.clone();
+    act(&mut declined, Action::FinishResolutionCasts);
+    assert_ne!(declined.object_ref(source), source_ref);
+    assert!(declined.state.stack.is_empty());
+    for id in [first, counter, land] {
+        assert_eq!(declined.object_view(id).zone, Zone::Hand);
+    }
+
+    let first_action = cast_from_hand(&game, first);
+    act(&mut game, first_action);
+    for _ in 0..8 {
+        if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::BeginOrderedCosts | Action::ChooseCastCost { .. } | Action::PayCosts { .. }
+            ) || *action == Action::ChooseAdditionalCost { object: donor_ref }
+        });
+    }
+    assert_eq!(game.object_view(donor).zone, Zone::Hand);
+    assert_ne!(game.object_ref(donor), donor_ref);
+    assert!(
+        game.observe(player)
+            .resolution_free_casts
+            .unwrap()
+            .remaining
+            .contains(&game.object_ref(donor))
+    );
+    assert!(
+        !game
+            .legal_actions()
+            .contains(&Action::CastFreeDuringResolution {
+                object: donor_ref,
+                face: CastFace::Normal,
+            })
+    );
+    let first_stack = game.state.stack.last().unwrap().id;
+    let second_action = cast_from_hand(&game, donor);
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == second_action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, second_action);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(indexed.snapshot(), saved);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    let counter_action = cast_from_hand(&game, counter);
+    act(&mut game, counter_action);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Stack(first_stack),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.state.stack.len(), 3);
+    for item in &game.state.stack {
+        let cast = item.cast.unwrap();
+        assert_eq!(cast.method, CastMethod::Free);
+        assert_eq!(cast.origin, Zone::Hand);
+        assert_eq!(cast.payment, [0; 6]);
+    }
+    assert_eq!(game.state.pending_triggers.len(), 3);
+    assert_eq!(game.object_ref(source), source_ref);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    assert_eq!(
+        game.legal_actions(),
+        [Action::Concede, Action::FinishResolutionCasts]
+    );
+    act(&mut game, Action::FinishResolutionCasts);
+    assert_ne!(game.object_ref(source), source_ref);
+    assert_eq!(game.object_view(first).zone, Zone::Stack);
+    assert_eq!(game.object_view(donor).zone, Zone::Stack);
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(donor).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(land).zone, Zone::Hand);
 }
 
 #[test]

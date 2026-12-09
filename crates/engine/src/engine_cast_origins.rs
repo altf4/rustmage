@@ -1239,16 +1239,7 @@ impl Game {
         permanent_type: Option<PermanentType>,
         permanent_spell_only: bool,
     ) {
-        let remaining = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter(|(_, object)| {
-                object.zone == Zone::Hand && object.owner == player && object.is_card()
-            })
-            .map(|(id, _)| self.object_ref(id as CardId))
-            .collect();
+        let remaining = self.resolution_hand_cards(player);
         // An empty choice still uses the same public resolution step.
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             discard_instead_of_mana: false,
@@ -1270,6 +1261,41 @@ impl Game {
             remaining,
         }));
         self.state.pending = Pending::ResolutionCasts { player };
+    }
+
+    fn resolution_hand_cards(&self, player: Player) -> Vec<ObjectRef> {
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| {
+                object.zone == Zone::Hand && object.owner == player && object.is_card()
+            })
+            .map(|(id, _)| self.object_ref(id as CardId))
+            .collect()
+    }
+
+    pub(super) fn offer_any_number_from_hand_free(&mut self, player: Player) {
+        self.offer_exact_free_casts(player, Vec::new(), Zone::Hand, None, false);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .casts_remaining = None;
+    }
+
+    pub(super) fn resolution_cast_candidates<'a>(
+        &self,
+        offer: &'a ResolutionFreeCasts,
+    ) -> std::borrow::Cow<'a, [ObjectRef]> {
+        if offer.origin == Zone::Hand
+            && self.resolution_cast_instruction() == Some(Instruction::CastAnyNumberFromHandFree)
+        {
+            // Casting costs and mana abilities can change this hand between choices.
+            std::borrow::Cow::Owned(self.resolution_hand_cards(offer.player))
+        } else {
+            std::borrow::Cow::Borrowed(&offer.remaining)
+        }
     }
 
     pub(super) fn offer_hand_free_cast_sharing_type(&mut self, item: &SpellView) -> bool {
@@ -1586,7 +1612,7 @@ impl Game {
         } else {
             Vec::new()
         };
-        for &object in &free.remaining {
+        for &object in self.resolution_cast_candidates(free).iter() {
             if self.object_ref(object.card) != object
                 || self.state.objects[object.card as usize].zone != free.origin
             {

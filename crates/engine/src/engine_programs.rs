@@ -8183,6 +8183,10 @@ impl Game {
                     self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
                     return;
                 }
+                Instruction::CastAnyNumberFromHandFree => {
+                    self.offer_any_number_from_hand_free(item.controller);
+                    return;
+                }
                 Instruction::CastHandFreeSharingCastType => {
                     if self.offer_hand_free_cast_sharing_type(&item) {
                         return;
