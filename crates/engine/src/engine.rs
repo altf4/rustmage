@@ -211,8 +211,8 @@ const STARTING_LIFE: i128 = 20;
 use crate::capacity::{CapacityExt, CapacitySignal};
 use crate::cards::{
     ActivatedAbility, ActivationCost, ActivationGuard, ActivationOrigin, AdditionalCost,
-    AmountValue, BattlefieldFilter, CastRelation, CostTurn, CountFilter, CountZone, CounterAmounts,
-    CounterCostRequirement, CounterKind, CounterSubject, Counters, CreatureFilter,
+    AmountValue, BattlefieldFilter, CastRelation, ChoiceColor, CostTurn, CountFilter, CountZone,
+    CounterAmounts, CounterCostRequirement, CounterKind, CounterSubject, Counters, CreatureFilter,
     DamageQualification, DamageSubject, Effect, EffectChoiceKind, EmblemInfo, EntryChoiceKind,
     EntryChoiceValue, EntryCounterAmount, EntryTapped, InitialCounters, Instruction, ManaCost,
     ManaProduction, MillAmount, MilledCount, MilledDestination, MilledFilter, MilledSelectionSpec,
