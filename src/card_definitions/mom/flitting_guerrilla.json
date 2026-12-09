@@ -4,7 +4,7 @@
   "oracle_id": "24dbddad-998b-4755-b356-4c8aca3592b1",
   "facts_sha256": "e0479389d07b98e7d79f31237995f6d3a10d1773affc1d93d3c9b792dec99d73",
   "physical_metadata_sha256": "01387a3c2d9844cd41840c249331ac9c57602ffd92e6967d1666a00fd3e69ece",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlittingGuerrilla.java",
   "java_sha256": "aad37cf9e087577ac810fd548e91a3f7ae01780bb261a899b7bf319c8d1b687d",

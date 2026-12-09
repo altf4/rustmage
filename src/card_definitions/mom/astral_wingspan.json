@@ -4,7 +4,7 @@
   "oracle_id": "a054b6ed-f6ca-4436-a433-89771ffdd2d6",
   "facts_sha256": "fc39d9417e7f84b7e5abbc29961cf556b78c2df233775c99281e2c3e6482d184",
   "physical_metadata_sha256": "a0127c0f7daf5fc591e9195a7298b9f1839cd72c9151b7830f5135d942f76d50",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AstralWingspan.java",
   "java_sha256": "3e54be819a9485fbd12d03109e1cd416350f669906cc169f7376d6fbe68fce6d",

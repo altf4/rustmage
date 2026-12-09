@@ -4,7 +4,7 @@
   "oracle_id": "80d918b2-3a28-49ad-a485-496658bd7ac3",
   "facts_sha256": "1b0acaaa2096a829d9ce930b52ed5420e63895e461ed9944625bc5c176102fc3",
   "physical_metadata_sha256": "dbf97b9fe3d44e3da35212d504121735bf4756429672b983c0de7c38441832e5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RankleAndTorbran.java",
   "java_sha256": "d3a550f8ee3ff81936d4dc1e2670f7a923dc68a0f49c5e9167ecc277ccdeca15",

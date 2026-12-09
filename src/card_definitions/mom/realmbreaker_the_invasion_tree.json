@@ -4,7 +4,7 @@
   "oracle_id": "77398866-eebb-4091-b566-7726f8194a59",
   "facts_sha256": "9e9e01168f4eb48137b1d7b34257c05bd0f160c396ded22c5a690375939389ce",
   "physical_metadata_sha256": "39185949020fb13f0b1ccb40fc171a07a268b3d60efc35feb0dd486e298ca3f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RealmbreakerTheInvasionTree.java",
   "java_sha256": "ab6b4aea740d1bcf26b90626579f52866c59d80e1536ca0b1d5903d20b974340",

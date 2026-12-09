@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "d237be880f29598dc9cf97a36f9eed622b005860a9e672f8da57d6cdd200b1a1",
+  "catalogue_version": "a95c38cfa2b86526a30676b675927ad9f0eee0e954cbc3a6919de90466f6495d",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5748,
+  "implemented_total": 5757,
   "token_definitions": 244,
   "emblem_definitions": 14,
   "adventure_definitions": 75,
@@ -44418,8 +44418,8 @@
     {
       "name": "Invasion of Ravnica // Guildpact Paragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_ravnica_guildpact_paragon.rs",
       "set": "mom"
     },
@@ -44538,8 +44538,8 @@
     {
       "name": "Heliod, the Radiant Dawn // Heliod, the Warped Eclipse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/heliod_the_radiant_dawn_heliod_the_warped_eclipse.rs",
       "set": "mom"
     },
@@ -44586,8 +44586,8 @@
     {
       "name": "Invasion of Theros // Ephara, Ever-Sheltering",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_theros_ephara_ever_sheltering.rs",
       "set": "mom"
     },
@@ -44786,8 +44786,8 @@
     {
       "name": "Astral Wingspan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/astral_wingspan.rs",
       "set": "mom"
     },
@@ -45218,8 +45218,8 @@
     {
       "name": "Flitting Guerrilla",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/flitting_guerrilla.rs",
       "set": "mom"
     },
@@ -46114,16 +46114,16 @@
     {
       "name": "Baral and Kari Zev",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/baral_and_kari_zev.rs",
       "set": "mom"
     },
     {
       "name": "Borborygmos and Fblthp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/borborygmos_and_fblthp.rs",
       "set": "mom"
     },
@@ -46386,8 +46386,8 @@
     {
       "name": "Rankle and Torbran",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/rankle_and_torbran.rs",
       "set": "mom"
     },
@@ -46474,8 +46474,8 @@
     {
       "name": "Realmbreaker, the Invasion Tree",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/realmbreaker_the_invasion_tree.rs",
       "set": "mom"
     },

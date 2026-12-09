@@ -4,7 +4,7 @@
   "oracle_id": "386a6fa7-db5b-4e82-bd25-fd86d910ed0c",
   "facts_sha256": "5dd450c5833e682f1c1cd00c27d15910ad5b2371c9a2c85b1ef94526ffb1c280",
   "physical_metadata_sha256": "aeba8c797a5ac55f3cd92c5a39be7064d0ceb5072156d7df960e95ba802fe5fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BaralAndKariZev.java",
   "java_sha256": "6f32e2b7abf7ec69c8bfe33e5ad387a55268d724f71a9db8107fe17af2054bd4",

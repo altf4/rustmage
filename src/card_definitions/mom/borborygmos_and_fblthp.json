@@ -4,7 +4,7 @@
   "oracle_id": "22d9eef5-0f86-4d1a-bde0-65b990d4be75",
   "facts_sha256": "6884b66b50a45836a14f04d7fdfed8d239f6cda01a6887b292115b11f6cf0d9f",
   "physical_metadata_sha256": "2284857e11517b7e37de59929098cf756e3308c9ba3d2c6407fde31db4cd0282",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BorborygmosAndFblthp.java",
   "java_sha256": "81959aef7d1e11bff1d876b71879f21bea98e2596c8006605f8faf9477c03469",
