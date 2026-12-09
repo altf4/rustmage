@@ -70,5 +70,6 @@
       "sha256": "78e567e677daf3551fd53003d63ee434074734540d8d1bb6a50c151f55c8e813"
     }
   ],
-  "official_rules_source": "https://magic.wizards.com/en/news/feature/march-of-the-machine-release-notes"
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/march-of-the-machine-release-notes",
+  "rules_tests": "tests/mom_scenarios_1_72.rs"
 }

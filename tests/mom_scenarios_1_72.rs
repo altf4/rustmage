@@ -273,3 +273,387 @@ fn moment_of_truth_commits_a_private_choice_in_each_destination_order() {
     assert_eq!(game.object_view(graveyard).zone, Zone::Graveyard);
     assert_eq!(game.state.players[player.index()].library[0], bottom);
 }
+
+fn attacker_step(game: &mut Game) {
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+}
+
+fn cast_siege(game: &mut Game, player: Player, name: &str, defense: u64) -> CardId {
+    let siege = put(game, player, name, Zone::Hand);
+    cast(game, siege, None);
+    pass_pair(game);
+    assert_eq!(game.object_view(siege).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(siege, CounterKind::Defense), defense);
+    assert_eq!(
+        game.battle_protector(game.object_ref(siege)),
+        Some(player.other())
+    );
+    siege
+}
+
+fn defeat_siege(game: &mut Game, player: Player, siege: CardId) {
+    while game.counter_count(siege, CounterKind::Defense) > 0 {
+        let strike = put(game, player, "Lightning Strike", Zone::Hand);
+        cast(game, strike, Some(Target::Card(siege)));
+        pass_pair(game);
+    }
+    assert_eq!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::SiegeDefeat
+    );
+    pass_pair(game);
+    let object = game.object_ref(siege);
+    act(
+        game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Back,
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(game, Action::FinishResolutionCasts);
+    }
+    settle(game);
+}
+
+#[test]
+fn belenon_and_dominaria_resolve_and_cast_their_defeated_faces() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let friendly = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let opponent = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+
+    let belenon = cast_siege(&mut game, player, "Invasion of Belenon", 5);
+    settle(&mut game);
+    let knights = named_token(&game, "@token/mom-knight-vigilance");
+    assert_eq!(knights.len(), 1);
+    assert_eq!(stats(&game, knights[0]), (2, 2));
+    defeat_siege(&mut game, player, belenon);
+    assert_eq!(game.object_view(belenon).name, "Belenon War Anthem");
+    assert_eq!(stats(&game, friendly), (3, 3));
+    assert_eq!(stats(&game, opponent), (2, 2));
+    assert_eq!(stats(&game, knights[0]), (3, 3));
+
+    let dominaria = cast_siege(&mut game, player, "Invasion of Dominaria", 5);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 24);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    defeat_siege(&mut game, player, dominaria);
+    assert_eq!(game.object_view(dominaria).name, "Serra Faithkeeper");
+    assert_eq!(stats(&game, dominaria), (5, 5));
+    assert!(
+        game.keywords(dominaria)
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
+}
+
+#[test]
+fn kamigawa_taps_and_stuns_an_opposing_permanent_and_its_back_draws_on_damage() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let affected = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let own = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let siege = cast_siege(&mut game, player, "Invasion of Kamigawa", 4);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(own),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(affected),
+        },
+    );
+    settle(&mut game);
+    assert!(game.object_view(affected).tapped);
+    assert_eq!(game.counter_count(affected, CounterKind::Stun), 1);
+    defeat_siege(&mut game, player, siege);
+    assert_eq!(game.object_view(siege).name, "Rooftop Saboteurs");
+    assert!(game.keywords(siege).contains(Keywords::FLYING));
+    let source = game.damage_source(siege);
+    game.apply_damage_batch(&[DamageEvent {
+        source,
+        target: Target::Player(player.other()),
+        amount: 2,
+        combat: true,
+        preventable: true,
+    }]);
+    assert!(!game.advance_replacements(false));
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn segovia_makes_two_krakens_then_grants_convoke_and_untaps_chosen_creatures() {
+    use rustmage_core::engine::convoke::ConvokeContribution;
+
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let siege = cast_siege(&mut game, player, "Invasion of Segovia", 4);
+    settle(&mut game);
+    let krakens = named_token(&game, "@token/mom-kraken-trample");
+    assert_eq!(krakens.len(), 2);
+    for &kraken in &krakens {
+        assert_eq!(stats(&game, kraken), (1, 1));
+        assert!(game.keywords(kraken).contains(Keywords::TRAMPLE));
+    }
+    defeat_siege(&mut game, player, siege);
+    assert_eq!(
+        game.object_view(siege).name,
+        "Caetus, Sea Tyrant of Segovia"
+    );
+    let draw = put(&mut game, player, "Divination", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: draw });
+    act(&mut game, Action::BeginConvoke);
+    for (card, contribution) in [
+        (krakens[0], ConvokeContribution::Blue),
+        (krakens[1], ConvokeContribution::Generic),
+    ] {
+        let object = game.object_ref(card);
+        act(
+            &mut game,
+            Action::ChooseConvoker {
+                object,
+                contribution,
+            },
+        );
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(krakens[0]).tapped && game.object_view(krakens[1]).tapped);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(krakens[0]),
+        },
+    );
+    act(&mut game, Action::FinishTargets);
+    settle(&mut game);
+    assert!(!game.object_view(krakens[0]).tapped);
+    assert!(game.object_view(krakens[1]).tapped);
+}
+
+#[test]
+fn vryn_loots_and_the_ring_copies_a_permanent_spell_as_a_token() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let discarded = put(&mut game, player, "Forest", Zone::Hand);
+    let siege = cast_siege(&mut game, player, "Invasion of Vryn", 4);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 3);
+    act(&mut game, Action::Discard { card: discarded });
+    settle(&mut game);
+    assert_eq!(game.object_view(discarded).zone, Zone::Graveyard);
+    defeat_siege(&mut game, player, siege);
+    assert_eq!(game.object_view(siege).name, "Overloaded Mage-Ring");
+
+    let permanent = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, permanent, None);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: siege,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(permanent),
+        },
+    );
+    pay(&mut game);
+    assert_eq!(game.object_view(siege).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(permanent).zone, Zone::Battlefield);
+    assert_eq!(
+        game.observe(player)
+            .objects
+            .iter()
+            .filter(|object| {
+                object.zone == Zone::Battlefield && object.name == "Bear Cub" && object.is_token()
+            })
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn phyrexian_transform_faces_use_the_correct_color_or_life_route() {
+    for (name, reverse, generic, color, mana) in [
+        (
+            "Seraph of New Capenna",
+            "Seraph of New Phyrexia",
+            4,
+            2,
+            false,
+        ),
+        (
+            "Sun-Blessed Guardian",
+            "Furnace-Blessed Conqueror",
+            5,
+            3,
+            false,
+        ),
+        ("Tarkir Duneshaper", "Burnished Dunestomper", 4, 4, true),
+        ("Captive Weird", "Compleated Conjurer", 3, 3, true),
+        (
+            "Order of the Mirror",
+            "Order of the Alabaster Host",
+            3,
+            0,
+            false,
+        ),
+    ] {
+        let player = Player::P0;
+        let mut game = scenario(player);
+        let source = put(&mut game, player, name, Zone::Battlefield);
+        let front = game.object_ref(source);
+        let top = put(&mut game, player, "Forest", Zone::Library);
+        let mut payment = [0; 6];
+        payment[5] = generic;
+        payment[color] = u32::from(mana);
+        game.state.players[player.index()].mana = payment;
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: source,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        if let Some(action) = game.legal_actions().into_iter().find(|action| {
+            matches!(action, Action::ChooseActivationCost { cost }
+                if *cost == if mana { ActivationCostRoute::Printed } else { ActivationCostRoute::PhyrexianLife })
+        }) {
+            act(&mut game, action);
+        }
+        act(&mut game, Action::PayCosts { payment });
+        settle(&mut game);
+        assert_eq!(game.object_ref(source), front);
+        assert_eq!(game.object_view(source).name, reverse);
+        assert_eq!(
+            game.state.players[player.index()].life,
+            if mana { 20 } else { 18 }
+        );
+        assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+        if name == "Captive Weird" {
+            assert_eq!(game.object_view(top).zone, Zone::Exile);
+            assert!(
+                game.legal_actions()
+                    .contains(&Action::PlayLand { card: top })
+            );
+        }
+        if name == "Tarkir Duneshaper" {
+            assert!(game.keywords(source).contains(Keywords::TRAMPLE));
+            assert_eq!(stats(&game, source), (4, 3));
+        }
+    }
+}
+
+#[test]
+fn seraphs_attack_sacrifices_another_permanent_and_order_shrinks_each_blocker() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let seraph = put(
+        &mut game,
+        player,
+        "Seraph of New Phyrexia",
+        Zone::Battlefield,
+    );
+    let artifact = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let order = put(
+        &mut game,
+        player,
+        "Order of the Alabaster Host",
+        Zone::Battlefield,
+    );
+    let blockers = [(); 2].map(|_| put(&mut game, player.other(), "Hill Giant", Zone::Battlefield));
+    attacker_step(&mut game);
+    for card in [seraph, order] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    let artifact = game.object_ref(artifact);
+    act(&mut game, Action::Sacrifice { object: artifact });
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact.card).zone, Zone::Graveyard);
+    assert!(game.keywords(seraph).contains(Keywords::FLYING));
+    assert_eq!(stats(&game, seraph), (5, 4));
+    pass_pair(&mut game);
+    for blocker in blockers {
+        act(
+            &mut game,
+            Action::Block {
+                blocker,
+                attacker: order,
+            },
+        );
+    }
+    act(&mut game, Action::FinishBlockers);
+    order_own_triggers(&mut game);
+    settle(&mut game);
+    for blocker in blockers {
+        assert_eq!(stats(&game, blocker), (2, 2));
+    }
+}
+
+#[test]
+fn furnace_copy_enters_attacking_keeps_exact_counters_and_is_sacrificed() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(
+        &mut game,
+        player,
+        "Furnace-Blessed Conqueror",
+        Zone::Battlefield,
+    );
+    game.add_counter(source, CounterKind::PlusOne, 2);
+    attacker_step(&mut game);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    if let Some(action) = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::ChooseEntryAttackingDefender { .. }))
+    {
+        act(&mut game, action);
+    }
+    settle(&mut game);
+    let token = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| {
+            object.zone == Zone::Battlefield
+                && object.is_token()
+                && object.name == "Furnace-Blessed Conqueror"
+        })
+        .unwrap();
+    assert!(token.tapped);
+    assert!(
+        game.state
+            .attackers
+            .iter()
+            .any(|attacker| attacker.card == token.id)
+    );
+    assert_eq!(game.counter_count(token.id, CounterKind::PlusOne), 2);
+    assert_eq!(stats(&game, token.id), (5, 5));
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_ne!(game.object_view(token.id).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+}
