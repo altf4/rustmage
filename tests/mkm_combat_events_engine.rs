@@ -3,6 +3,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
+use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
 const BLOCKED_OBSERVER: CardRules = CardRules {
@@ -71,6 +72,195 @@ fn pass_pair(game: &mut Game) {
 fn start_attackers(game: &mut Game) {
     game.state.step = Step::Attackers;
     game.state.pending = Pending::Attackers;
+}
+
+#[test]
+fn attack_companion_requires_another_declared_creature_token() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfAttacksWithCreatureToken,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::PlusOne,
+                amount: 1,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let token = Card::from_catalogue_id(5329);
+    let _rules = fixture_rules::activate(&[(token, &OBSERVER), (Card::GrizzlyBears, &OBSERVER)]);
+    let player = Player::P0;
+    for (source_is_token, other_is_token, other_declares) in [
+        (true, false, true),
+        (true, true, false),
+        (true, true, true),
+        (false, true, true),
+    ] {
+        let mut game = scenario(player);
+        let source = spawn(
+            &mut game,
+            player,
+            if source_is_token {
+                token
+            } else {
+                Card::GrizzlyBears
+            },
+            Zone::Battlefield,
+        );
+        let other = spawn(
+            &mut game,
+            player,
+            if other_is_token {
+                token
+            } else {
+                Card::HillGiant
+            },
+            Zone::Battlefield,
+        );
+        let siege = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+        game.add_counter(siege, CounterKind::Defense, 6);
+        let defender = game.object_ref(siege);
+        game.set_battle_protector(defender, player.other());
+
+        start_attackers(&mut game);
+        if !other_declares {
+            game.state.attackers.push(AttackDeclaration {
+                card: other,
+                defender: Some(CombatDefender::Battle(defender)),
+                blocked: false,
+            });
+        }
+        act(&mut game, Action::Attack { card: source });
+        if other_declares {
+            act(
+                &mut game,
+                Action::AttackBattle {
+                    card: other,
+                    defender,
+                },
+            );
+        }
+        act(&mut game, Action::FinishAttackers);
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(source, CounterKind::PlusOne),
+            u64::from(other_is_token && other_declares)
+        );
+        assert_eq!(
+            game.counter_count(other, CounterKind::PlusOne),
+            u64::from(source_is_token && other_is_token && other_declares)
+        );
+    }
+}
+
+#[test]
+fn attack_bearer_counters_use_live_or_last_known_types_after_attachment_changes() {
+    const EQUIPMENT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::EquippedAttacks,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::PutCountersOnAttackBearerAndSharedCreatureTypes {
+                    kind: CounterKind::PlusOne,
+                    amount: 1,
+                },
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Swiftfoot Boots"), &EQUIPMENT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let equipment = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+    let bearer = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let elf = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let giant = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let opponent = put(
+        &mut game,
+        player.other(),
+        "Llanowar Elves",
+        Zone::Battlefield,
+    );
+    let equipment = game.object_ref(equipment);
+    let bearer = game.object_ref(bearer);
+    assert!(game.attach_equipment(equipment, bearer));
+
+    let mut entered_attacking = game.clone();
+    start_attackers(&mut entered_attacking);
+    entered_attacking.state.attackers.push(AttackDeclaration {
+        card: bearer.card,
+        defender: Some(CombatDefender::Player(player.other())),
+        blocked: false,
+    });
+    act(&mut entered_attacking, Action::Attack { card: elf });
+    act(&mut entered_attacking, Action::FinishAttackers);
+    assert!(entered_attacking.state.stack.is_empty());
+
+    start_attackers(&mut game);
+    act(&mut game, Action::Attack { card: bearer.card });
+    let checkpoint = game.snapshot();
+    let revision = game.revision();
+    let finish = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::FinishAttackers)
+        .unwrap();
+    let mut indexed = game.clone();
+    act(&mut game, Action::FinishAttackers);
+    indexed.apply_index(player, revision, finish).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, Action::FinishAttackers);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    let trigger = game.state.stack.last().unwrap();
+    assert!(trigger.targets.is_empty());
+    assert_eq!(trigger.event_object.as_ref().unwrap().object, bearer);
+
+    for (types, remove_equipment, move_bearer, expected) in [
+        (None, false, false, [1, 1, 0]),
+        (Some(&["Giant"][..]), true, false, [1, 0, 1]),
+        (Some(&["Giant"][..]), false, true, [0, 0, 1]),
+        (Some(&[][..]), false, false, [1, 0, 0]),
+    ] {
+        let mut branch = game.clone();
+        assert!(branch.attach_equipment(equipment, branch.object_ref(giant)));
+        if let Some(types) = types {
+            branch.change_object_form(
+                bearer,
+                AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(types),
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                AnimationTypeMode::PreserveCardTypes,
+            );
+        }
+        if remove_equipment {
+            branch.move_object(equipment.card, Zone::Exile);
+            branch.change_controller(bearer, player.other());
+        }
+        if move_bearer {
+            branch.move_object(bearer.card, Zone::Exile);
+            branch.move_object(bearer.card, Zone::Battlefield);
+            assert_ne!(branch.object_ref(bearer.card), bearer);
+        }
+        settle(&mut branch);
+        assert_eq!(
+            [bearer.card, elf, giant].map(|card| branch.counter_count(card, CounterKind::PlusOne)),
+            expected
+        );
+        assert_eq!(branch.counter_count(opponent, CounterKind::PlusOne), 0);
+    }
 }
 
 #[test]

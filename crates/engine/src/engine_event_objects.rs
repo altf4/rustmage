@@ -873,6 +873,57 @@ impl Game {
             });
     }
 
+    pub(super) fn put_counters_on_attack_bearer_and_shared_creature_types(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+        amount: u64,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let Some(event) = item.event_object.as_ref() else {
+            return;
+        };
+        let EventObjectFacts::DamageActor(saved) = event.facts else {
+            return;
+        };
+        let query = self.characteristic_query();
+        let bearer = event.object;
+        // The attack identifies the bearer. CR 608.2h supplies its last known
+        // types if this exact object left before the ability resolved.
+        let types = if self.on_battlefield(bearer.card) && self.object_ref(bearer.card) == bearer {
+            query
+                .subtypes(bearer.card)
+                .creature_type_set(query.definition(bearer.card))
+        } else {
+            saved
+                .facts
+                .granted_subtypes
+                .creature_type_set(saved.facts.card)
+        };
+        let changes = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, permanent)| {
+                if permanent.zone != Zone::Battlefield {
+                    return None;
+                }
+                let id = id as CardId;
+                let recipient = self.object_ref(id);
+                (recipient == bearer
+                    || (!types.is_empty()
+                        && permanent.controller == item.controller
+                        && query.kinds(id) & 1 != 0
+                        && types.intersects(
+                            query.subtypes(id).creature_type_set(query.definition(id)),
+                        )))
+                .then(|| (recipient, Counters::of(kind, amount)))
+            })
+            .collect();
+        self.effect_counters(changes, replacements::ResumeMode::Program);
+    }
+
     pub(super) fn attached_creature_power_damage(&mut self, item: &SpellView) {
         let Some(aura) = item.source else {
             return;

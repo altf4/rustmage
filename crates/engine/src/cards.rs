@@ -4243,6 +4243,11 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u64,
     },
+    /// Put counters on the attacking attachment recipient and creatures you control sharing a type with it.
+    PutCountersOnAttackBearerAndSharedCreatureTypes {
+        kind: CounterKind,
+        amount: u64,
+    },
     /// Skip if a face-down permanent entered under your control or you turned one face up this turn.
     SkipIfFaceDownEntryOrTurnUp(usize),
     /// When this exact target dies this turn, its controller's spell manifests dread.
@@ -8814,6 +8819,8 @@ pub enum TriggerCondition {
     /// Declaration-time condition; not a resolution-time intervening if.
     SelfAttacksAlone,
     SelfAttacksWithOthers,
+    /// This creature and at least one distinct creature token were declared as attackers.
+    SelfAttacksWithCreatureToken,
     /// A completed declaration with exactly one controlled creature, whether this source attacked or not.
     ControlledCreatureAttacksAlone,
     /// One trigger per controlled declared attacker or actual attacking entrant.

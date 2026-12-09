@@ -1337,6 +1337,7 @@ impl Game {
                     | TriggerCondition::SelfFirstAttack
                     | TriggerCondition::SelfAttacksAlone
                     | TriggerCondition::SelfAttacksWithOthers
+                    | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::DelayedCreatureAttacksAlone
@@ -3032,7 +3033,7 @@ impl Game {
         declared: &[AttackDeclaration],
         power_event: turn_facts::AttackPowerEvent,
     ) {
-        self.attachment_attack_triggers(actor, alone);
+        self.attachment_combat_triggers(actor, alone, Some(declared));
         self.temporary_attack_triggers(actor, declared);
         self.defender_attack_group_triggers(actor, declared);
         self.crewed_vehicle_attack_triggers(declared);
@@ -3793,18 +3794,16 @@ impl Game {
 
     /// Reuse the live attachment index once per completed declaration. No arena scan
     /// or mutable granted-ability graph; every queued packet owns its provenance.
-    fn attachment_attack_triggers(&mut self, actor: Player, alone: Option<ObjectRef>) {
-        self.attachment_combat_triggers(actor, alone, false);
-    }
     pub(super) fn attachment_block_triggers(&mut self, actor: Player) {
-        self.attachment_combat_triggers(actor, None, true);
+        self.attachment_combat_triggers(actor, None, None);
     }
     fn attachment_combat_triggers(
         &mut self,
         actor: Player,
         alone: Option<ObjectRef>,
-        blocking: bool,
+        declared_attacks: Option<&[AttackDeclaration]>,
     ) {
+        let blocking = declared_attacks.is_none();
         let grants: Vec<_> = self
             .state
             .attachment_sources
@@ -3816,14 +3815,10 @@ impl Game {
                     || !self.on_battlefield(recipient.card)
                     || self.object_ref(recipient.card) != recipient
                     || self.state.objects[recipient.card as usize].controller != actor
-                    || if blocking {
-                        !self.state.blocking.contains(&recipient.card)
+                    || if let Some(declared) = declared_attacks {
+                        !declared.iter().any(|attack| attack.card == recipient.card)
                     } else {
-                        !self
-                            .state
-                            .attackers
-                            .iter()
-                            .any(|a| a.card == recipient.card)
+                        !self.state.blocking.contains(&recipient.card)
                     }
                 {
                     return None;
@@ -3868,8 +3863,15 @@ impl Game {
                 };
                 if blocking {
                     self.queue_trigger_from(&source, index, Some(event));
-                } else {
-                    self.queue_attack_trigger_from(&source, index, Some(event));
+                } else if self.queue_attack_trigger_from(&source, index, Some(event))
+                    && ability.program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::PutCountersOnAttackBearerAndSharedCreatureTypes { .. }
+                        )
+                    })
+                {
+                    self.bind_trigger_damage_actor(recipient);
                 }
             }
         }
@@ -3916,6 +3918,7 @@ impl Game {
         source: &ObjectView,
         defender: Option<CombatDefender>,
         declared_count: usize,
+        declared_creature_tokens: usize,
         first_attack: bool,
     ) {
         let borrowed_decayed = source
@@ -3976,6 +3979,9 @@ impl Game {
                 }
                 TriggerCondition::SelfAttacksAlone => declared_count == 1,
                 TriggerCondition::SelfAttacksWithOthers => declared_count > 1,
+                TriggerCondition::SelfAttacksWithCreatureToken => {
+                    declared_creature_tokens > usize::from(source.is_token())
+                }
                 TriggerCondition::SelfAttacksWhileSaddled
                 | TriggerCondition::SelfEntersOrAttacksWhileSaddled => source.saddled,
                 _ => false,
@@ -6239,6 +6245,11 @@ impl Game {
                             replacements::ResumeMode::Program,
                         );
                     }
+                }
+                Instruction::PutCountersOnAttackBearerAndSharedCreatureTypes { kind, amount } => {
+                    self.put_counters_on_attack_bearer_and_shared_creature_types(
+                        &item, kind, amount,
+                    );
                 }
                 Instruction::SkipIfFaceDownEntryOrTurnUp(skip) => {
                     if self.state.players[item.controller.index()]

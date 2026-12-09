@@ -12256,11 +12256,18 @@ impl Game {
             .map(|a| a.card)
             .collect();
         let declared_count = self.state.selected_attackers.len();
+        let declared_creature_tokens = self
+            .state
+            .selected_attackers
+            .iter()
+            .filter(|attack| self.state.objects[attack.card as usize].is_token())
+            .count();
         self.commit_attackers_with(actor, pre_tapped, |game, attack| {
             game.attack_triggers_for_declaration(
                 &game.object_view(attack.card),
                 attack.defender,
                 declared_count,
+                declared_creature_tokens,
                 first_attacks.contains(&attack.card),
             );
         });
