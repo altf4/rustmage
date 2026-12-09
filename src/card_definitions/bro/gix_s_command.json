@@ -4,7 +4,7 @@
   "oracle_id": "9270eb03-4600-40cc-83a5-ea987d5d4978",
   "facts_sha256": "340e2a0354e59803aa82b2866186325cefa3dbdb3fd3176d006c8bf5b7ea4231",
   "physical_metadata_sha256": "6a16860e1b7a4f93cf1e1831421b738097f8e0e7a42153593829998f1eb71701",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GixsCommand.java",
   "java_sha256": "07ea3328dc5111d9233c8ef16de368b216b72e2d16f049d6d0c53b6f60d0398e",
@@ -143,5 +143,6 @@
     "uri": "https://scryfall.com/card/bro/97/gixs-command",
     "card_api": "https://api.scryfall.com/cards/9606de75-c25f-411b-a271-258ac5a60987",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_modes.rs"
 }

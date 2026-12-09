@@ -4,7 +4,7 @@
   "oracle_id": "25434ea3-bcfa-4dae-a16e-10ab87ce32af",
   "facts_sha256": "2a2b360f23ce916ba02f868da9e5bd1907d3aa44ff5baae0312b31647fc239ce",
   "physical_metadata_sha256": "ad0aae7a12830c3c2162d2b9f18ccb9602f0b1289b1ab564afe8240d76546212",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishrasCommand.java",
   "java_sha256": "35b904dc8296f2980f7b0e8185a5e201ddd37935538794381c1db8f1f2d379c9",
@@ -118,5 +118,6 @@
     "uri": "https://scryfall.com/card/bro/141/mishras-command",
     "card_api": "https://api.scryfall.com/cards/f4d2e518-30c6-480c-aaf4-b7596c9479e4",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_modes.rs"
 }

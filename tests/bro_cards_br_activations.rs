@@ -112,7 +112,7 @@ fn acrobat_can_decline_or_sacrifice_another_permanent_for_flying() {
     g.state.pending = Pending::Attackers;
     act(&mut g, Action::Attack { card: id });
     act(&mut g, Action::FinishAttackers);
-    let no = Action::ChooseOptional { accept: false };
+    let no = Action::DeclineEffectPayment;
     reach(&mut g, &no);
     let mut decline = g.clone();
     act(&mut decline, no);
@@ -255,7 +255,10 @@ fn animist_targets_only_a_controlled_noncreature_artifact_and_sprite_survives_a_
     finish(&mut g, None);
     settle(&mut g);
     assert_eq!(stats(&g, sprite), (4, 4));
-    assert!(!g.can_block_pair(ginger, sprite));
+    let opposing_ginger = put(&mut g, p.other(), "Gingerbrute", Zone::Battlefield);
+    let blocker = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    assert!(g.can_block_pair(blocker, sprite));
+    assert!(!g.can_block_pair(opposing_ginger, sprite));
     let giant = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
     let fight = put(&mut g, p, "Epic Confrontation", Zone::Hand);
     announce(&mut g, fight, &[Target::Card(sprite), Target::Card(giant)]);

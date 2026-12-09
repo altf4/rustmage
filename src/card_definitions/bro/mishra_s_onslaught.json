@@ -4,7 +4,7 @@
   "oracle_id": "3684edb5-bbf1-4ed7-b5b7-f24b452dbd64",
   "facts_sha256": "b10e7a77d11863997b3e3d0f9b20b08bff52e02911a9d0da068c911e63b58c28",
   "physical_metadata_sha256": "f8b65230ee4bb41bd6297b3ae2e0385bf8941050a599e143290461ad4b13cd62",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishrasOnslaught.java",
   "java_sha256": "1bcb85f64eedaefc0282d76221d596db2b34e6de652c40eb9ff5aedcb7b62a85",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/143/mishras-onslaught",
     "card_api": "https://api.scryfall.com/cards/eda82e38-c1d4-4019-8f79-f91602d941b0",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_modes.rs"
 }

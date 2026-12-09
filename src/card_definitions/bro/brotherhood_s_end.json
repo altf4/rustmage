@@ -4,7 +4,7 @@
   "oracle_id": "fe7bf8ca-88ae-4c6d-8d71-ef170a87c0d0",
   "facts_sha256": "5ef688879b64a453d87a2a05600ebb3dc67ae751c54276564182774ee51fecec",
   "physical_metadata_sha256": "e48ce65c41eedcf8e7c3c36421c2431d30c1e33b1c6f2174ebc4f4fcd55d4582",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrotherhoodsEnd.java",
   "java_sha256": "876f25d635e2c8f801aeb738820864c7ff1504f98dfb1635fbcd8013bf3c5f20",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/128/brotherhoods-end",
     "card_api": "https://api.scryfall.com/cards/50f7666d-0d60-4fe5-b144-286d4e47b704",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_modes.rs"
 }

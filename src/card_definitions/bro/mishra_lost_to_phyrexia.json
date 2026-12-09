@@ -4,7 +4,7 @@
   "oracle_id": "3989308a-4c0f-493a-b38f-cb4f5019dfe7",
   "facts_sha256": "4a63c1808e9f24ff659303158af1243209d69f037ac0af6e5e3f04335661fde1",
   "physical_metadata_sha256": "a130021efbb9cccac358f0e2fcb95c2e2fb2cef42deacf0da3099eff9c74f8f8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishraLostToPhyrexia.java",
   "java_sha256": "331975178ef6196b5222e734aafafca553351c673f9c21a51676f774b284cfa1",
@@ -143,5 +143,6 @@
     "uri": "https://scryfall.com/card/bro/163b/mishra-lost-to-phyrexia",
     "card_api": "https://api.scryfall.com/cards/0220c1e9-07bc-44f0-b39e-ca345ec4ea28",
     "type_line": "Legendary Artifact Creature — Phyrexian Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_modes.rs"
 }

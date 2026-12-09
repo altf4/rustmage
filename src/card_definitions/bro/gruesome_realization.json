@@ -4,7 +4,7 @@
   "oracle_id": "c24e34e7-0ac6-451a-b73b-31c7f96d123f",
   "facts_sha256": "d417ce45e931813755ae664afd631743ac7b60be697d13f73e75459815276e9c",
   "physical_metadata_sha256": "50792695ce5bd604ce023d2795a6ddfaae818f7f81dd123a86a840b79f431937",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GruesomeRealization.java",
   "java_sha256": "5fc93a15ea31802a50c2be8c97282a33de701af595d2b19eaec10500cc679056",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/103/gruesome-realization",
     "card_api": "https://api.scryfall.com/cards/21cd0ece-a267-42ab-b95a-6e7931bd837a",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_modes.rs"
 }

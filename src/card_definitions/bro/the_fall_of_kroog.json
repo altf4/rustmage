@@ -4,7 +4,7 @@
   "oracle_id": "bfd8d447-7253-40d0-a153-78e9700045d7",
   "facts_sha256": "c4ae2e5937fbbd3e5d232a43ede801932973d697ae041d97b5eb64f75995e48a",
   "physical_metadata_sha256": "87fe26fdf45086b301740a2693276c224bbda8dfe85b51231777e4af1e174671",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheFallOfKroog.java",
   "java_sha256": "f9ae5dd3d500f003659386c8f7d386273164d1ed04e85406e0ade1f1a655b021",
@@ -93,5 +93,6 @@
     "uri": "https://scryfall.com/card/bro/133/the-fall-of-kroog",
     "card_api": "https://api.scryfall.com/cards/f454583d-d227-4fc8-842e-128e025880e4",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_modes.rs"
 }
