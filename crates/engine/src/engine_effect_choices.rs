@@ -441,6 +441,7 @@ impl Game {
             owner,
             name,
             maximum,
+            ..
         } = choice.kind.payment_kind()
         {
             return choice.selected[player.index()].len() < usize::from(maximum)
@@ -3886,7 +3887,12 @@ impl Game {
         )
     }
 
-    pub(super) fn start_named_card_search(&mut self, item: &SpellView, maximum: u16) -> bool {
+    pub(super) fn start_named_card_search(
+        &mut self,
+        item: &SpellView,
+        maximum: u16,
+        draw_for_hand: bool,
+    ) -> bool {
         let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
         };
@@ -3903,6 +3909,7 @@ impl Game {
                 owner,
                 name,
                 maximum,
+                draw_for_hand,
             },
             PlayerSet::Controller,
             evidence::cost(0).filter,
@@ -3925,7 +3932,11 @@ impl Game {
             .unwrap();
         let (owner, draws_for_hand) = match choice.kind.payment_kind() {
             EffectChoiceKind::CoverUpSearch { owner, .. } => (owner, true),
-            EffectChoiceKind::NamedSearch { owner, .. } => (owner, false),
+            EffectChoiceKind::NamedSearch {
+                owner,
+                draw_for_hand,
+                ..
+            } => (owner, draw_for_hand),
             _ => unreachable!(),
         };
         let player = self.state.resolving.as_ref().unwrap().item.controller;

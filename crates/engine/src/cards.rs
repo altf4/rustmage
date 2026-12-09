@@ -1914,6 +1914,8 @@ pub enum EffectChoiceKind {
         owner: Player,
         name: crate::CardName,
         maximum: u16,
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        draw_for_hand: bool,
     },
     CoverUpSearch {
         owner: Player,
@@ -3164,6 +3166,10 @@ pub enum Instruction {
         nonland: bool,
     },
     ExileTargetNamedCards {
+        maximum: u16,
+    },
+    /// Same bounded private search; the searched player draws for actual exiles from their hand.
+    ExileTargetNamedCardsAndReplaceHand {
         maximum: u16,
     },
     /// Exile the exact target, then search its controller's zones by its prior rules name.

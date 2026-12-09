@@ -5136,8 +5136,13 @@ impl Game {
                     };
                     return;
                 }
-                Instruction::ExileTargetNamedCards { maximum } => {
-                    if self.start_named_card_search(&item, maximum) {
+                Instruction::ExileTargetNamedCards { maximum }
+                | Instruction::ExileTargetNamedCardsAndReplaceHand { maximum } => {
+                    let draw_for_hand = matches!(
+                        instruction,
+                        Instruction::ExileTargetNamedCardsAndReplaceHand { .. }
+                    );
+                    if self.start_named_card_search(&item, maximum, draw_for_hand) {
                         return;
                     }
                 }
