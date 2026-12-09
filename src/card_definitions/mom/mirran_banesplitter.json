@@ -4,7 +4,7 @@
   "oracle_id": "aeaf3ce8-6bdf-4a90-8b81-cdbce0f3bb12",
   "facts_sha256": "6ba56e32a52842975232a5852aa4ddf958f7faef752be21890518fad7fe92363",
   "physical_metadata_sha256": "4a82f6c544f34bb2b0b455698343b2ecb317426e5c57bf6e5d2348c31bf9b6a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MirranBanesplitter.java",
   "java_sha256": "18a89bddb986e3d3c156ebbd5088523203e99148efb28913c11111f8096db576",

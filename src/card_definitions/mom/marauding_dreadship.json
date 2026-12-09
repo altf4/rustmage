@@ -4,7 +4,7 @@
   "oracle_id": "12172602-89db-4c8b-b752-4f8380896589",
   "facts_sha256": "78968d88a3cd1c6480af65d2417c6002c35b8dab9ba54cd3cb713f01c041c931",
   "physical_metadata_sha256": "861d1c6a08d5dfa73e0180b083c9f3dbcc200456b540e8a1e8c0979fbb3c9d88",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaraudingDreadship.java",
   "java_sha256": "273d74d0507611b263e0205032b3355fe9f409f33df7f2fe2ba13a3da28f539c",

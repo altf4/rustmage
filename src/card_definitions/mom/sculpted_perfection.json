@@ -4,7 +4,7 @@
   "oracle_id": "90fa1303-ad1c-46da-a4d6-4b29ea49b7ca",
   "facts_sha256": "6f1dbc171a9ea61f33a5d55c86597e7465a7cb2dd0dddcee492cad6e38e36cac",
   "physical_metadata_sha256": "5693f98ed9328b24c70cb3fa4a552e669c5b6ae12213df67b99385704355935b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SculptedPerfection.java",
   "java_sha256": "12353d6dda2be90925cc7907f3f60a0763c7a3550aa27dd541e26ef936c59677",

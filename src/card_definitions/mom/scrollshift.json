@@ -3,7 +3,7 @@
   "catalogue_id": 6114,
   "oracle_id": "9f762b9f-7525-4ff8-bc1d-fbab66fd4013",
   "facts_sha256": "2bcc86b26f4a2806b32d5459149b9a77eef192ef4b648fdc3caa788beecbcbb0",
-  "physical_metadata_sha256": "856369130b4e263cc614b445d64230137affe54f0adf9ba17d2e74e3d5cbe3fa",
+  "physical_metadata_sha256": "6e683d7305292de2b437cbe15b30e53fdf190dbf5aa453a20f7fa9eec8a3a65d",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/Scrollshift.java",

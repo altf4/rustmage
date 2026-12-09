@@ -4,7 +4,7 @@
   "oracle_id": "d8d5d0a4-9a56-404c-b459-a37dc5ae6bc1",
   "facts_sha256": "f0e39f744b09e9d566e2792eebce351a4171a30e4d38569eb89672b14884593e",
   "physical_metadata_sha256": "941b312bddfff805b87bca3a4a2221aa63c4d0d962fe7771d64b3b3d5af9ea35",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BotanicalBrawler.java",
   "java_sha256": "894e870fa01ca6ae97e0707647b4153fc157bb4bfd914a634ffc70464a433c67",

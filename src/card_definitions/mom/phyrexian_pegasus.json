@@ -4,7 +4,7 @@
   "oracle_id": "30236ff8-f6d5-462d-9a2f-846b2d8a1ca6",
   "facts_sha256": "4ddb15930ab32248087b9816e018a2596703c5c3dcf12d320194d24af9aa0753",
   "physical_metadata_sha256": "79d5b2933834122c594706b645066d0599647e743ec7aa59e233f6501ec878ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianPegasus.java",
   "java_sha256": "eceb7a36b09554f0bc60b50571f7ac240197bf9ac91e8f3383e192be6e91ad35",

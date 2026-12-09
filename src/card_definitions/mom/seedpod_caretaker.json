@@ -4,7 +4,7 @@
   "oracle_id": "257fbe05-b2cb-493c-a116-49f9000b2384",
   "facts_sha256": "5ec2935fc7bb9baf53e5fcb4f72262301a5cb604e4d89fbc3a6b31193ce7622e",
   "physical_metadata_sha256": "8713984164d892a3846e3d49e8280c26e51ae742ba365940f725f1894a11b214",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeedpodCaretaker.java",
   "java_sha256": "6880122c6cc690286eeac9d722aca2d157f88137aa8bbeac8e1cac1cc8829f4d",

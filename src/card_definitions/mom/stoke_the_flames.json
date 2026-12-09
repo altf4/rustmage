@@ -3,7 +3,7 @@
   "catalogue_id": 6243,
   "oracle_id": "2249001c-08d5-4c0a-86f8-d97519a39f37",
   "facts_sha256": "53d4ac9397687b09ce817a66dac40bf758c2ee99047ca7148b0705a7f57021d2",
-  "physical_metadata_sha256": "73bba574bb7ae5b91ebc8ff223e1e0756ca5529f8f0fc2a6b3f56cd63edf4d57",
+  "physical_metadata_sha256": "488057e143a47a027886924958dd3449e801b886a22ef445aa7430d8199082c1",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StokeTheFlames.java",

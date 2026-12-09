@@ -4,7 +4,7 @@
   "oracle_id": "39867856-c1f3-442a-abe9-53f8f73777d0",
   "facts_sha256": "6d4ea523eac82f16149738e57ff99282f3ce68ef24e0b4571b20d019529ac76a",
   "physical_metadata_sha256": "3c36f947906feeb9a0d0a7f831a19b09cf8786f34b2deeca02aeca1dac7512b3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JoyfulStormsculptor.java",
   "java_sha256": "f1b85d8358555026e429c938c1e8fcaac761826da322166e7d91405b92b8aaa2",

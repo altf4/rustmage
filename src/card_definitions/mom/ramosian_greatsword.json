@@ -4,7 +4,7 @@
   "oracle_id": "8c53a177-c8c8-4b9f-a221-f205da67daa5",
   "facts_sha256": "f441408dd65149fd77b07ea48396e4d2b4ddffa42cfde6a19b337a8f339a304c",
   "physical_metadata_sha256": "789ba060779e921f7b68f2b40e5437a2a00d3dde45f44ece30ec89b2fd935a57",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RamosianGreatsword.java",
   "java_sha256": "3d058c0b73facb7a9ce91a34f59cd128da9dc5c2c9166a47c50a03110e63ae54",

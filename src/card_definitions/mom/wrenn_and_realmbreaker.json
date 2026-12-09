@@ -4,7 +4,7 @@
   "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1",
   "facts_sha256": "12b0227054d7647f9187b522ec80e4cd7251b682aaad9b7d9f033f5c71e83419",
   "physical_metadata_sha256": "2e66b5f056a2117b292d4e09a9cb289512f6c3b192e78ae259321f533ad043d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WrennAndRealmbreaker.java",
   "java_sha256": "0a3b42524ae38e73a51a0b6216a761706791d37bf5a948862cd532a0d885131d",

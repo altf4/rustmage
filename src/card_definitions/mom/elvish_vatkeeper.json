@@ -4,7 +4,7 @@
   "oracle_id": "b881d61c-d7cf-49af-bed7-3bc657ea1208",
   "facts_sha256": "2133af01a9f60d4fb9107ce7bf9bfdc4578eb5b71a0025186a649069709374d6",
   "physical_metadata_sha256": "95dd48d363cbc20086e90194661f25fd54236c463235bec5b3ac7446cf767b87",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElvishVatkeeper.java",
   "java_sha256": "a2a69056ee1c192a8a4e07cf16d4dd1165ae0bc6603939405cf4e7c8a389a4f8",

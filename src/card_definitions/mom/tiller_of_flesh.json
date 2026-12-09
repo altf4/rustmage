@@ -4,7 +4,7 @@
   "oracle_id": "b6d2f392-5637-49ec-b6cb-603edd89e788",
   "facts_sha256": "49e631e3b60524e122d0724d1e61eaf24677b4f5571c2559cad2f553ce82a0d2",
   "physical_metadata_sha256": "0979ca7e9fb9549324cc3d78a450d0dc27efa970a248c822c3ff9a65f1de3fcc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TillerOfFlesh.java",
   "java_sha256": "5b7cbe8aa1f9ab1ee48a1b25fe26eb72d7447288e1fe1657a612001b6a23d84f",

@@ -4,7 +4,7 @@
   "oracle_id": "07b4f5b5-47ef-43a5-af71-51693d775d4b",
   "facts_sha256": "f0d476cc960b159405e099de6cc6ba2b2e6924cd2ed94ff83c2ce5bd7659fe2d",
   "physical_metadata_sha256": "74372e546c5c84d445c4e994ee66e3e070d5bb1a3e3ad61613130ed060b39261",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MutagenConnoisseur.java",
   "java_sha256": "a74c7155eb747a8e98d10f7ab2cc7baa9165dbfb4b30ee05f44ccf4259893eab",

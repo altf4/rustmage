@@ -3,7 +3,7 @@
   "catalogue_id": 6181,
   "oracle_id": "63a85361-56bc-4209-aea8-b49319bc7b92",
   "facts_sha256": "c7c79f611f96cd7625acf6fad046a6451538c9a9d7b4055ce3da68a87f727a13",
-  "physical_metadata_sha256": "731eee6463357269ee3501ef0d300902e313bbe1f2ba87df44c4ddd2d177f229",
+  "physical_metadata_sha256": "405115ae1d98d33c41f011ea725b72ace9f7c0c8588e64d4dd5178c86e9f1cd9",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FinalFlourish.java",

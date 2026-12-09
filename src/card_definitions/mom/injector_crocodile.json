@@ -4,7 +4,7 @@
   "oracle_id": "619c7d51-51d1-4467-a58b-4f275ff9df0f",
   "facts_sha256": "b0494a9cee1682ffc2e87fe39ab688ea10bcfce93972e4fd77e425845793bbd9",
   "physical_metadata_sha256": "c0cddf7c1f22fb5294d49cb157a95bf3d31a730356147e9b719b687eb16a9507",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InjectorCrocodile.java",
   "java_sha256": "34ec625de739424a0c3f73179d47974c4b3ec22d565ced040e51a5e0aee1c589",

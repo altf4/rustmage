@@ -4,7 +4,7 @@
   "oracle_id": "7abc2a1b-b758-480b-9415-f8f5369ab52f",
   "facts_sha256": "8f351b7a2530979318d91df0725ca846d0ba99dfd5ca4105d1d028915ad45979",
   "physical_metadata_sha256": "5bf6e5fee0f782f75b41cfae2d3ba6000dde64b95e17f901bfe044d352e25418",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DranaAndLinvala.java",
   "java_sha256": "b066fa4015bf99968aa77f34812bc850671a8331682e7d05f933da6fed00e46d",

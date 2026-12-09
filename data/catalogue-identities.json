@@ -210709,7 +210709,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -210797,7 +210797,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -210944,7 +210944,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -211216,7 +211216,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -211728,7 +211728,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -211914,7 +211914,7 @@
         "Incubate",
         "Transform"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -211944,7 +211944,7 @@
         "Incubate",
         "Transform"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -211971,7 +211971,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -212133,7 +212133,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -212163,7 +212163,7 @@
         "Incubate",
         "Transform"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -212269,7 +212269,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -212329,7 +212329,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -212419,7 +212419,7 @@
       "oracle_keywords": [
         "Surveil"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -212478,7 +212478,7 @@
         "Incubate",
         "Transform"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -212837,7 +212837,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -212864,7 +212864,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -213159,7 +213159,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -213328,7 +213328,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -213357,7 +213357,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -213445,7 +213445,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -213709,7 +213709,7 @@
       "oracle_keywords": [
         "Mill"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -213738,7 +213738,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -213827,7 +213827,7 @@
       "oracle_keywords": [
         "Treasure"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -213967,7 +213967,7 @@
       "oracle_keywords": [
         "Kicker"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -214055,7 +214055,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -214431,7 +214431,7 @@
         "Incubate",
         "Transform"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -214458,7 +214458,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -214592,7 +214592,7 @@
         "Surveil",
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -214619,7 +214619,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -214758,7 +214758,7 @@
         "Incubate",
         "Transform"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -214787,7 +214787,7 @@
       "oracle_keywords": [
         "Mill"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -214814,7 +214814,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -214929,7 +214929,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -215015,7 +215015,7 @@
       "oracle_keywords": [
         "Scry"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -215187,7 +215187,7 @@
       "oracle_keywords": [
         "Treasure"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -215293,7 +215293,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -215644,7 +215644,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -215733,7 +215733,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -215837,7 +215837,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -215984,7 +215984,7 @@
         "Incubate",
         "Transform"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -216013,7 +216013,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -216073,7 +216073,7 @@
       "oracle_keywords": [
         "Convoke"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -216208,7 +216208,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -216294,7 +216294,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -216352,7 +216352,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -216379,7 +216379,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -216575,7 +216575,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -216691,7 +216691,7 @@
       ],
       "generic": 3,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -216721,7 +216721,7 @@
         "Incubate",
         "Transform"
       ],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -217363,7 +217363,7 @@
       "oracle_keywords": [
         "Mill"
       ],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -217420,7 +217420,7 @@
       ],
       "generic": 2,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false
     },
@@ -217476,7 +217476,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -217594,7 +217594,7 @@
       ],
       "generic": 1,
       "oracle_keywords": [],
-      "kind": 4,
+      "kind": 8,
       "legendary": false,
       "basic": false
     },
@@ -218108,7 +218108,7 @@
       "oracle_keywords": [
         "Transform"
       ],
-      "kind": 264,
+      "kind": 260,
       "legendary": false,
       "basic": false,
       "front_face": {
@@ -218354,7 +218354,7 @@
       "oracle_keywords": [
         "Transform"
       ],
-      "kind": 264,
+      "kind": 260,
       "legendary": false,
       "basic": false,
       "front_face": {
@@ -221226,7 +221226,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false,
       "face_parent": 6306
@@ -221366,7 +221366,7 @@
       ],
       "generic": 0,
       "oracle_keywords": [],
-      "kind": 8,
+      "kind": 4,
       "legendary": false,
       "basic": false,
       "face_parent": 6311

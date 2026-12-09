@@ -3,7 +3,7 @@
   "catalogue_id": 6119,
   "oracle_id": "88d49309-e7d7-486d-8696-cd66bec2fe33",
   "facts_sha256": "aaa12aa4209ab59ad0b635aa22fce45978c46f1315ead3f7474723061c4e172b",
-  "physical_metadata_sha256": "862de8fec033b928a15b941fc35a6d652aeb3896cc7a01663853482461738ec8",
+  "physical_metadata_sha256": "77be8c47e820a2b8a03effa2eb787e55714abf4576877d3d45ead67f7742191e",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunderTheGateway.java",

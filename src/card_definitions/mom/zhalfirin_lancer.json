@@ -4,7 +4,7 @@
   "oracle_id": "5adcd0cb-9305-4e77-a117-31e9dca5c96d",
   "facts_sha256": "8218a6ba37122b05daeb984697d1d77e4b8a7c8af66b58fd8a117afb5ac3106f",
   "physical_metadata_sha256": "d0fd72c84054c2afc2da4b56c4eed73080441b810c591a03207b7f92c68118fd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZhalfirinLancer.java",
   "java_sha256": "d4045c29b73641038d0c38472d2113c81f9742f059d0624be5f957cec147bda8",

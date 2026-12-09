@@ -4,7 +4,7 @@
   "oracle_id": "980e1721-3717-4425-95a4-938dbf2ac661",
   "facts_sha256": "f5244bed0bd9935cf404baf828a043ffe15aed65d992406fe61d47269388ea05",
   "physical_metadata_sha256": "854c04a7ba6e176c588359904fabfa470f21f5ffcb1299503e166fd973e398d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YargleAndMultani.java",
   "java_sha256": "ece5b76b83edb1c4be13baf81c08c575c0ad86ee31fc1194ddecac55817dea9d",

@@ -4,7 +4,7 @@
   "oracle_id": "57120486-0316-4591-abca-438ab8283d3f",
   "facts_sha256": "3e3a5944ac28b8845fd6e708dd8def31c73e0ce1169b397b065255f4c0c4c4d0",
   "physical_metadata_sha256": "09abfa7053368cdbb0ba986047bd1811707a5c20b31f691abe51c2b96c2b088c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CragsmasherYeti.java",
   "java_sha256": "f402236f154d550b06cf4f1628da8c6264c03f4cc953e698bbfff8a10e040748",

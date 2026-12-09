@@ -4,7 +4,7 @@
   "oracle_id": "d2134b68-d73f-4090-aaec-b2ee5c9f9f04",
   "facts_sha256": "e981688f2bb90f9a7793dffa3250ab9d47132fe2418e5f100579062eb0b7282f",
   "physical_metadata_sha256": "4ad813d5f6fb81fef691bca7c9b032f4e6231934eecb8cf1083db149a5fdfed1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RedcapHeelslasher.java",
   "java_sha256": "6415dcde8496b9baa3ddea5655a421c2e13f2b8725307c64fb70a00df205f6dd",

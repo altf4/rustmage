@@ -4,7 +4,7 @@
   "oracle_id": "6ff995f9-080d-4316-8fbe-39bf195db91b",
   "facts_sha256": "c49416abfc10bffcaf0e958421f47035e72aa57280932373501d3ca049f88b02",
   "physical_metadata_sha256": "f84185829856f27e092ba7a7a65451da0ba2074c405232f7e07870bc7d57b6c4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BolaSlinger.java",
   "java_sha256": "439ec9299c704c8c81790216c4f1dc7956d821efb588b2cf67d008001813bdbd",

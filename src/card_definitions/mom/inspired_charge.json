@@ -3,7 +3,7 @@
   "catalogue_id": 6099,
   "oracle_id": "d465a3d6-5830-456c-8e7a-908b464db846",
   "facts_sha256": "2a112c44c1f0a62f1a9c000775941103962d90e194cbed8a384f60720d0e6cfb",
-  "physical_metadata_sha256": "730ba5ea81cfd4974d8f65c0ca363622752b738a7df3d3b76cc92f6d711981da",
+  "physical_metadata_sha256": "c33fa03bbb63e9ce439dff924034d404a1dac1fb7de106726fb7772877915189",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InspiredCharge.java",

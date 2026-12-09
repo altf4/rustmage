@@ -4,7 +4,7 @@
   "oracle_id": "b2bdccf1-857b-48f8-a9aa-8ef999ef0632",
   "facts_sha256": "ebf8939e11d5b85ab86e0ac226d9f0fca4a697c231d765917f5a11257d704d1b",
   "physical_metadata_sha256": "4078fd9bfa0b581b2a2fece53705aa7d04cefecc549293e82bdf824c0167fd34",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeerOfStolenSight.java",
   "java_sha256": "5d61a51de0dadf7a681658731b026e22556f259f6936c45b0d662d22be5d1185",

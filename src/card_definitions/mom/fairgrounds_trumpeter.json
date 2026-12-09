@@ -4,7 +4,7 @@
   "oracle_id": "3dfc6a52-d58c-4455-96fe-ec193743d67a",
   "facts_sha256": "1d568728df8871f08e248cbb14de79930eeac4c8267357b10581193c284aa389",
   "physical_metadata_sha256": "6287a0ed3ee2ea2f8b1e2348645e4a67d3b2bb048dd14764bd4146add805bf19",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FairgroundsTrumpeter.java",
   "java_sha256": "7cb7eae6b67d2ac142bddba7da78a4e030886b94e62c14793452355e558b50eb",

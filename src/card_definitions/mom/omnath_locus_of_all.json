@@ -4,7 +4,7 @@
   "oracle_id": "26445dc7-8363-4205-aee8-1cafeb4ba4c0",
   "facts_sha256": "bd746f5746daa74515b1496763aba12010ca928a33125b772cb29bd673b36bf6",
   "physical_metadata_sha256": "a2a346014da8ab8bf2a0c5655ca60168a74faddd5a622413847d596d8dd39e6c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OmnathLocusOfAll.java",
   "java_sha256": "a60e47b702f9bf61991babfd4d15e08e54aba1d7a0f76e04d9543b435b921e3d",

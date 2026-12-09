@@ -4,7 +4,7 @@
   "oracle_id": "e14532e9-ecc2-4028-b99e-3629533962bc",
   "facts_sha256": "9978906d1ae15fdfe1a2cae37875a0b1e0e7c4e16a526f6fe9c1aee138728c65",
   "physical_metadata_sha256": "30b58def7378d028610e501ca00dde8a27b10f106d1513c5adc83174f0ed91d3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RefereeSquad.java",
   "java_sha256": "210569b496c6cb3725dd22cdb5239063a7261f52cf1c6091b7219af27db6da27",

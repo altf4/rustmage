@@ -3,7 +3,7 @@
   "catalogue_id": 6147,
   "oracle_id": "ef61fb5c-2ea6-4f82-92c5-c4713dee45fa",
   "facts_sha256": "45be828b67a6553aa2e965e70725e5064f422df0d6b08a9a4c4bce283828ccaf",
-  "physical_metadata_sha256": "06a92be97d9528f35f31fcdead7f9f326623e8269b21af39aea0d41db1303a24",
+  "physical_metadata_sha256": "d70b0f3d6c9ce92355a7231f8f50ab66d8abb7c1f98ae8cdda98f24dc98f46c2",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MomentOfTruth.java",

@@ -4,7 +4,7 @@
   "oracle_id": "d1a77708-7ddf-4645-bf1e-1d8147a57f23",
   "facts_sha256": "82c7b6b2a66ec900d0776b9d1a461e9c8d474c98b0d8d7b718e2b7c2db7ccced",
   "physical_metadata_sha256": "aee85b587dcc3a098f8ac116e341df64e289b5321c9c7d484e3fa4ecd98a5376",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormclawRager.java",
   "java_sha256": "7bff24dc832ca1e7a21387269a76f6801fe2b75fadf4e77f45b939c7a60bfe13",

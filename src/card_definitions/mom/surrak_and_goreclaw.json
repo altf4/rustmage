@@ -4,7 +4,7 @@
   "oracle_id": "95be5f72-1f81-4ec6-9bd9-f0b07bfc874b",
   "facts_sha256": "0a5cf775b04ed5bee9123f93b4ecc8f8335dfbcaa2c893da8401db210f26313c",
   "physical_metadata_sha256": "0025d13791985000fe433395135d35d9dc5cde8b2a9a8edf77f320d1b53be55c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SurrakAndGoreclaw.java",
   "java_sha256": "d60067aaf403d30cf5e67d6dce51c4fb5d4b386df753a2bf6c53cf100a973450",

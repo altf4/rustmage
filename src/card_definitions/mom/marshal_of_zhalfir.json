@@ -4,7 +4,7 @@
   "oracle_id": "9ad01fb2-2ba7-447a-a5ef-e57d46421635",
   "facts_sha256": "d457a2685998048a1abe03a26e6a5602d45fc295eba34860502fa4c59b7989af",
   "physical_metadata_sha256": "84739929dc9d8486cc75f262244ba1ee13e8754ea14d4a4c4d6a522ae15ba65f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MarshalOfZhalfir.java",
   "java_sha256": "daacc120b414d379eaf1ac76a732cd19e01c962702909a49273bab6ad3c5cf9c",

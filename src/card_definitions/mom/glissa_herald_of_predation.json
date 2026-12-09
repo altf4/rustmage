@@ -4,7 +4,7 @@
   "oracle_id": "9b10e0f7-9414-4769-85d7-c1cd1c74a9a6",
   "facts_sha256": "df41333eddf6ad0f2e7a3519b18e4addc7795396e7277e464e7764e2bf3241b2",
   "physical_metadata_sha256": "ca096d40569243e3197d0faa8daebca41bdd9fe55ed49aa5e45e44de7b2a8a36",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlissaHeraldOfPredation.java",
   "java_sha256": "0489e683ba6d1c39f48210b56e902ac483d26de5a25a0f80487d8872ecca30e0",

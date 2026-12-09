@@ -4,7 +4,7 @@
   "oracle_id": "399770b9-eab7-4512-aa1d-65c5bd81094f",
   "facts_sha256": "23268fa29f7f3cbbad386af6994fdb84e708b7d5392c08e3b8e6eba92a3c6f6b",
   "physical_metadata_sha256": "6c5d8780a2fe46ef508998a85ab6ec31751c39180e46840a85278c0a88d17acd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrailblazingHistorian.java",
   "java_sha256": "0386b5366fa012a646164838257ea1bec3cae018bc94d8f7950ff3a2c67b8d8c",

@@ -3,7 +3,7 @@
   "catalogue_id": 6176,
   "oracle_id": "4b74d2d9-d75b-496e-bbb4-2b95b3d3ba55",
   "facts_sha256": "7f1e43cd3be5313b34235370b857f24a196b66a0256f7fe63e853af22e03bce9",
-  "physical_metadata_sha256": "186fc6d4716d97cbf24acbacad9c0025da7a51fed8d0a9372714d68c47b1b996",
+  "physical_metadata_sha256": "de262b3b043852b458e68b6968d4372c9b772adb0f5e90a6acc83b41c1154fa6",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeadlyDerision.java",

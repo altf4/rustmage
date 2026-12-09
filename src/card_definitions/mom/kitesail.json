@@ -4,7 +4,7 @@
   "oracle_id": "b079f9db-974d-4525-a894-57b754ba9dcc",
   "facts_sha256": "7acdda9e9813e93ab0d74b3024de68e97db26ba6745e796fbecea59c6634303f",
   "physical_metadata_sha256": "74e267463400b340507219f40701c45c1e2f05f6d8b240b5e9289c65ccd15d4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/Kitesail.java",
   "java_sha256": "6ba290f501f1cb85de0f9b3c423498c468268f0d58cc06fc7f85a5bb399d2908",

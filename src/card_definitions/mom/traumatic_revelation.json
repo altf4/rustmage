@@ -3,7 +3,7 @@
   "catalogue_id": 6204,
   "oracle_id": "e47253d1-9b12-4989-80c0-604906c88b5e",
   "facts_sha256": "c4d6e0b87f2f8d50cdd7b7ea8c54f6f1205b400b06640250f1c39ed6d3236a6a",
-  "physical_metadata_sha256": "696a3093da919e3d3c7a05787d1b67eafd8ef9b0fafe4d382f26cb52c8f29f5d",
+  "physical_metadata_sha256": "6b9598192e9825fa55951caedda89cc2e427d1ef7334b97279548ade591fc5b7",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TraumaticRevelation.java",

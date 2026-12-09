@@ -4,7 +4,7 @@
   "oracle_id": "ce8ec966-ecff-425e-944c-36dc8d4aef23",
   "facts_sha256": "c4d15532f8de84cdccb5d438323a31c09d7c9a8d4381ad578c3a7c3163e6cd40",
   "physical_metadata_sha256": "3244372eff9052c102e8cfa854038c698303b8f0f1d9ddfe4fef16a70f3d8c35",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AxgardArtisan.java",
   "java_sha256": "bbb08d885e127fb99fd82e8da1e9ede7cbbffa694444cdd9987d01d6f711f751",

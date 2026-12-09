@@ -3,7 +3,7 @@
   "catalogue_id": 6206,
   "oracle_id": "4a3cc4f6-037f-461d-a3b7-9f9e24c4b8cf",
   "facts_sha256": "9a59b2d0eb69ccf245bfa8380d1d87f79d05a273ca3e2c2755e1465495a9e7f3",
-  "physical_metadata_sha256": "41ba9b9a17744bd4caf4b0286e6899ad351136b8273c6be8aab74181be28e078",
+  "physical_metadata_sha256": "44cbda8c94b97039c222a7c7a151cbef3eb247edbba58512efbcf6d7b3ea701b",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VanquishTheWeak.java",

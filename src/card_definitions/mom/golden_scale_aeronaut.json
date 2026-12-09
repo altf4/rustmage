@@ -4,7 +4,7 @@
   "oracle_id": "d388080d-5ad4-4e27-b361-340f410423a7",
   "facts_sha256": "7921640c044870526496fb7141c12dc2a268520fc9abd61a8e48f9b799f99286",
   "physical_metadata_sha256": "4fd4ab9ac4317cdb516436de2fa1d973c0c9f37165ee1755c9b22a9064f4e3a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldenScaleAeronaut.java",
   "java_sha256": "adf6efc2205ac01ef04c1a8b87178ddc29cf14c441623206580c2f75eb2075a4",

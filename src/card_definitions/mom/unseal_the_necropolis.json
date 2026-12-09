@@ -3,7 +3,7 @@
   "catalogue_id": 6205,
   "oracle_id": "b3ea71d2-6298-452a-9c54-7c880b7e9cc0",
   "facts_sha256": "69840d4a5f99173230cdf1298b1d874dd3b940d0d8e99a8475817b0545e0d472",
-  "physical_metadata_sha256": "69ca27e0726c1c79c63cab5b98a30f9ca33aa7df630e730e98d143db14c4c019",
+  "physical_metadata_sha256": "98c30d9a3dab62537be12ea9f3c2b1448f44280463d89d45bcd8a8d36976c1d3",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnsealTheNecropolis.java",

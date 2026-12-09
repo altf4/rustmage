@@ -3,7 +3,7 @@
   "catalogue_id": 6232,
   "oracle_id": "48838239-bec4-4a57-9858-425f0a937dc9",
   "facts_sha256": "906aceeac6745527cb45625fda83eea6c05938475cb8d00ee6d5e33c74fc2636",
-  "physical_metadata_sha256": "5896de18b01695f556b6724b094120aa430f1f382ff6f22f794ce86772932f35",
+  "physical_metadata_sha256": "e6a6b6fd0d3d8968231f150e0c746c42bde2d9af2ddb4901ffb79bc8dabc9487",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NahirisWarcrafting.java",

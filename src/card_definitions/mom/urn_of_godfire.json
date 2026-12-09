@@ -4,7 +4,7 @@
   "oracle_id": "420290d9-7bb9-4e5a-82ec-c777152ccc72",
   "facts_sha256": "85539e445750ad0b296fc174ba10fabac47193c9ef796c5f6065124c6c6a57b5",
   "physical_metadata_sha256": "89271639d1b3de6e436d8aac283cfe0092f9be265bd787819e4fad31b0b88514",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrnOfGodfire.java",
   "java_sha256": "787b16dfb8ad06e7ed118ae3367443d741746fb14e9634672ba85f5826b96bff",

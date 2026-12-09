@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "ce1e4397b190493c14390f694a0d8592c7d7b35bbf25e6c3b6c7c9409070a7e1",
+  "catalogue_version": "9436ed5ad7167eb092b9f26c0442ea1c6a02b658a634d18666648dc5e68d25c0",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5574,
+  "implemented_total": 5633,
   "token_definitions": 244,
   "emblem_definitions": 14,
   "adventure_definitions": 75,
@@ -44450,8 +44450,8 @@
     {
       "name": "Angelic Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/angelic_intervention.rs",
       "set": "mom"
     },
@@ -44474,32 +44474,32 @@
     {
       "name": "Bola Slinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/bola_slinger.rs",
       "set": "mom"
     },
     {
       "name": "Boon-Bringer Valkyrie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/boon_bringer_valkyrie.rs",
       "set": "mom"
     },
     {
       "name": "Cut Short",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/cut_short.rs",
       "set": "mom"
     },
     {
       "name": "Dusk Legion Duelist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/dusk_legion_duelist.rs",
       "set": "mom"
     },
@@ -44514,16 +44514,16 @@
     {
       "name": "Enduring Bondwarden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/enduring_bondwarden.rs",
       "set": "mom"
     },
     {
       "name": "Golden-Scale Aeronaut",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/golden_scale_aeronaut.rs",
       "set": "mom"
     },
@@ -44738,8 +44738,8 @@
     {
       "name": "Swordsworn Cavalier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/swordsworn_cavalier.rs",
       "set": "mom"
     },
@@ -44754,16 +44754,16 @@
     {
       "name": "Tiller of Flesh",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/tiller_of_flesh.rs",
       "set": "mom"
     },
     {
       "name": "Zhalfirin Lancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/zhalfirin_lancer.rs",
       "set": "mom"
     },
@@ -45010,8 +45010,8 @@
     {
       "name": "See Double",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/see_double.rs",
       "set": "mom"
     },
@@ -45594,24 +45594,24 @@
     {
       "name": "Lithomantic Barrage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/lithomantic_barrage.rs",
       "set": "mom"
     },
     {
       "name": "Marauding Dreadship",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/marauding_dreadship.rs",
       "set": "mom"
     },
     {
       "name": "Mirran Banesplitter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/mirran_banesplitter.rs",
       "set": "mom"
     },
@@ -45626,8 +45626,8 @@
     {
       "name": "Onakke Javelineer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/onakke_javelineer.rs",
       "set": "mom"
     },
@@ -45650,8 +45650,8 @@
     {
       "name": "Ramosian Greatsword",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/ramosian_greatsword.rs",
       "set": "mom"
     },
@@ -45666,8 +45666,8 @@
     {
       "name": "Redcap Heelslasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/redcap_heelslasher.rs",
       "set": "mom"
     },
@@ -45682,16 +45682,16 @@
     {
       "name": "Searing Barb",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/searing_barb.rs",
       "set": "mom"
     },
     {
       "name": "Shatter the Source",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/shatter_the_source.rs",
       "set": "mom"
     },
@@ -45714,16 +45714,16 @@
     {
       "name": "Thrashing Frontliner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/thrashing_frontliner.rs",
       "set": "mom"
     },
     {
       "name": "Trailblazing Historian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/trailblazing_historian.rs",
       "set": "mom"
     },
@@ -45738,8 +45738,8 @@
     {
       "name": "Volcanic Spite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/volcanic_spite.rs",
       "set": "mom"
     },
@@ -45762,8 +45762,8 @@
     {
       "name": "Wrenn's Resolve",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/wrenn_s_resolve.rs",
       "set": "mom"
     },
@@ -45786,8 +45786,8 @@
     {
       "name": "Atraxa's Fall",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/atraxa_s_fall.rs",
       "set": "mom"
     },
@@ -46106,8 +46106,8 @@
     {
       "name": "Wrenn and Realmbreaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/wrenn_and_realmbreaker.rs",
       "set": "mom"
     },
@@ -46130,8 +46130,8 @@
     {
       "name": "Botanical Brawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/botanical_brawler.rs",
       "set": "mom"
     },
@@ -46146,24 +46146,24 @@
     {
       "name": "Drana and Linvala",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/drana_and_linvala.rs",
       "set": "mom"
     },
     {
       "name": "Elvish Vatkeeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/elvish_vatkeeper.rs",
       "set": "mom"
     },
     {
       "name": "Errant and Giada",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/errant_and_giada.rs",
       "set": "mom"
     },
@@ -46178,8 +46178,8 @@
     {
       "name": "Glissa, Herald of Predation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/glissa_herald_of_predation.rs",
       "set": "mom"
     },
@@ -46314,8 +46314,8 @@
     {
       "name": "Joyful Stormsculptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/joyful_stormsculptor.rs",
       "set": "mom"
     },
@@ -46338,32 +46338,32 @@
     {
       "name": "Marshal of Zhalfir",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/marshal_of_zhalfir.rs",
       "set": "mom"
     },
     {
       "name": "Mirror-Shield Hoplite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/mirror_shield_hoplite.rs",
       "set": "mom"
     },
     {
       "name": "Mutagen Connoisseur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/mutagen_connoisseur.rs",
       "set": "mom"
     },
     {
       "name": "Omnath, Locus of All",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/omnath_locus_of_all.rs",
       "set": "mom"
     },
@@ -46394,16 +46394,16 @@
     {
       "name": "Sculpted Perfection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/sculpted_perfection.rs",
       "set": "mom"
     },
     {
       "name": "Stormclaw Rager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/stormclaw_rager.rs",
       "set": "mom"
     },
@@ -46418,8 +46418,8 @@
     {
       "name": "Yargle and Multani",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/yargle_and_multani.rs",
       "set": "mom"
     },
@@ -46442,32 +46442,32 @@
     {
       "name": "Flywheel Racer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/flywheel_racer.rs",
       "set": "mom"
     },
     {
       "name": "Halo Hopper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/halo_hopper.rs",
       "set": "mom"
     },
     {
       "name": "Kitesail",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/kitesail.rs",
       "set": "mom"
     },
     {
       "name": "Phyrexian Archivist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/phyrexian_archivist.rs",
       "set": "mom"
     },
@@ -46482,112 +46482,112 @@
     {
       "name": "Skittering Surveyor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/skittering_surveyor.rs",
       "set": "mom"
     },
     {
       "name": "Sword of Once and Future",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/sword_of_once_and_future.rs",
       "set": "mom"
     },
     {
       "name": "Urn of Godfire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/urn_of_godfire.rs",
       "set": "mom"
     },
     {
       "name": "Essence of Orthodoxy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/essence_of_orthodoxy.rs",
       "set": "mom"
     },
     {
       "name": "Phyrexian Pegasus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/phyrexian_pegasus.rs",
       "set": "mom"
     },
     {
       "name": "Seedpod Caretaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/seedpod_caretaker.rs",
       "set": "mom"
     },
     {
       "name": "Interdisciplinary Mascot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/interdisciplinary_mascot.rs",
       "set": "mom"
     },
     {
       "name": "Referee Squad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/referee_squad.rs",
       "set": "mom"
     },
     {
       "name": "Zephyr Winder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/zephyr_winder.rs",
       "set": "mom"
     },
     {
       "name": "Injector Crocodile",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/injector_crocodile.rs",
       "set": "mom"
     },
     {
       "name": "Seer of Stolen Sight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/seer_of_stolen_sight.rs",
       "set": "mom"
     },
     {
       "name": "Terror of Towashi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/terror_of_towashi.rs",
       "set": "mom"
     },
     {
       "name": "Axgard Artisan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/axgard_artisan.rs",
       "set": "mom"
     },
     {
       "name": "Cragsmasher Yeti",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/cragsmasher_yeti.rs",
       "set": "mom"
     },
@@ -46602,24 +46602,24 @@
     {
       "name": "Fairgrounds Trumpeter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/fairgrounds_trumpeter.rs",
       "set": "mom"
     },
     {
       "name": "Ruins Recluse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/ruins_recluse.rs",
       "set": "mom"
     },
     {
       "name": "Surrak and Goreclaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/surrak_and_goreclaw.rs",
       "set": "mom"
     }

@@ -4,7 +4,7 @@
   "oracle_id": "8652d88f-edca-4235-b942-6e7467608de8",
   "facts_sha256": "b3b364a4ab65db0bb2880b6b75f466821438ff94d0bf83af7a43df978ed1ec08",
   "physical_metadata_sha256": "6aa2d1406f8a35039151f0a019f3b26fb5952d3dc05acbf9c5987ea80c93dc6f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoonBringerValkyrie.java",
   "java_sha256": "993c8094b686d9c805ec490686fa8dd43317e43f7ac471ad8fb00d6cf34e40f4",

@@ -4,7 +4,7 @@
   "oracle_id": "23f01235-b5a5-4b2e-a90b-b49fc0c7b18d",
   "facts_sha256": "4f7ead3c3d44717c1e670ba64fa089d2c6f50edf2b8eb30e933bf3f7db1dd92f",
   "physical_metadata_sha256": "8f6d27bf66a755b37caccc9b8e94df4e3a4fd00d92d94d35de240d401ef1abb0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MirrorShieldHoplite.java",
   "java_sha256": "e55f1d357407bfd9c70121f706b63529a8d59e190d5e93005a45b47c1ed7b383",

@@ -4,7 +4,7 @@
   "oracle_id": "30367a59-a812-41d4-a451-80d9071dd4a4",
   "facts_sha256": "654b10230ab13c765048125833680679c3fd99c2fc481c387518fedb9534bd77",
   "physical_metadata_sha256": "55d6de62892996d524f5dea3732c592ce66573aa67cdf8faa0f2f0ef32da4c6c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DuskLegionDuelist.java",
   "java_sha256": "a0f36dd3a862433c37eb6dd73820c8c2908af3922ef8357806c98d7b727f4e23",

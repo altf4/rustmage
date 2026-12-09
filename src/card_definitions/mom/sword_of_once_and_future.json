@@ -4,7 +4,7 @@
   "oracle_id": "1e0cf860-6be6-4b4b-9a67-0c19b6018ae1",
   "facts_sha256": "846e0de13f2963815a8b43704563f932693b5902447bd11a67b5d3af7b79a089",
   "physical_metadata_sha256": "2cea3fc8f7e6ffce5a045b835bfb4ff717828001314aaddaabb44b33fe13b48f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SwordOfOnceAndFuture.java",
   "java_sha256": "ed00b683a7383ade174725ed683b016ba11554dd01a263682b491683003bad78",

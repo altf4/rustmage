@@ -3,7 +3,7 @@
   "catalogue_id": 6127,
   "oracle_id": "a24d3d60-2bd7-40cb-8002-b092943f61fe",
   "facts_sha256": "d72cff5a55f5ae9913ca0229bb2c2186cb6fd9d6ec7db3544995cb727e10cafc",
-  "physical_metadata_sha256": "498550f06325b99ade120ffb6bd87a01b8ca7cd52a8b4693b86dd20d72b3c115",
+  "physical_metadata_sha256": "d36d3693dd966eedb25f5061786b072ae3dedf5e7ee15054d296c5c9cbbe9f4e",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AssimilateEssence.java",

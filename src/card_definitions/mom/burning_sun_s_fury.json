@@ -3,7 +3,7 @@
   "catalogue_id": 6210,
   "oracle_id": "9c0073d7-a12a-45ba-8ac3-9e2230e2fb06",
   "facts_sha256": "c59417f221bdc2a7c031759fc1e2ebf6bc37a7334205508ab899c8f11c095232",
-  "physical_metadata_sha256": "6e1b9d5b4e699f9965b894f7324f9fa6b34c346edeff3760f257c5edf9b1c675",
+  "physical_metadata_sha256": "8389bef7d3ef95f429cba815a267f599cb45d7874239688fd035434a49a8a82f",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurningSunsFury.java",

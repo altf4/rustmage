@@ -3,7 +3,7 @@
   "catalogue_id": 6083,
   "oracle_id": "d7fa5c42-7cd5-42e7-a42e-724c1a3df96a",
   "facts_sha256": "bb35f50baec8554fd66fe9882bc685e7e844dd2509be0eb823cbb7710240173a",
-  "physical_metadata_sha256": "9ed4a131e40dc677f6a62cbf6b1987250655fea286ac95ac1a57d143b2dc1921",
+  "physical_metadata_sha256": "03730cd47aecabdb123ac8435536620a19f6e737a4fdc9e1b74438085cf0f338",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AerialBoost.java",

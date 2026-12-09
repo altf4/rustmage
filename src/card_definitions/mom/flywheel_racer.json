@@ -4,7 +4,7 @@
   "oracle_id": "0399b932-2a59-471c-828e-2b16614e0dae",
   "facts_sha256": "7c51342d2dc0144244985bfc236a4b2b2b64acf63e97c6501fb5482b6964987c",
   "physical_metadata_sha256": "e9f8c0d6aae5bf68abe00c3134c5452fa23ff2f6b81be8c1b77c270c9569c87f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlywheelRacer.java",
   "java_sha256": "c198a6b5d992882fb1c871d2f2e2cbdd363922562a0fc7ad38cec6f84d93d41f",

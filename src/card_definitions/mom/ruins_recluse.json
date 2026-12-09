@@ -4,7 +4,7 @@
   "oracle_id": "d99efecd-1419-434b-9de6-5fbb04f57dda",
   "facts_sha256": "d5fe6e65bc460cf8cc989b0f9ccf3789deb0538bcf658f1a41d523d9e62fd341",
   "physical_metadata_sha256": "31b90daa668ad0965ef9401888a9019387ffe7966ae860642167e7b6ef91901b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuinsRecluse.java",
   "java_sha256": "cef3d2fff01b8c3ae6476902c495758dd71b3ebc28dbb1e60b56824c9ecafe14",

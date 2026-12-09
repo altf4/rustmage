@@ -3,7 +3,7 @@
   "catalogue_id": 6213,
   "oracle_id": "9666729d-3a06-43f9-a957-d5cc4d25b974",
   "facts_sha256": "5a93b9343b4e900e010f4db53a8d37b1044e0e94683afa43208822a5ae48aa24",
-  "physical_metadata_sha256": "60b07bdfb239e11ecd4c0d059a0a8daf630b38a1fbfe898fc2ca8c718760aba6",
+  "physical_metadata_sha256": "8bd34fc99d8a1a4561f4ef77a93a6d870ab2bc94f0110803196fafd1620c40c3",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ComingInHot.java",

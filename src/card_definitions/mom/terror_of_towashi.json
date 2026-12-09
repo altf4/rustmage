@@ -4,7 +4,7 @@
   "oracle_id": "c4b6dd8f-cdef-413a-a820-ec47e168b3bd",
   "facts_sha256": "ef989babb7458cf52d6c9cce8d2e876f482f80dfa0f870459636f298bbb0c5d5",
   "physical_metadata_sha256": "6acf4aeb780a43edc9cba3ab94aa4e3f83b4a0e5eadf9e5810ea7a31eddf662d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TerrorOfTowashi.java",
   "java_sha256": "28e148f0d1f8e10c083941c2b023637fe8a4c225cad8b1228db775d41d3b8d74",

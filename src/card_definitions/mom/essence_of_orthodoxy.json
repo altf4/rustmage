@@ -4,7 +4,7 @@
   "oracle_id": "51329e73-aebe-4f42-a4db-e092b1984a4b",
   "facts_sha256": "d6a178b908a3adf0f6604b1a86c50d765e3e82424aa5f153954bdc4aee806473",
   "physical_metadata_sha256": "ec81a8b40ec41caa4560519702b36899d5534ca0705c9f3715f360bf84ad760a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EssenceOfOrthodoxy.java",
   "java_sha256": "d640daadefa83d995b907aa42b9232f9553fd7c8bcdf2f7835559371335d5c1f",

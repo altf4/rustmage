@@ -3,7 +3,7 @@
   "catalogue_id": 6281,
   "oracle_id": "863d6607-912b-4186-9874-87d5473ec481",
   "facts_sha256": "d92062fc29002c37b53ffce38929aa7d6cbe320079f18fffa372efd92ad1ddac",
-  "physical_metadata_sha256": "450fb5e5f1983cce1f377922d063570af642aea352bac29704402d6dbae358f1",
+  "physical_metadata_sha256": "93c51326edb8f9f3c67d3a90720f9aefa70139e17e3828fe75fb402775dbd761",
   "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeedOfHope.java",

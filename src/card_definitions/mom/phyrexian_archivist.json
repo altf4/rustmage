@@ -4,7 +4,7 @@
   "oracle_id": "cdef800d-033e-4095-964d-9b6066f9fd36",
   "facts_sha256": "c3492108c935f99ae250347d378f441ffbf6355a7afb11051f12d09a35a0f62e",
   "physical_metadata_sha256": "7bcde1ff08f41ae4885922512af274a39e689c8205240f199375f8caf82b1af8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianArchivist.java",
   "java_sha256": "52ccc0e49f835015a2314dd5a026cf38cad383437a57af1a0f73ad59b6321c65",

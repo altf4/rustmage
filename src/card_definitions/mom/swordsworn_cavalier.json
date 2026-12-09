@@ -4,7 +4,7 @@
   "oracle_id": "18aa69d5-9611-49fe-8aa4-7b91d5980dbc",
   "facts_sha256": "1874c9069fe873bdc5b1ae214a08f433aeb96269552b0a8ebf40f249650099e3",
   "physical_metadata_sha256": "07817ed43951e4ce61c44c0b2d97ec98b238a297b3a32837f08ab2bce4afc69f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SwordswornCavalier.java",
   "java_sha256": "0338c6ebc6fff05057e542cfeb93008c078af506a16ba1e348e3134f53664304",
