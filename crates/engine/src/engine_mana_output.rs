@@ -511,6 +511,7 @@ impl Game {
                             self,
                             a.item.controller,
                             source,
+                            a.item.borrowed_slot,
                             *cost,
                         );
                         payment.iter().zip(cost.colored).all(|(p, c)| *p >= c)

@@ -10486,6 +10486,7 @@ impl Card {
                 matches!(
                     fragment,
                     StaticAbilityFragment::InheritControlledCreatureActivations
+                        | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                 )
             })
         })

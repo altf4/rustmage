@@ -338,18 +338,20 @@ fn activation_spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     source: ObjectRef,
+    slot: Option<u64>,
 ) -> bool {
     let object = world.object(source.card);
     object.zone == Zone::Battlefield
         && object.controller == player
         && world.reference(source.card) == source
-        && has_fragment(world, player, |f| {
-            matches!(
-                f,
-                StaticAbilityFragment::SpendAnyColorForCreatureActivations
-            )
-        })
-        && world.kinds(source.card) & 1 != 0
+        && (slot.is_some_and(|slot| inherited_activations::spends_any_color(world, source, slot))
+            || (world.kinds(source.card) & 1 != 0
+                && has_fragment(world, player, |f| {
+                    matches!(
+                        f,
+                        StaticAbilityFragment::SpendAnyColorForCreatureActivations
+                    )
+                })))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -365,9 +367,9 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
             subtypes::spell_subtypes(world, player, source.card, source.subtypes)
                 .has(source.card, subtype)
         }),
-        mana_lots::Purpose::Activation(source) => source
-            .activation_object
-            .is_some_and(|object| activation_spends_any_color(world, player, object)),
+        mana_lots::Purpose::Activation(source) => source.activation_object.is_some_and(|object| {
+            activation_spends_any_color(world, player, object, source.activation_slot)
+        }),
         _ => false,
     }
 }
@@ -384,9 +386,10 @@ pub(super) fn activation_payment_cost<W: ability_world::CharacteristicWorld + ?S
     world: &W,
     player: Player,
     source: ObjectRef,
+    slot: Option<u64>,
     cost: ManaCost,
 ) -> ManaCost {
-    if cost.colored[..5] != [0; 5] && activation_spends_any_color(world, player, source) {
+    if cost.colored[..5] != [0; 5] && activation_spends_any_color(world, player, source, slot) {
         let (colored, generic) = substitute_mana(cost.colored, cost.generic, 5);
         ManaCost { colored, generic }
     } else {

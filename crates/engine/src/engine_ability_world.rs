@@ -1030,6 +1030,9 @@ pub(super) trait CharacteristicWorld {
                         crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(
                             kinds,
                         ) => self.kinds(id) & kinds != 0,
+                        crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(kinds) => {
+                            provider.controller != target.controller && self.kinds(id) & kinds != 0
+                        }
                         crate::cards::StaticAbilityFragment::AttachedActivationsProhibited => {
                             provider.attached_to == Some(self.reference(id))
                                 && self.attached(self.reference(source), id)

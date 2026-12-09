@@ -1068,14 +1068,18 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 )
             });
             let removes_keywords = removed_keywords != Keywords::NONE;
-            let inherits = include_inheritance
-                && origin.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::InheritControlledCreatureActivations
-                    )
-                });
-            let inherited = if enabled && inherits {
+            let inheritance = include_inheritance
+                .then(|| {
+                    origin.fragments.iter().find_map(|fragment| match fragment {
+                        StaticAbilityFragment::InheritControlledCreatureActivations => Some(false),
+                        StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor => {
+                            Some(true)
+                        }
+                        _ => None,
+                    })
+                })
+                .flatten();
+            let inherited = if enabled && let Some(opposing) = inheritance {
                 let index = effects.len();
                 effects.push(LayerSixEffect {
                     provider: Some(id),
@@ -1084,7 +1088,8 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     recipients: vec![id],
                     action: LayerSixAction::InheritCreatureActivations {
                         line: origin.line,
-                        donors: inherited_activations::donors(world, id),
+                        donors: inherited_activations::donors(world, id, opposing),
+                        spend_any_color: opposing,
                     },
                 });
                 Some(index)

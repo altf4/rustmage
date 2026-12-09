@@ -33,7 +33,7 @@ pub(super) struct SlotRow {
     pub(super) definition: Option<Card>,
     ability: u16,
     slot: u64,
-    inherited: Option<inherited_activations::Acquisition>,
+    pub(super) inherited: Option<inherited_activations::Acquisition>,
     link: Option<LinkCohort>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

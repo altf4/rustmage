@@ -577,7 +577,7 @@ impl Game {
                         }
                         let mut done = false;
                         let payment_cost =
-                            cast_origins::activation_payment_cost(self, actor, source, total);
+                            cast_origins::activation_payment_cost(self, actor, source, None, total);
                         payments(
                             self.state.players[actor.index()].mana,
                             payment_cost.colored,
@@ -627,7 +627,7 @@ impl Game {
                     continue;
                 }
                 let payment_cost =
-                    cast_origins::activation_payment_cost(self, actor, source, total);
+                    cast_origins::activation_payment_cost(self, actor, source, None, total);
                 payments(
                     self.state.players[actor.index()].mana,
                     payment_cost.colored,

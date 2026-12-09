@@ -478,6 +478,8 @@ pub(super) struct Source {
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
     /// The live rules object for an activation's spending permissions.
     pub activation_object: Option<ObjectRef>,
+    /// The exact acquired instance determines its scoped spending permission.
+    pub activation_slot: Option<u64>,
     pub on_battlefield: bool,
     pub equip: bool,
 }
@@ -485,6 +487,10 @@ pub(super) struct Source {
 impl Source {
     pub(super) fn with_activation(mut self, ability: &ActivatedAbility) -> Self {
         self.equip = ability.is_equip();
+        self
+    }
+    pub(super) fn with_activation_slot(mut self, slot: Option<u64>) -> Self {
+        self.activation_slot = slot;
         self
     }
     pub(super) fn in_world<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -502,6 +508,7 @@ impl Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: Some(world.reference(id)),
+            activation_slot: None,
             on_battlefield: world.object(id).zone == Zone::Battlefield,
             equip: false,
         }
@@ -521,6 +528,7 @@ impl Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: None,
+            activation_slot: None,
             on_battlefield: false,
             equip: false,
         }
@@ -540,6 +548,7 @@ impl From<DamageFacts> for Source {
             spend_any_mana: false,
             linked_mana_source: None,
             activation_object: None,
+            activation_slot: None,
             on_battlefield: false,
             equip: false,
         }
@@ -1604,7 +1613,11 @@ impl Game {
             } else {
                 identity.facts.into()
             };
-            Purpose::Activation(source.with_activation(identity.card.activation(ability)))
+            Purpose::Activation(
+                source
+                    .with_activation(identity.card.activation(ability))
+                    .with_activation_slot(item.borrowed_slot),
+            )
         } else {
             // Costs of triggered abilities (including ward) are not activations.
             Purpose::Other
@@ -1898,7 +1911,9 @@ impl Game {
                 (
                     *payment,
                     Purpose::Activation(
-                        Source::in_world(self, source.card).with_activation(ability.rules()),
+                        Source::in_world(self, source.card)
+                            .with_activation(ability.rules())
+                            .with_activation_slot(Some(*slot)),
                     ),
                 )
             }
@@ -2128,7 +2143,8 @@ impl Game {
             {
                 Purpose::Activation(
                     Source::in_world(self, source.card)
-                        .with_activation(definition.activation(*ability)),
+                        .with_activation(definition.activation(*ability))
+                        .with_activation_slot(*slot),
                 )
             } else {
                 Purpose::Other

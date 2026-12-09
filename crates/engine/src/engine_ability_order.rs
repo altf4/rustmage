@@ -117,6 +117,7 @@ pub(super) enum LayerSixAction {
     InheritCreatureActivations {
         line: u16,
         donors: Vec<CardId>,
+        spend_any_color: bool,
     },
     Remove,
     RemoveKeywordsAndGrant {
@@ -323,6 +324,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         if let LayerSixAction::InheritCreatureActivations {
             line,
             donors: sources,
+            spend_any_color,
         } = &effect.action
         {
             donors.inherit(
@@ -330,6 +332,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 effect.provider.expect("inheriting source"),
                 *line,
                 sources,
+                *spend_any_color,
                 &mut objects,
                 &mut inherited_slots,
             );

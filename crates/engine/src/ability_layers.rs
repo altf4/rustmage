@@ -173,6 +173,8 @@ pub enum StaticAbilityFragment {
     ControlledTreasureTokensCannotBeSacrificed,
     /// No player may activate abilities of matching battlefield permanent kinds.
     ActivatedPermanentKindsProhibited(u16),
+    /// Permanents of matching kinds controlled by an opponent cannot activate any ability.
+    OpponentActivatedPermanentKindsProhibited(u16),
     /// The exact attached permanent's activated abilities cannot be activated.
     AttachedActivationsProhibited,
     /// The exact attached permanent can still activate mana abilities.
@@ -219,6 +221,8 @@ pub enum StaticAbilityFragment {
     BorrowGraveyardActivations(&'static str),
     /// Gain the activated abilities of controlled creatures with no name in common.
     InheritControlledCreatureActivations,
+    /// Gain opposing creatures' activations and spend mana as any color on those instances.
+    InheritOpposingCreatureActivationsWithAnyColor,
     /// Controlled creatures with this counter gain activated abilities from linked exiled creatures.
     GrantLinkedExileCreatureActivationsWithCounter(CounterKind),
     /// This creature can attack despite defender after its controller scries or surveils.

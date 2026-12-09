@@ -896,6 +896,7 @@ impl Game {
                             self,
                             actor,
                             self.object_ref(card),
+                            None,
                             cost,
                         );
                         payments(
