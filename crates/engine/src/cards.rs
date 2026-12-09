@@ -5755,6 +5755,10 @@ pub enum Instruction {
         accept: bool,
     },
     ExecuteOptionalWheel,
+    /// Offer the following life gain as an optional cost (CR 118.12 and 119.7).
+    MayPayByGainingLife {
+        skip: usize,
+    },
     MayPlayer {
         player: PlayerSet,
         skip: usize,

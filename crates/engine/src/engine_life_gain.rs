@@ -148,6 +148,9 @@ pub(super) fn replacement_amounts<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn can_pay_by_gaining_life(&self, player: Player) -> bool {
+        replacements(self, player).is_some()
+    }
     pub(super) fn exchange_life_totals(
         &mut self,
         controller: Player,

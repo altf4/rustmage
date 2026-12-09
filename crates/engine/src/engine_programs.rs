@@ -7092,6 +7092,18 @@ impl Game {
                         .unwrap()
                         .running = true;
                 }
+                Instruction::MayPayByGainingLife { skip } => {
+                    let skip_to = resolution.pc.checked_add(skip).expect("program offset");
+                    assert!(skip_to <= resolution.program.len());
+                    if self.can_pay_by_gaining_life(item.controller) {
+                        self.state.pending = Pending::EffectOptional {
+                            player: item.controller,
+                            skip_to,
+                        };
+                        return;
+                    }
+                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                }
                 Instruction::MayPlayer { player, skip } => {
                     let skip_to = resolution.pc.checked_add(skip).expect("program offset");
                     assert!(skip_to <= resolution.program.len());
