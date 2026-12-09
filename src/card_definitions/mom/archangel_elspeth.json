@@ -4,7 +4,7 @@
   "oracle_id": "0b2481d6-97a0-4f92-b7e5-3451863fd7fb",
   "facts_sha256": "71f952737b9c740647387ab1743391aefd548e4b97f3a97e7311fd8deb6bfd8c",
   "physical_metadata_sha256": "81ae056c25fde6b1bbd2246aada0b1d3385cd0e5d333b1209ab90c7e0847561e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchangelElspeth.java",
   "java_sha256": "3bd587264c359f90f59e2b89c61a051b5361bf5fa9fa22fe3f7a4eb8aa03e487",

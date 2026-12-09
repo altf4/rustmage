@@ -4,7 +4,7 @@
   "oracle_id": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
   "facts_sha256": "4436f837871c09429e703379572adf57af6de40edee75339734c2eb8c12226da",
   "physical_metadata_sha256": "99d7b31d44d6ca6ea62c24a49051ce92dd8a5185e211c0ef12c9fc7fda33c980",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TandemTakedown.java",
   "java_sha256": "7a6568d498eb28cbf0c3a884d9b0c5a432ee5961d33605b1910743457ccdba94",

@@ -4,7 +4,7 @@
   "oracle_id": "ec83f398-31af-484d-b6d2-8c7add142260",
   "facts_sha256": "6503ace1c7172d8f9d1c6ec21794f5e8f4715cda0a1584ce3fcdfb95ec664098",
   "physical_metadata_sha256": "0068b46dfd85cb9285487d902081c704c720809cad627fd5d5889d9c4ac687f5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MirrodinAvenged.java",
   "java_sha256": "8cedba409a0d18cf096bfc6f7fee8e933f130d6dd7900079f7b8b9c16b3f5540",

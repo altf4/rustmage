@@ -4,7 +4,7 @@
   "oracle_id": "baea7cc5-15ec-4229-ad8b-d4b34c2e21e8",
   "facts_sha256": "9f24116e342dbf5c6ca03653b22b05d87b6df17f1ed5e38e20ce61befa48f8a8",
   "physical_metadata_sha256": "0d8bb56f8cd051f8e632585c96353fa5df69304fe95f0e1f0ef66e754a8891bf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AkkiScrapchomper.java",
   "java_sha256": "88691fd1301fa667857379b5c6112dfdb0cb9421306d93699b847ec35ddd63ca",

@@ -210677,7 +210677,9 @@
           0
         ],
         "generic": 5,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -211020,7 +211022,10 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Vigilance",
+          "Transform"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -211156,7 +211161,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 33,
         "legendary": true,
         "basic": false
@@ -211261,7 +211268,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -211311,7 +211320,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -211359,7 +211370,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -211407,7 +211420,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -211803,7 +211818,10 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Flying",
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -211881,7 +211899,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -212044,7 +212064,9 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -212239,7 +212261,10 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Defender"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -212611,7 +212636,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -212660,7 +212687,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -212708,7 +212737,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -212756,7 +212787,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -212805,7 +212838,10 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Ward"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -212993,7 +213029,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -213098,7 +213136,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -213205,7 +213245,10 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Flying",
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -213491,7 +213534,10 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Deathtouch"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -213569,7 +213615,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -213647,7 +213695,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -214250,7 +214300,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -214300,7 +214352,9 @@
           0
         ],
         "generic": 4,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -214349,7 +214403,10 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Flash"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -214398,7 +214455,9 @@
           0
         ],
         "generic": 4,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -214505,7 +214564,11 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Menace",
+          "Mill"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -214695,7 +214758,10 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Menace"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -215062,7 +215128,10 @@
           0
         ],
         "generic": 5,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Trample"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -215263,7 +215332,10 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Haste"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -215338,7 +215410,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -215387,7 +215461,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -215435,7 +215511,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -215484,7 +215562,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -215534,7 +215614,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -215614,7 +215696,11 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Prowess",
+          "Transform",
+          "Trample"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -215807,7 +215893,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -216178,7 +216266,10 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "First strike"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -216456,7 +216547,9 @@
           0
         ],
         "generic": 4,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -216766,7 +216859,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -216814,7 +216909,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 1,
         "legendary": false,
         "basic": false
@@ -216863,7 +216960,9 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -216912,7 +217011,9 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -216961,7 +217062,10 @@
           0
         ],
         "generic": 4,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Fight"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -217009,7 +217113,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -217059,7 +217165,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -217248,7 +217356,10 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Reach",
+          "Transform"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -217643,7 +217754,11 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Reach",
+          "Transform",
+          "Trample"
+        ],
         "kind": 1,
         "legendary": true,
         "basic": false
@@ -218124,7 +218239,9 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218173,7 +218290,10 @@
           0
         ],
         "generic": 1,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Mill"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218222,7 +218342,9 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218272,7 +218394,10 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Treasure"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218322,7 +218447,9 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218370,7 +218497,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218418,7 +218547,9 @@
           0
         ],
         "generic": 4,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218467,7 +218598,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218516,7 +218649,9 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218564,7 +218699,9 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218615,7 +218752,10 @@
           0
         ],
         "generic": 0,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform",
+          "Scry"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218663,7 +218803,9 @@
           0
         ],
         "generic": 3,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -218712,7 +218854,9 @@
           0
         ],
         "generic": 2,
-        "oracle_keywords": [],
+        "oracle_keywords": [
+          "Transform"
+        ],
         "kind": 256,
         "legendary": false,
         "basic": false
@@ -219909,7 +220053,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Incubate"
+      ],
       "kind": 32,
       "legendary": false,
       "basic": false,
@@ -219993,7 +220139,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying",
+        "Vigilance"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220077,7 +220226,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220133,7 +220284,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Trample"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220217,7 +220370,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220357,7 +220512,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Trample"
+      ],
       "kind": 1,
       "legendary": true,
       "basic": false,
@@ -220385,7 +220542,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220413,7 +220572,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Deathtouch"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220497,7 +220658,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220525,7 +220688,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Menace",
+        "Deathtouch"
+      ],
       "kind": 1,
       "legendary": true,
       "basic": false,
@@ -220581,7 +220747,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying"
+      ],
       "kind": 1,
       "legendary": true,
       "basic": false,
@@ -220609,7 +220777,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Menace"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220637,7 +220807,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Mill"
+      ],
       "kind": 32,
       "legendary": false,
       "basic": false,
@@ -220665,7 +220837,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Indestructible",
+        "Trample"
+      ],
       "kind": 1,
       "legendary": true,
       "basic": false,
@@ -220693,7 +220868,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying",
+        "Haste"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220749,7 +220927,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Ward"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220805,7 +220985,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Prowess"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220833,7 +221015,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying",
+        "Trample"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220861,7 +221046,11 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Prowess",
+        "Trample",
+        "Ward"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -220917,7 +221106,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Treasure"
+      ],
       "kind": 32,
       "legendary": false,
       "basic": false,
@@ -220945,7 +221136,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Menace"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -221029,7 +221222,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Reach"
+      ],
       "kind": 1,
       "legendary": true,
       "basic": false,
@@ -221057,7 +221252,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Trample"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -221141,7 +221338,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Vigilance",
+        "Haste"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -221169,7 +221369,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Lifelink",
+        "Reach"
+      ],
       "kind": 1,
       "legendary": true,
       "basic": false,
@@ -221197,7 +221400,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Fight",
+        "Mill"
+      ],
       "kind": 32,
       "legendary": false,
       "basic": false,
@@ -221281,7 +221487,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Menace"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -221309,7 +221517,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Trample"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -221337,7 +221547,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying",
+        "Crew"
+      ],
       "kind": 16,
       "legendary": true,
       "basic": false,
@@ -221421,7 +221634,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Ward"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -221449,7 +221664,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Equip"
+      ],
       "kind": 16,
       "legendary": false,
       "basic": false,
@@ -221505,7 +221722,10 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Trample",
+        "Ward"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,
@@ -221561,7 +221781,9 @@
         0
       ],
       "generic": 0,
-      "oracle_keywords": [],
+      "oracle_keywords": [
+        "Flying"
+      ],
       "kind": 1,
       "legendary": false,
       "basic": false,

@@ -4,7 +4,7 @@
   "oracle_id": "a70ffefb-840c-48c3-a59d-e12306086bb6",
   "facts_sha256": "c2bd21b74f117dd01d8ebe66ba8ff791ed9eaaf861330418410111ad397104cf",
   "physical_metadata_sha256": "faf3ba6a37de26095b38ba6dd7ecef6ae34a9fd4a778f83c54801672bd87333d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NezumiInformant.java",
   "java_sha256": "63ba2bd081c5cc2c66ba85e7e5a73917269d5e23fd61637c9ab2eaefb42c919f",

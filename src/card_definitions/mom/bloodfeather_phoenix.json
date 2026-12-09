@@ -4,7 +4,7 @@
   "oracle_id": "f4490b09-dc55-47ed-a573-4ae0b95725b1",
   "facts_sha256": "4ed6d4968dcfcf4c411a7d424321e481c5bead51d24b1e28fdafd7bd68b4c6c1",
   "physical_metadata_sha256": "62ca340837ef5dcf41ecc338986caaaceea7a3eb76e2c1e046393c92e794d958",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodfeatherPhoenix.java",
   "java_sha256": "581c34e15392d24d21bbba69752d182a793a147d7b71d90ab9d27892f4165807",

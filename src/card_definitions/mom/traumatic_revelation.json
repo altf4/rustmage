@@ -4,7 +4,7 @@
   "oracle_id": "e47253d1-9b12-4989-80c0-604906c88b5e",
   "facts_sha256": "c4d6e0b87f2f8d50cdd7b7ea8c54f6f1205b400b06640250f1c39ed6d3236a6a",
   "physical_metadata_sha256": "6b9598192e9825fa55951caedda89cc2e427d1ef7334b97279548ade591fc5b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TraumaticRevelation.java",
   "java_sha256": "550e8fe3e08f23bf5db633fbd575af2164bad3c63e97071466fe5f25df62ddbd",

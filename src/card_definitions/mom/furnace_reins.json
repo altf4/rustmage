@@ -4,7 +4,7 @@
   "oracle_id": "b623e61a-cdb9-46b0-a443-547be05db877",
   "facts_sha256": "caafa612d290c8f57328fe5baaf6ae810f66b52a1cfd50d20a69ef8f27694703",
   "physical_metadata_sha256": "617bd1d38d62c2b701ef40fb2413a0d0d42c9370e9d52823cbf076287769a900",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FurnaceReins.java",
   "java_sha256": "17b13576d7c1550e6e463d2eb7e3f3c56cde7d1af97af69b28c52baf9ad8d9f7",

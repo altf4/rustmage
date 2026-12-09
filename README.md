@@ -103,11 +103,13 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
-**21 / 68 sets complete · 31%**
+[March of the Machine](data/sets/mom.json) is complete at 296 of 296 card identities.
+
+**22 / 68 sets complete · 32%**
 
 `██████░░░░░░░░░░░░░░`
 
-**5,223 / 15,079 unique Pioneer-legal cards implemented · 35%**
+**5,499 / 15,079 unique Pioneer-legal cards implemented · 36%**
 
 `███████░░░░░░░░░░░░░`
 
@@ -115,11 +117,11 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**21 / 113 sets complete · 19%**
+**22 / 113 sets complete · 19%**
 
 `████░░░░░░░░░░░░░░░░`
 
-**5,231 / 22,711 unique Modern-legal cards implemented · 23%**
+**5,507 / 22,711 unique Modern-legal cards implemented · 24%**
 
 `█████░░░░░░░░░░░░░░░`
 

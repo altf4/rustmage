@@ -4,7 +4,7 @@
   "oracle_id": "035e33ab-adfe-4831-bdbc-52f4ddc7ffe8",
   "facts_sha256": "ccbf4f461b85e5580da599addd0f5b224228c4f34a0bcad6cc5bf9708300250c",
   "physical_metadata_sha256": "51a1f94ffe0f2d44527974848861b5c2b54dd2d28291c26799ea11c47e0cf82f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BeamtownBeatstick.java",
   "java_sha256": "0fd193cf371b954c545ddebaa74409c8aca2cebeaeee085520992f08473a0efe",

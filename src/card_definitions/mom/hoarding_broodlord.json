@@ -4,7 +4,7 @@
   "oracle_id": "18e856b5-aab7-4802-8cec-1d44dd95d9f7",
   "facts_sha256": "eb30cd1d21d972c4d392aed6f867f6ca6b887c1c0a0af6cf3f1d73b0ab2a4e77",
   "physical_metadata_sha256": "59fe2e3eb90f83ad109f1ebbffed60070fcbf8c95919977b0ccce7b817a8a53e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoardingBroodlord.java",
   "java_sha256": "bd06b6e608decf5fa09292cb0ce9431605220f3105830c59f20dc2c86dd456ee",

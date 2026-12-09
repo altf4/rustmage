@@ -4,7 +4,7 @@
   "oracle_id": "41fed659-237c-4d8e-ad31-d17fa0d3f764",
   "facts_sha256": "536616575e78456a1ce5058917e44f7c311255008b506b7df4645de680bc6358",
   "physical_metadata_sha256": "2d23ddb3c997a68365271b44cb7c014d42bf0e4ad43ca51fb216ff632d048b67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OzolithTheShatteredSpire.java",
   "java_sha256": "b64f4f59e11b7a05624038b488725ef7359d77639f9bea140975da459c61308c",

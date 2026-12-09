@@ -4,7 +4,7 @@
   "oracle_id": "d1b74fb9-8ef3-40be-bc79-45ffb4c597eb",
   "facts_sha256": "83afea7d19c180ac40cd77b7ce3a7eb05b1fbe37bb11349abc3b15ba6fdae748",
   "physical_metadata_sha256": "2f049726b43e60444148ebe2990384cd746a641cfebd399a0638fb550ae2651c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HangarScrounger.java",
   "java_sha256": "e6ba118f05bc639a0d9d7178f48894738d17793f7baff7218bdaa700d07a2ee1",

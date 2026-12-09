@@ -4,7 +4,7 @@
   "oracle_id": "41eec4e8-92d3-4f98-9346-3a3e3cc602ce",
   "facts_sha256": "a4a4f4d767e45ad9f31a6221cbc055a054a8b99955712a8bc6a56e9aae3927e6",
   "physical_metadata_sha256": "e56c99823b0c3144a1d53fa1b3595722fdf59eb45d6b932d7434bfdab2b499f4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CityOnFire.java",
   "java_sha256": "c84a217200a8e9ef380b62d07dfcac32b8dd04f193be3ed1006883253b3080be",

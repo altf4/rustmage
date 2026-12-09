@@ -4,7 +4,7 @@
   "oracle_id": "7fb837d7-e2c9-40f8-8a7d-156b3aa86830",
   "facts_sha256": "cc127e9c86a6512bf98b93af7d25bcda32e6056ca4955c2159ee875d3c7a832f",
   "physical_metadata_sha256": "49b3b01dae41b3faeb56d68814cab0898135c804515d763dbe5cb28f18fd3ae4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TenuredOilcaster.java",
   "java_sha256": "cf8896771a5b5098359c6e7fb1a64faf1b6600d9948589f951bd2ce00c90f589",

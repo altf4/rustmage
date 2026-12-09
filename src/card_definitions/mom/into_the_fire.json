@@ -4,7 +4,7 @@
   "oracle_id": "e7f735ce-e53b-40c0-b449-1f28fdfb2484",
   "facts_sha256": "02ae8bf9ddbab69c4c5bf675cb48ebb8ec3a2dab5b01048a1bb817cf73618246",
   "physical_metadata_sha256": "9ae449b046b06caa0b6fbc07f9d80db829c55c18949b1904380c9b734cdf3209",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntoTheFire.java",
   "java_sha256": "fc843e1da55bcf7e99f4c244bf7916ad16116e5f2131b218828cb614d0a14831",

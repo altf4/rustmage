@@ -4,7 +4,7 @@
   "oracle_id": "85c799e9-74d5-459e-b168-b95ed78cd4e9",
   "facts_sha256": "0e8dddd892b3c2d497a8591bf8df520fa73622b605e0fe48c1ff418b1e24c817",
   "physical_metadata_sha256": "8d7f3f9f5a62f247eecf55c6b7f42a5756d7517be9c29d60d5cbf298ebcedc05",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EtchedHostDoombringer.java",
   "java_sha256": "1de4222aedb00c2d2549a3fe760dd69a7ffb386bd3f56b968e517738fb851966",

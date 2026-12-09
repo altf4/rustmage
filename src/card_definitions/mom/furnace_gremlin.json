@@ -4,7 +4,7 @@
   "oracle_id": "bcbef58b-0c16-40f2-9b5c-14dfcc00f5e5",
   "facts_sha256": "506003ce76cd1341394013b34c2adca873bbc6082af499ad86f43b9e995929cc",
   "physical_metadata_sha256": "b755738c82ff84c7ce08ba0f7a2d8b935df766aeadf1ff00578fe5fd4c0947c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FurnaceGremlin.java",
   "java_sha256": "7673fcd5659b5169336d4d4ba0b159e1964a569226ea4d4f0511fe81a3f10656",

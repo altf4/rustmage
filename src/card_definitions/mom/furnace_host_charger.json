@@ -4,7 +4,7 @@
   "oracle_id": "fea60c45-cc36-4dd1-8475-23a9361e370d",
   "facts_sha256": "ba914f06768aa746c97fd4e616ee4aeeba46591d4d9305d7bad6b9595cafdf02",
   "physical_metadata_sha256": "fe7c135cb55c3e9f56ce68514556cbf548de6110030fa4127f4f537d1919f247",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FurnaceHostCharger.java",
   "java_sha256": "ba9cf9ce8c7d177854fb51200287cadee6afa596ee0cd06be99cb94c2e763100",

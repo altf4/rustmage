@@ -4,7 +4,7 @@
   "oracle_id": "53231b31-fb3c-4b30-bfe9-0ee8e754247b",
   "facts_sha256": "14d405a45acaf38be64140be26082b33caf9c33dd341aa9f9862dc01a6d7b170",
   "physical_metadata_sha256": "42d27c2627f78ca62805c62d9b19e8bef6c604e36991123a7e35121f8e4f19a5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandraHopesBeacon.java",
   "java_sha256": "0584c73b6c5b362985526c75dd3f2f90e4c9092aa02c74a21dbea0fb54859c92",

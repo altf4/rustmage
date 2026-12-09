@@ -4,7 +4,7 @@
   "oracle_id": "f055a941-8b83-464e-a57f-8f188dc69aaa",
   "facts_sha256": "bd296c9bed431ab78d9d6c83b83a57eb6b2c1da7f8b3bb27df08ef3f295aec8a",
   "physical_metadata_sha256": "1a23b3ee3a5bfb9eb9b6d9a0fc97a6a681c4583116965bac8ad95876e75f3c16",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FearlessSkald.java",
   "java_sha256": "7876ec719b737cf61c2d9b4407ddd89d84b93a9f55cf049158cc5ff9aa41f92c",

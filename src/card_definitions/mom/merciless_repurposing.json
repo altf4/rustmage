@@ -4,7 +4,7 @@
   "oracle_id": "2e1b5ae6-a29d-4f37-a380-eebee6cdcbd2",
   "facts_sha256": "1161eefcf1d9f3f5c928099a985ed3716c4375685477e9a8006f8524f7b40060",
   "physical_metadata_sha256": "7e36e85fc559257f997426ffbf15084c1bc9fe3a84bf8d541d93d7aeda9aca1e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MercilessRepurposing.java",
   "java_sha256": "52cc145934fccd233fd7f9b53503d26d135123a59cc82abfdd4c106c704de248",

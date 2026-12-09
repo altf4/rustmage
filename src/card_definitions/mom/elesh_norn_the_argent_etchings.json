@@ -3,8 +3,8 @@
   "catalogue_id": 6093,
   "oracle_id": "650ed75c-20b0-45b8-a4d4-813e0369aaf1",
   "facts_sha256": "685b6834ed38adc14e5e1c2d931de2db7402cb1fcb9b0f53f06ee93eba6411b3",
-  "physical_metadata_sha256": "6d7d80b0f74f67fee83f5f361f9d6cefb9a1706878ea40d7f147c54d2804a435",
-  "complete": false,
+  "physical_metadata_sha256": "7cd05dabded8df86b4e09e12ee2a868a4491eb68f82858700de7d93439824bae",
+  "complete": true,
   "oracle_face": {
     "oracle_id": "650ed75c-20b0-45b8-a4d4-813e0369aaf1",
     "index": 0,

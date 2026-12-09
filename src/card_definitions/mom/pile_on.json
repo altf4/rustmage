@@ -4,7 +4,7 @@
   "oracle_id": "361b0d7f-1e43-45c5-92c2-92baacaf326f",
   "facts_sha256": "a979ca913849df22b81050a81792353e88dc8119c7ec71fa3a832e497604e0b0",
   "physical_metadata_sha256": "26ef07c7136ec952d331bb3cc2ed0b74ab5388ec7ec8dd0b7b500a6295995e11",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PileOn.java",
   "java_sha256": "6439bf3ce55c9e4a79c17c4adb177a103a19606d67feefd8617fc52936fc0c79",

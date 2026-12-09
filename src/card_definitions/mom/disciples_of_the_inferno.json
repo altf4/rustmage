@@ -3,7 +3,7 @@
   "catalogue_id": 6391,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "074e127bf71062aa81d42641789d591e0930d67b4d0ad1e7cc903b0aa04380ec",
+  "physical_metadata_sha256": "72df3f23d17ac0d431ac8a30502dbbda8beb8d5d05e9d0e5e3d2ec39f4d66f51",
   "complete": true,
   "oracle_face": {
     "oracle_id": "4f0bcfe5-7e52-4249-a26a-482619716f18",

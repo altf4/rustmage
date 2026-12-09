@@ -4,7 +4,7 @@
   "oracle_id": "9c0073d7-a12a-45ba-8ac3-9e2230e2fb06",
   "facts_sha256": "c59417f221bdc2a7c031759fc1e2ebf6bc37a7334205508ab899c8f11c095232",
   "physical_metadata_sha256": "8389bef7d3ef95f429cba815a267f599cb45d7874239688fd035434a49a8a82f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurningSunsFury.java",
   "java_sha256": "bc5f682bd63d25fcced6e7d0017479971df9e8d2c5661e59b2ed3952a3baeb20",

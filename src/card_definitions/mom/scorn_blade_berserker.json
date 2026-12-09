@@ -4,7 +4,7 @@
   "oracle_id": "93107139-b743-4d62-b0ac-9997202e0562",
   "facts_sha256": "82e9965f840c664e3138acf486cabbd76cc72a52fad5367f3dd0b42df70a9d82",
   "physical_metadata_sha256": "279954a2d037d7f8f806aa30e02092eb49f92da0a575586263d7b9f18712e770",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScornBladeBerserker.java",
   "java_sha256": "b9e05071ecf2d7d7359d3ef1389efd777f08d26416681f18edc70ce4e94a8dcf",

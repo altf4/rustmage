@@ -4,7 +4,7 @@
   "oracle_id": "a3925dfd-62b0-44ef-8545-7bee92cad5a2",
   "facts_sha256": "4a2d0dbc0c2b3ca0cfac7671bb65825494a7c3b3f40539920a924c6e1285803a",
   "physical_metadata_sha256": "fc1ebda974f0f44ec9c0abcb77488f7a4c79c57549497e7e1401b4c34490b19e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianGargantua.java",
   "java_sha256": "d605be5642eaadb627f9939c6a1500eabae8d327279b335e44309d040fd46fb5",

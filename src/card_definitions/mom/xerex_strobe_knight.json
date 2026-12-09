@@ -4,7 +4,7 @@
   "oracle_id": "2e150f97-5688-4559-94b8-86c33fda28a0",
   "facts_sha256": "7d9cb35bac9ecf4565e3c689d0524b3b51116e812852368748fc9767f97d2ed2",
   "physical_metadata_sha256": "669cee8bcc6770821e4629627a88304cc9683771c5b9c9f2b90c2f8b33699255",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/x/XerexStrobeKnight.java",
   "java_sha256": "d64de4a577ba6b233ab733478a9191bc3811d68b2b3c022ad3a3c372c34366b1",
