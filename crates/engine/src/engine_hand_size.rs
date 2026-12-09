@@ -15,9 +15,27 @@ pub struct HandSizeSourceView {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct HandSizeTimelineView {
     pub sources: Vec<HandSizeSourceView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub linked: Vec<LinkedHandSizeView>,
     pub lasting: [Option<u64>; 2],
     pub until_next_turn: [Option<u64>; 2],
     pub maximum: [Option<usize>; 2],
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct LinkedHandSizeView {
+    pub source: ObjectRef,
+    pub player: Player,
+    pub timestamp: u64,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl LinkedHandSizeView {
+    pub(super) fn active(self, object: &Object) -> bool {
+        object.zone == Zone::Battlefield
+            && object.generation == self.source.generation
+            && object.controller == self.player
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -60,6 +78,7 @@ pub(super) struct HandSizeState {
     clock: u64,
     pub deferred: bool,
     pub sources: Vec<HandSizeSource>,
+    pub linked: Vec<LinkedHandSizeView>,
     pub lasting: [Option<u64>; 2],
     pub until_next_turn: [Option<u64>; 2],
     finite_participated: bool,
@@ -113,8 +132,13 @@ impl HandSizeState {
     pub(super) fn forget(&mut self, source: ObjectRef) {
         self.sources.retain(|v| v.source != source);
     }
+    pub(super) fn end_linked(&mut self, sources: &[ObjectRef]) {
+        self.linked.retain(|row| !sources.contains(&row.source));
+    }
     pub(super) fn bytes(&self) -> usize {
-        std::mem::size_of::<Self>() + self.sources.len() * std::mem::size_of::<HandSizeSource>()
+        std::mem::size_of::<Self>()
+            + self.sources.len() * std::mem::size_of::<HandSizeSource>()
+            + self.linked.len() * std::mem::size_of::<LinkedHandSizeView>()
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -174,6 +198,33 @@ impl Game {
         let timestamp = s.next();
         s.until_next_turn[player.index()] = Some(timestamp);
     }
+    pub(super) fn grant_no_maximum_hand_size_while_source_controlled(&mut self, item: &SpellView) {
+        let Some(source) = item.source.map(|source| source.object) else {
+            return;
+        };
+        let object = &self.state.objects[source.card as usize];
+        if object.zone != Zone::Battlefield
+            || object.generation != source.generation
+            || object.controller != item.controller
+        {
+            return;
+        }
+        let state = self.state.hand_size.get_or_insert_default();
+        let timestamp = state.next();
+        // An earlier grant from the same incarnation has the same endpoint,
+        // and a new unlimited setter necessarily supersedes it.
+        state.end_linked(&[source]);
+        state.linked.push(LinkedHandSizeView {
+            source,
+            player: item.controller,
+            timestamp,
+        });
+    }
+    pub(super) fn end_linked_hand_size_effects(&mut self, sources: &[ObjectRef]) {
+        if let Some(state) = &mut self.state.hand_size {
+            state.end_linked(sources);
+        }
+    }
     pub(super) fn expire_next_turn_hand_size(&mut self, player: Player) {
         if let Some(s) = &mut self.state.hand_size {
             s.until_next_turn[player.index()] = None;
@@ -190,6 +241,10 @@ impl Game {
         let mut result = s.lasting[player.index()]
             .into_iter()
             .chain(s.until_next_turn[player.index()])
+            .chain(s.linked.iter().filter_map(|row| {
+                (row.player == player && row.active(&self.state.objects[row.source.card as usize]))
+                    .then_some(row.timestamp)
+            }))
             .max()
             .map_or((0, Some(7)), |t| (t, None));
         for row in &s.sources {
@@ -237,11 +292,9 @@ impl Game {
     }
     pub(super) fn hand_size_timeline(&self) -> Option<HandSizeTimelineView> {
         let s = self.state.hand_size.as_ref()?;
-        // Without a finite setter all existing effects commute and set infinity.
-        // Their chronology adds no public distinction to the existing effective
-        // bool. Once finite rules participate, expose every competing owned row,
-        // even when a provider is suppressed or a later source hides a grant.
-        s.finite_participated.then(|| HandSizeTimelineView {
+        // Expose the linked source even if all currently participating setters
+        // agree. Its exact control condition distinguishes it from other grants.
+        (s.finite_participated || !s.linked.is_empty()).then(|| HandSizeTimelineView {
             sources: s
                 .sources
                 .iter()
@@ -255,6 +308,7 @@ impl Game {
                     }
                 })
                 .collect(),
+            linked: s.linked.clone(),
             lasting: s.lasting,
             until_next_turn: s.until_next_turn,
             maximum: [

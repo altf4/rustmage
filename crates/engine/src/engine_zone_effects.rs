@@ -66,6 +66,7 @@ impl Game {
         self.remember_face_down_controller(object, controller);
         self.end_source_bound_exile_permissions(object);
         self.end_control_linked_effects(object);
+        self.end_linked_hand_size_effects(&[object]);
         self.remember_hideaway_controller(object, controller);
         self.remove_from_combat(object.card, object);
         let target = &mut self.state.objects[object.card as usize];

@@ -11076,6 +11076,9 @@ impl Game {
                 Instruction::NoMaximumHandSizeUntilNextTurn => {
                     self.grant_no_maximum_hand_size_until_next_turn(item.controller);
                 }
+                Instruction::NoMaximumHandSizeWhileSourceControlled => {
+                    self.grant_no_maximum_hand_size_while_source_controlled(&item);
+                }
                 Instruction::Paradigm { ability } => self.resolve_paradigm(&item, ability),
                 Instruction::ExileUntilManaValueCastFree(minimum) => {
                     self.exile_until_mana_value_cast_free(item.controller, minimum);

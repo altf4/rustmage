@@ -5287,6 +5287,8 @@ pub enum Instruction {
     NoMaximumHandSize,
     /// A spell grant expires as its controller's next turn begins.
     NoMaximumHandSizeUntilNextTurn,
+    /// Apply while the resolving controller continuously controls this exact source.
+    NoMaximumHandSizeWhileSourceControlled,
     ExileResolvingSpell,
     UntapLands(u16),
     /// Continue only when this sampled nonnegative amount has the requested parity.

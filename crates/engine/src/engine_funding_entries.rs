@@ -193,6 +193,9 @@ impl EntryProjection {
             w.reference(row.source.card) == row.source
                 && w.object(row.source.card).zone == Zone::Battlefield
         });
+        hand_size
+            .linked
+            .retain(|row| row.active(w.object(row.source.card)));
         Self {
             copy_origins: Vec::new(),
             provided_origins: Vec::new(),

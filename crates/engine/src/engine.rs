@@ -11840,6 +11840,7 @@ impl Game {
             self.forget_live_static_source(before.reference);
             self.forget_ability_source(before.reference);
             self.forget_hand_size_source(before.reference);
+            self.end_linked_hand_size_effects(&[before.reference]);
             if let Some(facts) = self
                 .state
                 .resolving
@@ -15248,7 +15249,7 @@ pub mod tap_history;
 #[doc(hidden)]
 #[path = "engine_hand_size.rs"]
 pub mod hand_size;
-pub use hand_size::{HandSizeSourceView, HandSizeTimelineView};
+pub use hand_size::{HandSizeSourceView, HandSizeTimelineView, LinkedHandSizeView};
 
 #[doc(hidden)]
 #[path = "engine_cast_symbol_quantities.rs"]

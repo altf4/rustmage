@@ -2937,6 +2937,9 @@ impl<'g> FundingState<'g> {
                 resource.object.controller = row.controller;
                 resource.object.summoning_sick = true;
                 resource.attacking = false;
+                if let Some(projection) = &mut self.entry_projection {
+                    projection.hand_size.end_linked(&[row.object]);
+                }
             }
         }
         self.graveyard_borrowing = graveyard_borrowing::refreshed(self);
@@ -2987,6 +2990,7 @@ impl<'g> FundingState<'g> {
         let reference = self.reference(id);
         if let Some(p) = &mut self.entry_projection {
             p.hand_size.forget(reference);
+            p.hand_size.end_linked(&[reference]);
         }
         let is_announcement_source = |item: &SpellView| {
             matches!(item.kind, StackKind::ActivatedAbility { .. })

@@ -33,6 +33,7 @@ mod mkm_graveyard_emblem_engine;
 mod mkm_grouped_return_engine;
 mod mkm_library_selection_engine;
 mod mkm_linked_exile_cleanup_engine;
+mod mkm_linked_hand_size_engine;
 mod mkm_linked_triggers_engine;
 mod mkm_mandatory_sacrifice_engine;
 mod mkm_most_creatures_engine;
