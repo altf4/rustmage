@@ -1638,6 +1638,7 @@ pub enum EffectChoiceKind {
     CloakFromHand,
     TurnControlledCreatureFaceUp,
     TransformPermanent(TransformationFilter),
+    AttemptTransformPermanent(TransformationFilter),
     OrderTransformations(TransformationFilter),
     HandCreatures {
         maximum: u16,
@@ -4061,6 +4062,8 @@ pub enum Instruction {
     TransformTarget,
     /// Choose one matching permanent that can transform, if any.
     ChoosePermanentToTransform(TransformationFilter),
+    /// Choose by characteristics, even when the selected permanent cannot transform.
+    ChoosePermanentToAttemptTransform(TransformationFilter),
     /// Transform all matching permanents in one event.
     TransformPermanents(TransformationFilter),
     /// Skip the optional program when this exact source cannot transform.
@@ -6414,6 +6417,7 @@ impl Instruction {
             Self::TransformSource
                 | Self::TransformTarget
                 | Self::ChoosePermanentToTransform(_)
+                | Self::ChoosePermanentToAttemptTransform(_)
                 | Self::TransformPermanents(_)
         )
     }

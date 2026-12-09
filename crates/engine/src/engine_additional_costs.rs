@@ -1545,6 +1545,7 @@ impl Game {
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp
             | EffectChoiceKind::TransformPermanent(_)
+            | EffectChoiceKind::AttemptTransformPermanent(_)
             | EffectChoiceKind::ReturnCombatDamageContributor
             | EffectChoiceKind::OrderTransformations(_)
             | EffectChoiceKind::HandCreatures { .. }

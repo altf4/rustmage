@@ -6365,6 +6365,7 @@ impl Game {
                             | EffectChoiceKind::CloakFromHand
                             | EffectChoiceKind::TurnControlledCreatureFaceUp
                             | EffectChoiceKind::TransformPermanent(_)
+                            | EffectChoiceKind::AttemptTransformPermanent(_)
                             | EffectChoiceKind::OrderTransformations(_)
                             | EffectChoiceKind::ReturnToHandCounting
                             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)

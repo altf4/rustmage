@@ -2110,3 +2110,95 @@ fn ecl_transform_observer_limits_optional_draw_only_after_acceptance() {
     game.transform_permanent(objects[0]);
     assert!(game.state.pending_triggers.is_empty());
 }
+
+const TRANSFORM_ATTEMPT: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ChoosePermanentToAttemptTransform(TransformationFilter {
+                permanents: BattlefieldFilter {
+                    relation: 0,
+                    subtype: Some("Incubator"),
+                    ..ALL_NONLAND_PERMANENTS
+                },
+                tokens_only: true,
+            }),
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn ecl_transform_attempt_offers_a_single_faced_incubator_token() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &CREATE_INCUBATORS),
+        (Card::from_name("Opt").unwrap(), &COPY_INCUBATOR_TEST),
+        (Card::from_name("Shock").unwrap(), &TRANSFORM_ATTEMPT),
+    ]);
+    let mut game = setup(player);
+    let creation = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, creation, None, &[]);
+    settle(&mut game);
+    let original = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .find_map(|(id, object)| (object.card == INCUBATOR).then(|| game.object_ref(id as CardId)))
+        .unwrap();
+    let clone = named(&mut game, player, "Waxen Shapethief", Zone::Hand);
+    cast(&mut game, clone, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    checked(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(original),
+        },
+    );
+    settle(&mut game);
+    assert!(game.object_view(clone).has_subtype("Incubator"));
+    assert!(game.object_view(clone).face.is_none());
+
+    let copy = named(&mut game, player, "Opt", Zone::Hand);
+    let token = game.state.objects.len() as CardId;
+    cast(&mut game, copy, None, &[Target::Card(clone)]);
+    settle(&mut game);
+    let token = game.object_view(token);
+    assert!(token.is_token() && token.has_subtype("Incubator"));
+    assert!(token.face.is_none());
+
+    let spell = named(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, spell, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    let action = Action::ChooseEffectObject {
+        object: token.reference,
+    };
+    let legal = game.legal_actions();
+    assert!(legal.contains(&action));
+    assert!(!legal.contains(&Action::ChooseEffectObject {
+        object: game.object_ref(clone),
+    }));
+
+    let mut live = game.clone();
+    checked(&mut live, Action::ChooseEffectObject { object: original });
+    settle(&mut live);
+    assert!(live.object_view(original.card).has_subtype("Phyrexian"));
+    assert_eq!(live.state.players[player.index()].life, 21);
+
+    checked(&mut game, action);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(token.reference.card).reference,
+        token.reference
+    );
+    assert!(
+        game.object_view(token.reference.card)
+            .has_subtype("Incubator")
+    );
+    assert!(game.object_view(original.card).has_subtype("Incubator"));
+    assert_eq!(game.state.players[player.index()].life, 21);
+}

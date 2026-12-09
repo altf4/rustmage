@@ -341,10 +341,20 @@ impl Game {
         filter: TransformationFilter,
     ) -> bool {
         self.can_transform_in_resolution(item, object)
+            && self.transformation_filter_matches(item, object, filter)
+    }
+    pub(super) fn transformation_filter_matches(
+        &self,
+        item: &SpellView,
+        object: ObjectRef,
+        filter: TransformationFilter,
+    ) -> bool {
+        self.on_battlefield(object.card)
+            && self.object_ref(object.card) == object
             && self.battlefield_filter_matches(filter.permanents, item.controller, object.card)
             && (!filter.tokens_only || self.state.objects[object.card as usize].is_token())
     }
-    fn can_transform_in_resolution(&self, item: &SpellView, object: ObjectRef) -> bool {
+    pub(super) fn can_transform_in_resolution(&self, item: &SpellView, object: ObjectRef) -> bool {
         // CR 701.27g applies only when the transforming permanent is the
         // ability's source. Other targets may have transformed in response.
         self.can_transform_permanent(object)

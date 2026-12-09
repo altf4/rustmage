@@ -9812,10 +9812,17 @@ impl Game {
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
                 Instruction::TransformSource => self.transform_source(&item),
                 Instruction::TransformTarget => self.transform_target(&item),
-                Instruction::ChoosePermanentToTransform(filter) => {
+                Instruction::ChoosePermanentToTransform(filter)
+                | Instruction::ChoosePermanentToAttemptTransform(filter) => {
+                    let kind = match instruction {
+                        Instruction::ChoosePermanentToAttemptTransform(_) => {
+                            EffectChoiceKind::AttemptTransformPermanent(filter)
+                        }
+                        _ => EffectChoiceKind::TransformPermanent(filter),
+                    };
                     if self.start_effect_choice(
                         &item,
-                        EffectChoiceKind::TransformPermanent(filter),
+                        kind,
                         PlayerSet::Controller,
                         evidence::cost(0).filter,
                         1,

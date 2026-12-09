@@ -244,6 +244,11 @@ impl Game {
                     }
                 };
         }
+        if let EffectChoiceKind::AttemptTransformPermanent(filter) = choice.kind {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return item.controller == player
+                && self.transformation_filter_matches(item, object, filter);
+        }
         if choice.kind == EffectChoiceKind::TurnControlledCreatureFaceUp {
             let card = &self.state.objects[object.card as usize];
             return card.zone == Zone::Battlefield
@@ -2560,9 +2565,16 @@ impl Game {
             let excluded = choice.selected[controller.other().index()].first().copied();
             return self.offer_free_casts_after_exclusion(controller, excluded, maximum_casts);
         }
-        if matches!(choice.kind, EffectChoiceKind::TransformPermanent(_)) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
-            let selected = choice.selected[player.index()].first().copied();
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::TransformPermanent(_)
+                | EffectChoiceKind::AttemptTransformPermanent(_)
+        ) {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            let selected = choice.selected[item.controller.index()]
+                .first()
+                .copied()
+                .filter(|&object| self.can_transform_in_resolution(item, object));
             self.state.resolving.as_mut().unwrap().choice = None;
             if let Some(object) = selected {
                 self.transform_permanent(object);
