@@ -1552,3 +1552,45 @@ fn oracle_chooses_draw_discard_on_entry_and_shuffles_on_death() {
     assert_eq!(game.object_view(costly).zone, Zone::Library);
     assert_eq!(game.object_view(cheap).zone, Zone::Graveyard);
 }
+
+#[test]
+fn sunder_puts_incubation_after_targeted_destruction_or_before_an_untargeted_choice() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let opposing_artifact = put(&mut game, player.other(), "Candy Trail", Zone::Battlefield);
+    let spell = put(&mut game, player, "Sunder the Gateway", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opposing_artifact),
+        },
+    );
+    pay(&mut game);
+    let mut invalid = game.clone();
+    invalid.move_object(opposing_artifact, Zone::Exile);
+    settle(&mut invalid);
+    assert!(named_token(&invalid, "@token/incubator").is_empty());
+
+    settle(&mut game);
+    assert_eq!(game.object_view(opposing_artifact).zone, Zone::Graveyard);
+    let old = game.object_ref(named_token(&game, "@token/incubator")[0]);
+    assert_eq!(game.counter_count(old.card, CounterKind::PlusOne), 2);
+
+    let spell = put(&mut game, player, "Sunder the Gateway", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    pay(&mut game);
+    pass_pair(&mut game);
+    let new = game.object_ref(named_token(&game, "@token/incubator")[1]);
+    assert_eq!(game.counter_count(new.card, CounterKind::PlusOne), 2);
+    assert!(game
+        .legal_actions()
+        .contains(&Action::ChooseEffectObject { object: new }));
+    reject(&mut game, Action::FinishEffectChoice);
+    act(&mut game, Action::ChooseEffectObject { object: old });
+    settle(&mut game);
+    assert!(game.object_view(old.card).has_subtype("Phyrexian"));
+    assert!(game.object_view(new.card).has_subtype("Incubator"));
+}
