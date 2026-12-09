@@ -573,7 +573,7 @@ impl Game {
                 o.zone == Zone::Graveyard
                     && o.owner == player
                     && o.is_card()
-                    && crate::RecoveryFilter::Permanent.matches(o.card)
+                    && self.matches_recovery_filter(crate::RecoveryFilter::Permanent, *id as CardId)
                     && self.object_ref(*id as CardId) != excluded
             })
             .map(|(id, _)| self.object_ref(id as CardId))

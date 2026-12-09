@@ -92,3 +92,43 @@ fn scaled_scry_reads_the_sources_last_power_and_remains_private() {
     assert!(!choice.surveil);
     assert!(game.observe(p.other()).library_choice.is_none());
 }
+
+#[test]
+fn a_milled_card_can_acquire_the_eligible_type_in_the_graveyard() {
+    const RECOVER_ARTIFACT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+                Instruction::RecoverMilledOrSkip {
+                    filter: RecoveryFilter::Kinds(16),
+                    skip: 0,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &RECOVER_ARTIFACT)]);
+    for active in [false, true] {
+        let p = Player::P1;
+        let mut game = scenario(p);
+        if active {
+            put(&mut game, p, "Encroaching Mycosynth", Zone::Battlefield);
+        }
+        let bears = put(&mut game, p, "Grizzly Bears", Zone::Library);
+        let spell = put(&mut game, p, "Shock", Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let choice = Action::RecoverMilled {
+            object: Some(game.object_ref(bears)),
+        };
+        if active {
+            act(&mut game, choice);
+            assert_eq!(game.object_view(bears).zone, Zone::Hand);
+        } else {
+            reject(&mut game, choice);
+            assert_eq!(game.object_view(bears).zone, Zone::Graveyard);
+        }
+    }
+}

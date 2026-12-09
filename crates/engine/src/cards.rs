@@ -2506,27 +2506,6 @@ pub enum RecoveryFilter {
         maximum: u64,
     },
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl RecoveryFilter {
-    pub(crate) fn matches(self, card: Card) -> bool {
-        match self {
-            Self::Permanent => {
-                card.is_land() || card.is_creature() || card.kind_mask() & (16 | 32 | 64) != 0
-            }
-            Self::Land => card.is_land(),
-            Self::Kinds(mask) => card.kind_mask() & mask != 0,
-            Self::ExcludingKinds(mask) => card.kind_mask() & mask == 0,
-            Self::SubtypeOrKindsAtMost {
-                subtype,
-                kinds,
-                maximum,
-            } => {
-                card.has_subtype(subtype)
-                    || (card.kind_mask() & kinds != 0 && card.fixed_mana_value() <= maximum)
-            }
-        }
-    }
-}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
