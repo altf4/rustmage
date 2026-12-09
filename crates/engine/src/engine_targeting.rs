@@ -3043,7 +3043,8 @@ impl Game {
                         u128::from(world.mana_value(id))
                             <= self.state.players[controller.index()].life_gained_this_turn
                     }
-                    TargetPredicate::ManaValueLessThanSourcePower => {
+                    TargetPredicate::ManaValueLessThanSourcePower
+                    | TargetPredicate::ManaValueAtMostSourcePower => {
                         let power = if lookup(source.card).is_some_and(|object| {
                             object.zone == Zone::Battlefield
                                 && world.reference(source.card) == source
@@ -3054,7 +3055,12 @@ impl Game {
                                 .and_then(|facts| facts.source_quantities)
                                 .and_then(|facts| facts.power)
                         };
-                        power.is_some_and(|power| i128::from(world.mana_value(id)) < power)
+                        let value = i128::from(world.mana_value(id));
+                        if *predicate == TargetPredicate::ManaValueAtMostSourcePower {
+                            value <= power.unwrap_or(0)
+                        } else {
+                            power.is_some_and(|power| value < power)
+                        }
                     }
                     TargetPredicate::ManaValueLessThanSourceCounter(kind) => {
                         let count = if lookup(source.card)

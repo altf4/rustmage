@@ -357,6 +357,9 @@ impl Game {
             EntryPredicate::ArtifactManaValueAtLeast(minimum) => {
                 entered.kinds & 16 != 0 && self.object_mana_value(entered.id) >= u64::from(minimum)
             }
+            EntryPredicate::CreatureManaValueAtMost(maximum) => {
+                entered.is_creature() && self.object_mana_value(entered.id) <= u64::from(maximum)
+            }
             EntryPredicate::CreatureManaValueAtLeast(minimum) => {
                 entered.is_creature() && self.object_mana_value(entered.id) >= u64::from(minimum)
             }

@@ -579,6 +579,7 @@ pub enum TargetPredicate {
     ManaValueAtMostLifeGained,
     /// Compare against the exact ability source's live or last-known battlefield power.
     ManaValueLessThanSourcePower,
+    ManaValueAtMostSourcePower,
     /// Compare against the exact source's live or last-known counter count.
     ManaValueLessThanSourceCounter(CounterKind),
     /// Compare with the exact entering or departing object named by the trigger.
@@ -724,7 +725,11 @@ impl TargetPlan {
     }
     pub(crate) fn reads_source_power(self) -> bool {
         self.visit_target_predicates(|predicate| {
-            predicate == TargetPredicate::ManaValueLessThanSourcePower
+            matches!(
+                predicate,
+                TargetPredicate::ManaValueLessThanSourcePower
+                    | TargetPredicate::ManaValueAtMostSourcePower
+            )
         })
     }
     pub(crate) fn visit_target_predicates(
@@ -8990,6 +8995,7 @@ pub enum EntryPredicate {
     CreatureWithoutSubtype(&'static str),
     ArtifactManaValueAtLeast(u32),
     CreatureManaValueAtLeast(u32),
+    CreatureManaValueAtMost(u32),
     CreaturePowerAtMost(i32),
     CreaturePowerAtLeast(i32),
     SubtypeAny(&'static [&'static str]),
