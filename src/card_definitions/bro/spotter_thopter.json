@@ -4,7 +4,7 @@
   "oracle_id": "ccf13531-60bd-4ebd-9a5b-68e2d05ce620",
   "facts_sha256": "8a72af8ea464dc8ba2aa7602d3d328c2e2efe94560c9b0f1c4ffff436d35b022",
   "physical_metadata_sha256": "4be4d0876bc73c87a3c0a5bd94b539af1a671e6849555b8978eb2d1dde474df5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpotterThopter.java",
   "java_sha256": "64b095be08cf5ef67904a9c0fa772a0b653098244646a9d0d2a0ec9f007537f6",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/80/spotter-thopter",
     "card_api": "https://api.scryfall.com/cards/d90175ae-4109-4845-b3ff-1531fb67a0e1",
     "type_line": "Artifact Creature — Thopter"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_prototypes.rs"
 }

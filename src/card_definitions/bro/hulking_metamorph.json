@@ -4,7 +4,7 @@
   "oracle_id": "b2b09dc3-8239-4f3b-91d2-e7cbbdc062f7",
   "facts_sha256": "df20db0579719cd36a72c5e670d387d6f345f84ead4387fb2a0ee286ee924dd7",
   "physical_metadata_sha256": "673f109c2bf6e40d7a9b88e31b5f9dad5824d864cd39019ea4e833cf591b069f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HulkingMetamorph.java",
   "java_sha256": "3683ebf1b047273b57bcd7196068c9dc956408a4598cc4ce1af6f0259649a6b5",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/79/hulking-metamorph",
     "card_api": "https://api.scryfall.com/cards/420f0b81-8b87-4854-9dc4-6da84cc38623",
     "type_line": "Artifact Creature — Shapeshifter"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_prototypes.rs"
 }

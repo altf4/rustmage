@@ -4,7 +4,7 @@
   "oracle_id": "7ff8940f-d798-41eb-b82e-a1eba2163fe7",
   "facts_sha256": "44b3ac002f0e19fab163ab85ee7e1aec4de13ed41f0d2e98fee34f0a3b97b492",
   "physical_metadata_sha256": "c0d3cb320684c337cdb24e7ea1a2cde9fb8ade8d81bc62e87ce0f2871c6d893d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SteelSeraph.java",
   "java_sha256": "f9ffe2da31846569952b8f6656a891e0e34ec7d5d032f5a692fc5d78bcca8235",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/38/steel-seraph",
     "card_api": "https://api.scryfall.com/cards/1b6ef5f5-4058-4f89-a573-9e2da87a9f2e",
     "type_line": "Artifact Creature — Angel"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_prototypes.rs"
 }

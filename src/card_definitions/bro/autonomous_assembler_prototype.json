@@ -4,7 +4,7 @@
   "oracle_id": "3afdc98e-aeeb-43e9-bdcd-0c51da44d2f8",
   "facts_sha256": "de5685a6d3c144bf69062f4f2ec42f02883e12cc13607a5140955d559676ac91",
   "physical_metadata_sha256": "c263f3345be55ffa0f19a572ec8ac203a0deeb7782e1eaee7cf6f879bc74a021",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AutonomousAssembler.java",
   "java_sha256": "0907a4be9ec4a720d56814245613725644927da66c6b3c23bb90b3cf23968c6a",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/34/autonomous-assembler",
     "card_api": "https://api.scryfall.com/cards/d5dee863-e6ef-4061-a877-ddd3c4dbe87e",
     "type_line": "Artifact Creature — Assembly-Worker"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_prototypes.rs"
 }

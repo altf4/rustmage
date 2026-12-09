@@ -4,7 +4,7 @@
   "oracle_id": "792f8235-f23b-4858-bdd4-c7a186b7a470",
   "facts_sha256": "8ad122637c1e6e2cc84000e1b3caa5baa218486dd22ded92c78917e5f0fe9da4",
   "physical_metadata_sha256": "57640240ac08f718340d75b3c786e6aca54982419c7945ccd3ddec4a15a626fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArcaneProxy.java",
   "java_sha256": "d0d0da58486b49e72091fb5e79b78494c9ac1cefda13dd8e2ddbdd006da8f548",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/75/arcane-proxy",
     "card_api": "https://api.scryfall.com/cards/d6d74d2e-7382-4fe3-ac3e-6906203ffcc7",
     "type_line": "Artifact Creature — Wizard"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_prototypes.rs"
 }
