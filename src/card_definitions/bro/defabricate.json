@@ -4,7 +4,7 @@
   "oracle_id": "60fc5eb0-95d6-49b0-a538-945ef599e484",
   "facts_sha256": "7a4262cc9964108977f1f6ca9fa50f4f63b3c87a546950161913fbbcfe2f7349",
   "physical_metadata_sha256": "962e84e487e96433b6011a4bbd6f7027b4ccefc395b46d29621323697913b7fb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/Defabricate.java",
   "java_sha256": "279040942aa448abbe498436b3f937920961209273f5f6af08986221085559a6",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/45/defabricate",
     "card_api": "https://api.scryfall.com/cards/7dd32168-0b9c-4633-adec-d41cf125cc35",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_blue.rs"
 }

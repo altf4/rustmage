@@ -146,10 +146,7 @@ fn drafna_copies_own_artifact_spell_and_returns_only_controlled_artifacts() {
     cast(&mut g, own, None);
     activate(&mut g, d, 1, Some(Target::Spell(own)));
     finish(&mut g);
-    assert_eq!(
-        tokens(&g, 3847).len(),
-        1
-    );
+    assert_eq!(tokens(&g, 3847).len(), 1);
 }
 #[test]
 fn desynchronize_cooldown_subjugation_and_cadence_change_the_selected_object() {
@@ -309,4 +306,56 @@ fn unearthed_mindbreaker_mills_half_rounded_up() {
     attack(&mut g, m);
     finish(&mut g);
     assert_eq!(g.state.players[p.other().index()].library.len(), 4);
+}
+
+#[test]
+fn defabricate_separates_countered_artifacts_from_independent_abilities() {
+    let p = Player::P1;
+    for name in ["Short Bow", "Mightstone's Animation"] {
+        let mut g = scenario(p);
+        let target = put(&mut g, p, "Short Bow", Zone::Battlefield);
+        let spell_id = spell(
+            &mut g,
+            p,
+            name,
+            if name == "Short Bow" {
+                None
+            } else {
+                Some(Target::Card(target))
+            },
+        );
+        act(&mut g, Action::Pass);
+        mode(
+            &mut g,
+            p.other(),
+            "Defabricate",
+            0,
+            &[Target::Spell(spell_id)],
+        );
+        finish(&mut g);
+        assert_eq!(g.object_view(spell_id).zone, Zone::Exile);
+        assert!(g.state.exile_permissions.is_empty());
+    }
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Third Path Savant", Zone::Battlefield);
+    activate(&mut g, source, 0, None);
+    let ability_id = g.state.stack.last().unwrap().id;
+    act(&mut g, Action::Pass);
+    mode(
+        &mut g,
+        p.other(),
+        "Defabricate",
+        1,
+        &[Target::Stack(ability_id)],
+    );
+    finish(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+    assert_eq!(g.object_view(source).zone, Zone::Battlefield);
+    let mut g = scenario(p);
+    let body = spell(&mut g, p, "Grizzly Bears", None);
+    act(&mut g, Action::Pass);
+    let answer = put(&mut g, p.other(), "Defabricate", Zone::Hand);
+    reject(&mut g, Action::AnnounceCast { card: answer });
+    finish(&mut g);
+    assert_eq!(g.object_view(body).zone, Zone::Battlefield);
 }
