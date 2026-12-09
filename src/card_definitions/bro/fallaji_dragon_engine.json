@@ -4,7 +4,7 @@
   "oracle_id": "dc8cca38-df2a-4cef-973c-a482505be66f",
   "facts_sha256": "caba7beaf502068dd732c69ad92407334ce5f5ae409159ab8335f466edd84283",
   "physical_metadata_sha256": "998bcca0c2446dd678dc69665e51207ed10ca802f1ce9f9b6e582baeebcd5ccd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FallajiDragonEngine.java",
   "java_sha256": "fcea0513aaac409ac2c7590fee1407a3a3483a9083572c58ce30cc8e27941647",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/159/fallaji-dragon-engine",
     "card_api": "https://api.scryfall.com/cards/f7761ed0-a784-4dfb-ab6c-0f4b9a411cf3",
     "type_line": "Artifact Creature — Dragon"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_prototypes.rs"
 }

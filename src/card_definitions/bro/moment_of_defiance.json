@@ -4,7 +4,7 @@
   "oracle_id": "257f81fb-b3c9-4ebe-9889-dd0ef960bba3",
   "facts_sha256": "c1abbe42a6e451f8002145f87a555cfc7d1e43b67d42df5eb3f6e75cbae3ca62",
   "physical_metadata_sha256": "4cb5f17ca29daba87a6d2cf1bfc2141f9398b51a4bdfbaeea16d45d703bc2a9e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MomentOfDefiance.java",
   "java_sha256": "4077dd73098505108c1d7f2961d4e74b9ba3eedc1e57238585a32b03812ec744",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/108/moment-of-defiance",
     "card_api": "https://api.scryfall.com/cards/0e99fb27-a1e9-491f-ab2a-3ccb493168cb",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

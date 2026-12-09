@@ -4,7 +4,7 @@
   "oracle_id": "02457c7f-eced-4bf3-9b61-309b4ceab2d5",
   "facts_sha256": "0f488fdb3b5a1a543931367dbfcae2a38864b11115f641a30920be43860a8f22",
   "physical_metadata_sha256": "f7b623b22df319dc6f6a1c0a93aff1f5d1ca0ba8a05356ba8eb22feee98670ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoringWarplow.java",
   "java_sha256": "1f94992311bb6367afe780ac0a3ea65a92be7fc75da2ef20bc237bf3b3dcaf70",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/120/goring-warplow",
     "card_api": "https://api.scryfall.com/cards/9d927dfd-ae66-4235-a61b-39c85d0c1222",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_prototypes.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "cb690399-0fb8-4bd8-a73d-5e0e594ff2ae",
   "facts_sha256": "9a732dd770291fb948819ce735897dc4032a166387fb0bd63ffc2390e3e9e973",
   "physical_metadata_sha256": "ea059907b615a7d6bc1a43bfd7581cc4dff92549dddb94bdb93234cf446993ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FallajiChaindancer.java",
   "java_sha256": "0b6699ab8e12f00d66a31bd138ef7e95c30de3a98f9db3e409aa3383ecae7ce5",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/134/fallaji-chaindancer",
     "card_api": "https://api.scryfall.com/cards/4dc2da75-160d-47f9-b978-e153262ec1fc",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

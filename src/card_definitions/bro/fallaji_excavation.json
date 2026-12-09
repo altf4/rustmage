@@ -4,7 +4,7 @@
   "oracle_id": "b13c91be-079a-46f1-8a99-b7dba99bb9c0",
   "facts_sha256": "5af407e05cc0069966463e1529f17e1d413cf4ccf9fa650e47135a435785d291",
   "physical_metadata_sha256": "0afe8c2d57d07f4ac515cde053a22aaaa02f5be7fe72a17be678008ecf8a1d72",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FallajiExcavation.java",
   "java_sha256": "a299b1c515fbc523cec89e093b6d9b05247f0daa19abc2d2a5ffa9e406d03019",
@@ -48,5 +48,6 @@
     "uri": "https://scryfall.com/card/bro/178/fallaji-excavation",
     "card_api": "https://api.scryfall.com/cards/ac75c41f-82dc-4b06-a233-9b74ea177a3d",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

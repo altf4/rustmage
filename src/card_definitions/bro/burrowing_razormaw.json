@@ -4,7 +4,7 @@
   "oracle_id": "8551e1df-47eb-419e-8dd2-e96b9a450912",
   "facts_sha256": "78412e6afae90eb95b9de80f964f85a5d43204f44cae600c4fe7d4c125499086",
   "physical_metadata_sha256": "ab2c940f0fa996477d6cf9a9d3aeafd7d973cf94956ee61ee7a5638403b8a791",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurrowingRazormaw.java",
   "java_sha256": "0e1fc9049e25a442fe82f20bcac1bf20f2441ef820a8df67b4da8331e3db36d5",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/173/burrowing-razormaw",
     "card_api": "https://api.scryfall.com/cards/a7c8c73c-ee2e-4aa9-aa6c-42cf9d58d9cc",
     "type_line": "Creature — Beast"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

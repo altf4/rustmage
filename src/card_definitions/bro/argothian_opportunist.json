@@ -4,7 +4,7 @@
   "oracle_id": "cc9d3868-9814-4506-80b3-660bc462ff98",
   "facts_sha256": "0d69d49518febb7e2b24645085881928ab37ee601c825270b0a76210ce869475",
   "physical_metadata_sha256": "465d63dfafff2009a3c041317c98d620e364da8cf7edc68eec57fdd0d19005e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArgothianOpportunist.java",
   "java_sha256": "ef12dfeb8e347f07ec98afeadef1d4c57d6ab14e70964ee20f861707271043b8",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/167/argothian-opportunist",
     "card_api": "https://api.scryfall.com/cards/b22586ce-efcc-4b20-83f9-c23b8eeaa88c",
     "type_line": "Creature — Human Scout"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

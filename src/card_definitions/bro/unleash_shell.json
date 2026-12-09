@@ -4,7 +4,7 @@
   "oracle_id": "9eaca93d-6c3d-4489-8652-b575a4cd931f",
   "facts_sha256": "f221078eab0f1b6b7069d37345268055a4613b55d339a162f30b735560cacf5b",
   "physical_metadata_sha256": "b6f2c43de2fed0b12e34f86dd7bb5544f413320ad7afdaab517fb9f69e2a5476",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnleashShell.java",
   "java_sha256": "34994af1ec5f2697e8e48852a888be5833794cf30df5a1cc5342e2813e4e157e",
@@ -43,5 +43,6 @@
     "uri": "https://scryfall.com/card/bro/155/unleash-shell",
     "card_api": "https://api.scryfall.com/cards/1be13abf-b717-4122-ab2b-7e597a251d52",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

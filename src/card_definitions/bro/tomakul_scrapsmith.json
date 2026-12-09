@@ -4,7 +4,7 @@
   "oracle_id": "d1559911-6621-4fd6-8b3e-16e82baf849e",
   "facts_sha256": "00c98b2d150c2c55058292ca09652b7bb7ce6f18dfb0021d225a76afff31e4cc",
   "physical_metadata_sha256": "6dc79e6de43f6c3a30db9a1b0d270604da7c6d879a23ef4bbcee8d198a1018d2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TomakulScrapsmith.java",
   "java_sha256": "00715ca86e0e1e40045914e4a7dabf68d7fbe1731bfdadd8677ea3eee114c327",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/153/tomakul-scrapsmith",
     "card_api": "https://api.scryfall.com/cards/d462d30c-9060-46d6-b5b3-cac476ee2ce1",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "6b37b0ef-7e89-447f-a189-b3ea7b42143f",
   "facts_sha256": "10527abf78f94e69c7e9912e5335b9e8387237fa0f8c6336037bb8e0a3ff2415",
   "physical_metadata_sha256": "97d326d77a20a07a8a7313faa2495904dc558bc01799186b86372fc57cb8662a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WhirlingStrike.java",
   "java_sha256": "a50946223892e0ce8215be93b96e84c4ed67f8d1d42fb170b980415e13e2b73e",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/157/whirling-strike",
     "card_api": "https://api.scryfall.com/cards/b17950ae-43aa-4d03-a41e-726ca96eb1ba",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

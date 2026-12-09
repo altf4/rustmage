@@ -4,7 +4,7 @@
   "oracle_id": "cf0f3aee-78b6-4a98-8e09-8861b73c2e74",
   "facts_sha256": "84f7d9a04ef551833085354ce38fb2251be789a4ec8b03549b70669cc120e8de",
   "physical_metadata_sha256": "ad708d5b15f72b600403c8415709f4dc0e7884daa547e671f6f43b932d4b1ec9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConscriptedInfantry.java",
   "java_sha256": "d5cb03313b5952299e3579b549519339080173509696d7e75bdaae2e0eaf9c9e",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/129/conscripted-infantry",
     "card_api": "https://api.scryfall.com/cards/f50b0449-8ff7-4549-893b-aeca93720c64",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

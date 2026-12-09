@@ -4,7 +4,7 @@
   "oracle_id": "e7c06af6-8d96-4bfa-8baf-9e80f741e8cb",
   "facts_sha256": "77b2bf1f8dac7f079bf89d149df263eca7f417ad792cd7cd45354f0cd54cec0e",
   "physical_metadata_sha256": "fe25492d1c2fe9fb7c36e37191514ccd601302ef0c7f8970b3be47a26b01d511",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TyrantOfKherRidges.java",
   "java_sha256": "45b793454662ec271f679735209fde9ab492d24024c640cdbd335ef9391d6ed0",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/154/tyrant-of-kher-ridges",
     "card_api": "https://api.scryfall.com/cards/72a271b1-b757-4373-8e6d-e9698ae96bed",
     "type_line": "Creature — Dragon"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "4bb75182-6dd4-42f7-9541-d484d0b57897",
   "facts_sha256": "b621c64d9885ed4f920e8a73189be4162e61ca645c121f6f43c7934076a86530",
   "physical_metadata_sha256": "d6ffe7bf9d55a3b3c8c48667e9d231e2451c4ea1589e8cb1029cf084d6c38d9f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExcavationExplosion.java",
   "java_sha256": "dbeed68a5259fc1557871ea6c76bb5fb7e97d1d684a72eaacf81ba6cc2c78143",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/132/excavation-explosion",
     "card_api": "https://api.scryfall.com/cards/a169612e-f5de-4653-bc31-9ede8c5bdc75",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

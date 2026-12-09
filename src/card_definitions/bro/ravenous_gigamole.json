@@ -4,7 +4,7 @@
   "oracle_id": "68f4e3e5-2f0d-4d2d-84f6-d1e824a0dcf0",
   "facts_sha256": "6938ec861713f7c749cceaa9c79f466133aab5063b24bb5d333a5225f46be849",
   "physical_metadata_sha256": "53aed492d1b17fe4eda010eb59f901e21fa64c812e6e2778d59dec9f9670a76b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RavenousGigamole.java",
   "java_sha256": "fd1992d04af7b6b9a739023361c5c519bd97ff6cae129a383067c18748b3a0b4",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/113/ravenous-gigamole",
     "card_api": "https://api.scryfall.com/cards/2fee3328-75c2-4d13-86e1-bf3a40fbf538",
     "type_line": "Creature — Mole Horror"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

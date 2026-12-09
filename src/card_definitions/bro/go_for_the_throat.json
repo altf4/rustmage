@@ -4,7 +4,7 @@
   "oracle_id": "2f092562-9e17-43cd-aeb8-d0567f99363e",
   "facts_sha256": "e7aff39c22a88ae32f78c52c114b3e1ed7469ce72d557af480d604ed8f2e7713",
   "physical_metadata_sha256": "fa5de081b262721c965f248fcf05afc4ef961e6fbcd4d5860cfb7ec578de8c4a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoForTheThroat.java",
   "java_sha256": "15645a2ed0197f62546fbb8bc58d492b6fee9f565c8cbc8d9582b884845ec638",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/102/go-for-the-throat",
     "card_api": "https://api.scryfall.com/cards/94117b09-d852-4f2e-be8e-68ee0ee3c3d8",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

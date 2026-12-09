@@ -4,7 +4,7 @@
   "oracle_id": "dafd2713-d1bc-474b-b390-d2ff20b5375e",
   "facts_sha256": "fb2f677b3cf61ca3fb0beeb6a5631f04de9b4169d137106b986186f59c78c9a0",
   "physical_metadata_sha256": "ecd1f1e39d39dd16fcada7773ccba4fe079aefc8d325f8225a34c311214595fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MonasterySwiftspear.java",
   "java_sha256": "f00f7b394882e78c1d94d7657d618d5b49fa46233e7ec5bf80bee2143c80575a",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/144/monastery-swiftspear",
     "card_api": "https://api.scryfall.com/cards/d6bfa227-4309-40ed-952c-279595eab17e",
     "type_line": "Creature — Human Monk"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "e69a8970-3ead-479d-860a-26ed65f9c846",
   "facts_sha256": "94168406c224b2207b3afabf336b1c7215f01e9a09439e9b452bc983c9b5ed92",
   "physical_metadata_sha256": "e1a09b2b3a057ee52f1893e10df0904f8c1addee7045aaac415f2f47c65cb74d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DwarvenForgeChanter.java",
   "java_sha256": "e12f4fe8f05ec32556980c01e00b3ccbf7fac13354db5e9ef3a7b6629eb41954",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/131/dwarven-forge-chanter",
     "card_api": "https://api.scryfall.com/cards/bbd6a95a-11b9-43aa-b293-20a3102bae71",
     "type_line": "Creature — Dwarf Wizard"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_combat.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "19f344ee-031d-4346-9553-c5d32b02df43",
   "facts_sha256": "0bc41ae6844ee8caf478af352aea12ef1870734b1e5641a9ff148c21726e67e5",
   "physical_metadata_sha256": "14ba401144ca3231f45f7a5b2190d670b352e59e3fdd63dc1cbc7a9582e25f7a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlitzAutomaton.java",
   "java_sha256": "7721b3935a37577d6d8083e654c7add95bab84045891303818b473047fb9447a",
@@ -53,5 +53,6 @@
     "uri": "https://scryfall.com/card/bro/158/blitz-automaton",
     "card_api": "https://api.scryfall.com/cards/e4e5529a-848b-486c-97fb-1def35df7837",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_prototypes.rs"
 }
