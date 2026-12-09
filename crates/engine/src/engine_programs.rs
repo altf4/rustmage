@@ -1233,6 +1233,10 @@ impl Game {
                     TriggerCondition::SelfEntersFromGraveyard => {
                         same && event.before.zone == Zone::Graveyard
                     }
+                    TriggerCondition::SelfEntersFromYourGraveyard => {
+                        same && event.before.zone == Zone::Graveyard
+                            && event.before.owner == entered.controller
+                    }
                     TriggerCondition::SelfEntersIfCastFromYourGraveyard => {
                         same && event.was_cast
                             && event.cast_origin == Some(Zone::Graveyard)

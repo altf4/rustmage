@@ -9235,6 +9235,8 @@ pub enum TriggerCondition {
     SelfEntersIfCastByController,
     /// The incoming object itself moved from a graveyard.
     SelfEntersFromGraveyard,
+    /// The incoming permanent’s controller owned the card in its former graveyard.
+    SelfEntersFromYourGraveyard,
     /// One event for each creature entering from this player's graveyard under any controller.
     CreatureEntersFromYourGraveyard,
     /// The permanent spell was cast from the ability controller's graveyard.
