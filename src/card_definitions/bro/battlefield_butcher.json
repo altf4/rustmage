@@ -4,7 +4,7 @@
   "oracle_id": "2978ba77-c0ce-4411-99c7-ef05dd602c8d",
   "facts_sha256": "f8f24d1aa4b2453e79a0fc6e66152fd43e1adfd53e2f42eb2601bc1b5c8ff34d",
   "physical_metadata_sha256": "9d4817b6d13708d41b494f86c9cc2bd1bca09a61c653fc34705f1f1258de4e0f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattlefieldButcher.java",
   "java_sha256": "132bf5569e63eff56840393a4aa5897b225a3b754ef0f77f56834cddd0472534",
@@ -113,5 +113,6 @@
     "uri": "https://scryfall.com/card/bro/86/battlefield-butcher",
     "card_api": "https://api.scryfall.com/cards/90c47e31-d4f6-46f3-94b7-1726c4a4a8eb",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_black.rs"
 }

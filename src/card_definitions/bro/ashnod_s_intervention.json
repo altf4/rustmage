@@ -4,7 +4,7 @@
   "oracle_id": "c1a7d108-8073-42a5-ade0-a0643d078268",
   "facts_sha256": "a4266f2e76dccfafa2964a77f52439eb3dfc0fb7c469c01bf8137aab4611a604",
   "physical_metadata_sha256": "e1d00ae0a9dc7621de04608152dd31b3bdba2407aba365b8a524247a617af008",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AshnodsIntervention.java",
   "java_sha256": "85bb6d0ff7d93a23fccedb0267e9f113eedea5e8857238d1c8608372aad402b9",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/85/ashnods-intervention",
     "card_api": "https://api.scryfall.com/cards/bcf491db-d12b-4c58-9c05-085cac34a73e",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_black.rs"
 }

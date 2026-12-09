@@ -4,7 +4,7 @@
   "oracle_id": "7dfae95e-f67e-49e3-b68a-40ea7e5099dd",
   "facts_sha256": "a6830af7c9d56ca37bdf93aeca0395d3d2f66192ff4087eecc49ec5e237f27a5",
   "physical_metadata_sha256": "785fa5e2fff54a4608463e56ff27bd568aad8b825e462e24003255e407ebf584",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AshnodFleshMechanist.java",
   "java_sha256": "e372d8551c1be1725120dca996313985658361e936785420c245fb173d40a0b3",
@@ -118,5 +118,6 @@
     "uri": "https://scryfall.com/card/bro/84/ashnod-flesh-mechanist",
     "card_api": "https://api.scryfall.com/cards/5eb43c15-50a9-488f-b0be-84a5e0a6d10b",
     "type_line": "Legendary Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_black.rs"
 }
