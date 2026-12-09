@@ -657,6 +657,53 @@ fn scaled_token_entry_counters_receive_counter_replacements_before_entry() {
 }
 
 #[test]
+fn scaled_token_entry_counters_use_the_committed_value_after_the_spell_is_countered() {
+    const CAST_OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SpellCast {
+                relation: CastRelation::You,
+                filter: CastFilter::Noncreature,
+                ordinal: None,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CreateTokensEnteringWithCounters {
+                token: SPIRIT,
+                amount: 1,
+                kind: CounterKind::Charge,
+                counters: AmountValue::CastSpellManaValue,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(card("Swiftfoot Boots"), &CAST_OBSERVER)]);
+    let player = Player::P0;
+    let mut g = scenario(player);
+    put(&mut g, player, "Swiftfoot Boots", Zone::Battlefield);
+    let creature = put(&mut g, player, "Bear Cub", Zone::Hand);
+    cast(&mut g, creature, None);
+    drain(&mut g);
+    assert!(tokens(&g, player).is_empty());
+
+    let spell = put(&mut g, player, "Exsanguinate", Zone::Hand);
+    let counter = put(&mut g, player.other(), "Negate", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, Action::ChooseX { value: 3 });
+    pay(&mut g);
+    act(&mut g, Action::Pass);
+    cast(&mut g, counter, Some(Target::Spell(spell)));
+    ready(&mut g, |g| g.object_view(spell).zone == Zone::Graveyard);
+    assert!(tokens(&g, player).is_empty());
+
+    drain(&mut g);
+    let created = tokens(&g, player);
+    assert_eq!(created.len(), 1);
+    assert_eq!(g.object_view(created[0]).card, SPIRIT);
+    assert_eq!(g.counter_count(created[0], CounterKind::Charge), 5);
+    assert_eq!(g.state.players[player.other().index()].life, 20);
+}
+
+#[test]
 fn scaled_token_entry_counters_retain_target_and_departure_amounts() {
     const CREATE_FROM_TARGET: CardRules = CardRules {
         effect: Effect::Spell(

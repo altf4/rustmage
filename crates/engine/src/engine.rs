@@ -12797,6 +12797,7 @@ impl Game {
         }
         self.refresh_excess_threshold(events);
         self.source_damage_triggers(events);
+        self.source_combat_damage_player_or_battle_triggers(events);
         self.controlled_spell_target_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
         DamageResults {

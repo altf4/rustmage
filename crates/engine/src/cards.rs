@@ -8320,6 +8320,8 @@ pub enum TriggerCondition {
     SourceDealtDamageToCreatureSubtype(&'static str),
     SourceDealtCombatDamage,
     SourceCombatDamagePlayerOrPlaneswalker,
+    /// One occurrence per player or Battle this creature damages in a combat damage event.
+    SourceCombatDamagePlayerOrBattle,
     AttachedDealtCombatDamage,
     AttachedDealtCombatDamageToPlayer,
     ControlledCreatureCombatDamageOwnTurn,

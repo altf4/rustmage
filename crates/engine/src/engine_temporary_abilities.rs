@@ -18,7 +18,7 @@ pub struct TemporaryAbilityView {
 }
 
 impl TemporaryAbilityView {
-    fn context(self) -> AttachmentTriggerView {
+    pub(super) fn context(self) -> AttachmentTriggerView {
         AttachmentTriggerView {
             grantor: self.grantor,
             granting_card: self.granting_card,

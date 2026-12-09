@@ -1,5 +1,6 @@
 //! In-place face changes and exact physical-card entry effects.
 use super::*;
+use crate::cards::PERMANENT_KINDS;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct FaceChange {
@@ -294,7 +295,7 @@ impl Game {
         } else {
             front
         };
-        if face.kind_mask() & (1 | 2 | 16 | 32 | 64 | crate::cards::BATTLE_KIND) == 0 {
+        if face.kind_mask() & PERMANENT_KINDS == 0 {
             return None;
         }
 
@@ -318,24 +319,22 @@ impl Game {
         }
     }
     pub(super) fn can_transform_permanent(&self, object: ObjectRef) -> bool {
-        self.on_battlefield(object.card)
-            && self.object_ref(object.card) == object
-            && !self.is_face_down(object)
-            && self
-                .physical_copy_faces(object)
-                .turned()
-                .is_some_and(|(_, other)| other.kind_mask() & (1 | 2 | 16 | 32 | 64 | 128) != 0)
+        self.permanent_transform_face(object).is_some()
+    }
+    fn permanent_transform_face(&self, object: ObjectRef) -> Option<Card> {
+        if !self.on_battlefield(object.card)
+            || self.object_ref(object.card) != object
+            || self.is_face_down(object)
+        {
+            return None;
+        }
+        let (_, other) = self.physical_copy_faces(object).turned()?;
+        (other.kind_mask() & PERMANENT_KINDS != 0).then_some(other)
     }
     pub(super) fn transform_permanent(&mut self, object: ObjectRef) {
-        if !self.can_transform_permanent(object) {
-            return;
-        }
-        let Some((_, other)) = self.physical_copy_faces(object).turned() else {
+        let Some(other) = self.permanent_transform_face(object) else {
             return;
         };
-        if other.kind_mask() & (1 | 2 | 16 | 32 | 64 | 128) == 0 {
-            return;
-        }
         let controller = self.state.objects[object.card as usize].controller;
         let control_watch = self.freeze_control_watch();
         let serial = self
@@ -392,6 +391,7 @@ impl Game {
             }
         }
         self.refresh_controllers_after(Some(control_watch));
+        self.refresh_combat_battle_types();
         self.queue_self_transform_triggers(object);
     }
     pub(super) fn chosen_player_loss_triggers(&mut self, lost: [bool; 2]) {

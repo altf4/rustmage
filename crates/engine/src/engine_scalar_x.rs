@@ -789,7 +789,15 @@ impl Game {
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::DamageDealt { amount }) => *amount,
-                    _ => item.damage_event.expect("saved damage event").amount,
+                    _ => item
+                        .damage_event
+                        .map(|event| event.amount)
+                        .or_else(|| {
+                            item.creature_combat_event
+                                .as_ref()
+                                .map(|event| event.amount)
+                        })
+                        .expect("saved damage event"),
                 }
             }
             AmountValue::CreatureCombatDamageAmount => {
