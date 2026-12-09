@@ -98,7 +98,8 @@ impl ManaOutput {
             | ManaProduction::TapGreatestControlledCreaturePower { .. }
             | ManaProduction::DistinctCreaturePowers
             | ManaProduction::LinkedExileCardColor
-            | ManaProduction::SourceColorsWithOtherActivation => {
+            | ManaProduction::SourceColorsWithOtherActivation
+            | ManaProduction::TapLegendaryPermanentColor => {
                 let mut colors = selected.iter().enumerate().filter(|(_, n)| **n != 0);
                 colors.next().and_then(|(color, _)| {
                     colors
@@ -263,6 +264,7 @@ impl ManaProduction {
                 | Self::DistinctCreaturePowers
                 | Self::LinkedExileCardColor
                 | Self::SourceColorsWithOtherActivation
+                | Self::TapLegendaryPermanentColor
         )
     }
     /// Planning fixed domains uses concrete outputs once; real costly actions
@@ -466,6 +468,7 @@ impl Game {
                 | ManaProduction::Combination { .. }
                 | ManaProduction::AnyColorChangingSource(_)
                 | ManaProduction::LinkedExileCardColor
+                | ManaProduction::TapLegendaryPermanentColor
         ) && self.fixed_mana_choice_can_be_late(source, definition, index);
         // Pure tap-only fixed mana has no intervening information choice and
         // retains its original concrete action set. Real costs retain a full

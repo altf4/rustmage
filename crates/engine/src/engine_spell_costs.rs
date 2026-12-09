@@ -370,7 +370,7 @@ impl Game {
                 .checked_add(1)
                 .capacity("forage alternative mana cost exhausted");
         }
-        Self::with_kicker_cost(
+        let base = Self::with_kicker_cost(
             Self::with_offspring_cost(
                 base,
                 a.item
@@ -384,7 +384,8 @@ impl Game {
                 .expect("cost announcement has object source")
                 .card,
             a.item.cast.as_ref(),
-        )
+        );
+        a.apply_defiler_reductions(base)
     }
     pub(super) fn with_flash_surcharge(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
         if pay {
@@ -550,7 +551,8 @@ impl Game {
         base
     }
     pub(super) fn offspring_choice_fundable(&self, a: &Announcement, pay: bool) -> bool {
-        if a.source_mana_alternative().is_some()
+        if self.item_has_defiler_offer(&a.item)
+            || a.source_mana_alternative().is_some()
             || a.independent_additional_mana().is_some()
             || a.has_ordered_origin_payment()
             || a.has_ordered_life_cost()

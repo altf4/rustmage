@@ -991,7 +991,8 @@ impl<'g> FundingState<'g> {
             }
             ManaProduction::DistinctCreaturePowers => ManaProduction::any_color(u32::MAX),
             ManaProduction::LinkedExileCardColor
-            | ManaProduction::SourceColorsWithOtherActivation => ManaProduction::any_color(1),
+            | ManaProduction::SourceColorsWithOtherActivation
+            | ManaProduction::TapLegendaryPermanentColor => ManaProduction::any_color(1),
             ManaProduction::ChoiceStat { colors, .. } => ManaProduction::Choice {
                 mask: colors,
                 amount: u32::MAX,
@@ -1229,6 +1230,7 @@ impl<'g> FundingState<'g> {
                         matches!(
                             production.base(),
                             ManaProduction::ColorsAmongControlledPermanents
+                                | ManaProduction::TapLegendaryPermanentColor
                                 | ManaProduction::MonocoloredPermanentColors
                                 | ManaProduction::ChoiceStat { .. }
                                 | ManaProduction::AnyColorChangingSource(_)
@@ -2852,6 +2854,7 @@ impl<'g> FundingState<'g> {
                             on_battlefield: object.zone == Zone::Battlefield,
                             equip: ability.is_equip(),
                             kinds: self.kinds(entry),
+                            legendary: false,
                             subtypes: ability_world::CharacteristicWorld::subtypes(self, entry.id),
                         });
                         let pool = mana_lots::available(self.mana, &self.lots, purpose);
@@ -4557,7 +4560,8 @@ impl<'g> FundingState<'g> {
                 // membership of controlled permanents in this fixed world.
                 let recipe = production.base();
                 let fixed = match recipe {
-                    ManaProduction::ColorsAmongControlledPermanents => recipe.in_world(self, id),
+                    ManaProduction::ColorsAmongControlledPermanents
+                    | ManaProduction::TapLegendaryPermanentColor => recipe.in_world(self, id),
                     ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {
                         self.production_upper(recipe)
                     }
@@ -5928,6 +5932,7 @@ impl Game {
             || a.needs_teamwork()
             || a.needs_blight()
             || a.needs_kicker()
+            || matches!(self.state.pending, Pending::Defiler { .. })
             || a.needs_waterbend_cost()
             || a.needs_gift()
             || a.needs_bargain()
@@ -6062,6 +6067,9 @@ impl Game {
             return a.cost_options().enumerate().any(|(index, amount)| {
                 amount == cost && self.announcement_cost_choice_fundable(a, index)
             });
+        }
+        if let Some(fundable) = self.defiler_completion_fundable(a, cost) {
+            return fundable;
         }
         if a.item.kind == StackKind::Spell
             && (a.sacrifice_discount_count().is_some()
@@ -8307,9 +8315,12 @@ impl Game {
             source.card,
             a.item.cast.as_ref(),
         );
-        let Some(total) =
-            self.spell_total_for_definition(a.item.controller, source.id, base, source.card)
-        else {
+        let Some(total) = self.spell_total_for_definition(
+            a.item.controller,
+            source.id,
+            a.apply_defiler_reductions(base),
+            source.card,
+        ) else {
             return false;
         };
         let mut proposed = a.clone();

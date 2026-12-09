@@ -144,6 +144,14 @@ name = "dft_rules_scenarios"
 path = "tests/suite_dft_rules_scenarios.rs"
 
 [[test]]
+name = "dmu_defiler_engine"
+path = "tests/dmu_defiler_engine.rs"
+
+[[test]]
+name = "dmu_domain_counters_engine"
+path = "tests/dmu_domain_counters_engine.rs"
+
+[[test]]
 name = "dmu_enlist_engine"
 path = "tests/dmu_enlist_engine.rs"
 
@@ -152,12 +160,24 @@ name = "dmu_kicker_engine"
 path = "tests/dmu_kicker_engine.rs"
 
 [[test]]
+name = "dmu_legendary_exile_engine"
+path = "tests/dmu_legendary_exile_engine.rs"
+
+[[test]]
+name = "dmu_legendary_mana_engine"
+path = "tests/dmu_legendary_mana_engine.rs"
+
+[[test]]
 name = "dmu_phyresis_engine"
 path = "tests/dmu_phyresis_engine.rs"
 
 [[test]]
 name = "dmu_read_ahead_engine"
 path = "tests/dmu_read_ahead_engine.rs"
+
+[[test]]
+name = "dmu_resolution_x_engine"
+path = "tests/dmu_resolution_x_engine.rs"
 
 [[test]]
 name = "dmu_shared_values_engine"

@@ -185,6 +185,7 @@ impl Game {
                                 + casualty::bytes(&a.casualty)
                                 + conspire::bytes(&a.conspire)
                                 + a.cast_costs.as_ref().map_or(0, |c| c.bytes())
+                                + a.defiler_selection.as_ref().map_or(0, |cost| cost.bytes())
                                 + a.convoke.as_ref().map_or(0, |v| v.bytes())
                                 + a.activation_reductions.as_ref().map_or(0, |v| v.bytes())
                                 + a.evidence.as_ref().map_or(0, |v| v.bytes())

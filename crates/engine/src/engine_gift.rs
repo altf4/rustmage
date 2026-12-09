@@ -120,11 +120,19 @@ impl Game {
         });
         let plan = self.target_spec(&proposal.item);
         proposal.plan = plan;
-        self.targets_available(
+        if !self.targets_available(
             plan,
             proposal.item.controller,
             proposal.item.target_source(),
-        ) && self.announcement_target_fundable(&proposal, Some(plan), None, None, None, false)
+        ) {
+            return false;
+        }
+        if self.item_has_defiler_offer(&proposal.item) {
+            return proposal
+                .cost_options()
+                .any(|cost| self.announcement_cost_fundable(&proposal, cost));
+        }
+        self.announcement_target_fundable(&proposal, Some(plan), None, None, None, false)
     }
 
     pub(super) fn choose_gift(&mut self, beneficiary: Option<Player>) {

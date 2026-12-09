@@ -1425,6 +1425,14 @@ impl Game {
         )
     }
 
+    /// Use the chosen face and any copiable supertype override, independently of origin.
+    pub(super) fn spell_face_legendary(&self, object: ObjectRef, face: Card) -> bool {
+        self.copy_recipe(object)
+            .and_then(|recipe| recipe.overrides)
+            .and_then(|overrides| overrides.legendary)
+            .unwrap_or_else(|| face.is_legendary())
+    }
+
     pub(super) fn spell_face_kinds_for(
         &self,
         caster: Player,

@@ -64,6 +64,8 @@ pub(super) struct ResolutionFacts {
     pub targets: Vec<TargetCardFacts>,
     pub damage: Option<RememberedDamage>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
+    /// X paid by a variable mana payment within this program.
+    pub resolution_x: Option<u32>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -3001,6 +3003,7 @@ impl Game {
                                     instruction,
                                     Instruction::ChangeCastSpellTargets
                                         | Instruction::CastHandFreeSharingCastType
+                                        | Instruction::ExileUntilLesserLegendaryCastFree
                                         | Instruction::MarkCastDreamExile
                                         | Instruction::FlipCoinForCapturedSpell { .. }
                                         | Instruction::GainLifeScaled(_, AmountValue::SpellColors)
@@ -5225,6 +5228,11 @@ impl Game {
                 }
                 Instruction::Cascade => {
                     if self.start_cascade(&item) {
+                        return;
+                    }
+                }
+                Instruction::ExileUntilLesserLegendaryCastFree => {
+                    if self.exile_until_lesser_legendary_cast_free(&item) {
                         return;
                     }
                 }
@@ -10945,6 +10953,7 @@ impl Game {
                         ManaProduction::ChosenColor
                         | ManaProduction::ChosenColorAmount(_)
                         | ManaProduction::ColorsAmongControlledPermanents
+                        | ManaProduction::TapLegendaryPermanentColor
                         | ManaProduction::AnyColorChangingSource(_)
                         | ManaProduction::ChoiceStat { .. }
                         | ManaProduction::MonocoloredPermanentColors
@@ -12254,6 +12263,15 @@ impl Game {
                 Instruction::PayXReflexive { .. }
                 | Instruction::PayXReflexiveLimited { .. }
                 | Instruction::PayColoredUnitsReflexive { .. } => {
+                    self.state.pending = Pending::ResolutionX {
+                        player: item.controller,
+                    };
+                    return;
+                }
+                Instruction::MayPayGenericX { .. } => {
+                    if let Some(facts) = &mut self.state.resolving.as_mut().unwrap().facts {
+                        facts.resolution_x = None;
+                    }
                     self.state.pending = Pending::ResolutionX {
                         player: item.controller,
                     };
@@ -13673,6 +13691,23 @@ impl Game {
                         .player_creature_recipients(PlayerSet::Controller, &item)
                         .into_iter()
                         .filter(|&id| self.counter_count(id, required) > 0)
+                        .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
+                        .collect();
+                    self.effect_counters(changes, replacements::ResumeMode::Program);
+                }
+                Instruction::PutControlledCreatureCountersBelowToughness {
+                    threshold,
+                    kind,
+                    amount,
+                } => {
+                    let threshold = i128::try_from(self.item_amount(threshold, &item)).ok();
+                    let query = self.characteristic_query();
+                    let changes = self
+                        .player_creature_recipients(PlayerSet::Controller, &item)
+                        .into_iter()
+                        .filter(|&id| {
+                            threshold.is_none_or(|limit| query.stats(id).toughness < limit)
+                        })
                         .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);

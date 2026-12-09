@@ -1233,6 +1233,7 @@ impl Game {
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX
             | AmountValue::KickerCount
+            | AmountValue::ResolutionManaPaid
             | AmountValue::ReflexiveSubjectCount
             | AmountValue::ReflexiveTargetLimit
             | AmountValue::ManaSpentOfColor(_)

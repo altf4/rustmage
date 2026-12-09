@@ -723,7 +723,7 @@ impl Game {
             }
             self.target_proposal_total(
                 a,
-                base,
+                a.apply_defiler_reductions(base),
                 plan,
                 extra,
                 finished,

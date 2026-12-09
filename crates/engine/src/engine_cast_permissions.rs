@@ -1157,6 +1157,7 @@ impl Game {
         if scalar_x
             && !waterbend_x
             && definition.explicit_additional_mana().is_none()
+            && !self.has_defiler_offer(actor, card, definition)
             && !self.cast_requires_target_payment(actor, definition)
             && origin_life_cost.is_none()
             && warp.is_none()
@@ -1202,6 +1203,7 @@ impl Game {
             production: None,
             additional: None,
             additional_life: false,
+            defiler_selection: None,
             additional_group_complete: false,
             additional_group: None,
             creature_counter_cost: None,

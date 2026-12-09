@@ -1132,6 +1132,8 @@ pub enum ManaRestriction {
     CastFromNonhand,
     /// Only spells cast from exile.
     CastFromExile,
+    /// Only the costs of casting a legendary spell, using the selected spell face.
+    LegendarySpell,
     /// Only the costs of casting a spell with the artifact card type.
     ArtifactSpell,
     /// Only the costs of activating an ability whose source is an artifact.
@@ -1212,6 +1214,8 @@ pub enum ManaProduction {
     ChosenColorAmount(u32),
     AnyColorChangingSource(u32),
     ColorsAmongControlledPermanents,
+    /// Add one mana of a color among controlled legendary permanents after tapping the source.
+    TapLegendaryPermanentColor,
     /// Tap mana of one of the recipient's colors, usable only while it has a
     /// different activated ability. The ability itself is still granted.
     SourceColorsWithOtherActivation,
@@ -1355,6 +1359,7 @@ impl ManaProduction {
             Self::ChosenColor
             | Self::ChosenColorAmount(_)
             | Self::ColorsAmongControlledPermanents
+            | Self::TapLegendaryPermanentColor
             | Self::SourceColorsWithOtherActivation
             | Self::ChoiceStat { .. }
             | Self::SourcePower { .. }
@@ -3131,6 +3136,8 @@ pub enum Instruction {
     /// Offer the exact card exiled by the discard replacement for this cost.
     OfferMadnessCast(ManaCost),
     Cascade,
+    /// Exile to a legendary nonland below the triggering spell's mana value.
+    ExileUntilLesserLegendaryCastFree,
     /// Exile until a nonland card at or below this value; cast it or take it.
     Discover(u16),
     DiscoverScaled(AmountValue),
@@ -4091,6 +4098,12 @@ pub enum Instruction {
         ability: u16,
         color: ChoiceColor,
         maximum: u32,
+    },
+    /// Pay a chosen generic amount during resolution. The paid number supplies
+    /// ChosenX to the continuing instructions; declining skips the given block.
+    MayPayGenericX {
+        maximum: Option<AmountValue>,
+        skip: usize,
     },
     MayPayMana {
         cost: ManaCost,
@@ -5982,6 +5995,12 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u32,
     },
+    /// Sample the threshold and eligible controlled creatures before the counter batch.
+    PutControlledCreatureCountersBelowToughness {
+        threshold: AmountValue,
+        kind: CounterKind,
+        amount: u32,
+    },
     /// One simultaneous placement on each controlled creature with any counter.
     PutCounterBearingControlledCreatureCounters {
         kind: CounterKind,
@@ -7178,6 +7197,8 @@ pub enum AmountValue {
     ChosenX,
     /// The number of kicker costs paid for this spell or its exact entry event.
     KickerCount,
+    /// Generic mana paid by the most recent variable payment in this resolution.
+    ResolutionManaPaid,
     MilledCreatures,
     /// Cards of this subtype still identifiable from the preceding actual mill.
     MilledSubtypeCount(&'static str),

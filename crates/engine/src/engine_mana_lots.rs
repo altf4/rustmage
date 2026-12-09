@@ -22,6 +22,7 @@ pub enum ManaRestrictionView {
     ExceptCastFromHand,
     CastFromNonhand,
     CastFromExile,
+    LegendarySpell,
     ArtifactSpell,
     ArtifactActivation,
     ArtifactSpellOrActivation,
@@ -239,6 +240,7 @@ impl Quality {
                 ManaRestriction::FaceDownSpellOrTurnCreatureFaceUp => {
                     ManaRestrictionView::FaceDownSpellOrTurnCreatureFaceUp
                 }
+                ManaRestriction::LegendarySpell => ManaRestrictionView::LegendarySpell,
                 ManaRestriction::ArtifactSpell => ManaRestrictionView::ArtifactSpell,
                 ManaRestriction::ArtifactActivation => ManaRestrictionView::ArtifactActivation,
                 ManaRestriction::ArtifactSpellOrActivation => {
@@ -379,6 +381,9 @@ impl Quality {
                     || matches!(purpose, Purpose::Spell(source)
                         if source.card == manifest::FaceDownCause::Disguise.definition())
             }
+            ManaRestrictionView::LegendarySpell => {
+                matches!(purpose, Purpose::Spell(facts) if facts.legendary)
+            }
             ManaRestrictionView::ArtifactSpell => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & 16 != 0)
             }
@@ -499,6 +504,8 @@ pub(super) struct Source {
     pub card: Card,
     pub mana_value: u64,
     pub kinds: u16,
+    /// The actual selected face and copiable legendary supertype for a spell.
+    pub legendary: bool,
     pub subtypes: GrantedSubtypes,
     pub foreign_stash: bool,
     /// Frozen cast origin; irrelevant for abilities and non-cast payments.
@@ -531,6 +538,7 @@ impl Source {
             card: world.object(id).card,
             mana_value: world.mana_value(id),
             kinds: world.kinds(id),
+            legendary: false,
             subtypes: world.subtypes(id),
             foreign_stash: false,
             cast_from_hand: false,
@@ -551,6 +559,7 @@ impl Source {
             card,
             mana_value: card.fixed_mana_value(),
             kinds: card.kind_mask(),
+            legendary: card.is_legendary(),
             subtypes: GrantedSubtypes::default(),
             foreign_stash: false,
             cast_from_hand: false,
@@ -571,6 +580,7 @@ impl From<DamageFacts> for Source {
             card: facts.card,
             mana_value: facts.card.fixed_mana_value(),
             kinds: facts.kinds,
+            legendary: false,
             subtypes: facts.granted_subtypes,
             foreign_stash: false,
             cast_from_hand: false,
@@ -1665,9 +1675,10 @@ impl Game {
         let Some(identity) = item.source else {
             return Purpose::Other;
         };
-        if item.kind == StackKind::Spell {
+        if item.kind == StackKind::Spell && !item.is_copy {
             let mut source = Source::printed(identity.card);
             source.kinds = self.spell_face_kinds(identity.object, identity.card);
+            source.legendary = self.spell_face_legendary(identity.object, identity.card);
             source.mana_value = item.mana_value();
             source.subtypes = identity.facts.granted_subtypes;
             source.foreign_stash = item.cast.is_some_and(|c| c.stash_origin);
@@ -1714,7 +1725,9 @@ impl Game {
         definition: Card,
     ) -> Purpose {
         let mut source = Source::printed(definition);
-        source.kinds = self.spell_face_kinds(self.object_ref(card), definition);
+        let object = self.object_ref(card);
+        source.kinds = self.spell_face_kinds(object, definition);
+        source.legendary = self.spell_face_legendary(object, definition);
         if let Some(a) = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
                 && a.item

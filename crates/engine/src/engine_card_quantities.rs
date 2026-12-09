@@ -90,6 +90,12 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
                     }
                 }
             }
+            Instruction::MayPayGenericX {
+                maximum: Some(value),
+                ..
+            } => {
+                read_counter_amount(value, kinds);
+            }
             Instruction::UpToTargets(value)
             | Instruction::RememberCount(value)
             | Instruction::DiscoverScaled(value)
@@ -137,6 +143,9 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::CastHandPermanentFreeUpTo(value)
             | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
             | Instruction::PutCountersScaled { amount: value, .. }
+            | Instruction::PutControlledCreatureCountersBelowToughness {
+                threshold: value, ..
+            }
             | Instruction::PutPlayerCountersScaled { amount: value, .. }
             | Instruction::PutPermanentCountersScaled { amount: value, .. }
             | Instruction::PutPermanentCountersWithColors { amount: value, .. }

@@ -270,6 +270,8 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Optional payment of 2 life to subtract one strictly colored mana.
+    OptionalLifeForColoredPermanent(crate::cards::ChoiceColor),
     /// Generic cost increase on opposing casts from a graveyard or exile.
     OpponentGraveyardOrExileSpellTax(u32),
     /// Each player can cast at most this many spells per turn.

@@ -46,7 +46,7 @@ pub use rustmage_core::engine::{
     CreatureDamageHistoryView, CreatureEntryHistoryView, CreatureTypeChoiceView, CrewChoiceView,
     CrewContext, CrewHistory, DamageAssignmentRange, DamageEvent, DamageEventOrderView,
     DamageFacts, DamagePreventionKind, DamagePreventionView, DamageReceivedView, DamageSource,
-    DamageTriggerView, DeckRules, DeclaredAttackHistoryView, DelayedReturnView,
+    DamageTriggerView, DeckRules, DeclaredAttackHistoryView, DefilerOffer, DelayedReturnView,
     DelayedSacrificeView, DelayedTargetTriggerView, DelayedWarpExileView, DiscardTriggerView,
     DrawReplacementView, DrawTriggerView, DreamExileView, EarthbendReturnView, EffectChoiceView,
     EmbalmAbilityView, EndureChoiceView, EnlistChoiceView, EntryBatchCopyView, EntryChoiceView,

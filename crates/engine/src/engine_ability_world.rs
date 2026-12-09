@@ -2395,6 +2395,34 @@ impl ManaProduction {
                     u32::from(i < 5 && mask & (1 << i) != 0)
                 }))
             }
+            Self::TapLegendaryPermanentColor => {
+                let mut object = world.object(source).clone();
+                object.tapped = true;
+                let tapped = SourceTappedWorld {
+                    parent: world,
+                    source,
+                    object,
+                };
+                let mut mask = 0;
+                for id in 0..tapped.game().state.objects.len() {
+                    let id = id as CardId;
+                    let permanent = tapped.object(id);
+                    if permanent.zone == Zone::Battlefield
+                        && permanent.controller == controller
+                        && tapped.legendary(id)
+                    {
+                        mask |= tapped.colors(id) & 31;
+                        if mask == 31 {
+                            break;
+                        }
+                    }
+                }
+                if mask == 0 {
+                    Self::Fixed([0; 6])
+                } else {
+                    Self::Choice { mask, amount: 1 }
+                }
+            }
             Self::ChoiceStat { colors, amount } => {
                 let amount = world.game().stat_value_in_world(
                     world,

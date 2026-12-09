@@ -310,6 +310,10 @@ pub const OBSERVATION_SCHEMA: u32 = observation_schema::VERSION;
 #[path = "engine_attack_trigger_observers.rs"]
 pub mod attack_trigger_observers;
 #[doc(hidden)]
+#[path = "engine_defilers.rs"]
+pub mod defilers;
+pub use defilers::DefilerOffer;
+#[doc(hidden)]
 #[path = "engine_enlist.rs"]
 pub mod enlist;
 pub use enlist::EnlistChoiceView;
@@ -1059,6 +1063,7 @@ define_actions! {
     },
     // A bit per printed once-only kicker cost; bit 0 is the first cost.
     ChooseKickerCosts { slots: u8 },
+    ChooseDefiler { pay: bool },
     ChooseWaterbendCost {
         pay: bool,
     },
@@ -3388,6 +3393,9 @@ enum Pending {
     Kicker {
         player: Player,
     },
+    Defiler {
+        player: Player,
+    },
     WaterbendCost {
         player: Player,
     },
@@ -4523,6 +4531,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enlist_choice: Option<EnlistChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub defiler_offer: Option<DefilerOffer>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub block_payment: Option<BlockPaymentView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub player_control: Option<PlayerControlView>,
@@ -5430,6 +5440,7 @@ impl Game {
             | Pending::CastCosts { player }
             | Pending::CasualtyPayment { player, .. }
             | Pending::Kicker { player }
+            | Pending::Defiler { player }
             | Pending::WaterbendCost { player }
             | Pending::LibraryCastPermission { player }
             | Pending::Gift { player }
@@ -7510,6 +7521,7 @@ impl Game {
                         || obj.card.bargain_targets().is_some()
                         || self.cast_requires_target_payment(actor, obj.card)
                         || self.library_counter_choice_available(actor, card)
+                        || self.has_defiler_offer(actor, card, obj.card)
                     {
                         let method = if flashback {
                             CastMethod::Flashback
@@ -7649,6 +7661,7 @@ impl Game {
                                 != 0
                                 || self.foreign_stash(actor, card)
                                 || self.exile_cast_modifiers(actor, card).0
+                                || self.copy_recipe(self.object_ref(card)).is_some()
                                 || convoke::potential(self, obj.card, obj.zone == Zone::Exile)
                                 || improvise::potential(self, obj.card)
                                 || delve::potential(self)
@@ -8135,6 +8148,12 @@ impl Game {
                 }
             }
             Pending::X { .. } | Pending::ResolutionX { .. } | Pending::PlotX { .. } => {
+                if matches!(s.pending, Pending::ResolutionX { .. })
+                    && self.can_decline_variable_resolution_mana()
+                    && emit(Action::DeclineResolutionMana)
+                {
+                    return true;
+                }
                 if self.visit_x_actions(&mut emit) {
                     return true;
                 }
@@ -8146,6 +8165,14 @@ impl Game {
                     })
                 {
                     return true;
+                }
+            }
+            Pending::Defiler { .. } => {
+                let a = s.announcing.as_ref().unwrap();
+                for pay in [false, true] {
+                    if self.defiler_choice_fundable(a, pay) && emit(Action::ChooseDefiler { pay }) {
+                        return true;
+                    }
                 }
             }
             Pending::Kicker { .. } => {
@@ -8660,6 +8687,11 @@ impl Game {
                 self.run_program();
             }
             Action::PayResolutionMana { payment } => self.finish_resolution_payment(Some(payment)),
+            Action::DeclineResolutionMana
+                if matches!(self.state.pending, Pending::ResolutionX { .. }) =>
+            {
+                self.decline_variable_resolution_mana()
+            }
             Action::DeclineResolutionMana => self.finish_resolution_payment(None),
             Action::PayResolutionLife => self.finish_resolution_life(true),
             Action::DeclineResolutionLife => self.finish_resolution_life(false),
@@ -10114,7 +10146,7 @@ impl Game {
                     self.choose_resolution_evidence_x(value);
                     return;
                 }
-                self.choose_reflexive_mana_amount(value);
+                self.choose_variable_resolution_mana_amount(value);
             }
             Action::ChooseX { value }
                 if self
@@ -10165,6 +10197,7 @@ impl Game {
             Action::ChooseLibraryCastPermission { with_counter } => {
                 self.select_library_entry_counter(with_counter)
             }
+            Action::ChooseDefiler { pay } => self.choose_defiler(pay),
             Action::ChooseKicker { pay } => self.choose_kicker_costs(u8::from(pay), false),
             Action::ChooseKickerCosts { slots } => self.choose_kicker_costs(slots, true),
             Action::ChooseWaterbendCost { pay } => {
@@ -13717,6 +13750,7 @@ impl Game {
             creature_type_choice: self.creature_type_tokens_view(),
             secret_creature_types: self.secret_creature_types_view(viewer),
             enlist_choice: owns_choice.then(|| self.enlist_choice_view()).flatten(),
+            defiler_offer: owns_choice.then(|| self.defiler_offer_view()).flatten(),
             attack_payment: s
                 .combat_payment
                 .as_deref()
@@ -14210,6 +14244,7 @@ impl Game {
                 Pending::CastBehold { .. } => "cast_behold",
                 Pending::BeholdCost { .. } => "behold_cost",
                 Pending::Kicker { .. } => "kicker",
+                Pending::Defiler { .. } => "defiler",
                 Pending::WaterbendCost { .. } => "waterbend_cost",
                 Pending::LibraryCastPermission { .. } => "library_cast_permission",
                 Pending::Gift { .. } => "gift",
@@ -15444,6 +15479,7 @@ impl Game {
                 casualty::bytes(&a.casualty)
                     + conspire::bytes(&a.conspire)
                     + a.cast_costs.as_ref().map_or(0, |c| c.bytes())
+                    + a.defiler_selection.as_ref().map_or(0, |cost| cost.bytes())
             })
             + s.announcing
                 .as_ref()

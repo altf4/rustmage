@@ -161,6 +161,7 @@ pub(super) struct Announcement {
     pub additional: Option<ObjectRef>,
     /// Explicit chosen life route for a discard-or-life additional cost.
     pub additional_life: bool,
+    pub defiler_selection: Option<Box<defilers::DefilerSelection>>,
     pub additional_group_complete: bool,
     #[allow(
         clippy::box_collection,
@@ -2381,6 +2382,9 @@ impl Game {
         {
             self.state.pending = Pending::Harmonize { player };
         } else {
+            if self.begin_defiler_choices() {
+                return;
+            }
             self.capture_announcement_division();
             let improvise =
                 convoke::item_cost_potential(self, &self.state.announcing.as_ref().unwrap().item);
@@ -3787,6 +3791,7 @@ impl Game {
             counter_payment: Counters::default(),
             additional: None,
             additional_life: false,
+            defiler_selection: None,
             additional_group_complete: false,
             additional_group: None,
             creature_counter_cost: None,
@@ -4036,6 +4041,7 @@ impl Game {
             counter_payment: counters,
             additional: None,
             additional_life: false,
+            defiler_selection: None,
             additional_group_complete: false,
             additional_group: None,
             creature_counter_cost: None,

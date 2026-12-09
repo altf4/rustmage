@@ -418,7 +418,7 @@ impl Game {
                 });
             }
             let mut lo = 0u64;
-            let payment = self.reflexive_mana_payment()?;
+            let payment = self.variable_resolution_mana_payment()?;
             let mut hi = u64::from(payment.maximum.unwrap_or(u32::MAX)) + 1;
             while lo + 1 < hi {
                 let mid = lo + (hi - lo) / 2;
@@ -925,6 +925,15 @@ impl Game {
             AmountValue::ReflexiveTargetLimit => {
                 u128::from(item.reflexive_target_limit.unwrap_or(0))
             }
+            AmountValue::ResolutionManaPaid => u128::from(
+                self.state
+                    .resolving
+                    .as_ref()
+                    .filter(|resolution| resolution.item.id == item.id)
+                    .and_then(|resolution| resolution.facts.as_deref())
+                    .and_then(|facts| facts.resolution_x)
+                    .unwrap_or(0),
+            ),
             AmountValue::ChosenX => u128::from(
                 item.paid_additional_cost
                     .as_ref()

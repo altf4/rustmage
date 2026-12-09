@@ -518,6 +518,7 @@ impl FundingState<'_> {
                     | ManaProduction::Choice { .. }
                     | ManaProduction::Combination { .. }
                     | ManaProduction::ColorsAmongControlledPermanents
+                    | ManaProduction::TapLegendaryPermanentColor
                     | ManaProduction::MonocoloredPermanentColors
                     | ManaProduction::ChosenColor
                     | ManaProduction::ChosenColorAmount(_)
@@ -1358,6 +1359,17 @@ impl FundingState<'_> {
         }
         for (position, &index) in remaining.iter().enumerate() {
             if c.active.is_some_and(|i| usize::from(i) != index) {
+                continue;
+            }
+            let clause = c.clauses[index].clause;
+            // Equivalent life clauses are separately paid, but swapping their
+            // identities cannot yield a different funding continuation.
+            if c.active.is_none()
+                && matches!(clause, CastCostClause::Life(_))
+                && remaining[..position]
+                    .iter()
+                    .any(|&earlier| c.clauses[earlier].clause == clause)
+            {
                 continue;
             }
             let mut rest = remaining.to_vec();
