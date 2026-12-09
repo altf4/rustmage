@@ -1766,14 +1766,20 @@ impl Game {
         }
         if event.before.zone == Zone::Battlefield
             && event.destination == Zone::Graveyard
-            && ability.program.iter().any(|instruction| {
+            && (matches!(
+                ability.targets,
+                TargetPlan::Single(TargetSpec {
+                    rule: TargetRule::OtherThanEventObject { .. },
+                    ..
+                })
+            ) || ability.program.iter().any(|instruction| {
                 matches!(
                     instruction,
                     Instruction::ExileEventGraveyardCard
                         | Instruction::ExileEventGraveyardCardLinked
                         | Instruction::MayPayLifeExileDeathAndCopy { .. }
                 )
-            })
+            }))
         {
             let companion = event.objects_after().find(|&object| object != event.after);
             let facts = if ability.program.iter().any(|instruction| {
