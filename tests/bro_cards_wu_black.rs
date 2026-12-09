@@ -1,10 +1,8 @@
 //! Named black-card costs, exact-object grants, and actual damage receipts.
+use crate::bro_cards_wu_play::*;
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
-#[path = "bro_cards_wu_play/mod.rs"]
-mod play;
-use play::*;
 #[test]
 fn ashnod_uses_two_distinct_costs_to_create_two_distinct_tapped_artifacts() {
     let p = Player::P0;

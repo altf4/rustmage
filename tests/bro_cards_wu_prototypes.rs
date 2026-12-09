@@ -77,7 +77,7 @@ fn the_seven_named_prototypes_cast_as_either_size_and_reset_in_hand() {
                 assert!(g.observe(p.other()).library_choice.is_none());
             }
             g.move_object(id, Zone::Hand);
-            assert_eq!(g.object_view(id).card.fixed_mana_value(), printed as u64);
+            assert_eq!(g.object_view(id).card.fixed_mana_value(), printed);
             g.restore(&before).unwrap();
             assert_eq!(g.snapshot(), before);
         }

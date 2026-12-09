@@ -1,10 +1,8 @@
 //! Named battlefield abilities, attack triggers and artifact options.
+use crate::bro_cards_wu_play::*;
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
-#[path = "bro_cards_wu_play/mod.rs"]
-mod play;
-use play::*;
 #[test]
 fn trenches_and_static_net_exile_only_until_their_sources_leave() {
     let p = Player::P1;

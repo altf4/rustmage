@@ -22,6 +22,7 @@ mod bro_cards_wu_black;
 mod bro_cards_wu_blue;
 mod bro_cards_wu_choices;
 mod bro_cards_wu_complex;
+mod bro_cards_wu_play;
 mod bro_cards_wu_prototypes;
 mod bro_cards_wu_white;
 mod bro_cast_permissions_engine;

@@ -1,10 +1,8 @@
 //! Named BRO library choices, stack interaction, and blue activated abilities.
+use crate::bro_cards_wu_play::*;
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
-#[path = "bro_cards_wu_play/mod.rs"]
-mod play;
-use play::*;
 #[test]
 fn curate_forging_and_recruitment_use_the_printed_private_look_and_filters() {
     let p = Player::P1;
