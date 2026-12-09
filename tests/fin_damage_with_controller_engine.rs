@@ -187,3 +187,69 @@ fn zero_count_and_illegal_target_do_not_damage_a_player() {
         assert_eq!(game.state.players[player.other().index()].life, 20);
     }
 }
+
+#[test]
+fn one_resolution_damage_doubles_only_controlled_noncombat_damage_to_opponents() {
+    const DOUBLER: ReplacementSpec = ReplacementSpec::DoubleOpponentNoncombatDamage;
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, DOUBLER)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[DOUBLER],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &PROVIDER)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let own = put(&mut game, player, "Gigantosaurus", Zone::Battlefield);
+        let theirs = put(&mut game, opponent, "Gigantosaurus", Zone::Battlefield);
+        let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        put(&mut game, player, "Short Bow", Zone::Battlefield);
+        for target in [
+            Target::Player(player),
+            Target::Player(opponent),
+            Target::Card(own),
+            Target::Card(theirs),
+        ] {
+            let spell = put(&mut game, player, "Shock", Zone::Hand);
+            cast(&mut game, spell, Some(target));
+            settle(&mut game);
+        }
+        assert_eq!(game.state.players[player.index()].life, 18);
+        assert_eq!(game.state.players[opponent.index()].life, 16);
+        assert_eq!(game.object_view(own).damage, 2);
+        assert_eq!(game.object_view(theirs).damage, 4);
+
+        let own_spell = put(&mut game, player, "Shock", Zone::Hand);
+        cast(&mut game, own_spell, Some(Target::Card(own)));
+        game.change_controller(game.object_ref(own), opponent);
+        settle(&mut game);
+        assert_eq!(game.object_view(own).damage, 6);
+
+        let their_spell = put(&mut game, opponent, "Shock", Zone::Hand);
+        act(&mut game, Action::Pass);
+        cast(&mut game, their_spell, Some(Target::Player(player)));
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 16);
+
+        for _ in 0..8 {
+            if game.state.pending == Pending::Attackers {
+                break;
+            }
+            act(&mut game, Action::Pass);
+        }
+        act(&mut game, Action::Attack { card: attacker });
+        act(&mut game, Action::FinishAttackers);
+        pass_priority(&mut game);
+        act(&mut game, Action::FinishBlockers);
+        pass_priority(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, 14);
+    }
+}

@@ -96,6 +96,7 @@ pub(super) struct EntryMove {
     pub life_paid: Option<bool>,
     pub offspring_paid: bool,
     pub cast_payment: Option<Mana>,
+    pub phyrexian_life: u16,
     pub evoked: bool,
     pub cast_for_impending: bool,
     pub linked_cast_exile: [Option<ObjectRef>; 2],
@@ -213,6 +214,11 @@ impl EntryMove {
         (!self.loses_printed_land_abilities && self.as_entry_skeleton_source().is_none())
             .then_some(self.before.card)
     }
+
+    pub(super) fn intrinsic_entry_phyrexian_life(&self) -> u16 {
+        self.intrinsic_entry_card()
+            .map_or(0, |_| self.phyrexian_life)
+    }
     pub(super) fn refresh_printed_land_abilities<W: ability_world::CharacteristicWorld + ?Sized>(
         &mut self,
         world: &W,
@@ -247,6 +253,16 @@ impl EntryMove {
             && (self.before.card.aura().is_some() && self.attachment.is_none()
                 || self.before.card.enchants_player() && self.player_attachment.is_none())
     }
+    pub(super) fn apply_entry_prohibitions<W: ability_world::CharacteristicWorld + ?Sized>(
+        &mut self,
+        world: &W,
+    ) {
+        if self.destination == Zone::Battlefield && world.graveyard_entry_prohibited(self.before.id)
+        {
+            self.skipped = true;
+        }
+    }
+
     pub(super) fn reject_aura_entry(&mut self) {
         self.attachment = None;
         self.player_attachment = None;
@@ -434,6 +450,7 @@ impl EntryMove {
             life_paid: None,
             offspring_paid: false,
             cast_payment: None,
+            phyrexian_life: 0,
             evoked: false,
             cast_for_impending: false,
             linked_cast_exile: [None; 2],
@@ -764,6 +781,7 @@ impl Game {
             "one entry transaction at a time"
         );
         for movement in &mut moves {
+            movement.apply_entry_prohibitions(self);
             movement.refresh_printed_land_abilities(self, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
@@ -1359,7 +1377,8 @@ impl Game {
                 .clone()
                 .filter(|plan| plan.destination == movement.destination)
                 .unwrap_or_else(|| {
-                    let rules = self.freeze_zone_rules(&before, movement.destination, None);
+                    let mut rules = self.freeze_zone_rules(&before, movement.destination, None);
+                    rules.prevalidated_entry = true;
                     self.plan_zone_move(&before, movement.destination, rules)
                 });
             if movement.face_down.is_some() {
@@ -1956,6 +1975,7 @@ impl Game {
                         power: self.stats(object.card).power,
                         effect: true,
                         entry_index: None,
+                        phyrexian_life: 0,
                         private: false,
                     })
                 })
@@ -2120,6 +2140,7 @@ impl Game {
                     amount: m.counters.clone(),
                     effect: true,
                     entry_index: Some(index),
+                    phyrexian_life: m.intrinsic_entry_phyrexian_life(),
                     private: !visible(&m, m.before.owner.other(), &self.state.known_hand),
                 };
                 self.stage_counter_placements(vec![p], replacements::ResumeMode::Entry);

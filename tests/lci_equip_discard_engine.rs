@@ -317,6 +317,113 @@ const PHYREXIAN_ACTIVATION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const DOUBLE_PHYREXIAN_ACTIVATION: CardRules = CardRules {
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            colored: [0, 0, 2, 0, 0, 0],
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::SacrificePermanents(2),
+                filter: SacrificeFilter {
+                    kinds: 1 | 16,
+                    other: true,
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    nonland: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+            }),
+            ..PHYREXIAN_ACTIVATION.activated[0].cost
+        },
+        program: &[
+            Instruction::PhyrexianActivationCost(ChoiceColor::Black),
+            Instruction::PhyrexianActivationCost(ChoiceColor::Black),
+            Instruction::GainLife(PlayerSet::Controller, 4),
+        ],
+        ..PHYREXIAN_ACTIVATION.activated[0]
+    }],
+    ..PHYREXIAN_ACTIVATION
+};
+
+#[test]
+fn two_phyrexian_activation_symbols_share_mana_life_and_object_costs() {
+    let name = "Short Bow";
+    let _rules = fixture_rules::activate(&[(named(name), &DOUBLE_PHYREXIAN_ACTIVATION)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, name, Zone::Battlefield);
+    let wrong = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0, 0, 2, 0, 0, 1];
+    reject(&mut game, activate(source));
+    let artifact = put(&mut game, player, "Clamorous Ironclad", Zone::Battlefield);
+    let endpoints = [
+        (ActivationCostRoute::Printed, 0, 2),
+        (ActivationCostRoute::PhyrexianLife, 2, 1),
+        (ActivationCostRoute::PhyrexianMultipleLife(4), 4, 0),
+    ];
+    let mut short = game.clone();
+    short.state.players[player.index()].life = 3;
+    act(&mut short, activate(source));
+    assert!(!routes(&short, player).contains(&ActivationCostRoute::PhyrexianMultipleLife(4)));
+    act(&mut game, activate(source));
+    assert_eq!(routes(&game, player), endpoints.map(|row| row.0));
+    assert!(routes(&game, player.other()).is_empty());
+    let routes_on_wire: Vec<_> = game
+        .observe(player)
+        .cost_choices
+        .iter()
+        .map(|choice| serde_json::to_value(choice).unwrap()["activation_route"].clone())
+        .collect();
+    assert_eq!(
+        routes_on_wire,
+        [
+            serde_json::json!("printed"),
+            serde_json::json!("phyrexian_life"),
+            serde_json::json!({"phyrexian_multiple_life": 4}),
+        ]
+    );
+    for (route, life, black) in endpoints {
+        let mut branch = game.clone();
+        choose_route(&mut branch, player, route);
+        let original = branch.object_ref(source);
+        let opposing = branch.object_ref(wrong);
+        reject(
+            &mut branch,
+            Action::ChooseAdditionalCost { object: original },
+        );
+        reject(
+            &mut branch,
+            Action::ChooseAdditionalCost { object: opposing },
+        );
+        let first = branch.object_ref(creature);
+        let second = branch.object_ref(artifact);
+        act(&mut branch, Action::ChooseAdditionalCost { object: first });
+        reject(&mut branch, Action::ChooseAdditionalCost { object: first });
+        act(&mut branch, Action::ChooseAdditionalCost { object: second });
+        assert_eq!(branch.object_view(creature).zone, Zone::Battlefield);
+        reject(&mut branch, Action::PayCosts { payment: [0; 6] });
+        act(
+            &mut branch,
+            Action::PayCosts {
+                payment: [0, 0, black, 0, 0, 1],
+            },
+        );
+        assert!(branch.object_view(source).tapped);
+        assert_eq!(branch.object_view(creature).zone, Zone::Graveyard);
+        assert_eq!(branch.object_view(artifact).zone, Zone::Graveyard);
+        assert_eq!(branch.state.players[player.index()].life, 20 - life);
+        settle(&mut branch);
+        assert_eq!(branch.state.players[player.index()].life, 24 - life);
+    }
+}
+
 #[test]
 fn phyrexian_activation_cost_preserves_shared_costs_and_owned_routes() {
     let _rules = fixture_rules::activate(&[(named("Short Bow"), &PHYREXIAN_ACTIVATION)]);

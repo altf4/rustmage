@@ -88,7 +88,7 @@ pub(super) struct ActivationCostChoice {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum SpellAlternative {
     None,
-    PhyrexianLife,
+    Phyrexian(u16),
     Evoke,
     Impending,
 }
@@ -277,7 +277,7 @@ impl Announcement {
     }
     pub(super) fn counter_cost_spec(&self) -> Option<AdditionalCost> {
         self.additional_cost()
-            .filter(|cost| cost.kind.counter_requirement().is_some())
+            .filter(|cost| cost.kind.counter_requirement(None).is_some())
     }
     pub(super) fn has_compound_sneak_cost(&self) -> bool {
         self.item
@@ -305,7 +305,9 @@ impl Announcement {
         match self.activation_cost_route {
             ActivationCostRoute::FirstEquipZero => return None,
             ActivationCostRoute::DiscardCard => return Some(equip_costs::discard_cost()),
-            ActivationCostRoute::Printed | ActivationCostRoute::PhyrexianLife => {}
+            ActivationCostRoute::Printed
+            | ActivationCostRoute::PhyrexianLife
+            | ActivationCostRoute::PhyrexianMultipleLife(_) => {}
         }
         if let Some((_, additional)) = self.self_graveyard_cast_cost() {
             return Some(additional);
@@ -578,18 +580,19 @@ impl Announcement {
         }
     }
 
-    pub(super) fn phyrexian_activation_mana(&self) -> Option<ManaCost> {
-        let StackKind::ActivatedAbility { ability } = self.item.kind else {
-            return None;
-        };
-        self.item
-            .source?
-            .card
-            .activation(ability)
-            .phyrexian_activation_mana()
+    fn phyrexian_activation(&self) -> Option<&'static ActivatedAbility> {
+        if let StackKind::ActivatedAbility { ability } = self.item.kind {
+            return Some(self.item.source?.card.activation(ability))
+                .filter(|definition| definition.has_phyrexian_activation_cost());
+        }
+        None
     }
 
-    pub(super) fn phyrexian_spell_mana(&self) -> Option<ManaCost> {
+    pub(super) fn has_phyrexian_activation_cost(&self) -> bool {
+        self.phyrexian_activation().is_some()
+    }
+
+    fn phyrexian_spell(&self) -> Option<Card> {
         if self.source_mana_alternative().is_some() || self.waterbend_alternative().is_some() {
             return None;
         }
@@ -601,13 +604,11 @@ impl Announcement {
             | CastMethod::LinkedExileCounterCost => {}
             _ => return None,
         }
-        let card = self.item.source?.card;
-        let color = card.phyrexian_spell_symbol()?;
-        let (mut colored, generic) = card.cost();
-        colored[color.index()] = colored[color.index()]
-            .checked_sub(1)
-            .expect("Phyrexian spell base must include its printed color");
-        Some(ManaCost { colored, generic })
+        Some(self.item.source?.card).filter(|card| card.has_phyrexian_spell_cost())
+    }
+
+    pub(super) fn has_phyrexian_spell_cost(&self) -> bool {
+        self.phyrexian_spell().is_some()
     }
 
     fn cost_route_options(&self) -> impl Iterator<Item = AnnouncementCostChoice> + '_ {
@@ -853,19 +854,35 @@ impl Announcement {
                 (cost, ActivationCostRoute::Printed, alternative)
             })
             .chain(impending)
-            .chain(self.phyrexian_spell_mana().map(|cost| {
-                (
-                    cost,
-                    ActivationCostRoute::Printed,
-                    SpellAlternative::PhyrexianLife,
+            .chain(self.phyrexian_spell().into_iter().flat_map(|card| {
+                let (colored, generic) = card.cost();
+                crate::cards::mana_symbols::phyrexian_payment_options(
+                    ManaCost { colored, generic },
+                    card.phyrexian_spell_symbols(),
                 )
+                .into_iter()
+                .skip(1)
+                .map(|(cost, life)| {
+                    (
+                        cost,
+                        ActivationCostRoute::Printed,
+                        SpellAlternative::Phyrexian(life),
+                    )
+                })
             }))
-            .chain(self.phyrexian_activation_mana().map(|cost| {
-                (
-                    cost,
-                    ActivationCostRoute::PhyrexianLife,
-                    SpellAlternative::None,
-                )
+            .chain(self.phyrexian_activation().into_iter().flat_map(|ability| {
+                ability
+                    .phyrexian_activation_costs()
+                    .into_iter()
+                    .skip(1)
+                    .map(|(cost, life)| {
+                        let route = if life == 2 {
+                            ActivationCostRoute::PhyrexianLife
+                        } else {
+                            ActivationCostRoute::PhyrexianMultipleLife(life)
+                        };
+                        (cost, route, SpellAlternative::None)
+                    })
             }))
             .chain(self.equip_zero_available.then_some((
                 ManaCost {
@@ -931,7 +948,7 @@ impl Announcement {
                     })
             })
             .filter(|(cost, _, _, alternative)| {
-                *alternative == SpellAlternative::PhyrexianLife
+                matches!(alternative, SpellAlternative::Phyrexian(_))
                     || self
                         .item
                         .cast
@@ -1075,18 +1092,23 @@ impl Announcement {
         self.cost_route_options().nth(index)?.additional_cost_route
     }
     pub(super) fn phyrexian_spell_life_for_index(&self, index: usize) -> Option<u32> {
-        self.phyrexian_spell_mana()?;
-        self.cost_route_options()
-            .nth(index)
-            .filter(|choice| choice.spell_alternative == SpellAlternative::PhyrexianLife)
-            .map(|_| 2)
+        self.phyrexian_spell()?;
+        match self.cost_route_options().nth(index)?.spell_alternative {
+            SpellAlternative::Phyrexian(life) if life != 0 => Some(u32::from(life)),
+            _ => None,
+        }
     }
     pub(super) fn select_cost(&mut self, index: usize) {
         let choice = self.cost_route_options().nth(index).expect("cost option");
-        if choice.spell_alternative == SpellAlternative::PhyrexianLife {
-            self.add_target_life_costs(std::iter::once(2));
-        }
+        let phyrexian_life = match choice.spell_alternative {
+            SpellAlternative::Phyrexian(life) if life != 0 => {
+                self.add_target_life_costs(std::iter::once(u32::from(life)));
+                life
+            }
+            _ => 0,
+        };
         if let Some(cast) = &mut self.item.cast {
+            cast.phyrexian_life = phyrexian_life;
             cast.evoked = choice.spell_alternative == SpellAlternative::Evoke;
             cast.impending = choice.spell_alternative == SpellAlternative::Impending;
             cast.additional_cost_route = choice.additional_cost_route;
@@ -2739,7 +2761,8 @@ impl Game {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|o|
                     o.zone == Zone::Exile && o.is_card() && o.owner == controller
                     && !self.exiled_face_down(world.reference(id))
-                    && o.card.flashback_cost().is_some()));
+                    && o.card.flashback_cost().is_some()
+                    && o.card.flashback_condition().is_none()));
             }
             TargetRule::ExileWithWarp => {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|o|
@@ -3459,6 +3482,7 @@ impl Game {
                 exile_play_surcharge: 0,
                 evoked: false,
                 impending: false,
+                phyrexian_life: 0,
                 additional_cost_route: None,
                 beheld_type: None,
                 behold_type_declared: false,
@@ -3502,6 +3526,7 @@ impl Game {
             source_counter_lki: None,
             source_quantity_lki: None,
             event_player: None,
+            counter_placement: None,
             event_object: None,
             manifest_event: None,
             sacrificed_toughness: None,

@@ -1,5 +1,43 @@
 //! Exact entry-event cohorts with last battlefield copiable values, never new incarnations.
 use super::*;
+
+/// Frozen immediately after a whole entry batch. A prohibition can depend on
+/// the entrant (Torpor Orb) or on the observing permanent's controller.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Default)]
+pub(super) struct EntryTriggerRules {
+    entrant_kind_mask: u16,
+    suppressed_controllers: [bool; 2],
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl EntryTriggerRules {
+    pub(super) fn suppresses_entrant(self, entrant: &ObjectView) -> bool {
+        entrant.kinds & self.entrant_kind_mask != 0
+    }
+
+    pub(super) fn suppresses_source(self, source: &ObjectView) -> bool {
+        source.zone == Zone::Battlefield && self.suppressed_controllers[source.controller.index()]
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Card {
+    pub(super) fn has_opponent_entry_trigger_prohibition(self) -> bool {
+        self.static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments.iter())
+            .any(opponent_entry_trigger_prohibition)
+    }
+}
+
+fn opponent_entry_trigger_prohibition(fragment: &crate::cards::StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        crate::cards::StaticAbilityFragment::OpponentPermanentEntryTriggersProhibited
+    )
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct EntryBatchCopyView {
@@ -41,6 +79,30 @@ impl SpellView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn entry_trigger_rules(&self) -> EntryTriggerRules {
+        let mut rules = EntryTriggerRules::default();
+        for &id in &self.state.static_sources {
+            let source = &self.state.objects[id as usize];
+            if source.zone != Zone::Battlefield {
+                continue;
+            }
+            let mask = source.card.entry_trigger_suppression();
+            if mask != 0 && self.printed_abilities_available(id) {
+                rules.entrant_kind_mask |= mask;
+            }
+        }
+        for &id in trigger_multiplicity::TriggerMultiplicityState::providers(self) {
+            let source = &self.state.objects[id as usize];
+            if source.zone == Zone::Battlefield
+                && source.card.has_opponent_entry_trigger_prohibition()
+                && self.continuous_fragment_available(id, opponent_entry_trigger_prohibition)
+            {
+                rules.suppressed_controllers[source.controller.other().index()] = true;
+            }
+        }
+        rules
+    }
+
     pub(super) fn entry_batch_copy_options(&self) -> Vec<EntryBatchCopyView> {
         let Some(event) = self
             .state
@@ -146,7 +208,7 @@ impl Game {
         source: &ObjectView,
         index: usize,
         events: &[ZoneChange],
-        suppression: u16,
+        rules: EntryTriggerRules,
     ) {
         let mut entrants = Vec::new();
         for event in events {
@@ -159,7 +221,7 @@ impl Game {
             }
             let entrant = self.object_view(event.after.card);
             if entrant.controller != source.controller
-                || entrant.kinds & suppression != 0
+                || rules.suppresses_entrant(&entrant)
                 || (entrant.reference != source.reference
                     && (!entrant.is_creature() || entrant.is_token()))
             {
@@ -277,9 +339,12 @@ impl Game {
         &mut self,
         events: &[ZoneChange],
         sources: &[ObjectView],
-        suppression: u16,
+        rules: EntryTriggerRules,
     ) {
         for source in sources {
+            if rules.suppresses_source(source) {
+                continue;
+            }
             for (index, ability) in source.trigger_templates() {
                 let (other, predicate) = match ability.condition.event() {
                     TriggerCondition::CreaturesFromGraveyardEnterYou { other } => (other, None),
@@ -291,12 +356,7 @@ impl Game {
                     TriggerCondition::CreaturesEnterYouWithoutManaSpent
                         if source.zone == Zone::Battlefield =>
                     {
-                        self.queue_entry_batch_without_spent_mana(
-                            source,
-                            index,
-                            events,
-                            suppression,
-                        );
+                        self.queue_entry_batch_without_spent_mana(source, index, events, rules);
                         continue;
                     }
                     _ => continue,
@@ -317,7 +377,7 @@ impl Game {
                         }
                         let entered = self.object_view(event.after.card);
                         (entered.controller == source.controller
-                            && entered.kinds & suppression == 0
+                            && !rules.suppresses_entrant(&entered)
                             && predicate.map_or_else(
                                 || entered.is_creature(),
                                 |predicate| {

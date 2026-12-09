@@ -2,6 +2,7 @@
 //! Inventory reads the supplied world; funding never falls back to live donors.
 use super::ability_world::CharacteristicWorld;
 use super::*;
+use crate::cards::GraveyardActivationScope;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,18 +45,20 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn source_subtype<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Option<&'static str> {
+fn source_scope<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> Option<GraveyardActivationScope> {
     let source = world.object(id);
     if source.zone != Zone::Battlefield {
         return None;
     }
-    let subtype = source.card.graveyard_activation_subtype()?;
+    let scope = source.card.graveyard_activation_scope()?;
     world
-        .fragment_available(id, |f| {
-            matches!(f,
-        crate::cards::StaticAbilityFragment::BorrowGraveyardActivations(s) if *s==subtype)
+        .fragment_available(id, |fragment| {
+            GraveyardActivationScope::from_fragment(*fragment) == Some(scope)
         })
-        .then_some(subtype)
+        .then_some(scope)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn width(_card: Card) -> u64 {
@@ -95,17 +98,17 @@ pub(super) fn next_slot<W: CharacteristicWorld + ?Sized>(world: &W, source: Obje
 /// virtual sacrifice. Provisional identities agree with the subsequent real refresh.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn current_rows<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Vec<Row> {
-    let Some(subtype) = source_subtype(world, id) else {
+    let Some(scope) = source_scope(world, id) else {
         return Vec::new();
     };
-    rows_for_subtype(world, id, subtype)
+    rows_for_scope(world, id, scope)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn rows_for_subtype<W: CharacteristicWorld + ?Sized>(
+fn rows_for_scope<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
-    subtype: &str,
+    scope: GraveyardActivationScope,
 ) -> Vec<Row> {
     let source = world.reference(id);
     let provider = world.object(id).card;
@@ -117,9 +120,13 @@ fn rows_for_subtype<W: CharacteristicWorld + ?Sized>(
         let id = i as CardId;
         let card = world.object(id);
         if card.zone != Zone::Graveyard
-            || card.owner != controller
             || !card.is_card()
-            || !world.subtypes(id).has(card.card, subtype)
+            || !match scope {
+                GraveyardActivationScope::OwnedSubtype(subtype) => {
+                    card.owner == controller && world.subtypes(id).has(card.card, subtype)
+                }
+                GraveyardActivationScope::AllLands => world.kinds(id) & 2 != 0,
+            }
         {
             continue;
         }
@@ -164,24 +171,16 @@ pub(super) fn refreshed<W: CharacteristicWorld + ?Sized>(world: &W) -> Rows {
     let old = world.graveyard_borrowing();
     // Ordinary worlds neither allocate a registry nor scan all graveyards.
     if old.is_empty()
-        && !world.static_sources().iter().any(|&id| {
-            world
-                .object(id)
-                .card
-                .graveyard_activation_subtype()
-                .is_some()
-        })
+        && !world
+            .static_sources()
+            .iter()
+            .any(|&id| world.object(id).card.graveyard_activation_scope().is_some())
     {
         return None;
     }
     let mut desired = Vec::new();
     for &id in world.static_sources() {
-        if world
-            .object(id)
-            .card
-            .graveyard_activation_subtype()
-            .is_some()
-        {
+        if world.object(id).card.graveyard_activation_scope().is_some() {
             desired.extend(current_rows(world, id));
         }
     }
@@ -216,20 +215,20 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Vec<BorrowedDescriptor> {
-    let Some(subtype) = source_subtype(world, id) else {
+    let Some(scope) = source_scope(world, id) else {
         return Vec::new();
     };
-    inventory_for_subtype(world, id, subtype)
+    inventory_for_scope(world, id, scope)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn inventory_for_subtype<W: CharacteristicWorld + ?Sized>(
+pub(super) fn inventory_for_scope<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
-    subtype: &str,
+    scope: GraveyardActivationScope,
 ) -> Vec<BorrowedDescriptor> {
     let mut result = Vec::new();
-    for row in rows_for_subtype(world, id, subtype) {
+    for row in rows_for_scope(world, id, scope) {
         for (index, _) in row.definition.activations().iter().enumerate() {
             let ability = index as u16;
             if row.definition.legacy_subtype_mana_activation(ability) {

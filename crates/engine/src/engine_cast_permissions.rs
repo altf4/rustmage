@@ -72,6 +72,23 @@ impl Card {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// The source is already on the stack when casting restrictions are checked.
+    pub(super) fn spell_origin_prohibited(&self, card: CardId, definition: Card) -> bool {
+        if !matches!(
+            self.state.objects[card as usize].zone,
+            Zone::Graveyard | Zone::Exile
+        ) || self.spell_face_kinds(self.object_ref(card), definition) & 1 != 0
+        {
+            return false;
+        }
+        self.state.static_sources.iter().any(|&source| {
+            self.active_rule_fragment(source, |fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
+                )
+            })
+        })
+    }
     pub(super) fn spell_graveyard_requirement_holds(
         &self,
         actor: Player,
@@ -203,6 +220,8 @@ impl Game {
         object.zone == Zone::Graveyard
             && object.owner == player
             && object.is_card()
+            && (kind != GraveyardCastKind::Play
+                || !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, card))
             && ((kind == GraveyardCastKind::Play
                 && object.card.is_land()
                 && object.card.has_mayhem_land()
@@ -311,6 +330,18 @@ impl Game {
                     })
                 })
         })
+    }
+
+    /// Only the printed or self-granted cost, independent of external flashback grants.
+    pub(super) fn self_flashback_available(&self, actor: Player, card: CardId) -> bool {
+        let object = &self.state.objects[card as usize];
+        object.zone == Zone::Graveyard
+            && object.owner == actor
+            && object.is_card()
+            && object.card.flashback_cost().is_some()
+            && object.card.flashback_condition().is_none_or(|condition| {
+                self.stat_value(condition, self.object_ref(card), actor) != 0
+            })
     }
 
     pub(super) fn visit_granted_flashback_casts(
@@ -751,6 +782,9 @@ impl Game {
         } = alternative;
         let source_alternative = method.allows_printed_alternative() && mana_base.is_some();
         let object = &self.state.objects[card as usize];
+        if method == CastMethod::Flashback && !self.self_flashback_available(actor, card) {
+            return false;
+        }
         if method == CastMethod::GraveyardAdditionalCosts
             && (object.zone != Zone::Graveyard
                 || object.owner != actor
@@ -843,7 +877,9 @@ impl Game {
         {
             return false;
         }
-        if !self.spell_graveyard_requirement_holds(actor, card, definition) {
+        if self.spell_origin_prohibited(card, definition)
+            || !self.spell_graveyard_requirement_holds(actor, card, definition)
+        {
             return false;
         }
         if flash_surcharge && definition.flash_surcharge().is_none() {

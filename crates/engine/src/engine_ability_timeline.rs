@@ -14,6 +14,10 @@ pub enum KeywordEffectOrigin {
     Resolution {
         source: ObjectRef,
     },
+    ResolutionToxic {
+        source: ObjectRef,
+        amount: u32,
+    },
     /// Source-independent loss of exactly the recorded keyword mask until cleanup.
     ResolutionRemoval {
         source: ObjectRef,
@@ -77,6 +81,7 @@ impl Card {
                     matches!(
                         fragment,
                         StaticAbilityFragment::BorrowGraveyardActivations(..)
+                            | StaticAbilityFragment::BorrowAllGraveyardLandActivations
                             | StaticAbilityFragment::InheritControlledCreatureActivations
                             | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
@@ -135,9 +140,12 @@ impl Card {
                             | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                            | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
+                            | StaticAbilityFragment::AttachmentToxic(_)
                             | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
                             | StaticAbilityFragment::AttachmentKeywords(..)
+                            | StaticAbilityFragment::AttachmentConditionalBonus { .. }
                             | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
                             | StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | StaticAbilityFragment::AdditionalTriggers {
@@ -386,6 +394,33 @@ impl Game {
                     rules,
                     timestamp,
                     expires_turn,
+                });
+        }
+    }
+    pub(super) fn grant_toxic_until_cleanup(
+        &mut self,
+        ids: &[CardId],
+        source: ObjectRef,
+        amount: u32,
+    ) {
+        if ids.is_empty() || amount == 0 {
+            return;
+        }
+        let timestamp = self.next_role_timestamp();
+        for &id in ids {
+            let recipient = self.object_ref(id);
+            self.state
+                .roles
+                .as_mut()
+                .unwrap()
+                .keyword_effects
+                .push(KeywordEffectView {
+                    recipient,
+                    origin: KeywordEffectOrigin::ResolutionToxic { source, amount },
+                    keywords: Keywords::NONE,
+                    rules: Keywords::NONE,
+                    timestamp,
+                    expires_turn: Some(self.state.turn),
                 });
         }
     }

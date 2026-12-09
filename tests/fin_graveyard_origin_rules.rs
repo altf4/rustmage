@@ -289,3 +289,177 @@ fn phyrexian_spell_cost_still_applies_when_played_normally_from_exile() {
     assert!(game.on_battlefield(spell));
     assert_eq!(game.state.players[player.index()].life, 2);
 }
+
+const COMPLEATED_PAYMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        phyrexian_spell_symbols: &[
+            PhyrexianSymbol::Mono(ChoiceColor::Black),
+            PhyrexianSymbol::Hybrid {
+                primary: ChoiceColor::Black,
+                secondary: ChoiceColor::Blue,
+            },
+        ],
+        replacement_effects: &[ReplacementSpec::Compleated],
+        starting_loyalty: 6,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn phyrexian_spell_splits_and_compleated_preserve_exact_owned_payment() {
+    let name = "Liliana, Dreadhorde General";
+    let card = Card::from_name(name).unwrap();
+    let _rules = fixture_rules::activate(&[(card, &COMPLEATED_PAYMENT)]);
+    let player = Player::P1;
+    let doubling = "Doubling Season";
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, name, Zone::Hand);
+    let doubler = put(&mut game, player, doubling, Zone::Battlefield);
+    game.state.players[player.index()].mana = [0, 1, 2, 0, 0, 4];
+    let announce = Action::AnnounceCast { card: spell };
+    act(&mut game, announce);
+    assert!(game.observe(player.other()).cost_choices.is_empty());
+    let options = game.observe(player).cost_choices;
+    let expectations = [(0, 2, 0), (0, 1, 2), (1, 1, 0), (0, 0, 4), (1, 0, 2)];
+    assert_eq!(options.len(), expectations.len());
+    for (blue, black, life) in expectations {
+        let option = options
+            .iter()
+            .find(|option| {
+                option.cost.colored == [0, blue, black, 0, 0, 0]
+                    && option.phyrexian_life.unwrap_or(0) == life
+            })
+            .unwrap();
+        assert_eq!(option.cost.generic, 4);
+        let choice = Action::ChooseSpellCost { cost: option.index };
+        let mut branch = game.clone();
+        let mut indexed = game.clone();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == choice)
+            .unwrap();
+        act(&mut branch, choice);
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        assert_eq!(branch.snapshot(), indexed.snapshot());
+        if life != 0 {
+            act(&mut branch, Action::BeginOrderedCosts);
+            choose_cost(&mut branch, CastCostClause::Life(life));
+            choose_cost(&mut branch, CastCostClause::Mana);
+        }
+        act(
+            &mut branch,
+            Action::PayCosts {
+                payment: [0, blue, black, 0, 0, 4],
+            },
+        );
+        assert_eq!(
+            branch.state.players[player.index()].life,
+            20 - i128::from(life)
+        );
+        assert_eq!(branch.state.stack.last().unwrap().mana_value(), 6);
+        let life = u64::from(life);
+        if life != 0 {
+            act(&mut branch, Action::Pass);
+            act(&mut branch, Action::Pass);
+            let mut doubled_first = branch.clone();
+            let doubler = branch.object_ref(doubler);
+            let source = branch.object_ref(spell);
+            act(
+                &mut doubled_first,
+                Action::ChooseReplacement {
+                    source: doubler,
+                    ability: 1,
+                },
+            );
+            settle(&mut doubled_first);
+            assert_eq!(
+                doubled_first
+                    .counter_amounts(spell)
+                    .get(CounterKind::Loyalty),
+                12 - life
+            );
+            act(
+                &mut branch,
+                Action::ChooseReplacement { source, ability: 0 },
+            );
+        }
+        settle(&mut branch);
+        assert_eq!(
+            branch.counter_amounts(spell).get(CounterKind::Loyalty),
+            2 * (6 - life)
+        );
+        if life != 0 {
+            branch.move_object(spell, Zone::Exile);
+            let movement = branch.entry_move(spell, Zone::Battlefield, false);
+            branch.stage_entries(vec![movement], None);
+            assert!(!branch.advance_entries());
+            assert_eq!(branch.counter_amounts(spell).get(CounterKind::Loyalty), 12);
+        }
+        indexed.restore(&game.snapshot()).unwrap();
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
+
+#[test]
+fn compleated_ignores_other_life_fees_and_uncast_entries() {
+    let name = "Liliana, Dreadhorde General";
+    let card = Card::from_name(name).unwrap();
+    let provider = Card::GrizzlyBears;
+    const PAID_WALKER: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CastFromGraveyardWithLife {
+            filter: CastFilter::Planeswalker,
+            life: 3,
+            entry_counter: CounterKind::Finality,
+        }],
+    }];
+    const WALKER_PROVIDER: CardRules = CardRules {
+        static_groups: PAID_WALKER,
+        extras: &CardExtras {
+            static_ability_groups: PAID_WALKER,
+            ..CardExtras::EMPTY
+        },
+        ..PROVIDER
+    };
+    let _rules =
+        fixture_rules::activate(&[(card, &COMPLEATED_PAYMENT), (provider, &WALKER_PROVIDER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let spell = put(&mut game, player, name, Zone::Graveyard);
+    let ordinary_entry = put(&mut game, player, name, Zone::Exile);
+    let movement = game.entry_move(ordinary_entry, Zone::Battlefield, false);
+    game.stage_entries(vec![movement], None);
+    assert!(!game.advance_entries());
+    assert_eq!(
+        game.counter_amounts(ordinary_entry)
+            .get(CounterKind::Loyalty),
+        6
+    );
+    // Move the already-verified uncast entry away before the cast to avoid the legend rule.
+    game.move_object(ordinary_entry, Zone::Exile);
+    game.state.players[player.index()].mana = [0, 0, 2, 0, 0, 4];
+    game.state.players[player.index()].life = 4;
+    let announcement = route(&game, spell);
+    act(&mut game, announcement);
+    let choices = game.observe(player).cost_choices;
+    assert_eq!(choices.len(), 1);
+    assert_eq!(choices[0].phyrexian_life, None);
+    let cost = choices[0].index;
+    let next = Action::ChooseSpellCost { cost };
+    if game.legal_actions().contains(&next) {
+        act(&mut game, next);
+    }
+    act(&mut game, Action::BeginOrderedCosts);
+    choose_cost(&mut game, CastCostClause::Life(3));
+    choose_cost(&mut game, CastCostClause::Mana);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 1);
+    assert_eq!(game.counter_amounts(spell).get(CounterKind::Finality), 1);
+    assert_eq!(game.counter_amounts(spell).get(CounterKind::Loyalty), 6);
+}

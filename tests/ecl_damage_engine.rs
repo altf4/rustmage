@@ -268,3 +268,350 @@ fn wither_uses_departed_sources_last_known_keywords() {
     assert_eq!(g.object_view(foe).damage, 0);
     assert_eq!(g.state.players[0].life, 21);
 }
+
+const TOXIC_BODY: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    keywords: Keywords::LIFELINK,
+    extras: &CardExtras {
+        toxic: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const COUNTER_OBSERVER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CountersPlacedOnRecipientByYou,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLifeScaled(
+            PlayerSet::Controller,
+            AmountValue::CounterPlacementAmount,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn toxic_attacks(game: &mut Game, attackers: &[CardId]) {
+    ready(game, |game| game.state.pending == Pending::Attackers);
+    for &card in attackers {
+        act(game, Action::Attack { card });
+    }
+    act(game, Action::FinishAttackers);
+    ready(game, |game| game.state.pending == Pending::Blockers);
+    act(game, Action::FinishBlockers);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+const fn toxic_replacement(factor: u32, add: u32) -> ReplacementSpec {
+    ReplacementSpec::PlayerCounters {
+        kind: PlayerCounterKind::Poison,
+        relation: CastRelation::You,
+        placed_by: Some(CastRelation::Opponent),
+        effects_only: false,
+        factor,
+        add,
+    }
+}
+
+#[test]
+fn toxic_aggregates_a_recipient_and_restores_before_replacement_order() {
+    const ADD: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(
+                0,
+                toxic_replacement(1, 1),
+            )],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[toxic_replacement(1, 1)],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const DOUBLE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(
+                0,
+                toxic_replacement(2, 0),
+            )],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[toxic_replacement(2, 0)],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (card("Bear Cub"), &TOXIC_BODY),
+        (card("Hedron Archive"), &COUNTER_OBSERVER),
+        (card("Short Bow"), &ADD),
+        (card("Doubling Season"), &DOUBLE),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut parent = scenario(player);
+        let first = put(&mut parent, player, "Bear Cub", Zone::Battlefield);
+        let second = put(&mut parent, player, "Bear Cub", Zone::Battlefield);
+        put(&mut parent, player, "Hedron Archive", Zone::Battlefield);
+        put(&mut parent, opponent, "Hedron Archive", Zone::Battlefield);
+        let add = put(&mut parent, opponent, "Short Bow", Zone::Battlefield);
+        let double = put(&mut parent, opponent, "Doubling Season", Zone::Battlefield);
+        toxic_attacks(&mut parent, &[first, second]);
+        assert_eq!(
+            parent.state.pending,
+            Pending::Replacement { player: opponent }
+        );
+        assert_eq!(
+            parent.state.players[opponent.index()].player_counter(PlayerCounterKind::Poison),
+            0
+        );
+        assert_eq!(parent.state.players[player.index()].life, 20);
+        assert_eq!(parent.state.players[opponent.index()].life, 20);
+
+        let add_first = Action::ChooseReplacement {
+            source: parent.object_ref(add),
+            ability: 0,
+        };
+        let double_first = Action::ChooseReplacement {
+            source: parent.object_ref(double),
+            ability: 0,
+        };
+        let add_index = parent
+            .legal_actions()
+            .iter()
+            .position(|action| *action == add_first)
+            .unwrap();
+        let revision = parent.revision();
+        let saved = parent.snapshot();
+        let mut raw = parent.clone();
+        let mut indexed = parent.clone();
+        let mut restored = parent.clone();
+        let mut other_order = parent.clone();
+        drop(parent);
+
+        assert_eq!(raw.apply(player, add_first.clone()), Err(Error::WrongActor));
+        assert_eq!(raw.snapshot(), saved);
+        raw.apply(opponent, add_first.clone()).unwrap();
+        indexed.apply_index(opponent, revision, add_index).unwrap();
+        restored.restore(&saved).unwrap();
+        assert_eq!(
+            restored.apply_index(opponent, revision, add_index),
+            Err(Error::StaleRevision)
+        );
+        restored.apply(opponent, add_first).unwrap();
+        other_order.apply(opponent, double_first).unwrap();
+
+        let source = raw
+            .state
+            .stack
+            .iter()
+            .find_map(|packet| packet.counter_placement.as_deref())
+            .or_else(|| {
+                raw.state
+                    .pending_triggers
+                    .iter()
+                    .find_map(|packet| packet.counter_placement.as_deref())
+            })
+            .expect("one post-replacement placement receipt");
+        assert_eq!(source.recipient, CounterRecipient::Player(opponent));
+        assert_eq!(source.placed_by, player);
+        assert_eq!(source.amount, 6);
+
+        for (branch, amount) in [
+            (&mut raw, 6),
+            (&mut indexed, 6),
+            (&mut restored, 6),
+            (&mut other_order, 5),
+        ] {
+            drain(branch);
+            assert_eq!(
+                branch.state.players[opponent.index()].player_counter(PlayerCounterKind::Poison),
+                amount
+            );
+            assert_eq!(branch.state.players[opponent.index()].life, 14);
+            assert_eq!(
+                branch.state.players[player.index()].life,
+                26 + i128::from(amount)
+            );
+        }
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert_eq!(raw.snapshot(), restored.snapshot());
+    }
+}
+
+#[test]
+fn toxic_adds_temporary_and_attached_instances_in_ability_timestamp_order() {
+    const AURA: AuraSpec = AuraSpec {
+        kinds: 1,
+        relation: -1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    };
+    const TOXIC_AURA: CardRules = CardRules {
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(CREATURE))),
+        aura: Some(AURA),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentToxic(2)],
+        }],
+        ..CardRules::EMPTY
+    };
+    const REMOVE: CardRules = CardRules {
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(CREATURE))),
+        aura: Some(AURA),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::RemoveAttachedAbilities],
+        }],
+        ..CardRules::EMPTY
+    };
+    const TEMPORARY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(CREATURE)),
+            &[Instruction::GrantToxic {
+                subject: Subject::Targets,
+                amount: 3,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (card("Bear Cub"), &TOXIC_BODY),
+        (card("Pacifism"), &TOXIC_AURA),
+        (card("Petrify"), &REMOVE),
+        (card("Giant Growth"), &TEMPORARY),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let attached = put(&mut game, player, "Pacifism", Zone::Hand);
+    cast(&mut game, attached, Some(Target::Card(attacker)));
+    settle(&mut game);
+    assert_eq!(game.object_view(attacker).toxic, 3);
+
+    let blanking = put(&mut game, player, "Petrify", Zone::Hand);
+    cast(&mut game, blanking, Some(Target::Card(attacker)));
+    settle(&mut game);
+    assert_eq!(game.object_view(attacker).toxic, 0);
+
+    let spell = put(&mut game, player, "Giant Growth", Zone::Hand);
+    announce(&mut game, spell, &[Target::Card(attacker)]);
+    drain(&mut game);
+    assert_eq!(game.object_view(attacker).toxic, 3);
+    toxic_attacks(&mut game, &[attacker]);
+    assert_eq!(game.state.players[0].life, 20);
+    assert_eq!(game.state.players[1].life, 17);
+    assert_eq!(
+        game.state.players[1].player_counter(PlayerCounterKind::Poison),
+        3
+    );
+}
+
+#[test]
+fn toxic_ignores_prevented_combat_damage_and_noncombat_player_damage() {
+    const PROTECTION: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::PlayerProtectionFromOpponents],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (card("Bear Cub"), &TOXIC_BODY),
+        (card("Short Bow"), &PROTECTION),
+    ]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let source = game.damage_source(attacker);
+    game.apply_damage_batch(&[DamageEvent {
+        source,
+        preventable: true,
+        target: Target::Player(opponent),
+        amount: 1,
+        combat: false,
+    }]);
+    assert_eq!(
+        game.state.players[opponent.index()].player_counter(PlayerCounterKind::Poison),
+        0
+    );
+    assert_eq!(game.state.players[opponent.index()].life, 19);
+    put(&mut game, opponent, "Short Bow", Zone::Battlefield);
+    toxic_attacks(&mut game, &[attacker]);
+    assert_eq!(
+        game.state.players[opponent.index()].player_counter(PlayerCounterKind::Poison),
+        0
+    );
+    assert_eq!(game.state.players[opponent.index()].life, 19);
+    assert_eq!(game.state.players[player.index()].life, 21);
+}
+
+#[test]
+fn toxic_counter_observer_combines_mixed_entry_and_proliferate_amounts_per_recipient() {
+    const ENTERS: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        extras: &CardExtras {
+            fixed_entry_counters: &[(CounterKind::PlusOne, 2), (CounterKind::Shield, 1)],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const PROLIFERATE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::Proliferate(AmountValue::Fixed(1))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (card("Hedron Archive"), &COUNTER_OBSERVER),
+        (card("Bear Cub"), &ENTERS),
+        (card("Giant Growth"), &PROLIFERATE),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Hedron Archive", Zone::Battlefield);
+    let entrant = put(&mut game, player, "Bear Cub", Zone::Hand);
+    announce(&mut game, entrant, &[]);
+    drain(&mut game);
+    assert_eq!(game.state.players[0].life, 23);
+    assert_eq!(game.counter_count(entrant, CounterKind::Shield), 1);
+    assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 2);
+
+    game.state.players[opponent.index()].poison_counters = 1;
+    let spell = put(&mut game, player, "Giant Growth", Zone::Hand);
+    announce(&mut game, spell, &[]);
+    ready(&mut game, |game| {
+        matches!(game.state.pending, Pending::Proliferate { .. })
+    });
+    let object = game.object_ref(entrant);
+    act(&mut game, Action::ProliferatePermanent { object });
+    act(&mut game, Action::ProliferatePlayer { player: opponent });
+    act(&mut game, Action::FinishProliferate);
+    drain(&mut game);
+    assert_eq!(game.state.players[0].life, 26);
+    assert_eq!(game.counter_count(entrant, CounterKind::Shield), 2);
+    assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 3);
+    assert_eq!(
+        game.state.players[1].player_counter(PlayerCounterKind::Poison),
+        2
+    );
+}

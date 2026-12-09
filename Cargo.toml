@@ -211,6 +211,10 @@ name = "mom_scenarios"
 path = "tests/suite_mom_scenarios.rs"
 
 [[test]]
+name = "one_rules_scenarios"
+path = "tests/suite_one_rules_scenarios.rs"
+
+[[test]]
 name = "otj_complete_games"
 path = "tests/otj_complete_games.rs"
 

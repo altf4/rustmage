@@ -60,6 +60,10 @@ pub enum EventObjectFacts {
     DamageDealt {
         amount: u128,
     },
+    /// Frozen total actually prevented by one effect in a simultaneous damage batch.
+    DamagePrevented {
+        amount: u128,
+    },
     /// The event object's primary and semantic references are its combat damage contributors.
     CombatDamageCohort {
         battle: Option<ObjectRef>,
@@ -237,6 +241,7 @@ impl SpellView {
     /// reference of that new clause. Callers rebind explicitly named subjects.
     pub(super) fn clear_initiating_event_references(&mut self) {
         self.event_object = None;
+        self.counter_placement = None;
         self.entering_object = None;
         self.entering_explorer = None;
         self.source_move = None;
@@ -563,6 +568,7 @@ impl Game {
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
+                    | EventObjectFacts::DamagePrevented { .. }
                     | EventObjectFacts::DamageActorAtEvent(_)
                     | EventObjectFacts::CombatDamageCohort { .. }
                     | EventObjectFacts::DepartureManaValue(_)

@@ -251,6 +251,11 @@ impl Quality {
                 ManaRestriction::InstantSorcery => ManaRestrictionView::InstantSorcery,
                 ManaRestriction::NoncreatureSpell => ManaRestrictionView::NoncreatureSpell,
                 ManaRestriction::CreatureSpells => ManaRestrictionView::CreatureSpells,
+                ManaRestriction::CreatureSpellSubtype(subtype) => {
+                    ManaRestrictionView::CreatureSpell(
+                        CreatureType::from_name(subtype).expect("typed creature mana restriction"),
+                    )
+                }
                 ManaRestriction::SpellSubtypeAny(subtypes) => {
                     ManaRestrictionView::SpellSubtypeAny(subtypes)
                 }

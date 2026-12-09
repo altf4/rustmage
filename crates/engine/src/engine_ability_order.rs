@@ -62,6 +62,7 @@ pub(super) struct LayerSixObject {
     pub granted_decayed_instances: usize,
     pub riot_instances: usize,
     pub granted_riot_instances: usize,
+    pub granted_toxic: u64,
     pub grants: Vec<GrantedAbilityKey>,
     /// Independently acquired self-owned static/activated ability instances.
     pub self_grants: Vec<u64>,
@@ -102,12 +103,14 @@ impl LayerSixObject {
         self.granted_decayed_instances = 0;
         self.riot_instances = 0;
         self.granted_riot_instances = 0;
+        self.granted_toxic = 0;
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug)]
 pub(super) struct LayerSixGrant {
     pub recipient: CardId,
+    pub toxic: u32,
     pub keywords: Keywords,
     pub abilities: Vec<GrantedAbilityKey>,
     pub mana: Vec<GrantedManaAbility>,
@@ -389,6 +392,10 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             for row in rows {
                 let object = &mut objects[row.recipient as usize];
                 object.grant_keywords(row.keywords);
+                object.granted_toxic = object
+                    .granted_toxic
+                    .checked_add(u64::from(row.toxic))
+                    .capacity("toxic value exhausted");
                 object.grants.extend_from_slice(&row.abilities);
                 object.mana.extend_from_slice(&row.mana);
             }

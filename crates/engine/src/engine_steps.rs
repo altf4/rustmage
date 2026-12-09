@@ -195,6 +195,7 @@ impl Game {
             reflexive_target_limit: None,
             mana_tap_bonus: None,
             event_player: None,
+            counter_placement: None,
             source_move: None,
             borrowed_slot: None,
             acquired_link_cohort: None,

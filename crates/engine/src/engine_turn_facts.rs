@@ -11,10 +11,20 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
     pub(super) permanent_put_into_graveyard: bool,
+    pub(super) artifact_entries: [u64; 2],
+    pub(super) removed_named_counters: [u128; 2],
+    pub(super) graveyard_permanent_named_counters: u128,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ZoneChangeTurnHistory {
+    pub(super) fn record_artifact_entry(&mut self, controller: Player, amount: u64) {
+        let count = &mut self.artifact_entries[controller.index()];
+        *count = count
+            .checked_add(amount)
+            .capacity("artifact entry history exhausted");
+    }
+
     pub(super) fn record_creature_card_arrival(&mut self, owner: Player) {
         let count = &mut self.creature_card_arrivals[owner.index()];
         *count = count
@@ -106,6 +116,17 @@ impl Game {
         }
     }
 
+    pub(super) fn record_named_counter_removal(&mut self, controller: Player, kinds: u128) {
+        if kinds != 0
+            && self.zone_change_turn_history().removed_named_counters[controller.index()] & kinds
+                != kinds
+        {
+            self.turn_event_history_mut()
+                .zone_changes
+                .removed_named_counters[controller.index()] |= kinds;
+        }
+    }
+
     pub(super) fn record_graveyard_arrival(&mut self, id: CardId, before: &ObjectView) {
         let card = &self.state.objects[id as usize];
         let owner = card.owner;
@@ -116,6 +137,10 @@ impl Game {
         if creature_card || permanent {
             let history = &mut self.turn_event_history_mut().zone_changes;
             history.permanent_put_into_graveyard |= permanent;
+            if permanent {
+                history.graveyard_permanent_named_counters |=
+                    CounterAmounts::from(&before.counters).named_mask();
+            }
             if creature_card {
                 history.record_creature_card_arrival(owner);
             }
@@ -438,6 +463,7 @@ impl Game {
         self.refresh_controllers();
         let mut facts = [TurnFactsView::default(); 2];
         let mut entered_types = [subtypes::CreatureTypeSet::default(); 2];
+        let mut artifact_entries = [0u64; 2];
         for event in events {
             if !event.moved
                 || event.destination != Zone::Battlefield
@@ -476,7 +502,10 @@ impl Game {
             facts[controller.index()].face_down_entry_or_turn_up |= face_down;
             facts[controller.index()].face_down_creature_entered |= face_down && kinds & 1 != 0;
             entered_types[controller.index()].union(entered_creature_types);
-            facts[controller.index()].artifact_entered |= kinds & 16 != 0;
+            if kinds & 16 != 0 {
+                facts[controller.index()].artifact_entered = true;
+                artifact_entries[controller.index()] += 1;
+            }
             if kinds & 2 != 0 {
                 let count = &mut self.state.players[controller.index()].lands_entered_this_turn;
                 *count = count
@@ -492,6 +521,14 @@ impl Game {
             );
             for (record, new) in history.iter_mut().zip(entered_types) {
                 record.union(new);
+            }
+        }
+        for controller in [Player::P0, Player::P1] {
+            let count = artifact_entries[controller.index()];
+            if count != 0 {
+                self.turn_event_history_mut()
+                    .zone_changes
+                    .record_artifact_entry(controller, count);
             }
         }
         for (player, event) in self.state.players.iter_mut().zip(facts) {

@@ -421,7 +421,18 @@ impl Game {
             })
             .take(LIMIT - found)
             .count();
-        found + printed
+        let found = found + printed;
+        if found == LIMIT {
+            return found;
+        }
+        let controller = self.state.objects[id as usize].controller;
+        found + self.state.static_sources.iter().copied().filter(|&provider| {
+            self.state.objects[provider as usize].controller == controller
+                && self.active_rule_fragment(provider, |fragment| {
+                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(subtype)
+                        if self.has_subtype(id, subtype))
+                })
+        }).take(LIMIT - found).count()
     }
 
     /// A partial declaration may need to be revised after consuming a limited slot.
@@ -477,6 +488,22 @@ impl Game {
             .self_granted_abilities
             .as_deref()
             .map_or(&[][..], |rows| rows.as_slice());
+        let requires_subtypes = self.state.static_sources.iter().copied().any(|source| {
+            self.active_rule_fragment(source, |fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
+                )
+            })
+        });
+        let global_candidates = requires_subtypes
+            .then_some(&self.state.objects)
+            .into_iter()
+            .flat_map(|objects| objects.iter().enumerate())
+            .filter(|(_, object)| {
+                object.zone == Zone::Battlefield && object.controller == self.state.active
+            })
+            .map(|(id, _)| id as CardId);
         self.state
             .static_sources
             .iter()
@@ -536,6 +563,8 @@ impl Game {
                     })
                     .map(|(_, row)| row.blocker.card)
             }))
+            .filter(move |_| !requires_subtypes)
+            .chain(global_candidates)
     }
     pub(super) fn combat_requires_company(&self, id: CardId) -> bool {
         self.active_rule_fragment(id, |fragment| {

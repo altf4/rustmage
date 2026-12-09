@@ -86,6 +86,8 @@ pub struct CopyExceptions {
     pub add_card_types: u16,
     #[serde(skip_serializing_if = "copy_color_additions_empty")]
     pub add_colors: u8,
+    #[serde(skip_serializing_if = "copy_equip_reduction_zero")]
+    pub add_toxic: u32,
     #[serde(skip_serializing_if = "copy_keyword_additions_empty")]
     pub add_keywords: Keywords,
 }
@@ -134,6 +136,7 @@ impl CopyExceptions {
         balloon: false,
         add_card_types: 0,
         add_colors: 0,
+        add_toxic: 0,
         add_keywords: Keywords::NONE,
     };
     pub const HASTE_AND_SACRIFICE: Self = Self {
@@ -215,6 +218,10 @@ impl CopyExceptions {
             balloon: self.balloon || other.balloon,
             add_card_types: self.add_card_types | other.add_card_types,
             add_colors: self.add_colors | other.add_colors,
+            add_toxic: self
+                .add_toxic
+                .checked_add(other.add_toxic)
+                .capacity("copiable toxic value exhausted"),
             add_keywords: self.add_keywords.union(other.add_keywords),
         }
     }
@@ -628,6 +635,26 @@ pub enum TargetPredicate {
     NonOutlaw,
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum GraveyardActivationScope {
+    OwnedSubtype(&'static str),
+    AllLands,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl GraveyardActivationScope {
+    pub(crate) fn from_fragment(fragment: StaticAbilityFragment) -> Option<Self> {
+        match fragment {
+            StaticAbilityFragment::BorrowGraveyardActivations(subtype) => {
+                Some(Self::OwnedSubtype(subtype))
+            }
+            StaticAbilityFragment::BorrowAllGraveyardLandActivations => Some(Self::AllLands),
+            _ => None,
+        }
+    }
+}
+
 pub const OUTLAW_SUBTYPES: &[&str] = &["Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"];
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -734,6 +761,7 @@ pub enum PlayerSet {
     /// Frozen controller of the first surviving creature target in this group.
     TargetController,
     CastingPlayer,
+    OtherThanCastingPlayer,
     /// Untargeted player frozen when the triggering event occurred.
     EventPlayer,
     /// Current or last-known controller of the exact untargeted event object.
@@ -743,6 +771,8 @@ pub enum PlayerSet {
     DamagedPlayer,
     Controller,
     Opponent,
+    /// The opponent, only while their poison counter count meets the threshold.
+    OpponentPoisonAtLeast(u64),
     Each,
     /// Each player tied for the greatest number of currently controlled creatures.
     MostCreatures,
@@ -760,6 +790,26 @@ pub enum ChoiceColor {
     Black,
     Red,
     Green,
+}
+
+/// One printed Phyrexian symbol. The primary color supplies the canonical mana base.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PhyrexianSymbol {
+    Mono(ChoiceColor),
+    Hybrid {
+        primary: ChoiceColor,
+        secondary: ChoiceColor,
+    },
+}
+
+impl PhyrexianSymbol {
+    pub(crate) const fn colors(self) -> (ChoiceColor, Option<ChoiceColor>) {
+        match self {
+            Self::Mono(color) => (color, None),
+            Self::Hybrid { primary, secondary } => (primary, Some(secondary)),
+        }
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ChoiceColor {
@@ -1049,6 +1099,8 @@ pub enum ManaRestriction {
     NoncreatureSpell,
     /// Only creature spells, using the face actually cast.
     CreatureSpells,
+    /// Only creature spells of this creature type, using the face actually cast.
+    CreatureSpellSubtype(&'static str),
     /// Only spells with at least one of these subtypes on the face actually cast.
     SpellSubtypeAny(&'static [&'static str]),
     /// Only the cost of casting a planeswalker spell.
@@ -1826,6 +1878,12 @@ pub enum EffectChoiceKind {
         kind: CounterKind,
         bearer_kinds: u16,
     },
+    /// Remove exactly this many counters of any kinds from other controlled
+    /// permanents matching any bit in the live bearer-kind mask.
+    RemoveOtherPermanentCounters {
+        amount: std::num::NonZeroU16,
+        bearer_kinds: u16,
+    },
     UntapLands {
         maximum: u16,
     },
@@ -1971,6 +2029,7 @@ pub(crate) struct CounterCostRequirement {
     pub amount: u16,
     pub kind: Option<CounterKind>,
     pub bearer_kinds: u16,
+    pub excluded_source: Option<ObjectRef>,
 }
 
 /// The material cardinality printed by a craft ability. All objects are distinct.
@@ -2054,21 +2113,29 @@ impl EffectChoiceKind {
                 | Self::DestroyNonbasicLandsForEachPlayer
         )
     }
-    pub(crate) fn counter_requirement(self) -> Option<CounterCostRequirement> {
-        let (amount, kind, bearer_kinds) = match self {
-            Self::RemoveCreatureCounters(amount) => (amount, None, 1),
-            Self::RemoveCreatureCounter(kind) => (1, Some(kind), 1),
+    pub(crate) fn counter_requirement(
+        self,
+        source: Option<ObjectRef>,
+    ) -> Option<CounterCostRequirement> {
+        let (amount, kind, bearer_kinds, excluded_source) = match self {
+            Self::RemoveCreatureCounters(amount) => (amount, None, 1, None),
+            Self::RemoveCreatureCounter(kind) => (1, Some(kind), 1, None),
             Self::RemovePermanentCounters {
                 amount,
                 kind,
                 bearer_kinds,
-            } => (amount.get(), Some(kind), bearer_kinds),
+            } => (amount.get(), Some(kind), bearer_kinds, None),
+            Self::RemoveOtherPermanentCounters {
+                amount,
+                bearer_kinds,
+            } => (amount.get(), None, bearer_kinds, source),
             _ => return None,
         };
         Some(CounterCostRequirement {
             amount,
             kind,
             bearer_kinds,
+            excluded_source,
         })
     }
     pub(crate) fn additional_life_payment(self) -> Option<u32> {
@@ -2754,7 +2821,16 @@ pub enum Instruction {
         colors: ColorValue,
         duration: AnimationDuration,
     },
-    /// Marks one colored mana in the primary activation cost as payable with two life.
+    /// Give the exact subjects one additional Toxic instance until cleanup.
+    GrantToxic {
+        subject: Subject,
+        amount: u32,
+    },
+    /// Continue only while the surviving target creature has a positive toxic value.
+    IfTargetHasToxic {
+        skip: usize,
+    },
+    /// Each leading marker makes one printed colored symbol payable with two life.
     PhyrexianActivationCost(ChoiceColor),
     /// Marks the printed waterbend component of an activation cost.
     WaterbendCost(u16),
@@ -3695,6 +3771,11 @@ pub enum Instruction {
     IfManaSpent {
         minimum: Option<u64>,
         maximum: Option<u64>,
+        skip: usize,
+    },
+    /// Branch on the poison count of a surviving target's current controller.
+    IfTargetControllerPoisonAtLeast {
+        minimum: u64,
         skip: usize,
     },
     /// Branch on the legal target spell before any counter attempt changes zones.
@@ -4957,6 +5038,13 @@ pub enum Instruction {
     },
     /// Remove every counter of this kind from the exact battlefield source.
     RemoveAllSourceCounters(CounterKind),
+    /// Offer to pay by removing exactly this many counters from the exact source.
+    /// On decline or when unable to pay, skip the given number of instructions.
+    MayPaySourceCounters {
+        kind: CounterKind,
+        amount: u64,
+        skip: usize,
+    },
     /// Offer an optional removal only while the exact source has this counter.
     MayRemoveSourceCounter {
         kind: CounterKind,
@@ -5133,6 +5221,11 @@ pub enum Instruction {
     Scry(u16),
     /// The single legal player target in this instruction's target group scries.
     ScryTargetPlayer(u16),
+    /// Scry for the first player selected by the supplied resolution selector.
+    ScryForPlayer {
+        player: PlayerSet,
+        amount: u16,
+    },
     Surveil(u16),
     SurveilScaled(AmountValue),
     /// Surveil and remember how many of the looked cards were put back on top.
@@ -6643,6 +6736,8 @@ pub enum AmountValue {
         reason = "Core quantity is scenario-tested while its consumer cards remain gated"
     )]
     DamageEventAmount,
+    /// Damage actually prevented by the exact effect that produced this trigger.
+    PreventedDamageAmount,
     /// The number of permanents the controller actually untapped in the triggering step.
     UntapStepCount,
     DamageReceivedAmount,
@@ -6861,6 +6956,7 @@ pub enum StatValue {
     DescendedThisTurn,
     ControllerHandSize,
     OpponentHandSize,
+    OpponentPoisonCounters,
     /// At least one player's current hand has at most this many cards.
     AnyPlayerHandSizeAtMost(u16),
     /// Number of distinct basic land types among lands the controller controls.
@@ -6886,6 +6982,11 @@ pub enum StatValue {
     /// Gate a continuous effect on this exact permanent's current Class level.
     SourceClassLevelAtLeast(u8),
     ArtifactEnteredThisTurn,
+    /// Actual artifact arrivals under the evaluating player, retained after departure.
+    ArtifactEntriesThisTurn,
+    /// A named counter was removed from a controlled permanent or a permanent
+    /// bearing that kind went from the battlefield to any graveyard this turn.
+    NamedCounterRemovedOrPermanentSentToGraveyard(CounterKind),
     /// This exact incarnation entered under the player evaluating the ability.
     SourceEnteredUnderYourControlThisTurn,
     /// This exact incarnation entered this turn under either player.
@@ -7242,6 +7343,8 @@ pub enum ReplacementFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReplacementSpec {
+    /// Enter with two fewer loyalty counters per symbol paid with life on this cast.
+    Compleated,
     /// Draw one card before the original creature connive proceeds.
     ConniveDraw,
     /// Add one of each positive kind, only for the provider controller placing
@@ -7276,6 +7379,8 @@ pub enum ReplacementSpec {
     DoubleCreatureDamage,
     DoubleEnteredCreatureDamage,
     DoubleOpponentDamage,
+    /// Double noncombat damage from a controlled source to an opponent or their permanent.
+    DoubleOpponentNoncombatDamage,
     /// Double noncombat damage by a controlled source while the live condition is true.
     ConditionalDoubleControlledNoncombatDamage {
         condition: StatValue,
@@ -7307,6 +7412,10 @@ pub enum ReplacementSpec {
     HealPreviousDamageToSelf,
     PreventOtherCreatureNoncombatDamage,
     PreventAllDamageToSelf,
+    /// Prevent damage to this exact source and create the reflexive trigger if successful.
+    PreventSelfDamageWithReflexive {
+        ability: u16,
+    },
     /// Prevent incoming damage and put that many +1/+1 counters on the recipient.
     PreventSelfDamageWithCounters,
     /// Prevent damage from a controlled source to an opponent. Each opponent mills that many cards.
@@ -7344,6 +7453,9 @@ pub enum ReplacementSpec {
         factor: u32,
         add: u32,
     },
+    /// Replace a positive poison receipt for this controller with one counter,
+    /// then prohibit any additional poison events for that player this turn.
+    FirstPoisonCountersToController,
     FirstTokensCopyAttached,
     DoubleTokens {
         effects_only: bool,
@@ -7514,11 +7626,12 @@ pub enum CounterKind {
     Promotion,
     Peace,
     Rejection,
+    Oil,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 63] = [
+    pub const ALL: [Self; 64] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -7582,7 +7695,12 @@ impl CounterKind {
         Self::Promotion,
         Self::Peace,
         Self::Rejection,
+        Self::Oil,
     ];
+    pub(crate) const fn history_bit(self) -> u128 {
+        1u128 << (self as u32)
+    }
+
     pub(crate) fn is_named(self) -> bool {
         matches!(
             self,
@@ -7644,6 +7762,7 @@ impl CounterKind {
                 | Self::Promotion
                 | Self::Peace
                 | Self::Rejection
+                | Self::Oil
         )
     }
 }
@@ -7701,7 +7820,7 @@ pub struct Counters {
     pub(crate) named: Option<Box<NamedCounters>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn is_zero_counter(value: &u64) -> bool {
+pub(crate) fn is_zero_counter(value: &u64) -> bool {
     *value == 0
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -7770,6 +7889,14 @@ impl CounterAmounts<'_> {
     pub(crate) fn available(self, kind: Option<CounterKind>) -> u128 {
         kind.map_or_else(|| self.total(), |kind| u128::from(self.get(kind)))
     }
+    pub(crate) fn named_mask(self) -> u128 {
+        self.named.map_or(0, |rows| {
+            rows.0
+                .iter()
+                .fold(0, |mask, (kind, _)| mask | kind.history_bit())
+        })
+    }
+
     pub(crate) fn contains(self, payment: &Counters) -> bool {
         CounterKind::ALL
             .into_iter()
@@ -7985,6 +8112,8 @@ pub enum CastFilter {
     InstantSorceryOrdinal(u64),
     /// Actual per-caster ordinal, including casts before the observer entered.
     NonCreatureOrdinal(u64),
+    /// First spell of two or more colors cast by this caster this turn.
+    FirstMulticolored,
     /// The caster's first matching creature spell this turn.
     FirstQualifiedCreature(CreatureCastQualifier),
     InstantSorcery,
@@ -8083,6 +8212,7 @@ impl CastFilter {
             | Self::OnlyTargeted { .. }
             | Self::InstantSorceryOrdinal(_)
             | Self::NonCreatureOrdinal(_)
+            | Self::FirstMulticolored
             | Self::FirstQualifiedCreature(_) => false,
             Self::Multicolored => card.colors().count_ones() >= 2,
             Self::MulticoloredInstantSorcery => {
@@ -8813,6 +8943,8 @@ pub enum TriggerCondition {
     CounterPlacedByYouOnControlledSubtypes {
         subtypes: &'static [&'static str],
     },
+    /// Once per permanent or player on whom the observer placed positive counters.
+    CountersPlacedOnRecipientByYou,
     CreatureCountersPutByYou,
     /// Look back at another controlled permanent's characteristics on death.
     OtherControlledPermanentWithSubtypeDies {
@@ -9703,28 +9835,45 @@ impl ActivatedAbility {
             _ => None,
         }
     }
-    pub(crate) fn phyrexian_activation_mana(&self) -> Option<ManaCost> {
-        let Some(Instruction::PhyrexianActivationCost(color)) = self.program.first() else {
-            return None;
-        };
+    pub(crate) fn has_phyrexian_activation_cost(&self) -> bool {
+        matches!(
+            self.program.first(),
+            Some(Instruction::PhyrexianActivationCost(_))
+        )
+    }
+
+    pub(crate) fn phyrexian_activation_costs(&self) -> Vec<(ManaCost, u16)> {
+        if !self.has_phyrexian_activation_cost() {
+            return Vec::new();
+        }
         assert!(
             self.mana_production().is_none(),
-            "Phyrexian activation costs require a stack ability"
+            "Phyrexian costs require a stack ability"
         );
-        let mut colored = self.cost.colored;
-        colored[color.index()] = colored[color.index()]
-            .checked_sub(1)
-            .expect("Phyrexian activation cost requires its printed color");
-        Some(ManaCost {
-            colored,
-            generic: self.cost.generic,
-        })
+        let symbols = self
+            .program
+            .iter()
+            .map_while(|instruction| match *instruction {
+                Instruction::PhyrexianActivationCost(color) => Some(PhyrexianSymbol::Mono(color)),
+                _ => None,
+            });
+        mana_symbols::phyrexian_payment_options(
+            ManaCost {
+                colored: self.cost.colored,
+                generic: self.cost.generic,
+            },
+            symbols,
+        )
     }
     fn mana_program(&self) -> &'static [Instruction] {
-        let program = match self.program {
-            [Instruction::PhyrexianActivationCost(_), program @ ..] => program,
-            program => program,
-        };
+        let first = self
+            .program
+            .iter()
+            .take_while(|instruction| {
+                matches!(instruction, Instruction::PhyrexianActivationCost(_))
+            })
+            .count();
+        let program = &self.program[first..];
         program
             .strip_prefix(&[Instruction::ExertCost])
             .unwrap_or(program)
@@ -9854,6 +10003,7 @@ impl Keywords {
     /// A removable ability that uses toughness for combat damage assignment.
     pub const COMBAT_DAMAGE_BY_TOUGHNESS: Self = Self(1u64 << 52);
     pub const PROTECTION_COLORLESS: Self = Self(1u64 << 53);
+    pub const PROTECTION_MULTICOLORED: Self = Self(1u64 << 54);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(
@@ -9884,13 +10034,18 @@ impl Keywords {
     }
     pub(crate) fn has_qualified_protection(self) -> bool {
         self.protection_colors() != 0
-            || self.intersects(Self::PROTECTION_INSTANT_SORCERY.union(Self::PROTECTION_COLORLESS))
+            || self.intersects(
+                Self::PROTECTION_INSTANT_SORCERY
+                    .union(Self::PROTECTION_COLORLESS)
+                    .union(Self::PROTECTION_MULTICOLORED),
+            )
     }
     /// CR702.16 checks the source's qualities, independently of its controller.
     pub(crate) fn protects_from(self, colors: u8, kinds: u16) -> bool {
         self.contains(Self::PROTECTION_EVERYTHING)
             || self.protection_colors() & colors != 0
             || (self.contains(Self::PROTECTION_COLORLESS) && colors == 0)
+            || (self.contains(Self::PROTECTION_MULTICOLORED) && colors.count_ones() > 1)
             || (self.contains(Self::PROTECTION_INSTANT_SORCERY) && kinds & (4 | 8) != 0)
     }
     pub(crate) fn protects_from_controller(self, colors: u8, kinds: u16, opponent: bool) -> bool {
@@ -10507,6 +10662,9 @@ impl Card {
             || authored::rules(self)
                 .is_none_or(|rules| rules.extras.has_rules_abilities.unwrap_or(true))
     }
+    pub(crate) fn printed_toxic(self) -> u32 {
+        authored::rules(self).map_or(0, |rules| rules.extras.toxic)
+    }
     pub fn keywords(self) -> Keywords {
         #[cfg(feature = "test-support")]
         if let Some(rules) = fixture_rules::rules(self) {
@@ -10635,20 +10793,14 @@ impl Card {
                 if index.is_none_or(|index| index == ability))
         })
     }
-    pub(crate) fn graveyard_activation_subtype(self) -> Option<&'static str> {
+    pub(crate) fn graveyard_activation_scope(self) -> Option<GraveyardActivationScope> {
         self.static_ability_groups()
             .iter()
             .flat_map(|g| g.fragments)
-            .find_map(|f| {
-                if let StaticAbilityFragment::BorrowGraveyardActivations(subtype) = f {
-                    Some(*subtype)
-                } else {
-                    None
-                }
-            })
+            .find_map(|fragment| GraveyardActivationScope::from_fragment(*fragment))
     }
     pub(crate) fn borrows_activations(self) -> bool {
-        self.borrows_exiled_activations() || self.graveyard_activation_subtype().is_some()
+        self.borrows_exiled_activations() || self.graveyard_activation_scope().is_some()
     }
     pub(crate) fn inherits_creature_activations(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
@@ -11228,8 +11380,17 @@ impl Card {
     pub(crate) fn kicked_targets(self) -> Option<TargetPlan> {
         generated::kicked_targets(self)
     }
-    pub(crate) fn phyrexian_spell_symbol(self) -> Option<ChoiceColor> {
-        authored::rules(self)?.extras.phyrexian_spell_symbol
+    pub(crate) fn phyrexian_spell_symbols(self) -> impl Iterator<Item = PhyrexianSymbol> {
+        let extras =
+            authored::rules(self).map_or(&authored::CardExtras::EMPTY, |rules| rules.extras);
+        extras
+            .phyrexian_spell_symbols
+            .iter()
+            .copied()
+            .chain(extras.phyrexian_spell_symbol.map(PhyrexianSymbol::Mono))
+    }
+    pub(crate) fn has_phyrexian_spell_cost(self) -> bool {
+        self.phyrexian_spell_symbols().next().is_some()
     }
     pub(crate) fn has_hybrid_cost(self) -> bool {
         !generated::cost_alternatives(self).is_empty()
@@ -11294,6 +11455,9 @@ impl Card {
     /// The fixed alternative mana cost for casting this complete card from its graveyard.
     pub fn flashback_cost(self) -> Option<ManaCost> {
         generated::flashback_cost(self)
+    }
+    pub(crate) fn flashback_condition(self) -> Option<StatValue> {
+        authored::rules(self).and_then(|rules| rules.extras.flashback_condition)
     }
     pub(crate) fn flashback_cost_options(self) -> ManaCostOptions {
         std::iter::once(self.flashback_cost().expect("flashback cost")).chain(

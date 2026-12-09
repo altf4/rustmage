@@ -179,3 +179,114 @@ fn the_attacking_bearer_gains_first_strike_and_requires_an_available_block() {
     assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
     assert_eq!(game.object_view(attacker).damage, 0);
 }
+
+const CONTROLLED_DEATH_MULTIPLIER: CardRules = CardRules {
+    effect: Effect::Creature(8, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AdditionalTriggers {
+            scope: AdditionalTriggerScope::ControlledPermanentCreatureDeath,
+            condition: StatValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const DEATH_OR_ARRIVAL: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        BEARER.triggers[0],
+        BEARER.triggers[1],
+        BEARER.triggers[2],
+        TriggeredAbility {
+            condition: TriggerCondition::PermanentDiesBatch {
+                kinds: 1 | 16,
+                relation: CastRelation::Any,
+                other: false,
+            },
+            ..CREATURE_DEATH
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                kinds: 1,
+                ..DepartureRule::ANY
+            }),
+            ..CREATURE_DEATH
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn drivnod_multiplies_only_the_death_cause_for_controlled_permanents() {
+    let provider = Card::from_name("Grizzly Bears").unwrap();
+    let observer = Card::from_name("Hedron Archive").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (provider, &CONTROLLED_DEATH_MULTIPLIER),
+        (observer, &DEATH_OR_ARRIVAL),
+        (EMBLEM, &EMBLEM_RULES),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        spawn(&mut game, player, provider, Zone::Battlefield);
+        spawn(&mut game, player, provider, Zone::Battlefield);
+        let own = spawn(&mut game, player, observer, Zone::Battlefield);
+        let rival = spawn(&mut game, opponent, observer, Zone::Battlefield);
+        let emblem = game.state.objects.len() as CardId;
+        game.create_emblem(player, EMBLEM);
+        let artifact = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+
+        let mut nondeath = game.clone();
+        nondeath.move_object(creature, Zone::Exile);
+        assert_eq!(packets(&mut nondeath, own, 0), 0);
+        assert_eq!(packets(&mut nondeath, own, 4), 1);
+
+        let mut noncreature = game.clone();
+        noncreature.sacrifice_batch(&[(player, artifact)]);
+        assert_eq!(packets(&mut noncreature, own, 0), 0);
+        assert_eq!(packets(&mut noncreature, own, 3), 1);
+
+        // The batch's first matching event is an artifact that was never a
+        // creature. The creature death still multiplies the one batch trigger.
+        game.sacrifice_batch(&[(player, artifact), (player, creature)]);
+        assert_eq!(packets(&mut game, own, 0), 3);
+        assert_eq!(packets(&mut game, own, 1), 1);
+        assert_eq!(packets(&mut game, own, 2), 3);
+        assert_eq!(packets(&mut game, own, 3), 3);
+        assert_eq!(packets(&mut game, own, 4), 3);
+        assert_eq!(packets(&mut game, rival, 0), 1);
+        assert_eq!(packets(&mut game, emblem, 0), 1);
+    }
+}
+
+#[test]
+fn drivnod_uses_predeath_for_departure_and_postdeath_for_graveyard_arrival() {
+    let provider = Card::from_name("Grizzly Bears").unwrap();
+    let observer = Card::from_name("Hedron Archive").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (provider, &CONTROLLED_DEATH_MULTIPLIER),
+        (observer, &DEATH_OR_ARRIVAL),
+    ]);
+    for observer_leaves in [false, true] {
+        let player = Player::P0;
+        let mut game = scenario(player);
+        let multiplier = spawn(&mut game, player, provider, Zone::Battlefield);
+        let witness = spawn(&mut game, player, observer, Zone::Battlefield);
+        let mut sacrifices = vec![(player, multiplier)];
+        if observer_leaves {
+            sacrifices.push((player, witness));
+        }
+        game.sacrifice_batch(&sacrifices);
+        assert_eq!(game.object_view(multiplier).zone, Zone::Graveyard);
+        assert_eq!(packets(&mut game, witness, 0), 2);
+        assert_eq!(packets(&mut game, witness, 1), 1);
+        assert_eq!(
+            packets(&mut game, witness, 2),
+            usize::from(!observer_leaves)
+        );
+        assert_eq!(packets(&mut game, witness, 3), 2);
+        assert_eq!(packets(&mut game, witness, 4), 2);
+    }
+}

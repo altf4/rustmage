@@ -58,6 +58,26 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .decayed_instances
         }
     }
+    pub(super) fn toxic_value(&self, id: CardId) -> u64 {
+        if !self.on_battlefield(id) {
+            return 0;
+        }
+        let visible_printed = self
+            .evaluation
+            .as_ref()
+            .map(|evaluation| &evaluation.result.objects[id as usize]);
+        let intrinsic = if self.world.face_down(id)
+            || visible_printed.is_some_and(|row| !row.printed)
+        {
+            0
+        } else {
+            let recipe = self.world.recipe(id);
+            u64::from(recipe.definition.printed_toxic()) + u64::from(recipe.exceptions.add_toxic)
+        };
+        intrinsic
+            .checked_add(visible_printed.map_or(0, |row| row.granted_toxic))
+            .capacity("toxic value exhausted")
+    }
     pub(super) fn riot_instances(&self, id: CardId) -> usize {
         if let Some(evaluation) = &self.evaluation {
             evaluation.result.objects[id as usize].riot_instances
@@ -603,6 +623,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         for fragment in group.fragments {
                             match *fragment {
                                 StaticAbilityFragment::AttachmentStats(value) => stats += value,
+                                StaticAbilityFragment::AttachmentConditionalBonus {
+                                    condition,
+                                    bonus,
+                                } if self.stat_value(
+                                    condition,
+                                    self.reference(source),
+                                    object.controller,
+                                ) != 0 =>
+                                {
+                                    stats += bonus.stats;
+                                    keywords = keywords.union(bonus.keywords);
+                                }
                                 StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                     stats += scale_by_attachments(value);
                                 }
@@ -654,6 +686,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 factor,
                             } => {
                                 stats += scale_for_recipient(value, factor);
+                            }
+                            StaticAbilityFragment::AttachmentConditionalBonus {
+                                condition,
+                                bonus,
+                            } if self.stat_value(
+                                condition,
+                                self.reference(source),
+                                object.controller,
+                            ) != 0 =>
+                            {
+                                stats += bonus.stats;
+                                keywords = keywords.union(bonus.keywords);
                             }
                             StaticAbilityFragment::AttachmentTurnChoiceKeywords {
                                 own_turn,
@@ -1557,6 +1601,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 && self.is_creature(id)
                 && stats.power > base.power,
             keywords: self.keywords(id),
+            toxic: self.toxic_value(id),
             copy_recipe: self.stored_recipe(id),
             temporary_copy: if obj.zone == Zone::Battlefield {
                 self.world

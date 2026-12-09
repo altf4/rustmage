@@ -456,6 +456,7 @@ impl Game {
             && object.card.is_land()
             && object.is_card()
             && land_origin_available(self, player, object.zone)
+            && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, card)
             && (object.zone != Zone::Library || is_library_top(self, player, card))
     }
     pub(super) fn can_cast_library_top(&self, player: Player, card: CardId) -> bool {
@@ -1621,6 +1622,10 @@ impl Game {
             let physical = self.state.objects[object.card as usize].card;
             if free.allow_lands
                 && physical.is_land()
+                && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(
+                    self,
+                    object.card,
+                )
                 && self.state.active == player
                 && (!self.state.land_played
                     || self
@@ -1753,8 +1758,7 @@ impl Game {
                 }
                 if paid_graveyard
                     && face == CastFace::Normal
-                    && physical.flashback_cost().is_some()
-                    && self.state.objects[object.card as usize].owner == player
+                    && self.self_flashback_available(player, object.card)
                     && self.permitted_cast_available(
                         player,
                         object.card,

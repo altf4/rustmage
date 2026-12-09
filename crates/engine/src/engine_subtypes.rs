@@ -1062,7 +1062,9 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                         _ => continue,
                     };
                     let typ = match grant {
-                        CreatureSubtypeGrant::Named(name) => Some(
+                        CreatureSubtypeGrant::OtherNamed(_) if source == id => None,
+                        CreatureSubtypeGrant::Named(name)
+                        | CreatureSubtypeGrant::OtherNamed(name) => Some(
                             crate::cards::CreatureType::from_name(name)
                                 .expect("authenticated immutable creature subtype grant"),
                         ),

@@ -166,7 +166,7 @@ impl Game {
             proposal.select_cost(index);
             return self.announcement_cost_fundable(&proposal, cost);
         }
-        if a.phyrexian_spell_mana().is_some() {
+        if a.has_phyrexian_spell_cost() {
             let mut proposal = a.clone();
             proposal.select_cost(index);
             return self.announcement_cost_fundable(&proposal, cost);

@@ -254,13 +254,31 @@ fn island_ability_persists_only_while_the_same_land_retains_its_counters() {
             source: None,
         },
     );
-    assert!(projection.remove_cost_counter(original, CounterKind::Flood, 2));
+    assert!(projection.remove_cost_counter(
+        original,
+        CounterKind::Flood,
+        CounterCostRequirement {
+            amount: 1,
+            kind: Some(CounterKind::Flood),
+            bearer_kinds: 2,
+            excluded_source: None,
+        },
+    ));
     assert!(
         projection
             .subtypes(land)
             .has(projection.definition(land), "Island")
     );
-    assert!(projection.remove_cost_counter(original, CounterKind::Flood, 2));
+    assert!(projection.remove_cost_counter(
+        original,
+        CounterKind::Flood,
+        CounterCostRequirement {
+            amount: 1,
+            kind: Some(CounterKind::Flood),
+            bearer_kinds: 2,
+            excluded_source: None,
+        },
+    ));
     assert!(
         !projection
             .subtypes(land)

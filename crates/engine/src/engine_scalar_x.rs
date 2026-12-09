@@ -749,6 +749,9 @@ impl Game {
                 }
             }
             AmountValue::CounterPlacementAmount => {
+                if let Some(placement) = item.counter_placement.as_deref() {
+                    return placement.amount;
+                }
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::CountersPlaced { amount }) => u128::from(*amount),
                     _ => unreachable!("counter-placement amount requires its frozen event"),
@@ -808,6 +811,14 @@ impl Game {
                         })
                         .expect("saved damage event"),
                 }
+            }
+            AmountValue::PreventedDamageAmount => {
+                let Some(EventObjectFacts::DamagePrevented { amount }) =
+                    item.event_object.as_deref().map(|event| &event.facts)
+                else {
+                    unreachable!("prevention trigger requires actual prevented damage");
+                };
+                *amount
             }
             AmountValue::CreatureCombatDamageAmount => {
                 item.creature_combat_event

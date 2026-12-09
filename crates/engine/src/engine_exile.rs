@@ -1123,24 +1123,15 @@ impl Game {
             Vec::new()
         };
         // Static sources are already registered for every member of the batch.
-        // No moves occur during dispatch, so compute this union just once.
-        let entry_suppression = if !events
+        let entry_rules = if events
             .iter()
             .any(|event| event.moved && event.destination == Zone::Battlefield)
         {
-            0
+            self.entry_trigger_rules()
         } else {
-            self.state.static_sources.iter().fold(0, |mask, &id| {
-                if self.printed_abilities_available(id) {
-                    mask | self.state.objects[id as usize]
-                        .card
-                        .entry_trigger_suppression()
-                } else {
-                    mask
-                }
-            })
+            entry_batch_triggers::EntryTriggerRules::default()
         };
-        self.batch_entry_triggers(events, &sources, entry_suppression);
+        self.batch_entry_triggers(events, &sources, entry_rules);
         for event in events {
             self.queue_room_entry_unlock(event);
         }
@@ -1154,7 +1145,7 @@ impl Game {
                     self.self_attachment_triggers(entered.reference, recipient);
                     self.aura_attachment_triggers(&entered, recipient, &sources);
                 }
-                if entered.kinds & entry_suppression != 0 {
+                if entry_rules.suppresses_entrant(&entered) {
                     continue;
                 }
                 if entered.is_token() {
@@ -1170,6 +1161,7 @@ impl Game {
             let tokens = &token_entered[source.controller.index()];
             let opponent_tokens = &token_entered[source.controller.other().index()];
             if source.zone != Zone::Battlefield
+                || entry_rules.suppresses_source(source)
                 || (tokens.is_empty() && opponent_tokens.is_empty() && exile_creatures.is_empty())
             {
                 continue;
@@ -1213,10 +1205,10 @@ impl Game {
             {
                 self.state.known_hand.push(event.after);
             }
-            self.zone_triggers(event, death_sources, &sources, entry_suppression);
+            self.zone_triggers(event, death_sources, &sources, entry_rules);
             if event.moved && event.destination == Zone::Battlefield {
                 let entrant = self.object_view(event.after.card);
-                if entrant.kinds & 1 != 0 && entrant.kinds & entry_suppression == 0 {
+                if entrant.kinds & 1 != 0 && !entry_rules.suppresses_entrant(&entrant) {
                     self.queue_turn_callbacks(
                         crate::cards::TurnCallbackEvent::CreatureEntry,
                         entrant.controller,
@@ -1258,6 +1250,7 @@ impl Game {
                 placements
                     .iter()
                     .map(|(object, amount, player)| (*object, amount, *player)),
+                [None; 2],
             );
         }
         for event in events {

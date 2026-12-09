@@ -1611,6 +1611,7 @@ struct PlayerState {
     has_cast_spell_this_game: bool,
     spell_mana_spent_this_turn: u64,
     instant_sorcery_cast_this_turn: u64,
+    multicolored_cast_count: u8,
     creature_spells_cast_this_turn: u64,
     equip_activated_this_turn: bool,
     cards_drawn_this_turn: u64,
@@ -1641,6 +1642,7 @@ struct PlayerState {
     greatest_declared_attack_power_this_turn: Option<i128>,
     life: i128,
     poison_counters: u64,
+    poison_counters_prohibited_until_cleanup: bool,
     /// Sparse non-poison counters; poison keeps its existing public fast path.
     other_player_counters: Option<Box<[u64; 4]>>,
     mana: Mana,
@@ -1861,6 +1863,9 @@ pub struct CastInfo {
     /// A spell copy retains the alternative-cost decision of its original.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub impending: bool,
+    /// Life selected for Phyrexian symbols on this exact cast.
+    #[serde(skip)]
+    pub phyrexian_life: u16,
     /// The chosen branch of an independent mandatory additional cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub additional_cost_route: Option<AdditionalCostRoute>,
@@ -2160,6 +2165,8 @@ pub struct SpellView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub event_player: Option<Player>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub counter_placement: Option<Box<CounterPlacementView>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub source_counter_lki: Option<Box<Vec<SourceCounterQuantityView>>>,
     /// Selected public source facts; refreshed before its complete departure batch.
@@ -2384,6 +2391,10 @@ impl SpellView {
                 .event_object
                 .as_ref()
                 .map_or(0, |event| event.owned_bytes())
+            + self
+                .counter_placement
+                .as_ref()
+                .map_or(0, |_| std::mem::size_of::<CounterPlacementView>())
             + self.manifest_event.as_ref().map_or(0, |event| {
                 std::mem::size_of::<ManifestDreadEvent>()
                     + event.graveyard_cards.len() * std::mem::size_of::<ObjectRef>()
@@ -2975,6 +2986,8 @@ pub struct DamageFacts {
     pub counter: bool,
     pub plus_one: bool,
     pub modified: bool,
+    #[serde(skip_serializing_if = "crate::cards::is_zero_counter")]
+    pub toxic: u64,
     pub attacking: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -3008,6 +3021,7 @@ impl DamageFacts {
             plus_one: view.counters.plus_one > 0,
             modified: view.modified,
             attacking: view.attacking,
+            toxic: view.toxic,
         }
     }
 }
@@ -3033,6 +3047,22 @@ pub struct DamageEvent {
     pub target: Target,
     pub amount: i128,
     pub combat: bool,
+}
+
+/// Receipt for the completed placement of one or more counters on one recipient.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum CounterRecipient {
+    Permanent(ObjectRef),
+    Player(Player),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct CounterPlacementView {
+    pub recipient: CounterRecipient,
+    pub placed_by: Player,
+    pub amount: u128,
 }
 
 /// Damage facts that must survive any replacement choices for its results.
@@ -3788,6 +3818,9 @@ pub struct ObjectView {
     /// Frozen effective power exceeds its CR208.4b base, before damage/departure.
     pub power_above_base: bool,
     pub keywords: Keywords,
+    /// Current sum of Toxic instances on this battlefield object.
+    #[serde(skip_serializing_if = "crate::cards::is_zero_counter")]
+    pub toxic: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copy_recipe: Option<CopyRecipe>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4025,6 +4058,8 @@ pub struct PlayerView {
     pub cannot_attack_this_turn: bool,
     pub life: i128,
     pub poison_counters: u64,
+    #[serde(skip_serializing_if = "is_false")]
+    pub poison_counters_prohibited_until_cleanup: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub other_counters: Vec<PlayerCounterAmountView>,
     pub mana: Mana,
@@ -4062,6 +4097,7 @@ pub enum ActivationCostRoute {
     PhyrexianLife,
     FirstEquipZero,
     DiscardCard,
+    PhyrexianMultipleLife(u16),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivationCostRoute {
@@ -4070,7 +4106,11 @@ impl ActivationCostRoute {
     }
 
     fn extra_life(self) -> u16 {
-        if self == Self::PhyrexianLife { 2 } else { 0 }
+        match self {
+            Self::PhyrexianLife => 2,
+            Self::PhyrexianMultipleLife(life) => life,
+            _ => 0,
+        }
     }
 }
 
@@ -4905,6 +4945,7 @@ impl Game {
             has_cast_spell_this_game: false,
             spell_mana_spent_this_turn: 0,
             instant_sorcery_cast_this_turn: 0,
+            multicolored_cast_count: 0,
             creature_spells_cast_this_turn: 0,
             equip_activated_this_turn: false,
             cards_drawn_this_turn: 0,
@@ -4934,6 +4975,7 @@ impl Game {
             greatest_declared_attack_power_this_turn: None,
             life: STARTING_LIFE,
             poison_counters: 0,
+            poison_counters_prohibited_until_cleanup: false,
             other_player_counters: None,
             mana: [0; 6],
             library: SharedVec::default(),
@@ -7230,8 +7272,7 @@ impl Game {
                         }
                         continue;
                     }
-                    let flashback =
-                        obj.zone == Zone::Graveyard && obj.card.flashback_cost().is_some();
+                    let flashback = self.self_flashback_available(actor, card);
                     if flashback && obj.card.flashback_additional().is_some() {
                         if self.permitted_cast_available(
                             actor,
@@ -7281,9 +7322,11 @@ impl Game {
                         }
                         continue;
                     }
-                    if !self.spell_creature_type_limit_allows(actor, obj.card, || {
-                        subtypes::initial_subtypes(self, card)
-                    }) {
+                    if self.spell_origin_prohibited(card, obj.card)
+                        || !self.spell_creature_type_limit_allows(actor, obj.card, || {
+                            subtypes::initial_subtypes(self, card)
+                        })
+                    {
                         continue;
                     }
                     if obj.card.flash_surcharge().is_some()
@@ -7293,7 +7336,7 @@ impl Game {
                         return true;
                     }
                     if obj.card.behold_cast().is_some()
-                        || obj.card.phyrexian_spell_symbol().is_some()
+                        || obj.card.has_phyrexian_spell_cost()
                         || obj.card.waterbend_additional().is_some()
                         || obj.card.explicit_additional_mana().is_some()
                         || obj.card.kicked_targets().is_some()
@@ -10526,6 +10569,7 @@ impl Game {
                     self.state.resolving.as_mut().unwrap().pc = skip_to;
                 } else {
                     self.complete_optional_source_reflexive();
+                    self.complete_optional_source_counters(skip_to);
                     self.complete_optional_discard_exile_play();
                     self.complete_optional_source_attachment(skip_to);
                 }
@@ -12522,6 +12566,7 @@ impl Game {
             player.spell_mana_spent_this_turn = 0;
             player.token_creation_attempted_this_turn = false;
             player.instant_sorcery_cast_this_turn = 0;
+            player.multicolored_cast_count = 0;
             player.creature_spells_cast_this_turn = 0;
             player.equip_activated_this_turn = false;
             player.cards_drawn_this_turn = 0;
@@ -12739,6 +12784,7 @@ impl Game {
         }
         for player in &mut self.state.players {
             player.hexproof_until_end_turn = false;
+            player.poison_counters_prohibited_until_cleanup = false;
             player.mountain_mana_bonus = 0;
             player.jace_loyalty_anytime = false;
             player.library_top_life_play = false;
@@ -12845,12 +12891,15 @@ impl Game {
 
     fn damage_source(&self, object: CardId) -> DamageSource {
         let obj = &self.state.objects[object as usize];
+        let mut facts = self.damage_facts(object);
+        let query = self.characteristic_query();
+        facts.toxic = query.toxic_value(object);
         DamageSource {
-            facts: self.damage_facts(object),
+            facts,
             object,
             reference: self.object_ref(object),
             controller: obj.controller,
-            keywords: self.keywords(object),
+            keywords: query.keywords(object),
         }
     }
 
@@ -12874,8 +12923,11 @@ impl Game {
         if self.damage_replacement_candidates_exist(events)
             || events.iter().any(|event| {
                 event.amount > 0
-                    && event.source.keywords.contains(Keywords::WITHER)
-                    && matches!(event.target, Target::Card(id) if self.is_creature(id))
+                    && (event.source.keywords.contains(Keywords::WITHER)
+                        && matches!(event.target, Target::Card(id) if self.is_creature(id))
+                        || event.combat
+                            && event.source.facts.toxic != 0
+                            && matches!(event.target, Target::Player(_)))
             })
         {
             self.stage_damage_replacements(events, remembering);
@@ -14042,6 +14094,8 @@ impl Game {
                     .is_some_and(|rules| rules.cannot_attack_this_turn[i]),
                 life: s.players[i].life,
                 poison_counters: s.players[i].poison_counters,
+                poison_counters_prohibited_until_cleanup: s.players[i]
+                    .poison_counters_prohibited_until_cleanup,
                 other_counters: crate::cards::PlayerCounterKind::ALL
                     .into_iter()
                     .skip(1)
@@ -14424,7 +14478,7 @@ impl Game {
                         cost,
                         activation_route: (a.equip_zero_available
                             || a.has_equip_discard_alternative()
-                            || a.phyrexian_activation_mana().is_some())
+                            || a.has_phyrexian_activation_cost())
                         .then(|| a.activation_route_for_index(index)),
                         additional_cost_route: a.additional_cost_route_for_index(index),
                         phyrexian_life: a.phyrexian_spell_life_for_index(index),

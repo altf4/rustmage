@@ -530,19 +530,17 @@ impl Game {
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
         let spec = a.counter_cost_spec().unwrap();
-        let requirement = spec.kind.counter_requirement().unwrap();
+        let requirement = spec
+            .kind
+            .counter_requirement(a.item.source.map(|source| source.object))
+            .unwrap();
         let mut selected = a
             .creature_counter_cost
             .as_ref()
             .map_or_else(Vec::new, |v| v.as_ref().clone());
         for id in 0..self.state.objects.len() {
             let r = self.object_ref(id as CardId);
-            if !additional_costs::counter_cost_bearer(
-                self,
-                a.item.controller,
-                r,
-                requirement.bearer_kinds,
-            ) {
+            if !additional_costs::counter_cost_bearer(self, a.item.controller, r, requirement) {
                 continue;
             }
             for kind in CounterKind::ALL {
@@ -598,7 +596,7 @@ impl Game {
             .counter_cost_spec()
             .unwrap()
             .kind
-            .counter_requirement()
+            .counter_requirement(a.item.source.map(|source| source.object))
             .unwrap();
         let selected = a
             .creature_counter_cost

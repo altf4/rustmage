@@ -768,6 +768,7 @@ impl Game {
                 amount,
                 effect: true,
                 entry_index: None,
+                phyrexian_life: 0,
                 private: false,
             };
             self.state.manifest.as_mut().unwrap().face_up_completion = Some((object, player, x));

@@ -264,7 +264,7 @@ impl Game {
             unreachable!("activation source");
         };
         let ability = definition.activation(*index);
-        if ability.phyrexian_activation_mana().is_some() {
+        if ability.has_phyrexian_activation_cost() {
             let mut packet = self.activation_packet(goal.actor, source.card, *index);
             packet.set_source_definition(*definition);
             packet.borrowed_slot = *slot;

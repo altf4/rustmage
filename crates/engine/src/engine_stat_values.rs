@@ -168,6 +168,18 @@ impl Game {
                     .turn_facts
                     .artifact_entered,
             ),
+            StatValue::ArtifactEntriesThisTurn => {
+                i128::from(world.zone_change_turn_history().artifact_entries[owner.index()])
+            }
+            StatValue::NamedCounterRemovedOrPermanentSentToGraveyard(kind) => {
+                let history = world.zone_change_turn_history();
+                i128::from(
+                    (history.removed_named_counters[owner.index()]
+                        | history.graveyard_permanent_named_counters)
+                        & kind.history_bit()
+                        != 0,
+                )
+            }
             StatValue::SourceEnteredUnderYourControlThisTurn => {
                 i128::from(world.entry_controller_this_turn(source) == Some(owner))
             }
@@ -664,6 +676,9 @@ impl Game {
             }
             StatValue::PermanentsSacrificedThisTurn => {
                 i128::from(self.state.players[owner.index()].permanents_sacrificed_this_turn)
+            }
+            StatValue::OpponentPoisonCounters => {
+                i128::from(self.state.players[owner.other().index()].poison_counters)
             }
             StatValue::SpellsCastThisTurn => {
                 i128::from(self.state.players[owner.index()].spells_cast_this_turn)
@@ -1189,6 +1204,7 @@ impl Game {
             | AmountValue::DiscardEventAmount
             | AmountValue::DiscardedCardManaValue
             | AmountValue::DamageEventAmount
+            | AmountValue::PreventedDamageAmount
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount
             | AmountValue::ManaAbilityOutput

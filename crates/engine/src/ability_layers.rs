@@ -65,6 +65,8 @@ pub enum AdditionalTriggerScope {
     ControlledLandOrSubtypeEntry(&'static str),
     /// Any permanent entering caused a controlled permanent's ability to trigger.
     ControlledPermanentEntry,
+    /// A creature dying causes the triggered ability of a permanent you control.
+    ControlledPermanentCreatureDeath,
     /// Grant the bearer a multiplier for death triggers of itself and emblems it owns.
     EquippedCreatureAndOwnedEmblemDeath,
     /// Only abilities triggered by a creature attacking, never other events.
@@ -189,6 +191,10 @@ pub enum StaticAbilityFragment {
     LookAtOpponentFaceDownCreatures,
     /// Cards in graveyards cannot be exiled by any player.
     GraveyardCardsCannotBeExiled,
+    /// Permanent cards cannot move directly from any graveyard to the battlefield.
+    GraveyardPermanentEntryProhibited,
+    /// Noncreature spells may not be cast from either named public zone.
+    NoncreatureGraveyardOrExileCastsProhibited,
     /// Replace a controlled permanent's move to a graveyard with no move.
     PreventControlledPermanentGraveyardMove,
     /// Replace this controller's life payments with top-library exile when possible.
@@ -219,6 +225,7 @@ pub enum StaticAbilityFragment {
     Storied,
     /// This source continuously acquires activations from matching cards in its controller graveyard.
     BorrowGraveyardActivations(&'static str),
+    BorrowAllGraveyardLandActivations,
     /// Gain the activated abilities of controlled creatures with no name in common.
     InheritControlledCreatureActivations,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
@@ -509,6 +516,13 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     /// Each other controlled permanent of this subtype has an instance of Riot.
+    /// Give other controlled creatures of this subtype one Toxic instance each.
+    OtherControlledSubtypeToxic {
+        subtype: &'static str,
+        amount: u32,
+    },
+    /// Give the exact attached creature one Toxic instance.
+    AttachmentToxic(u32),
     GrantRiotToOtherControlledSubtype(&'static str),
     /// Live layer-six grant; virtual taps and control/subtype changes requalify recipients.
     ControlledUntappedSubtypeKeywords {
@@ -694,6 +708,11 @@ pub enum StaticAbilityFragment {
     },
     AttachmentTurnStats(Stats),
     AttachmentKeywords(Keywords),
+    /// Evaluate the earlier-layer condition for the attachment and its controller.
+    AttachmentConditionalBonus {
+        condition: StatValue,
+        bonus: EquipmentSpec,
+    },
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
@@ -886,6 +905,7 @@ pub enum StaticAbilityFragment {
     CantAttackAlone,
     /// Source attacks every combat when independently able to attack.
     AttacksEachCombat,
+    ControlledSubtypeAttacksEachCombat(&'static str),
     /// Flying creatures cannot attack this controller or block their creatures.
     FlyingCombatRestriction,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.
@@ -897,6 +917,10 @@ pub enum StaticAbilityFragment {
     ControlledSubtypeCannotBeBlockedByKeyword {
         subtype: &'static str,
         blocker_keyword: Keywords,
+    },
+    ControlledSubtypeCannotBeBlockedBySubtype {
+        attacker: &'static str,
+        blocker: &'static str,
     },
     ControlledSubtypeIgnoresLegendRule(&'static str),
     /// Rules restriction evaluated after all derived power modifications.
@@ -916,6 +940,8 @@ pub enum StaticAbilityFragment {
         blocker_minimum: i128,
     },
     EntryTriggerSuppression(u16, u16),
+    /// Permanents entering cannot cause opposing permanents' abilities to trigger.
+    OpponentPermanentEntryTriggersProhibited,
     OpponentEntryTapped(u16, u16),
     /// Creatures enter tapped for either player unless they have this subtype.
     CreaturesEnterTappedExceptSubtype(&'static str),
@@ -930,6 +956,7 @@ pub enum StaticAbilityFragment {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CreatureSubtypeGrant {
     Named(&'static str),
+    OtherNamed(&'static str),
     Chosen,
 }
 

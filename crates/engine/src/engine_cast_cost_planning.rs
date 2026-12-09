@@ -432,7 +432,8 @@ impl FundingState<'_> {
                 n == 0 || potential_graveyard > 0
             }
             EffectChoiceKind::RemoveCreatureCounters(n) => n == 0 || battlefield > 0,
-            EffectChoiceKind::RemovePermanentCounters { .. } => battlefield > 0,
+            EffectChoiceKind::RemovePermanentCounters { .. }
+            | EffectChoiceKind::RemoveOtherPermanentCounters { .. } => battlefield > 0,
             EffectChoiceKind::RemoveCreatureCounter(_) => battlefield > 0,
             EffectChoiceKind::Forage | EffectChoiceKind::ForageOrBlack => match c.forage {
                 Some(ForageRoute::Food) => battlefield > 0,
@@ -529,7 +530,7 @@ impl FundingState<'_> {
             // here, while AttachedCharacteristics still takes the fallback.
             if object.zone == Zone::Battlefield
                 && (card.borrows_activations()
-                    || card.graveyard_activation_subtype().is_some()
+                    || card.graveyard_activation_scope().is_some()
                     || card
                         .static_ability_groups()
                         .iter()
@@ -1011,6 +1012,11 @@ impl FundingState<'_> {
                         n.permanent_left_battlefield[controller.index()] = true;
                         n.zone_change_turn_history.permanent_put_into_graveyard |=
                             zone == Zone::Graveyard;
+                        if zone == Zone::Graveyard {
+                            n.zone_change_turn_history
+                                .graveyard_permanent_named_counters |=
+                                CharacteristicWorld::counter_amounts(self, r.card).named_mask();
+                        }
                         n.void_active_this_turn |= kinds & 2 == 0;
                     }
                     if before_zone == Zone::Battlefield && zone == Zone::Graveyard && kinds & 1 != 0
@@ -1360,7 +1366,7 @@ impl FundingState<'_> {
             match c.clauses[index].clause {
                 CastCostClause::OriginCounters(amount) => {
                     let requirement = EffectChoiceKind::RemoveCreatureCounters(amount)
-                        .counter_requirement()
+                        .counter_requirement(Some(c.source))
                         .unwrap();
                     if self.complete_counter_cost(c, &later, &rest, requirement) {
                         return true;
@@ -2108,8 +2114,9 @@ impl FundingState<'_> {
             }
             EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
-            | EffectChoiceKind::RemovePermanentCounters { .. } => {
-                counters = spec.kind.counter_requirement();
+            | EffectChoiceKind::RemovePermanentCounters { .. }
+            | EffectChoiceKind::RemoveOtherPermanentCounters { .. } => {
+                counters = spec.kind.counter_requirement(Some(c.source));
             }
             EffectChoiceKind::BeholdMany(n) | EffectChoiceKind::SacrificeDifferentNames(n) => {
                 amount = usize::from(n)
@@ -2363,16 +2370,10 @@ impl FundingState<'_> {
         remaining: &[usize],
         requirement: CounterCostRequirement,
     ) -> bool {
-        let CounterCostRequirement {
-            amount,
-            kind: required_kind,
-            bearer_kinds,
-        } = requirement;
+        let amount = requirement.amount;
         let mut next = self.clone();
         for &(r, kind) in &c.counters {
-            if required_kind.is_some_and(|expected| expected != kind)
-                || !next.remove_cost_counter(r, kind, bearer_kinds)
-            {
+            if !next.remove_cost_counter(r, kind, requirement) {
                 return false;
             }
         }
@@ -2398,12 +2399,7 @@ impl FundingState<'_> {
             }
             for (index, resource) in w.resources.iter().enumerate().skip(first) {
                 let object = w.reference(resource.id);
-                if !additional_costs::counter_cost_bearer(
-                    w,
-                    w.actor,
-                    object,
-                    requirement.bearer_kinds,
-                ) {
+                if !additional_costs::counter_cost_bearer(w, w.actor, object, requirement) {
                     continue;
                 }
                 for kind in CounterKind::ALL {
@@ -2411,7 +2407,7 @@ impl FundingState<'_> {
                         continue;
                     }
                     let mut next = w.clone();
-                    if !next.remove_cost_counter(object, kind, requirement.bearer_kinds) {
+                    if !next.remove_cost_counter(object, kind, requirement) {
                         continue;
                     }
                     if !reservation.is_empty()
@@ -3236,6 +3232,7 @@ impl FundingState<'_> {
             amount: Counters::of(CounterKind::MinusOne, u64::from(amount)),
             effect: false,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         };
         replacements::counter_outcomes(

@@ -1084,6 +1084,7 @@ impl FundingState<'_> {
         let initial = initial || actual.is_some_and(|batch| batch.copying);
         let actual = actual.filter(|batch| !batch.copying);
         for movement in &mut moves {
+            movement.apply_entry_prohibitions(self);
             movement.refresh_printed_land_abilities(self, |m| {
                 self.preview_entry_view(&m.replacement_preview())
             });
@@ -1704,6 +1705,7 @@ impl FundingState<'_> {
                         amount: m.counters.clone(),
                         effect: true,
                         entry_index: Some(index),
+                        phyrexian_life: m.intrinsic_entry_phyrexian_life(),
                         private: false,
                     },
                     Vec::new(),
@@ -2362,6 +2364,10 @@ impl FundingState<'_> {
                 .expect("projected battlefield entry");
             entry.controller = controller;
             entry.creature_types = creature_types;
+            if kinds & 16 != 0 {
+                next.zone_change_turn_history
+                    .record_artifact_entry(controller, 1);
+            }
             if kinds & 2 != 0 {
                 let count = &mut projection.lands_entered[controller.index()];
                 *count = count
@@ -2465,6 +2471,7 @@ impl FundingState<'_> {
             power: self.power(object.card),
             effect: true,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         };
         // All replacement choices use the same completed entry world; earlier
@@ -2805,6 +2812,7 @@ impl<'g> FundingState<'g> {
             power: self.power(object.card),
             effect,
             entry_index: None,
+            phyrexian_life: 0,
             private: false,
         };
         replacements::counter_outcomes(

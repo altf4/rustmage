@@ -842,7 +842,7 @@ impl Game {
                     }
                     // A direct action cannot declare which optional whole-cost
                     // route it pays; expose the explicit announcement instead.
-                    if ability.phyrexian_activation_mana().is_some()
+                    if ability.has_phyrexian_activation_cost()
                         || ability.equip_discard_alternative()
                         || self.first_equip_zero_available(actor, ability)
                     {
@@ -1097,6 +1097,7 @@ impl Game {
             source_counter_lki: None,
             source_quantity_lki: None,
             event_player: None,
+            counter_placement: None,
             event_object: None,
             manifest_event: None,
             sacrificed_toughness: None,

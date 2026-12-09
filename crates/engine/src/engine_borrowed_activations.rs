@@ -440,11 +440,9 @@ pub(super) fn inventory<W: CharacteristicWorld + ?Sized>(
             });
         }
     }
-    if let Some(subtype) = source.card.graveyard_activation_subtype() {
+    if let Some(scope) = source.card.graveyard_activation_scope() {
         if stage == InventoryStage::BeforeLayerSix {
-            result.extend(graveyard_borrowing::inventory_for_subtype(
-                world, id, subtype,
-            ));
+            result.extend(graveyard_borrowing::inventory_for_scope(world, id, scope));
         } else {
             result.extend(graveyard_borrowing::inventory(world, id));
         }
@@ -931,7 +929,7 @@ impl Game {
             .filter(|&id| {
                 self.state.objects[id as usize]
                     .card
-                    .graveyard_activation_subtype()
+                    .graveyard_activation_scope()
                     .is_some()
             })
             .flat_map(|id| abilities(self, id))

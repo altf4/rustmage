@@ -246,6 +246,8 @@ pub(super) struct FrozenRules {
     pub plot: bool,
     pub resolution_face: Option<(Player, CastFace)>,
     pub prevent: bool,
+    /// Staged entries already checked prohibitions in the pre-entry world.
+    pub prevalidated_entry: bool,
     pub shuffle_self: bool,
     pub shuffle_spell: bool,
     pub exile_spell: bool,
@@ -785,6 +787,7 @@ impl Game {
             plot: false,
             resolution_face: None,
             prevent,
+            prevalidated_entry: false,
             reflexive_exiles,
             linked_graveyard_exiles,
             shuffle_spell: false,
@@ -955,7 +958,11 @@ impl Game {
     ) -> Plan {
         // A true prohibition stops the event before replacement selection; it
         // must never become a competing "prevent" replacement or a paid cost.
-        if requested == Zone::Exile && self.graveyard_exile_prohibited(before.id) {
+        if (requested == Zone::Exile && self.graveyard_exile_prohibited(before.id))
+            || (requested == Zone::Battlefield
+                && !rules.prevalidated_entry
+                && self.graveyard_entry_prohibited(before.id))
+        {
             return Plan {
                 completion: None,
                 destination: requested,

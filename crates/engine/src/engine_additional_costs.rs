@@ -58,13 +58,15 @@ pub(super) fn counter_cost_bearer<W: ability_world::CharacteristicWorld + ?Sized
     world: &W,
     actor: Player,
     reference: ObjectRef,
-    kinds: u16,
+    requirement: CounterCostRequirement,
 ) -> bool {
     let object = world.object(reference.card);
     object.zone == Zone::Battlefield
         && world.reference(reference.card) == reference
         && object.controller == actor
-        && (kinds == 0 || world.kinds(reference.card) & kinds != 0)
+        && requirement.excluded_source != Some(reference)
+        && (requirement.bearer_kinds == 0
+            || world.kinds(reference.card) & requirement.bearer_kinds != 0)
 }
 
 /// A craft material is tested in its current zone, including abilities gained
@@ -271,8 +273,8 @@ impl Game {
             return false;
         }
         let spec = spec.in_zone(o.zone);
-        if let Some(requirement) = spec.kind.counter_requirement()
-            && (!counter_cost_bearer(world, actor, object, requirement.bearer_kinds)
+        if let Some(requirement) = spec.kind.counter_requirement(Some(source))
+            && (!counter_cost_bearer(world, actor, object, requirement)
                 || requirement
                     .kind
                     .is_some_and(|kind| world.counter_count(object.card, kind) == 0))
@@ -320,6 +322,7 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemovePermanentCounters { .. }
+            | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::TapPermanents(_) => o.controller == actor,
             _ => false,
         };
@@ -430,6 +433,7 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemovePermanentCounters { .. }
+            | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::TapPermanents(_) => Zone::Battlefield,
             _ => return false,
         };
@@ -491,6 +495,9 @@ impl Game {
         cost: ManaCost,
         definition: Card,
     ) -> bool {
+        if self.spell_origin_prohibited(card, definition) {
+            return false;
+        }
         let skips_additional = definition.mana_alternative_replaces_additional(cost);
         let Some(cost) = self.spell_total_for_definition(actor, card, cost, definition) else {
             return false;
@@ -818,7 +825,7 @@ impl Game {
             return self.preview_ordered_activation_cost(goal, spec, true);
         }
         let source = goal.source.as_ref().expect("activation source").0;
-        if spec.kind.counter_requirement().is_some() {
+        if spec.kind.counter_requirement(Some(source)).is_some() {
             let purpose = self.funding_purpose(&goal);
             let selected = self
                 .state
@@ -1249,17 +1256,15 @@ impl Game {
             a.additional_paid = true;
             return;
         }
-        if let Some(requirement) = spec.kind.counter_requirement() {
+        if let Some(requirement) = spec
+            .kind
+            .counter_requirement(a.item.source.map(|source| source.object))
+        {
             let selected = a.creature_counter_cost.as_ref().unwrap();
             assert_eq!(selected.len(), usize::from(requirement.amount));
             assert!(selected.iter().all(|&(object, kind)| {
                 requirement.kind.is_none_or(|expected| expected == kind)
-                    && counter_cost_bearer(
-                        self,
-                        a.item.controller,
-                        object,
-                        requirement.bearer_kinds,
-                    )
+                    && counter_cost_bearer(self, a.item.controller, object, requirement)
             }));
             self.pay_selected_creature_counters(&mut a.item, selected);
             a.additional_paid = true;
@@ -1525,6 +1530,7 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemovePermanentCounters { .. }
+            | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::BeholdMany(_)
             | EffectChoiceKind::TapPermanents(_)
             | EffectChoiceKind::TapAnyUntappedPermanents

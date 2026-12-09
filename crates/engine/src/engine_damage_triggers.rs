@@ -49,6 +49,7 @@ impl Game {
             plus_one: object.counters.plus_one > 0,
             modified: creature && ability_world::CharacteristicWorld::has_modification(self, id),
             attacking: self.state.attackers.iter().any(|a| a.card == id),
+            toxic: 0,
         }
     }
 

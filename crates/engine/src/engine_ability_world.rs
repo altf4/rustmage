@@ -962,6 +962,32 @@ pub(super) trait CharacteristicWorld {
             printed || synthetic
         })
     }
+    fn graveyard_entry_prohibited(&self, id: CardId) -> bool {
+        let card = self.object(id);
+        if card.zone != Zone::Graveyard
+            || !card.is_card()
+            || self.kinds(id) & crate::cards::PERMANENT_KINDS == 0
+        {
+            return false;
+        }
+        let prohibits = |fragment: &StaticAbilityFragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::GraveyardPermanentEntryProhibited
+            )
+        };
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        self.static_sources().iter().any(|&source| {
+            let provider = self.object(source);
+            provider.zone == Zone::Battlefield
+                && provider
+                    .card
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| group.fragments.iter().any(prohibits))
+                && query.continuous_fragment_available(source, prohibits)
+        })
+    }
     /// A true prohibition is distinct from a replacement or prevention.
     fn graveyard_exile_prohibited(&self, id: CardId) -> bool {
         if self.object(id).zone != Zone::Graveyard || !self.object(id).is_card() {
