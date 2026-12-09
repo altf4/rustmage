@@ -1136,7 +1136,7 @@ define_actions! {
     AnnounceFreeGraveyardAdditionalCosts { card: CardId, face: CastFace, flash_surcharge: bool },
     AnnounceFreeGraveyardPermanent { card: CardId, face: CastFace, flash_surcharge: bool, permission: ObjectRef, permanent_type: PermanentType },
     AnnounceExileFree { card: CardId, face: CastFace, flash_surcharge: bool },
-    /// A free exile cast with a replacement for this spell's graveyard move.
+    // A free exile cast with a replacement for this spell's graveyard move.
     AnnounceExileFreeWithBottomReplacement {
         card: CardId,
         face: CastFace,
