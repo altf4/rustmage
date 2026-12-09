@@ -293,6 +293,7 @@ impl Game {
             | Action::AnnounceAdventure { card }
             | Action::AnnounceOmen { card }
             | Action::AnnounceRoom { card, .. }
+            | Action::AnnouncePrototype { card, .. }
             | Action::AnnounceSplit { card, .. }
             | Action::AnnounceGraveyardRoom { card, .. }
             | Action::AnnounceBack { card }

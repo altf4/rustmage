@@ -618,11 +618,11 @@ impl Game {
             .expect("spell source exists")
             .facts
             .kinds = definition.kind_mask();
-        item.source
-            .as_mut()
-            .expect("spell source exists")
-            .facts
-            .power = 0;
+        let facts = &mut item.source.as_mut().expect("spell source exists").facts;
+        facts.power = match (face, definition.effect()) {
+            (CastFace::Prototype, Effect::Creature(power, _)) => i128::from(power),
+            _ => 0,
+        };
     }
     pub(super) fn permitted_cast_available(
         &self,

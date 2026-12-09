@@ -10731,7 +10731,15 @@ impl Card {
         generated::face_parent(self)
     }
     pub fn front_face(self) -> Card {
-        self.face_parent().unwrap_or(self)
+        self.face_parent()
+            .or_else(|| self.prototype_parent())
+            .unwrap_or(self)
+    }
+    pub fn prototype(self) -> Option<Card> {
+        authored::rules(self).and_then(|rules| rules.extras.prototype)
+    }
+    pub fn prototype_parent(self) -> Option<Card> {
+        authored::rules(self).and_then(|rules| rules.extras.prototype_parent)
     }
     pub fn is_meld_face(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.meld_face)

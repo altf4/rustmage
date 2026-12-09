@@ -1233,6 +1233,8 @@ define_actions! {
     AbortRoomUnlock,
     ChooseRoomDoor { object: ObjectRef, door: RoomDoor, change: RoomChange },
     AnnounceBack { card: CardId },
+    /// Cast using CR 718 alternative characteristics and the ordinary mana cost.
+    AnnouncePrototype { card: CardId, flash_surcharge: bool },
     AnnouncePlot { card: CardId },
     AnnounceForetell { object: ObjectRef },
     PayForetell { payment: Mana },
@@ -1819,6 +1821,7 @@ pub enum CastFace {
     RoomRight,
     SplitLeft,
     SplitRight,
+    Prototype,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1828,6 +1831,8 @@ impl CastFace {
             &[Self::RoomLeft, Self::RoomRight]
         } else if card.split_faces().is_some() {
             &[Self::SplitLeft, Self::SplitRight]
+        } else if card.prototype().is_some() {
+            &[Self::Normal, Self::Prototype]
         } else {
             &[Self::Normal, Self::Adventure, Self::Omen, Self::Back]
         };
@@ -1837,6 +1842,7 @@ impl CastFace {
     pub(super) fn definition(self, card: Card) -> Option<Card> {
         match self {
             Self::Normal => (card.room().is_none() && card.split_faces().is_none()).then_some(card),
+            Self::Prototype => card.prototype(),
             Self::Adventure => card.adventure_spell(),
             Self::Omen => card.omen_spell(),
             Self::Back => card.back_face(),
@@ -4870,6 +4876,7 @@ impl Game {
                     || card.inset_parent().is_some()
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
+                    || card.prototype_parent().is_some()
                     || card.face_parent().is_some()
                     || card.is_meld_face()
                     || !card.is_supported()
@@ -4950,6 +4957,7 @@ impl Game {
                     || card.inset_parent().is_some()
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
+                    || card.prototype_parent().is_some()
                     || card.face_parent().is_some()
                     || card.is_meld_face()
                 {
@@ -4958,6 +4966,8 @@ impl Game {
                             "back face definitions cannot be submitted in decks"
                         } else if card.inset_parent().is_some() {
                             "inset spell definitions cannot be submitted in decks"
+                        } else if card.prototype_parent().is_some() {
+                            "prototype characteristics cannot be submitted separately in decks"
                         } else if card.room_parent().is_some() {
                             "Room door definitions cannot be submitted in decks"
                         } else if card.split_parent().is_some() {
@@ -7330,6 +7340,30 @@ impl Game {
                     if !front_allowed {
                         continue;
                     }
+                    if let Some(definition) = obj.card.prototype()
+                        && self.ordinary_cast_face_origin_allowed(
+                            actor,
+                            card,
+                            CastFace::Prototype,
+                            definition,
+                        )
+                    {
+                        for flash_surcharge in [false, true] {
+                            if self.permitted_cast_available(
+                                actor,
+                                card,
+                                CastMethod::Normal,
+                                CastFace::Prototype,
+                                sorcery,
+                                flash_surcharge,
+                            ) && emit(Action::AnnouncePrototype {
+                                card,
+                                flash_surcharge,
+                            }) {
+                                return true;
+                            }
+                        }
+                    }
                     if obj.card.split_faces().is_some() {
                         if self.visit_split_casts(actor, card, sorcery, &mut emit) {
                             return true;
@@ -9189,6 +9223,15 @@ impl Game {
                     cast.method = CastMethod::Flashback;
                     self.state.objects[card as usize].flashback = true;
                 }
+                self.open_payment_announcement(item, Counters::default(), None);
+            }
+            Action::AnnouncePrototype {
+                card,
+                flash_surcharge,
+            } => {
+                let mut item = self.cast_item(actor, card, [0; 6]);
+                self.set_cast_face(&mut item, CastFace::Prototype);
+                item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnounceBack { card } | Action::AnnounceGraveyardBack { card, .. } => {

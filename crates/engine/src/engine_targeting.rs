@@ -3868,7 +3868,10 @@ impl Game {
             // Public knowledge persists until this incarnation leaves the hand.
             self.remember_public_hand(source.object);
         }
-        if item.cast.is_some_and(|cast| cast.face == CastFace::Back) {
+        if item
+            .cast
+            .is_some_and(|cast| matches!(cast.face, CastFace::Back | CastFace::Prototype))
+        {
             self.state.objects[source.id as usize].card = source.card;
         }
         // A copied card becomes a genuine token when its permanent spell resolves.

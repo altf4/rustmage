@@ -16,6 +16,7 @@ def render(root, metadata, records, version, definition_lines, legacy_catalogue,
             raise ValueError('intrinsic Card alias changed; preserve existing catalogue IDs: ' + name)
     grouped = defaultdict(list)
     split_halves = defaultdict(dict)
+    prototype_ids = {card['oracle_id']: card['index'] for card in cards if card['category'] == 'prototype_face'}
     physical_ids = {card['oracle_id']: card['index'] for card in cards if card['category'] == 'physical'}
     for card in cards:
         if card['category'] == 'split_face':
@@ -77,7 +78,13 @@ rustmage-core = {{ path = "../../engine", version = "=0.1.0" }}
                       ', "authored ability-presence fact differs from provenance");']
             if records[card['index']]['complete']:
                 oracle_id = card['oracle_id']
-                if card['category'] == 'split_face':
+                if card['category'] == 'prototype_face':
+                    parent = physical_ids[oracle_id]
+                    lines.append(f'const _: () = assert!(matches!(RULES.extras.prototype_parent, Some(card) if card.index() == {parent}) && RULES.extras.prototype.is_none(), "prototype parent differs from provenance");')
+                elif card['category'] == 'physical' and oracle_id in prototype_ids:
+                    inset = prototype_ids[oracle_id]
+                    lines.append(f'const _: () = assert!(matches!(RULES.extras.prototype, Some(card) if card.index() == {inset}) && RULES.extras.prototype_parent.is_none(), "prototype inset differs from provenance");')
+                elif card['category'] == 'split_face':
                     parent = physical_ids[oracle_id]
                     lines.append(f'const _: () = assert!(matches!(RULES.extras.split_parent, Some(parent) if parent.index() == {parent}), "split face parent differs from provenance");')
                 elif card['category'] == 'physical' and oracle_id in split_halves:

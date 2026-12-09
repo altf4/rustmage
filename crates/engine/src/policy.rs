@@ -443,6 +443,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceMayhem { .. }
             | Action::AnnounceGrantedMayhem { .. }
             | Action::AnnounceRoom { .. }
+            | Action::AnnouncePrototype { .. }
             | Action::AnnounceSplit { .. } => 79,
             Action::AnnouncePlot { .. }
             | Action::SelectOutsideSourcePlay { .. }

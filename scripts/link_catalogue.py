@@ -23,7 +23,7 @@ def validate_simple_mana_components(metadata, records):
     """Check fixed printed components, skipping hybrid and other special symbols."""
     checked = 0
     for card in metadata['cards']:
-        if card['category'] not in ('physical', 'back_face', 'room_face', 'split_face') or not records[card['index']]['complete']:
+        if card['category'] not in ('physical', 'back_face', 'room_face', 'split_face', 'prototype_face') or not records[card['index']]['complete']:
             continue
         card = dict(card, **card.get('front_face', {}))
         cost = card['mana_cost']
@@ -100,6 +100,8 @@ def load(root=ROOT):
         fingerprint.extend(canonical(record));fingerprint.extend(source.read_bytes())
     if records.keys()!=by_id.keys():raise ValueError('missing card definitions: '+str(sorted(by_id.keys()-records.keys())))
     split_faces = defaultdict(list)
+    prototypes = {}
+    aliases = dict(metadata['aliases'])
     for card in metadata['cards']:
         if 'front_face' in card:
             oracle = facts[card['oracle_id']]
@@ -111,6 +113,20 @@ def load(root=ROOT):
                 if back['face_parent'] != card['index'] or any(back[key] != oracle['card_faces'][1][key] for key in ['name','mana_cost','type_line']): raise ValueError('back face facts changed')
         record = records[card['index']]
         face_pin = record.get('oracle_face')
+        if card['category'] == 'prototype_face':
+            oracle_id = card['oracle_id']
+            parent = by_oracle.get(oracle_id)
+            if (parent is None or parent['category'] != 'physical'
+                    or facts[oracle_id]['layout'] != 'prototype'
+                    or card['standard_legal'] or face_pin
+                    or aliases.get(card['name']) != parent['index']
+                    or any(key in card for key in ('front_face', 'back_face', 'face_parent'))
+                    or any(card[key] != parent[key] for key in
+                           ('name', 'set', 'type_line', 'kind', 'legendary', 'oracle_keywords', 'facts_sha256'))
+                    or record['complete'] != records[parent['index']]['complete']
+                    or oracle_id in prototypes):
+                raise ValueError('invalid prototype inset: ' + card['name'])
+            prototypes[oracle_id] = card['index']
         split = card['category'] in ('room_face', 'split_face')
         if split:
             oracle_id = card['oracle_id']
@@ -134,6 +150,9 @@ def load(root=ROOT):
             if split and any(card[key] != face[key] for key in ('name', 'mana_cost', 'type_line')):
                 raise ValueError('split face facts changed: ' + card['name'])
     for oracle_id, card in by_oracle.items():
+        if (facts[oracle_id]['layout'] == 'prototype' and records[card['index']]['complete']
+                and oracle_id not in prototypes):
+            raise ValueError('missing prototype inset: ' + card['name'])
         if facts[oracle_id]['layout'] != 'split':
             continue
         faces = split_faces.get(oracle_id, [])
@@ -153,6 +172,8 @@ def validate_synthetic_aliases(metadata):
                   for card, token in zip(token_cards, metadata['tokens'])]
     identities.extend((card['name'], card['index']) for card in metadata['cards']
                       if card['category'] == 'emblem')
+    identities.extend(('@prototype/' + card['name'], card['index']) for card in metadata['cards']
+                      if card['category'] == 'prototype_face')
     for identity, index in identities:
         if aliases.get(identity) != index:
             raise ValueError('missing or incorrect synthetic factory alias: ' + identity)
@@ -184,6 +205,8 @@ def render(metadata,records,version):
         lines.append('_ => None, } }')
     lines.append("pub(super) fn physical_identity(card: Card) -> Option<&'static str> { match card.index() {")
     lines.extend(f"{c['index']} => Some({quote(c['name'])})," for c in cards if 'front_face' in c)
+    lines.extend(f"{c['index']} => Some({quote('@prototype/' + c['name'])}),"
+                 for c in cards if c['category'] == 'prototype_face')
     lines.append('_ => None, } }')
     lines+= ['#[rustfmt::skip]' ,f'pub(super) static NAME_INDEX: [(&str,u16); {len(metadata["aliases"])}] = [']
     lines.extend(f'    ({quote(name)}, {index}),'for name,index in metadata['aliases']);lines.append('];')
