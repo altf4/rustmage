@@ -1511,6 +1511,7 @@ impl Game {
             | EffectChoiceKind::SacrificeExceptAttackingAttachment
             | EffectChoiceKind::SacrificeExceptSourceAttachment
             | EffectChoiceKind::MeldPartner(_)
+            | EffectChoiceKind::OwnedMeldPartner(..)
             | EffectChoiceKind::PowerDifferenceBoost
             | EffectChoiceKind::OptionalBeholdType(_)
             | EffectChoiceKind::FilteredCost { .. }

@@ -6485,7 +6485,8 @@ impl Game {
                             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                             | EffectChoiceKind::TapAnyUntappedPermanents
-                            | EffectChoiceKind::MeldPartner(_) => {
+                            | EffectChoiceKind::MeldPartner(_)
+                            | EffectChoiceKind::OwnedMeldPartner(..) => {
                                 Action::ChooseEffectObject { object }
                             }
                             EffectChoiceKind::ColorCounter { .. } => {

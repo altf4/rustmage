@@ -1744,6 +1744,15 @@ pub struct MeldPair {
     pub combined: Card,
 }
 
+/// Conditions printed on a meld ability that checks both permanents during resolution.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum MeldCondition {
+    OwnedPair(PermanentType),
+    /// Both permanents must be attacking, and their combined face enters tapped and attacking.
+    AttackingPair,
+}
+
 /// Operations on exact creatures that paid this mount's Saddle cost this turn.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -1838,6 +1847,7 @@ pub enum EffectChoiceKind {
     RemoveLoreForSourceCounters(CounterKind),
     /// Choose one owned and controlled creature by name for this meld effect.
     MeldPartner(MeldPair),
+    OwnedMeldPartner(MeldPair, MeldCondition),
     /// Apply one ordinary payment operation with an additional typed OR filter.
     FilteredCost {
         action: CostAction,
@@ -3315,6 +3325,8 @@ pub enum Instruction {
         ability: u16,
     },
     Meld(MeldPair),
+    /// If both permanents meet the condition now, exile the pair and attempt to meld them.
+    MeldIfOwned(MeldPair, MeldCondition),
     ScheduleTurnTrigger {
         event: TurnCallbackEvent,
         ability: u16,
@@ -8723,6 +8735,10 @@ pub enum StepGuard {
     AnyPlayerControlsNoCreatures,
     ControlsGreatestCreaturePower,
     OwnSourceAndNamedCreature(Card),
+    OwnSourceAndNamedPermanent {
+        partner: Card,
+        kind: PermanentType,
+    },
     SourceReceivedCounterThisTurn,
     SourceEnteredThisTurn(bool),
     /// A land entered under this player's control and their current land count is prime.

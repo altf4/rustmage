@@ -1,7 +1,26 @@
 //! Two exact physical cards share one permanent until it changes zones.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::MeldPair;
+use crate::cards::{MeldCondition, MeldPair};
+
+impl MeldCondition {
+    fn partner_type(self) -> PermanentType {
+        match self {
+            Self::OwnedPair(kind) => kind,
+            Self::AttackingPair => PermanentType::Creature,
+        }
+    }
+}
+
+pub(super) fn selected_pair(kind: EffectChoiceKind) -> Option<(MeldPair, MeldCondition)> {
+    match kind {
+        EffectChoiceKind::MeldPartner(pair) => {
+            Some((pair, MeldCondition::OwnedPair(PermanentType::Creature)))
+        }
+        EffectChoiceKind::OwnedMeldPartner(pair, condition) => Some((pair, condition)),
+        _ => None,
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,31 +82,65 @@ pub(super) fn matching_partner<W: CharacteristicWorld + ?Sized>(
     partner: ObjectRef,
     player: Player,
     name: &str,
+    condition: MeldCondition,
 ) -> bool {
     source != partner
         && owned_permanent(world, partner, player)
-        && world.kinds(partner.card) & 1 != 0
-        && world.name(partner.card) == name
+        && world.kinds(partner.card) & condition.partner_type().mask() != 0
+        && (condition != MeldCondition::AttackingPair || world.attacking(partner.card))
+        && crate::card_names::same_name(world.name(partner.card), name)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn owns_source_and_named_creature<W: CharacteristicWorld + ?Sized>(
+pub(super) fn owns_source_and_named_partner<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
     player: Player,
     name: &str,
+    condition: MeldCondition,
 ) -> bool {
     owned_permanent(world, source, player)
-        && (0..world.game().state.objects.len())
-            .any(|id| matching_partner(world, source, world.reference(id as CardId), player, name))
+        && (condition != MeldCondition::AttackingPair || world.attacking(source.card))
+        && (0..world.game().state.objects.len()).any(|id| {
+            matching_partner(
+                world,
+                source,
+                world.reference(id as CardId),
+                player,
+                name,
+                condition,
+            )
+        })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn begin_meld(&mut self, item: &SpellView, pair: MeldPair) -> bool {
+    pub(super) fn begin_meld(
+        &mut self,
+        item: &SpellView,
+        pair: MeldPair,
+        condition: Option<MeldCondition>,
+    ) -> bool {
+        let kind = if let Some(condition) = condition {
+            if !item.source.is_some_and(|source| {
+                owns_source_and_named_partner(
+                    self,
+                    source.object,
+                    item.controller,
+                    pair.partner.name(),
+                    condition,
+                )
+            }) {
+                return false;
+            }
+            EffectChoiceKind::OwnedMeldPartner(pair, condition)
+        } else {
+            // A separate intervening condition was checked before the optional mana payment.
+            EffectChoiceKind::MeldPartner(pair)
+        };
         self.start_effect_choice(
             item,
-            EffectChoiceKind::MeldPartner(pair),
+            kind,
             PlayerSet::Controller,
             evidence::cost(0).filter,
             1,
@@ -101,13 +154,21 @@ impl Game {
         source: ObjectRef,
         partner: Option<ObjectRef>,
         pair: MeldPair,
+        condition: MeldCondition,
     ) {
-        // The intervening condition was checked before the payment. Exile
-        // each exact permanent still available after the mana abilities.
+        // A payment between the intervening condition and the instruction can
+        // remove a member of the pair. Still exile any remaining exact object.
         let source_live =
             self.on_battlefield(source.card) && self.object_ref(source.card) == source;
         let partner = partner.filter(|&partner| {
-            matching_partner(self, source, partner, player, pair.partner.name())
+            matching_partner(
+                self,
+                source,
+                partner,
+                player,
+                pair.partner.name(),
+                condition,
+            )
         });
         let ids: Vec<_> = source_live
             .then_some(source.card)
@@ -135,7 +196,9 @@ impl Game {
         if !exiled_front(first, pair.source) || !exiled_front(second, pair.partner) {
             return;
         }
-        let mut movement = self.entry_move(first.after.card, Zone::Battlefield, false);
+        let attacking = condition == MeldCondition::AttackingPair;
+        let mut movement = self.entry_move(first.after.card, Zone::Battlefield, attacking);
+        movement.choose_attacking_defender = attacking;
         movement.project_printed_face(pair.combined);
         movement.controller = player;
         movement.meld = Some(Box::new(MeldEntry {

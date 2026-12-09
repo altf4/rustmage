@@ -619,8 +619,21 @@ impl FundingState<'_> {
             StepGuard::ControlsGreatestCreaturePower => {
                 self.controls_greatest_creature_power(player)
             }
-            StepGuard::OwnSourceAndNamedCreature(partner) => {
-                meld::owns_source_and_named_creature(self, source, player, partner.name())
+            StepGuard::OwnSourceAndNamedCreature(partner) => meld::owns_source_and_named_partner(
+                self,
+                source,
+                player,
+                partner.name(),
+                crate::cards::MeldCondition::OwnedPair(PermanentType::Creature),
+            ),
+            StepGuard::OwnSourceAndNamedPermanent { partner, kind } => {
+                meld::owns_source_and_named_partner(
+                    self,
+                    source,
+                    player,
+                    partner.name(),
+                    crate::cards::MeldCondition::OwnedPair(kind),
+                )
             }
             StepGuard::OpponentControlsMoreCreatures => {
                 let creatures = |p| {

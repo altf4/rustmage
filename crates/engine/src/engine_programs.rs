@@ -5341,7 +5341,12 @@ impl Game {
                     self.delay_target_event(&item, event, ability);
                 }
                 Instruction::Meld(pair) => {
-                    if self.begin_meld(&item, pair) {
+                    if self.begin_meld(&item, pair, None) {
+                        return;
+                    }
+                }
+                Instruction::MeldIfOwned(pair, condition) => {
+                    if self.begin_meld(&item, pair, Some(condition)) {
                         return;
                     }
                 }

@@ -621,7 +621,22 @@ impl Game {
                 return world.controls_greatest_creature_power(player);
             }
             StepGuard::OwnSourceAndNamedCreature(partner) => {
-                return meld::owns_source_and_named_creature(world, source, player, partner.name());
+                return meld::owns_source_and_named_partner(
+                    world,
+                    source,
+                    player,
+                    partner.name(),
+                    crate::cards::MeldCondition::OwnedPair(PermanentType::Creature),
+                );
+            }
+            StepGuard::OwnSourceAndNamedPermanent { partner, kind } => {
+                return meld::owns_source_and_named_partner(
+                    world,
+                    source,
+                    player,
+                    partner.name(),
+                    crate::cards::MeldCondition::OwnedPair(kind),
+                );
             }
             StepGuard::AnyPlayerControlsNoCreatures => {
                 let mut controls_creature = [false; 2];

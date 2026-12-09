@@ -459,13 +459,14 @@ impl Game {
                 && crate::card_names::same_name(o.card.name(), name)
                 && !choice.selected[player.index()].contains(&object);
         }
-        if let EffectChoiceKind::MeldPartner(pair) = choice.kind {
+        if let Some((pair, condition)) = meld::selected_pair(choice.kind) {
             return meld::matching_partner(
                 self,
                 choice.source,
                 object,
                 player,
                 pair.partner.name(),
+                condition,
             ) && !choice.selected[player.index()].contains(&object);
         }
         if choice.kind == EffectChoiceKind::ReturnManifestGraveyardToHand {
@@ -3072,10 +3073,10 @@ impl Game {
             }
             return false;
         }
-        if let EffectChoiceKind::MeldPartner(pair) = choice.kind {
+        if let Some((pair, condition)) = meld::selected_pair(choice.kind) {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             let partner = choice.selected[player.index()].first().copied();
-            self.meld_chosen_pair(player, choice.source, partner, pair);
+            self.meld_chosen_pair(player, choice.source, partner, pair, condition);
             return false;
         }
         if let EffectChoiceKind::CountersOnTarget { kind, amount, .. } = choice.kind {
