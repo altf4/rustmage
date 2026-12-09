@@ -3,6 +3,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
+use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
 const CONTROL_BATCH: CardRules = CardRules {
@@ -194,4 +195,36 @@ fn permanent_graveyard_turn_history_survives_moving_the_card_again() {
     assert!(check(&game));
     game.restore(&before).unwrap();
     assert!(!check(&game));
+}
+
+#[test]
+fn projected_permanent_graveyard_history_uses_the_replaced_destination() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let land = put(&mut game, player, "Forest", Zone::Battlefield);
+    let with_finality = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.add_counter(with_finality, CounterKind::Finality, 1);
+    let incoming = put(&mut game, player, "Forest", Zone::Hand);
+    let movement = game.entry_move(incoming, Zone::Battlefield, false);
+    let world = FundingState::from_game(
+        &game,
+        &FundingGoal {
+            actor: player,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        },
+    );
+    let guard = StepGuard::PermanentPutIntoGraveyardThisTurn;
+    assert!(!world.entry_guard(guard, &movement));
+    for (id, expected) in [(land, true), (with_finality, false)] {
+        assert!(
+            world.cost_departures(&[game.object_ref(id)], Zone::Graveyard, &mut |after| {
+                assert_eq!(after.entry_guard(guard, &movement), expected);
+                true
+            })
+        );
+    }
+    assert!(!world.entry_guard(guard, &movement));
 }

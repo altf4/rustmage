@@ -1003,6 +1003,8 @@ impl FundingState<'_> {
                     };
                     if before_zone == Zone::Battlefield && zone != Zone::Battlefield {
                         n.permanent_left_battlefield[controller.index()] = true;
+                        n.zone_change_turn_history.permanent_put_into_graveyard |=
+                            zone == Zone::Graveyard;
                         n.void_active_this_turn |= kinds & 2 == 0;
                     }
                     if before_zone == Zone::Battlefield && zone == Zone::Graveyard && kinds & 1 != 0
