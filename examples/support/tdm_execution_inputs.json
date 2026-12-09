@@ -136,7 +136,7 @@
     "crates/engine/src/engine_blight.rs": "524f36c10b02eb07cf7cd3de1b11ea85ba5ab21da9aafe61f4cf293ef8d8d786",
     "crates/engine/src/engine_block_requirements.rs": "5393272e56debdff44593a41b6fc7a1db98dbe3e3c9f759fbdf8761509ac70c7",
     "crates/engine/src/engine_blocking.rs": "78ceb6cc304af52c1d2d44d4fa010c34764e46a3f79bfd426452768b44e9544c",
-    "crates/engine/src/engine_borrowed_activations.rs": "f5f63efbdc4e69bb6939b71c4bad592b562e7546e65bf5450d277f373674a9e1",
+    "crates/engine/src/engine_borrowed_activations.rs": "c9a256637c7fab244d0dfd0c3d508e1aff186117b2a596e0e612edc90f043f5f",
     "crates/engine/src/engine_card_copies.rs": "9c772705886c5682557070a197feecbbc9fc75e4c7f2013f995477389c301a3f",
     "crates/engine/src/engine_card_quantities.rs": "6e046f9a6fdeabaf3039d812d6079662c2796866ef7382f42e2bc8fb52a4bef0",
     "crates/engine/src/engine_card_type_assignment.rs": "f191bcbbbd97bed7e6907124d23482c783f22daa8ae4d3237a6d7cf5e35e14ce",

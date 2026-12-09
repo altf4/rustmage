@@ -32,7 +32,7 @@ pub(super) struct SlotRow {
     graveyard: bool,
     pub(super) definition: Option<Card>,
     ability: u16,
-    slot: u64,
+    pub(super) slot: u64,
     pub(super) inherited: Option<inherited_activations::Acquisition>,
     link: Option<LinkCohort>,
 }
