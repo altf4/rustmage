@@ -1,0 +1,12 @@
+{
+  "name": "Mondrak, Glory Dominus",
+  "catalogue_id": 6557,
+  "oracle_id": "fe83087d-c6c1-40be-9295-baaa1c6b2db1",
+  "facts_sha256": "a80d67e5e2309a0e82da353935d867e4a7e36f88bd71978ce06b17b7056726b8",
+  "physical_metadata_sha256": "5fcec5cb8d4eebe98164547c2db6e76132f0d76cfbad80e955c5e8ecb50a2873",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MondrakGloryDominus.java",
+  "java_sha256": "fe957dc865de9b6de06cbc47cf4e57876ad80752ae1c9c8816542b1990e5f8f8",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

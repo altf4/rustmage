@@ -1,0 +1,12 @@
+{
+  "name": "Ravenous Necrotitan",
+  "catalogue_id": 6588,
+  "oracle_id": "90109cb4-1e16-4d54-9332-b5fb1e71042c",
+  "facts_sha256": "d7025406c3404799a5b3b91127b6e19ae664937edf285ee4e4e01c1311029b14",
+  "physical_metadata_sha256": "25b88a8eef7bf4474b5e6b562217f6c7968d24813608da65c88e21f38473ef6a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RavenousNecrotitan.java",
+  "java_sha256": "35cf5c8b1eebff0e222fed17ca02f38244ef3459818157c6c931cf73b2f3beef",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

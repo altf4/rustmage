@@ -1,0 +1,12 @@
+{
+  "name": "Vivisurgeon's Insight",
+  "catalogue_id": 6663,
+  "oracle_id": "cf6ff089-63d7-4a98-b95d-2837c017a866",
+  "facts_sha256": "743a09c55f243d8571591a7669cc4524a02db3e151a91a86353ef9684960a1c7",
+  "physical_metadata_sha256": "f148194749cecacfd525b211a5ae0a1de1f4f2ae82778e9cb408f56ca245ee57",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VivisurgeonsInsight.java",
+  "java_sha256": "7374663e69c1c3fd2f02f64a3b09ace2b386f742fdb733942b008b8196868d11",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

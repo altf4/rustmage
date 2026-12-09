@@ -1,0 +1,12 @@
+{
+  "name": "Dune Mover",
+  "catalogue_id": 6479,
+  "oracle_id": "38d2176c-1a1e-4030-9c63-e28ba4a69b6d",
+  "facts_sha256": "6dd818b97561d066e4f3ebdae50adb0c96bc865bb25a0cc039a2b85799fa0c1d",
+  "physical_metadata_sha256": "ac7ac16b1b3be5ecb509c92d6aaf1f51d1ed72368678c2c789104cce634bd53e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DuneMover.java",
+  "java_sha256": "0ed53c19e767e78c28202625a7414e806b8fac213f4c962407f2855a6c854e69",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

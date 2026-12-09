@@ -1,0 +1,12 @@
+{
+  "name": "The Monumental Facade",
+  "catalogue_id": 6635,
+  "oracle_id": "63e8d282-d038-4a8c-a0cb-f51ddf87d8ea",
+  "facts_sha256": "154c197cd32350cb6abf21c36440d7dc2b172a55aa132569a7f4fef5c0cf60e4",
+  "physical_metadata_sha256": "ca35def9a3be74023d300679e76fa498cd84003ff6c12b9d6fb9c0ede79b45bc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheMonumentalFacade.java",
+  "java_sha256": "564c4b9591e2e15a7095dfb0df273ae983484d03bf091064ee396cc18c7e8c51",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

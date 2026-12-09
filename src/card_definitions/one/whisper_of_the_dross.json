@@ -1,0 +1,12 @@
+{
+  "name": "Whisper of the Dross",
+  "catalogue_id": 6671,
+  "oracle_id": "23c2cdc9-2b16-423a-b932-2daadeb1021b",
+  "facts_sha256": "060fc685abe6400933e5ea7514acf2c5895b01b026258027e7acf3f90dd854e0",
+  "physical_metadata_sha256": "014d25cba6972d02f93e9323250200e3aa5a289bf5952c0b06f002a3d83fa8ac",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WhisperOfTheDross.java",
+  "java_sha256": "2b992c1bf24011d4f1b2629e96af9d5cae728040a32967c762dfe3c25db7e784",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

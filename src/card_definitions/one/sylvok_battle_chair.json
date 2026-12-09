@@ -1,0 +1,12 @@
+{
+  "name": "Sylvok Battle-Chair",
+  "catalogue_id": 6622,
+  "oracle_id": "2f6c21a1-d618-497c-bfde-c0f2e1014d99",
+  "facts_sha256": "a375216d162657a457aaed515c1a2267e1ad18fc41753ce2dbc2d2a6b91c927c",
+  "physical_metadata_sha256": "b6d7c06f6e2b5dcb644faf72df341ad40e8f870d9f639974923df335e468991f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SylvokBattleChair.java",
+  "java_sha256": "ac80263f12a6b576cb914fcd2fd3cd8b3b4131d2f86354878a37247eb98e4ebe",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

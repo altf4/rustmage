@@ -1,0 +1,12 @@
+{
+  "name": "Expand the Sphere",
+  "catalogue_id": 6485,
+  "oracle_id": "0fac3187-9b86-4854-854b-a4c203526a64",
+  "facts_sha256": "d5004f5685af4f7eb2855281906e84b40079680746220c529dc59d9897565b5c",
+  "physical_metadata_sha256": "ce96faa16c098d8587ecf32ca1dd881e7b2c5aec920106573cb5f190bd09479f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/ExpandTheSphere.java",
+  "java_sha256": "0124fbb9d29f8f99f5f59ef2d43cd3f493e92a79da9dd77484a3d1cdd12e5ba4",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Incubation Sac",
+  "catalogue_id": 6519,
+  "oracle_id": "478cc55b-dd71-4adc-909d-c39d435587ee",
+  "facts_sha256": "46adfbd770af8570e89e1673902154dbf2ce103e833a0c8573d6a80a21e75ee2",
+  "physical_metadata_sha256": "bd97aa5b63297e189a5841fae60aadab7ad9105111579b9fe0d01ec483089bf1",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IncubationSac.java",
+  "java_sha256": "34838cf29c3b219f047bd6a566f8f0b586b5e88d5ed6c8c3b5853e61e5059dac",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

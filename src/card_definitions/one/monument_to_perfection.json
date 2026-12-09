@@ -1,0 +1,12 @@
+{
+  "name": "Monument to Perfection",
+  "catalogue_id": 6558,
+  "oracle_id": "df4bb104-d939-434f-8a1c-e89beda27c90",
+  "facts_sha256": "3ef22665c4ee0f55c8b9ac753ec98c0f6dea26d12549a9159fe41d096f77444f",
+  "physical_metadata_sha256": "de3e971c473a1a7b1363602194a9066856c1a564ae21712d576ac0a948915efe",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MonumentToPerfection.java",
+  "java_sha256": "c1e4473a02c9b8a2bd18193b1d383e778f110b06aedffed3e7909dfa33aa5a6f",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

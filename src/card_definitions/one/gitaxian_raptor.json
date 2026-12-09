@@ -1,0 +1,12 @@
+{
+  "name": "Gitaxian Raptor",
+  "catalogue_id": 6501,
+  "oracle_id": "6096b221-7b6e-4528-8b5d-8ad0fcef3fba",
+  "facts_sha256": "507e51c8ee96c68c072eb5994649cc08c83fd8065ae150f5db6aef93631579da",
+  "physical_metadata_sha256": "5e72e8280e0223eabddf989be89ca7878eb26fc2ab012b4d4697de15cbcfed1e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GitaxianRaptor.java",
+  "java_sha256": "a48a30117708b35d8ddaed5032b757172aeee985993c2fb43008dc55b6688f0b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

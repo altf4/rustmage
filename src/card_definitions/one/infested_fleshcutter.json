@@ -1,0 +1,12 @@
+{
+  "name": "Infested Fleshcutter",
+  "catalogue_id": 6523,
+  "oracle_id": "e9c03ed6-34dd-46f7-ab41-8004348328cc",
+  "facts_sha256": "5beed8d6c1e491d5132e447936de9de918cf5dc1f8b25a49d9bd00979d6bf5dd",
+  "physical_metadata_sha256": "be8555d0ff72e43e59c63a888d3dae6d0137210e5ada242739bc2c8eb1e99699",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/InfestedFleshcutter.java",
+  "java_sha256": "f351b5f735b7a2e1f7a10b007e29b7e848161640659d4f8ec6363ae49081d236",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

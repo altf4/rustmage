@@ -1,0 +1,12 @@
+{
+  "name": "Tyrranax Rex",
+  "catalogue_id": 6645,
+  "oracle_id": "6e42da0c-151e-468d-91cb-5a5b117a9298",
+  "facts_sha256": "565eef535da337fce007df4ed02ab3ebb67b1fc243e5d4fe2e00736354d45834",
+  "physical_metadata_sha256": "48b289d647356e950cbf28ef8b5dae1b66fe9bbc864b1b365f745c545464ca76",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TyrranaxRex.java",
+  "java_sha256": "9995a055a1d50bd7cba6ec526246ac7328d0f4a525fe2ef2a393a90938a9bc2f",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "The Mycosynth Gardens",
+  "catalogue_id": 6636,
+  "oracle_id": "03f5c566-825c-4c46-9c01-a2f9b1e70a13",
+  "facts_sha256": "4ea711bb5aa9c79744aa2d8675db0ce3719ac68139acce31d4e3b026ebca9048",
+  "physical_metadata_sha256": "db6a0986686573fe4915d37fa0b5b47f15551b8e9b1f9a05be0c78fed433d595",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheMycosynthGardens.java",
+  "java_sha256": "57f5ae532e2ffbf9123f4ce38466e07d0e41cb7af34f0834d1d638e06cb7eaff",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Planar Disruption",
+  "catalogue_id": 6581,
+  "oracle_id": "6128679e-7e54-41e4-ab6e-25aeeffed49f",
+  "facts_sha256": "a2856493b61774b1c32d6331fbca6e06bc1eb5519cc1df2eb0b6719dc2fa4f8c",
+  "physical_metadata_sha256": "b0971a9e009ba7a0b52f142b02982fb41e5ed49a022853d12856aa8237454155",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PlanarDisruption.java",
+  "java_sha256": "c819f8c940f99798d55b2b2f8fd037004dfec51bff7039cbbbfa1effaf3c6fed",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

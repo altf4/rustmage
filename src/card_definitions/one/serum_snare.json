@@ -1,0 +1,12 @@
+{
+  "name": "Serum Snare",
+  "catalogue_id": 6603,
+  "oracle_id": "fbc7350c-d392-44bf-92f7-8dd4743a73b4",
+  "facts_sha256": "4cabfd9916703a2fbc87d82347d691f77898855105768a761d15aee745610214",
+  "physical_metadata_sha256": "a1ff59815fd5ba1ae6d379b9975f30bde2401d3f1e015003a39ada6716d5b3ab",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SerumSnare.java",
+  "java_sha256": "5ba8db47d2c187286e0d9b799474df5f6f88c8a2598483d12d33e2ae7cb686e9",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

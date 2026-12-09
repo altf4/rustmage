@@ -1,0 +1,12 @@
+{
+  "name": "Plague Nurse",
+  "catalogue_id": 6580,
+  "oracle_id": "af7abd22-3134-4872-bbe2-0ad84742d9e5",
+  "facts_sha256": "576148f3f6e537060c0b678bf7ba9710773b7da7c4c8b5c366875dd694032d5f",
+  "physical_metadata_sha256": "2ad41afe4fa04fbe7231de36076d83d3cec293f7207ec8b81aef7eff4d8cc17f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PlagueNurse.java",
+  "java_sha256": "8f3165c506eab676d3db2832758022b9387a58c1eb34c1066adefc78cc1acdc9",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

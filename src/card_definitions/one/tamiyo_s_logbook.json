@@ -1,0 +1,12 @@
+{
+  "name": "Tamiyo's Logbook",
+  "catalogue_id": 6626,
+  "oracle_id": "d9356199-4ce3-44fa-9463-90fc134088f9",
+  "facts_sha256": "a4a13d666cdc02d11ee84453faaf1fbc4991c2d9f444239068bc4e67ae89b3cf",
+  "physical_metadata_sha256": "e961e646e419e0a82042c0d90ae85c956e10640147c8432f58eb9abe1411fa1f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TamiyosLogbook.java",
+  "java_sha256": "c611cf3ce8a079f38a58166cda471a76c5f9ffa1ce7c5470c3e8a91f8397a98d",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

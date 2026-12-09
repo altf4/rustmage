@@ -1,0 +1,12 @@
+{
+  "name": "Skyscythe Engulfer",
+  "catalogue_id": 6612,
+  "oracle_id": "b7cc831c-c1a1-4ea4-ae78-5be2b6173407",
+  "facts_sha256": "786788b6fb57725decd0c84b547e1f2537c02e3b1452f7bc38a44e40a87ad1fe",
+  "physical_metadata_sha256": "a9dff4b6ee07044d80673e8b75fa66cb9388e6a953401681f9da71e0ba184597",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SkyscytheEngulfer.java",
+  "java_sha256": "7e68426aaf0266dcc8b9b9a6b8ee28bcc53b6c471dd8aa2c4909499d3bb9ebdc",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Graaz, Unstoppable Juggernaut",
+  "catalogue_id": 6507,
+  "oracle_id": "aebfdcc0-c5b9-4737-8498-764a5021b087",
+  "facts_sha256": "041d3b2f3bf5916abe5ebcb7cf363ced2222c4fa14f37ee8c3edfe3133fd52f6",
+  "physical_metadata_sha256": "be9897de79c78fce51c2c91b61e5a0344a4814aa24e1b2de14a1f213bb45739b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GraazUnstoppableJuggernaut.java",
+  "java_sha256": "30accabee118977dce55b23ff068edbb991da8bec48885fa0c349bee048e4530",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

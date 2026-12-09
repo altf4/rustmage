@@ -1,0 +1,12 @@
+{
+  "name": "Melira, the Living Cure",
+  "catalogue_id": 6546,
+  "oracle_id": "6bb8c22c-8b01-45f8-8c9e-f683e6b4f022",
+  "facts_sha256": "67e2f67be95eac3a859b1472de120bad696debf8795245dba790d820e6bbcaa4",
+  "physical_metadata_sha256": "3420b300fb0914e98bc90dcc74dd33a271f3bc9821684b3ff864617c89f6ae2f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MeliraTheLivingCure.java",
+  "java_sha256": "2da092e7c6adef553be850af38e78af7c8e189ba6af11f5bc5fd3993545442e3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Koth, Fire of Resistance",
+  "catalogue_id": 6533,
+  "oracle_id": "2c75b870-263b-41ab-9ece-6e3845bc3d8d",
+  "facts_sha256": "bb2eb08f6da82617045df8a231dc15a59498152d1dd07b6b27938610e1dd77b2",
+  "physical_metadata_sha256": "a50db6ba07d649639dd3818b680710715ebbc67c59fc179059ef9d0a0f10df7a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KothFireOfResistance.java",
+  "java_sha256": "ac23ef2ab2d2f3169c5ce54211309e457841f04b22cad10ed76a22a899172b49",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

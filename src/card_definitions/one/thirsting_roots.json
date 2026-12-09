@@ -1,0 +1,12 @@
+{
+  "name": "Thirsting Roots",
+  "catalogue_id": 6639,
+  "oracle_id": "c0ef21d5-f4bf-4417-b701-d98c2dbbaa43",
+  "facts_sha256": "ce1571195b7c11e8c11e8d66a14d2c68c647911cfd2d6a3784369a7aa9e44dc2",
+  "physical_metadata_sha256": "dcb639eb0c0256fcc6b0d2270e696c40ce4da5d9ecea90ec48fcbdd77de549ba",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThirstingRoots.java",
+  "java_sha256": "1d4d1edcac1279300f38cbc8b105924b3c1170f52c24a92425b93d1f36ebfa2e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

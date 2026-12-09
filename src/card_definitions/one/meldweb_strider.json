@@ -1,0 +1,12 @@
+{
+  "name": "Meldweb Strider",
+  "catalogue_id": 6545,
+  "oracle_id": "b66dd751-fef7-4310-9c09-8d1b1fc78fef",
+  "facts_sha256": "96da3a9b417e75b00a5707576730c8a27fa816d3066b1b25868795e6f00b827c",
+  "physical_metadata_sha256": "297ec1130dd6c6c550eb3ca99d982e55abf0a85b56b9cdb1e3774c7f8334a3a6",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MeldwebStrider.java",
+  "java_sha256": "3346601e115a1c0b8c7c6b099410bd86e4b2d5c5c6852e5cd319785d8c5c6f5e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

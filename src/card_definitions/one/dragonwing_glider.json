@@ -1,0 +1,12 @@
+{
+  "name": "Dragonwing Glider",
+  "catalogue_id": 6474,
+  "oracle_id": "4cd4c6da-a84e-4cba-893b-799a7cb5c411",
+  "facts_sha256": "083eb2644b6f41cf7914b7c973b3a218d10bc8f959694e29d0e264fd737ffd4d",
+  "physical_metadata_sha256": "ddf6303974aefb63efce06a83952b992d70083d74bb7c27206ffac55e8c98d6c",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DragonwingGlider.java",
+  "java_sha256": "907f670352a47683d6eafcd5c317fdb0bfda9bd8961c0d85b38f081b2e701080",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

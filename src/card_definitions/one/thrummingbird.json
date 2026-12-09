@@ -1,0 +1,12 @@
+{
+  "name": "Thrummingbird",
+  "catalogue_id": 6640,
+  "oracle_id": "eac94269-4baa-4b8e-a0fd-d6b227d1cde3",
+  "facts_sha256": "b344889242b34eefca726f51a97fb9ac972c2df01615a1c290a68f98258b4c70",
+  "physical_metadata_sha256": "f88741a7933ab3f6c4090b4521955353d187d997490161e2298a6a4a9b613ddc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/Thrummingbird.java",
+  "java_sha256": "7016b52de25163a39d0ed317ee64bbe0c9b2c2747da74cfd5c1ac1217b32ba11",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Glistener Seer",
+  "catalogue_id": 6504,
+  "oracle_id": "bcbb318d-0ebc-48a2-afd7-69cf5351893d",
+  "facts_sha256": "6b1c62babf9f27eed7d09c426b6edc2e5719e9ad573be5501035038722488d3b",
+  "physical_metadata_sha256": "a2da4ec3c7a6ccffc1f1e75a26de32756afcfaf346abdf187565d8ba2c9961d2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GlistenerSeer.java",
+  "java_sha256": "6dd9985e955a2c8885fd0a611d29367ad6dd0195c71d47aae734db897bed777e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

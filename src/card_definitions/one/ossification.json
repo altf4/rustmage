@@ -1,0 +1,12 @@
+{
+  "name": "Ossification",
+  "catalogue_id": 6573,
+  "oracle_id": "e29bfd62-286f-4982-813f-7086573c333b",
+  "facts_sha256": "b37de7cd3ec664cc39fd674cae7d0e08e0210a2c4c38851cf3b81f75da75b3ff",
+  "physical_metadata_sha256": "8a5ad40c939d99eb62ac3f0153ae0e55b2691a0dbabc2437146b819224a30b0f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/Ossification.java",
+  "java_sha256": "23157b9bf17831dfda30ad60154ffeb6e98e0985b27b147675d70d622a865b84",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

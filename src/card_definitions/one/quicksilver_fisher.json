@@ -1,0 +1,12 @@
+{
+  "name": "Quicksilver Fisher",
+  "catalogue_id": 6587,
+  "oracle_id": "b3e3d037-992b-4718-913d-7ab509d2047e",
+  "facts_sha256": "adae0cbb3e2a4a0599e212f93a5dadb8e838a2292dcbb789b315171676b7c202",
+  "physical_metadata_sha256": "08502eedfb7246adbc20815322da641c74ab0043ece3dd53ab48f0675158053a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/q/QuicksilverFisher.java",
+  "java_sha256": "93e3245ac92de4e1c350e4056b15748865aa69b6db4f91b785039a82b50fe104",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

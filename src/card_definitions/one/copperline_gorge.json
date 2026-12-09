@@ -1,0 +1,12 @@
+{
+  "name": "Copperline Gorge",
+  "catalogue_id": 6468,
+  "oracle_id": "a05f641c-15c9-43dc-ae0d-1ea372fd33d5",
+  "facts_sha256": "f8ba25bb441ca4214b47b7498a8f71e2919e78fa5cd1f85479a412a32a10f4ee",
+  "physical_metadata_sha256": "227a001e1595cd7bfab8a24b078aa555e472cb3bbb0ba96100eb0a579dea8660",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CopperlineGorge.java",
+  "java_sha256": "687e87809aff1ae287de912d8bc1b957df4a8af3b0ff4f3d935a1906b358ca1c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

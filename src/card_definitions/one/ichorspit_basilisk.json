@@ -1,0 +1,12 @@
+{
+  "name": "Ichorspit Basilisk",
+  "catalogue_id": 6517,
+  "oracle_id": "5a2f8474-b032-4567-a569-3f9725805f10",
+  "facts_sha256": "9cf45b676736cfcd72c58f1fe1e86c0dbe121d62c1ee3dce8a918d8fdeb59a3a",
+  "physical_metadata_sha256": "bee50ba16a11b1907b2957fec77a81acfc8ad0972c27922d37a41afb07e1bcab",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IchorspitBasilisk.java",
+  "java_sha256": "6f62a7a0dc60e74aed53c578ea96cef0c21957e7e1835888a1b9be8bb5db23cf",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Vraska's Fall",
+  "catalogue_id": 6667,
+  "oracle_id": "33fd9192-3e9b-4d3a-92aa-06de29d449df",
+  "facts_sha256": "68e66f1f3bd7fb815e5fb6b257e9cc95f62d3cb1b83edfce791af9ed80ba1ca4",
+  "physical_metadata_sha256": "71e46d1634e8ea6394b2a0b024e52726f5d3cf197d0a4d97d09f74485171874d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VraskasFall.java",
+  "java_sha256": "561650a08dbf10ef678e876ef5ec1e15f7eeb73b9a9d2cbcf756f1d0e4b732b6",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

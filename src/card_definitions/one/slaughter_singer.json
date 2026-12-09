@@ -1,0 +1,12 @@
+{
+  "name": "Slaughter Singer",
+  "catalogue_id": 6613,
+  "oracle_id": "1c832491-6b78-49c6-baf2-63f17847f5f5",
+  "facts_sha256": "48871c57bbccf59a9f2ab1a66f8ff8693bf1a3fbc03c7a692b5fe4b280caa4c2",
+  "physical_metadata_sha256": "59a22206a523b578f3f76ef8204fefc8036a37d98384a7ebda72a62d5ab7ac71",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SlaughterSinger.java",
+  "java_sha256": "b468e1d79eddcdb32ba26021c4a62c64e2b1246bd9d304f2720659d2b0f8bbaf",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Jawbone Duelist",
+  "catalogue_id": 6525,
+  "oracle_id": "14af3ec5-d90a-4560-a70a-8645765f1253",
+  "facts_sha256": "40de043c6a8f68e784e34fda0413f351aa8e05bfb3745d599c16639bf2712d6b",
+  "physical_metadata_sha256": "3fba5455aee2f754ee6280d2bedc17fe6eede865c6fd3d9a8572d2c5f7d75feb",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JawboneDuelist.java",
+  "java_sha256": "b1df5bdbe376561edabb242dcd6dcf4237ebf2ba3077845b6f5b1cb4f0fd457b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

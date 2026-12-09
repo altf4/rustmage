@@ -1,0 +1,12 @@
+{
+  "name": "Venomous Brutalizer",
+  "catalogue_id": 6658,
+  "oracle_id": "766c3528-2c5c-4e92-aa85-b1e0e115d491",
+  "facts_sha256": "badec080de87b97529b45975c0bdceac7f30e1dd77b8b9e1ffe13e6d62393266",
+  "physical_metadata_sha256": "c508c9bff882f9a7042f21ae8e8f70979cb897e006b071274c54ed156dae0790",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VenomousBrutalizer.java",
+  "java_sha256": "fb01dc993ee6a3b4129140afb556822ae816bd2a05de7009bbbdb53e3b70bd51",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

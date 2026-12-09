@@ -1,0 +1,12 @@
+{
+  "name": "Annex Sentry",
+  "catalogue_id": 6423,
+  "oracle_id": "be31fa46-d5ac-4c85-9c19-3f0e2b1f223b",
+  "facts_sha256": "b0f558b3b2404386b0862a3d1de22692bc6ea15179fd74c213d48767ce289841",
+  "physical_metadata_sha256": "4fe934060f484e9480c30e0b96c7a8b3ca78dea20e1dc267957d73b62799bec9",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AnnexSentry.java",
+  "java_sha256": "4c2885b7b96325d46240d7bdebf91189e646a3ade1f766c05728d66887d7f266",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

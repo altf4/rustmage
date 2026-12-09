@@ -1,0 +1,12 @@
+{
+  "name": "Gitaxian Anatomist",
+  "catalogue_id": 6500,
+  "oracle_id": "aa9bde06-098c-41b3-b816-49daacc02c50",
+  "facts_sha256": "e0d5b84a15cda02b48968569bc7b1005a7e677c24d01681e1ee2418aa8bda6a2",
+  "physical_metadata_sha256": "8a7486ac1ed0a34eb536d096ddb15f77d3039088ed18cefe417aae6646290d5d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GitaxianAnatomist.java",
+  "java_sha256": "2a6ded4c4c13c119afcc7e033a03e2db208e3fd2a01ffb5f98965d59f4cd034d",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

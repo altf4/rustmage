@@ -1,0 +1,12 @@
+{
+  "name": "Capricious Hellraiser",
+  "catalogue_id": 6454,
+  "oracle_id": "eb7b024c-da9b-4544-8648-0ac0395cf7fc",
+  "facts_sha256": "243ee1767070716b1d4a1d079d974a53d77c0f4a4e92631107ada61f2e7ea2cf",
+  "physical_metadata_sha256": "73347a4dc040cec0e09a344d7f03d4dfc4e02ae53a567ebec8fa72c46f883dc1",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CapriciousHellraiser.java",
+  "java_sha256": "4c51f8b584be5560e0f89e9bad879918fd4046ef13205f57436985f187825977",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

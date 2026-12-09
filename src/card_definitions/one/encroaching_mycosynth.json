@@ -1,0 +1,12 @@
+{
+  "name": "Encroaching Mycosynth",
+  "catalogue_id": 6481,
+  "oracle_id": "1f0bb053-4967-4289-b2b1-f6309f2eca7d",
+  "facts_sha256": "c9431a1ea7c3fa989ca79cc07250034cb5da5ea76ae17cf893071813b2806414",
+  "physical_metadata_sha256": "5507c2925e21735ba8d9e2c2140ce06506c1dd3be8317df28f9e1288afb9b4b1",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EncroachingMycosynth.java",
+  "java_sha256": "ca67b446ac4e2f680748726cd68f9b8cd3e162cbcf0d296f894271bebf4ebeac",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

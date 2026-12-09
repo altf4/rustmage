@@ -1,0 +1,12 @@
+{
+  "name": "Tamiyo's Immobilizer",
+  "catalogue_id": 6625,
+  "oracle_id": "c2c7a9c2-28f8-4cf0-a042-420f6a4ba8bd",
+  "facts_sha256": "298c7f6c4f7b99720926a225a519d79068055b13192f6fdea89543ac62aa804d",
+  "physical_metadata_sha256": "69aebda213e7a84b875d9128f24476877e5d1ddd3a7b8694d7923fb91d9e0534",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TamiyosImmobilizer.java",
+  "java_sha256": "7da575eb8fe8e37bc5bab706ac2117589eb436fa5ecf3ea5e9093ea907f21a0d",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

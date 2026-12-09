@@ -1,0 +1,12 @@
+{
+  "name": "Charge of the Mites",
+  "catalogue_id": 6458,
+  "oracle_id": "fa47c190-d66a-41b0-aa08-21036cda4223",
+  "facts_sha256": "cfd6d4229ac199f3f06b90b6f2d9f8c004e5aca8eb80223a1f7f9bcbea589cc6",
+  "physical_metadata_sha256": "53402741b374044af18ef0289dcd048af4d0b3857d3440085da057e2f1abf6ec",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChargeOfTheMites.java",
+  "java_sha256": "c2457f238dfcbe8d19ef1c0f514146c92fc4e29fe7f1ec838619d9ec083b4b42",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

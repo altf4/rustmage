@@ -1,0 +1,12 @@
+{
+  "name": "Conduit of Worlds",
+  "catalogue_id": 6465,
+  "oracle_id": "ed14be15-8f8d-4fe3-a147-f5da8ed873bf",
+  "facts_sha256": "fe986655b1939b4f5677b9dd8b685389dea22335561bf32457a6842675c9bb88",
+  "physical_metadata_sha256": "a8cd3227cbd82e50912280ee6051f01dd3a1c62fdbc864a47a98016e1cb43d13",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ConduitOfWorlds.java",
+  "java_sha256": "80dc85e6f3915e8c0b140b6fb31a48dfa57269c533574f2043b1a1cc428e7528",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

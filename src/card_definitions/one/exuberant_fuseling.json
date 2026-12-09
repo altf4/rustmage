@@ -1,0 +1,12 @@
+{
+  "name": "Exuberant Fuseling",
+  "catalogue_id": 6487,
+  "oracle_id": "754e5238-00a2-45fa-9b20-40980b73f1cc",
+  "facts_sha256": "3e488ebb092a9467e2b92d067c0d387e9307e42219b2bd0a7029e13160452e43",
+  "physical_metadata_sha256": "b11f9b36e11dd22f4cb3af1f30f9f759d638cfc02e9ad67dc1905e8f6848c298",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/ExuberantFuseling.java",
+  "java_sha256": "220ba99b6788db9e81d6c1014ad3d84434548853a9264ad78ce0ba3a025673c3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

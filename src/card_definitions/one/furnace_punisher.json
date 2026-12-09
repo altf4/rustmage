@@ -1,0 +1,12 @@
+{
+  "name": "Furnace Punisher",
+  "catalogue_id": 6496,
+  "oracle_id": "606af824-e711-4957-99c0-d02b0f6c729d",
+  "facts_sha256": "0b8afe759425da564ecd83ac2aaefefe7e82c54f74277df5ea30c21a4f3ce424",
+  "physical_metadata_sha256": "c620b5b47700c76b70e49f8c9d8f08fa84c757a17ecbdac029b77b07f1918241",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FurnacePunisher.java",
+  "java_sha256": "d3eb1fca491aa87f352e182e08ab9a161e9002f676eec6379951e6336274cd22",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Vindictive Flamestoker",
+  "catalogue_id": 6660,
+  "oracle_id": "7ed9a887-9942-4482-942e-b3b05feb6342",
+  "facts_sha256": "a8e25acdc1cc571bc5f943cbb4c10e4ed131219808075b14671797129f8bacfc",
+  "physical_metadata_sha256": "b446d1f8ca6a5306dccb8da7579bdd309e98af511e8e00c2e75f61c1735dc13d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VindictiveFlamestoker.java",
+  "java_sha256": "1403e529e716a35fea449bfc9b0f49c57c37c1b4b8208f75b8ef81448fd41da6",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

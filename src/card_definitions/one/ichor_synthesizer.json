@@ -1,0 +1,12 @@
+{
+  "name": "Ichor Synthesizer",
+  "catalogue_id": 6514,
+  "oracle_id": "e82f46f3-143b-46ae-ab5d-4aa177437a64",
+  "facts_sha256": "985588f0e4f9efa737296abb059be06129ceaf2fdc6bf6b6b205266380682002",
+  "physical_metadata_sha256": "13e4efb995c288833c52934b5e5e45f7800005b1235121a6ad12fe3377763538",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IchorSynthesizer.java",
+  "java_sha256": "851a097a62958ac2540226fb8e56ee5ae514d2637c8471d1601a61f1e160230c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

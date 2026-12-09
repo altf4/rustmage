@@ -1,0 +1,12 @@
+{
+  "name": "Orthodoxy Enforcer",
+  "catalogue_id": 6572,
+  "oracle_id": "8e8875dc-72a4-47a4-bb99-ca817c177b82",
+  "facts_sha256": "20adccefb8502bbad5fa206587dbbaacc566b954049e0ff2c744121203a251c3",
+  "physical_metadata_sha256": "a5111a7b3071769acaba8a610e2f826d073b1c826a9d7b1aa064edd5bb9d49dc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OrthodoxyEnforcer.java",
+  "java_sha256": "b85177dff096c623e7b9d60c145c9e7978b589eccaa52db143a22a0be48ba462",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

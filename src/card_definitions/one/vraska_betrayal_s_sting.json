@@ -1,0 +1,12 @@
+{
+  "name": "Vraska, Betrayal's Sting",
+  "catalogue_id": 6668,
+  "oracle_id": "05d09c55-f551-4cb4-a8d2-4811dccc848d",
+  "facts_sha256": "7c1672fa2a14d374c3db065bf3a9f6402188897e88a733b52de77da1722a0b21",
+  "physical_metadata_sha256": "41da3204793c3106724f0f8fedbb2978715d171054386d8784e9d9394881a1b2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VraskaBetrayalsSting.java",
+  "java_sha256": "f0f43f0d9f7e8637a5dc1fc1a1e41fa069d04f0f8b84c7b09ae2b6fabf6d096f",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

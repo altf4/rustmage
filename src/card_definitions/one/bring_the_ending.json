@@ -1,0 +1,12 @@
+{
+  "name": "Bring the Ending",
+  "catalogue_id": 6451,
+  "oracle_id": "57b37690-0fb6-4e78-9210-4a529a6ade7c",
+  "facts_sha256": "779e50a293b42afd4e983182acce8b3a23e56ce026461dd062591913be5ad497",
+  "physical_metadata_sha256": "fc1667cebf21f70ec4a9638a0f43b1d70e8d55186bdd1f129d246906088f2ddb",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BringTheEnding.java",
+  "java_sha256": "240da35dd2617aa1036b1b3c81a1d499884291ce8e16e746332b8cfdcc039e4f",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

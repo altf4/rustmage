@@ -1,0 +1,12 @@
+{
+  "name": "Crawling Chorus",
+  "catalogue_id": 6469,
+  "oracle_id": "99ba0d4f-b2bf-48ea-95d6-b6b85ee077ab",
+  "facts_sha256": "f3751426a93f25363bb3f156dca6de30e15d20ab755d1fc780bc8db6078ac094",
+  "physical_metadata_sha256": "5f433781164619ddc639d6fa01914f22f07b935dd400a893181c1d060973476b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CrawlingChorus.java",
+  "java_sha256": "d7f47015e25f49b9e376e27f60e4bb94f117d34951975221322abf06e4c24ce3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

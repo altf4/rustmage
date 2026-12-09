@@ -1,0 +1,12 @@
+{
+  "name": "Against All Odds",
+  "catalogue_id": 6420,
+  "oracle_id": "f4a73cde-58bf-4719-8eb0-e039fdde4f62",
+  "facts_sha256": "e0c8aa22e129f17d325d99ce23ad04d5cee0a0cbbae969719f90292883d95696",
+  "physical_metadata_sha256": "42e0583ec7d0fe1fcc4ba6a0199f59a47c7e69c7423e4464d9aae4e41c79bb87",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AgainstAllOdds.java",
+  "java_sha256": "04cb3fe661545c4712958e554e2ed9211918efd99f7e1204eb792ab330091d28",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

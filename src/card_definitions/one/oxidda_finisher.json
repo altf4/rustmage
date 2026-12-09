@@ -1,0 +1,12 @@
+{
+  "name": "Oxidda Finisher",
+  "catalogue_id": 6574,
+  "oracle_id": "f308a1de-94a6-4f9f-8f46-6f2018959b40",
+  "facts_sha256": "a628deb5669935f8c69b732610b35930752499d7c598e162a4c0e08257a4f618",
+  "physical_metadata_sha256": "2464fbdd1585180fe02772bc19eb68609b7441bf5ee57fb6691a7c534e1ae2b8",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OxiddaFinisher.java",
+  "java_sha256": "680f97ee577f1787c7bad780f03d41a6e87c4bd7c2b66198706fd1540bb27548",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

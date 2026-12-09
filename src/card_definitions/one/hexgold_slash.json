@@ -1,0 +1,12 @@
+{
+  "name": "Hexgold Slash",
+  "catalogue_id": 6513,
+  "oracle_id": "573a3afb-3a2a-41b7-ac1a-9685b90bffa3",
+  "facts_sha256": "5bf5e5de87340d1c4c2d33c7ff337b67d301212d4ee53d087898a11cf7b7b5b8",
+  "physical_metadata_sha256": "a0b9f71abebeb0ef2a777082bc2741c1e9519c5f39f0fc6d834933dde7df55f3",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HexgoldSlash.java",
+  "java_sha256": "6e3e7159b4d61d0859b6cde9c4ce4497ef3a5367f356cbb0283f56eeec44fdb9",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

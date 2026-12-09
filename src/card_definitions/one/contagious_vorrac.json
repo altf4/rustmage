@@ -1,0 +1,12 @@
+{
+  "name": "Contagious Vorrac",
+  "catalogue_id": 6466,
+  "oracle_id": "1b6da140-0d91-4fae-a3ee-33e6808acf34",
+  "facts_sha256": "0005c9ab409864dfbd8eb02267bfe38203c97cfa5535ec212affb3e00e03ef2f",
+  "physical_metadata_sha256": "83219830c5145657e41a6dddc16998cdc4757796a5f357cbeb9ad401f9f3e064",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ContagiousVorrac.java",
+  "java_sha256": "0978db6944ee279c00d7891acc8010a6b17e40a9de247610292afec8d18383d2",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

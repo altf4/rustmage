@@ -1,0 +1,12 @@
+{
+  "name": "Veil of Assimilation",
+  "catalogue_id": 6656,
+  "oracle_id": "3dd81e3e-e57a-4b6f-9043-bba0cebb3e90",
+  "facts_sha256": "fb4e15565837d6f66bb53490c2cfbc6ebb02c7392d99e5edc52060097f064552",
+  "physical_metadata_sha256": "0b9a1dc4bf4b73c515d892c99c3e9bac56dac0f7bdcb765fe1092622ead4ae51",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VeilOfAssimilation.java",
+  "java_sha256": "3d271dbaaf260d5b6093a2b39f13b9cfe4a719e456fbb7eb7d7abd82b9392418",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

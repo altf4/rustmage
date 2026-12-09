@@ -1,0 +1,12 @@
+{
+  "name": "Basilica Skullbomb",
+  "catalogue_id": 6438,
+  "oracle_id": "43057d84-b424-489c-abec-3fb4cb823d80",
+  "facts_sha256": "c30d92783d3f331b1cd60e0079da477cbe58ea0b43b9aeeedaca7902d46d8146",
+  "physical_metadata_sha256": "ec840e037f75029f6fbe09a5cd2875a9fb3d39d0021dc38ce409f939a1681c0e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BasilicaSkullbomb.java",
+  "java_sha256": "a1ffba634a0da7b724e8a64a75508945b272468958199508ead1830da8eb2d57",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

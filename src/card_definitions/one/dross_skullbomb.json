@@ -1,0 +1,12 @@
+{
+  "name": "Dross Skullbomb",
+  "catalogue_id": 6476,
+  "oracle_id": "0c43e9b4-013a-47ee-9805-f41afb0a3bde",
+  "facts_sha256": "a20e7387fc0d018de1dd4036018886d5bfe068b55d236c713fc25214f2663aec",
+  "physical_metadata_sha256": "4d28ba23538bb20dedf0815c6f90b76b5ff3c29a42c82d43af828b7f92f9f841",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrossSkullbomb.java",
+  "java_sha256": "8aee50f839c879c911c737bf74e66654479001c2d5d04871ff2c735e26f524d2",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

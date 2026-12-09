@@ -1,0 +1,12 @@
+{
+  "name": "Barbed Batterfist",
+  "catalogue_id": 6436,
+  "oracle_id": "93c2b91d-7d4e-483c-a11f-4a525f881503",
+  "facts_sha256": "86431c383b1c2c8474526089fc44d2cad657036b03809c05177a88c866048888",
+  "physical_metadata_sha256": "c9bae04c61bbea602ba41887e2ab96e420f727c7a2d201b9b3b116867c7ca1b2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BarbedBatterfist.java",
+  "java_sha256": "b8476631ca65e440e7ac1306e6db57f33efc8cc487940b8e4b91b581b72178f3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

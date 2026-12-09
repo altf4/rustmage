@@ -1,0 +1,12 @@
+{
+  "name": "Blade of Shared Souls",
+  "catalogue_id": 6442,
+  "oracle_id": "bfecd486-8326-426b-ac2b-54946f6ae707",
+  "facts_sha256": "c7387a114c506c9527ce42a8ca8e83d7acc2c4b5b1b12bfff0f35b8263d93443",
+  "physical_metadata_sha256": "6adc717ec0bf7a6a9aaf1bd725d80dbb62b908373298364bbc07c3fea469777e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BladeOfSharedSouls.java",
+  "java_sha256": "4bcaec6759e6e56a98ac235816f776f3d4f00a3884d9ee7c7aa82c83e2bca08d",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

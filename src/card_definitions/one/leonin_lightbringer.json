@@ -1,0 +1,12 @@
+{
+  "name": "Leonin Lightbringer",
+  "catalogue_id": 6536,
+  "oracle_id": "1f874f7f-b959-4de5-a5db-e65a90ac2f9d",
+  "facts_sha256": "c4c94420cce766dc68476bb641399e147c644f2c101fef9e1a510b4495f5b2e7",
+  "physical_metadata_sha256": "2968f280427c0ec91ab30a3e62a55ccc15f91cb10df93057b3b5bd1582cc4ed6",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeoninLightbringer.java",
+  "java_sha256": "3bee04a928116b8e2ee72bde0e636de2df71e81d2c49d9d605809a494f308f0e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

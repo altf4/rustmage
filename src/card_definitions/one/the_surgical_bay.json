@@ -1,0 +1,12 @@
+{
+  "name": "The Surgical Bay",
+  "catalogue_id": 6638,
+  "oracle_id": "db9c155f-b342-41bb-9e1a-50358fb9f40e",
+  "facts_sha256": "82612ef6095038f62f3ae7ca5625f3f1d44c10d2344c8911496694825f5a69e6",
+  "physical_metadata_sha256": "1b00255b47a5d111e2253b0debeb15725e4c98354182a29c3057a4f207756761",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheSurgicalBay.java",
+  "java_sha256": "95815eeb0226c15191387ba7aa5bc143c31ad49d03e00b596ad8cedd7132c10e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Duelist of Deep Faith",
+  "catalogue_id": 6478,
+  "oracle_id": "30d69e88-2bf6-43b8-8678-2cf37f6a5cf5",
+  "facts_sha256": "0e26ee41b110695f1e60fdedacd4d7be1648e824950f59d004182800ebd23e79",
+  "physical_metadata_sha256": "c76252a4bed4088e9d643b644a0c0d86c0ef8702b489274e75346097d38edf6b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DuelistOfDeepFaith.java",
+  "java_sha256": "083934d5b0ecabaeda05e004147119aa46ffe25f23831b14bada82bf18600d7b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Bloated Contaminator",
+  "catalogue_id": 6447,
+  "oracle_id": "090018e0-4dcb-4b3c-b4e0-7ba62de0484d",
+  "facts_sha256": "c1fb4895ade0b2c6264a5ab9ba09ae283cb25d6a44fa29aae2e681801dc62881",
+  "physical_metadata_sha256": "925b24ddcadcdd41364ca6a184b4838ac47f6aa317247210f8309530cbb3bc01",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BloatedContaminator.java",
+  "java_sha256": "c6dbf011251fa04ee89446de59cf9d12e94b2be8b75d1c786aa471cf7e551e77",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

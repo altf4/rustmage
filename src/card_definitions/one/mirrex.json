@@ -1,0 +1,12 @@
+{
+  "name": "Mirrex",
+  "catalogue_id": 6554,
+  "oracle_id": "5502741a-e3b9-454e-8121-4360a6db6750",
+  "facts_sha256": "2cdeaec99ae0751e26d2a77e0d7e5496cc99ed692aa63a996f4389ed4dff3adf",
+  "physical_metadata_sha256": "331acba6a6e56c4030efbc3f34a3dfd661178a7c0838c502f313b0361839520a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/Mirrex.java",
+  "java_sha256": "93487c98766b054272e57964f8897766781270d791ea6ea3e82dfbb00bb58e17",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

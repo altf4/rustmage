@@ -1,0 +1,12 @@
+{
+  "name": "Cacophony Scamp",
+  "catalogue_id": 6452,
+  "oracle_id": "4854a41e-db49-462f-ae57-0ba4005bae75",
+  "facts_sha256": "4dac1b6a63bebff9cc85dbc04827066ca12ee573327364f6dae2c5fe9942c7d4",
+  "physical_metadata_sha256": "f0496735ac6391b504633371ae44e5fc8317601a3ec0321ce9a4c07b37d6b6e9",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CacophonyScamp.java",
+  "java_sha256": "5ef34ebb22d8c97cccb7da02ef0be48ec51b16b1ea73159c6b11334f10197589",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

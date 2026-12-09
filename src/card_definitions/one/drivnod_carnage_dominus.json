@@ -1,0 +1,12 @@
+{
+  "name": "Drivnod, Carnage Dominus",
+  "catalogue_id": 6475,
+  "oracle_id": "51780f71-bf60-4208-94ea-76fa84790fb6",
+  "facts_sha256": "26094b09458bab29d3d267fa65a94e6992483e140da559956d9e5189c380ac65",
+  "physical_metadata_sha256": "cc47c355d631c65fb493931d923345ea76ecb9c219b46f16d24b981f2c88d294",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrivnodCarnageDominus.java",
+  "java_sha256": "4d108453f5a038cefce2c542d84d10587b14b50516139bceef614f60f809341e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

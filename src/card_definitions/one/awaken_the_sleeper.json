@@ -1,0 +1,12 @@
+{
+  "name": "Awaken the Sleeper",
+  "catalogue_id": 6434,
+  "oracle_id": "d4df1710-7402-45a7-966f-b51ddc087fbe",
+  "facts_sha256": "f636c0b55d6267a1cd9653553b555a8f8462240585cc6d64813ee11f9eb6833c",
+  "physical_metadata_sha256": "4735b4f93abd95d6bb420a12638ac6c78dae1e4e806479946847c093dbe96da3",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AwakenTheSleeper.java",
+  "java_sha256": "985c221db20a58cedbac235ec359884f9ab310a67ebbe390cb6db1578700c916",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

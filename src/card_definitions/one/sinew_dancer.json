@@ -1,0 +1,12 @@
+{
+  "name": "Sinew Dancer",
+  "catalogue_id": 6609,
+  "oracle_id": "a605864a-f46f-4ebc-8e56-ce7322c918b0",
+  "facts_sha256": "7fa130e2c43ce1fe081bc08de7546db8aef173fbcbe9df52578f2e4693dd51d3",
+  "physical_metadata_sha256": "f2c21a379d4eac4806125f3def1eea314bbc6302c985cbed9885bc749dbdf0c0",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SinewDancer.java",
+  "java_sha256": "552bb7a413269ebcbc096c6a232ebb636692dc679a8b215113dfe3ecb71e0011",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

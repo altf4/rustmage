@@ -1,0 +1,12 @@
+{
+  "name": "Cankerbloom",
+  "catalogue_id": 6453,
+  "oracle_id": "d5b80895-621a-40df-bf48-6c7295658f21",
+  "facts_sha256": "cf5cff9182f12412a726d670d134d0f2b4c272695b3e8aacc6ff0721cbd03547",
+  "physical_metadata_sha256": "d7a32c43dc8a1fe36074991e0ebae83953808b4942fca81c939d6a05ed1c6278",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/Cankerbloom.java",
+  "java_sha256": "bbd1f97cffa359532b7952afaab8cef451dd7a1a35fbd342d9bf8b7e4b4727d1",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

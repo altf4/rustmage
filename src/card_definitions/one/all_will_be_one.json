@@ -1,0 +1,12 @@
+{
+  "name": "All Will Be One",
+  "catalogue_id": 6421,
+  "oracle_id": "477374dc-042c-48f7-9ebe-99c15d8ae04f",
+  "facts_sha256": "3f9053ba1058497cc6bbcb69ba0d74ad8da32aebaa90ddcc43941dc8c4a7972c",
+  "physical_metadata_sha256": "f6a6cdd6fba0b66f824cc2879dd08b730aee5d158c945940e5776cac3770d430",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AllWillBeOne.java",
+  "java_sha256": "69bf564de1c573bc61b9b286f799237b6bf5b14c199db2db18c22948e9f7cd4f",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

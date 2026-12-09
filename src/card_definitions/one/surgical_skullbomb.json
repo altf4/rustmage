@@ -1,0 +1,12 @@
+{
+  "name": "Surgical Skullbomb",
+  "catalogue_id": 6619,
+  "oracle_id": "6d364283-617a-4661-865d-abd9c304b2f9",
+  "facts_sha256": "34e2601adc01af104bbafd1c60d6d5f8ca79f0cea6a908d69a3674559807b229",
+  "physical_metadata_sha256": "17c4cc2b278e2b0a77c1d25f982e927e26ff2f4d641f16cc0dad05c8bada3007",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SurgicalSkullbomb.java",
+  "java_sha256": "f08e330ef1459bde9fba700953e461461e84cabeb516955a5aa208d0eafe6b96",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

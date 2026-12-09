@@ -1,0 +1,12 @@
+{
+  "name": "Blackcleave Cliffs",
+  "catalogue_id": 6441,
+  "oracle_id": "5ad94412-6f79-4c5d-bbd4-4ef5779a7b6d",
+  "facts_sha256": "b51231dd678d98b9bec117244c7630db306c37426a4ea9886a5fcf6f291f2d18",
+  "physical_metadata_sha256": "f4376612e77973afcd264d1bea18ba12bce9f9488313f7e9e39c31e96acd199e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlackcleaveCliffs.java",
+  "java_sha256": "8a3720d14d561705adb28a55c2bbafed8108a980a9d416f1c95268a8656135a6",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

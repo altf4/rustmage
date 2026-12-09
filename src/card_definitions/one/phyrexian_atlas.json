@@ -1,0 +1,12 @@
+{
+  "name": "Phyrexian Atlas",
+  "catalogue_id": 6577,
+  "oracle_id": "b85d54e9-4f21-4440-9fd4-7b73b560c99d",
+  "facts_sha256": "d5dbf91ffe13ef81806b157ec986702429a51302d107dbd5e605e6fd31b4b005",
+  "physical_metadata_sha256": "af1855e26b8e60b806478c97e6ed8a69ef275a234d4b8080efb8b559645ecc4e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianAtlas.java",
+  "java_sha256": "22dce8cfca3b715a11e8cf9f808b699ede537b0c250091b9389c22bec1793fdd",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

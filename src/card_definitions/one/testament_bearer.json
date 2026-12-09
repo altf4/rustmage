@@ -1,0 +1,12 @@
+{
+  "name": "Testament Bearer",
+  "catalogue_id": 6628,
+  "oracle_id": "ce0f6cd6-35d5-4f52-b81e-6d15e3bf916e",
+  "facts_sha256": "b7fe02d381d5a4c32ab33709f2687b967869db3dd1bcf868d5e6ca23fc304543",
+  "physical_metadata_sha256": "972e1de8317efd04b244a5427f3ea77ebab795314a6a5c2683543bcd6cc3d01f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TestamentBearer.java",
+  "java_sha256": "1c166b6d930d64a1d40d8acb4177a06e89d64ec6c8c65fa49de969bb51c982a5",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

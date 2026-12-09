@@ -1,0 +1,12 @@
+{
+  "name": "Meldweb Curator",
+  "catalogue_id": 6544,
+  "oracle_id": "26d6a089-b867-4b89-be8e-2ad11bff0d64",
+  "facts_sha256": "f38eab9e41c6603bb5059d642ce881e9165e78a840ff5c14eb60e10b09105712",
+  "physical_metadata_sha256": "b3ff097971a39dc0c65c6c59e972559b49134c9e49db87e7775df5a154fb209a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MeldwebCurator.java",
+  "java_sha256": "9f43fc342c306886cea851eb669417c9e0499654bf552340787004193c7d8f28",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

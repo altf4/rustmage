@@ -1,0 +1,12 @@
+{
+  "name": "Rhuk, Hexgold Nabber",
+  "catalogue_id": 6595,
+  "oracle_id": "06607cba-76ba-4145-a5b5-24d3428142ac",
+  "facts_sha256": "e727063d62888bf3e4f8c39128570e8b5b78cb5708984043b480b68e947f85d4",
+  "physical_metadata_sha256": "8e176302da0ecd1472507866ecbdd0f33eb401abd247931896e70a9d89b8d91f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RhukHexgoldNabber.java",
+  "java_sha256": "b9f84f5c07c994d520b34273af1d8ec119e20c9b671934323162c2de6990dba5",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

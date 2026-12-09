@@ -1,0 +1,12 @@
+{
+  "name": "Basilica Shepherd",
+  "catalogue_id": 6437,
+  "oracle_id": "929c67aa-49ff-4401-85e8-76990fe1a369",
+  "facts_sha256": "805bd0f8d778f4318d4109d4ed0177a964686868a5a9dce4b2d24b8ba5434216",
+  "physical_metadata_sha256": "e27b8c283e9f1ec0f6d42c645ec60af03d951b7a630c896d6e36d6a8da0b6f65",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BasilicaShepherd.java",
+  "java_sha256": "3ee0827258706561ec0c927ffc5e4ee7afc166ed84d8b608e00e34224a31886c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

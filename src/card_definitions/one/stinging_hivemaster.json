@@ -1,0 +1,12 @@
+{
+  "name": "Stinging Hivemaster",
+  "catalogue_id": 6618,
+  "oracle_id": "6b1f750c-0f01-4b1c-ad8f-260e26fbbfea",
+  "facts_sha256": "39a814b1f42faf04c1c4b3274315dbb4080b72d558deb1e861ead8e2f13b3c4e",
+  "physical_metadata_sha256": "784bc607741e9ed578f0b53796bfa8a5759c8a4b506ce0f5158f730fc8ba6fb9",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StingingHivemaster.java",
+  "java_sha256": "b20ceb488ac4763ae3faa0851989dbe34fb90112bc1b4d04eaa8be7a008ca933",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

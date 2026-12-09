@@ -1,0 +1,12 @@
+{
+  "name": "Unctus, Grand Metatect",
+  "catalogue_id": 6649,
+  "oracle_id": "54c18f09-5c5a-46e7-9f66-ff91bc12537c",
+  "facts_sha256": "3f5c6a850a1157418a917aa7cc347ef56a634bf72345844b086f001f35115f57",
+  "physical_metadata_sha256": "712ed32614d79774b97ac2cb39df69ff1ff9341faedc635aada27aa47735fe28",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnctusGrandMetatect.java",
+  "java_sha256": "1b2b742a42609d69caf9b5f8352c7b349203f5605198fa554a233b762e64effa",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

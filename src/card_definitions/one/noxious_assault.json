@@ -1,0 +1,12 @@
+{
+  "name": "Noxious Assault",
+  "catalogue_id": 6570,
+  "oracle_id": "95c0611a-b6f1-4cb8-8b47-73aa9c2a7d2c",
+  "facts_sha256": "31323a68601c09e031da27be087b67eb84f0ed516ad22eb34c9d95952a00881e",
+  "physical_metadata_sha256": "30cf806783fe67b1c110a4f5649b146cd6bad79aa316927ac351e4a3b5049f83",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NoxiousAssault.java",
+  "java_sha256": "8135bd288ff15b3b93481b701857b3a2fe3620d389ddfa27826de517f286aef8",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

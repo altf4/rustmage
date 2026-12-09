@@ -1,0 +1,12 @@
+{
+  "name": "Blue Sun's Twilight",
+  "catalogue_id": 6448,
+  "oracle_id": "11e637b4-6ce0-4514-98d6-02a2d073f73b",
+  "facts_sha256": "25ca2be74fa640c6b5f1c7e89a58241d578a9deaf2b81f6c7a3e15352f368012",
+  "physical_metadata_sha256": "adaa2849caf8aeaf24e55a70e3ed792d3031e5edca7e00d1409f0bf2c35868b8",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlueSunsTwilight.java",
+  "java_sha256": "681eedbfe926e6009b710641f6d8ce608e1bb807c873a15249d1b6bd704d2e9c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

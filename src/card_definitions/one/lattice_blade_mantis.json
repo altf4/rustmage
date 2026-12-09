@@ -1,0 +1,12 @@
+{
+  "name": "Lattice-Blade Mantis",
+  "catalogue_id": 6535,
+  "oracle_id": "6755a7af-5b55-4245-a777-27e69979479b",
+  "facts_sha256": "dcf4dc0b2fc6de267b9f97801c833bbb0083f99aebfdf0dbbdd3606f4d9758fe",
+  "physical_metadata_sha256": "fc4b9221da7e56dead28fac897d71f6d257e3bd1222d7b1b5b835feb3c08c33b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LatticeBladeMantis.java",
+  "java_sha256": "d23a59f39ad21e307ba89fc01e1de89163ad432843a1691987ffd9eee8ffdf2b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

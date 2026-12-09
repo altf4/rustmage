@@ -1,0 +1,12 @@
+{
+  "name": "Cinderslash Ravager",
+  "catalogue_id": 6463,
+  "oracle_id": "a1c6bd47-19ef-44f9-921a-e4ffa80b25e1",
+  "facts_sha256": "2ef808a871edbec0a7db9f3a32183b621e8dd389fac5b742ac9f05700eff3d84",
+  "physical_metadata_sha256": "a710a987bb0b1b5c11fa11b253e03e666922ddfa858362c93612170fd801fd2e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CinderslashRavager.java",
+  "java_sha256": "b320c4a997126f02cd56f7819731af67c69dc0046db84651131fc37c75d8f6d2",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

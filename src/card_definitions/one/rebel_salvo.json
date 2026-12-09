@@ -1,0 +1,12 @@
+{
+  "name": "Rebel Salvo",
+  "catalogue_id": 6590,
+  "oracle_id": "a35b7fd3-fdef-4414-b720-978f7ce70bff",
+  "facts_sha256": "473765b43e86d8665adf68d6f73cbc9d8cedea8b3b4634ad4b749a83d22781f5",
+  "physical_metadata_sha256": "7dd3573de3bac98665638e620bd4f58c7bc7367061ef891ce5d3e9d43c65c083",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RebelSalvo.java",
+  "java_sha256": "bad2425e3441c905077295d3851030c04b7d0b329ad80cfbdc960a22fa4d6a71",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

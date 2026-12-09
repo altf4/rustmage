@@ -1,0 +1,12 @@
+{
+  "name": "Mirran Bardiche",
+  "catalogue_id": 6552,
+  "oracle_id": "1fd04d9e-cf89-49ba-a932-5d278f65bf77",
+  "facts_sha256": "1dd1dfec6cdccc9a460bebe8633d1685d479146e22022820c357b9427db113d5",
+  "physical_metadata_sha256": "3d9a4a241b36f4fb9b6d72cf12fc606b386125ea85e1de4f0118c2e0e6135770",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MirranBardiche.java",
+  "java_sha256": "93da84d6ba430cd5375ff53d352bafffc8dda481a1f582d7031b672083d4a7a1",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

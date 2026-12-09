@@ -1,0 +1,12 @@
+{
+  "name": "Hazardous Blast",
+  "catalogue_id": 6510,
+  "oracle_id": "ffd666c7-a8ca-4467-8733-878efb127268",
+  "facts_sha256": "fa79fc3719921b2242431c1828f00ee6ff1aab72ee9c04a3c64d7b5c9420cb5d",
+  "physical_metadata_sha256": "8d09c1c6c2cc4f5480cda59b2e43aba3134dd75806fe024d94900704965bd4c8",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HazardousBlast.java",
+  "java_sha256": "cb277d12a30373d831d5158803d748c31c73c61e5f48918964044fceffd10c89",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

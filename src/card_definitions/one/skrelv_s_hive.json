@@ -1,0 +1,12 @@
+{
+  "name": "Skrelv's Hive",
+  "catalogue_id": 6610,
+  "oracle_id": "06d219ff-0083-4c2a-b5b3-2b84bb58f57e",
+  "facts_sha256": "66b37a24d37bd90d6e062b2a897f2cc528783f7dc0b2feaaf7961d193a7bca3c",
+  "physical_metadata_sha256": "0aac2384d75cce93fc3b450cf66092148327f26e5e44344ff25658721d7d2abc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SkrelvsHive.java",
+  "java_sha256": "38c6ec26283bc7febe149fd86a05e263ee35fe970fa93625594c48b1d8ddc35b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

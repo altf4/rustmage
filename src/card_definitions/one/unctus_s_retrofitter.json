@@ -1,0 +1,12 @@
+{
+  "name": "Unctus's Retrofitter",
+  "catalogue_id": 6648,
+  "oracle_id": "998d8d8a-743d-43f9-8e9b-42460f170243",
+  "facts_sha256": "19ed26754633ff7696bd0816f7196287c936b78b352432c9df9168bd29a438bd",
+  "physical_metadata_sha256": "3a47ce1dda29c1133059d896131612cbc95d45c4bdb6151571fa5c17b51c4fa6",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnctussRetrofitter.java",
+  "java_sha256": "30b51476482d70ed4e8a5bf9147c75b84274df1a81a05b62778bb1610c292066",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

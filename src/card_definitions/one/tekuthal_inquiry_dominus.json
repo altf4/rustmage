@@ -1,0 +1,12 @@
+{
+  "name": "Tekuthal, Inquiry Dominus",
+  "catalogue_id": 6627,
+  "oracle_id": "4716ab91-30e6-4c63-8389-a9db8f9414d8",
+  "facts_sha256": "c34cedf27d3e5b5ae90596fb62efd18fde2ce0efc9472f7e6f500070d3b789bd",
+  "physical_metadata_sha256": "84fe88d3c15b00fbfe9d6ba2cda1255f4d2de8b9878dbf462f4688845cfff75d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TekuthalInquiryDominus.java",
+  "java_sha256": "9f6e8e38cf372e8c87b0cf74d4401ee382bad0083f74d52f447cf9a08434c515",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

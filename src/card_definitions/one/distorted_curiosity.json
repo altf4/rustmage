@@ -1,0 +1,12 @@
+{
+  "name": "Distorted Curiosity",
+  "catalogue_id": 6473,
+  "oracle_id": "6ebbf025-2996-46f2-ac23-992909251525",
+  "facts_sha256": "c55063a7f3b71fd072485b14fe006e2a9920131ceddccba3e2e5868fd807d767",
+  "physical_metadata_sha256": "7468af8f6763666ef9c79f9e66edbad55b6ff8049ddd374cb65ce11d08b37b05",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DistortedCuriosity.java",
+  "java_sha256": "3d714d88b3bad6d644f0a13aa4cbca73df015a681348956ad226cd77f718d0ff",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

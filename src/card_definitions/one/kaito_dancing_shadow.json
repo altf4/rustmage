@@ -1,0 +1,12 @@
+{
+  "name": "Kaito, Dancing Shadow",
+  "catalogue_id": 6527,
+  "oracle_id": "17fd42f6-f388-4ffc-8fec-ca9ada2506ee",
+  "facts_sha256": "947f8bec7e0fb31762a00cdb96ef505658350850ef35d2b5df9d6e90473368c4",
+  "physical_metadata_sha256": "e90b35ea913c73cafa015a757bd831e29b5ef340290ba5c8cf8cffff7cbb5296",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KaitoDancingShadow.java",
+  "java_sha256": "3e285fdafd5fb9fc4007f9b3226c469fc3fca8e5bc16797c85ebf7bed42fa6ec",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

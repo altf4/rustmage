@@ -1,0 +1,12 @@
+{
+  "name": "Staff of Compleation",
+  "catalogue_id": 6617,
+  "oracle_id": "11c7662f-e688-40a6-98fd-6ae89d231b44",
+  "facts_sha256": "39cb22499c234996c6cf3487f0d395c4b8828c5421b9a223feca2199fc83f87c",
+  "physical_metadata_sha256": "369e6f6dfe733d79e1a0f29ea9b62fc1cb8e882d6a7b36215e7cc5796e6ceb83",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StaffOfCompleation.java",
+  "java_sha256": "a31e13dc33e108325d1f3b166c80686ad5ffd0a0c6e801c7a1fd28ad176d9a46",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

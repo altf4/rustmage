@@ -1,0 +1,12 @@
+{
+  "name": "Kaya, Intangible Slayer",
+  "catalogue_id": 6529,
+  "oracle_id": "9260ae3d-59bf-4e46-a13e-930754c3f0d2",
+  "facts_sha256": "87e622b02ecf1b6342f1cc5f587740bf7e91875b49b77ce35459d0f0bc15f955",
+  "physical_metadata_sha256": "c4add152a2caac2706101870c86421f6988f3d493a3047c188b25323f7d8177a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KayaIntangibleSlayer.java",
+  "java_sha256": "8e013d8f15007e3d7c0b7021e71346e52549fe484227bf0c5d8bec22d6e043a4",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

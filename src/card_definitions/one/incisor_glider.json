@@ -1,0 +1,12 @@
+{
+  "name": "Incisor Glider",
+  "catalogue_id": 6518,
+  "oracle_id": "e51f89c8-3d7f-4f1a-bc35-67b92db20e10",
+  "facts_sha256": "8ac0420f4a668ce6aee1638ca4ac1b3e8a745aef1863e49c09ab69a3e7ab117e",
+  "physical_metadata_sha256": "4093073d70e3bde74256d8854143618dc262f65deee691dc25bbd3db4654bcd7",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IncisorGlider.java",
+  "java_sha256": "fad7ce961f58046e374d6a2a38dbc59e1876ed6a5def1d62564678b848c792ce",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

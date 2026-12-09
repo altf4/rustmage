@@ -1,0 +1,12 @@
+{
+  "name": "Razorverge Thicket",
+  "catalogue_id": 6589,
+  "oracle_id": "94f6c407-e665-4032-be13-a01e40c1f306",
+  "facts_sha256": "47df9252e2a42e435d7aefd5b9e318f15a83888438c39916e70395140a37588b",
+  "physical_metadata_sha256": "605fd62a2db65dec3510eb22aea19bddaf5db9bc789bc03c5f9df3d7fc0cab37",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RazorvergeThicket.java",
+  "java_sha256": "f4074dfbf7c25d6d740184c41c2cde584cc4482bd3036c937ba8f2aa5c4d4ce0",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

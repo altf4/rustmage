@@ -1,0 +1,12 @@
+{
+  "name": "Vanish into Eternity",
+  "catalogue_id": 6653,
+  "oracle_id": "c14e422b-6412-45ce-8e82-d47ba61557a0",
+  "facts_sha256": "bce17b5e4be895f99b5ee25d88a3cf54def59433c18a3fcf11226e35fded39f9",
+  "physical_metadata_sha256": "80fead12a18cb2ac888ec20c24deb19fb075c45ea494862e3795d0fbb8bfdf58",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VanishIntoEternity.java",
+  "java_sha256": "136a395f81c99768d61bec69b67c383b5f42f594f5076f0aa50c28ba30a889ec",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

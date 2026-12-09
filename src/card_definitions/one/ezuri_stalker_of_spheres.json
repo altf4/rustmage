@@ -1,0 +1,12 @@
+{
+  "name": "Ezuri, Stalker of Spheres",
+  "catalogue_id": 6489,
+  "oracle_id": "cffec16f-373b-43e7-a04c-4452987d7e02",
+  "facts_sha256": "8481c3b9ea88965ea94e0c2e4d7818d68cc3f8f0855852337600939fab5f417a",
+  "physical_metadata_sha256": "673792102a4a9d49effc69b2285c4ee7c455dbbcb74ed4f32ef3ab1e7a0da44e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EzuriStalkerOfSpheres.java",
+  "java_sha256": "d29dff32ec7517132fa42b9d99c1cd11680f5e55ae8e28b5e29d77ab53374114",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

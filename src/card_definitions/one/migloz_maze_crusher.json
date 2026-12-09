@@ -1,0 +1,12 @@
+{
+  "name": "Migloz, Maze Crusher",
+  "catalogue_id": 6549,
+  "oracle_id": "85eb890e-a5e1-48f8-b813-e8424d18b28a",
+  "facts_sha256": "f8dfb438e439e2a4949954ab2e9f7994bd48ce64fc32d2534f15fe420395dc19",
+  "physical_metadata_sha256": "e8b58403da9327a0f86f98adf7c589f2bf10b6b8d735fd9db1a00f63c71f2126",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MiglozMazeCrusher.java",
+  "java_sha256": "fd7aa35fdb1845bf12c47460cb7de4e39c600025b6a24d0dcb6472427ba832da",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

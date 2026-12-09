@@ -1,0 +1,12 @@
+{
+  "name": "Porcelain Zealot",
+  "catalogue_id": 6583,
+  "oracle_id": "4c11bda3-903f-4b7c-9e5e-f6c5c91977cf",
+  "facts_sha256": "d48eb43d7f9c122f9cddebf3773f819ed50b20c17100e5d74a03e2e65b60f424",
+  "physical_metadata_sha256": "bbee4292faf91180b09cfaf1f00309bfcf71dcd20884d3d137f6a3232439fee3",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PorcelainZealot.java",
+  "java_sha256": "a9d22c42dd0b274d4d83f92260ba3881c71805e9057f93b57afdcba7d0c7bdf0",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

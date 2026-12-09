@@ -1,0 +1,12 @@
+{
+  "name": "Ruthless Predation",
+  "catalogue_id": 6599,
+  "oracle_id": "478e59b8-03ad-4f8e-8c18-6ab5ad77a6f8",
+  "facts_sha256": "6c4ca3bebdd757fe496960efaa937b92e8e260ac1838215c4a4e0acf5a39f8d8",
+  "physical_metadata_sha256": "af27fbf2cc547e5a591e007666c64090df63df5ae1eb803869a7b454c52ef42a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RuthlessPredation.java",
+  "java_sha256": "2e814b1c06b5afefaf1bb6559f354c8c5fe0b4605d166b88f5500aeb3903ac74",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Urabrask's Anointer",
+  "catalogue_id": 6651,
+  "oracle_id": "a09c134b-7802-4526-9250-ec5cc637d9c0",
+  "facts_sha256": "423dcc90b9f33e085c5b4c9566cd4ded4147e9b328a40109d22c4294e1d93997",
+  "physical_metadata_sha256": "0169d01736d21d126b2176d082457c3b6a7c6690831510286efac485b2757ffc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UrabrasksAnointer.java",
+  "java_sha256": "09855acfb191972b90d50db569fe79214166a565e2f0a59d79484b4c4337f063",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

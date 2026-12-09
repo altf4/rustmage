@@ -1,0 +1,12 @@
+{
+  "name": "Bonepicker Skirge",
+  "catalogue_id": 6449,
+  "oracle_id": "c42833e6-3e42-4bd6-acbc-d8e284e9833e",
+  "facts_sha256": "adc9e8f5e0e4145fa9a85bb14c8411c9c9f7811d1138d4d366d508d25c13e81f",
+  "physical_metadata_sha256": "3e7258b65e594cf3f4b04e146de90f1a1e47535829faf28dd6d6f746d1d923b1",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BonepickerSkirge.java",
+  "java_sha256": "d5ffc86b4902e29ee7f601baa17cf9df8fa26fd13d12d47d535671a2a5d5e950",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

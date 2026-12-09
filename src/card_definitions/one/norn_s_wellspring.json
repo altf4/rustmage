@@ -1,0 +1,12 @@
+{
+  "name": "Norn's Wellspring",
+  "catalogue_id": 6569,
+  "oracle_id": "56a55f45-2cc6-407d-b212-5619c98456d9",
+  "facts_sha256": "e5b84d55f96790f1910b6246ac5a0281c51f216a96d3c831d35103df3372796e",
+  "physical_metadata_sha256": "81b16ddd49e00278fa692a835b9867d95b706b74bad4f6e37a094c70842eb98d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NornsWellspring.java",
+  "java_sha256": "643de5bc41c23fb5c8e99bcf248274e6bf8cae7ceda30b092d33ae5fbea09d2a",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Adaptive Sporesinger",
+  "catalogue_id": 6419,
+  "oracle_id": "f6311b7a-7482-4b13-9f8f-13e80c98e98e",
+  "facts_sha256": "049b2d59717701b83a5a3a78a74a0e714f04b69fac73567777e9cef39dacd8f6",
+  "physical_metadata_sha256": "6eea4a9429570e1a19a63e81f609356b0ce318e5387d2e8ff40103a2826e0580",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AdaptiveSporesinger.java",
+  "java_sha256": "9c9238ac315ec8ea91a5a7af5f8ea3778fab0a9d625a39e00da43ef268a9bc57",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

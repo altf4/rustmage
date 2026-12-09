@@ -1,0 +1,12 @@
+{
+  "name": "Solphim, Mayhem Dominus",
+  "catalogue_id": 6615,
+  "oracle_id": "895f23a2-55b7-4cc0-8939-2efaaf097e6f",
+  "facts_sha256": "b604a1e3ee59805e273c0f345376a8ff963b717061c530a51d1b9d60bdc614e2",
+  "physical_metadata_sha256": "4ce3b2c762e2382c32f1365340d413e7a6be3d1ddf2420e9faa297e1364ad67d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SolphimMayhemDominus.java",
+  "java_sha256": "5c21f5c5fcfe406d746b78a9d83a8eb850153cbe30efea80fb6a35a68fc86178",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

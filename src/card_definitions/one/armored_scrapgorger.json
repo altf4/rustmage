@@ -1,0 +1,12 @@
+{
+  "name": "Armored Scrapgorger",
+  "catalogue_id": 6429,
+  "oracle_id": "0d3a4db2-df79-4946-8f87-b174cf9c293c",
+  "facts_sha256": "c7bc77dd6bc970dac8a0420a2053724588c16619f3129984450b747321a0d469",
+  "physical_metadata_sha256": "9ced0cd48597d5ef7ccce9aa39398a987780303de8c72bb6c8eb9a786da475cf",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArmoredScrapgorger.java",
+  "java_sha256": "767836840e6d31c843fb00b70161f7aedbf52f055844c5082f3b9574e8734973",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Tainted Observer",
+  "catalogue_id": 6624,
+  "oracle_id": "420aaa77-f429-4f3d-a73e-91dc25cb38db",
+  "facts_sha256": "6f284b72c891c17ac42a12f382e74a49c9230dc74b1b86540c15b0e5e8e5e823",
+  "physical_metadata_sha256": "66c95a6922036afa5b2a01eae948fa7db38ca6f1d8f1648a33b9ac18df9c5362",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TaintedObserver.java",
+  "java_sha256": "38d84ad03186f4d04931ccf9616d32519e2b9244ba54492603c0b7ae06b9e08a",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

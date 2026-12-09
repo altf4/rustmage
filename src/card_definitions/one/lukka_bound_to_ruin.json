@@ -1,0 +1,12 @@
+{
+  "name": "Lukka, Bound to Ruin",
+  "catalogue_id": 6537,
+  "oracle_id": "8e68eba1-65ac-4c03-956f-45e7b5695e2a",
+  "facts_sha256": "de41fca247c69861f08ecda68095c1403719748ebf0ea2ce71d2bb52a82c44a0",
+  "physical_metadata_sha256": "3f97251d8c49bc9cc8d53f9a88ae9e602a4059d8d02786731b0f6ade813127ea",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LukkaBoundToRuin.java",
+  "java_sha256": "a7855e1d2649466199196ddb2357cb5c109087dac35088c474e38d3c630f02b7",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

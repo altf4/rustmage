@@ -1,0 +1,12 @@
+{
+  "name": "Voidwing Hybrid",
+  "catalogue_id": 6664,
+  "oracle_id": "0dab592c-a230-408d-a383-044e561dbe5d",
+  "facts_sha256": "d1e90fc1580d6d3ee3bb14165d0a54bf628e6ad04e87edf00bc082e7d9aa063d",
+  "physical_metadata_sha256": "7e175b657775ff0398b3ab19217ece1d75fac4ecf5a6fd0bcfa04601daaec9dc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VoidwingHybrid.java",
+  "java_sha256": "180727d31edbd4f649e03dc186531b72e5f7809b9b2ab97f650030edd81faa78",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

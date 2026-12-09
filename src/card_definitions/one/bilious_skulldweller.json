@@ -1,0 +1,12 @@
+{
+  "name": "Bilious Skulldweller",
+  "catalogue_id": 6439,
+  "oracle_id": "83bf5610-a798-4508-88d2-c60d96f60d23",
+  "facts_sha256": "66995efdf1dd084813c35c6856abd0693188c2a5f899016933ab43d8c5d5665b",
+  "physical_metadata_sha256": "1fecd00f420f3feae123df71825eb16e03fc7ea184eb13a320ab916eaba134e6",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BiliousSkulldweller.java",
+  "java_sha256": "13e359c2916574b133e23b0ac8a4af088e879f0eae190624ad6aa9c7cf4bab2e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

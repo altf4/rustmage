@@ -1,0 +1,12 @@
+{
+  "name": "Escaped Experiment",
+  "catalogue_id": 6482,
+  "oracle_id": "d1faaa3e-8e99-48e9-bb04-98bd46b7217c",
+  "facts_sha256": "180c5897b8ab5754057937b83cf66cc04808e768c923a08e33e60e067bd4d70b",
+  "physical_metadata_sha256": "8129e36800e3f4a8ee2e4af2c00e1f8e76c3cb8874e607f116b8b741a5f0946b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EscapedExperiment.java",
+  "java_sha256": "adcbb46948b75af75a767002c65096922d8618fcd555d6e7fc3492f1c1c5c131",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

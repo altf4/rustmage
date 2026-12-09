@@ -1,0 +1,12 @@
+{
+  "name": "Seachrome Coast",
+  "catalogue_id": 6602,
+  "oracle_id": "9e7a240d-dc33-47ac-9f17-77fab4c1c340",
+  "facts_sha256": "f00be9b4899c7e67bffd825adf46a8324153c57b0cdf8b517e2fe4a4bd87fe06",
+  "physical_metadata_sha256": "761672e7cdc133a3644939424e6c746a36634f3ba0bd47e1abcb5aefa40fef88",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SeachromeCoast.java",
+  "java_sha256": "7da440231bea8a5341f2b6631148fc0602347428e140cdc6f68c1dcd7c344768",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

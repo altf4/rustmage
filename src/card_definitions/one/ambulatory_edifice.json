@@ -1,0 +1,12 @@
+{
+  "name": "Ambulatory Edifice",
+  "catalogue_id": 6422,
+  "oracle_id": "b46351cf-73c7-493c-b8a7-5d7bedc8b205",
+  "facts_sha256": "8231f2f822af218522fc8eeaf6d55b8bef5da3b7369a5c93b73b0627ccd14d66",
+  "physical_metadata_sha256": "89e267095d1c07d407c40fb636874f50f97702d61c34af5c7019a8daf74fabd3",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AmbulatoryEdifice.java",
+  "java_sha256": "3dbbdeb5cb7c9168dc0240b90ba32f5618d367bda0fba4d4715ba4868f7a4e81",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

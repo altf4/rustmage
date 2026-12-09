@@ -1,0 +1,12 @@
+{
+  "name": "Nahiri's Sacrifice",
+  "catalogue_id": 6562,
+  "oracle_id": "a84cc828-8d1b-4e61-a13f-60124e2ee35f",
+  "facts_sha256": "55662ce2a2d4d3ee72076d2942acbf88f5f8c9930848ff4cb54c2802ce39f096",
+  "physical_metadata_sha256": "e08692ec907297cfd6542de4133dc7aa072c718138abe7799da543e437566081",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NahirisSacrifice.java",
+  "java_sha256": "a3c84b6141ed99dd9e89422db05b239da0032f8c086d36789f33e55da79006fc",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

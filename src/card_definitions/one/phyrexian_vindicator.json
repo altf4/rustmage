@@ -1,0 +1,12 @@
+{
+  "name": "Phyrexian Vindicator",
+  "catalogue_id": 6579,
+  "oracle_id": "9b5cfbb7-21ed-491d-b77d-547e4d30a7da",
+  "facts_sha256": "3833af3bb7762e971c251fdee827ed082bf29d6b1e6b8a2abc15e7a06e169018",
+  "physical_metadata_sha256": "ba0a009a7861cff00e2bb4f3c8fe7f1d2dd2a902f6ba1131c1f8e0cafd062e25",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianVindicator.java",
+  "java_sha256": "422fc320665a5e46dd089a3a8b4c27a01b99626aaf658235b3712ba97462ab02",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

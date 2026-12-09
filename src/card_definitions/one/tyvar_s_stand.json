@@ -1,0 +1,12 @@
+{
+  "name": "Tyvar's Stand",
+  "catalogue_id": 6646,
+  "oracle_id": "4247b667-a0a8-4995-97c7-622d20132f7d",
+  "facts_sha256": "cd9e1d34fe78458f1d2d8a93afc2f0e5d9826c8d97dda859afd76c9094c14d0d",
+  "physical_metadata_sha256": "cf6a676651533300f8b362ce1071d27028dc957e8af6ee889066fb4f207f2768",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TyvarsStand.java",
+  "java_sha256": "0794cc2cb51580bd801e96d9ab36089c74d5917a141b4e28236f593335b568fb",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

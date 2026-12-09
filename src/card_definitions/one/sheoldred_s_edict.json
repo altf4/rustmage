@@ -1,0 +1,12 @@
+{
+  "name": "Sheoldred's Edict",
+  "catalogue_id": 6606,
+  "oracle_id": "217062f5-96f1-454c-9507-17f34ef37070",
+  "facts_sha256": "91cc960a6a97ff435788c5198a5f77f07a98bf6c95a1ff61d15b781020c55dd3",
+  "physical_metadata_sha256": "38b64a57d260c31ad7b9c72bbc6dde3de2454de66ad92dc94cda82fcf6b03a71",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SheoldredsEdict.java",
+  "java_sha256": "4513e08aad1ccc5d97d3de67d50e3323949752ec7f333ce9a918d0013943d944",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

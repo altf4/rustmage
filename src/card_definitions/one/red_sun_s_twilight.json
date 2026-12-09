@@ -1,0 +1,12 @@
+{
+  "name": "Red Sun's Twilight",
+  "catalogue_id": 6591,
+  "oracle_id": "21c77cdb-9ba1-4621-b096-7eb94c076cef",
+  "facts_sha256": "e48a51ae202b9f6c5cd41575705e56dcd4a60fdfa403b0fd852f3701320e012d",
+  "physical_metadata_sha256": "11bc656a7611af32565f84556cada024b9c72d1a32cf15bf643e47725d341afc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RedSunsTwilight.java",
+  "java_sha256": "4a848c497cbc4b4f0aada725387f9b75dd29e10b948a3dde5b684dfda696549e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

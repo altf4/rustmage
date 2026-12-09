@@ -1,0 +1,12 @@
+{
+  "name": "Slobad, Iron Goblin",
+  "catalogue_id": 6614,
+  "oracle_id": "72062fb6-0329-424d-936a-882b638d6d57",
+  "facts_sha256": "b3d276dc47af3fb670e19b6b358c3aa95029cff5789845fd17f225af55042e99",
+  "physical_metadata_sha256": "bc4df540c559ca3c064e4c03b6af54f0b66e5264490079cd8bc3f5ac607dbeed",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SlobadIronGoblin.java",
+  "java_sha256": "985576a20a6050452462e46053a6873be3ebc598bd986e4d56b02dc02cf32413",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

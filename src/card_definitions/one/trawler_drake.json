@@ -1,0 +1,12 @@
+{
+  "name": "Trawler Drake",
+  "catalogue_id": 6643,
+  "oracle_id": "4fe38c9e-6fa0-4e05-9d3f-8fd635c457fb",
+  "facts_sha256": "151871df4a76e40a15422453b86e4e243cfbfb5028243d35c48d4267b248082a",
+  "physical_metadata_sha256": "74c38106287227c408f57680c997014961ca6c1026b604414db33eaf53cdceda",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TrawlerDrake.java",
+  "java_sha256": "904afe48903c03b6bf45c2a4d6a65f24002d98df1b4939261ce74d72daae8b0b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

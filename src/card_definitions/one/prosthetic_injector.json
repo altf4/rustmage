@@ -1,0 +1,12 @@
+{
+  "name": "Prosthetic Injector",
+  "catalogue_id": 6586,
+  "oracle_id": "8026533d-c0e7-48b7-9e1a-9a370899aa57",
+  "facts_sha256": "fef619e655f02ac976f2d4f7d10f8b04589cfc5dc637454859709950f63c7adf",
+  "physical_metadata_sha256": "a5fc23bafccff5d626cc21920d559dbac68336f11dfa5fc1e664f1a6ec37f2a3",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/ProstheticInjector.java",
+  "java_sha256": "18f36227a303611440e0e58c8a88f89a048497a4e97f2a438019d5fc6e448584",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

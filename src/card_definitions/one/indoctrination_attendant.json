@@ -1,0 +1,12 @@
+{
+  "name": "Indoctrination Attendant",
+  "catalogue_id": 6520,
+  "oracle_id": "9587bdb3-fb6a-47c0-898d-404bf60fcb6b",
+  "facts_sha256": "afa7c852e2f14f789e92841b25b31a08d5fd780d3b807269a757b7ad4db9914f",
+  "physical_metadata_sha256": "da8474d8ab5ca9324afdede712a19a2c850149bd4a818280f9442aed925e537d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IndoctrinationAttendant.java",
+  "java_sha256": "f61fda02abf31065e1f7f29ff15e32cbfd9e92b63cc4891384334ca1b7898374",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

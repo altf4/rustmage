@@ -1,0 +1,12 @@
+{
+  "name": "Charforger",
+  "catalogue_id": 6457,
+  "oracle_id": "d6ded5b0-1309-4f1e-be10-d84ca0a5dd20",
+  "facts_sha256": "d1d3fe90189aff0e92532e423d510fb49bc318db105b466e3198a8d255f6a91a",
+  "physical_metadata_sha256": "90627fe8f286e70c124ae1b5c11c7f62761a31ea21cb02209b3f0c68af1bb5c8",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/Charforger.java",
+  "java_sha256": "43468fdf63349b0886057598853b1236a0eeba721440774dc8bc5be6eb78fca6",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

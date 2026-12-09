@@ -1,0 +1,12 @@
+{
+  "name": "Jor Kadeen, First Goldwarden",
+  "catalogue_id": 6526,
+  "oracle_id": "967897db-a34b-493c-bd48-04e2650902d2",
+  "facts_sha256": "90212ed28b45df41d2f4560331d101c16bf0ddf693706148f18860f481cfca12",
+  "physical_metadata_sha256": "883172253749f0ccc04e48c25f2de4de222c872a8a5eee45ae46b23980f06282",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JorKadeenFirstGoldwarden.java",
+  "java_sha256": "227ab0585245cc36c3d6edb5033e07f3cd429b42a0ba132be60e18c94146fcd4",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

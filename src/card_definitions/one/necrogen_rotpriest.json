@@ -1,0 +1,12 @@
+{
+  "name": "Necrogen Rotpriest",
+  "catalogue_id": 6565,
+  "oracle_id": "7d9a424e-cab1-410f-9c04-ee0025d04169",
+  "facts_sha256": "796aba567564cc681bb48eaf23c2e238f17df9c46aeedfb44e23eb818a1508d4",
+  "physical_metadata_sha256": "dc38efc4343327540d118ec208b2a83b3afee552c96c5c18566f9261b9b47b20",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NecrogenRotpriest.java",
+  "java_sha256": "6e4ab5f33c05283f3af636718da128abcf25da9ad367cfaa2d358d9dcab5ef05",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

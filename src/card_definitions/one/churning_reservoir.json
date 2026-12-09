@@ -1,0 +1,12 @@
+{
+  "name": "Churning Reservoir",
+  "catalogue_id": 6462,
+  "oracle_id": "9d1c5987-3572-4bf9-b01c-eb6e98a7da77",
+  "facts_sha256": "946996a9a97f412601f2defe9bdad54216eecf3c5cdfc589c5def84a374ca759",
+  "physical_metadata_sha256": "d3ca87432de746600ec89f90ed971cb4963b78c053bb21bc8ada5b64c24f05b1",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChurningReservoir.java",
+  "java_sha256": "8f5e457ab322912142814b29976fac24e7cad85562458890d45483441c3634d4",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

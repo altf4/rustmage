@@ -1,0 +1,12 @@
+{
+  "name": "Resistance Reunited",
+  "catalogue_id": 6593,
+  "oracle_id": "e68fa0e6-9f55-498b-a13e-197cb30ca4aa",
+  "facts_sha256": "9336529786b65a7e72fba17f39ddb0536afe4738a94d055562c5486433b4fa54",
+  "physical_metadata_sha256": "75ab57d45a9ac510cd0bed6598af39e403d6f0429ded9fe88527f66926c7584d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/ResistanceReunited.java",
+  "java_sha256": "612b425e3c0ebf66d0b5e0c53c331f7585fd426a273e24dc7b4542d92403613c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

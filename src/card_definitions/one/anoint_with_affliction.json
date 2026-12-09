@@ -1,0 +1,12 @@
+{
+  "name": "Anoint with Affliction",
+  "catalogue_id": 6425,
+  "oracle_id": "402c3afe-7041-41a3-8fcd-64a060c12d4a",
+  "facts_sha256": "507bbed91f4539ae9dadba74acef8fabee0d53e495ecf437c5bdcb2a65b2af0d",
+  "physical_metadata_sha256": "3726bdc6b09c0c8d91d9557e3fcdfbf45a6dab6529b1005a82cdcd10ba2c0bbf",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AnointWithAffliction.java",
+  "java_sha256": "736bc4c1de9ef2f0eb5dd72d85bca53e3e3f368002d9dbfb3a6b04a67147d9bd",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

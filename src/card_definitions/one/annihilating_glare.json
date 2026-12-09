@@ -1,0 +1,12 @@
+{
+  "name": "Annihilating Glare",
+  "catalogue_id": 6424,
+  "oracle_id": "a75087aa-41bd-4e0f-a118-61b5209356f5",
+  "facts_sha256": "2142cfc822b24cf3b3de250366e7fe8f6543b56d83f9aa633bbeec21c2bc34e0",
+  "physical_metadata_sha256": "f2535d32081030d9356635d0470f925502379303392d70c1b9c352d59321bc8f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AnnihilatingGlare.java",
+  "java_sha256": "dbd3684e5218897a648fd95a231f6bc157dc5686d7913110270fea3341f1a9a3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

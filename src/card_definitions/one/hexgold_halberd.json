@@ -1,0 +1,12 @@
+{
+  "name": "Hexgold Halberd",
+  "catalogue_id": 6511,
+  "oracle_id": "c43b176a-9001-4fe4-bd9b-809880134067",
+  "facts_sha256": "d067d255390793e29ff7f55f418fe286eacecf951ef62d294bb83fd72c8ba821",
+  "physical_metadata_sha256": "1fc75f95484a4786d61d295c3d3434bb73067a5575958acaecc4b0ecb7aafa3e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HexgoldHalberd.java",
+  "java_sha256": "2a2a523e9a461bb4201d9c10479336d82d2f717f7506583ae2330a909b332be7",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Ichormoon Gauntlet",
+  "catalogue_id": 6515,
+  "oracle_id": "9fc7aba7-eda2-4134-9c10-31ee35201b72",
+  "facts_sha256": "92afc6e55391400a29f20e313ff2ae7aa44ca54a23aecc7376e76c407b4b8746",
+  "physical_metadata_sha256": "4ca4287f474057d041c690404cdee005c71956d945268aebf800aadc4abf116a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IchormoonGauntlet.java",
+  "java_sha256": "cc977a2ca6451fd9b710c0b3d723337a33adf775cb004e34cef1ae4c8d8bbb58",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

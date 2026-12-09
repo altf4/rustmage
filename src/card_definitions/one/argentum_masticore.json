@@ -1,0 +1,12 @@
+{
+  "name": "Argentum Masticore",
+  "catalogue_id": 6428,
+  "oracle_id": "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc",
+  "facts_sha256": "e7817612ac989ce551ca61e76cdc43eec1f44210a62a35961d259185b9034c94",
+  "physical_metadata_sha256": "26e30272a790aa453954389398536caa6a839bf1c0193b8ac3ce13a17f9b6c99",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArgentumMasticore.java",
+  "java_sha256": "63c40610c1faeec7a9f6c798bea670483a9edf069e75e91b0ed5fd84ea6eaf14",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

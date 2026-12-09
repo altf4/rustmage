@@ -1,0 +1,12 @@
+{
+  "name": "Predation Steward",
+  "catalogue_id": 6584,
+  "oracle_id": "5e3d2b03-4c44-49a3-ab11-871ca9c372f7",
+  "facts_sha256": "f4e47798d9c0136986ccd923c3e37ef0a62f0d771117f2bfbc0e2699c6c11282",
+  "physical_metadata_sha256": "cdd7041c90849495d6c6e0c0ace97fe8df8e4120e48189125b4f0189dad7a71e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PredationSteward.java",
+  "java_sha256": "5c0b8968d3c7319a677a3ff3144db8221bafd429d7f04de130a3e8bcedb9b4d8",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

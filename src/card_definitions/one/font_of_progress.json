@@ -1,0 +1,12 @@
+{
+  "name": "Font of Progress",
+  "catalogue_id": 6493,
+  "oracle_id": "ec1fcec2-ba7a-44d7-b251-22a7cd417493",
+  "facts_sha256": "467955bb22df8d4a8bc8241dd53b563d06907f5aac3b95d5892f3fa3e40a3027",
+  "physical_metadata_sha256": "94523bcf8336201c0b6307a2bb289cca3519b30149c62e4137b4ba93caff3a64",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FontOfProgress.java",
+  "java_sha256": "d232a9ec658e08a0e65f272831120764b6ffd59ad91b320db93ef62b2ce572b6",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

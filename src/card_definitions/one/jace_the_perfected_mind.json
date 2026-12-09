@@ -1,0 +1,12 @@
+{
+  "name": "Jace, the Perfected Mind",
+  "catalogue_id": 6524,
+  "oracle_id": "03dafab4-841f-41cb-8f2e-8188f5177837",
+  "facts_sha256": "102d5fe86e4da60e9e9b57da944a5fcf915aff6df2b6e5ceca514949a28d5382",
+  "physical_metadata_sha256": "410713884d9a6d4035d62762535128c138ad5cb55561aa4fa38441f1f93c57c0",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JaceThePerfectedMind.java",
+  "java_sha256": "427119d6a5c07c52b1f05ec371b8c01e38f35f843530c7c30a4015b9096b93b4",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

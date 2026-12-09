@@ -1,0 +1,12 @@
+{
+  "name": "Karumonix, the Rat King",
+  "catalogue_id": 6528,
+  "oracle_id": "c017f54c-e4c0-411e-b8c1-eb20b1b86c56",
+  "facts_sha256": "115c89c1fa74f1923a3309f635c640768780246010e077ddd5a78c4133322c48",
+  "physical_metadata_sha256": "1a0799fb7702b7ffc8c3619936f8b730110b51a413a59f2a1f17ae99a097ff14",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KarumonixTheRatKing.java",
+  "java_sha256": "8db2a5fa22d9d0340fc1ecd87a4ae6ee2094d0465cf47d58f6beb7b8bd92a416",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

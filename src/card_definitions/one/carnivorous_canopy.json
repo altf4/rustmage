@@ -1,0 +1,12 @@
+{
+  "name": "Carnivorous Canopy",
+  "catalogue_id": 6455,
+  "oracle_id": "b3360259-19df-43c6-95a9-e76770f2fb77",
+  "facts_sha256": "3f10a484d0df6a057091198979712df433cc9ce98713b9114973794cbda83f6d",
+  "physical_metadata_sha256": "5c2caecbd802156107c08a6ad9d0cbcb3bbd2109ad6496f3e2c77fe699e3e912",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CarnivorousCanopy.java",
+  "java_sha256": "f053a052917e52fc8c30a8fa790fd14e83e9d5df703a2964baae79ab9f58ecc0",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

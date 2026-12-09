@@ -1,0 +1,12 @@
+{
+  "name": "Vraan, Executioner Thane",
+  "catalogue_id": 6666,
+  "oracle_id": "b2f2645f-5f74-456a-bd02-83169d8b8a7e",
+  "facts_sha256": "67b1e71739a23909291edd6f80701497c307aea4c2090a926c59e6f068fe8081",
+  "physical_metadata_sha256": "6c7fc5d169fc796d69927657f90d2225ca61290f64a0b7ee96b776d358ef8c18",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VraanExecutionerThane.java",
+  "java_sha256": "7b3b5fe60c9172f8cdb5811f577bb937fc8669f0059a4a2516dafc1b3c6d8137",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

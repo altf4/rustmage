@@ -1,0 +1,12 @@
+{
+  "name": "Mindsplice Apparatus",
+  "catalogue_id": 6550,
+  "oracle_id": "4d0760fb-4e04-4f29-a268-14c13c30232d",
+  "facts_sha256": "3d56f0d57cd453379b1d11b52a6fe790d7d8e224b41f5e9d77cac08b67b416fa",
+  "physical_metadata_sha256": "5ae9cabff6cee95e03f21eca1f02e21c887a86aea357d239e4f6b1f380f8a577",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MindspliceApparatus.java",
+  "java_sha256": "0f3576a95affd18ae9b8b717db8902f8efb2709f8f9548ee7d35fdbc264eccf6",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

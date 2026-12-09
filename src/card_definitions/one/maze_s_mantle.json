@@ -1,0 +1,12 @@
+{
+  "name": "Maze's Mantle",
+  "catalogue_id": 6543,
+  "oracle_id": "b4e85b7c-3047-46d1-a6e6-2ec5eac0268a",
+  "facts_sha256": "b37bb0097dc00fb023c343c7ee1af0aea9ceac1febddd1eae6d098b35208e280",
+  "physical_metadata_sha256": "74231f4f90880dcabebe207ed2522b32acce0bc6b4ee4b5d1054fe4d1a0439f4",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MazesMantle.java",
+  "java_sha256": "281f3e2e1955fc0aa369380746043d31c8c3e391dfe5c0ec61e0c1b2969ccb6f",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

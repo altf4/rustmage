@@ -1,0 +1,12 @@
+{
+  "name": "Chrome Prowler",
+  "catalogue_id": 6461,
+  "oracle_id": "6d16c2fa-4118-4b81-92ca-6c8e9efe03b6",
+  "facts_sha256": "0dfd90cc8401a5d4ecba74b18262d95ecd7193e6d8b1e86bfae76315840dda28",
+  "physical_metadata_sha256": "3172c5ae5b665ff6f036f03853a085e1c9a95be249da341d8b0f21d41c90b692",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChromeProwler.java",
+  "java_sha256": "fb2b6df9b2db1700d3fa200deeada64ebcf64295022f52f8362073cbfa4eeb24",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

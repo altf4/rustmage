@@ -1,0 +1,12 @@
+{
+  "name": "Experimental Augury",
+  "catalogue_id": 6486,
+  "oracle_id": "2ee08dcd-5558-45be-b619-8a550f3865ad",
+  "facts_sha256": "01ff76c2b8f55c76f7f625c37877e553753a63d641eb933395af944f767b84e7",
+  "physical_metadata_sha256": "6bdbc0a94375753227fb69edff01f8f5a997f34ecc9c33d5a89743189b6a4063",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/ExperimentalAugury.java",
+  "java_sha256": "0dd4c3beac113185a8cb5fd5d5ac609353c33ea3e8bcc103c23a7b68aede5cf5",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

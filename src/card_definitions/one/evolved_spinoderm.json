@@ -1,0 +1,12 @@
+{
+  "name": "Evolved Spinoderm",
+  "catalogue_id": 6483,
+  "oracle_id": "482ec736-7d4a-49c6-a757-e134123329ca",
+  "facts_sha256": "75930b179113328b470e7848e52b4b341b82f894a0342c630b6aaef1908e4f68",
+  "physical_metadata_sha256": "0d50a05f5bac5d7f6c1788e5fcece90f37ee72f531ec65783dc81a03f231901b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EvolvedSpinoderm.java",
+  "java_sha256": "96c1eaa1c4bc58d37cf70d77294c367473f091f1fdf8f10c51dc8d6ee45140ff",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

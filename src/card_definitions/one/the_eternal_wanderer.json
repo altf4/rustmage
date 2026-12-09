@@ -1,0 +1,12 @@
+{
+  "name": "The Eternal Wanderer",
+  "catalogue_id": 6631,
+  "oracle_id": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e",
+  "facts_sha256": "02c3d6a8a0b3750b513526e17ecb63aa4725fea5b04fefd3ace0c12c9884af1d",
+  "physical_metadata_sha256": "e153e0a9d38cfbc3ce7e893f377d085efe70f613a5dacbaedc42c6946351fe57",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheEternalWanderer.java",
+  "java_sha256": "8c2f01e6be2deac1146e2355c17ce10f295afd982d07d5f9a80051d01349df7a",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

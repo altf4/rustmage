@@ -1,0 +1,12 @@
+{
+  "name": "Plated Onslaught",
+  "catalogue_id": 6582,
+  "oracle_id": "1589d90d-411a-4e77-9771-51518b2b224b",
+  "facts_sha256": "e96be0b0bc376e25008d799dbac4fc89dc65b5994e8115e558dabf67a2cf356b",
+  "physical_metadata_sha256": "abf519edc5892fe885f678b9441f300e8f6d6c7e630fa50bd653630b0820231f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PlatedOnslaught.java",
+  "java_sha256": "f44d08907eb27852d77bef3f0b0d2fdbc53a0c3ca37ac1a76cfc1d4a48b09245",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

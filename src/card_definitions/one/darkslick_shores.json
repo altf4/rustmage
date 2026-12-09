@@ -1,0 +1,12 @@
+{
+  "name": "Darkslick Shores",
+  "catalogue_id": 6472,
+  "oracle_id": "a2b48695-f7d7-42ce-a8a0-2a723428542a",
+  "facts_sha256": "cd0eb5553c652c6c9de5e95c382f39bbc009ffac5abd9162179c6250b91e6d4c",
+  "physical_metadata_sha256": "f324b548142400a155424d524f8d80aacdf9855447e0f026511b6576fd44d658",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DarkslickShores.java",
+  "java_sha256": "3ca1647d778a40a1decef5024ee62ca7d4c0e41c9009fcb46e6abf4fa9cd668b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

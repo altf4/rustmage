@@ -1,0 +1,12 @@
+{
+  "name": "Bladegraft Aspirant",
+  "catalogue_id": 6444,
+  "oracle_id": "644c785d-3061-44bc-9f78-bc939c565bf4",
+  "facts_sha256": "5cca6771199cacf3830b8a0ba10d374e7d57e7a54b39e279f4f1412131f59453",
+  "physical_metadata_sha256": "143d5949ebd2f072ced83e36c1fcb3f6fb3c7f63631ce1e648c0a192ff3eb202",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BladegraftAspirant.java",
+  "java_sha256": "2c1316dab96cd9987ef434483073d383e263d8ba908488efccd4a9b05a614f07",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

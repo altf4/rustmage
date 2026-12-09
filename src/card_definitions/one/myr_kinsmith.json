@@ -1,0 +1,12 @@
+{
+  "name": "Myr Kinsmith",
+  "catalogue_id": 6561,
+  "oracle_id": "97bb382b-16b2-44db-a2bd-de09ca90bfcc",
+  "facts_sha256": "4225897e8d679a2dbf47cc11bc32076882d31c482627c6e8487d11e71ec1789f",
+  "physical_metadata_sha256": "686103a6bfa561d1a90d2f5897b158f9f64841fe041d23feb59c34d797dbec34",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MyrKinsmith.java",
+  "java_sha256": "646b0a3d683ba0157afcd56da579ec4a49adc4fcbec8919f3c62deec8e02c919",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

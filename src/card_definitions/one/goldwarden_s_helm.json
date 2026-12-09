@@ -1,0 +1,12 @@
+{
+  "name": "Goldwarden's Helm",
+  "catalogue_id": 6505,
+  "oracle_id": "4c35f41a-55e4-49ca-b211-f57d7b1b90f6",
+  "facts_sha256": "dac565c1196bde71ea6d334bc6e568c8c4082493f784872e80d2be1f35b71cce",
+  "physical_metadata_sha256": "81011970213250f13fe27fe7ec268fb28858783b327a8594b239aef519d8dc48",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoldwardensHelm.java",
+  "java_sha256": "a52bc364e53f9a5032aaf7a46b46bf549808c169ef6ee973f216c01cf838aaed",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Mercurial Spelldancer",
+  "catalogue_id": 6547,
+  "oracle_id": "5b90f8ed-84b2-4306-9dfa-b5654ea0e4cd",
+  "facts_sha256": "dc87bb4c14d5c4d5c272d8269ad5ac4776081003e69a9af3f87a4c386c2250d8",
+  "physical_metadata_sha256": "7bc41517a3fdd37964093b7b0fc08e7ac07cf6948b5b16235f307cccbeb365c4",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MercurialSpelldancer.java",
+  "java_sha256": "1580e639639dc3425adfdfefac5479b156e842f437e85a48fd7384a004e4b6e1",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

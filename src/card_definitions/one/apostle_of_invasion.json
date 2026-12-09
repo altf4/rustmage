@@ -1,0 +1,12 @@
+{
+  "name": "Apostle of Invasion",
+  "catalogue_id": 6426,
+  "oracle_id": "d56f1543-2b2d-4ce3-bcfe-41224a0cece4",
+  "facts_sha256": "af439b1875a841b3a93d131a99451ad1d6353111563ac32f7afd0b5fe6b83181",
+  "physical_metadata_sha256": "8abadb210eed48e8c7d5b8b846bab3d992fb9756ba70547fb523a1ca2bdcf66f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ApostleOfInvasion.java",
+  "java_sha256": "7c032cac7d49073b18f2acb13b08d6c3e6e8a2ab4deca095aca6007e28f8db90",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

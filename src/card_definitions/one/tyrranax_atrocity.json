@@ -1,0 +1,12 @@
+{
+  "name": "Tyrranax Atrocity",
+  "catalogue_id": 6644,
+  "oracle_id": "08261b68-b261-4e47-a085-c489ba394108",
+  "facts_sha256": "6ec5617c3872720b2dc414a35f56949aa121d591aec20538d29aab54b1e3e6e3",
+  "physical_metadata_sha256": "ffdfd898658b2546b49c8b4f45c9d3e9ce96088f5d04d00dfe8089a640d51770",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TyrranaxAtrocity.java",
+  "java_sha256": "5c6e366bf2e7a569311421e5920758d410387e366ea61da4f7dfb6c1ef8bd3ca",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Vat Emergence",
+  "catalogue_id": 6654,
+  "oracle_id": "03e59169-d8f8-40da-b5f7-645d16365e7b",
+  "facts_sha256": "94471058a879a7587d02cc0ba814394c108c1a64074b10800240201450ab1f68",
+  "physical_metadata_sha256": "a79e0c6454d263c559fc2978a3e1a6bdbb9c0e7eb2c974acd7e080d663878351",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VatEmergence.java",
+  "java_sha256": "21e4998e47e9a96219161b745903308912c0836ff2699ed0be788a6c0320ff15",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

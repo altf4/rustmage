@@ -1,0 +1,12 @@
+{
+  "name": "Gleeful Demolition",
+  "catalogue_id": 6502,
+  "oracle_id": "66465bc1-4a34-4951-be53-57f90002976a",
+  "facts_sha256": "3327fea3f05b76ae81c03d3833a91c9c2d03c87e4acf6e43e6639505cbb49533",
+  "physical_metadata_sha256": "79f6c81f08b42d1487c6d1872ae720bbe12b48248046bb27aa4802703f1d0824",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GleefulDemolition.java",
+  "java_sha256": "6cd30fd006c39fb6c935279e79e4aa75403bebce517c51c7960f4e955bea4ebb",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Kethek, Crucible Goliath",
+  "catalogue_id": 6531,
+  "oracle_id": "26747bdc-6bd4-4218-ae83-bd46c7668880",
+  "facts_sha256": "a61c02a2078d9cf5768e837c67e186f1a29e759a62ef05e59efa4afdb36ac192",
+  "physical_metadata_sha256": "4380d67864b0624f400a1cbfdac59339793d3a3adcd2303b5e3900b6c9540788",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KethekCrucibleGoliath.java",
+  "java_sha256": "519591e31ffb723e9a3ae5668c173722dd01317532c1d958e828c09942ffcbc5",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

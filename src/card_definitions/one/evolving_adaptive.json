@@ -1,0 +1,12 @@
+{
+  "name": "Evolving Adaptive",
+  "catalogue_id": 6484,
+  "oracle_id": "e350c2d5-0ca2-4b9c-b01f-a3c31cbf8d10",
+  "facts_sha256": "e702d5c3e1e49d969d22eee5a91c24962f3d546c92a081fe7f349d036130dfa0",
+  "physical_metadata_sha256": "124abaec582a1acb113855f278c14e1f9400a1431a54fe231266f080b3a739b0",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EvolvingAdaptive.java",
+  "java_sha256": "e2b7871da4091c3a7451def5857bf527ff363a313f67c6526abeda7fb9991b81",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

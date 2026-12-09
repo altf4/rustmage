@@ -1,0 +1,12 @@
+{
+  "name": "Maze Skullbomb",
+  "catalogue_id": 6542,
+  "oracle_id": "3cb91e96-285d-4191-97cd-ee7ce5d86eb2",
+  "facts_sha256": "25a953d218182c155cf9ad381c1f661607987e9a043e40ca40eb74c08026c40a",
+  "physical_metadata_sha256": "fc53856afc310c5d6a26916449518a122bc8a6aba275f413282d4f4fc55af3f7",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MazeSkullbomb.java",
+  "java_sha256": "0ebc0bec8e9719f0e30b2745ecf1ce6e633eef28f9be769db7928b2880a88708",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

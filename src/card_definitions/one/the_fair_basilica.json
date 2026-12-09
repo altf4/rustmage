@@ -1,0 +1,12 @@
+{
+  "name": "The Fair Basilica",
+  "catalogue_id": 6632,
+  "oracle_id": "8618f8e8-fd86-47e3-905d-e6624b599b9b",
+  "facts_sha256": "1f2c9b539b3005cc8bdd0be2dd6e2192920bd5d808702e18cba30a533c0badad",
+  "physical_metadata_sha256": "665157c63d14bdccb05d760b9f8ab3cdd188f23b7e991cc83effb2e84aae7038",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheFairBasilica.java",
+  "java_sha256": "dbb0258992b0e0f2c90dff33b3ab819f582cad8ad17ab48dd2a01fc766df8686",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

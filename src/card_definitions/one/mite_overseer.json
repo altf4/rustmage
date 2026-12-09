@@ -1,0 +1,12 @@
+{
+  "name": "Mite Overseer",
+  "catalogue_id": 6555,
+  "oracle_id": "d92411b3-cb25-4123-a78e-4f785dfdae0c",
+  "facts_sha256": "b7b77366926eaf5596794f5ede84c3eb6318484422441e56a603c290485738d8",
+  "physical_metadata_sha256": "cd0f436a3dafed042b3cc2e6c2bf034b47f7cb1c806f694eef1968a6332b2353",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MiteOverseer.java",
+  "java_sha256": "ca87e97c4f8a36538498ffb1c42e4254559aee2bdcb865e8589e00460d32b0f8",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Hexgold Hoverwings",
+  "catalogue_id": 6512,
+  "oracle_id": "63018d1c-f7fb-44c8-bcd2-292e74ab5b54",
+  "facts_sha256": "ced5a2eb815b16d3f5ae0e76e0d96635fbc7feae98ca9e7f62b39f46417fca09",
+  "physical_metadata_sha256": "ef740c0484788126ddfaf995a661c7570ff5cb9ba465246ed3bab7ea6b05bfd9",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HexgoldHoverwings.java",
+  "java_sha256": "91ca65deb56a781aa54c55da0e33f3a6b3ecbdc9e463d80a01f74caec035d30a",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

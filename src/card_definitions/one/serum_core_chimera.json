@@ -1,0 +1,12 @@
+{
+  "name": "Serum-Core Chimera",
+  "catalogue_id": 6605,
+  "oracle_id": "ed54a59b-b24c-4681-b862-fa634fe759fd",
+  "facts_sha256": "b216aa761eb1767f1e2d01de7a859c5d6a95773acc02a3a668d228d49e975855",
+  "physical_metadata_sha256": "9cfbbb6bfa9bc356220f894d1761a2815841f96c8d54a49cd81bd64970cc8f68",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SerumCoreChimera.java",
+  "java_sha256": "bf78b65eb2a0e38082355bfb189ba5cbaf662d45a002271c61c6127d74a265ec",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

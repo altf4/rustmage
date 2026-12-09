@@ -1,0 +1,12 @@
+{
+  "name": "Mandible Justiciar",
+  "catalogue_id": 6541,
+  "oracle_id": "ee8f3dbd-6e86-46c2-9393-7da6c3c4b46d",
+  "facts_sha256": "4bc897c6765dd42616bd88e8d008092df3d3f0391ae0563e149deea32ecee950",
+  "physical_metadata_sha256": "09bb037bcca38641a32d4fb5415f68c0759c3f17866c9ed3b0b66857a5548e8d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MandibleJusticiar.java",
+  "java_sha256": "2b995e74d9180ff71213a685d10ad54c0a2127cddde3072b4f0651def58b079d",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

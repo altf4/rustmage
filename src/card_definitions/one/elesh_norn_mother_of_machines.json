@@ -1,0 +1,12 @@
+{
+  "name": "Elesh Norn, Mother of Machines",
+  "catalogue_id": 6480,
+  "oracle_id": "5ade11c0-41dd-4b6a-9f5b-c5903a3a0d7f",
+  "facts_sha256": "6d9e27258d7672f23cee9413798a54446f2299b5942a89daa015323f4dca2273",
+  "physical_metadata_sha256": "93f84ac4a4bcdc10498f88a4e79a9a66a3772de7631c0ca505d87dc54e04aa8f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EleshNornMotherOfMachines.java",
+  "java_sha256": "9b86253b6cd09878cec68e7b06a4ae2e91daf08f4374e067f3610aaed4e2e6c3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

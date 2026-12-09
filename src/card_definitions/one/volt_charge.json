@@ -1,0 +1,12 @@
+{
+  "name": "Volt Charge",
+  "catalogue_id": 6665,
+  "oracle_id": "c57907d1-c5a1-45c7-80a8-38fedf86dd19",
+  "facts_sha256": "76ee190da6ebe79030d7ef9d5f50b89450249d781b5dc92d8b935da7c08f5a0c",
+  "physical_metadata_sha256": "8696c52400bb87e35d6fd21feef896aaabcfe559cc958ca6b0f596289b1d7881",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VoltCharge.java",
+  "java_sha256": "a0679d5747c4fbb62be8da93063b10c5669105d32cc629a62ea9e59b72ed5ab2",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

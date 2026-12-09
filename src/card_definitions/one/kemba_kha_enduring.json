@@ -1,0 +1,12 @@
+{
+  "name": "Kemba, Kha Enduring",
+  "catalogue_id": 6530,
+  "oracle_id": "93c97e1a-bd7e-4307-8ada-58f53a887cf8",
+  "facts_sha256": "720f5be2ab459341386182d29afb489d7400e6fddcc448f1ab06e70b30a8e90f",
+  "physical_metadata_sha256": "16a3af63e94825b6f67e568005249eb966844637c966adebae0b4697af63ae58",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KembaKhaEnduring.java",
+  "java_sha256": "90a5c43ef335f6d6a5c2c2dced4660fbd281b8838355afd92430b57e86e282c3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

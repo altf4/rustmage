@@ -1,0 +1,12 @@
+{
+  "name": "Free from Flesh",
+  "catalogue_id": 6495,
+  "oracle_id": "e4a96cc7-8a4f-4007-8477-e1f30720db7b",
+  "facts_sha256": "03bccc050c73db7723dc1db3655de661c6ead22b2182804b7ea070839843c721",
+  "physical_metadata_sha256": "06d59ca50ec22af697699cca30385e7a8f078ad60318c31a71e5debdc1c44870",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FreeFromFlesh.java",
+  "java_sha256": "5787d1e3bc30638a8e18aa41f27bec194fae10c19e91cd4ddbfa37a317c133b5",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

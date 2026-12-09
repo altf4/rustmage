@@ -1,0 +1,12 @@
+{
+  "name": "The Dross Pits",
+  "catalogue_id": 6630,
+  "oracle_id": "8110fe69-c66c-4e2c-86ee-dcc8dc9a13d1",
+  "facts_sha256": "698dc2ae0ca8c64763e9d87caba9ed61a84c343d9e81b6b07a02c8524fdda941",
+  "physical_metadata_sha256": "3b50f9a399ae9782f8bd5d6da748a4a52bcc45b9c4c05cb6c2a5c31af98176e1",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheDrossPits.java",
+  "java_sha256": "dcf23b58cc273b73328b3f9da06946b45649dfe0769955f044b496c733e83fa7",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

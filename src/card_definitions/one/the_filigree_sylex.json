@@ -1,0 +1,12 @@
+{
+  "name": "The Filigree Sylex",
+  "catalogue_id": 6633,
+  "oracle_id": "38347ab3-ae43-4d10-b665-8520ace0eb76",
+  "facts_sha256": "628b3103805aa51a58799f93acb2eea85aebd2f25ae5582a045178dbe9da6ef5",
+  "physical_metadata_sha256": "5019d60cf2c605b5feb66466a8841072fc858f664c05f5e0a2c83a7da7c208c6",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheFiligreeSylex.java",
+  "java_sha256": "3e360109f33f61097669adf646e64a34bbfc71f2362cb536b9959cf663289812",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

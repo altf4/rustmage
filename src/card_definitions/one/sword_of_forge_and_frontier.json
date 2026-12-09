@@ -1,0 +1,12 @@
+{
+  "name": "Sword of Forge and Frontier",
+  "catalogue_id": 6621,
+  "oracle_id": "c6331ce3-21f7-4784-80fe-df1f541a4c46",
+  "facts_sha256": "59a2711b9033834b0ae2b1282173c40db8823ae81f50a417453d359b513c0753",
+  "physical_metadata_sha256": "a932d0aa892b1e6237aa4e3b640c3b5b207427f7b5d5dd4a084fc3be13fd7f89",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SwordOfForgeAndFrontier.java",
+  "java_sha256": "952d9c6280d6720e212f107cd07cffcbd94aa17d7d48ae36e4d541306958e8a0",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

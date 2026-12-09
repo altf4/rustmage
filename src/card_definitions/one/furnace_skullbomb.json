@@ -1,0 +1,12 @@
+{
+  "name": "Furnace Skullbomb",
+  "catalogue_id": 6497,
+  "oracle_id": "77e0c121-724c-43a0-84e3-1800e2d94a34",
+  "facts_sha256": "a368ac6bd09e877ea6935ceeef4fb03749ccef32e698c37a4c56465d2eb75fdf",
+  "physical_metadata_sha256": "a42a7f551ad16ebce63619f7972f84648bbdf8a74c5fab1adce9601ab76a3c92",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FurnaceSkullbomb.java",
+  "java_sha256": "172b0e3becece516554664062d197cb158a0729304f1128e7c8f2917ee7dd811",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

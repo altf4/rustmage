@@ -1,0 +1,12 @@
+{
+  "name": "Gulping Scraptrap",
+  "catalogue_id": 6509,
+  "oracle_id": "d9e48750-d930-4095-abf0-dec2ac53be81",
+  "facts_sha256": "fc818ac38ed82d9677a681971aa5d22ae6bba8ab4ee860cbb17bc599bb74cbb9",
+  "physical_metadata_sha256": "81d7bd8bf3b92d52cd5de905a68c17676869ea85eac0da7624b2bd03a3adb13b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GulpingScraptrap.java",
+  "java_sha256": "149eeb10f91eacf5ff66491a1582dfc2f3e3e2704cc65c647f0633659c11c280",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Minor Misstep",
+  "catalogue_id": 6551,
+  "oracle_id": "d91b3c6f-f8a1-4859-90ca-22cd79517552",
+  "facts_sha256": "d1396560ce5c8d0756e816b4f88f33f90a97cdf18cc9cd46b18c9a7f354c9e56",
+  "physical_metadata_sha256": "7f5d19e56756edd0cd619ba9283f95dc83f63bfc6927bf1021b6e7c2e8924dcb",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MinorMisstep.java",
+  "java_sha256": "2eb0d9557e93a22e17a8d969e6be5b59c86097e72dcef4c2f2fc8142c5c9f601",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

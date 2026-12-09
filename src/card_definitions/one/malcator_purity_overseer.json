@@ -1,0 +1,12 @@
+{
+  "name": "Malcator, Purity Overseer",
+  "catalogue_id": 6540,
+  "oracle_id": "0d1c6a82-943a-46bd-97ed-6055226ef2ab",
+  "facts_sha256": "83a8037a5624d89982a40c56e4c1db5318a7bc156e653fffb1c34ab533d98b1c",
+  "physical_metadata_sha256": "30a05e4194eaa86d39cf630991be0c0c41eaff189cd2af0f2713f678dda6930a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MalcatorPurityOverseer.java",
+  "java_sha256": "d78525c895b87481db4ebc18973b2b20d28158757c804391d3c3bddfd8200b84",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

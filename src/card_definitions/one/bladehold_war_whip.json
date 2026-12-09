@@ -1,0 +1,12 @@
+{
+  "name": "Bladehold War-Whip",
+  "catalogue_id": 6445,
+  "oracle_id": "d3142c6b-86e9-42b7-916c-ce7c34e7bd53",
+  "facts_sha256": "d04f4a6e0535ec9f2727846e10c012b2128d00dc6c7df7f35313ca356c6e1cbf",
+  "physical_metadata_sha256": "a0f4afd18848e76d9049390ed4cee3621d71fe0c7552ecb30db9f1b05ce22178",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BladeholdWarWhip.java",
+  "java_sha256": "8ef7125cbe5ca7625c7344fa20503bd3e892068bef8a12d881f1de6aa769d206",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Geth, Thane of Contracts",
+  "catalogue_id": 6499,
+  "oracle_id": "b868de48-3271-4f33-94a4-3dd9b67dd72c",
+  "facts_sha256": "72dad079eff062721bc2f161147df258f411d8433dc4548e5d2267134d58009c",
+  "physical_metadata_sha256": "b66d70a674cb2aaf246dbe0fb5dde3a0e001a01d23d5e70fea2f945be18ced48",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GethThaneOfContracts.java",
+  "java_sha256": "91e9859dfa85eaa1ffb699e92610d5b3a4da89435f9a7405e825ff99078fac32",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

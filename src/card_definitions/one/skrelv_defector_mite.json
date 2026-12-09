@@ -1,0 +1,12 @@
+{
+  "name": "Skrelv, Defector Mite",
+  "catalogue_id": 6611,
+  "oracle_id": "20053847-6623-493c-8cdb-a69cda3b1577",
+  "facts_sha256": "e0672d87953a955de58dd2c4e21bd0bacaf1b62567570ff428cc35b6276eeac2",
+  "physical_metadata_sha256": "8b8a2833cc18a3d4fe35e9cc2b90af363a54af8d11895629f24b829712b6d9e4",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SkrelvDefectorMite.java",
+  "java_sha256": "c3ab6c5e61d4a538893d6df0c78ba75e17f6ae0c528d94ded9706e9563ed72ab",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

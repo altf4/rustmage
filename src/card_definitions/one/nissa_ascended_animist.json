@@ -1,0 +1,12 @@
+{
+  "name": "Nissa, Ascended Animist",
+  "catalogue_id": 6568,
+  "oracle_id": "9c8845d6-fa65-4731-b348-dc724fc2d285",
+  "facts_sha256": "7643ae044ce90c317cd79124959fae4b1c41ebcb208456f5f2883cd4bb392fbb",
+  "physical_metadata_sha256": "6bbbd3e30befdcfcf6333101682a59f40e91a2b85e7164ca7fcb806a55942eba",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NissaAscendedAnimist.java",
+  "java_sha256": "ca0c77a2c638eed5cf4614d8462eace1130ccb29f3f9c425ceac6ef5f3f2bcd9",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

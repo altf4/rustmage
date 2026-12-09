@@ -1,0 +1,12 @@
+{
+  "name": "Copper Longlegs",
+  "catalogue_id": 6467,
+  "oracle_id": "066f6a3d-5e7b-40a4-b348-6dfb5d5239de",
+  "facts_sha256": "5cc1b5a258410ceab530ca2155e50ce55b93f24e01ab159ba5cbbaa847ca5812",
+  "physical_metadata_sha256": "b704f5c767a5428f4a527adf54dc22e6e9e274e8b71669aff674e8bf0d77dd96",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CopperLonglegs.java",
+  "java_sha256": "dddc7b82e035b930337de553219a33a18671678dd5accb16c2f28c1411d4faaa",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

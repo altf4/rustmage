@@ -1,0 +1,12 @@
+{
+  "name": "Tyvar, Jubilant Brawler",
+  "catalogue_id": 6647,
+  "oracle_id": "848c2b8f-8086-4047-8ad0-24b701dc4d0d",
+  "facts_sha256": "1e8410cfb973690ce9d5a8b6300058786bd5b533b5bbc8f5788a495c0263ce64",
+  "physical_metadata_sha256": "45408afa7deb6404fea313dc1ac7f0eb54bcd899325ea3dabdd0778aa2f78982",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TyvarJubilantBrawler.java",
+  "java_sha256": "6195090dfe575a44f74342d0fe83d279e3f430df353ba3798610d3a1a3fe66f5",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

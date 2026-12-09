@@ -1,0 +1,12 @@
+{
+  "name": "Serum Sovereign",
+  "catalogue_id": 6604,
+  "oracle_id": "d52ecb32-26ed-484b-b1a7-ee47b66f0f94",
+  "facts_sha256": "73519e9fc6c12fe3b29d075cadb28ad9ed58992c8eebe4ace6493b5c2768270e",
+  "physical_metadata_sha256": "49c7e2e58e5334b176fac760e23a634f4ad221df45436f85a92e6c57565ebafd",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SerumSovereign.java",
+  "java_sha256": "365f10d842690547d51587d0977189cb578324cb55305dc24a9377a18af9577f",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

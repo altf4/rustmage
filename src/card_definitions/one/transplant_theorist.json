@@ -1,0 +1,12 @@
+{
+  "name": "Transplant Theorist",
+  "catalogue_id": 6642,
+  "oracle_id": "4a60db66-0347-4efc-8507-ab7ed8d984fe",
+  "facts_sha256": "e22817c38412d5f9b0e454a2bafb6e6efd039a42d85e16c7f36ceccdeea86e3b",
+  "physical_metadata_sha256": "f16130333668cdb06ac1d6ef5d98bd297289259538db9997fba3cdbc52fc808e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TransplantTheorist.java",
+  "java_sha256": "56632e0db27afbd344676d5ba8a947e4304e097e6f3dee9fb10449a37c7773ca",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

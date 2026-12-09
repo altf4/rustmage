@@ -1,0 +1,12 @@
+{
+  "name": "Aspirant's Ascent",
+  "catalogue_id": 6430,
+  "oracle_id": "ed9c488a-9d44-4d2d-bcf8-81352193b8c2",
+  "facts_sha256": "b3e0baa5c6c6e9405349f9687a7dfac19d1692c097ce84a65410edd5634e63d8",
+  "physical_metadata_sha256": "e2b4e761ade3fdb11ee8e5b10197196894a8b4f9f54cb6594cf6163633933d6e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AspirantsAscent.java",
+  "java_sha256": "4846581bd52874708d65c49cef028216b402c34e22ae46778eeef5ca8a6f6e0a",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

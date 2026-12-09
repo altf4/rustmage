@@ -1,0 +1,12 @@
+{
+  "name": "Swooping Lookout",
+  "catalogue_id": 6620,
+  "oracle_id": "0594f19c-c4c2-4812-8f4d-5630fc24c47a",
+  "facts_sha256": "73c893a7362ff7b5d7d84fcc83f43f0b8e2564ddaa441020d008bd34c82c8a09",
+  "physical_metadata_sha256": "52ba9391271339e0317ad103957c0d1dc88b7f67c2912f02b356e10746628cfb",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SwoopingLookout.java",
+  "java_sha256": "9123a6958ea408173d884eda022b14a565397af7141e783b85ca2fc07ff8b240",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

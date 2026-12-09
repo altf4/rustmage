@@ -1,0 +1,12 @@
+{
+  "name": "Shrapnel Slinger",
+  "catalogue_id": 6608,
+  "oracle_id": "b400536c-ea8b-4237-90da-1d3ac139881d",
+  "facts_sha256": "e15621085b89e4d337552188ce4d5cd0990406767bf05fdf9e9c9526a5c9909b",
+  "physical_metadata_sha256": "328f907368fac06e543c7a8557d0d62efb2302eca18e69815b914cd4a3144e73",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShrapnelSlinger.java",
+  "java_sha256": "ebfe23d6664779abb52396698c6e7141c5a6fb8431a33f057ec1b8dd0591e6db",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Unnatural Restoration",
+  "catalogue_id": 6650,
+  "oracle_id": "05d1e797-bda2-4411-a546-919493768650",
+  "facts_sha256": "8f299ff015168fed6170cef52be3cfdfce348cfaf217c13c42f4b75b66ff752d",
+  "physical_metadata_sha256": "1755b0fa98be68a9f3e6c8fb856653c3b9c73138d8ce3ce6ea68b44e73ac8d96",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnnaturalRestoration.java",
+  "java_sha256": "b13dff529c0d98d962abdcd043a0886036fca1a9caacaaa2ec6c6e639dac4fa9",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

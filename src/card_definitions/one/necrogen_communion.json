@@ -1,0 +1,12 @@
+{
+  "name": "Necrogen Communion",
+  "catalogue_id": 6564,
+  "oracle_id": "ff58459a-0015-4012-86c0-580da4e02676",
+  "facts_sha256": "1575e97159869c458894967b0830e87e0fd03d159d8899fc6ac8df412b9fc60f",
+  "physical_metadata_sha256": "deefa5576f2ae8dcdd35cd21522408d707eb5b01ac0def2e123ae6337b259803",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NecrogenCommunion.java",
+  "java_sha256": "e54146559c9e5306a3c9d5e676da02d012fa79f2e5ac5e1d9d69bb7b7e50cd14",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

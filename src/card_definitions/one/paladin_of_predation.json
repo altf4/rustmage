@@ -1,0 +1,12 @@
+{
+  "name": "Paladin of Predation",
+  "catalogue_id": 6575,
+  "oracle_id": "fb5a02ce-6080-47f9-815a-fef3758d753b",
+  "facts_sha256": "24b54cdbfa01a4611231d2ce8d0aff344b3648a4323f01e4627405f3bf336df9",
+  "physical_metadata_sha256": "2df0c5d4328a44681031976d0dc8539326e9b1fe584081ff2a8b3e3f1353c5ca",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PaladinOfPredation.java",
+  "java_sha256": "9790ed228691f3906c50834857dea4ba1cc4ee786f7102d8a0e6226241ff3000",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

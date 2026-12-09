@@ -1,0 +1,12 @@
+{
+  "name": "Nahiri, the Unforgiving",
+  "catalogue_id": 6563,
+  "oracle_id": "d71d42e0-cd56-4f53-95ff-ecab7f8c6552",
+  "facts_sha256": "5af9af014f1ae4efcbbbb84e65ba5418a04ef513054ae8f9f1f7567f89440f26",
+  "physical_metadata_sha256": "4a8947cb84cb8a0c4b35557be915fdd72e9391eb9b7726ed307672d765d8cc96",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NahiriTheUnforgiving.java",
+  "java_sha256": "7441461ec455eb91f026d94b6944ed0089cc2c5e15f0bbed118918b9c3e1f668",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

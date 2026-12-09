@@ -1,0 +1,12 @@
+{
+  "name": "Oil-Gorger Troll",
+  "catalogue_id": 6571,
+  "oracle_id": "238f2c86-4376-48f2-ae71-c10d3d785163",
+  "facts_sha256": "426c5bc97cd2b16d02b438023a79f0232a95f7a611b54a18883890d575d56a66",
+  "physical_metadata_sha256": "e60cf9e05306267d95928ef81af80270cc9ccd39795cb019915794709f707913",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OilGorgerTroll.java",
+  "java_sha256": "47b50e28339da7071fadd9cb693964836c67fd63a202d5fbeeb3a010bc535b22",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

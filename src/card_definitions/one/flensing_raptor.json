@@ -1,0 +1,12 @@
+{
+  "name": "Flensing Raptor",
+  "catalogue_id": 6491,
+  "oracle_id": "5d55c397-3828-4e4b-8a61-8c7272ba4800",
+  "facts_sha256": "abb096e1e5d8446bf05f4c67b835cfbb53c47ed4594b3b396ac72ce4e2f119aa",
+  "physical_metadata_sha256": "97f12eabc29f51a1c0f3f9f311910cee9678510249d95906b19ed30f3037dd72",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FlensingRaptor.java",
+  "java_sha256": "3769252f6a006ccd76f4069b5d8393afa351077c7d8a909d7f06aca74aa5a72b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

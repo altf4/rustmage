@@ -1,0 +1,12 @@
+{
+  "name": "The Autonomous Furnace",
+  "catalogue_id": 6629,
+  "oracle_id": "e2dd05d5-312e-47f1-873e-c0741ee6ef4a",
+  "facts_sha256": "392e59f008938ea4e7e455b78e5ac0ba3bf21667bdafb951cbccb95ccc66c223",
+  "physical_metadata_sha256": "c1b92f93e01ed8933b8503729eab7232a3452427e46a78edeb4a3f7fdbf325b6",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheAutonomousFurnace.java",
+  "java_sha256": "595bf74abb4633da044c620b359c0191293001068ebea1a548bbad70ca9528e0",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

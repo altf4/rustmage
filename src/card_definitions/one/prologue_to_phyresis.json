@@ -1,0 +1,12 @@
+{
+  "name": "Prologue to Phyresis",
+  "catalogue_id": 6585,
+  "oracle_id": "3f661b58-e8ca-412c-bdac-af151162de12",
+  "facts_sha256": "7bb6dd62703b3be63ee75ba44ca9fde1271370471b8e516461905bb8d809a06c",
+  "physical_metadata_sha256": "4b01ba27bb22fe937c4f1d36b8b097d9f88c9ee6d5f58d105d8c6e204b744903",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PrologueToPhyresis.java",
+  "java_sha256": "15ec72a81f5efb99b57534abfad8065487a416374f042d09a68b7257227300e3",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

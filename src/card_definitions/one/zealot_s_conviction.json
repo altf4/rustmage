@@ -1,0 +1,12 @@
+{
+  "name": "Zealot's Conviction",
+  "catalogue_id": 6673,
+  "oracle_id": "79ab207f-e7ff-4236-b260-5a109a73fbed",
+  "facts_sha256": "b61716c00ec5a480ca7e04bf10a9f1fcfe1f9579ff2909451d6b7fdb6f2575b0",
+  "physical_metadata_sha256": "132d6e303c1de428878522f5bf3acfadca8b08cf9a7a627bdea0172bbfde5e36",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/z/ZealotsConviction.java",
+  "java_sha256": "38786dbe786a617b0d3473cfbed124995189482ed335d228459855cd90f5737b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

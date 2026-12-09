@@ -1,0 +1,12 @@
+{
+  "name": "Reject Imperfection",
+  "catalogue_id": 6592,
+  "oracle_id": "25781dc5-d6ea-4273-9fe3-06a8808b3718",
+  "facts_sha256": "dd470804ea8a952c9af1985342139aef2ebd805f578d70497aa4c4849c2f64f6",
+  "physical_metadata_sha256": "498060d0e9d0d3567abd6ee7eaf76fbda9ce869062e5e60aa443ecf54a4e0721",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RejectImperfection.java",
+  "java_sha256": "5f301c964e1d3eaa3f4c1590cbbe91d8b387350bb61891a6ff97e68e6a029e74",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

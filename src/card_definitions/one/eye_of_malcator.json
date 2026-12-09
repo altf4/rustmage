@@ -1,0 +1,12 @@
+{
+  "name": "Eye of Malcator",
+  "catalogue_id": 6488,
+  "oracle_id": "7270b5b6-a571-4e6d-91de-03f7cc035b3c",
+  "facts_sha256": "cd9ad69c287ec55f99a94cb7df62d8f5edf8e85337dde68908ccea638e9cd407",
+  "physical_metadata_sha256": "014183f8566c52ce88d6a5747940ad3d168dfbe2892fb58ce9b058ca8f28eea2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EyeOfMalcator.java",
+  "java_sha256": "4411366a4c5e31c9350d7c466b74065f0d570864f9c34323ddd3883a733bef60",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

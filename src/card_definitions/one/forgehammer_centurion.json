@@ -1,0 +1,12 @@
+{
+  "name": "Forgehammer Centurion",
+  "catalogue_id": 6494,
+  "oracle_id": "fa519a46-11ab-4ab8-9286-904ce2746c03",
+  "facts_sha256": "18839edc73b05d601b971484ef2953070a4bde6e4facc15fd2379cd0d6b9895f",
+  "physical_metadata_sha256": "228bb579a178f140db3a6d5638e664eb850bc2062e4fa6825eaf2552d5ce915e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForgehammerCenturion.java",
+  "java_sha256": "70822daf46c21e21a2a72def56eabd20618701baf109ba81930d93ad21a46f1b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

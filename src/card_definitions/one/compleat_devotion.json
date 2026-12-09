@@ -1,0 +1,12 @@
+{
+  "name": "Compleat Devotion",
+  "catalogue_id": 6464,
+  "oracle_id": "c2a6cfb7-e5bd-49c8-aa51-fd5203eca8b8",
+  "facts_sha256": "4f2268789e74815ac136b3f1b4b72e15b9316b45a0f96c2c11c818f224968aa9",
+  "physical_metadata_sha256": "c22d0586696d45fafe09891ff8a4f3b2a669e9123b3843d5dd11924ff0c65ba9",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CompleatDevotion.java",
+  "java_sha256": "28bc9db69d29880b9f194c29291dc0f6ea5a4f59b5abd70d782133bb91666339",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Atraxa, Grand Unifier",
+  "catalogue_id": 6433,
+  "oracle_id": "abbcb153-0763-44c6-964f-b4ff0eb64257",
+  "facts_sha256": "bf44a127dee11ae0076853170633242239c7de81334ccf0e2421c2b5bfced685",
+  "physical_metadata_sha256": "8650a42ab9a7b75bc46456e49763f1b4424b807653107131ff2d4c8df12deea3",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AtraxaGrandUnifier.java",
+  "java_sha256": "59ff3b3b12e591be715bbb7f84f48d8aa110f7dd189c34058cd26ec5e44a9b54",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

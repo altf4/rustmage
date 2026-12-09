@@ -1,0 +1,12 @@
+{
+  "name": "Nimraiser Paladin",
+  "catalogue_id": 6567,
+  "oracle_id": "c9daff24-1af8-4133-bff1-e0e4d1042db4",
+  "facts_sha256": "3e167bc3af3558c58ca67486f7ec5ae90a667870384f9bb7c0c14ef9a4f3cb31",
+  "physical_metadata_sha256": "5df85ca822a51aba858a085e7faa649a8e3e6d18180f7efefc68dd4f22041291",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NimraiserPaladin.java",
+  "java_sha256": "070d3d5662fe5446ae4ee4c8a7858545697b6d0c4dd2396c00a6a5db1874d439",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

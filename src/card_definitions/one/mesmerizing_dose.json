@@ -1,0 +1,12 @@
+{
+  "name": "Mesmerizing Dose",
+  "catalogue_id": 6548,
+  "oracle_id": "195ab0c7-0848-4803-a299-9155e1f56a85",
+  "facts_sha256": "e2c4c42dd33dcc8ecc16438489af43bf8c56121ebd6453c4c4ce6a85da395d6b",
+  "physical_metadata_sha256": "46a4cd7fe095da425537d869371bcc7a03107a8ecdc5a50332e6de07837b6875",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MesmerizingDose.java",
+  "java_sha256": "a084e9966b6954b80d5826bd895b1a41b97416f28c6eba88908d1095b724c175",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

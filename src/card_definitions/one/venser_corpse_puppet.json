@@ -1,0 +1,12 @@
+{
+  "name": "Venser, Corpse Puppet",
+  "catalogue_id": 6659,
+  "oracle_id": "17c934a7-3480-4309-a217-ca2550538ae7",
+  "facts_sha256": "26002ee548005eac9b55ab5446dfe8a3cf6b2901f4b023edee03c9ea43023bd0",
+  "physical_metadata_sha256": "f2f5fcb4a7eccde526267de9d0cd51b79ca50b6ca3bbbc8d58c3d245132485e9",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VenserCorpsePuppet.java",
+  "java_sha256": "501adbffaeee70bf897901330bfb9e8615e221a9fc6cda795cbf4ba0f5a1836c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Ribskiff",
+  "catalogue_id": 6597,
+  "oracle_id": "8f761657-7127-4552-a200-532e063e2419",
+  "facts_sha256": "709507b128995e12ee04c01127e8b07edc7fc3581d8a33072aaf865308e906c2",
+  "physical_metadata_sha256": "acc9ea8f9734e5657d6a5bd50dd70b8a5107144c1267b5bac0a9d783b2e5bc55",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/Ribskiff.java",
+  "java_sha256": "142aaec62336d205fb85b3ea74882e4c0905ac898ad4379e5db49635ab8ec9c7",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Watchful Blisterzoa",
+  "catalogue_id": 6670,
+  "oracle_id": "ca130ba1-a4a8-4225-9799-75d56bac6fb3",
+  "facts_sha256": "973af0a0c893c3aa295a6eba3e1b791e45801ba79092e4aa2f4ff5add2cc1758",
+  "physical_metadata_sha256": "8c53c1e924ca938b27afd743fb73bc9f6fbc534be944c630563ec4fe057043fe",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WatchfulBlisterzoa.java",
+  "java_sha256": "dcf966b91cf589132e1906932d2936d3c3522eb788426665debb1651b256990d",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

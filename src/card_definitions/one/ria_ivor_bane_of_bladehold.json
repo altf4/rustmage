@@ -1,0 +1,12 @@
+{
+  "name": "Ria Ivor, Bane of Bladehold",
+  "catalogue_id": 6596,
+  "oracle_id": "785f55bb-d47c-470c-94d4-95f69055e35f",
+  "facts_sha256": "cfd59a462cd66224fb3e1b50da9d8f39d9b723efeb117243d9ed53facb605716",
+  "physical_metadata_sha256": "c42be6fa0b5c8c011427735d245686203584313fae4c34f6f2ab3cf8a2958498",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiaIvorBaneOfBladehold.java",
+  "java_sha256": "b57d47b3f67c4bd706c3b17499ce7205e22646f8262bfe7e0fcd1f1e64ea29a9",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

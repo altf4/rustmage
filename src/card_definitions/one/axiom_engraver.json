@@ -1,0 +1,12 @@
+{
+  "name": "Axiom Engraver",
+  "catalogue_id": 6435,
+  "oracle_id": "a7ee67a6-0ac7-4079-a947-4e52d09ace8e",
+  "facts_sha256": "5a7f8a0ce9918fcdec86a60b4372d61411f4c8b0c7e8ccf6d9f5967c05ae53db",
+  "physical_metadata_sha256": "a34f1adeebf427b30a65648576a99bc97879ec3b16810f0f76ea16b0b634d745",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AxiomEngraver.java",
+  "java_sha256": "e09f1fd5e19097a6639609528d11f1b5df4c13be46cb238f5340860b766fd91b",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

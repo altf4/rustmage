@@ -1,0 +1,12 @@
+{
+  "name": "The Hunter Maze",
+  "catalogue_id": 6634,
+  "oracle_id": "b0ea4975-a944-4585-8711-60f203cffa4a",
+  "facts_sha256": "f60a5930c5841d6e5b6b579ba9db3bc854c3b8bf18b3620726fad6ab68e8d414",
+  "physical_metadata_sha256": "53260d29a26a0e9a2b0b98568dd8d47ebbd0ae9985a56cfdf6d49ee68616b8b2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TheHunterMaze.java",
+  "java_sha256": "71c5aa340cc7d15461953cded766438fce77b22c899c7c97197a53b53494949c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

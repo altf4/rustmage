@@ -1,0 +1,12 @@
+{
+  "name": "Glissa Sunslayer",
+  "catalogue_id": 6503,
+  "oracle_id": "8859a692-d107-4de2-9110-4681fc2761c7",
+  "facts_sha256": "22b0ba2f8c9dec4886e6c370550de0fb7e25e80dad6b1c05784940e830c30681",
+  "physical_metadata_sha256": "fa9aeba3e92cda09b466e6e5748262a8138b1bd220be03ae340edc5b193816a4",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GlissaSunslayer.java",
+  "java_sha256": "64d49bb96ee759361d75885a050428c778a20ab7de80471d251722123e220f38",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

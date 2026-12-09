@@ -1,0 +1,12 @@
+{
+  "name": "Atmosphere Surgeon",
+  "catalogue_id": 6431,
+  "oracle_id": "af22ed78-7054-4f5c-84ab-2a274c3d47fb",
+  "facts_sha256": "02c9d4560798718b9fe9f080adae20a26e3d1fa1f466ea242d9cd43e3c7eebf4",
+  "physical_metadata_sha256": "670eea03418a6ee3b8165708adaeefcb368108415acd277fe6ba2249d544e460",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AtmosphereSurgeon.java",
+  "java_sha256": "f9d298f6d80a69d353fd2f415b73c26ad331f58c05f6ab2c586e8cc1ba96a517",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Viral Spawning",
+  "catalogue_id": 6661,
+  "oracle_id": "9945c7eb-97a9-42df-a051-1ea514973280",
+  "facts_sha256": "907540e5194aecd5ae44028f3c3c4f361267dcf0ea7bbcc67f4f4f0f3c6c1a82",
+  "physical_metadata_sha256": "7811ca3aa2d19175a320a51c203aad69b54b6d37a2c178de73fe0a0951bb366a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/ViralSpawning.java",
+  "java_sha256": "808a4aacc593cc56aef75877ef5a82ddca430273f1f09593340371a94dd26f05",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

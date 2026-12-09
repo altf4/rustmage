@@ -1,0 +1,12 @@
+{
+  "name": "Drown in Ichor",
+  "catalogue_id": 6477,
+  "oracle_id": "e4912bc3-bee9-4a2f-a13e-3a99018f8a65",
+  "facts_sha256": "5dfa17ef00632bce1f5949d8c2cc180ce6f60a7d9485174d899fe8572a5548fc",
+  "physical_metadata_sha256": "114beeab763ba12a99101751223442c9ad8d5553e18f54db71f89cdc9b62b580",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DrownInIchor.java",
+  "java_sha256": "b7c0be0ca16b7b3467372fdccb2f93c8281d6f8be8a89e0bb9e8b3be1a79ae6c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

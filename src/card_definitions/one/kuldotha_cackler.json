@@ -1,0 +1,12 @@
+{
+  "name": "Kuldotha Cackler",
+  "catalogue_id": 6534,
+  "oracle_id": "e1a41091-6ff1-42bb-b248-90040107efe1",
+  "facts_sha256": "e09437bb552963a4d20036889e998da596f179dcb8f45699c2a68d9b99fc4a02",
+  "physical_metadata_sha256": "cf9a991aa35dbc887fb5fe124ba66b43a2067e17b55304aee9ef259ba1a85207",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KuldothaCackler.java",
+  "java_sha256": "32f49a08b473ade19a19684075f708437328e76c143c0626c4d1a3cfd3f2468a",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

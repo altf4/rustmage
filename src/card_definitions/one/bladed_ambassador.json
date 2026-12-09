@@ -1,0 +1,12 @@
+{
+  "name": "Bladed Ambassador",
+  "catalogue_id": 6443,
+  "oracle_id": "3088ee75-3b51-4cbc-8987-76cb93f416b1",
+  "facts_sha256": "97f5ad5e1a3441f0f5e7d44779b53b3a3fae04d4fc98d9dc1287c8df1fb9f315",
+  "physical_metadata_sha256": "f58a9884135bd7fb45ab770b4d6bbf25328a5f00b1af83d12ca0b3bbb3f9ee89",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BladedAmbassador.java",
+  "java_sha256": "2e5dce7420b564dd4d2b697aed117230aa47f60ec45f7b5cde916ca45af0cd07",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

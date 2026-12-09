@@ -1,0 +1,12 @@
+{
+  "name": "Myr Custodian",
+  "catalogue_id": 6560,
+  "oracle_id": "43923f24-7e95-4934-9a5c-8d9a5e06ddea",
+  "facts_sha256": "5f1e6d48cde7931d5b85d20e3392724abf1a47673dd260e45185912f582c3556",
+  "physical_metadata_sha256": "cec4b6e80073d24b294519ca3f34a9001ce36233718e1839f1e35e586e13dccd",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MyrCustodian.java",
+  "java_sha256": "1a94af16f905a8704257f4ecf676d3b9127329614efc73dcb8c7a65e598e770c",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

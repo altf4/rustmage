@@ -1,0 +1,12 @@
+{
+  "name": "Goliath Hatchery",
+  "catalogue_id": 6506,
+  "oracle_id": "c4d65bcd-f6c5-40c3-825d-06b5183e7dbe",
+  "facts_sha256": "3fbcd978d4f5a422fc2946821a452c936e64b5bcc4da27340888ba3fb3e706ca",
+  "physical_metadata_sha256": "387195a6043ba28e85b6a29ee643b53ac9854cce46396c35cfb9ae6c92c598a2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoliathHatchery.java",
+  "java_sha256": "b3e12f552c9f72be8478677a1e5df7ddd045965fc30e9f335ffb78c223d9a1a7",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}

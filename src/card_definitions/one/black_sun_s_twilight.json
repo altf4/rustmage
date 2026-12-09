@@ -1,0 +1,12 @@
+{
+  "name": "Black Sun's Twilight",
+  "catalogue_id": 6440,
+  "oracle_id": "af105cda-1f7c-4868-9407-a97c46bd762d",
+  "facts_sha256": "502792207c633249ebf199251202042ee490e8251cc2130a15345b4c97330a1e",
+  "physical_metadata_sha256": "8a4e24604fe850399c51398ba090b238a301bc66bc1bf23f626143f247bfc1f5",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlackSunsTwilight.java",
+  "java_sha256": "ae379b5ebe1996e1c1539efeb9f8f7afffad1d91261bfaa2eeb67605efe3ee49",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/phyrexia-all-will-be-one-release-notes"
+}
