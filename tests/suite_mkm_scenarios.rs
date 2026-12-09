@@ -30,6 +30,7 @@ mod mkm_face_down_grants_engine;
 mod mkm_gateway_damage_engine;
 mod mkm_gold_artifacts_lands_cards;
 mod mkm_graveyard_emblem_engine;
+mod mkm_graveyard_spell_redirection_engine;
 mod mkm_grouped_return_engine;
 mod mkm_library_selection_engine;
 mod mkm_linked_exile_cleanup_engine;

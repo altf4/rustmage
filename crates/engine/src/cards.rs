@@ -5590,6 +5590,9 @@ pub enum Instruction {
     GrantCreatureGraveyardForageThisTurn {
         entry_counter: Option<CounterKind>,
     },
+    /// The controller can cast instants and sorceries from any graveyard this turn.
+    /// Each spell cast using this permission is exiled if it would go to a graveyard.
+    GrantInstantSorceryFromAnyGraveyardThisTurn,
     /// Give the exact recipient legendary and add the indicated creature types.
     AddLegendaryCreatureTypes {
         subject: Subject,

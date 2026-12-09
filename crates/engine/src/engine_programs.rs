@@ -13268,15 +13268,30 @@ impl Game {
                     entry_counter,
                     additional_types,
                 } => {
-                    self.grant_creature_graveyard_cast_this_turn(
+                    self.grant_paid_graveyard_cast_this_turn(
                         &item,
-                        entry_counter,
-                        additional_types,
-                        false,
+                        graveyard_paid_casts::PaidGraveyardGrant::Creature {
+                            entry_counter,
+                            additional_types,
+                            repeat_with_forage: false,
+                        },
                     );
                 }
                 Instruction::GrantCreatureGraveyardForageThisTurn { entry_counter } => {
-                    self.grant_creature_graveyard_cast_this_turn(&item, entry_counter, &[], true);
+                    self.grant_paid_graveyard_cast_this_turn(
+                        &item,
+                        graveyard_paid_casts::PaidGraveyardGrant::Creature {
+                            entry_counter,
+                            additional_types: &[],
+                            repeat_with_forage: true,
+                        },
+                    );
+                }
+                Instruction::GrantInstantSorceryFromAnyGraveyardThisTurn => {
+                    self.grant_paid_graveyard_cast_this_turn(
+                        &item,
+                        graveyard_paid_casts::PaidGraveyardGrant::InstantSorceryAnyGraveyard,
+                    );
                 }
                 Instruction::AddLegendaryCreatureTypes { subject, types } => {
                     self.grant_legendary_creature_types(&item, subject, types)

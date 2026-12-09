@@ -1,5 +1,15 @@
-//! Owned, independently consumable paid casting permissions for this turn.
+//! Owned paid casting permissions for this turn.
 use super::*;
+
+#[derive(Clone, Copy)]
+pub(super) enum PaidGraveyardGrant {
+    Creature {
+        entry_counter: Option<CounterKind>,
+        additional_types: &'static [&'static str],
+        repeat_with_forage: bool,
+    },
+    InstantSorceryAnyGraveyard,
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -13,6 +23,9 @@ pub struct PaidGraveyardCastPermission {
     pub additional_types: &'static [&'static str],
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub repeat_with_forage: bool,
+    /// Covers both owners' graveyards. The selected route redirects the spell to exile.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub instant_sorcery_any_graveyard: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -23,6 +36,13 @@ impl Announcement {
     ) {
         self.limited_cast_permission =
             Some(Box::new(LimitedCastPermission::PaidGraveyard(permission)));
+        if permission.instant_sorcery_any_graveyard {
+            self.item
+                .cast
+                .as_mut()
+                .expect("paid spell")
+                .exile_on_graveyard = true;
+        }
         if permission.repeat_with_forage {
             self.add_cast_cost_clause(CastCostClause::Mana);
             self.add_cast_cost_clause(CastCostClause::OriginForage);
@@ -30,16 +50,21 @@ impl Announcement {
     }
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn grant_creature_graveyard_cast_this_turn(
+    pub(super) fn grant_paid_graveyard_cast_this_turn(
         &mut self,
         item: &SpellView,
-        entry_counter: Option<CounterKind>,
-        additional_types: &'static [&'static str],
-        repeat_with_forage: bool,
+        grant: PaidGraveyardGrant,
     ) {
         let Some(source) = item.source else { return };
+        let (entry_counter, additional_types, repeat_with_forage) = match grant {
+            PaidGraveyardGrant::Creature {
+                entry_counter,
+                additional_types,
+                repeat_with_forage,
+            } => (entry_counter, additional_types, repeat_with_forage),
+            PaidGraveyardGrant::InstantSorceryAnyGraveyard => (None, &[][..], false),
+        };
         assert!(
             additional_types
                 .iter()
@@ -58,9 +83,16 @@ impl Game {
                 entry_counter,
                 additional_types,
                 repeat_with_forage,
+                instant_sorcery_any_graveyard: matches!(
+                    grant,
+                    PaidGraveyardGrant::InstantSorceryAnyGraveyard
+                ),
             });
     }
+}
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
     pub(super) fn paid_graveyard_permission(
         &self,
         actor: Player,
@@ -70,15 +102,12 @@ impl Game {
         permission: u64,
     ) -> Option<PaidGraveyardCastPermission> {
         let card = self.state.objects.get(object.card as usize)?;
-        if self.object_ref(object.card) != object
-            || card.zone != Zone::Graveyard
-            || card.owner != actor
-            || !card.is_card()
+        if self.object_ref(object.card) != object || card.zone != Zone::Graveyard || !card.is_card()
         {
             return None;
         }
         let definition = self.paid_graveyard_spell_definition(object, face, method)?;
-        if !definition.is_creature() || matches!(definition.effect(), Effect::Unsupported) {
+        if matches!(definition.effect(), Effect::Unsupported) {
             return None;
         }
         self.state
@@ -87,7 +116,16 @@ impl Game {
             .graveyard_paid_permissions
             .iter()
             .copied()
-            .find(|row| row.player == actor && row.turn == self.state.turn && row.id == permission)
+            .find(|row| {
+                row.player == actor
+                    && row.turn == self.state.turn
+                    && row.id == permission
+                    && if row.instant_sorcery_any_graveyard {
+                        crate::cards::CastFilter::InstantSorcery.matches(definition)
+                    } else {
+                        card.owner == actor && definition.is_creature()
+                    }
+            })
     }
 
     fn paid_graveyard_spell_definition(
@@ -116,9 +154,13 @@ impl Game {
         let Some(data) = &self.state.linked_choices else {
             return false;
         };
+        let state = &self.state.objects[card as usize];
         let object = self.object_ref(card);
         for row in &data.graveyard_paid_permissions {
-            if row.player != actor || row.turn != self.state.turn {
+            if row.player != actor
+                || row.turn != self.state.turn
+                || (!row.instant_sorcery_any_graveyard && state.owner != actor)
+            {
                 continue;
             }
             if let Some(permission) = self.paid_graveyard_permission(
@@ -139,7 +181,7 @@ impl Game {
             ) {
                 return true;
             }
-            for face in CastFace::choices(self.state.objects[card as usize].card) {
+            for face in CastFace::choices(state.card) {
                 let Some(permission) =
                     self.paid_graveyard_permission(actor, object, face, CastMethod::Normal, row.id)
                 else {
@@ -275,7 +317,7 @@ impl Game {
         item: &SpellView,
         permission: PaidGraveyardCastPermission,
     ) {
-        if !permission.repeat_with_forage {
+        if !permission.repeat_with_forage && !permission.instant_sorcery_any_graveyard {
             let permissions = &mut self
                 .state
                 .linked_choices

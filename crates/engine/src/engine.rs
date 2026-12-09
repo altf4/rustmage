@@ -6631,8 +6631,16 @@ impl Game {
                 }
                 let casting_prohibited =
                     s.casting_prohibited || self.static_casting_prohibited(actor);
-                let exile_casting_prohibited =
+                let nonhand_casting_prohibited =
                     casting_prohibited || self.nonhand_cast_prohibited(actor);
+                let opposing_graveyard_casts = !nonhand_casting_prohibited
+                    && s.linked_choices.as_ref().is_some_and(|data| {
+                        data.graveyard_paid_permissions.iter().any(|grant| {
+                            grant.instant_sorcery_any_graveyard
+                                && grant.player == actor
+                                && grant.turn == s.turn
+                        })
+                    });
                 let mut exile_zero = None;
                 let mut jump_start = None;
                 let cast_alternatives = if casting_prohibited {
@@ -6720,19 +6728,19 @@ impl Game {
                         return true;
                     }
                     if obj.zone == Zone::Exile {
-                        if !exile_casting_prohibited
+                        if !nonhand_casting_prohibited
                             && self.visit_foretold_casts(actor, card, sorcery, &mut emit)
                         {
                             return true;
                         }
-                        let providers = if exile_casting_prohibited {
+                        let providers = if nonhand_casting_prohibited {
                             &[][..]
                         } else {
                             exile_zero
                                 .get_or_insert_with(|| self.exile_zero_providers(actor))
                                 .as_slice()
                         };
-                        if (!exile_casting_prohibited
+                        if (!nonhand_casting_prohibited
                             && (self.visit_linked_source_casts(
                                 actor,
                                 card,
@@ -6759,23 +6767,24 @@ impl Game {
                         }
                     }
                     if obj.zone == Zone::Graveyard
-                        && obj.owner == actor
-                        && !casting_prohibited
-                        && !self.nonhand_cast_prohibited(actor)
+                        && !nonhand_casting_prohibited
+                        && (obj.owner == actor || opposing_graveyard_casts)
                         && (self.visit_paid_graveyard_casts(
                             actor,
                             card,
                             sorcery,
                             &cast_alternatives,
                             &mut emit,
-                        ) || self.visit_jump_start_casts(
-                            actor,
-                            card,
-                            sorcery,
-                            *jump_start.get_or_insert_with(|| self.jump_start_color_counts(actor)),
-                            &cast_alternatives,
-                            &mut emit,
-                        ))
+                        ) || obj.owner == actor
+                            && self.visit_jump_start_casts(
+                                actor,
+                                card,
+                                sorcery,
+                                *jump_start
+                                    .get_or_insert_with(|| self.jump_start_color_counts(actor)),
+                                &cast_alternatives,
+                                &mut emit,
+                            ))
                     {
                         return true;
                     }
