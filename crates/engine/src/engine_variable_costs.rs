@@ -33,7 +33,7 @@ impl Game {
     fn variable_cost_source_conflict(goal: &FundingGoal, object: ObjectRef) -> bool {
         goal.source
             .as_ref()
-            .is_some_and(|(source, ability, _, definition, _)| {
+            .is_some_and(|(source, ability, _, definition, _, ..)| {
                 let cost = definition.activation(*ability).cost;
                 *source == object && (cost.sacrifice || cost.exile_self)
             })

@@ -260,14 +260,20 @@ impl Game {
         goal: FundingGoal,
         plan: TargetPlan,
     ) -> bool {
-        let Some((source, index, counters, definition, _)) = goal.source.as_ref() else {
+        let Some((source, index, counters, definition, slot, ..)) = goal.source.as_ref() else {
             unreachable!("activation source");
         };
         let ability = definition.activation(*index);
+        if ability.phyrexian_activation_mana().is_some() {
+            let mut packet = self.activation_packet(goal.actor, source.card, *index);
+            packet.set_source_definition(*definition);
+            packet.borrowed_slot = *slot;
+            return self.initial_activation_packet_target_fundable(&packet, counters);
+        }
         if ability.declares_target_value_x() {
             let mut packet = self.activation_packet(goal.actor, source.card, *index);
             packet.set_source_definition(*definition);
-            packet.borrowed_slot = goal.source.as_ref().unwrap().4;
+            packet.borrowed_slot = *slot;
             let proposal = self.payment_announcement(packet, counters.clone(), None, None);
             return !self.target_value_x_intervals(&proposal).is_empty();
         }
@@ -285,7 +291,7 @@ impl Game {
         {
             let mut packet = self.activation_packet(goal.actor, source.card, *index);
             packet.set_source_definition(*definition);
-            packet.borrowed_slot = goal.source.as_ref().unwrap().4;
+            packet.borrowed_slot = *slot;
             let mut proposal = self.payment_announcement(packet, counters.clone(), None, None);
             proposal.plan = plan;
             let minimum = ability.minimum_x();
@@ -403,6 +409,7 @@ impl Game {
                             .expect("cost announcement has object source")
                             .card,
                         a.item.borrowed_slot,
+                        a.activation_cost_route,
                     )
                 }),
             };
@@ -606,7 +613,14 @@ impl Game {
                         required: total.colored,
                         generic: total.generic,
                         reserve: None,
-                        source: Some((source, ability, counter_payment.clone(), definition, None)),
+                        source: Some((
+                            source,
+                            ability,
+                            counter_payment.clone(),
+                            definition,
+                            None,
+                            ActivationCostRoute::Printed,
+                        )),
                     },
                     definition.activation(ability).cost.additional,
                 ) {

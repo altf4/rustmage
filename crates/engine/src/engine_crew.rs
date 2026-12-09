@@ -188,7 +188,7 @@ impl Game {
         &self,
         goal: &FundingGoal,
     ) -> Option<Box<ContributorSelection>> {
-        let (source, ability, _, definition, _) = goal.source.as_ref()?;
+        let (source, ability, _, definition, _, ..) = goal.source.as_ref()?;
         let rules = definition.activation(*ability);
         let (minimum, saddle) = rules
             .crew_minimum()

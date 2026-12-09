@@ -39,7 +39,14 @@ pub(super) struct FundingGoal {
     pub required: Mana,
     pub generic: u32,
     pub reserve: Option<(ObjectRef, AdditionalCost)>,
-    pub source: Option<(ObjectRef, u16, Counters, Card, Option<u64>)>,
+    pub source: Option<(
+        ObjectRef,
+        u16,
+        Counters,
+        Card,
+        Option<u64>,
+        ActivationCostRoute,
+    )>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingGoal {
@@ -52,7 +59,7 @@ impl FundingGoal {
     fn reserves_source_tap(&self, object: ObjectRef) -> bool {
         self.source
             .as_ref()
-            .is_some_and(|(source, ability, _, definition, _)| {
+            .is_some_and(|(source, ability, _, definition, _, ..)| {
                 *source == object && definition.activation(*ability).cost.tap
             })
     }
@@ -72,7 +79,7 @@ fn activation_counter_placement_payable<W: CharacteristicWorld + ?Sized>(
 ) -> bool {
     goal.source
         .as_ref()
-        .is_none_or(|(source, index, _, definition, _)| {
+        .is_none_or(|(source, index, _, definition, _, ..)| {
             !activations::mana_loyalty_placement_prohibited(
                 world,
                 *source,
@@ -700,7 +707,7 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     || goal
                         .source
                         .as_ref()
-                        .is_some_and(|(source, _, _, _, _)| o.attached_to == Some(*source)))
+                        .is_some_and(|(source, _, _, _, _, ..)| o.attached_to == Some(*source)))
                 && Game::additional_object_matches(
                     spec,
                     goal.actor,
@@ -725,7 +732,7 @@ fn source_exile_payable<W: ability_world::CharacteristicWorld + ?Sized>(
 ) -> bool {
     goal.source
         .as_ref()
-        .is_none_or(|(source, index, _, definition, _)| {
+        .is_none_or(|(source, index, _, definition, _, ..)| {
             (!definition.activation(*index).cost.exile_self
                 || !world.graveyard_exile_prohibited(source.card))
                 && (definition.activation(*index).origin
@@ -748,7 +755,7 @@ fn source_obligations(
     exhaust_reuse_authorized: bool,
     independent_use: bool,
 ) -> bool {
-    let Some((source, index, counters, definition, slot)) = goal.source.as_ref() else {
+    let Some((source, index, counters, definition, slot, route)) = goal.source.as_ref() else {
         return true;
     };
     let mut readiness = *definition.activation(*index);
@@ -766,7 +773,8 @@ fn source_obligations(
         }
     }
     let ability = &readiness;
-    if ability.cost.life != 0 && i128::from(ability.cost.life) > life {
+    let life_cost = i128::from(ability.cost.life) + i128::from(route.extra_life());
+    if life_cost != 0 && life_cost > life {
         return false;
     }
     let current = object.filter(|object| {
@@ -1115,7 +1123,7 @@ impl<'g> FundingState<'g> {
         let activation_tap_payment =
             goal.source
                 .as_ref()
-                .and_then(|(source, index, _, definition, _)| {
+                .and_then(|(source, index, _, definition, _, ..)| {
                     waterbend::TapPayment::for_activation(
                         definition.activation(*index),
                         *source,
@@ -1126,11 +1134,13 @@ impl<'g> FundingState<'g> {
         // Mox Jasper). Keep only relevant owned witnesses, including removable
         // mana sources, so virtual sacrifices invalidate later guarded moves.
         let retain_permanent_counter_bearers =
-            goal.source.as_ref().is_some_and(|(_, index, _, card, _)| {
-                card.activation(*index).cost.additional.is_some_and(|cost| {
-                    matches!(cost.kind, EffectChoiceKind::RemovePermanentCounters { .. })
-                })
-            });
+            goal.source
+                .as_ref()
+                .is_some_and(|(_, index, _, card, _, ..)| {
+                    card.activation(*index).cost.additional.is_some_and(|cost| {
+                        matches!(cost.kind, EffectChoiceKind::RemovePermanentCounters { .. })
+                    })
+                });
         let inheritance_possible = inherited_activations::has_provider(game);
         let mut subtypes = Vec::new();
         let mut graveyard_mana_cost = false;
@@ -1143,7 +1153,7 @@ impl<'g> FundingState<'g> {
         let mut loyalty_threshold_sensitive =
             goal.source
                 .as_ref()
-                .is_some_and(|(_, index, _, definition, _)| {
+                .is_some_and(|(_, index, _, definition, _, ..)| {
                     matches!(
                         definition.activation(*index).guard,
                         ActivationGuard::ControlledPlaneswalkerSubtypeLoyaltyAtLeast { .. }
@@ -1298,7 +1308,7 @@ impl<'g> FundingState<'g> {
                     .is_some_and(|(reference, _)| reference.card == *id as CardId)
                     || goal
                         .source.as_ref()
-                        .is_some_and(|(source, _, _, _, _)| source.card == *id as CardId)
+                        .is_some_and(|(source, _, _, _, _, ..)| source.card == *id as CardId)
                     || object.zone == Zone::Battlefield
                         && acquired_tap_mana_grants.clone().any(|row| row.recipient.card == *id as CardId)
                     || object.zone == Zone::Battlefield
@@ -1513,7 +1523,7 @@ impl<'g> FundingState<'g> {
             && goal
                 .source
                 .as_ref()
-                .is_some_and(|(r, index, _, definition, slot)| {
+                .is_some_and(|(r, index, _, definition, slot, ..)| {
                     a.item
                         .source
                         .expect("cost announcement has object source")
@@ -1569,7 +1579,7 @@ impl<'g> FundingState<'g> {
         let source = goal
             .source
             .as_ref()
-            .and_then(|(r, _, _, _, _)| self.resources.iter().find(|s| s.id == r.card));
+            .and_then(|(r, _, _, _, _, ..)| self.resources.iter().find(|s| s.id == r.card));
         let reserve = goal
             .reserve
             .and_then(|(r, _)| self.resources.iter().find(|s| s.id == r.card));
@@ -1676,7 +1686,7 @@ impl<'g> FundingState<'g> {
             && goal
                 .source
                 .as_ref()
-                .is_none_or(|(r, index, _, definition, _)| {
+                .is_none_or(|(r, index, _, definition, _, ..)| {
                     !definition.activation(*index).cost.sacrifice
                         || !self.sacrifice_prohibited(r.card)
                 })
@@ -2642,7 +2652,7 @@ impl<'g> FundingState<'g> {
                 // before the enclosing activation has resolved.
                 if active_mana.is_empty()
                     && goal.source.as_ref().is_some_and(
-                        |(source, pending, _, pending_definition, slot)| {
+                        |(source, pending, _, pending_definition, slot, ..)| {
                             *pending_definition == definition
                                 && *slot == borrowed.map(|a| a.slot)
                                 && source.card == entry.id
@@ -3441,7 +3451,7 @@ impl<'g> FundingState<'g> {
                 protected: goal
                     .source
                     .as_ref()
-                    .is_some_and(|(source, _, _, _, _)| source.card == r.id),
+                    .is_some_and(|(source, _, _, _, _, ..)| source.card == r.id),
                 reserved: goal
                     .reserve
                     .is_some_and(|(reference, _)| reference.card == r.id)
@@ -4922,7 +4932,7 @@ impl<'g> FundingState<'g> {
                 if goal
                     .source
                     .as_ref()
-                    .is_some_and(|(source, pending, _, definition, slot)| {
+                    .is_some_and(|(source, pending, _, definition, slot, ..)| {
                         *definition
                             == template.map_or_else(
                                 || {
@@ -5060,7 +5070,7 @@ impl<'g> FundingState<'g> {
         if self.lots.is_empty() || !matches!(self.purpose, mana_lots::Purpose::Activation(_)) {
             return self.live_mana_purpose();
         }
-        if let Some((object, ability, _, definition, _)) = goal.source.as_ref() {
+        if let Some((object, ability, _, definition, _, ..)) = goal.source.as_ref() {
             if let Some((_, facts, _)) = self
                 .payment_departures
                 .iter()
@@ -5302,6 +5312,7 @@ impl<'g> FundingState<'g> {
                 step.counters.clone(),
                 key.definition,
                 key.borrowed_slot,
+                ActivationCostRoute::Printed,
             )),
         };
         let mut child = self.clone();
@@ -5560,7 +5571,7 @@ impl Game {
             && goal
                 .source
                 .as_ref()
-                .is_some_and(|(_, ability, _, definition, _)| {
+                .is_some_and(|(_, ability, _, definition, _, ..)| {
                     !definition.activation(*ability).cost.mana_component
                 })
         {
@@ -5579,7 +5590,7 @@ impl Game {
                 && goal
                     .source
                     .as_ref()
-                    .is_some_and(|(source, index, _, definition, _)| {
+                    .is_some_and(|(source, index, _, definition, _, ..)| {
                         a.item
                             .source
                             .is_some_and(|s| s.object == *source && s.card == *definition)
@@ -5596,7 +5607,7 @@ impl Game {
                 && goal
                     .source
                     .as_ref()
-                    .is_some_and(|(source, ability, _, definition, _)| {
+                    .is_some_and(|(source, ability, _, definition, _, ..)| {
                         !definition.activation(*ability).cost.mana_component
                             && self.named_activation_generic_increase(source.card) == 0
                     })
@@ -5669,7 +5680,7 @@ impl Game {
         let object = goal
             .source
             .as_ref()
-            .and_then(|(r, _, _, _, _)| self.state.objects.get(r.card as usize));
+            .and_then(|(r, _, _, _, _, ..)| self.state.objects.get(r.card as usize));
         let reserve = goal
             .reserve
             .and_then(|(r, _)| self.state.objects.get(r.card as usize));
@@ -5679,7 +5690,7 @@ impl Game {
                 object,
                 goal.source
                     .as_ref()
-                    .map_or(CounterAmounts::default(), |(r, _, _, _, _)| {
+                    .map_or(CounterAmounts::default(), |(r, _, _, _, _, ..)| {
                         self.counter_amounts(r.card)
                     }),
                 object.map_or(0, |o| {
@@ -6596,6 +6607,7 @@ impl Game {
                             .expect("cost announcement has object source")
                             .card,
                         a.item.borrowed_slot,
+                        a.activation_cost_route,
                     )),
                 },
                 a.additional_cost(),
@@ -6619,7 +6631,7 @@ impl Game {
         }
     }
     pub(super) fn funding_goal(&self, announcement: &Announcement) -> FundingGoal {
-        if announcement.activation_cost_route != ActivationCostRoute::Printed {
+        if announcement.activation_cost_route.replaces_printed_cost() {
             // Preserve modifiers applied to the replacement and any selected
             // discard. The printed source costs are no longer obligations.
             let cost = announcement
@@ -6710,6 +6722,7 @@ impl Game {
                                 .expect("cost announcement has object source")
                                 .card,
                             announcement.item.borrowed_slot,
+                            announcement.activation_cost_route,
                         )),
                 }
             }
@@ -6937,7 +6950,7 @@ impl Game {
             && goal
                 .source
                 .as_ref()
-                .is_some_and(|(_, index, _, definition, _)| {
+                .is_some_and(|(_, index, _, definition, _, ..)| {
                     !definition.activation(*index).cost.mana_component
                 })
         {
@@ -7848,7 +7861,7 @@ impl FundingState<'_> {
         let reserved =
             goal.source
                 .as_ref()
-                .map_or(0u128, |(source, index, selected, definition, _)| {
+                .map_or(0u128, |(source, index, selected, definition, _, ..)| {
                     if !additional_costs::counter_cost_bearer(
                         &after,
                         after.actor,

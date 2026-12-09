@@ -291,3 +291,154 @@ fn a_named_increase_adds_mana_to_the_discard_route() {
         assert_eq!(game.state.players[player.index()].mana, [0; 6]);
     }
 }
+
+const PHYREXIAN_ACTIVATION: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            colored: [0, 0, 1, 0, 0, 0],
+            generic: 1,
+            mana_component: true,
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::PhyrexianActivationCost(ChoiceColor::Black),
+            Instruction::GainLife(PlayerSet::Controller, 4),
+        ],
+        sorcery: true,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn phyrexian_activation_cost_preserves_shared_costs_and_owned_routes() {
+    let _rules = fixture_rules::activate(&[(named("Short Bow"), &PHYREXIAN_ACTIVATION)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let seat = player.index();
+        game.state.players[seat].life = 3;
+        game.state.players[seat].mana = [0, 0, 1, 0, 0, 1];
+        let source = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        act(&mut game, activate(source));
+        assert_eq!(
+            routes(&game, player),
+            [
+                ActivationCostRoute::Printed,
+                ActivationCostRoute::PhyrexianLife
+            ]
+        );
+        assert!(routes(&game, player.other()).is_empty());
+
+        let mut mana = game.clone();
+        choose_route(&mut mana, player, ActivationCostRoute::Printed);
+        act(
+            &mut mana,
+            Action::PayCosts {
+                payment: [0, 0, 1, 0, 0, 1],
+            },
+        );
+        assert_eq!(mana.state.players[seat].life, 3);
+        assert_eq!(mana.state.players[seat].mana, [0; 6]);
+        assert!(mana.object_view(source).tapped);
+
+        choose_route(&mut game, player, ActivationCostRoute::PhyrexianLife);
+        assert_eq!(game.state.players[seat].life, 3);
+        assert!(!game.object_view(source).tapped);
+        reject(&mut game, Action::PayCosts { payment: [0; 6] });
+        let life_payment = Action::PayCosts {
+            payment: [0, 0, 0, 0, 0, 1],
+        };
+        let snapshot = game.snapshot();
+        let revision = game.revision();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == life_payment)
+            .unwrap();
+        let mut indexed = game.clone();
+        act(&mut game, life_payment);
+        indexed.apply_index(player, revision, index).unwrap();
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.players[seat].life, 1);
+        assert_eq!(game.state.players[seat].mana, [0, 0, 1, 0, 0, 0]);
+        assert!(game.object_view(source).tapped);
+        settle(&mut game);
+        settle(&mut mana);
+        assert_eq!(game.state.players[seat].life, 5);
+        assert_eq!(mana.state.players[seat].life, 7);
+
+        indexed.restore(&snapshot).unwrap();
+        assert_eq!(indexed.state.players[seat].life, 3);
+        assert_eq!(
+            indexed.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+    }
+}
+
+const LIFE_MANA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            life: 1,
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::AddMana(ManaProduction::Fixed([
+            0, 0, 0, 0, 0, 1,
+        ]))],
+        sorcery: false,
+        ..PHYREXIAN_ACTIVATION.activated[0]
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn phyrexian_activation_cost_reserves_life_in_projected_mana_payments() {
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &PHYREXIAN_ACTIVATION),
+        (named("Goldvein Pick"), &LIFE_MANA),
+    ]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    game.state.players[actor.index()].mana = [0; 6];
+    game.state.players[actor.index()].life = 2;
+    let source = put(&mut game, actor, "Short Bow", Zone::Battlefield);
+    let life_mana = put(&mut game, actor, "Goldvein Pick", Zone::Battlefield);
+    // An otherwise legal nested mana activation cannot consume the life reserve.
+    let mut funded = game.clone();
+    funded.state.players[actor.index()].life = 3;
+    act(&mut funded, activate(source));
+    choose_route(&mut funded, actor, ActivationCostRoute::PhyrexianLife);
+    let mana_activation = funded
+        .legal_actions()
+        .into_iter()
+        .find(|action| {
+            matches!(
+                action,
+                Action::ActivateMana { card, .. } | Action::AnnounceMana { card, .. }
+                    if *card == life_mana
+            )
+        })
+        .unwrap();
+    reject(&mut game, activate(source));
+    let forest = put(&mut game, actor, "Forest", Zone::Battlefield);
+    let mut too_little_life = game.clone();
+    too_little_life.state.players[actor.index()].life = 1;
+    reject(&mut too_little_life, activate(source));
+
+    act(&mut game, activate(source));
+    assert_eq!(routes(&game, actor), [ActivationCostRoute::PhyrexianLife]);
+    choose_route(&mut game, actor, ActivationCostRoute::PhyrexianLife);
+    reject(&mut game, mana_activation);
+    act(&mut game, Action::TapMana { card: forest });
+    pay(&mut game);
+    assert_eq!(game.state.players[actor.index()].life, 0);
+}

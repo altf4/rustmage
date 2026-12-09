@@ -183,7 +183,7 @@ impl Announcement {
     }
 
     pub(super) fn tap_payment(&self) -> Option<TapPayment> {
-        if self.activation_cost_route != ActivationCostRoute::Printed {
+        if self.activation_cost_route.replaces_printed_cost() {
             return None;
         }
         let source = self.item.source?;

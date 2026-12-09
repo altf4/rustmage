@@ -173,7 +173,7 @@ pub struct AdditionalCostView {
 fn tap_cost_reserves_source(goal: &FundingGoal, object: ObjectRef) -> bool {
     goal.source
         .as_ref()
-        .is_some_and(|(source, ability, _, definition, _)| {
+        .is_some_and(|(source, ability, _, definition, _, ..)| {
             *source == object && definition.activation(*ability).cost.tap
         })
 }
@@ -796,7 +796,7 @@ impl Game {
                     && goal
                         .source
                         .as_ref()
-                        .is_some_and(|(_, index, _, definition, _)| {
+                        .is_some_and(|(_, index, _, definition, _, ..)| {
                             a.item.kind == StackKind::ActivatedAbility { ability: *index }
                                 && a.item.source.is_some_and(|s| s.card == *definition)
                         })

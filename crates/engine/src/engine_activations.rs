@@ -163,7 +163,7 @@ impl Game {
         };
         let source = item.source.expect("activated ability has an object source");
         let mut definition = *source.card.activation(ability);
-        if route != ActivationCostRoute::Printed {
+        if route.replaces_printed_cost() {
             assert!(definition.is_equip());
             definition.cost = ActivationCost::ZERO;
         }
@@ -754,6 +754,7 @@ impl Game {
                                     Counters::default(),
                                     object.card,
                                     None,
+                                    ActivationCostRoute::Printed,
                                 )),
                             },
                             ability.targets,
@@ -789,6 +790,7 @@ impl Game {
                                             counter_payment.clone(),
                                             object.card,
                                             None,
+                                            ActivationCostRoute::Printed,
                                         )),
                                     },
                                     ability.targets,
@@ -836,7 +838,8 @@ impl Game {
                     }
                     // A direct action cannot declare which optional whole-cost
                     // route it pays; expose the explicit announcement instead.
-                    if ability.equip_discard_alternative()
+                    if ability.phyrexian_activation_mana().is_some()
+                        || ability.equip_discard_alternative()
                         || self.first_equip_zero_available(actor, ability)
                     {
                         return false;
@@ -1129,12 +1132,12 @@ impl Game {
         };
         let source = item.source.expect("activated ability has an object source");
         let mut definition = *source.card.activation(ability);
-        if route != ActivationCostRoute::Printed {
+        if route.replaces_printed_cost() {
             assert!(definition.is_equip());
             assert_eq!(counter_payment, Counters::default());
             definition.cost = ActivationCost::ZERO;
         }
-        self.pay_activation_definition(item, payment, counter_payment, ability, &definition)
+        self.pay_activation_definition(item, payment, counter_payment, route, &definition)
     }
 
     // The same committed payment routine handles both ordinary authored abilities
@@ -1144,14 +1147,14 @@ impl Game {
         item: &mut SpellView,
         payment: Mana,
         counter_payment: Counters,
-        _ability: u16,
+        route: ActivationCostRoute,
         definition: &ActivatedAbility,
     ) -> Option<ActivationPaymentPhase> {
         self.bind_activation_source_quantities(item, definition.program);
         if definition.guard.reveals_secret_creature_type() {
             self.reveal_chosen_creature_type_for_payment(item);
         }
-        if !self.start_activation_payment(item, payment, counter_payment, definition) {
+        if !self.start_activation_payment(item, payment, counter_payment, route, definition) {
             self.pay_attachment_departure_cost(item);
             return None;
         }
@@ -1193,6 +1196,7 @@ impl Game {
         item: &mut SpellView,
         payment: Mana,
         counter_payment: Counters,
+        route: ActivationCostRoute,
         definition: &ActivatedAbility,
     ) -> bool {
         let source = item.source.expect("activated ability has an object source");
@@ -1205,7 +1209,10 @@ impl Game {
         ) {
             self.record_bend(item.controller, bending::BendKind::Water);
         }
-        self.pay_life(item.controller, i128::from(cost.life));
+        self.pay_life(
+            item.controller,
+            i128::from(cost.life) + i128::from(route.extra_life()),
+        );
         let object = &mut self.state.objects[source.id as usize];
         if object.generation != source.object.generation || object.zone != definition.source_zone()
         {

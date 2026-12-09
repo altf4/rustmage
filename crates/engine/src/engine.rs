@@ -4029,8 +4029,19 @@ pub struct PendingPaymentView {
 #[serde(rename_all = "snake_case")]
 pub enum ActivationCostRoute {
     Printed,
+    PhyrexianLife,
     FirstEquipZero,
     DiscardCard,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl ActivationCostRoute {
+    fn replaces_printed_cost(self) -> bool {
+        matches!(self, Self::FirstEquipZero | Self::DiscardCard)
+    }
+
+    fn extra_life(self) -> u16 {
+        if self == Self::PhyrexianLife { 2 } else { 0 }
+    }
 }
 
 /// The two branches of a mandatory additional object-or-mana payment.
@@ -14212,7 +14223,8 @@ impl Game {
                         index: index as u16,
                         cost,
                         activation_route: (a.equip_zero_available
-                            || a.has_equip_discard_alternative())
+                            || a.has_equip_discard_alternative()
+                            || a.phyrexian_activation_mana().is_some())
                         .then(|| a.activation_route_for_index(index)),
                         additional_cost_route: a.additional_cost_route_for_index(index),
                         impending: a.impending_route_for_index(index),

@@ -9587,6 +9587,7 @@ impl Game {
                 | Instruction::TargetsExactlyX
                 | Instruction::SourceCounterCost { .. }
                 | Instruction::WaterbendCost(_)
+                | Instruction::PhyrexianActivationCost(_)
                 | Instruction::WaterbendXCost { .. }
                 | Instruction::TapCreaturesForActivationMana
                 | Instruction::ExertCost => (),

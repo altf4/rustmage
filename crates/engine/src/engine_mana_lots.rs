@@ -2029,7 +2029,7 @@ impl Game {
     }
 
     pub(super) fn funding_purpose(&self, goal: &FundingGoal) -> Purpose {
-        if let Some((source, ability, _, definition, slot)) = &goal.source {
+        if let Some((source, ability, _, definition, slot, ..)) = &goal.source {
             if let Some(item) = self
                 .state
                 .announcing

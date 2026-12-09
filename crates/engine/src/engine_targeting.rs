@@ -230,7 +230,7 @@ impl Announcement {
         match self.activation_cost_route {
             ActivationCostRoute::FirstEquipZero => return None,
             ActivationCostRoute::DiscardCard => return Some(equip_costs::discard_cost()),
-            ActivationCostRoute::Printed => {}
+            ActivationCostRoute::Printed | ActivationCostRoute::PhyrexianLife => {}
         }
         if let Some((_, additional)) = self.self_graveyard_cast_cost() {
             return Some(additional);
@@ -503,6 +503,17 @@ impl Announcement {
         }
     }
 
+    pub(super) fn phyrexian_activation_mana(&self) -> Option<ManaCost> {
+        let StackKind::ActivatedAbility { ability } = self.item.kind else {
+            return None;
+        };
+        self.item
+            .source?
+            .card
+            .activation(ability)
+            .phyrexian_activation_mana()
+    }
+
     fn cost_route_options(&self) -> impl Iterator<Item = AnnouncementCostChoice> + '_ {
         let source_mana_alternative = self.source_mana_alternative();
         let options = match self.item.kind {
@@ -746,6 +757,13 @@ impl Announcement {
                 (cost, ActivationCostRoute::Printed, alternative)
             })
             .chain(impending)
+            .chain(self.phyrexian_activation_mana().map(|cost| {
+                (
+                    cost,
+                    ActivationCostRoute::PhyrexianLife,
+                    SpellAlternative::None,
+                )
+            }))
             .chain(self.equip_zero_available.then_some((
                 ManaCost {
                     colored: [0; 6],
@@ -895,9 +913,7 @@ impl Announcement {
         increase: u32,
     ) -> [Option<ManaCost>; 2] {
         let x = match self.item.kind {
-            StackKind::ActivatedAbility { ability }
-                if choice.route == ActivationCostRoute::Printed =>
-            {
+            StackKind::ActivatedAbility { ability } if !choice.route.replaces_printed_cost() => {
                 u64::from(self.item.x.unwrap_or(0))
                     * u64::from(
                         self.item

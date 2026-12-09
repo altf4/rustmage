@@ -2669,6 +2669,8 @@ pub enum Instruction {
         colors: ColorValue,
         duration: AnimationDuration,
     },
+    /// Marks one colored mana in the primary activation cost as payable with two life.
+    PhyrexianActivationCost(ChoiceColor),
     /// Marks the printed waterbend component of an activation cost.
     WaterbendCost(u16),
     /// A variable generic activation cost paid by waterbending.
@@ -9279,10 +9281,31 @@ impl ActivatedAbility {
             _ => None,
         }
     }
+    pub(crate) fn phyrexian_activation_mana(&self) -> Option<ManaCost> {
+        let Some(Instruction::PhyrexianActivationCost(color)) = self.program.first() else {
+            return None;
+        };
+        assert!(
+            self.mana_production().is_none(),
+            "Phyrexian activation costs require a stack ability"
+        );
+        let mut colored = self.cost.colored;
+        colored[color.index()] = colored[color.index()]
+            .checked_sub(1)
+            .expect("Phyrexian activation cost requires its printed color");
+        Some(ManaCost {
+            colored,
+            generic: self.cost.generic,
+        })
+    }
     fn mana_program(&self) -> &'static [Instruction] {
-        self.program
+        let program = match self.program {
+            [Instruction::PhyrexianActivationCost(_), program @ ..] => program,
+            program => program,
+        };
+        program
             .strip_prefix(&[Instruction::ExertCost])
-            .unwrap_or(self.program)
+            .unwrap_or(program)
     }
     pub(crate) fn mana_counter_followup(&self) -> Option<ManaCounterFollowup> {
         ManaCounterFollowup::from_program(self.mana_program())

@@ -117,6 +117,7 @@ impl Game {
                             Counters::default(),
                             card.card,
                             None,
+                            ActivationCostRoute::Printed,
                         )),
                     },
                     None,

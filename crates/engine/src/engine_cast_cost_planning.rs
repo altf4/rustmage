@@ -85,7 +85,7 @@ impl CostContext {
         let mut source_tap_reserved = false;
         let mut source_counter_reservation = Counters::default();
         if let StackKind::ActivatedAbility { ability } = a.item.kind
-            && a.activation_cost_route == ActivationCostRoute::Printed
+            && !a.activation_cost_route.replaces_printed_cost()
         {
             let cost = a
                 .item
@@ -231,7 +231,7 @@ impl FundingState<'_> {
         if goal
             .source
             .as_ref()
-            .is_some_and(|(object, index, _, card, _)| {
+            .is_some_and(|(object, index, _, card, _, ..)| {
                 *object == source && {
                     let cost = card.activation(*index).cost;
                     cost.sacrifice || cost.exile_self
@@ -2447,7 +2447,7 @@ impl Game {
         spec: AdditionalCost,
         craft: bool,
     ) -> bool {
-        let Some((source, _, _, _, _)) = goal.source.as_ref() else {
+        let Some((source, _, _, _, _, ..)) = goal.source.as_ref() else {
             return false;
         };
         let purpose = self.funding_purpose(&goal);
