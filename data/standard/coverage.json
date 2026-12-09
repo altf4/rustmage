@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "504f2d997bab6b77f716ca7570350cc55e8d01d0dc9c8306e1d389d1157f4312",
+  "catalogue_version": "57fb47e2874685ce163d2e450781aaa946b9b4efaa15c4b4baa57943c0753413",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6210,
+  "implemented_total": 6216,
   "token_definitions": 260,
   "emblem_definitions": 16,
   "adventure_definitions": 75,
@@ -48786,8 +48786,8 @@
     {
       "name": "Artificer's Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/artificer_s_dragon.rs",
       "set": "bro"
     },
@@ -49298,8 +49298,8 @@
     {
       "name": "Geology Enthusiast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/geology_enthusiast.rs",
       "set": "bro"
     },
@@ -50050,8 +50050,8 @@
     {
       "name": "Rescue Retriever",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/rescue_retriever.rs",
       "set": "bro"
     },
@@ -50386,8 +50386,8 @@
     {
       "name": "Terror Ballista",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/terror_ballista.rs",
       "set": "bro"
     },
@@ -50506,8 +50506,8 @@
     {
       "name": "Titania, Gaea Incarnate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/titania_gaea_incarnate.rs",
       "set": "bro"
     },
@@ -50746,8 +50746,8 @@
     {
       "name": "Woodcaller Automaton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/woodcaller_automaton.rs",
       "set": "bro"
     },
