@@ -8410,8 +8410,18 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::RevealTargetHandChoose { kinds, exile } => {
-                    if self.start_revealed_hand_kind_choice(&item, kinds, exile) {
+                Instruction::RevealTargetHandChoose { kinds, .. }
+                | Instruction::RevealTargetHandMayDiscard { kinds, .. } => {
+                    let kind = match instruction {
+                        Instruction::RevealTargetHandChoose { exile: true, .. } => {
+                            hand_choices::HandChoiceKind::ExileRevealedKinds { kinds }
+                        }
+                        Instruction::RevealTargetHandMayDiscard { .. } => {
+                            hand_choices::HandChoiceKind::MayDiscardRevealedKinds { kinds }
+                        }
+                        _ => hand_choices::HandChoiceKind::DiscardRevealedKinds { kinds },
+                    };
+                    if self.start_revealed_hand_kind_choice(&item, kind) {
                         return;
                     }
                 }

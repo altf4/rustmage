@@ -27,6 +27,9 @@ pub enum HandChoiceKind {
     DiscardRevealedKinds {
         kinds: u16,
     },
+    MayDiscardRevealedKinds {
+        kinds: u16,
+    },
     /// Permanent unlinked exile; source departure cannot revoke the choice or its result.
     ExileRevealedKinds {
         kinds: u16,
@@ -69,6 +72,7 @@ impl HandChoiceKind {
                 | Self::BeholdOptional { .. }
                 | Self::LookDiscardDraw
                 | Self::LookDiscardNonland
+                | Self::MayDiscardRevealedKinds { .. }
                 | Self::DiscardRevealedNonlandOrMoveExile
                 | Self::LookMayExileUntilSourceLeaves
                 | Self::LookMayExileNonlandWithPlaySurcharge(_)
@@ -531,9 +535,14 @@ impl Game {
     pub(super) fn start_revealed_hand_kind_choice(
         &mut self,
         item: &SpellView,
-        kinds: u16,
-        exile: bool,
+        kind: HandChoiceKind,
     ) -> bool {
+        let kinds = match kind {
+            HandChoiceKind::DiscardRevealedKinds { kinds }
+            | HandChoiceKind::MayDiscardRevealedKinds { kinds }
+            | HandChoiceKind::ExileRevealedKinds { kinds } => kinds,
+            _ => unreachable!("revealed hand kind choice"),
+        };
         let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
         };
@@ -548,11 +557,7 @@ impl Game {
             return false;
         }
         self.set_hand_interaction(HandInteraction {
-            kind: if exile {
-                HandChoiceKind::ExileRevealedKinds { kinds }
-            } else {
-                HandChoiceKind::DiscardRevealedKinds { kinds }
-            },
+            kind,
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
@@ -560,7 +565,7 @@ impl Game {
                 .source
                 .expect("object-backed revealed hand choice")
                 .object,
-            required: 1,
+            required: usize::from(!kind.optional()),
             selected: Vec::new(),
             candidates,
         });
@@ -672,6 +677,7 @@ impl Game {
             | HandChoiceKind::ExileRevealedForControlledCast
             | HandChoiceKind::DiscardRevealed => in_hand,
             HandChoiceKind::DiscardRevealedKinds { kinds }
+            | HandChoiceKind::MayDiscardRevealedKinds { kinds }
             | HandChoiceKind::ExileRevealedKinds { kinds } => {
                 o.zone == Zone::Hand
                     && Some(o.owner) == interaction.victim
@@ -862,6 +868,16 @@ impl Game {
                 | HandChoiceKind::DiscardRevealedKinds { .. }
                 | HandChoiceKind::DiscardRevealedNonlandOrMoveExile => {
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller))
+                }
+                HandChoiceKind::MayDiscardRevealedKinds { .. } => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let Instruction::RevealTargetHandMayDiscard { skip_if_chosen, .. } =
+                        resolution.program[resolution.pc - 1]
+                    else {
+                        unreachable!("optional revealed discard continuation");
+                    };
+                    resolution.pc += skip_if_chosen;
+                    self.discard_batch_caused(&[object.card], None, Some(interaction.controller));
                 }
                 HandChoiceKind::ExileRevealedKinds { .. }
                 | HandChoiceKind::ExileOwn
