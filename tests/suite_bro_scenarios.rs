@@ -5,6 +5,8 @@ mod support;
 mod bro_activation_guard_engine;
 mod bro_attached_control_engine;
 mod bro_cards_br_resolution;
+mod bro_cards_green_basics;
+mod bro_cards_wu_white;
 mod bro_cast_permissions_engine;
 mod bro_cast_power_engine;
 mod bro_cast_type_selection_engine;
