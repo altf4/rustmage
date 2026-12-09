@@ -1165,3 +1165,102 @@ fn urabrask_requires_three_qualified_casts_and_returns_as_a_saga_that_damages_a_
     assert_eq!(game.object_view(own).zone, Zone::Battlefield);
     assert_eq!(game.state.players[ACTIVE.other().index()].life, 8);
 }
+
+#[test]
+fn scrappy_bruiser_returns_only_the_exact_attacker_and_keeps_its_delayed_trigger_after_departure() {
+    let mut game = scenario(ACTIVE);
+    let bruiser = put(&mut game, ACTIVE, "Scrappy Bruiser", Zone::Battlefield);
+    let ally = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let idle = put(&mut game, ACTIVE, "Hill Giant", Zone::Battlefield);
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    for card in [bruiser, ally] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(idle),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    finish_target_selection(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, ally), (4, 2));
+    assert!(game.keywords(ally).contains(Keywords::TRAMPLE));
+
+    let mut new_incarnation = game.clone();
+    new_incarnation.move_object(ally, Zone::Exile);
+    new_incarnation.move_object(ally, Zone::Battlefield);
+    game.move_object(bruiser, Zone::Graveyard);
+    advance_to_next_turn(&mut game);
+    assert_eq!(game.object_view(ally).zone, Zone::Hand);
+    advance_to_next_turn(&mut new_incarnation);
+    assert_eq!(new_incarnation.object_view(ally).zone, Zone::Battlefield);
+}
+
+#[test]
+fn carapace_cast_and_cycling_are_distinct_ways_to_use_the_same_card() {
+    let mut game = scenario(ACTIVE);
+    let shell = put(&mut game, ACTIVE, "Crystal Carapace", Zone::Hand);
+    let bear = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let top = put(&mut game, ACTIVE, "Island", Zone::Library);
+    let mut cycled = game.clone();
+    cycled.state.players[ACTIVE.index()].mana = [0, 0, 0, 0, 0, 2];
+    activate(&mut cycled, shell, None);
+    assert_eq!(cycled.object_view(shell).zone, Zone::Graveyard);
+    settle(&mut cycled);
+    assert_eq!(cycled.object_view(top).zone, Zone::Hand);
+    assert_eq!(stats(&cycled, bear), (2, 2));
+
+    cast(&mut game, shell, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(shell).attached_to,
+        Some(game.object_ref(bear))
+    );
+    assert_eq!(stats(&game, bear), (5, 5));
+    assert_eq!(game.object_view(top).zone, Zone::Library);
+}
+
+#[test]
+fn sailback_can_choose_a_same_turn_attack_or_destroy_an_enchantment() {
+    let mut game = scenario(ACTIVE);
+    let source = put(&mut game, ACTIVE, "Ravenous Sailback", Zone::Hand);
+    let enchantment = put(
+        &mut game,
+        ACTIVE.other(),
+        "Tribute to the World Tree",
+        Zone::Battlefield,
+    );
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    for mode in [0, 1] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseMode { mode });
+        if mode == 1 {
+            act(
+                &mut branch,
+                Action::ChooseTarget {
+                    target: Target::Card(enchantment),
+                },
+            );
+        }
+        settle(&mut branch);
+        assert_eq!(branch.keywords(source).contains(Keywords::HASTE), mode == 0);
+        assert_eq!(
+            branch.object_view(enchantment).zone,
+            if mode == 0 {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+    }
+}
