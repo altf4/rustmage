@@ -5181,6 +5181,10 @@ impl Game {
                         self.forget_prepared(self.object_ref(id));
                     }
                 }
+                Instruction::ExileTopInTwoPiles(size) => {
+                    self.start_exiled_piles(item.controller, size);
+                    return;
+                }
                 Instruction::PartitionLibraryPiles(maximum)
                 | Instruction::PartitionRevealedLibraryPiles(maximum) => {
                     self.start_library_piles(

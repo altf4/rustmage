@@ -3268,6 +3268,9 @@ pub enum Instruction {
     SearchCreaturesUpToChosenX(SearchSpec),
     RandomLinkedExileToBattlefield,
     PartitionLibraryPiles(u16),
+    /// Exile two successive face-down piles of this size. Their controller reveals
+    /// one, then an opponent chooses which goes into the controller's hand.
+    ExileTopInTwoPiles(u16),
     /// Reveal both piles and remember the number of cards actually moved to the graveyard.
     PartitionRevealedLibraryPiles(u16),
     KeepOneOfEachPermanentType,
