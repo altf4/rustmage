@@ -334,6 +334,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
+                    | TriggerCondition::LandCardsEnterYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard

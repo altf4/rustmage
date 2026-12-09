@@ -8918,6 +8918,7 @@ pub enum EntryPredicate {
     Kinds(u16),
     CreatureWithKeyword(Keywords),
     CreatureWithCounter(CounterKind),
+    NonbasicLand,
     CreatureToughnessGreaterThanPower,
     CreaturePowerEqualsToughness,
     SourceChosenCreatureType,
@@ -9116,6 +9117,7 @@ pub enum TriggerCondition {
     PermanentCardsEnterYourGraveyard,
     /// One occurrence for a simultaneous batch of land cards from your library.
     LandCardsEnterYourGraveyardFromLibrary,
+    LandCardsEnterYourGraveyard,
     /// One trigger for a batch exiling controlled creatures or cards from your graveyard.
     ControlledCreaturesOrGraveyardCardsExiled,
     /// This permanent was exiled from the battlefield while its controller
@@ -9670,6 +9672,7 @@ pub enum TriggerCondition {
     },
     OtherFilteredEntersYou(EntryPredicate),
     FilteredEntersYou(EntryPredicate),
+    FilteredEntersOpponent(EntryPredicate),
     /// One trigger per simultaneous group of qualifying entrants you control.
     FilteredEntersBatchYou {
         predicate: EntryPredicate,

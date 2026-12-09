@@ -223,64 +223,37 @@ impl Game {
 impl Game {
     /// Ordinary from-anywhere triggers inspect the committed new zone, not dying
     /// characteristics or pre-event observers. Tokens never become creature cards.
-    pub(super) fn creature_cards_enter_graveyard_triggers(&mut self, events: &[ZoneChange]) {
-        self.card_arrivals_in_graveyard(
-            events,
-            1,
-            TriggerCondition::CreatureCardsEnterYourGraveyard,
-            None,
-        );
-    }
-
-    pub(super) fn permanent_cards_enter_graveyard_triggers(&mut self, events: &[ZoneChange]) {
-        self.card_arrivals_in_graveyard(
-            events,
-            crate::cards::PERMANENT_KINDS,
-            TriggerCondition::PermanentCardsEnterYourGraveyard,
-            None,
-        );
-    }
-
-    pub(super) fn land_cards_enter_graveyard_from_library_triggers(
-        &mut self,
-        events: &[ZoneChange],
-    ) {
-        self.card_arrivals_in_graveyard(
-            events,
-            2,
-            TriggerCondition::LandCardsEnterYourGraveyardFromLibrary,
-            Some(Zone::Library),
-        );
-    }
-
-    fn card_arrivals_in_graveyard(
-        &mut self,
-        events: &[ZoneChange],
-        kinds: u16,
-        condition: TriggerCondition,
-        from: Option<Zone>,
-    ) {
-        let entered: [bool; 2] = [Player::P0, Player::P1].map(|owner| {
-            self.graveyard_arrivals(events, owner, kinds, from)
-                .next()
-                .is_some()
-        });
-        if !entered.into_iter().any(|value| value) {
+    pub(super) fn card_arrivals_in_graveyard(&mut self, events: &[ZoneChange]) {
+        if self.state.death_sources.is_empty()
+            || !events
+                .iter()
+                .any(|event| event.moved && event.destination == Zone::Graveyard && event.was_card)
+        {
             return;
         }
         let sources = self.indexed_trigger_sources(&self.state.death_sources);
         for (source, grant) in sources {
-            if source.zone != Zone::Battlefield || !entered[source.controller.index()] {
+            if source.zone != Zone::Battlefield {
                 continue;
             }
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                if ability.condition.event() != condition {
-                    continue;
-                }
+                let (kinds, from) = match ability.condition.event() {
+                    TriggerCondition::CreatureCardsEnterYourGraveyard => (1, None),
+                    TriggerCondition::PermanentCardsEnterYourGraveyard => {
+                        (crate::cards::PERMANENT_KINDS, None)
+                    }
+                    TriggerCondition::LandCardsEnterYourGraveyard => (2, None),
+                    TriggerCondition::LandCardsEnterYourGraveyardFromLibrary => {
+                        (2, Some(Zone::Library))
+                    }
+                    _ => continue,
+                };
                 let matching = self
                     .graveyard_arrivals(events, source.controller, kinds, from)
                     .collect::<Vec<_>>();
-                if self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                if !matching.is_empty()
+                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                {
                     if source.additional_creature_death_triggers != 0
                         && events.iter().any(|event| {
                             event.is_creature_death()

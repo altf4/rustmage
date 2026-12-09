@@ -1297,6 +1297,7 @@ impl Game {
                     | TriggerCondition::CreatureCardLeavesYourGraveyard
                     | TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
+                    | TriggerCondition::LandCardsEnterYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::SelfExiledWhileCrafting
@@ -1497,6 +1498,9 @@ impl Game {
                                     && (!nontoken || entered.token.is_none())
                                     && subtype.is_none_or(|t| entered.has_subtype(t))
                             }
+                    }
+                    TriggerCondition::FilteredEntersOpponent(predicate) => {
+                        !yours && self.entry_predicate_matches(predicate, source, &entered)
                     }
                     TriggerCondition::OtherFilteredEntersYou(predicate)
                     | TriggerCondition::FilteredEntersYou(predicate) => {

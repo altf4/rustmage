@@ -332,8 +332,9 @@ impl Game {
                 entered.is_creature() && entered.counters.get(kind) != 0
             }
             EntryPredicate::CreaturePowerEqualsToughness => {
-                entered.is_creature() && entered.toughness == entered.power
+                entered.is_creature() && entered.power == entered.toughness
             }
+            EntryPredicate::NonbasicLand => entered.kinds & 2 != 0 && !entered.card.is_basic_land(),
             EntryPredicate::CreatureToughnessGreaterThanPower => {
                 entered.is_creature() && entered.toughness > entered.power
             }
