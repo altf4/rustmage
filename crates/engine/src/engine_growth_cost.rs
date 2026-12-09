@@ -66,10 +66,11 @@ impl Game {
                 || (ability.cost.sacrifice && CharacteristicWorld::sacrifice_prohibited(self, card))
                 || !self.activation_guard_available(ability.guard, card, actor)
                 || !Self::object_activation_available_with_kinds(
+                    self,
+                    card,
                     object,
                     self.counter_amounts(card),
                     self.current_kinds(card),
-                    || CharacteristicWorld::activation_keywords(self, card),
                     self.state.players[actor.index()].life,
                     &readiness,
                     usize::from(index),
@@ -265,10 +266,11 @@ impl Game {
                     || !recipient.grant_available(grantor, giver.card, index, None)
                     || !self.activation_guard_available(ability.guard, card, actor)
                     || !Self::object_activation_available_with_kinds(
+                        self,
+                        card,
                         &self.state.objects[card as usize],
                         self.counter_amounts(card),
                         self.current_kinds(card),
-                        || ability_world::CharacteristicWorld::activation_keywords(self, card),
                         self.state.players[actor.index()].life,
                         &readiness,
                         usize::from(index),
@@ -444,15 +446,11 @@ impl Game {
                     && CharacteristicWorld::sacrifice_prohibited(self, recipient.card))
                 || !self.activation_guard_available(ability.guard, recipient.card, actor)
                 || !Self::object_activation_available_with_kinds(
+                    self,
+                    recipient.card,
                     &self.state.objects[recipient.card as usize],
                     self.counter_amounts(recipient.card),
                     self.current_kinds(recipient.card),
-                    || {
-                        ability_world::CharacteristicWorld::activation_keywords(
-                            self,
-                            recipient.card,
-                        )
-                    },
                     self.state.players[actor.index()].life,
                     &readiness,
                     index,

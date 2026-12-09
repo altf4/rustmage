@@ -764,12 +764,12 @@ fn source_exile_payable<W: ability_world::CharacteristicWorld + ?Sized>(
     clippy::too_many_arguments,
     reason = "Actual and projected payment worlds supply independent readiness facts"
 )]
-fn source_obligations(
+fn source_obligations<W: CharacteristicWorld + ?Sized>(
+    world: &W,
     goal: &FundingGoal,
     object: Option<&Object>,
     amounts: CounterAmounts<'_>,
     kinds: u16,
-    keywords: impl FnOnce() -> Keywords,
     life: i128,
     exhaust_reuse_authorized: bool,
     independent_use: bool,
@@ -814,10 +814,11 @@ fn source_obligations(
             ready_object.used_abilities = 0;
         }
         Game::object_activation_available_with_kinds(
+            world,
+            source.card,
             &ready_object,
             amounts,
             kinds,
-            keywords,
             life,
             ability,
             if slot.is_some() { 0 } else { *index as usize },
@@ -1723,17 +1724,13 @@ impl<'g> FundingState<'g> {
                         || !self.sacrifice_prohibited(r.card)
                 })
             && source_obligations(
+                self,
                 goal,
                 source.map(|r| &r.object),
                 source.map_or(CounterAmounts::default(), |r| {
                     ability_world::CharacteristicWorld::counter_amounts(self, r.id)
                 }),
                 source.map_or(0, |r| self.kinds(r)),
-                || {
-                    source.map_or(Keywords::NONE, |r| {
-                        ability_world::CharacteristicWorld::activation_keywords(self, r.id)
-                    })
-                },
                 self.life,
                 self.exhaust_source_reuse_authorized,
                 self.source_use_independent,
@@ -2730,10 +2727,11 @@ impl<'g> FundingState<'g> {
                     .is_some_and(|a| a.used && (a.once_per_turn || readiness.has_use_limit()))
                     || !self.guard_available(ability.guard, entry.id, goal.actor)
                     || !Game::object_activation_available_with_kinds(
+                        self,
+                        entry.id,
                         &ready_object,
                         ability_world::CharacteristicWorld::counter_amounts(self, entry.id),
                         self.kinds(entry),
-                        || ability_world::CharacteristicWorld::activation_keywords(self, entry.id),
                         self.life,
                         &readiness,
                         if borrowed.is_some() {
@@ -5024,15 +5022,11 @@ impl<'g> FundingState<'g> {
                     })
                     || !self.guard_available(ability.guard, resource.id, goal.actor)
                     || !Game::object_activation_available_with_kinds(
+                        self,
+                        resource.id,
                         object,
                         ability_world::CharacteristicWorld::counter_amounts(self, resource.id),
                         self.kinds(resource),
-                        || {
-                            ability_world::CharacteristicWorld::activation_keywords(
-                                self,
-                                resource.id,
-                            )
-                        },
                         self.life,
                         &readiness,
                         if borrowed.is_some() {
@@ -5766,6 +5760,7 @@ impl Game {
             .and_then(|(r, _)| self.state.objects.get(r.card as usize));
         if !reserve_obligations(self, &goal, reserve, |card| self.keywords(card))
             || !source_obligations(
+                self,
                 &goal,
                 object,
                 goal.source
@@ -5776,14 +5771,6 @@ impl Game {
                 object.map_or(0, |o| {
                     self.object_kinds(goal.source.as_ref().unwrap().0.card, o)
                 }),
-                || {
-                    object.map_or(Keywords::NONE, |_| {
-                        ability_world::CharacteristicWorld::activation_keywords(
-                            self,
-                            goal.source.as_ref().unwrap().0.card,
-                        )
-                    })
-                },
                 self.state.players[goal.actor.index()].life,
                 self.exhaust_reuse_authorized_for_goal(&goal),
                 self.self_granted_goal(&goal),

@@ -106,10 +106,11 @@ impl Game {
             || (rules.cost.sacrifice
                 && ability_world::CharacteristicWorld::sacrifice_prohibited(self, id))
             || !Self::object_activation_available_with_kinds(
+                self,
+                id,
                 &self.state.objects[id as usize],
                 self.counter_amounts(id),
                 self.current_kinds(id),
-                || ability_world::CharacteristicWorld::activation_keywords(self, id),
                 self.state.players[actor.index()].life,
                 &readiness,
                 usize::from(template.ability),

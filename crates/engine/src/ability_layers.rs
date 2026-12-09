@@ -507,6 +507,8 @@ pub enum StaticAbilityFragment {
     ControlledPlaneswalkerAttackLimit,
     /// Only one creature may be declared attacking this source per combat.
     SourcePlaneswalkerAttackLimit,
+    /// Its controller may activate loyalty abilities of this permanent twice each turn.
+    SourceLoyaltyTwice,
     ControlledSubtypeKeywords {
         subtype: &'static str,
         keywords: Keywords,

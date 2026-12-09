@@ -1545,6 +1545,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         };
         let kinds = self.current_kinds(id);
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
+        let loyalty_usage = self.source_loyalty_usage(id);
         ObjectView {
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
                 self,
@@ -1598,9 +1599,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             dealt_combat_damage_this_incarnation: obj.dealt_combat_damage_this_incarnation,
             counters: self.counter_amounts(id).to_owned(),
             used_abilities: obj.used_abilities,
-            loyalty_activated_this_turn: obj.loyalty_usage.used(),
-            loyalty_uses_with_two_allowed: obj.loyalty_usage.uses_with_extra_permission(),
-            loyalty_twice_allowed_for: obj.loyalty_usage.twice_allowed_for(),
+            loyalty_activated_this_turn: loyalty_usage.used(),
+            loyalty_uses_with_two_allowed: loyalty_usage.uses_with_extra_permission(),
+            loyalty_twice_allowed_for: loyalty_usage.twice_allowed_for(),
             class_level: (obj.zone == Zone::Battlefield
                 && (obj.class_level > 1 || self.granted_subtypes(id).has(definition, "Class")))
             .then_some(obj.class_level),

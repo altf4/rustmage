@@ -500,10 +500,11 @@ impl Game {
                 None,
             )
             && Self::object_activation_available_with_kinds(
+                self,
+                card,
                 &self.state.objects[card as usize],
                 self.counter_amounts(card),
                 self.current_kinds(card),
-                || ability_world::CharacteristicWorld::activation_keywords(self, card),
                 self.state.players[actor.index()].life,
                 &readiness,
                 index,
@@ -514,11 +515,14 @@ impl Game {
 
     // Shared real/virtual readiness query: no allocation or speculative state clone.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn object_activation_available_with_kinds(
+    pub(super) fn object_activation_available_with_kinds<
+        W: ability_world::CharacteristicWorld + ?Sized,
+    >(
+        world: &W,
+        card: CardId,
         object: &Object,
         counters: CounterAmounts<'_>,
         kinds: u16,
-        keywords: impl FnOnce() -> Keywords,
         life: i128,
         ability: &ActivatedAbility,
         index: usize,
@@ -541,13 +545,13 @@ impl Game {
             && (object.tapped
                 || (kinds & 1 != 0
                     && object.summoning_sick
-                    && !keywords().contains(Keywords::HASTE)))
+                    && !world.activation_keywords(card).contains(Keywords::HASTE)))
         {
             return false;
         }
         if let Some(change) = ability.cost.loyalty
             && (!sorcery
-                || !object.loyalty_usage.can_activate(actor)
+                || !world.source_loyalty_usage(card).can_activate(actor)
                 || (change < 0 && object.counters.loyalty < u64::from(change.unsigned_abs())))
         {
             return false;

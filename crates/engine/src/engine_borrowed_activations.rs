@@ -993,10 +993,11 @@ impl Game {
                         || self.named_activation_prohibited(card)
                         || CharacteristicWorld::attached_nonmana_activation_prohibited(self, card)))
                 || !Self::object_activation_available_with_kinds(
+                    self,
+                    card,
                     &ready_object,
                     self.counter_amounts(card),
                     self.current_kinds(card),
-                    || CharacteristicWorld::activation_keywords(self, card),
                     self.state.players[actor.index()].life,
                     &readiness,
                     0,

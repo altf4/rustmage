@@ -885,6 +885,29 @@ pub(super) trait CharacteristicWorld {
             keywords
         }
     }
+    fn source_loyalty_usage(&self, id: CardId) -> LoyaltyUsage {
+        let object = self.object(id);
+        let mut usage = object.loyalty_usage;
+        if object.zone == Zone::Battlefield {
+            let twice = |fragment: &crate::cards::StaticAbilityFragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::SourceLoyaltyTwice
+                )
+            };
+            if self
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .any(|g| g.fragments.iter().any(twice))
+                && characteristic_query::CharacteristicQuery::in_world(self)
+                    .continuous_fragment_available(id, twice)
+            {
+                usage.enable_two(object.controller);
+            }
+        }
+        usage
+    }
     fn opposing_creature_hexproof_and_ward_disabled(&self, id: CardId, actor: Player) -> bool {
         let recipient = self.object(id);
         if recipient.zone != Zone::Battlefield || recipient.controller == actor {
