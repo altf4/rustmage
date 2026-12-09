@@ -488,6 +488,7 @@ impl Game {
         production: Mana,
         quality: Option<mana_lots::Quality>,
     ) {
+        self.record_permanent_activation(source);
         let replaced = receipt
             .replace_production(production)
             .capacity("mana representation exhausted");

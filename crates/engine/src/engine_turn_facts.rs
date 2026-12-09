@@ -10,6 +10,7 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) creature_card_arrivals: [u64; 2],
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
+    pub(super) permanent_put_into_graveyard: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -50,6 +51,7 @@ impl ZoneChangeTurnHistory {
 pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
     damage_sources: [Vec<ObjectRef>; 2],
+    activated_permanents: Vec<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -61,6 +63,7 @@ impl TurnEventHistory {
                 .iter()
                 .map(|rows| std::mem::size_of_val(rows.as_slice()))
                 .sum::<usize>()
+            + std::mem::size_of_val(self.activated_permanents.as_slice())
     }
 }
 
@@ -96,9 +99,11 @@ impl Game {
         let owner = card.owner;
         let creature_card =
             before.zone != Zone::Graveyard && card.is_card() && self.is_creature(id);
-        let artifact_permanent = before.zone == Zone::Battlefield && before.kinds & 16 != 0;
-        if creature_card || artifact_permanent {
+        let permanent = before.zone == Zone::Battlefield;
+        let artifact_permanent = permanent && before.kinds & 16 != 0;
+        if creature_card || permanent {
             let history = &mut self.turn_event_history_mut().zone_changes;
+            history.permanent_put_into_graveyard |= permanent;
             if creature_card {
                 history.record_creature_card_arrival(owner);
             }
@@ -106,6 +111,31 @@ impl Game {
                 history.record_artifact_permanent_arrival();
             }
         }
+    }
+
+    pub(super) fn record_permanent_activation(&mut self, object: ObjectRef) {
+        if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+            return;
+        }
+        let position = self
+            .state
+            .turn_event_history
+            .as_ref()
+            .map_or(Err(0), |history| {
+                history.activated_permanents.binary_search(&object)
+            });
+        if let Err(position) = position {
+            self.turn_event_history_mut()
+                .activated_permanents
+                .insert(position, object);
+        }
+    }
+
+    pub(super) fn permanent_activated_this_turn(&self, object: ObjectRef) -> bool {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .is_some_and(|history| history.activated_permanents.binary_search(&object).is_ok())
     }
 
     pub(super) fn record_damage_source_this_turn(&mut self, source: DamageSource) {

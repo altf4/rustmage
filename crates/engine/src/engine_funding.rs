@@ -3178,6 +3178,8 @@ impl<'g> FundingState<'g> {
                     let controller = object.controller;
                     let kinds = CharacteristicWorld::kinds(self, id);
                     self.permanent_left_battlefield[controller.index()] = true;
+                    self.zone_change_turn_history.permanent_put_into_graveyard |=
+                        destination == Zone::Graveyard;
                     self.void_active_this_turn |= kinds & 2 == 0;
                     if destination == Zone::Graveyard && kinds & 1 != 0 {
                         self.creatures_died = self

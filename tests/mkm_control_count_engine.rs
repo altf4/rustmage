@@ -109,3 +109,89 @@ fn give_away_two_permanents_together_and_draw_only_for_live_exact_gains() {
             .all(|trigger| trigger.controller == player)
     );
 }
+
+#[test]
+fn exact_activation_history_includes_mana_and_excludes_reentry() {
+    const ACTIVATE: ActivatedAbility = ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        cycling: false,
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost::ZERO,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        sorcery: false,
+        once_per_turn: false,
+    };
+    const WALKER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[
+            ACTIVATE,
+            ActivatedAbility {
+                program: &[Instruction::AddMana(ManaProduction::Fixed([
+                    0, 0, 0, 0, 0, 1,
+                ]))],
+                ..ACTIVATE
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _fixtures = fixture_rules::activate(&[(
+        Card::from_name("Ajani, Caller of the Pride").unwrap(),
+        &WALKER,
+    )]);
+    let p = Player::P0;
+    for use_mana_ability in [false, true] {
+        let mut game = scenario(p);
+        let walker = put(
+            &mut game,
+            p,
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 4);
+        let original = game.object_ref(walker);
+        assert!(!game.permanent_activated_this_turn(original));
+        choose(&mut game, |action| match action {
+            Action::ActivateMana {
+                card, ability: 1, ..
+            } => use_mana_ability && *card == walker,
+            Action::Activate {
+                card, ability: 0, ..
+            } => !use_mana_ability && *card == walker,
+            _ => false,
+        });
+        settle(&mut game);
+        assert!(game.permanent_activated_this_turn(original));
+        game.move_object(walker, Zone::Hand);
+        game.move_object(walker, Zone::Battlefield);
+        assert!(!game.permanent_activated_this_turn(game.object_ref(walker)));
+    }
+}
+
+#[test]
+fn permanent_graveyard_turn_history_survives_moving_the_card_again() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let watcher = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let land = put(&mut game, p.other(), "Forest", Zone::Battlefield);
+    let exiled = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let discarded = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let check = |game: &Game| {
+        game.step_guard(
+            StepGuard::PermanentPutIntoGraveyardThisTurn,
+            p,
+            game.object_ref(watcher),
+            false,
+        )
+    };
+    game.move_object(discarded, Zone::Graveyard);
+    game.move_object(exiled, Zone::Exile);
+    assert!(!check(&game));
+    let before = game.snapshot();
+    game.move_object(land, Zone::Graveyard);
+    game.move_object(land, Zone::Exile);
+    assert!(check(&game));
+    game.restore(&before).unwrap();
+    assert!(!check(&game));
+}

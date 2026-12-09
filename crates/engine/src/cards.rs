@@ -554,6 +554,8 @@ pub enum TargetPredicate {
     Attacking,
     /// This exact permanent was declared as an attacker earlier this turn.
     AttackedThisTurn,
+    /// This exact permanent was the source of a committed activated ability this turn.
+    ActivatedThisTurn,
     Nonattacking,
     /// The sole creature currently attacking, irrespective of its defender.
     AttackingAlone,
@@ -7959,6 +7961,7 @@ pub enum StepGuard {
     /// At trigger time, another controlled creature has a permanent of this subtype attached.
     OtherControlledCreatureWithAttachedSubtype(&'static str),
     PermanentLeftBattlefieldThisTurn,
+    PermanentPutIntoGraveyardThisTurn,
     /// A permanent actually moved from the battlefield to this player's hand.
     PermanentReturnedToYourHandThisTurn,
     /// Either player warped a spell or a nonland permanent left this turn.

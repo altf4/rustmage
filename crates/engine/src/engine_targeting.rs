@@ -2803,6 +2803,10 @@ impl Game {
                         world.kinds(id) & 1 != 0 && world.has_modification(id)
                     }
                     TargetPredicate::Attacking => world.attacking(id),
+                    TargetPredicate::ActivatedThisTurn => {
+                        object.zone == Zone::Battlefield
+                            && self.permanent_activated_this_turn(world.reference(id))
+                    }
                     TargetPredicate::AttackedThisTurn => {
                         self.state.attacked_this_turn.contains(&self.object_ref(id))
                     }

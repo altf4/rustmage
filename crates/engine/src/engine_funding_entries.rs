@@ -532,6 +532,9 @@ impl FundingState<'_> {
             StepGuard::NoExtraTurnBegunThisGame => !state.has_begun_extra_turn_this_game,
             StepGuard::SecondMainPhase => self.game.second_main_phase(),
             StepGuard::SourceSneakedThisTurn => self.game.source_sneaked_this_turn(source),
+            StepGuard::PermanentPutIntoGraveyardThisTurn => {
+                self.zone_change_turn_history.permanent_put_into_graveyard
+            }
             StepGuard::PermanentLeftBattlefieldThisTurn => {
                 self.permanent_left_battlefield[player.index()]
             }
@@ -1797,6 +1800,8 @@ impl FundingState<'_> {
             }
             if m.before.zone == Zone::Battlefield && m.destination != Zone::Battlefield {
                 next.permanent_left_battlefield[m.before.controller.index()] = true;
+                next.zone_change_turn_history.permanent_put_into_graveyard |=
+                    m.destination == Zone::Graveyard;
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
             }
             let mut entering_meld = m.meld.as_deref().copied();
