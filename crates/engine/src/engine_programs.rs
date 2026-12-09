@@ -7095,8 +7095,17 @@ impl Game {
                     };
                     return;
                 }
-                Instruction::MayPayEventPlayerLife { amount, skip } => {
-                    if let Some(payer) = item.event_player
+                Instruction::MayPayEventPlayerLife { amount, skip }
+                | Instruction::MayPayDamageDealerLife { amount, skip } => {
+                    let payer = if matches!(instruction, Instruction::MayPayDamageDealerLife { .. })
+                    {
+                        let payer = self.event_object_controller(&item);
+                        self.state.resolving.as_mut().unwrap().item.event_player = payer;
+                        payer
+                    } else {
+                        item.event_player
+                    };
+                    if let Some(payer) = payer
                         && self.start_optional_resolution_life(payer, i128::from(amount), skip)
                     {
                         return;

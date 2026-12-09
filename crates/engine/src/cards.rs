@@ -4976,6 +4976,12 @@ pub enum Instruction {
         amount: u16,
         skip: usize,
     },
+    /// Offer the damage dealer's current or last-known controller a life payment.
+    /// EventPlayer names that payer for the subsequent instructions.
+    MayPayDamageDealerLife {
+        amount: u16,
+        skip: usize,
+    },
     /// Offer and collect life from the player captured by the triggering event.
     MayPayEventPlayerLife {
         amount: u16,

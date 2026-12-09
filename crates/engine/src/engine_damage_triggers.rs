@@ -984,6 +984,19 @@ impl Game {
                 subtype_lki: None,
             });
         }
+        if let Some((dealer, controller)) = event.dealer.zip(dealer_controller)
+            && program.iter().any(|instruction| {
+                matches!(instruction, Instruction::MayPayDamageDealerLife { .. })
+            })
+        {
+            packet.set_event_object(EventObjectView {
+                object: dealer,
+                facts: EventObjectFacts::Controller(controller),
+                semantic_objects: None,
+                conniver_creature: None,
+                subtype_lki: None,
+            });
+        }
         if retain_event_player {
             packet.event_player = dealer_controller;
         }
