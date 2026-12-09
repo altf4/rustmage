@@ -65,6 +65,30 @@ const LOOK_FOR_LEGEND: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const EXCESS_LOOK: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[
+            Instruction::DamageForExcess(AmountValue::Fixed(5)),
+            Instruction::RememberExcessDamage,
+            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 0,
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: true,
+                    reveal: false,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+                look: LibraryLook::Amount(AmountValue::RememberedCount),
+                destination: LibraryPickDestination::ExilePlayThisTurn,
+                public: false,
+                maximum_mana_value: None,
+            }),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
 
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap()
@@ -169,6 +193,51 @@ fn qualified_search_reveals_before_lands_enter_tapped_or_creatures_go_to_hand() 
 fn select(game: &mut Game, card: CardId) {
     act(game, Action::SelectLibrary { card });
     act(game, Action::FinishLibrarySelection);
+}
+
+#[test]
+fn actual_excess_sizes_the_private_look_and_the_chosen_land_can_be_played() {
+    let _rules = fixture_rules::activate(&[(named("Shock"), &EXCESS_LOOK)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let creature = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    game.state.objects[creature as usize].damage = 1;
+    let [outside, other, land, top] = ["Plains", "Island", "Forest", "Mountain"]
+        .map(|name| put(&mut game, p, name, Zone::Library));
+    let unrelated_land = put(&mut game, p, "Forest", Zone::Exile);
+    let spell = put(&mut game, p, "Shock", Zone::Hand);
+    let mut shielded = game.clone();
+    shielded.add_counter(creature, CounterKind::Shield, 1);
+    cast(&mut shielded, spell, Some(Target::Card(creature)));
+    settle(&mut shielded);
+    assert_eq!(shielded.top_library_card(p), Some(top));
+    assert!(shielded.on_battlefield(creature));
+    assert!(shielded.observe(p).library_selection.is_none());
+
+    cast(&mut game, spell, Some(Target::Card(creature)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let look = game.observe(p).library_selection.unwrap();
+    assert_eq!(
+        look.remaining
+            .iter()
+            .map(|card| card.id)
+            .collect::<Vec<_>>(),
+        [top, land, other]
+    );
+    assert!(game.observe(p.other()).library_selection.is_none());
+    reject(&mut game, Action::SelectLibrary { card: outside });
+    select(&mut game, land);
+    assert_remainder(&game, p, vec![other, top], outside);
+    reject(
+        &mut game,
+        Action::PlayLand {
+            card: unrelated_land,
+        },
+    );
+    act(&mut game, Action::PlayLand { card: land });
+    assert!(game.on_battlefield(land));
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
 }
 
 #[test]

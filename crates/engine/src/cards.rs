@@ -1385,6 +1385,8 @@ pub struct LibrarySelectionSpec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibraryPickDestination {
     ExileCastThisTurn,
+    /// Exile face up with ordinary spell and land play permission this turn.
+    ExilePlayThisTurn,
     /// Exile face up with a free cast permission, subject to ordinary timing this turn.
     ExileCastFreeThisTurn,
     /// Exile the selected physical card face up and mark the actual exile plotted.
@@ -3889,6 +3891,8 @@ pub enum Instruction {
         other: i32,
     },
     DamageForExcess(AmountValue),
+    /// Save the preceding actual excess damage as the remembered resolution count.
+    RememberExcessDamage,
     /// Consume actual excess damage from the preceding instruction.
     GainExcessDamageLife,
     AddExcessDamageMana(ChoiceColor),

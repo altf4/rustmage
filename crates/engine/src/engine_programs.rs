@@ -9498,6 +9498,10 @@ impl Game {
                     self.damage_by_group(&item, first, other)
                 }
                 Instruction::DamageForExcess(amount) => self.damage_for_excess(&item, amount),
+                Instruction::RememberExcessDamage => {
+                    let excess = self.take_tracked_excess_damage();
+                    self.state.resolving.as_mut().unwrap().moved_count = Some(excess);
+                }
                 Instruction::GainExcessDamageLife => {
                     let amount = self.take_tracked_excess_damage();
                     self.gain_life(item.controller, i128::from(amount));

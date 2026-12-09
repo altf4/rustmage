@@ -1102,6 +1102,7 @@ impl Game {
             LibraryPickDestination::Exile
             | LibraryPickDestination::ExilePlotted
             | LibraryPickDestination::ExileCastThisTurn
+            | LibraryPickDestination::ExilePlayThisTurn
             | LibraryPickDestination::ExileCastFreeThisTurn
             | LibraryPickDestination::ExileFaceDownPlay { .. } => {
                 self.move_objects_raw(&ids, Zone::Exile)
@@ -1116,16 +1117,21 @@ impl Game {
             self.state.resolving.as_mut().unwrap().moved_count =
                 Some(u64::try_from(count).capacity("selected hand count exhausted"));
         }
-        if f.destination == LibraryPickDestination::ExileCastThisTurn {
+        if matches!(
+            f.destination,
+            LibraryPickDestination::ExileCastThisTurn | LibraryPickDestination::ExilePlayThisTurn
+        ) {
             for event in &events {
                 if event.moved && event.destination == Zone::Exile {
                     self.grant_exile_play_permission(owner, event.after, false);
-                    self.state
-                        .exile_permissions
-                        .iter_mut()
-                        .find(|p| p.object == event.after && p.player == owner && !p.cast_only)
-                        .unwrap()
-                        .cast_only = true;
+                    if f.destination == LibraryPickDestination::ExileCastThisTurn {
+                        self.state
+                            .exile_permissions
+                            .iter_mut()
+                            .find(|p| p.object == event.after && p.player == owner && !p.cast_only)
+                            .unwrap()
+                            .cast_only = true;
+                    }
                 }
             }
         }
@@ -1605,6 +1611,7 @@ impl Game {
                 LibraryPickDestination::Exile => "exile",
                 LibraryPickDestination::ExilePlotted => "exile_plotted",
                 LibraryPickDestination::ExileCastThisTurn => "exile_cast_this_turn",
+                LibraryPickDestination::ExilePlayThisTurn => "exile_play_this_turn",
                 LibraryPickDestination::ExileCastFreeThisTurn => "exile_cast_free_this_turn",
                 LibraryPickDestination::ExileFaceDownPlay { .. } => "exile_face_down_play",
             },
