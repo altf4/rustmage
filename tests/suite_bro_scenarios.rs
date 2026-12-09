@@ -19,6 +19,7 @@ mod bro_exile_play_history_engine;
 mod bro_exiled_piles_engine;
 mod bro_granted_returns_engine;
 mod bro_graveyard_activation_engine;
+mod bro_hand_graveyard_exile_engine;
 mod bro_library_engine;
 mod bro_loyalty_allowance_engine;
 mod bro_mana_damage_engine;
