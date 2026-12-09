@@ -1717,11 +1717,13 @@ impl Game {
                     a.item.sacrificed_toughness = Some(Box::new(self.stats(object.card).toughness));
                 }
                 if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|i| {
-                        matches!(
-                            i,
-                            Instruction::DrawScaled(_, AmountValue::SacrificeCostPower)
-                        )
+                    program.iter().any(|instruction| match instruction {
+                        Instruction::DamageScaled(amount)
+                        | Instruction::DamagePlayersScaled(_, amount)
+                        | Instruction::DrawScaled(_, amount) => {
+                            amount.any_leaf(|leaf| leaf == AmountValue::SacrificeCostPower)
+                        }
+                        _ => false,
                     })
                 }) {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));

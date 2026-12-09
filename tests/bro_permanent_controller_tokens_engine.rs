@@ -98,8 +98,13 @@ fn life_and_damage_follow_the_departed_creatures_last_controller() {
         Instruction::Exile,
         Instruction::DamagePlayersScaled(PLAYER, POWER),
     ]);
+    const NESTED: CardRules = removal(&[
+        Instruction::Exile,
+        Instruction::GainLifeScaled(PLAYER, AmountValue::Sum(&[AmountValue::Fixed(1), POWER])),
+    ]);
     let p = Player::P1;
     for (rules, expected) in [
+        (&NESTED, 23),
         (&GAIN, 23),
         (&GAIN_POWER, 22),
         (&LOSS, 17),
@@ -117,5 +122,73 @@ fn life_and_damage_follow_the_departed_creatures_last_controller() {
         assert_eq!(g.object_view(target).zone, Zone::Exile);
         assert_eq!(g.state.players[p.index()].life, 20);
         assert_eq!(g.state.players[p.other().index()].life, expected);
+    }
+}
+
+#[test]
+fn additional_sacrifice_freezes_power_for_target_and_player_damage() {
+    use rustmage_core::cards::authored::CardExtras;
+    const COST: AdditionalCost = AdditionalCost {
+        kind: EffectChoiceKind::Sacrifice,
+        filter: SacrificeFilter {
+            keywords: Keywords::NONE,
+            source_only: false,
+            kinds: 1,
+            nonland: false,
+            other: false,
+            tokens: None,
+            artifact_enchantment_or_token: false,
+            subtype: None,
+        },
+    };
+    const NESTED: AmountValue =
+        AmountValue::Sum(&[AmountValue::Fixed(1), AmountValue::SacrificeCostPower]);
+    const TARGETED: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            &[Instruction::DamageScaled(NESTED)],
+        ),
+        extras: &CardExtras {
+            additional_cost: Some(COST),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const PLAYERS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DamagePlayersScaled(
+                PlayerSet::Opponent,
+                NESTED,
+            )],
+        ),
+        ..TARGETED
+    };
+    for targeted in [false, true] {
+        let _scope = fixture_rules::activate(&[(
+            Card::LightningBolt,
+            if targeted { &TARGETED } else { &PLAYERS },
+        )]);
+        let p = Player::P0;
+        let mut g = scenario(p);
+        let cost = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        g.state.objects[cost as usize].growth.power = 3;
+        let spell = spawn(&mut g, p, Card::LightningBolt, Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card: spell });
+        if targeted {
+            act(
+                &mut g,
+                Action::ChooseTarget {
+                    target: Target::Player(p.other()),
+                },
+            );
+        }
+        let object = g.object_ref(cost);
+        act(&mut g, Action::ChooseAdditionalCost { object });
+        pay(&mut g);
+        assert_eq!(g.object_view(cost).zone, Zone::Graveyard);
+        g.move_object(cost, Zone::Battlefield);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.other().index()].life, 14);
     }
 }

@@ -4575,22 +4575,18 @@ impl Game {
         }
         assert!(self.state.resolving.is_none());
         let reads_target_power = program.iter().any(|instruction| {
-            matches!(
-                instruction,
-                Instruction::AmassGoblinsScaled {
-                    amount: AmountValue::TargetCreaturePower,
-                    ..
-                } | Instruction::DamageByTargetPower { .. }
-                    | Instruction::GainLifeScaled(_, AmountValue::TargetCreaturePower)
-                    | Instruction::DamagePlayersScaled(_, AmountValue::TargetCreaturePower)
-                    | Instruction::LoseLifeScaled(_, AmountValue::TargetCreaturePower)
-                    | Instruction::IfAmountAtLeast {
-                        value: AmountValue::TargetCreaturePower,
-                        ..
-                    }
-            ) || instruction.reads_token_entry_counter_amount(|amount| {
-                amount == AmountValue::TargetCreaturePower
-            })
+            let target_power = |amount| amount == AmountValue::TargetCreaturePower;
+            match instruction {
+                Instruction::DamageByTargetPower { .. } => true,
+                Instruction::AmassGoblinsScaled { amount, .. }
+                | Instruction::GainLifeScaled(_, amount)
+                | Instruction::DamagePlayersScaled(_, amount)
+                | Instruction::LoseLifeScaled(_, amount)
+                | Instruction::IfAmountAtLeast { value: amount, .. } => {
+                    amount.any_leaf(target_power)
+                }
+                _ => instruction.reads_token_entry_counter_amount(target_power),
+            }
         });
         let reads_target_attacking = program.iter().any(|instruction| {
             matches!(instruction, Instruction::DrawTargetControllerIfNotAttacking)
