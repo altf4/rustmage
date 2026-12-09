@@ -61,6 +61,7 @@ impl Game {
             MilledFilter::Any => true,
             MilledFilter::Permanent => kinds & crate::cards::PERMANENT_KINDS != 0,
             MilledFilter::Kinds(mask) => kinds & u16::from(mask) != 0,
+            MilledFilter::WideKinds(mask) => kinds & mask != 0,
             MilledFilter::KindsOrSubtype {
                 kinds: mask,
                 subtype,

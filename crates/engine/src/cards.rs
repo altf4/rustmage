@@ -2242,6 +2242,8 @@ pub enum MilledFilter {
     Any,
     Permanent,
     Kinds(u8),
+    /// Match any kind in a mask that can include Battles.
+    WideKinds(u16),
     KindsOrSubtype { kinds: u8, subtype: &'static str },
     KindsOrLegendary(u16),
     Adventure,
