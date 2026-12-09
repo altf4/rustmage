@@ -243,6 +243,9 @@ fn honor_guard_wards_opposing_spells() {
     g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
     cast(&mut g, burn, Some(Target::Card(guard)));
     assert_eq!(g.state.stack.len(), 2);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::DeclineResolutionMana);
     settle(&mut g);
     assert_eq!(g.object_view(guard).zone, Zone::Battlefield);
     assert_eq!(g.object_view(guard).damage, 0);
