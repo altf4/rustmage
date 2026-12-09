@@ -4,7 +4,7 @@
   "oracle_id": "bf037457-82e3-45fd-bc17-5bc25e66c15e",
   "facts_sha256": "7b7fd208dccb30cc38ca11345f0be8f48df1d28a5b00ff3fcc7a77e3c5ac774d",
   "physical_metadata_sha256": "3bd311f5c80dc60a681b146bddf7c067258b0116de5c49086a99cd9ad045fef8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FallajiArchaeologist.java",
   "java_sha256": "90bded95c3b27601a85e1b5ec162a2db5660b4240e522d8754d796111452f81f",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/48/fallaji-archaeologist",
     "card_api": "https://api.scryfall.com/cards/b0eab397-25a6-4377-8e12-e8acef9675cf",
     "type_line": "Creature — Human Scout"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_choices.rs"
 }

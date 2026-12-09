@@ -120,7 +120,12 @@ fn wake_exiles_both_graves_itself_and_closes_noncreature_casts() {
     let spell = put(&mut g, p, "Shock", Zone::Hand);
     reject(&mut g, Action::AnnounceCast { card: spell });
     g.finish_cleanup();
-    act(&mut g, Action::AnnounceCast { card: spell });
+    assert!(!g.observe(p).noncreature_casting_prohibited);
+    g.state.active = p;
+    g.state.priority = p;
+    g.state.step = Step::Main1;
+    g.state.players[p.index()].mana[3] = 1;
+    cast(&mut g, spell, Some(Target::Player(p.other())));
 }
 #[test]
 fn plains_count_limits_exile_and_recommission_checks_entering_type() {
