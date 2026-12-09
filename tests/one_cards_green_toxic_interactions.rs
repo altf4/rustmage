@@ -108,10 +108,16 @@ fn one_green_toxic_interaction_assault_grows_own_creatures_and_poisons_each_bloc
             choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
         }
     }
+    let exact_blocker = game.object_ref(blockers[0]);
+    game.record_control(exact_blocker, p, None);
+    assert_eq!(game.object_view(blockers[0]).controller, p);
     game.move_object(blockers[0], Zone::Hand);
+    game.move_object(blockers[0], Zone::Battlefield);
+    assert_ne!(game.object_ref(blockers[0]), exact_blocker);
+    assert_eq!(game.object_view(blockers[0]).controller, p.other());
     settle(&mut game);
-    assert_eq!(poison(&game, p.other()), 2);
-    assert_eq!(poison(&game, p), 0);
+    assert_eq!(poison(&game, p), 1);
+    assert_eq!(poison(&game, p.other()), 1);
 }
 
 #[test]

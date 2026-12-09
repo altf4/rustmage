@@ -22,9 +22,18 @@ const ASSAULT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddPoison(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::AddPoison(PlayerSet::EventObjectController, 1)],
     }],
     ..CardRules::EMPTY
+};
+
+const BLOCKING_PLAYER: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Reflexive,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddPoison(PlayerSet::EventPlayer, 1)],
+    }],
+    ..ASSAULT
 };
 
 const COPY: CardRules = CardRules {
@@ -155,6 +164,10 @@ fn original_and_copied_spells_each_trigger_for_both_declared_blockers() {
                                 && item.event_player == Some(defender)
                                 && item.controller == player
                                 && item.targets.is_empty()
+                                && item.event_object.as_ref().is_some_and(|event| {
+                                    event.object == object
+                                        && matches!(event.facts, EventObjectFacts::Controller(controller) if controller == defender)
+                                })
                         })
                         .count(),
                     2
@@ -163,9 +176,18 @@ fn original_and_copied_spells_each_trigger_for_both_declared_blockers() {
             branch.move_object(blocker_a, Zone::Exile);
             branch.record_control(originals[1], player, None);
             assert_eq!(branch.object_view(blocker_b).controller, player);
+
+            let mut phased = branch.clone();
+            phased.phase_out_batch(&[blocker_b]);
+            assert_eq!(phased.object_view(blocker_b).zone, Zone::PhasedOut);
+            assert_eq!(phased.object_ref(blocker_b), originals[1]);
+            settle(&mut phased);
+            assert_eq!(poison(&phased, defender), 2);
+            assert_eq!(poison(&phased, player), 2);
+
             settle(branch);
-            assert_eq!(poison(branch, defender), 4);
-            assert_eq!(poison(branch, player), 0);
+            assert_eq!(poison(branch, defender), 2);
+            assert_eq!(poison(branch, player), 2);
         }
         assert_eq!(game.snapshot(), raw.snapshot());
         game.restore(&checkpoint).unwrap();
@@ -179,7 +201,7 @@ fn original_and_copied_spells_each_trigger_for_both_declared_blockers() {
 
 #[test]
 fn multiple_block_pairs_share_a_trigger_but_a_later_declaration_is_a_new_event() {
-    let _rules = fixture_rules::activate(&[(Card::Divination, &ASSAULT)]);
+    let _rules = fixture_rules::activate(&[(Card::Divination, &BLOCKING_PLAYER)]);
     let player = Player::P0;
     let defender = player.other();
     let mut game = scenario(player);
@@ -211,6 +233,10 @@ fn multiple_block_pairs_share_a_trigger_but_a_later_declaration_is_a_new_event()
     game.state.selected_blocks.push((blocker, a));
     game.finish_block_declaration(defender);
     game.prepare_triggers();
+    let exact_blocker = game.object_ref(blocker);
+    game.record_control(exact_blocker, player, None);
+    assert_eq!(game.object_view(blocker).controller, player);
     settle(&mut game);
     assert_eq!(poison(&game, defender), 2);
+    assert_eq!(poison(&game, player), 0);
 }

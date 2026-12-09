@@ -1090,11 +1090,13 @@ impl Game {
             .state
             .objects
             .get(event.object.card as usize)
-            .filter(|object| {
-                matches!(object.zone, Zone::Battlefield | Zone::Stack)
-                    && object.generation == event.object.generation
+            .filter(|object| object.generation == event.object.generation)
+            .and_then(|object| match object.zone {
+                Zone::Battlefield | Zone::Stack => Some(object.controller),
+                Zone::PhasedOut => object.phased_out_under,
+                _ => None,
             });
-        Some(current.map_or(saved, |object| object.controller))
+        Some(current.unwrap_or(saved))
     }
     pub(super) fn damage_to_event_object(&mut self, item: &SpellView, amount: i32) {
         let Some(event) = item.event_object.as_ref() else {

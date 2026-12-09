@@ -237,7 +237,7 @@ fn one_green_library_engines_nissa_compleated_and_horror_samples_live_or_last_lo
         act(
             &mut game,
             Action::PayCosts {
-                payment: [0, 0, 0, 0, 4 - u32::from(life / 2), 3],
+                payment: [0, 0, 0, 0, 4 - life / 2, 3],
             },
         );
         settle(&mut game);

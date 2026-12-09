@@ -1,4 +1,4 @@
-//! Owned turn-duration delayed triggers; sources and recipients never rebind.
+//! Owned turn-duration delayed triggers with exact event subjects.
 use super::*;
 use crate::cards::TurnCallbackEvent;
 
@@ -72,7 +72,7 @@ impl Game {
             return;
         }
         // A creature can be assigned to more than one attacker in the same
-        // declaration. Its controller is captured once before any triggers resolve.
+        // declaration. Record one event for that exact blocker.
         for (index, &id) in declared.iter().enumerate() {
             if declared[..index].contains(&id) {
                 continue;
@@ -225,13 +225,24 @@ impl Game {
             if !matches(row) {
                 return true;
             }
-            ready.push(row.item.clone());
+            ready.push((row.event, row.item.clone()));
             !row.once
         });
-        for mut item in ready {
+        for (event, mut item) in ready {
             item.id = self.next_stack_id();
             item.entering_object = object;
             item.event_player = event_player.or(item.event_player);
+            if event == TurnCallbackEvent::AnyCreatureBlocks
+                && let (Some(object), Some(controller)) = (object, event_player)
+            {
+                item.set_event_object(EventObjectView {
+                    object,
+                    facts: EventObjectFacts::Controller(controller),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+            }
             self.state.pending_triggers.push(item);
         }
     }
