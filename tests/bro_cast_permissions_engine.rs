@@ -270,3 +270,46 @@ fn the_sacrificed_artifacts_legendary_status_is_paid_once_and_copied_with_the_sp
         );
     }
 }
+
+#[test]
+fn unconditional_counter_to_exile_requires_success_and_grants_no_play_permission() {
+    const COUNTER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            &[Instruction::CounterExile],
+        ),
+        ..CardRules::EMPTY
+    };
+    let fork = Card::from_name("Shock").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::LightningBolt, &COUNTER), (fork, &COPY_PAID)]);
+    let p = Player::P0;
+    for (name, copied, zone) in [
+        ("Grizzly Bears", false, Zone::Exile),
+        ("Sphinx of the Final Word", false, Zone::Battlefield),
+        ("Grizzly Bears", true, Zone::Battlefield),
+    ] {
+        let mut g = scenario(p);
+        let original = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, original, None);
+        let target = if copied {
+            let copier = spawn(&mut g, p, fork, Zone::Hand);
+            cast(&mut g, copier, Some(Target::Spell(original)));
+            act(&mut g, Action::Pass);
+            act(&mut g, Action::Pass);
+            let spell = g.state.stack.last().unwrap();
+            assert!(spell.is_copy);
+            spell.source.unwrap().object
+        } else {
+            g.object_ref(original)
+        };
+        let spell = spawn(&mut g, p, Card::LightningBolt, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Spell(target.card)));
+        settle(&mut g);
+        assert_eq!(g.object_view(original).zone, zone);
+        if copied {
+            assert_eq!(g.object_view(target.card).zone, Zone::Outside);
+        }
+        assert!(g.state.exile_permissions.is_empty());
+        assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
+    }
+}

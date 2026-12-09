@@ -6244,6 +6244,8 @@ pub enum Instruction {
         toughness: i32,
     },
     Counter,
+    /// Counter the target. A successfully countered spell goes to exile.
+    CounterExile,
     /// Counter; a successfully exiled permanent card gains a lasting free cast.
     CounterPermanentExileCast,
     CounterAbilityAndRemoveSourceAbilities,

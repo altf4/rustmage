@@ -15552,10 +15552,11 @@ impl Game {
                 Instruction::RemoveAbilitiesThenDestroyCreaturesManaAtMost(amount) => {
                     self.remove_abilities_then_destroy_creatures_mana_at_most(&item, amount);
                 }
-                Instruction::Counter => {
+                Instruction::Counter | Instruction::CounterExile => {
+                    let exile = matches!(instruction, Instruction::CounterExile);
                     for bound in &item.targets {
                         if let Some(id) = self.bound_stack_item(bound).map(|s| s.id) {
-                            self.counter_stack_item(id, false);
+                            self.counter_stack_item(id, exile);
                         }
                     }
                 }
