@@ -4,7 +4,7 @@
   "oracle_id": "634b46a6-ec8b-41f0-8eb6-1e9144035847",
   "facts_sha256": "02c09828ebc8077a606871a0ec0cfb3d491ed2357e6db429a66fbeb36d1f3d8a",
   "physical_metadata_sha256": "3bb8e0f4849501cbd2be390d970b5736a18c632955bbbfb9f587d1a9c0948186",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VisionsOfPhyrexia.java",
   "java_sha256": "f87a6c999d22209cec3a673844f26541706f15c3e4d70418cb68f3e149ceb3ed",
@@ -108,5 +108,6 @@
     "uri": "https://scryfall.com/card/bro/156/visions-of-phyrexia",
     "card_api": "https://api.scryfall.com/cards/e922ef35-b62a-4cf8-9282-319f6de150b0",
     "type_line": "Enchantment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

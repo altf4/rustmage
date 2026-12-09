@@ -4,7 +4,7 @@
   "oracle_id": "2497926c-b253-4400-b540-776ee2cd807c",
   "facts_sha256": "f915b83abb170fd50736360588cfcfc0ccd82be4f13f0912d94319e142db2160",
   "physical_metadata_sha256": "d43e7652787cb9deb6a128ef0ed721a36f33fc03960d91a43680ea5e2f449eaf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GixianInfiltrator.java",
   "java_sha256": "020c0464aa373eaae3c91972bdf092b9bfb85238d339819f8949d8af7b1996f3",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/98/gixian-infiltrator",
     "card_api": "https://api.scryfall.com/cards/c94a3317-7d1f-4f29-8353-180f1ab48d18",
     "type_line": "Creature — Phyrexian Human"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

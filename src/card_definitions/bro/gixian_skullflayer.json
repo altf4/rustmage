@@ -4,7 +4,7 @@
   "oracle_id": "0b2a59a3-cf87-48fe-99e2-4c2063119b55",
   "facts_sha256": "c4ff7b0804d2b11eaf94d822cc2b874d2cde9e2881f3637a542a64a09c43a52f",
   "physical_metadata_sha256": "1ba3d141f8903262223afd52c56ec7a4c4d82bfd459b5caa27536e2fe8d56b86",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GixianSkullflayer.java",
   "java_sha256": "03df0478b5ebcd0f0473619fafc8a42b76d393d00874a353f0f6221563909802",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/100/gixian-skullflayer",
     "card_api": "https://api.scryfall.com/cards/ebdcf02b-1876-44d7-8a22-679ea1272856",
     "type_line": "Creature — Phyrexian Human Assassin"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

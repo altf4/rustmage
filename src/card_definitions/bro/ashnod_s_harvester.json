@@ -4,7 +4,7 @@
   "oracle_id": "9ea87566-43da-4ebd-a904-ae8b8830c3a2",
   "facts_sha256": "abb8b8c783705b3f017e44c677c26c41f0958cb676bb09a775bb30a896e19060",
   "physical_metadata_sha256": "31ad0eea224b1c5db1abdc47268fd57b2fa9069864c664675b29545bd5900f82",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AshnodsHarvester.java",
   "java_sha256": "aa19453f230bc978a438ead91a684d6187631fb451e5b90ec8227a900ee29549",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/117/ashnods-harvester",
     "card_api": "https://api.scryfall.com/cards/58baa977-16c1-4983-8343-dbd65e98ddb7",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

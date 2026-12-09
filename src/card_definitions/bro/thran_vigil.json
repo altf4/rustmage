@@ -4,7 +4,7 @@
   "oracle_id": "01c179aa-533e-47e1-b6e5-c35587a39680",
   "facts_sha256": "87114d9cd68ed1865d75159c069fb2456a6855ec6b8a9b1a1a0bbd9e7151d398",
   "physical_metadata_sha256": "ddc0e936046e229860f909639dd1046c95497ab4fff3e43c7519a56f56347076",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThranVigil.java",
   "java_sha256": "0a2be451b32d9f6d73bb74c7572726b9e333ca5fd2adc296b7c299b1bd0da9c4",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/114/thran-vigil",
     "card_api": "https://api.scryfall.com/cards/3faed400-0712-4fc1-b710-144db40a5e11",
     "type_line": "Enchantment"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

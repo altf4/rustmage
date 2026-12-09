@@ -4,7 +4,7 @@
   "oracle_id": "928c62fe-9c4d-4e89-bd7a-0d3b6a81f393",
   "facts_sha256": "3d04d6d97b6b044d6e5a873e91649e16140211b8951d89305c8dce8577f31930",
   "physical_metadata_sha256": "42cee6d1b2bd63c6849020c6588bc115d948b1f30c3e07daf50a1bdad8d41cd8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MiserysShadow.java",
   "java_sha256": "753c64cc168ef9bd00dec029ec08f92ba307a39f76732c401b5a93a3f3514e57",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/107/miserys-shadow",
     "card_api": "https://api.scryfall.com/cards/514c5e77-9ecc-41c9-b104-76343601fafb",
     "type_line": "Creature — Shade"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

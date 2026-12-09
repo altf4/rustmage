@@ -4,7 +4,7 @@
   "oracle_id": "5a0c215a-2164-4cb8-89ff-2558b6b42dca",
   "facts_sha256": "4e89fa80025ccea0cc45b644e02dad2cd7833ed329a584e795ba1162c570fbbb",
   "physical_metadata_sha256": "be941be5c2f4d165558de3a82069aca8be12554b517ac5b8ac389ec961e7462d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrenchStalker.java",
   "java_sha256": "b22d30edac92a7f310eb8c62a0da9843ff81ad1fe1c2bf0809747487e8eab4c7",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/116/trench-stalker",
     "card_api": "https://api.scryfall.com/cards/aa1b987a-a3b9-4cd1-85b0-e58df4130934",
     "type_line": "Creature — Beast Horror"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

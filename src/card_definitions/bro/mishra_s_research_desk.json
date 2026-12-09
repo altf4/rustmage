@@ -4,7 +4,7 @@
   "oracle_id": "95ac482c-c6ad-49b4-937e-460241ae355f",
   "facts_sha256": "459fecbb74fcea119741619761eab07568fc091f2368e2bee10b7ae696da7a25",
   "physical_metadata_sha256": "38e1974b39da808487e1d76ac6b57406b8cd6b5f43407a019813b7616aaca4bd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishrasResearchDesk.java",
   "java_sha256": "24ef263f5d766f2a2589f4dfbc2c4bc6e3aeb32f016bf698f59d821f24c6c4d5",
@@ -78,5 +78,6 @@
     "uri": "https://scryfall.com/card/bro/162/mishras-research-desk",
     "card_api": "https://api.scryfall.com/cards/bb142d99-b210-47c8-897c-be62f90d2192",
     "type_line": "Artifact"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

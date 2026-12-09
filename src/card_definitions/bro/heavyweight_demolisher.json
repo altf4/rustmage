@@ -4,7 +4,7 @@
   "oracle_id": "fe71ada0-ac86-4035-9b6b-4c24ae65034c",
   "facts_sha256": "4ef96460bc9990155e18928c6cac4988d9b26342e5825879852225985c1b5065",
   "physical_metadata_sha256": "ebc8d8ed34bf7ec4af7f50ca1e14bbeade6d8a936d2ac2c26e69621e7bb3ce56",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeavyweightDemolisher.java",
   "java_sha256": "73d644150b22923a6480d24c84c734e8a5771d25252d634e1bbbc68bb3efc167",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/160/heavyweight-demolisher",
     "card_api": "https://api.scryfall.com/cards/f72de800-b28e-42c4-a3ca-5ec3a765d807",
     "type_line": "Artifact Creature — Construct"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

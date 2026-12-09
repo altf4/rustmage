@@ -4,7 +4,7 @@
   "oracle_id": "c183186b-d92c-45a2-92d1-42e0df2b441f",
   "facts_sha256": "e25a83d1a7e88a03cc7369f436b3fe66b030f2f1396c81e1d8f37fc2816b222d",
   "physical_metadata_sha256": "a077d04158bffb1750a998e8337ddb07ea90a67d1f31402d89b115e88d12227a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClayRevenant.java",
   "java_sha256": "96bedd4591cf44d45895a3561abc1ff44f77ebcd14f2f58a3b9b77cbf9d02a7e",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/118/clay-revenant",
     "card_api": "https://api.scryfall.com/cards/fc295bac-5031-46c8-8d9a-368656bcf6d3",
     "type_line": "Artifact Creature — Golem"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

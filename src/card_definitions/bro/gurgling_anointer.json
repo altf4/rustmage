@@ -4,7 +4,7 @@
   "oracle_id": "22fa5324-ed3b-4b97-89b4-31c1f86d6ead",
   "facts_sha256": "152e9a5210c275616da6bc2c0c235e1132605f4bb72469343543e2b98c6447b7",
   "physical_metadata_sha256": "4e55e6016d0e58a25e26f8f7d1e01e1ff9c708e2423c6036d69a31c1152c3440",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GurglingAnointer.java",
   "java_sha256": "049f9d518297ea316698c04619b16e4b2b57293c2ad2949613038da22a8d83e4",
@@ -103,5 +103,6 @@
     "uri": "https://scryfall.com/card/bro/104/gurgling-anointer",
     "card_api": "https://api.scryfall.com/cards/9ce0d139-2bea-48df-a007-cee7c8ce07bd",
     "type_line": "Creature — Phyrexian Horror"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

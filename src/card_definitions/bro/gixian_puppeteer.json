@@ -4,7 +4,7 @@
   "oracle_id": "9d6a9a37-a245-4503-baeb-9488553798ab",
   "facts_sha256": "fa82783dec290d4b6b3875b7b6ea951051e33233a31cb12fdf752cd42866fb49",
   "physical_metadata_sha256": "610231ebb28254862550b82bc79d02a51d6ea116ce7e30d769e4dadeb76ce6d8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GixianPuppeteer.java",
   "java_sha256": "b319097ec926e366c4e1f18f9284e704ede215abb4962b341d047a32473a4b1d",
@@ -98,5 +98,6 @@
     "uri": "https://scryfall.com/card/bro/99/gixian-puppeteer",
     "card_api": "https://api.scryfall.com/cards/2cc86e18-ffbc-4c5f-a694-922332b146cc",
     "type_line": "Creature — Phyrexian Warlock"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

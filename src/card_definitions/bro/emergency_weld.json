@@ -4,7 +4,7 @@
   "oracle_id": "86b0e978-5b4e-4bb7-bfda-be899c632d8e",
   "facts_sha256": "90c2e1725e6a887df61e4699de58a7dee16b45e525bb7af4b8462e6b602c3936",
   "physical_metadata_sha256": "b47b9bf2b4ce9108a50b7d2ee75673408680e8d6d94208ec106f0a20a336c349",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmergencyWeld.java",
   "java_sha256": "1302d24ee4bd68d705704561ed13c49ea470693de36a0f9d2a9003b384f0e678",
@@ -63,5 +63,6 @@
     "uri": "https://scryfall.com/card/bro/93/emergency-weld",
     "card_api": "https://api.scryfall.com/cards/ec94d440-3922-4588-bf7b-d8670f81ef4e",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

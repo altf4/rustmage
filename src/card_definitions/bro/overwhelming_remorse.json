@@ -4,7 +4,7 @@
   "oracle_id": "bb4507c1-1e5d-48b5-8fc0-1d26bd1c9e72",
   "facts_sha256": "e4fd6d1472eb30bdec3d640bc251b730d9f860210f19d7c6cb248a998c6dd83d",
   "physical_metadata_sha256": "ff8772177e250a47a7b6f1b126a4ff16d29ac26a418b51ce6ef322de32f178c9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OverwhelmingRemorse.java",
   "java_sha256": "c544fc0e21b9eb4ffb5618b9f3aa446acad0141cda18a25733b5fd485e56b89d",
@@ -83,5 +83,6 @@
     "uri": "https://scryfall.com/card/bro/110/overwhelming-remorse",
     "card_api": "https://api.scryfall.com/cards/202cbfa4-3b3d-47fd-84a6-892692c906d6",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

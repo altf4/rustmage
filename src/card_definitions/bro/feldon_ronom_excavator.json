@@ -4,7 +4,7 @@
   "oracle_id": "76c97e3d-a9be-4ed7-a2ef-f97870d8f58a",
   "facts_sha256": "471d605832886fb8a5da5560bf495ee15e9c00d6c3f39c35fab851991c8c02c6",
   "physical_metadata_sha256": "a97b943ff6b0535a4b019c1f38493fe88d0fa6165bdcf783932569fb89a3f1d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FeldonRonomExcavator.java",
   "java_sha256": "7a72e639e699198f30008a13dd4957a52a900ad7007b53a797c99ad43dc0c698",
@@ -133,5 +133,6 @@
     "uri": "https://scryfall.com/card/bro/135/feldon-ronom-excavator",
     "card_api": "https://api.scryfall.com/cards/5ca4cb0e-63ad-4275-a27f-da476260b467",
     "type_line": "Legendary Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

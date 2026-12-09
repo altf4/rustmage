@@ -4,7 +4,7 @@
   "oracle_id": "552867ec-5741-4e34-813f-4aaf185661f7",
   "facts_sha256": "7e2bab2d21f58e0d84e836d5cd2f0a62ca0b2d38c1dae72c323858b3e48a34d1",
   "physical_metadata_sha256": "135d5c8476db47e717a809826dc5ba62f087f1aab1b1cceb9ffa75f022da608a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScrapworkRager.java",
   "java_sha256": "f65c2e6bad4699b3654e9637078f110571b5d9c2f6c78341886016a5481422d9",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/123/scrapwork-rager",
     "card_api": "https://api.scryfall.com/cards/e28de770-7975-4aa9-b656-e7dbe6bff290",
     "type_line": "Artifact Creature — Phyrexian Horror"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }

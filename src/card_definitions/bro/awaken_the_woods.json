@@ -4,7 +4,7 @@
   "oracle_id": "3cc79d36-1a24-4395-8ad1-915a65db8a60",
   "facts_sha256": "03430b92d6068c9fc09638b20574ed27089399cf6eb5f6a15da7b8eea5bb6ed1",
   "physical_metadata_sha256": "2efe16b0b4e7c1f93baf106591688318f8e088fef018d0816d4b1854a54bfa67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AwakenTheWoods.java",
   "java_sha256": "e0f51c07c2db6f436658cc0314cf2682a1059052ae5ee8375f67c6d6cf5a2f8e",
@@ -48,5 +48,6 @@
     "uri": "https://scryfall.com/card/bro/170/awaken-the-woods",
     "card_api": "https://api.scryfall.com/cards/1c95f8b8-faba-4412-8d8f-093e2ec903f0",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_br_graveyards.rs"
 }
