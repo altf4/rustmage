@@ -239,6 +239,24 @@ impl Game {
                     None
                 }
             }
+            ResolvedStatValue::GreatestOtherAttackingCreaturePower => {
+                let source = item.source?.object;
+                let query = self.characteristic_query();
+                Some(
+                    self.state
+                        .attackers
+                        .iter()
+                        .map(|attacker| attacker.card)
+                        .filter(|&id| {
+                            self.on_battlefield(id)
+                                && self.object_ref(id) != source
+                                && self.is_creature(id)
+                        })
+                        .map(|id| query.stats(id).power)
+                        .max()
+                        .unwrap_or(0),
+                )
+            }
         }
     }
     pub(super) fn set_permanent_group_base_stats(

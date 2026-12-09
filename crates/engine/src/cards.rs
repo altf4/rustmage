@@ -3442,7 +3442,7 @@ pub enum Instruction {
     /// Create one tapped token, using the sampled stat as both copiable base values.
     CreateSizedAttackingToken {
         token: Card,
-        size: StatValue,
+        size: ResolvedStatValue,
     },
     /// Copy each physical card linked to this acquired ability, tapped attacking opponents.
     CreateLinkedExileAttackingCopies,
@@ -6553,6 +6553,8 @@ pub enum ResolvedStatValue {
     EnteringPower,
     /// Signed current power of the exact source, or its departure LKI.
     SourcePower,
+    /// Highest signed power among other creatures currently attacking.
+    GreatestOtherAttackingCreaturePower,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -6565,7 +6567,6 @@ pub enum SourceCharacteristicFilter {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
     OtherAttackingCreatureCount,
-    GreatestOtherAttackingCreaturePower,
     CreatureEntriesThisTurn {
         other: bool,
     },

@@ -455,7 +455,7 @@ fn sampled_attacking_token_uses_the_current_other_attackers() {
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateSizedAttackingToken {
                 token: Card::from_catalogue_id(5329),
-                size: StatValue::GreatestOtherAttackingCreaturePower,
+                size: ResolvedStatValue::GreatestOtherAttackingCreaturePower,
             }],
         }],
         ..CardRules::EMPTY
