@@ -145,6 +145,9 @@ impl Game {
                 } | Instruction::GrowResolved {
                     value: ResolvedStatValue::EnteringPower,
                     ..
+                } | Instruction::IfResolvedStatAtLeast {
+                    value: ResolvedStatValue::EnteringPower,
+                    ..
                 } | Instruction::DamageByEnteringPower
             )
         });

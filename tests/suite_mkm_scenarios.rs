@@ -21,6 +21,7 @@ mod mkm_death_damage_engine;
 mod mkm_delney_engine;
 mod mkm_discard_engine;
 mod mkm_draw_engine;
+mod mkm_dynamic_stats_engine;
 mod mkm_entry_characteristics_engine;
 mod mkm_evidence_engine;
 mod mkm_face_down_departures_engine;

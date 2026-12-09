@@ -673,6 +673,11 @@ pub enum StaticAbilityFragment {
     AttachmentStats(Stats),
     /// For each Aura or Equipment attached to the same recipient.
     AttachmentStatsPerAttachment(Stats),
+    /// Sample the stat using the exact attachment recipient and its controller.
+    AttachmentStatsByRecipientStat {
+        value: StatValue,
+        factor: Stats,
+    },
     AttachmentTurnStats(Stats),
     AttachmentKeywords(Keywords),
     AttachmentEntryTurnKeywords(Keywords),

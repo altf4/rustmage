@@ -560,6 +560,16 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         let mut stats = self.self_granted_equipment_bonus(id);
         let evaluation = self.evaluation.as_ref();
+        let scale = |value: Stats, count: i128| Stats {
+            power: value
+                .power
+                .checked_mul(count)
+                .capacity("attachment power bonus exhausted"),
+            toughness: value
+                .toughness
+                .checked_mul(count)
+                .capacity("attachment toughness bonus exhausted"),
+        };
         let scale_by_attachments = |value: Stats| {
             let recipient = self.reference(id);
             let count = self
@@ -571,16 +581,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         && (self.is_aura(attachment) || self.is_equipment(attachment))
                 })
                 .count() as i128;
-            Stats {
-                power: value
-                    .power
-                    .checked_mul(count)
-                    .capacity("attachment power bonus exhausted"),
-                toughness: value
-                    .toughness
-                    .checked_mul(count)
-                    .capacity("attachment toughness bonus exhausted"),
-            }
+            scale(value, count)
+        };
+        let scale_for_recipient = |value, factor| {
+            scale(
+                factor,
+                self.stat_value(value, self.reference(id), self.object(id).controller),
+            )
         };
         for &source in self.attachment_sources() {
             let object = self.object(source);
@@ -598,6 +605,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 StaticAbilityFragment::AttachmentStats(value) => stats += value,
                                 StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                     stats += scale_by_attachments(value);
+                                }
+                                StaticAbilityFragment::AttachmentStatsByRecipientStat {
+                                    value,
+                                    factor,
+                                } => {
+                                    stats += scale_for_recipient(value, factor);
                                 }
                                 StaticAbilityFragment::AttachmentTurnStats(value)
                                     if object.controller == self.state.active =>
@@ -635,6 +648,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             }
                             StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                 stats += scale_by_attachments(value);
+                            }
+                            StaticAbilityFragment::AttachmentStatsByRecipientStat {
+                                value,
+                                factor,
+                            } => {
+                                stats += scale_for_recipient(value, factor);
                             }
                             StaticAbilityFragment::AttachmentTurnChoiceKeywords {
                                 own_turn,

@@ -11016,6 +11016,18 @@ impl Game {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
+                Instruction::IfResolvedStatAtLeast {
+                    value,
+                    minimum,
+                    skip,
+                } => {
+                    if self
+                        .resolved_stat_value(&item, value)
+                        .is_none_or(|value| value < minimum)
+                    {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
                 Instruction::UntapLands(maximum) => {
                     if self.start_effect_choice(
                         &item,

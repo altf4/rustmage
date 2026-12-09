@@ -5300,6 +5300,12 @@ pub enum Instruction {
         minimum: u128,
         skip: usize,
     },
+    /// Branch on an exact current or last known quantity.
+    IfResolvedStatAtLeast {
+        value: ResolvedStatValue,
+        minimum: i128,
+        skip: usize,
+    },
     RevealUntilLandToGraveyard(PlayerSet),
     Damage(i32),
     /// Grant to still-live targets in this group other than the preceding damage choice.
