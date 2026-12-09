@@ -203,6 +203,22 @@ name = "mkm_scenarios"
 path = "tests/suite_mkm_scenarios.rs"
 
 [[test]]
+name = "mom_scenarios_1_72"
+path = "tests/mom_scenarios_1_72.rs"
+
+[[test]]
+name = "mom_scenarios_73_145"
+path = "tests/mom_scenarios_73_145.rs"
+
+[[test]]
+name = "mom_scenarios_146_216"
+path = "tests/mom_scenarios_146_216.rs"
+
+[[test]]
+name = "mom_scenarios_217_337"
+path = "tests/mom_scenarios_217_337.rs"
+
+[[test]]
 name = "otj_complete_games"
 path = "tests/otj_complete_games.rs"
 
