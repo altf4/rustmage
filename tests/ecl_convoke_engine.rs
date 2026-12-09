@@ -1,7 +1,7 @@
 //! Dynamic creature convoke grants are evaluated in the actual payment world.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 const GRANT: CardRules = CardRules {
@@ -13,6 +13,123 @@ const GRANT: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+
+const NONCREATURE_GRANT: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ConvokeNoncreatureSpells],
+    }],
+    ..GRANT
+};
+
+#[test]
+fn noncreature_convoke_grant_funds_only_the_controllers_noncreature_spells() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &NONCREATURE_GRANT)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let grantor = put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
+    let convokers = [
+        put(&mut game, p, "Bear Cub", Zone::Battlefield),
+        put(&mut game, p, "Bear Cub", Zone::Battlefield),
+    ];
+    let spell = put(&mut game, p, "Divination", Zone::Hand);
+    let creature = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    game.move_object(grantor, Zone::Graveyard);
+    put(&mut game, p, "Short Bow", Zone::Battlefield);
+    reject(&mut game, Action::AnnounceCast { card: creature });
+
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::BeginConvoke);
+    for card in convokers {
+        let object = game.object_ref(card);
+        act(
+            &mut game,
+            Action::ChooseConvoker {
+                object,
+                contribution: ConvokeContribution::Generic,
+            },
+        );
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert!(convokers.into_iter().all(|id| game.object_view(id).tapped));
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn cast_with_convoke_hits_the_opponent_and_their_protected_battles_without_using_convoke() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SpellCast {
+                relation: CastRelation::You,
+                filter: CastFilter::Convoke,
+                ordinal: None,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DamagePlayersAndProtectedBattles {
+                players: PlayerSet::Opponent,
+                amount: 1,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    const INTRINSIC: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[]),
+        extras: &CardExtras {
+            has_convoke: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &OBSERVER),
+        (Card::from_name("Short Bow").unwrap(), &NONCREATURE_GRANT),
+        (Card::from_name("Opt").unwrap(), &INTRINSIC),
+    ]);
+    let p = Player::P0;
+    for (name, grant_present, triggers) in [
+        ("Opt", false, true),
+        ("Divination", true, true),
+        ("Divination", false, false),
+        ("Bear Cub", true, false),
+    ] {
+        let mut game = scenario(p);
+        let observer = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        if grant_present {
+            put(&mut game, p, "Short Bow", Zone::Battlefield);
+        }
+        let opposed = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
+        let protected = put(
+            &mut game,
+            p.other(),
+            "@fixture/siege-front",
+            Zone::Battlefield,
+        );
+        for (battle, protector) in [(opposed, p.other()), (protected, p)] {
+            game.add_counter(battle, CounterKind::Defense, 3);
+            game.set_battle_protector(game.object_ref(battle), protector);
+        }
+        let spell = put(&mut game, p, name, Zone::Hand);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert!(!game.object_view(observer).tapped);
+        assert_eq!(
+            game.state.players[p.other().index()].life,
+            if triggers { 19 } else { 20 }
+        );
+        assert_eq!(
+            game.counter_count(opposed, CounterKind::Defense),
+            if triggers { 2 } else { 3 }
+        );
+        assert_eq!(game.counter_count(protected, CounterKind::Defense), 3);
+    }
+}
 #[test]
 fn dynamic_creature_convoke_pays_with_summoning_sick_creatures_and_rejects_noncreatures() {
     let _rules = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &GRANT)]);

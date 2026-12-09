@@ -4332,6 +4332,11 @@ pub enum Instruction {
         amount: i32,
         target_amount: i32,
     },
+    /// Damage the specified players and the Battles they currently protect in one event.
+    DamagePlayersAndProtectedBattles {
+        players: PlayerSet,
+        amount: i32,
+    },
     /// One damage batch to all creatures except the controller’s tokens.
     DamageCreaturesExceptControlledTokens(i32),
     DamageCreaturesByOutlaw {
@@ -7622,6 +7627,7 @@ pub enum CastFilter {
     Colorless,
     Creature,
     Noncreature,
+    Convoke,
     Legendary,
     /// Historical qualifying cast ordinal, evaluated only with the actual caster.
     InstantSorceryOrdinal(u64),
@@ -7731,6 +7737,7 @@ impl CastFilter {
             }
             Self::Creature => card.is_creature(),
             Self::Noncreature => !card.is_creature(),
+            Self::Convoke => card.has_convoke(),
             Self::Legendary => card.is_legendary(),
             Self::InstantSorcery => card.kind_mask() & (4 | 8) != 0,
             Self::Instant => card.is_instant(),

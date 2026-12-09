@@ -796,6 +796,7 @@ fn target_count_counts_repeated_target_instances() {
                 programs::SpellCastTraits {
                     subtypes: GrantedSubtypes::default(),
                     keywords: Keywords::NONE,
+                    convoke: false,
                 },
             ),
             count == 1

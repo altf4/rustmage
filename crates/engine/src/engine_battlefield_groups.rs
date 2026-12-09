@@ -524,6 +524,42 @@ impl Game {
         }
         self.apply_damage_batch(&events);
     }
+    pub(super) fn damage_players_and_protected_battles(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        amount: i32,
+    ) {
+        let players: Vec<_> = self.program_players(players, item).collect();
+        let source = self.program_damage_source(item);
+        let battle_targets = self
+            .state
+            .battle_protectors
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .filter_map(|&(object, protector)| {
+                (players.contains(&protector)
+                    && self.on_battlefield(object.card)
+                    && self.object_ref(object.card) == object
+                    && self.current_kinds(object.card) & crate::cards::BATTLE_KIND != 0)
+                    .then_some(Target::Card(object.card))
+            });
+        let events: Vec<_> = players
+            .iter()
+            .copied()
+            .map(Target::Player)
+            .chain(battle_targets)
+            .map(|target| DamageEvent {
+                preventable: true,
+                source,
+                target,
+                amount: i128::from(amount),
+                combat: false,
+            })
+            .collect();
+        self.apply_damage_batch(&events);
+    }
+
     pub(super) fn damage_battlefield_group(
         &mut self,
         item: &SpellView,

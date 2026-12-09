@@ -11,6 +11,7 @@ use crate::cards::{
 pub(super) struct SpellCastTraits {
     subtypes: GrantedSubtypes,
     keywords: Keywords,
+    convoke: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2095,6 +2096,7 @@ impl Game {
         spell_traits: SpellCastTraits,
     ) -> bool {
         match filter {
+            CastFilter::Convoke => spell_traits.convoke,
             CastFilter::SourceChosenCreatureType => {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
             }
@@ -2486,6 +2488,10 @@ impl Game {
             });
         let spell_traits = SpellCastTraits {
             subtypes: spell_subtypes,
+            convoke: stack.map_or_else(
+                || card.has_convoke(),
+                |index| self.item_convoke(&self.state.stack[index]),
+            ),
             keywords: if card.is_creature() {
                 stack.map_or_else(
                     || card.keywords(),
@@ -7426,6 +7432,9 @@ impl Game {
                     None,
                     Some(target_amount),
                 ),
+                Instruction::DamagePlayersAndProtectedBattles { players, amount } => {
+                    self.damage_players_and_protected_battles(&item, players, amount);
+                }
                 Instruction::DamageCreaturesExceptControlledTokens(amount) => {
                     self.damage_creatures_except_controlled_tokens(&item, amount);
                 }
