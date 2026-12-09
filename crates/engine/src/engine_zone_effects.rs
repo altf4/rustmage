@@ -293,21 +293,21 @@ impl Game {
             .objects
             .iter()
             .enumerate()
-            .filter_map(|(id, object)| {
-                (object.zone == Zone::Graveyard
+            .filter(|(id, object)| {
+                object.zone == Zone::Graveyard
                     && object.owner == item.controller
                     && object.is_card()
                     && {
-                        let kinds = self.object_kinds(id as CardId, object);
+                        let kinds = self.object_kinds(*id as CardId, object);
                         kinds & required_kinds != 0 && kinds & excluded_kinds == 0
                     }
                     && maximum_mana_value
-                        .is_none_or(|maximum| object.card.fixed_mana_value() <= maximum))
-                .then(|| {
-                    let mut movement = self.entry_move(id as CardId, Zone::Battlefield, tapped);
-                    movement.controller = item.controller;
-                    movement
-                })
+                        .is_none_or(|maximum| object.card.fixed_mana_value() <= maximum)
+            })
+            .map(|(id, _)| {
+                let mut movement = self.entry_move(id as CardId, Zone::Battlefield, tapped);
+                movement.controller = item.controller;
+                movement
             })
             .collect();
         self.stage_entries(moves, None);
