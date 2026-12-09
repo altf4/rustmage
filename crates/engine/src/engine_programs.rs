@@ -2533,6 +2533,10 @@ impl Game {
         let origin = (zone, owner == player);
         self.state.players[player.index()]
             .turn_facts
+            .played_card_from_exile |=
+            zone == Zone::Exile && self.state.objects[land.card as usize].is_card();
+        self.state.players[player.index()]
+            .turn_facts
             .played_from_outside_own_hand |= origin != (Zone::Hand, true);
         for (source, grant) in self.indexed_trigger_sources(&self.state.cast_sources) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
@@ -2686,6 +2690,9 @@ impl Game {
         player.turn_facts.played_from_outside_own_hand |=
             origin.is_some_and(|origin| origin != (Zone::Hand, true));
         player.turn_facts.cast_spell_from_own_hand |= origin == Some((Zone::Hand, true));
+        player.turn_facts.played_card_from_exile |= origin
+            .is_some_and(|(zone, _)| zone == Zone::Exile)
+            && spell_source.is_some_and(|id| self.state.objects[id as usize].is_card());
         player.turn_facts.cast_mana_value_at_least_four |= mana_value >= 4;
         let count = &mut player.spells_cast_this_turn;
         *count = count.checked_add(1).capacity("spell count exhausted");

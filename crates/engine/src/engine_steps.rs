@@ -596,6 +596,9 @@ impl Game {
             StepGuard::PlayedFromOutsideOwnHandThisTurn => {
                 return p.turn_facts.played_from_outside_own_hand;
             }
+            StepGuard::NoCardPlayedFromExileThisTurn => {
+                return !p.turn_facts.played_card_from_exile;
+            }
             StepGuard::NoSpellCastFromOwnHandThisTurn => {
                 return !p.turn_facts.cast_spell_from_own_hand;
             }

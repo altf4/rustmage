@@ -260,6 +260,9 @@ pub struct TurnFactsView {
     /// Actual spells or land plays outside this player's hand.
     #[serde(skip_serializing_if = "is_false")]
     pub played_from_outside_own_hand: bool,
+    /// This player cast a card or played a land card from exile.
+    #[serde(skip_serializing_if = "is_false")]
+    pub played_card_from_exile: bool,
     /// A committed spell, excluding lands and special actions, from this player's hand.
     #[serde(skip_serializing_if = "is_false")]
     pub cast_spell_from_own_hand: bool,
@@ -419,6 +422,7 @@ fn guard_uses_facts(guard: StepGuard) -> bool {
             | StepGuard::EquipmentOrSpacecraftEnteredThisTurn
             | StepGuard::HeroEnteredOrAttackedThisTurn
             | StepGuard::PlayedFromOutsideOwnHandThisTurn
+            | StepGuard::NoCardPlayedFromExileThisTurn
             | StepGuard::NoSpellCastFromOwnHandThisTurn
             | StepGuard::CastManaValueAtLeastFourThisTurn
             | StepGuard::FirstCombatPhase

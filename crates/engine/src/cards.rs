@@ -8764,6 +8764,8 @@ pub enum StepGuard {
     EquipmentOrSpacecraftEnteredThisTurn,
     HeroEnteredOrAttackedThisTurn,
     PlayedFromOutsideOwnHandThisTurn,
+    /// This player has neither cast a card nor played a land card from exile this turn.
+    NoCardPlayedFromExileThisTurn,
     NoSpellCastFromOwnHandThisTurn,
     CastManaValueAtLeastFourThisTurn,
     /// An opponent finished casting a spell with any of these effective colors.
