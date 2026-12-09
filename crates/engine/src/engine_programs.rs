@@ -845,6 +845,7 @@ impl Game {
         }
         self.delayed_target_departure(event);
         self.temporary_departure_triggers(event);
+        self.conditional_self_death_triggers(event);
         self.controlled_creature_death_triggers(event, death_sources);
         self.forget_self_grants(event);
         if event.before.zone == Zone::Battlefield {

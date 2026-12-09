@@ -7,6 +7,7 @@ use super::*;
 pub(super) enum GrantedAbilityKind {
     ActivatedTemplate(u16),
     TriggeredTemplate(u16),
+    ConditionalSelfDeathTemplate(u16),
     LinkedExileActivations,
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,

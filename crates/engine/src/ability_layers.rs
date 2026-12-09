@@ -531,6 +531,11 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         ability: u16,
     },
+    /// Grant this source a dies trigger while its layer-six condition holds.
+    SourceConditionalDeathTrigger {
+        condition: StatValue,
+        ability: u16,
+    },
     CantLoseGameAndOpponentsCantWin,
     /// The controller does not lose the state-based action for life at or below zero.
     CantLoseFromNonpositiveLife,

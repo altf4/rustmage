@@ -147,6 +147,7 @@ impl Card {
                             | StaticAbilityFragment::AttachmentTurnChoiceKeywords { .. }
                             | StaticAbilityFragment::HarnessedTrigger(..)
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
+                            | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::ConditionalWard { .. }
                             | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                             | StaticAbilityFragment::ControlledPermanentWard { .. }

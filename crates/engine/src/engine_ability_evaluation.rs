@@ -306,14 +306,21 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::SourceConditionalAttackTrigger { condition, ability } => {
+        StaticAbilityFragment::SourceConditionalAttackTrigger { condition, ability }
+        | StaticAbilityFragment::SourceConditionalDeathTrigger { condition, ability } => {
             if world.reference(id) != source || world.value(condition, source.card) == 0 {
                 return None;
             }
+            let instance = match fragment {
+                StaticAbilityFragment::SourceConditionalDeathTrigger { .. } => {
+                    key(GrantedAbilityKind::ConditionalSelfDeathTemplate(ability))
+                }
+                _ => triggered(ability),
+            };
             return Some(LayerSixGrant {
                 recipient: id,
                 keywords: Keywords::NONE,
-                abilities: vec![triggered(ability)],
+                abilities: vec![instance],
                 mana: Vec::new(),
             });
         }
@@ -752,6 +759,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledCreatureCounterRule { .. }
                             | StaticAbilityFragment::SourceMaxSpeedActivation(_)
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
+                            | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
@@ -1015,6 +1023,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::SourceEntryModeActivation { .. }
                         | StaticAbilityFragment::HarnessedTrigger(..)
                         | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
+                        | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                         | StaticAbilityFragment::ConditionalWard { .. }
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                         | StaticAbilityFragment::ControlledPermanentWard { .. }
@@ -1508,6 +1517,9 @@ pub struct GrantedAbilityView {
     pub ability: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub static_rule: Option<GrantedStaticRule>,
+    /// An active self-death trigger granted by a conditional static ability.
+    #[serde(skip_serializing_if = "is_false")]
+    pub conditional_self_death: bool,
     pub grantor_controller: Player,
     pub timestamp: u64,
 }

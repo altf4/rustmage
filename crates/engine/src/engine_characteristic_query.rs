@@ -1372,6 +1372,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             granting_card: self.object(id).card,
                             ability: Some(ability),
                             static_rule: None,
+                            conditional_self_death: false,
                             grantor_controller: self.object(id).controller,
                             timestamp,
                         });
@@ -1445,9 +1446,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     granting_card: grant.granting_card,
                     ability: match grant.kind {
                         ability_order::GrantedAbilityKind::ActivatedTemplate(index)
-                        | ability_order::GrantedAbilityKind::TriggeredTemplate(index) => {
-                            Some(index)
-                        }
+                        | ability_order::GrantedAbilityKind::TriggeredTemplate(index)
+                        | ability_order::GrantedAbilityKind::ConditionalSelfDeathTemplate(index) => Some(index),
                         _ => None,
                     },
                     static_rule: match grant.kind {
@@ -1462,6 +1462,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                         _ => None,
                     },
+                    conditional_self_death: matches!(
+                        grant.kind,
+                        ability_order::GrantedAbilityKind::ConditionalSelfDeathTemplate(_)
+                    ),
                     grantor_controller: grant.grantor_controller,
                     timestamp: grant.timestamp,
                 })
