@@ -9497,6 +9497,8 @@ impl ActivatedAbility {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ZoneReplacementRule {
     RevealShuffleSelf,
+    /// Exile this exact permanent if it would die with its ability active.
+    ExileSelfCreatureDeath,
     ExileInstantSorceryCards,
     ExileAllCardsAndTokens,
     /// Replace cards and tokens entering the replacement source's controller's graveyard.

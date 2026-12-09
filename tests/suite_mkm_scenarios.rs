@@ -47,6 +47,7 @@ mod mkm_resolution_payment_engine;
 mod mkm_restricted_mana_engine;
 mod mkm_sacrifice_cast_engine;
 mod mkm_secret_type_engine;
+mod mkm_self_death_exile_engine;
 mod mkm_spell_resolution_engine;
 mod mkm_split_effects_engine;
 mod mkm_split_engine;

@@ -892,6 +892,10 @@ impl FundingState<'_> {
                 let own = o.card.zone_replacement();
                 let shuffle = own == Some(ZoneReplacementRule::RevealShuffleSelf)
                     && (o.zone != Zone::Battlefield || self.printed_abilities_available(r.card));
+                let exile_self = own == Some(ZoneReplacementRule::ExileSelfCreatureDeath)
+                    && o.zone == Zone::Battlefield
+                    && kinds & 1 != 0
+                    && self.printed_abilities_available(r.card);
                 let exile = self.static_sources().iter().any(|&id| {
                     let p = self.object(id);
                     p.zone == Zone::Battlefield
@@ -939,7 +943,7 @@ impl FundingState<'_> {
                 if shuffle {
                     choices.push((Some(Zone::Library), None));
                 }
-                if exile || self.game.turn_exiles_graveyard_card(o) {
+                if exile_self || exile || self.game.turn_exiles_graveyard_card(o) {
                     choices.push((Some(Zone::Exile), None));
                 }
                 if o.zone == Zone::Battlefield && kinds & 1 != 0 && !o.is_token() {
