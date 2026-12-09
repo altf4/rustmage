@@ -108,7 +108,24 @@ fn attachment_base_stats_follow_the_same_static_groups_layer_six_availability() 
 
         cast(&mut game, blank, Some(Target::Card(aura)));
         settle(&mut game);
-        assert!(!game.printed_abilities_available(aura));
+        let removal = game
+            .state
+            .roles
+            .as_ref()
+            .unwrap()
+            .source_linked_effects
+            .iter()
+            .find(|row| row.recipient == game.object_ref(aura));
+        assert_eq!(
+            removal.map(|row| row.kind),
+            Some(SourceLinkedEffectKind::RemoveAbilitiesUntilEndOfTurn),
+            "ability removal must follow {aura_name}",
+        );
+        assert!(
+            !game.printed_abilities_available(aura),
+            "{aura_name} at {:?}",
+            game.state.step
+        );
         assert_eq!(
             game.object_view(aura).attached_to,
             Some(game.object_ref(recipient))
