@@ -122,6 +122,7 @@ fn inert_departed_entry_history_does_not_create_an_escape_from_the_closed_cycle(
             controller,
             zombie: false,
             equipment_or_spacecraft: false,
+            creature_types: Default::default(),
         });
     for _ in 0..48 {
         if g.outcome().is_some() {
