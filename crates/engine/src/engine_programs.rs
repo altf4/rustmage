@@ -6427,6 +6427,29 @@ impl Game {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
+                Instruction::IfLiveTarget { predicate, skip } => {
+                    let matches = item.targets.iter().any(|bound| {
+                        let (Target::Card(id), Some(object)) = (bound.target, bound.object) else {
+                            return false;
+                        };
+                        if !self.on_battlefield(id) || self.object_ref(id) != object {
+                            return false;
+                        }
+                        match predicate {
+                            crate::cards::LiveTargetPredicate::Colors(colors) => {
+                                ability_world::CharacteristicWorld::colors(self, id) & colors != 0
+                            }
+                            crate::cards::LiveTargetPredicate::BattleProtectedByOpponent => {
+                                self.current_kinds(id) & crate::cards::BATTLE_KIND != 0
+                                    && self.battle_protector(object)
+                                        == Some(item.controller.other())
+                            }
+                        }
+                    });
+                    if !matches {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
                 Instruction::IfTargetAttackingBattle { skip } => {
                     let attacking_battle = item.targets.iter().any(|&bound| {
                         self.same_target_object(bound)

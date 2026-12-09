@@ -438,3 +438,130 @@ fn exact_optional_discard_is_unavailable_with_an_insufficient_hand() {
         0
     );
 }
+
+#[test]
+fn live_target_colors_branch_on_current_creature_or_planeswalker_characteristics() {
+    const BLUE: u8 = 1 << 1;
+    const GREEN: u8 = 1 << 4;
+    const DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 1 | 64,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[
+                Instruction::IfLiveTarget {
+                    predicate: LiveTargetPredicate::Colors(BLUE | GREEN),
+                    skip: 2,
+                },
+                Instruction::Damage(3),
+                Instruction::Skip(1),
+                Instruction::Damage(1),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(named("Opt"), &DAMAGE)]);
+    let player = Player::P0;
+    for (name, before, after, damage) in [
+        ("Hill Giant", BLUE, 0, 1),
+        ("Ajani, Caller of the Pride", 0, GREEN | BLUE, 3),
+    ] {
+        let mut game = scenario(player);
+        let recipient = put(&mut game, player.other(), name, Zone::Battlefield);
+        if name != "Hill Giant" {
+            game.add_counter(recipient, CounterKind::Loyalty, 6);
+        }
+        game.set_color_effects(&[recipient], before, AnimationDuration::EndOfTurn);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(recipient)));
+        game.set_color_effects(&[recipient], after, AnimationDuration::EndOfTurn);
+        settle(&mut game);
+        if name == "Hill Giant" {
+            assert_eq!(game.object_view(recipient).damage, i128::from(damage));
+        } else {
+            assert_eq!(
+                game.counter_count(recipient, CounterKind::Loyalty),
+                6 - damage
+            );
+        }
+    }
+}
+
+#[test]
+fn live_battle_protector_branches_on_the_ability_controller_and_current_protector() {
+    const TRACKER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility {
+            exhaust: false,
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            cycling: false,
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+                base: &TargetRule::Any,
+                predicate: &TargetPredicate::Kinds(BATTLE_KIND),
+            })),
+            program: &[
+                Instruction::IfLiveTarget {
+                    predicate: LiveTargetPredicate::BattleProtectedByOpponent,
+                    skip: 2,
+                },
+                Instruction::RemoveCounter {
+                    subject: Subject::Targets,
+                    kind: CounterKind::Defense,
+                },
+                Instruction::Skip(1),
+                Instruction::PutCounters {
+                    subject: Subject::Targets,
+                    kind: CounterKind::Defense,
+                    amount: 2,
+                },
+            ],
+            sorcery: true,
+            once_per_turn: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &TRACKER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+    let exact = game.object_ref(battle);
+    game.add_counter(battle, CounterKind::Defense, 4);
+    game.set_battle_protector(exact, opponent);
+    choose(&mut game, |action| {
+        matches!(action,
+        Action::Activate { card, ability: 0, target: Some(Target::Card(id)), .. }
+            if *card == source && *id == battle)
+            || matches!(action, Action::AnnounceActivate { card, ability: 0, .. } if *card == source)
+    });
+    if matches!(game.state.pending, Pending::Targets { .. }) {
+        act(&mut game, target(battle));
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert!(game.object_view(source).tapped);
+    let mut changed = game.clone();
+    settle(&mut game);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 3);
+
+    changed.change_controller(exact, opponent);
+    changed.state_based_actions();
+    assert_eq!(changed.battle_protector(exact), Some(player));
+    changed.move_object(source, Zone::Graveyard);
+    settle(&mut changed);
+    assert_eq!(changed.counter_count(battle, CounterKind::Defense), 6);
+}

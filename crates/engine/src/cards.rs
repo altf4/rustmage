@@ -528,6 +528,16 @@ pub enum ColorCount {
     OtherThan(u8),
 }
 
+/// A characteristic of a surviving battlefield target checked during resolution.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LiveTargetPredicate {
+    /// At least one color in the given mask is present.
+    Colors(u8),
+    /// An opponent of the resolving spell or ability's controller protects the Battle.
+    BattleProtectedByOpponent,
+}
+
 impl ColorCount {
     pub(crate) fn matches(self, colors: u8) -> bool {
         match self {
@@ -3645,6 +3655,11 @@ pub enum Instruction {
     /// Branch on the current incarnation of a surviving target in one group.
     IfTargetEnteredThisTurn {
         group: u16,
+        skip: usize,
+    },
+    /// Skip unless a surviving battlefield target in the active group matches now.
+    IfLiveTarget {
+        predicate: LiveTargetPredicate,
         skip: usize,
     },
     /// Skip unless a surviving target in the active group is currently attacking a battle.
