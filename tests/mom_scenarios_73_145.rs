@@ -1105,3 +1105,384 @@ fn shade_requires_a_battlefield_departure_and_drinker_exiles_to_incubate() {
     settle(&mut game);
     assert_eq!(game.counter_count(shade, CounterKind::PlusOne), 1);
 }
+
+#[test]
+fn strobe_knight_uses_two_actual_casts_to_unlock_a_vigilant_knight() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let knight = put(&mut game, player, "Xerex Strobe-Knight", Zone::Battlefield);
+    assert!(
+        game.keywords(knight)
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
+    let activation = Action::AnnounceActivate {
+        card: knight,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, activation.clone());
+    for number in 0..2 {
+        let shock = put(&mut game, player, "Shock", Zone::Hand);
+        cast(&mut game, shock, Some(Target::Player(player.other())));
+        settle(&mut game);
+        if number == 0 {
+            reject(&mut game, activation.clone());
+        }
+    }
+    act(&mut game, activation);
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(knight).tapped);
+    let tokens: Vec<_> = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .filter(|object| object.zone == Zone::Battlefield && object.is_token())
+        .collect();
+    assert_eq!(tokens.len(), 1);
+    let token = &tokens[0];
+    assert!(token.has_subtype("Knight"));
+    assert_eq!(token.colors, 1 | 2);
+    assert_eq!((token.power, token.toughness), (2, 2));
+    assert!(game.keywords(token.id).contains(Keywords::VIGILANCE));
+}
+
+#[test]
+fn breach_selects_from_both_graveyards_and_changes_current_creature_subtypes() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let breach = put(&mut game, player, "Breach the Multiverse", Zone::Hand);
+    let old = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let mine = put(&mut game, player, "Grizzly Bears", Zone::Library);
+    let walker = put(
+        &mut game,
+        player.other(),
+        "Ajani, Caller of the Pride",
+        Zone::Library,
+    );
+    let foreign = put(&mut game, player.other(), "Hill Giant", Zone::Library);
+    cast(&mut game, breach, None);
+    pass_pair(&mut game);
+    for _ in 0..2 {
+        let action = game.legal_actions().into_iter().find(|action| {
+            matches!(action, Action::SelectGraveyardReturn { object } if [mine, walker].contains(&object.card))
+        }).expect("one still-unselected graveyard card");
+        act(&mut game, action);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(foreign).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(mine) && game.on_battlefield(walker));
+    assert_eq!(game.object_view(walker).controller, player);
+    assert!(game.has_subtype(mine, "Phyrexian") && game.has_subtype(mine, "Bear"));
+    assert!(game.has_subtype(old, "Phyrexian"));
+    assert!(!game.has_subtype(walker, "Phyrexian"));
+}
+
+#[test]
+fn ayara_uses_sacrificed_mana_value_and_later_returns_and_exiles_the_creature() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let ayara = put(
+        &mut game,
+        player,
+        "Ayara, Widow of the Realm",
+        Zone::Battlefield,
+    );
+    let sacrifice = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    activate(&mut game, ayara, 0);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(player),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(player.other()),
+        },
+    );
+    let own = game.object_ref(ayara);
+    reject(&mut game, Action::ChooseAdditionalCost { object: own });
+    let material = game.object_ref(sacrifice);
+    act(&mut game, Action::ChooseAdditionalCost { object: material });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    assert_eq!(game.state.players[player.other().index()].life, 18);
+    assert_eq!(game.object_view(sacrifice).zone, Zone::Graveyard);
+
+    activate(&mut game, ayara, 1);
+    activation_route(&mut game, player, ActivationCostRoute::Printed);
+    settle(&mut game);
+    assert_eq!(stats(&game, ayara), (4, 4));
+    pass_pair(&mut game);
+    target(&mut game, sacrifice);
+    settle(&mut game);
+    assert_eq!(game.object_view(sacrifice).zone, Zone::Battlefield);
+    assert!(game.keywords(sacrifice).contains(Keywords::HASTE));
+    game.move_object(ayara, Zone::Graveyard);
+    game.state.step = Step::Main2;
+    pass_pair(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(sacrifice).zone, Zone::Exile);
+}
+
+#[test]
+fn skald_backup_produces_two_combat_damage_steps_for_its_recipient() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let skald = put(&mut game, player, "Fearless Skald", Zone::Hand);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, skald, None);
+    pass_pair(&mut game);
+    target(&mut game, creature);
+    settle(&mut game);
+    assert!(game.keywords(skald).contains(Keywords::DOUBLE_STRIKE));
+    assert!(game.keywords(creature).contains(Keywords::DOUBLE_STRIKE));
+    assert_eq!(stats(&game, creature), (3, 3));
+    send_unblocked_attacker(&mut game, creature);
+    assert_eq!(game.state.players[player.other().index()].life, 17);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[player.other().index()].life, 14);
+    game.finish_cleanup();
+    assert!(!game.keywords(creature).contains(Keywords::DOUBLE_STRIKE));
+}
+
+#[test]
+fn gremlin_incubates_its_boosted_power_and_charger_can_mountaincycle() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let gremlin = put(&mut game, player, "Furnace Gremlin", Zone::Battlefield);
+    let charger = put(&mut game, player, "Furnace Host Charger", Zone::Hand);
+    let mountain = put(&mut game, player, "Mountain", Zone::Library);
+    let lethal = put(&mut game, player, "Shock", Zone::Hand);
+    assert!(
+        game.object_view(charger)
+            .card
+            .info()
+            .keywords
+            .contains(Keywords::HASTE)
+    );
+    for _ in 0..2 {
+        activate(&mut game, gremlin, 0);
+        pay(&mut game);
+        settle(&mut game);
+    }
+    assert_eq!(stats(&game, gremlin), (3, 2));
+    cast(&mut game, lethal, Some(Target::Card(gremlin)));
+    settle(&mut game);
+    let incubator = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| object.zone == Zone::Battlefield && object.has_subtype("Incubator"))
+        .unwrap()
+        .id;
+    assert_eq!(game.counter_count(incubator, CounterKind::PlusOne), 3);
+    activate(&mut game, charger, 0);
+    pay(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseSearch { card: mountain });
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(mountain).zone, Zone::Hand);
+    assert_eq!(game.object_view(charger).zone, Zone::Graveyard);
+}
+
+#[test]
+fn furnace_reins_untaps_and_borrows_a_creature_that_makes_treasure_in_combat() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let reins = put(&mut game, player, "Furnace Reins", Zone::Hand);
+    let creature = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    game.state.objects[creature as usize].tapped = true;
+    cast(&mut game, reins, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert!(!game.object_view(creature).tapped);
+    assert_eq!(game.object_view(creature).controller, player);
+    assert!(game.keywords(creature).contains(Keywords::HASTE));
+    send_unblocked_attacker(&mut game, creature);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+    assert!(game.observe(player).objects.iter().any(|object| {
+        object.zone == Zone::Battlefield
+            && object.controller == player
+            && object.has_subtype("Treasure")
+    }));
+    game.finish_cleanup();
+    assert_eq!(game.object_view(creature).controller, opponent);
+    assert!(!game.keywords(creature).contains(Keywords::HASTE));
+}
+
+#[test]
+fn scrounger_lends_an_optional_discard_draw_trigger_to_a_mana_creature() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let scrounger = put(&mut game, player, "Hangar Scrounger", Zone::Hand);
+    let helper = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let discard = put(&mut game, player, "Island", Zone::Hand);
+    cast(&mut game, scrounger, None);
+    pass_pair(&mut game);
+    target(&mut game, helper);
+    settle(&mut game);
+    assert_eq!(game.counter_count(helper, CounterKind::PlusOne), 1);
+    act(&mut game, Action::TapMana { card: helper });
+    pass_pair(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishEffectChoice);
+    assert_eq!(decline.object_view(discard).zone, Zone::Hand);
+    assert_eq!(
+        decline.state.players[player.index()].cards_drawn_this_turn,
+        0
+    );
+    act(&mut game, Action::Discard { card: discard });
+    if game.legal_actions().contains(&Action::FinishEffectChoice) {
+        act(&mut game, Action::FinishEffectChoice);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn harried_artisan_can_pay_life_and_keeps_haste_while_gaining_flying() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let artisan = put(&mut game, player, "Harried Artisan", Zone::Hand);
+    cast(&mut game, artisan, None);
+    settle(&mut game);
+    let exact = game.object_ref(artisan);
+    assert_eq!(stats(&game, artisan), (2, 3));
+    assert!(game.keywords(artisan).contains(Keywords::HASTE));
+    assert!(!game.keywords(artisan).contains(Keywords::FLYING));
+    activate(&mut game, artisan, 0);
+    activation_route(&mut game, player, ActivationCostRoute::PhyrexianLife);
+    settle(&mut game);
+    assert_eq!(game.object_ref(artisan), exact);
+    assert_eq!(stats(&game, artisan), (3, 4));
+    assert_eq!(game.state.players[player.index()].life, 18);
+    assert!(
+        game.keywords(artisan)
+            .contains(Keywords::FLYING.union(Keywords::HASTE))
+    );
+}
+
+#[test]
+fn into_the_fire_hits_listed_permanents_or_replaces_selected_hand_cards() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Into the Fire", Zone::Hand);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let artifact = put(&mut game, player, "Goldvein Pick", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        opponent,
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    let battle = put(&mut game, player, "Invasion of Belenon", Zone::Battlefield);
+    let exact = game.object_ref(battle);
+    game.add_counter(battle, CounterKind::Defense, 5);
+    game.set_battle_protector(exact, opponent);
+    let in_hand = put(&mut game, player, "Island", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+
+    let mut damage = game.clone();
+    act(&mut damage, Action::ChooseMode { mode: 0 });
+    pay(&mut damage);
+    settle(&mut damage);
+    assert_eq!(damage.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(damage.counter_count(walker, CounterKind::Loyalty), 2);
+    assert_eq!(damage.counter_count(battle, CounterKind::Defense), 3);
+    assert!(damage.on_battlefield(artifact));
+    assert_eq!(damage.state.players[opponent.index()].life, 20);
+
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    pay(&mut game);
+    pass_pair(&mut game);
+    let mut none = game.clone();
+    act(&mut none, Action::FinishEffectChoice);
+    assert_eq!(none.state.players[player.index()].cards_drawn_this_turn, 1);
+    let bottom = game.object_ref(in_hand);
+    act(&mut game, Action::BottomHandCard { object: bottom });
+    act(&mut game, Action::FinishEffectChoice);
+    assert_eq!(
+        game.state.players[player.index()].library.first(),
+        Some(&in_hand)
+    );
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn kaldheim_exiles_the_hand_and_pyre_triggers_on_a_land_discard_cost() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let siege = put(&mut game, player, "Invasion of Kaldheim", Zone::Hand);
+    let old = put(&mut game, player, "Mountain", Zone::Hand);
+    let old_spell = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, siege, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(siege, CounterKind::Defense), 4);
+    assert_eq!(game.object_view(old).zone, Zone::Exile);
+    assert_eq!(game.object_view(old_spell).zone, Zone::Exile);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::PlayLand { card: old })
+    );
+
+    let dealer = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Card(siege),
+        amount: 4,
+        preventable: true,
+        combat: false,
+    }]);
+    game.prepare_triggers();
+    pass_pair(&mut game);
+    let exiled = game.object_ref(siege);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object: exiled,
+            face: CastFace::Back,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(siege).card.name(),
+        "Pyre of the World Tree"
+    );
+
+    let land = put(&mut game, player, "Island", Zone::Hand);
+    let not_land = put(&mut game, player, "Shock", Zone::Hand);
+    let top = put(&mut game, player, "Swamp", Zone::Library);
+    activate(&mut game, siege, 0);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    let invalid = game.object_ref(not_land);
+    reject(&mut game, Action::ChooseAdditionalCost { object: invalid });
+    let payable = game.object_ref(land);
+    act(&mut game, Action::ChooseAdditionalCost { object: payable });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(top).zone, Zone::Exile);
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::PlayLand { card: top })
+    );
+}
