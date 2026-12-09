@@ -31,6 +31,7 @@ mod bro_graveyard_creature_entry_engine;
 mod bro_graveyard_origin_engine;
 mod bro_hand_artifact_haste_engine;
 mod bro_hand_graveyard_exile_engine;
+mod bro_legendary_group_engine;
 mod bro_library_engine;
 mod bro_loyalty_allowance_engine;
 mod bro_mana_damage_engine;
