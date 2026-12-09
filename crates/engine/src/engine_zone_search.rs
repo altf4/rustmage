@@ -325,6 +325,7 @@ impl Game {
                 );
                 if s.to_hand {
                     m.reveal_hand = true;
+                    m.public_origin = s.outside.is_some();
                 } else if let Some(counter) = s.counter {
                     m.effect_counter = Some((counter, u64::from(s.x)));
                 }

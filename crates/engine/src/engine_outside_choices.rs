@@ -838,6 +838,7 @@ impl Game {
             .unwrap()
             .first = Some(selected);
         assert!(self.plan_outside_selection(selected));
+        self.reveal_outside_pool_card(owner, index);
         self.state
             .outside_game
             .as_mut()
