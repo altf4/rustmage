@@ -86,6 +86,7 @@ impl Game {
             | TriggerCondition::SelfAttacksDefendingPlayer
             | TriggerCondition::SelfAttacksIfEquipped
             | TriggerCondition::SelfAttacksOrBlocks
+            | TriggerCondition::SelfCastOrAttacks
             | TriggerCondition::SelfEntersOrAttacks
             | TriggerCondition::SelfFirstAttack
             | TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(_)

@@ -9137,6 +9137,8 @@ pub enum TriggerCondition {
     SpellCastUsingSourceMana(CastFilter),
     /// The physical source spell itself was cast; stack copies never dispatch it.
     SelfCast,
+    /// The source was cast as a spell or was declared as an attacker.
+    SelfCastOrAttacks,
     /// The controller actually activates an ability of a creature permanent.
     CreatureAbilityActivated,
     /// A mana ability of the exact permanent resolved.
@@ -9740,6 +9742,8 @@ pub enum TriggerCondition {
     OtherFilteredEntersYou(EntryPredicate),
     FilteredEntersYou(EntryPredicate),
     FilteredEntersOpponent(EntryPredicate),
+    /// Each matching entrant, regardless of its controller.
+    FilteredEntersAny(EntryPredicate),
     /// One trigger per simultaneous group of qualifying entrants you control.
     FilteredEntersBatchYou {
         predicate: EntryPredicate,

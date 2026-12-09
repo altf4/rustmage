@@ -1489,6 +1489,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
                     | TriggerCondition::SelfCast
+                    | TriggerCondition::SelfCastOrAttacks
                     | TriggerCondition::SpellCast { .. }
                     | TriggerCondition::SpellCastOrLandPlayed
                     | TriggerCondition::SpellCastOrLandPlayedBy(_)
@@ -1511,6 +1512,9 @@ impl Game {
                                     && (!nontoken || entered.token.is_none())
                                     && subtype.is_none_or(|t| entered.has_subtype(t))
                             }
+                    }
+                    TriggerCondition::FilteredEntersAny(predicate) => {
+                        self.entry_predicate_matches(predicate, source, &entered)
                     }
                     TriggerCondition::FilteredEntersOpponent(predicate) => {
                         !yours && self.entry_predicate_matches(predicate, source, &entered)
@@ -3014,8 +3018,10 @@ impl Game {
             if !item.is_copy {
                 let source = self.object_view(item.source.expect("cast spell has source").id);
                 for (ability, trigger) in source.trigger_templates() {
-                    if trigger.condition.event() == TriggerCondition::SelfCast
-                        && self.queue_trigger(&source, ability)
+                    if matches!(
+                        trigger.condition.event(),
+                        TriggerCondition::SelfCast | TriggerCondition::SelfCastOrAttacks
+                    ) && self.queue_trigger(&source, ability)
                     {
                         self.state.pending_triggers.last_mut().unwrap().cast_event =
                             cast_event.map(Box::new);
@@ -4191,6 +4197,7 @@ impl Game {
                 | TriggerCondition::SelfAttacksDefendingPlayer
                 | TriggerCondition::SelfAttacksIfEquipped
                 | TriggerCondition::SelfAttacksOrBlocks
+                | TriggerCondition::SelfCastOrAttacks
                 | TriggerCondition::SelfEntersOrAttacks => true,
                 TriggerCondition::SelfAttacksBattle => self.is_battle_defender(defender),
                 TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) => {
