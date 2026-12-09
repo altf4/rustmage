@@ -11,6 +11,7 @@ use crate::cards::{
 pub(super) struct SpellCastTraits {
     subtypes: GrantedSubtypes,
     keywords: Keywords,
+    colors: u8,
     convoke: bool,
 }
 
@@ -2123,6 +2124,7 @@ impl Game {
     ) -> bool {
         match filter {
             CastFilter::Convoke => spell_traits.convoke,
+            CastFilter::ColorCount(count) => count.matches(spell_traits.colors),
             CastFilter::SourceChosenCreatureType => {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
             }
@@ -2514,6 +2516,10 @@ impl Game {
             });
         let spell_traits = SpellCastTraits {
             subtypes: spell_subtypes,
+            colors: stack.and_then(|i| self.state.stack[i].source).map_or_else(
+                || card.colors(),
+                |source| ability_world::CharacteristicWorld::colors(self, source.id),
+            ),
             convoke: stack.map_or_else(
                 || card.has_convoke(),
                 |index| self.item_convoke(&self.state.stack[index]),

@@ -514,6 +514,23 @@ impl TargetRule {
     }
 }
 
+/// Exact color cardinality, independent of which colors are present.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ColorCount {
+    Exactly(u8),
+    OtherThan(u8),
+}
+
+impl ColorCount {
+    pub(crate) fn matches(self, colors: u8) -> bool {
+        match self {
+            Self::Exactly(count) => colors.count_ones() == u32::from(count),
+            Self::OtherThan(count) => colors.count_ones() != u32::from(count),
+        }
+    }
+}
+
 /// Immutable live constraints; indirection keeps target plans compact in checkpoints.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -579,6 +596,7 @@ pub enum TargetPredicate {
     ToughnessAtMost(i32),
     PowerOrToughnessAtLeast(i32),
     Colors(u8),
+    ColorCount(ColorCount),
     Keyword(Keywords),
     WithoutKeyword(Keywords),
     Kinds(u16),
@@ -1305,6 +1323,7 @@ pub enum LibrarySelectionFilter {
     Kinds(u16),
     ExcludingKinds(u16),
     Subtype(&'static str),
+    ColorCount(ColorCount),
     AnyOf(&'static [LibrarySelectionFilter]),
     AllOf(&'static [LibrarySelectionFilter]),
     CreaturePowerAtMost(i32),
@@ -7712,6 +7731,7 @@ pub enum CastFilter {
     Permanent,
     Any,
     Colorless,
+    ColorCount(ColorCount),
     Creature,
     Noncreature,
     Convoke,
@@ -7784,6 +7804,7 @@ impl CastFilter {
             Self::Any => true,
             Self::Permanent => card.kind_mask() & (1 | 16 | 32 | 64 | BATTLE_KIND) != 0,
             Self::Colorless => card.colors() == 0,
+            Self::ColorCount(count) => count.matches(card.colors()),
             Self::HasX => card.x_symbols() > 0,
             Self::PermanentAdventure => {
                 card.adventure_spell().is_some()

@@ -2857,6 +2857,7 @@ impl Game {
                         stats.power >= i128::from(n) || stats.toughness >= i128::from(n)
                     }
                     TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
+                    TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
                     TargetPredicate::Keyword(keyword) => {
                         characteristics().keywords(id).contains(keyword)
                     }

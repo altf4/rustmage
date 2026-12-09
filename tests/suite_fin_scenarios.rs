@@ -15,6 +15,7 @@ mod fin_cards_235_312;
 mod fin_cards_292_312;
 mod fin_chosen_creature_departure_engine;
 mod fin_coin_engine;
+mod fin_color_qualifiers_engine;
 mod fin_combat_receipts_engine;
 mod fin_combat_subtype_union_engine;
 mod fin_control_changes_engine;
