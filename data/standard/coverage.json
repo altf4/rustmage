@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "8db282a72c8d843bc5a56d30e5292f2a66799588e1651e05fe858257f06cbe2c",
+  "catalogue_version": "b0e54e678a412e02ed656e8fa1144c506f9bbaa61f3b52048d97c00855639cd7",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6243,
+  "implemented_total": 6304,
   "token_definitions": 260,
   "emblem_definitions": 16,
   "adventure_definitions": 75,
@@ -48698,8 +48698,8 @@
     {
       "name": "Air Marshal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/air_marshal.rs",
       "set": "bro"
     },
@@ -48802,16 +48802,16 @@
     {
       "name": "Ashnod's Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/ashnod_s_intervention.rs",
       "set": "bro"
     },
     {
       "name": "Ashnod, Flesh Mechanist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/ashnod_flesh_mechanist.rs",
       "set": "bro"
     },
@@ -48850,8 +48850,8 @@
     {
       "name": "Battlefield Butcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/battlefield_butcher.rs",
       "set": "bro"
     },
@@ -48914,8 +48914,8 @@
     {
       "name": "Brotherhood's End",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/brotherhood_s_end.rs",
       "set": "bro"
     },
@@ -48946,8 +48946,8 @@
     {
       "name": "Carrion Locust",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/carrion_locust.rs",
       "set": "bro"
     },
@@ -48986,16 +48986,16 @@
     {
       "name": "Coastal Bulwark",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/coastal_bulwark.rs",
       "set": "bro"
     },
     {
       "name": "Combat Courier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/combat_courier.rs",
       "set": "bro"
     },
@@ -49018,8 +49018,8 @@
     {
       "name": "Corrupt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/corrupt.rs",
       "set": "bro"
     },
@@ -49034,8 +49034,8 @@
     {
       "name": "Curate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/curate.rs",
       "set": "bro"
     },
@@ -49066,16 +49066,16 @@
     {
       "name": "Desynchronize",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/desynchronize.rs",
       "set": "bro"
     },
     {
       "name": "Diabolic Intent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/diabolic_intent.rs",
       "set": "bro"
     },
@@ -49106,8 +49106,8 @@
     {
       "name": "Drafna, Founder of Lat-Nam",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/drafna_founder_of_lat_nam.rs",
       "set": "bro"
     },
@@ -49250,8 +49250,8 @@
     {
       "name": "Flow of Knowledge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/flow_of_knowledge.rs",
       "set": "bro"
     },
@@ -49266,8 +49266,8 @@
     {
       "name": "Forging the Anchor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/forging_the_anchor.rs",
       "set": "bro"
     },
@@ -49314,8 +49314,8 @@
     {
       "name": "Gix's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/gix_s_command.rs",
       "set": "bro"
     },
@@ -49402,8 +49402,8 @@
     {
       "name": "Gruesome Realization",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/gruesome_realization.rs",
       "set": "bro"
     },
@@ -49506,32 +49506,32 @@
     {
       "name": "Hurkyl's Final Meditation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/hurkyl_s_final_meditation.rs",
       "set": "bro"
     },
     {
       "name": "Hurkyl, Master Wizard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/hurkyl_master_wizard.rs",
       "set": "bro"
     },
     {
       "name": "In the Trenches",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/in_the_trenches.rs",
       "set": "bro"
     },
     {
       "name": "Involuntary Cooldown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/involuntary_cooldown.rs",
       "set": "bro"
     },
@@ -49554,24 +49554,24 @@
     {
       "name": "Kayla's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/kayla_s_command.rs",
       "set": "bro"
     },
     {
       "name": "Kayla's Reconstruction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/kayla_s_reconstruction.rs",
       "set": "bro"
     },
     {
       "name": "Keeper of the Cadence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/keeper_of_the_cadence.rs",
       "set": "bro"
     },
@@ -49586,16 +49586,16 @@
     {
       "name": "Koilos Roc",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/koilos_roc.rs",
       "set": "bro"
     },
     {
       "name": "Lat-Nam Adept",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/lat_nam_adept.rs",
       "set": "bro"
     },
@@ -49666,8 +49666,8 @@
     {
       "name": "Machine Over Matter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/machine_over_matter.rs",
       "set": "bro"
     },
@@ -49706,16 +49706,16 @@
     {
       "name": "Mightstone's Animation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mightstone_s_animation.rs",
       "set": "bro"
     },
     {
       "name": "Military Discipline",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/military_discipline.rs",
       "set": "bro"
     },
@@ -49738,8 +49738,8 @@
     {
       "name": "Mishra's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mishra_s_command.rs",
       "set": "bro"
     },
@@ -49770,8 +49770,8 @@
     {
       "name": "Mishra's Onslaught",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mishra_s_onslaught.rs",
       "set": "bro"
     },
@@ -49802,8 +49802,8 @@
     {
       "name": "Mishra, Lost to Phyrexia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/mishra_lost_to_phyrexia.rs",
       "set": "bro"
     },
@@ -49834,8 +49834,8 @@
     {
       "name": "Myrel, Shield of Argive",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/myrel_shield_of_argive.rs",
       "set": "bro"
     },
@@ -49858,8 +49858,8 @@
     {
       "name": "One with the Multiverse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/one_with_the_multiverse.rs",
       "set": "bro"
     },
@@ -49930,8 +49930,8 @@
     {
       "name": "Platoon Dispenser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/platoon_dispenser.rs",
       "set": "bro"
     },
@@ -49970,8 +49970,8 @@
     {
       "name": "Prison Sentence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/prison_sentence.rs",
       "set": "bro"
     },
@@ -50034,8 +50034,8 @@
     {
       "name": "Recruitment Officer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/recruitment_officer.rs",
       "set": "bro"
     },
@@ -50058,8 +50058,8 @@
     {
       "name": "Retrieval Agent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/retrieval_agent.rs",
       "set": "bro"
     },
@@ -50122,16 +50122,16 @@
     {
       "name": "Scatter Ray",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/scatter_ray.rs",
       "set": "bro"
     },
     {
       "name": "Scrapwork Cohort",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/scrapwork_cohort.rs",
       "set": "bro"
     },
@@ -50202,8 +50202,8 @@
     {
       "name": "Skystrike Officer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/skystrike_officer.rs",
       "set": "bro"
     },
@@ -50234,8 +50234,8 @@
     {
       "name": "Splitting the Powerstone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/splitting_the_powerstone.rs",
       "set": "bro"
     },
@@ -50250,8 +50250,8 @@
     {
       "name": "Static Net",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/static_net.rs",
       "set": "bro"
     },
@@ -50274,8 +50274,8 @@
     {
       "name": "Stern Lesson",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/stern_lesson.rs",
       "set": "bro"
     },
@@ -50306,8 +50306,8 @@
     {
       "name": "Surge Engine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/surge_engine.rs",
       "set": "bro"
     },
@@ -50338,8 +50338,8 @@
     {
       "name": "Take Flight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/take_flight.rs",
       "set": "bro"
     },
@@ -50370,16 +50370,16 @@
     {
       "name": "Teferi, Temporal Pilgrim",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/teferi_temporal_pilgrim.rs",
       "set": "bro"
     },
     {
       "name": "Terisian Mindbreaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/terisian_mindbreaker.rs",
       "set": "bro"
     },
@@ -50394,8 +50394,8 @@
     {
       "name": "The Fall of Kroog",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/the_fall_of_kroog.rs",
       "set": "bro"
     },
@@ -50426,8 +50426,8 @@
     {
       "name": "The Temporal Anchor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/the_temporal_anchor.rs",
       "set": "bro"
     },
@@ -50442,8 +50442,8 @@
     {
       "name": "Third Path Savant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/third_path_savant.rs",
       "set": "bro"
     },
@@ -50458,8 +50458,8 @@
     {
       "name": "Thopter Mechanic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/thopter_mechanic.rs",
       "set": "bro"
     },
@@ -50634,24 +50634,24 @@
     {
       "name": "Urza's Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/urza_s_command.rs",
       "set": "bro"
     },
     {
       "name": "Urza's Rebuff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/urza_s_rebuff.rs",
       "set": "bro"
     },
     {
       "name": "Urza's Sylex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/urza_s_sylex.rs",
       "set": "bro"
     },
@@ -50674,8 +50674,8 @@
     {
       "name": "Urza, Powerstone Prodigy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/urza_powerstone_prodigy.rs",
       "set": "bro"
     },
@@ -50690,8 +50690,8 @@
     {
       "name": "Veteran's Powerblade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/veteran_s_powerblade.rs",
       "set": "bro"
     },
@@ -50722,8 +50722,8 @@
     {
       "name": "Weakstone's Subjugation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/weakstone_s_subjugation.rs",
       "set": "bro"
     },
@@ -50738,8 +50738,8 @@
     {
       "name": "Wing Commando",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/wing_commando.rs",
       "set": "bro"
     },
@@ -50762,8 +50762,8 @@
     {
       "name": "Yotian Frontliner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/yotian_frontliner.rs",
       "set": "bro"
     },
@@ -50786,8 +50786,8 @@
     {
       "name": "Zephyr Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/zephyr_sentinel.rs",
       "set": "bro"
     }
