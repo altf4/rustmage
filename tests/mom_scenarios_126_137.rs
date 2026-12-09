@@ -1,11 +1,9 @@
 //! March of the Machine scenarios for collector numbers 126 through 137.
 
-mod support;
-
+use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
-use support::*;
 
 const PLAYER: Player = Player::P0;
 
