@@ -1,0 +1,19 @@
+{
+  "name": "@token/mom-phyrexian-saproling",
+  "catalogue_id": 6077,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "complete": true,
+  "physical_metadata_sha256": "2694b3674cc4a824cfe6ceaf69478a10875d2fea832e43ccfa2c36726322dfc1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/PhyrexianSaprolingToken.java",
+  "java_sha256": "783665409e92273bc3c86f82bc8d6d27a4384821231b94b744c0851573ed8671",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/march-of-the-machine-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ]
+}

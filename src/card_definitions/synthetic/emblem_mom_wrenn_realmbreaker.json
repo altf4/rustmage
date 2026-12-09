@@ -1,0 +1,19 @@
+{
+  "name": "@emblem/mom-wrenn-realmbreaker",
+  "catalogue_id": 6080,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "complete": true,
+  "physical_metadata_sha256": "dd3cd5e15bafa548887071ac8a53b60fe1353acc2ca5128e5976b912d0640443",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/WrennAndRealmbreakerEmblem.java",
+  "java_sha256": "ad41055c9a8b82d642b7cc3e9ba4d0a5243a6fcf8816666f144d8c70ebe3405e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/march-of-the-machine-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ruleModifying/PlayFromGraveyardControllerEffect.java",
+      "sha256": "72cc948dd1f65f347eb25cc2f8b19dab87326c3aa0ae77945c2fd4b6e142c6a4"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@token/mom-first-mate-ragavan",
+  "catalogue_id": 6072,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "complete": true,
+  "physical_metadata_sha256": "cbd06232bbb3d459cb83161d386bc2b94aab1b53237512c666f3c7e5bd35e1ae",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/FirstMateRagavanToken.java",
+  "java_sha256": "a40e0f97fad92d0e2cdb556d1ee8f31a41a0adc633ee232475590a4f9605ee9e",
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/march-of-the-machine-release-notes",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ]
+}

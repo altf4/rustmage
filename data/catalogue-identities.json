@@ -6075,6 +6075,18 @@
     0,
     0,
     0,
+    0,
+    16,
+    10,
+    8,
+    3,
+    2,
+    17,
+    17,
+    16,
+    1,
+    9,
+    0,
     0
   ],
   "aliases": [
@@ -6293,6 +6305,14 @@
     [
       "@emblem/kaito_cunning_infiltrator",
       5341
+    ],
+    [
+      "@emblem/mom-teferi-akosa",
+      6081
+    ],
+    [
+      "@emblem/mom-wrenn-realmbreaker",
+      6080
     ],
     [
       "@emblem/vivien_reid",
@@ -7225,6 +7245,46 @@
     [
       "@token/mkm-voja-fenstalker",
       5686
+    ],
+    [
+      "@token/mom-dinosaur-trample",
+      6070
+    ],
+    [
+      "@token/mom-elemental-blue-red",
+      6071
+    ],
+    [
+      "@token/mom-first-mate-ragavan",
+      6072
+    ],
+    [
+      "@token/mom-hydra-lifelink",
+      6075
+    ],
+    [
+      "@token/mom-hydra-reach",
+      6076
+    ],
+    [
+      "@token/mom-knight-vigilance",
+      6073
+    ],
+    [
+      "@token/mom-kraken-trample",
+      6074
+    ],
+    [
+      "@token/mom-phyrexian-saproling",
+      6077
+    ],
+    [
+      "@token/mom-soldier-lifelink",
+      6078
+    ],
+    [
+      "@token/mom-warrior-tag-team",
+      6079
     ],
     [
       "@token/mowu",
@@ -32955,6 +33015,66 @@
       "name": "Phyrexian Token",
       "subtypes": "Phyrexian",
       "colors": 0
+    },
+    {
+      "factory_identity": "@token/mom-dinosaur-trample",
+      "name": "Dinosaur Token",
+      "subtypes": "Dinosaur",
+      "colors": 16
+    },
+    {
+      "factory_identity": "@token/mom-elemental-blue-red",
+      "name": "Elemental Token",
+      "subtypes": "Elemental",
+      "colors": 10
+    },
+    {
+      "factory_identity": "@token/mom-first-mate-ragavan",
+      "name": "First Mate Ragavan",
+      "subtypes": "Monkey Pirate",
+      "colors": 8
+    },
+    {
+      "factory_identity": "@token/mom-knight-vigilance",
+      "name": "Knight Token",
+      "subtypes": "Knight",
+      "colors": 3
+    },
+    {
+      "factory_identity": "@token/mom-kraken-trample",
+      "name": "Kraken Token",
+      "subtypes": "Kraken",
+      "colors": 2
+    },
+    {
+      "factory_identity": "@token/mom-hydra-lifelink",
+      "name": "Phyrexian Hydra Token",
+      "subtypes": "Phyrexian Hydra",
+      "colors": 17
+    },
+    {
+      "factory_identity": "@token/mom-hydra-reach",
+      "name": "Phyrexian Hydra Token",
+      "subtypes": "Phyrexian Hydra",
+      "colors": 17
+    },
+    {
+      "factory_identity": "@token/mom-phyrexian-saproling",
+      "name": "Phyrexian Saproling Token",
+      "subtypes": "Phyrexian Saproling",
+      "colors": 16
+    },
+    {
+      "factory_identity": "@token/mom-soldier-lifelink",
+      "name": "Soldier Token",
+      "subtypes": "Soldier",
+      "colors": 1
+    },
+    {
+      "factory_identity": "@token/mom-warrior-tag-team",
+      "name": "Warrior Token",
+      "subtypes": "Warrior",
+      "colors": 9
     }
   ],
   "emblems": [
@@ -32993,6 +33113,12 @@
     },
     {
       "oracle_text": "Whenever a creature dies, target opponent loses 1 life and you gain 1 life."
+    },
+    {
+      "oracle_text": "Graveyard permission for land plays and permanent spells."
+    },
+    {
+      "oracle_text": "Your Knights gain ward {1}. Your Knight creatures get +1/+0."
     }
   ],
   "creature_types": [
@@ -208244,6 +208370,342 @@
       ],
       "generic": 0,
       "face_parent": 6068
+    },
+    {
+      "index": 6070,
+      "module": "card_6070",
+      "path": "synthetic/token_mom_dinosaur_trample.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-dinosaur-trample",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Dinosaur",
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6071,
+      "module": "card_6071",
+      "path": "synthetic/token_mom_elemental_blue_red.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-elemental-blue-red",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Elemental",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6072,
+      "module": "card_6072",
+      "path": "synthetic/token_mom_first_mate_ragavan.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-first-mate-ragavan",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Legendary Creature — Monkey Pirate",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": true,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6073,
+      "module": "card_6073",
+      "path": "synthetic/token_mom_knight_vigilance.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-knight-vigilance",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Knight",
+      "oracle_keywords": [
+        "Vigilance"
+      ],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6074,
+      "module": "card_6074",
+      "path": "synthetic/token_mom_kraken_trample.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-kraken-trample",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Kraken",
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6075,
+      "module": "card_6075",
+      "path": "synthetic/token_mom_hydra_lifelink.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-hydra-lifelink",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Phyrexian Hydra",
+      "oracle_keywords": [
+        "Lifelink"
+      ],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6076,
+      "module": "card_6076",
+      "path": "synthetic/token_mom_hydra_reach.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-hydra-reach",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Phyrexian Hydra",
+      "oracle_keywords": [
+        "Reach"
+      ],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6077,
+      "module": "card_6077",
+      "path": "synthetic/token_mom_phyrexian_saproling.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-phyrexian-saproling",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Phyrexian Saproling",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6078,
+      "module": "card_6078",
+      "path": "synthetic/token_mom_soldier_lifelink.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-soldier-lifelink",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Soldier",
+      "oracle_keywords": [
+        "Lifelink"
+      ],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6079,
+      "module": "card_6079",
+      "path": "synthetic/token_mom_warrior_tag_team.rs",
+      "set": "synthetic",
+      "category": "token",
+      "name": "@token/mom-warrior-tag-team",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "Creature — Warrior",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 1,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6080,
+      "module": "card_6080",
+      "path": "synthetic/emblem_mom_wrenn_realmbreaker.rs",
+      "set": "synthetic",
+      "category": "emblem",
+      "name": "@emblem/mom-wrenn-realmbreaker",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 0,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
+    },
+    {
+      "index": 6081,
+      "module": "card_6081",
+      "path": "synthetic/emblem_mom_teferi_akosa.rs",
+      "set": "synthetic",
+      "category": "emblem",
+      "name": "@emblem/mom-teferi-akosa",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "mana_cost": "",
+      "type_line": "",
+      "oracle_keywords": [],
+      "standard_legal": false,
+      "legendary": false,
+      "kind": 0,
+      "basic": false,
+      "mana_color": null,
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0
     }
   ]
 }
