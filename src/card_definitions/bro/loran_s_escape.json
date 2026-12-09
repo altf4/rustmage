@@ -4,7 +4,7 @@
   "oracle_id": "1a9048d6-f3fa-4f3b-9baa-35318177bc6e",
   "facts_sha256": "6f3ea1a4bc676e1c82328261c3c3c51b86d0beefea1ac61cc4725e50307413a7",
   "physical_metadata_sha256": "109b64c59779835e1427c261c2cee9e1dfbafd2aa3adc09d9d770293bccd2418",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoransEscape.java",
   "java_sha256": "88ac0b442164ff83568b30a5fab9a493be8ee81209e76505fca2bd40d4067f32",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/14/lorans-escape",
     "card_api": "https://api.scryfall.com/cards/3765610d-a0c1-4de9-a81b-ffa3eb06454b",
     "type_line": "Instant"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }

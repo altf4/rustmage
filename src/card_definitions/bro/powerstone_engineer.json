@@ -4,7 +4,7 @@
   "oracle_id": "f2ffc999-609f-4424-8d40-ebc042357a40",
   "facts_sha256": "8b31c5d60a202d4d67f85bed11977e2b8d7ec5d45b14a0adc024837106038f15",
   "physical_metadata_sha256": "af57bfe612f26129f0ec36de7c00193d2a377bd809dcbf8a49150cfdca31d6b0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PowerstoneEngineer.java",
   "java_sha256": "51c90747e4119f041a336b0d5c9cc1b133ca15fd78a153048adc7704024a862b",
@@ -58,5 +58,6 @@
     "uri": "https://scryfall.com/card/bro/20/powerstone-engineer",
     "card_api": "https://api.scryfall.com/cards/2901c5f6-5d83-437d-b434-d9beb115dd82",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }

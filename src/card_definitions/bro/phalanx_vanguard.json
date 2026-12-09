@@ -4,7 +4,7 @@
   "oracle_id": "265f461e-d076-4119-8ea4-96360305f3a0",
   "facts_sha256": "02b2b07c1ef7320d642710d93a427997b7819d959c2f3eb501162171cdf48bac",
   "physical_metadata_sha256": "680f58617afb4676c2ede1d655e3da50d9cf4f8bde2a353d3d8dae0d01223986",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhalanxVanguard.java",
   "java_sha256": "e70d3698e00d1ad95946ccf5ad88686607cce15959e0edde51b3055c8b3da3ea",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/19/phalanx-vanguard",
     "card_api": "https://api.scryfall.com/cards/2abe2af7-deba-4569-822a-2d9309aeaadd",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }

@@ -4,7 +4,7 @@
   "oracle_id": "3194fe3d-57d3-4dab-ab39-3778b75150fa",
   "facts_sha256": "49aa6878a9b866c383635ea97f6fcbf7ef5f42ab954d8c736098571afad0feab",
   "physical_metadata_sha256": "1dde5563d1ca930535ed51ceec6147b29da7a1a0d2912753297374ee9c26c86c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThopterArchitect.java",
   "java_sha256": "0465b31620a33d675d0b02424e9ed82ab1a7995716b8aa0c1bb6cba025ab5448",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/29/thopter-architect",
     "card_api": "https://api.scryfall.com/cards/61017325-cec0-46ac-aa32-5855e5904888",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }

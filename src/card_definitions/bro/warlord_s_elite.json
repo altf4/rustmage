@@ -4,7 +4,7 @@
   "oracle_id": "ee2c8714-6e85-4eb5-9bd6-057b6abfb136",
   "facts_sha256": "9381a0a54b6155ce80499960e07cedf242fcac49a7bb7dd3d1882d7edbe63d00",
   "physical_metadata_sha256": "0b51b8de9dbd76dcafb2edc58f0b6fb4dcb9482dae78db1ab973bff7a1b80899",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarlordsElite.java",
   "java_sha256": "eb8e3d7fd4c3d879a7b9c35d31f434e15285bfaa59bba6987064ed36b10cbb15",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/32/warlords-elite",
     "card_api": "https://api.scryfall.com/cards/1873cc9e-30b6-498e-b008-9d11a8bbf9b9",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }

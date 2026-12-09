@@ -4,7 +4,7 @@
   "oracle_id": "153292f9-e0d1-43a7-a083-275c49d0554a",
   "facts_sha256": "b35324e885f08916a2ef9e5cdacf6f78c42341725bd3e74a4606c63aac1e9ffe",
   "physical_metadata_sha256": "b7a19b977f0da6e329d61123ad4d41e4632fb198f4c2e52bc571adedff2edc2f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AeronautCavalry.java",
   "java_sha256": "0b6c093233688da94a7e748c223a46be3c8e025ba6ae8ceb1150657bbf47acf6",
@@ -88,5 +88,6 @@
     "uri": "https://scryfall.com/card/bro/1/aeronaut-cavalry",
     "card_api": "https://api.scryfall.com/cards/38a62bb2-bc33-44d4-9a7e-92c9ea7d3c2c",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }

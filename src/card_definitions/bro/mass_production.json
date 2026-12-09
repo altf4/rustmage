@@ -4,7 +4,7 @@
   "oracle_id": "20150b58-a442-472c-8191-b44581322eeb",
   "facts_sha256": "55312cfce3ac767ea67feb7df12400bb380c2cb5f0d7862a67412e7cf38742d4",
   "physical_metadata_sha256": "6321cd8746f3559d640da49484ac10711d99ec4ad47d394b7525890d9f0fe673",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MassProduction.java",
   "java_sha256": "1f991d4fc158d2769c7cf2f23c4e40410e6960297f427f2236f738ad96d0bcde",
@@ -43,5 +43,6 @@
     "uri": "https://scryfall.com/card/bro/15/mass-production",
     "card_api": "https://api.scryfall.com/cards/640a08b7-dd30-446e-a8a7-2e084bbb9586",
     "type_line": "Sorcery"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }

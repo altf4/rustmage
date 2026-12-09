@@ -4,7 +4,7 @@
   "oracle_id": "37278877-e7d8-47b6-a65f-37c7f85e3a0a",
   "facts_sha256": "07cd3816e342f68cc8bf0f65c9a1c5ae0c6c5b347238ec1abbb4be42b38dcef0",
   "physical_metadata_sha256": "e74bda7df6473584b5d46c53cea8a5c43d1d1d473333fabd92767289bd986b77",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GreatDesertProspector.java",
   "java_sha256": "5bd0f108d0fc5b1720b22aebc9f1e2d8d7d66dc7c142508d9b69dd6387282ea6",
@@ -68,5 +68,6 @@
     "uri": "https://scryfall.com/card/bro/7/great-desert-prospector",
     "card_api": "https://api.scryfall.com/cards/dc83d586-bf46-437f-a5a3-996bd62d5866",
     "type_line": "Creature — Human Artificer"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }

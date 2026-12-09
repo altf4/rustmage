@@ -4,7 +4,7 @@
   "oracle_id": "cd583365-27cc-4170-b138-4b3dd0d842b6",
   "facts_sha256": "391a103f562e9edef2be6e141e85d36484d4a39e87846f56db4733eed5d3c584",
   "physical_metadata_sha256": "03f04fa4035d15ac9eb3308398f0fe20cf2f1e3baf38cf1d7c6c52a89949f0eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AmbushParatrooper.java",
   "java_sha256": "e808d5bbcbf0072c72dbe628c59357d60d941338c5562453ea817b9b9df29e01",
@@ -73,5 +73,6 @@
     "uri": "https://scryfall.com/card/bro/3/ambush-paratrooper",
     "card_api": "https://api.scryfall.com/cards/cfa00c0e-163d-4f59-b8b9-3ee9143d27bb",
     "type_line": "Creature — Human Soldier"
-  }
+  },
+  "rules_tests": "tests/bro_cards_wu_white.rs"
 }
