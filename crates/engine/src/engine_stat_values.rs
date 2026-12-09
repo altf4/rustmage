@@ -1196,6 +1196,7 @@ impl Game {
             AmountValue::PaidSourceCounterQuantity(_)
             | AmountValue::TargetPlayerHandSize
             | AmountValue::TargetPlayerCounterDeficit { .. }
+            | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::TargetPlayerCreatureCount

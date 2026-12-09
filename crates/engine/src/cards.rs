@@ -3969,7 +3969,7 @@ pub enum Instruction {
         minimum: u64,
         skip: usize,
     },
-    /// Branch on the legal target spell before any counter attempt changes zones.
+    /// Branch on an exact surviving card target before any instruction moves it.
     IfTargetManaValueAtMost {
         maximum: u64,
         skip: usize,
@@ -7020,6 +7020,8 @@ pub enum AmountValue {
     },
     /// Whether a surviving permanent target in this group was dealt damage this turn.
     TargetDamagedThisTurn(u16),
+    /// Current mana value of the first surviving permanent target in this group.
+    TargetPermanentManaValue(u16),
     /// Successful library-to-graveyard transitions for the surviving target this turn.
     TargetPlayerLibraryToGraveyardThisTurn,
     /// Current creatures controlled by the surviving player in the selected target group.
