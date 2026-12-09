@@ -4793,6 +4793,22 @@ impl Game {
                 ]
             }
             PlayerSet::Each => [Some(self.state.active), Some(self.state.active.other())],
+            PlayerSet::ControllingAnyKind(kinds) => {
+                let mut eligible = [false; 2];
+                let query = self.characteristic_query();
+                for (index, object) in self.state.objects.iter().enumerate() {
+                    if object.zone == Zone::Battlefield
+                        && !eligible[object.controller.index()]
+                        && ability_world::CharacteristicWorld::kinds(&query, index as CardId)
+                            & kinds
+                            != 0
+                    {
+                        eligible[object.controller.index()] = true;
+                    }
+                }
+                [self.state.active, self.state.active.other()]
+                    .map(|player| eligible[player.index()].then_some(player))
+            }
             PlayerSet::MostCreatures => {
                 let mut counts = [0; 2];
                 for (id, object) in self.state.objects.iter().enumerate() {

@@ -821,6 +821,8 @@ pub enum PlayerSet {
     /// The opponent, only while their poison counter count meets the threshold.
     OpponentPoisonAtLeast(u64),
     Each,
+    /// Each player who controls a permanent with any of the specified effective card types.
+    ControllingAnyKind(u16),
     /// Each player tied for the greatest number of currently controlled creatures.
     MostCreatures,
     /// Each player whose own persistent speed is strictly below this threshold.
