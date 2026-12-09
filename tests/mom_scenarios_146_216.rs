@@ -1963,3 +1963,370 @@ fn frontliner_and_slasher_change_their_stats_when_declared_against_a_battle() {
         assert!(siege.keywords(card).contains(keywords));
     }
 }
+
+#[test]
+fn atraxas_fall_destroys_each_of_its_four_permanent_categories() {
+    let mut game = scenario(ACTIVE);
+    let spell = put(&mut game, ACTIVE, "Atraxa's Fall", Zone::Hand);
+    let artifact = put(&mut game, ACTIVE.other(), "Short Bow", Zone::Battlefield);
+    let flyer = put(&mut game, ACTIVE.other(), "Serra Angel", Zone::Battlefield);
+    let enchantment = put(
+        &mut game,
+        ACTIVE.other(),
+        "Tribute to the World Tree",
+        Zone::Battlefield,
+    );
+    let ground = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    let battle = put(&mut game, ACTIVE, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 4);
+    let object = game.object_ref(battle);
+    game.set_battle_protector(object, ACTIVE.other());
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ground),
+        },
+    );
+    for card in [artifact, flyer, enchantment, battle] {
+        let mut branch = game.clone();
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+        finish_target_selection(&mut branch);
+        pay(&mut branch);
+        settle(&mut branch);
+        assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+        assert_eq!(branch.object_view(ground).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn blighted_burgeoning_incubates_and_adds_chosen_mana_for_the_enchanted_lands_controller() {
+    let mut game = scenario(ACTIVE);
+    let aura = put(&mut game, ACTIVE, "Blighted Burgeoning", Zone::Hand);
+    let land = put(&mut game, ACTIVE.other(), "Forest", Zone::Battlefield);
+    cast(&mut game, aura, Some(Target::Card(land)));
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(land))
+    );
+    let token = game
+        .state
+        .objects
+        .iter()
+        .position(|object| {
+            object.card == Card::from_catalogue_id(6068) && object.zone == Zone::Battlefield
+        })
+        .unwrap() as CardId;
+    assert_eq!(game.object_view(token).controller, ACTIVE);
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 2);
+
+    act(&mut game, Action::Pass);
+    let opponent = ACTIVE.other();
+    assert_eq!(game.actor(), Some(opponent));
+    game.state.players[opponent.index()].mana = [0; 6];
+    let before = game.state.players[ACTIVE.index()].mana;
+    act(&mut game, Action::TapMana { card: land });
+    reject(
+        &mut game,
+        Action::ChooseMana {
+            production: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseMana {
+            production: [0, 1, 0, 0, 0, 0],
+        },
+    );
+    assert_eq!(
+        game.state.players[opponent.index()].mana,
+        [0, 1, 0, 0, 1, 0]
+    );
+    assert_eq!(game.state.players[ACTIVE.index()].mana, before);
+}
+
+#[test]
+fn herdbeast_can_pay_mana_or_life_and_hermit_transform_lends_other_creatures_base_stats() {
+    let mut game = scenario(ACTIVE);
+    let beast = put(&mut game, ACTIVE, "Bonded Herdbeast", Zone::Battlefield);
+    let regisaur = put(&mut game, ACTIVE, "Gnottvold Hermit", Zone::Battlefield);
+    let ally = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    game.add_counter(ally, CounterKind::PlusOne, 1);
+    let beast_object = game.object_ref(beast);
+    assert_eq!(stats(&game, beast), (4, 5));
+    for route in [
+        ActivationCostRoute::Printed,
+        ActivationCostRoute::PhyrexianLife,
+    ] {
+        let mut branch = game.clone();
+        branch.state.players[ACTIVE.index()].mana = [0, 0, 0, 1, 0, 4];
+        transform_with(&mut branch, beast, route);
+        settle(&mut branch);
+        assert_eq!(branch.object_ref(beast), beast_object);
+        assert_eq!(branch.object_view(beast).name, "Plated Kilnbeast");
+        assert_eq!(stats(&branch, beast), (7, 5));
+        assert!(branch.keywords(beast).contains(Keywords::MENACE));
+        assert_eq!(
+            branch.state.players[ACTIVE.index()].life,
+            if route == ActivationCostRoute::Printed {
+                20
+            } else {
+                18
+            }
+        );
+    }
+
+    let hermit_object = game.object_ref(regisaur);
+    transform_with(&mut game, regisaur, ActivationCostRoute::Printed);
+    settle(&mut game);
+    assert_eq!(game.object_ref(regisaur), hermit_object);
+    assert_eq!(game.object_view(regisaur).name, "Chrome Host Hulk");
+    begin_mom_attackers(&mut game);
+    act(&mut game, Action::Attack { card: regisaur });
+    act(&mut game, Action::FinishAttackers);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(regisaur),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    finish_target_selection(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, ally), (6, 6));
+    assert_eq!(stats(&game, regisaur), (5, 5));
+}
+
+#[test]
+fn chomping_kavu_lends_its_blocker_restriction_to_the_backed_up_creature() {
+    let mut game = scenario(ACTIVE);
+    let kavu = put(&mut game, ACTIVE, "Chomping Kavu", Zone::Hand);
+    let attacker = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let small = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    let large = put(&mut game, ACTIVE.other(), "Hill Giant", Zone::Battlefield);
+    cast(&mut game, kavu, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(attacker),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(attacker, CounterKind::PlusOne), 1);
+    assert!(game
+        .keywords(kavu)
+        .contains(Keywords::NO_POWER_LE_TWO_BLOCKERS));
+    begin_mom_attackers(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: small,
+            attacker,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            blocker: large,
+            attacker,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+}
+
+#[test]
+fn wayfinder_can_return_the_land_it_just_surveilled_to_the_graveyard() {
+    let mut game = scenario(ACTIVE);
+    let scout = put(&mut game, ACTIVE, "Deeproot Wayfinder", Zone::Battlefield);
+    let land = put(&mut game, ACTIVE, "Island", Zone::Library);
+    let creature = put(&mut game, ACTIVE, "Bear Cub", Zone::Graveyard);
+    begin_mom_attackers(&mut game);
+    act(&mut game, Action::Attack { card: scout });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: land,
+            destination: LibraryDestination::Graveyard,
+        },
+    );
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    settle(&mut decline);
+    assert_eq!(decline.object_view(land).zone, Zone::Graveyard);
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    let invalid = game.object_ref(creature);
+    reject(&mut game, Action::SelectLand { object: invalid });
+    let object = game.object_ref(land);
+    act(&mut game, Action::SelectLand { object });
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert!(game.object_view(land).tapped);
+}
+
+#[test]
+fn kami_increases_an_incubators_entry_counters_and_taps_for_its_live_power_in_one_color() {
+    let mut game = scenario(ACTIVE);
+    let kami = put(
+        &mut game,
+        ACTIVE,
+        "Kami of Whispered Hopes",
+        Zone::Battlefield,
+    );
+    let incubate = put(&mut game, ACTIVE, "Converter Beast", Zone::Hand);
+    let boost = put(&mut game, ACTIVE, "Arachnoid Adaptation", Zone::Hand);
+    cast(&mut game, incubate, None);
+    settle(&mut game);
+    let token = game
+        .state
+        .objects
+        .iter()
+        .position(|object| {
+            object.card == Card::from_catalogue_id(6068) && object.zone == Zone::Battlefield
+        })
+        .unwrap() as CardId;
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 6);
+
+    cast(&mut game, boost, Some(Target::Card(kami)));
+    settle(&mut game);
+    assert_eq!(stats(&game, kami), (3, 3));
+    game.state.players[ACTIVE.index()].mana = [0; 6];
+    choose(&mut game, |action| {
+        matches!(action, Action::ActivateMana {
+        card, production: [0, 3, 0, 0, 0, 0], ..
+    } if *card == kami)
+    });
+    assert_eq!(game.state.players[ACTIVE.index()].mana, [0, 3, 0, 0, 0, 0]);
+    assert!(game.object_view(kami).tapped);
+}
+
+#[test]
+fn moloch_can_flash_in_and_select_a_permanent_only_after_an_opposing_blue_or_black_cast() {
+    for (spells_color, qualifies) in [("Divination", true), ("Ral's Reinforcements", false)] {
+        let opponent = ACTIVE.other();
+        let mut game = scenario(opponent);
+        let source = put(&mut game, ACTIVE, "Sandstalker Moloch", Zone::Hand);
+        let opposing = put(&mut game, opponent, spells_color, Zone::Hand);
+        let battle = put(&mut game, ACTIVE, "@fixture/siege-front", Zone::Library);
+        let instant = put(&mut game, ACTIVE, "Shock", Zone::Library);
+        cast(&mut game, opposing, None);
+        settle(&mut game);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(ACTIVE));
+        cast(&mut game, source, None);
+        pass_pair(&mut game);
+        assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+        if qualifies {
+            pass_pair(&mut game);
+            assert!(game.observe(opponent).library_selection.is_none());
+            reject(&mut game, Action::SelectLibrary { card: instant });
+            act(&mut game, Action::SelectLibrary { card: battle });
+            if game
+                .legal_actions()
+                .contains(&Action::FinishLibrarySelection)
+            {
+                act(&mut game, Action::FinishLibrarySelection);
+            }
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.object_view(battle).zone,
+            if qualifies { Zone::Hand } else { Zone::Library }
+        );
+    }
+}
+
+#[test]
+fn storm_distributes_four_counters_and_grants_vigilance_and_trample_even_to_untargeted_allies() {
+    let mut game = scenario(ACTIVE);
+    let spell = put(&mut game, ACTIVE, "Storm the Seedcore", Zone::Hand);
+    let first = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, ACTIVE, "Hill Giant", Zone::Battlefield);
+    let reserve = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let opponent = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(opponent),
+        },
+    );
+    for card in [first, second] {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    finish_target_selection(&mut game);
+    reject(&mut game, Action::AllocateTargetAmount { amount: 0 });
+    act(&mut game, Action::AllocateTargetAmount { amount: 1 });
+    act(&mut game, Action::AllocateTargetAmount { amount: 3 });
+    pay(&mut game);
+    settle(&mut game);
+    for (card, count) in [(first, 1), (second, 3), (reserve, 0)] {
+        assert_eq!(game.counter_count(card, CounterKind::PlusOne), count);
+        assert!(game
+            .keywords(card)
+            .contains(Keywords::VIGILANCE.union(Keywords::TRAMPLE)));
+    }
+    assert!(!game.keywords(opponent).contains(Keywords::VIGILANCE));
+    assert!(!game.keywords(opponent).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn war_historian_remembers_attacking_a_battle_even_after_it_leaves_but_only_for_that_incarnation() {
+    let mut game = scenario(ACTIVE);
+    let historian = put(&mut game, ACTIVE, "War Historian", Zone::Battlefield);
+    let battle = put(&mut game, ACTIVE, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 5);
+    let defender = game.object_ref(battle);
+    game.set_battle_protector(defender, ACTIVE.other());
+    assert!(game.keywords(historian).contains(Keywords::REACH));
+    assert!(!game.keywords(historian).contains(Keywords::INDESTRUCTIBLE));
+    begin_mom_attackers(&mut game);
+
+    let mut player = game.clone();
+    act(&mut player, Action::Attack { card: historian });
+    act(&mut player, Action::FinishAttackers);
+    assert!(!player
+        .keywords(historian)
+        .contains(Keywords::INDESTRUCTIBLE));
+
+    act(
+        &mut game,
+        Action::AttackBattle {
+            card: historian,
+            defender,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
+    assert!(game.keywords(historian).contains(Keywords::INDESTRUCTIBLE));
+    game.move_object(battle, Zone::Graveyard);
+    assert!(game.keywords(historian).contains(Keywords::INDESTRUCTIBLE));
+    game.move_object(historian, Zone::Exile);
+    game.move_object(historian, Zone::Battlefield);
+    assert!(!game.keywords(historian).contains(Keywords::INDESTRUCTIBLE));
+}
