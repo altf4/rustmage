@@ -3424,6 +3424,7 @@ pub enum Instruction {
         subtype: &'static str,
     },
     PreventPlayerDamageUntilNextTurn,
+    PlayerProtectionUntilNextTurn,
     /// Prevent damage to this packet's controller until the current turn's cleanup.
     PreventPlayerDamageThisTurn,
     /// Prevent damage to creatures the resolving effect's controller controls this turn.

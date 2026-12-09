@@ -7191,7 +7191,10 @@ impl Game {
                     self.exile_target_and_copy_to_subtype_until_end_step(&item, subtype)
                 }
                 Instruction::PreventPlayerDamageUntilNextTurn => {
-                    self.prevent_player_damage_until_next_turn(&item)
+                    self.prevent_player_damage_until_next_turn(&item, false)
+                }
+                Instruction::PlayerProtectionUntilNextTurn => {
+                    self.prevent_player_damage_until_next_turn(&item, true)
                 }
                 Instruction::PreventPlayerDamageThisTurn => {
                     self.prevent_player_damage_this_turn(&item)

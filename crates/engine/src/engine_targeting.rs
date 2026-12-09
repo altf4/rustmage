@@ -3217,6 +3217,7 @@ impl Game {
                 };
                 // CR 702.16k uses the spell or ability controller when targeting.
                 allowed
+                    && !self.player_protected_from_everything(player)
                     && (player == controller
                         || (!self.player_has_hexproof(player)
                             && ability_world::player_protection_source(world, player).is_none()))

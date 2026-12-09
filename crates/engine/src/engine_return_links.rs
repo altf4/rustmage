@@ -1006,6 +1006,8 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct PlayerDamageShieldView {
+    #[serde(skip_serializing_if = "is_false")]
+    pub protection_from_everything: bool,
     pub source: ObjectRef,
     pub source_card: Card,
     pub controller: Player,
@@ -1014,19 +1016,37 @@ pub struct PlayerDamageShieldView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn prevent_player_damage_until_next_turn(&mut self, item: &SpellView) {
-        self.prevent_player_damage(item, None);
+    pub(super) fn player_protected_from_everything(&self, player: Player) -> bool {
+        self.state.roles.as_ref().is_some_and(|roles| {
+            roles
+                .player_damage_shields
+                .iter()
+                .any(|shield| shield.controller == player && shield.protection_from_everything)
+        })
+    }
+    pub(super) fn prevent_player_damage_until_next_turn(
+        &mut self,
+        item: &SpellView,
+        protection_from_everything: bool,
+    ) {
+        self.prevent_player_damage(item, None, protection_from_everything);
     }
     pub(super) fn prevent_player_damage_this_turn(&mut self, item: &SpellView) {
-        self.prevent_player_damage(item, Some(self.state.turn));
+        self.prevent_player_damage(item, Some(self.state.turn), false);
     }
-    fn prevent_player_damage(&mut self, item: &SpellView, expires_turn: Option<u32>) {
+    fn prevent_player_damage(
+        &mut self,
+        item: &SpellView,
+        expires_turn: Option<u32>,
+        protection_from_everything: bool,
+    ) {
         let source = item.source.expect("prevention source");
         self.state
             .roles
             .get_or_insert_default()
             .player_damage_shields
             .push(PlayerDamageShieldView {
+                protection_from_everything,
                 source: source.object,
                 source_card: source.card,
                 controller: item.controller,

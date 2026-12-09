@@ -13112,8 +13112,9 @@ impl Game {
             return true;
         }
         if let Target::Player(player) = event.target {
-            return event.source.controller != player
-                && ability_world::player_protection_source(self, player).is_some();
+            return self.player_protected_from_everything(player)
+                || (event.source.controller != player
+                    && ability_world::player_protection_source(self, player).is_some());
         }
         let Target::Card(id) = event.target else {
             return false;

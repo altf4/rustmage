@@ -2073,7 +2073,9 @@ impl Game {
                 }));
             }
             for shield in &roles.player_damage_shields {
-                let kind = if shield.expires_turn.is_some() {
+                let kind = if shield.protection_from_everything {
+                    DamagePreventionKind::ProtectionEverything
+                } else if shield.expires_turn.is_some() {
                     DamagePreventionKind::ThisTurn
                 } else {
                     DamagePreventionKind::UntilNextTurn

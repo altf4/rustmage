@@ -2215,6 +2215,7 @@ pub(super) fn player_aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     player: Player,
 ) -> bool {
     aura.enchants_player()
+        && !world.game().player_protected_from_everything(player)
         && (controller == player || player_protection_source(world, player).is_none())
 }
 
