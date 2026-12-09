@@ -13841,7 +13841,7 @@ impl Game {
                             (object, counters)
                         })
                         .collect();
-                    self.effect_counters(changes, ResumeMode::Program);
+                    self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
                 Instruction::AddOneOfEachCounterKind => {
                     let mut changes = Vec::new();
