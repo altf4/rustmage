@@ -33,6 +33,7 @@ mod bro_hand_artifact_haste_engine;
 mod bro_hand_graveyard_exile_engine;
 mod bro_legendary_group_engine;
 mod bro_library_engine;
+mod bro_life_gain_cost_engine;
 mod bro_loyalty_allowance_engine;
 mod bro_mana_damage_engine;
 mod bro_meld_engine;
