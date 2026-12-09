@@ -206,7 +206,9 @@ impl Game {
             }
         }
         let selected_outside = self.zone_search_outside_selection(s);
-        if (library || graveyard || outside_open || s.outside.is_none())
+        // An externally controlled player can decline the inaccessible outside choice
+        // without searching either in-game zone.
+        if (library || graveyard || outside_open || s.outside.is_none() || !may_access_outside)
             && (self.zone_search_selected(s).is_some()
                 || selected_outside.is_some()
                 || self.zone_search_minimum(s) == 0)
