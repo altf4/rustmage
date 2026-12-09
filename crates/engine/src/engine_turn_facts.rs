@@ -192,6 +192,9 @@ pub struct TurnFactsView {
     pub main_phases_started: u8,
     #[serde(skip_serializing_if = "is_zero_kinds")]
     pub cast_card_kinds: u16,
+    /// Union of the effective colors of spells this player finished casting.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub cast_spell_colors: u8,
     /// Human and legendary creature casts, each capped at two.
     #[serde(skip_serializing_if = "no_qualified_creature_casts")]
     pub qualified_creature_casts: [u8; 2],

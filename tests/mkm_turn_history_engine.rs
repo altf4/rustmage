@@ -25,6 +25,78 @@ const SACRIFICE_DISCOUNT: SpellReduction = SpellReduction {
         maximum: None,
     },
 };
+
+const OPPOSING_COLOR_ENTRY: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    keywords: Keywords::FLASH,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InterveningIf {
+            guard: StepGuard::OpponentCastSpellWithAnyColorThisTurn(&[
+                ChoiceColor::Blue,
+                ChoiceColor::Black,
+            ]),
+            event: &TriggerCondition::SelfEnters,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opponent_cast_color_history_uses_only_the_chosen_completed_spell_face() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Cathar Commando").unwrap(),
+        &OPPOSING_COLOR_ENTRY,
+    )]);
+    let active = Player::P0;
+    let opponent = active.other();
+    let mut game = scenario(active);
+    let target = put(&mut game, active, "Hill Giant", Zone::Battlefield);
+    let adventure = put(&mut game, active, "Frolicking Familiar", Zone::Hand);
+    let entrant = put(&mut game, opponent, "Cathar Commando", Zone::Hand);
+
+    act(&mut game, Action::AnnounceAdventure { card: adventure });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(adventure).zone, Zone::Exile);
+    assert_eq!(
+        game.state.players[active.index()]
+            .turn_facts
+            .cast_spell_colors,
+        1 << ChoiceColor::Red.index(),
+    );
+    let mut red_only = game.clone();
+    if red_only.actor() != Some(opponent) {
+        act(&mut red_only, Action::Pass);
+    }
+    cast(&mut red_only, entrant, None);
+    settle(&mut red_only);
+    assert_eq!(
+        red_only.state.players[opponent.index()].cards_drawn_this_turn,
+        0
+    );
+
+    let blue = put(&mut game, active, "Unsummon", Zone::Hand);
+    cast(&mut game, blue, Some(Target::Card(target)));
+    settle(&mut game);
+    assert_eq!(game.object_view(blue).zone, Zone::Graveyard);
+    if game.actor() != Some(opponent) {
+        act(&mut game, Action::Pass);
+    }
+    cast(&mut game, entrant, None);
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].cards_drawn_this_turn,
+        1
+    );
+}
 const REDUCED_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

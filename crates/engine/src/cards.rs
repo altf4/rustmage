@@ -8100,6 +8100,8 @@ pub enum StepGuard {
     PlayedFromOutsideOwnHandThisTurn,
     NoSpellCastFromOwnHandThisTurn,
     CastManaValueAtLeastFourThisTurn,
+    /// An opponent finished casting a spell with any of these effective colors.
+    OpponentCastSpellWithAnyColorThisTurn(&'static [ChoiceColor]),
     CardExiledThisTurn,
     FaceDownCreatureEnteredThisTurn,
     OpponentHasMoreCardsInHand,

@@ -2550,10 +2550,15 @@ impl Game {
             || card.fixed_mana_value(),
             |i| self.state.stack[i].mana_value(),
         );
+        let colors = spell_source.map_or_else(
+            || card.colors(),
+            |id| ability_world::CharacteristicWorld::colors(self, id),
+        );
         let player = &mut self.state.players[caster.index()];
         let cast_kinds = card.kind_mask();
         let first_kinds = cast_kinds & !player.turn_facts.cast_card_kinds;
         player.turn_facts.cast_card_kinds |= cast_kinds;
+        player.turn_facts.cast_spell_colors |= colors;
         player.turn_facts.played_from_outside_own_hand |=
             origin.is_some_and(|origin| origin != (Zone::Hand, true));
         player.turn_facts.cast_spell_from_own_hand |= origin == Some((Zone::Hand, true));
