@@ -318,9 +318,8 @@ fn lithomantic_barrage_handles_white_and_nonwhite_creatures_and_remains_on_stack
         let counter = put(&mut game, ACTIVE.other(), "Counterspell", Zone::Hand);
         assert!(game.object_view(barrage).card.cannot_be_countered());
         cast(&mut game, barrage, Some(Target::Card(target)));
-        let spell = game.state.stack.last().unwrap().id;
         act(&mut game, Action::Pass);
-        cast(&mut game, counter, Some(Target::Stack(spell)));
+        cast(&mut game, counter, Some(Target::Spell(barrage)));
         settle(&mut game);
         assert_eq!(game.object_view(target).zone, zone);
         if zone == Zone::Battlefield {
