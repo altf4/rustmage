@@ -291,23 +291,23 @@ fn unconditional_counter_to_exile_requires_success_and_grants_no_play_permission
         let mut g = scenario(p);
         let original = put(&mut g, p, name, Zone::Hand);
         cast(&mut g, original, None);
-        let target = if copied {
+        let (target, copied_object) = if copied {
             let copier = spawn(&mut g, p, fork, Zone::Hand);
             cast(&mut g, copier, Some(Target::Spell(original)));
             act(&mut g, Action::Pass);
             act(&mut g, Action::Pass);
             let spell = g.state.stack.last().unwrap();
             assert!(spell.is_copy);
-            spell.source.unwrap().object
+            (Target::Stack(spell.id), Some(spell.source.unwrap().object))
         } else {
-            g.object_ref(original)
+            (Target::Spell(original), None)
         };
         let spell = spawn(&mut g, p, Card::LightningBolt, Zone::Hand);
-        cast(&mut g, spell, Some(Target::Spell(target.card)));
+        cast(&mut g, spell, Some(target));
         settle(&mut g);
         assert_eq!(g.object_view(original).zone, zone);
-        if copied {
-            assert_eq!(g.object_view(target.card).zone, Zone::Outside);
+        if let Some(object) = copied_object {
+            assert_eq!(g.object_view(object.card).zone, Zone::Outside);
         }
         assert!(g.state.exile_permissions.is_empty());
         assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
