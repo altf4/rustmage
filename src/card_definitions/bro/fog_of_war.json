@@ -3,7 +3,7 @@
   "catalogue_id": 6758,
   "oracle_id": "103ca069-0bfe-4976-bee1-75406273875d",
   "facts_sha256": "0e32389bdc094d1063e44445fae12d948b99b0976a8f43a7af5c710041f38bdc",
-  "physical_metadata_sha256": "ef2f0b5abada7372738d8f1a7ae61b9ae829efb1507aec26bd975df645a4d9be",
+  "physical_metadata_sha256": "f18203f67c8043358113026ee5e8b466b0f5c277061deb7c83d00cfc9a1349c7",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FogOfWar.java",

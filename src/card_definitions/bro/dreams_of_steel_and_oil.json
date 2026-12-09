@@ -3,7 +3,7 @@
   "catalogue_id": 6740,
   "oracle_id": "8c308ebf-df5e-4f47-9b97-5c31944fe91c",
   "facts_sha256": "2b175e2347a4d4f193d37ef17a638ee0b50e3a6ee39f908d358e7e817e4c9b57",
-  "physical_metadata_sha256": "e59fc72287d5c545addd238cdfc263a2d07c77c38b6eaff02b8073f5ffade83c",
+  "physical_metadata_sha256": "3b32a7c381ac2dc97de1af5913b6b40885d0146fd4b4bea4274c0139e284d71a",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreamsOfSteelAndOil.java",

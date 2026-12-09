@@ -3,7 +3,7 @@
   "catalogue_id": 6802,
   "oracle_id": "dc29cb25-57f5-4cac-9764-efa644b41296",
   "facts_sha256": "98fc99b43072cae5d6d316eb91278be8e20014751443609f9e902f46e828a448",
-  "physical_metadata_sha256": "ba5fe13223903c78c2006835789f87081e67d1794ae5531b0b757c47ddc57569",
+  "physical_metadata_sha256": "3667961390ed777a1d36b5c8d1bf3b75292ec493149a8ccec8024b6745cd5647",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LegionsToAshes.java",

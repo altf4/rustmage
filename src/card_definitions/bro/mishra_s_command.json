@@ -3,7 +3,7 @@
   "catalogue_id": 6818,
   "oracle_id": "25434ea3-bcfa-4dae-a16e-10ab87ce32af",
   "facts_sha256": "2a2b360f23ce916ba02f868da9e5bd1907d3aa44ff5baae0312b31647fc239ce",
-  "physical_metadata_sha256": "ad0aae7a12830c3c2162d2b9f18ccb9602f0b1289b1ab564afe8240d76546212",
+  "physical_metadata_sha256": "987c30b020f6fd6c8c25914d10bfa3bc1ba6aa8b8337586278629579fc8a093e",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MishrasCommand.java",

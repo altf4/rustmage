@@ -3,7 +3,7 @@
   "catalogue_id": 6737,
   "oracle_id": "77eafe49-b9c5-461d-89c5-cec217dd2974",
   "facts_sha256": "adb905be801249a3b98e072e6168f47e7e217bdba4e3e352229485276ec0a1af",
-  "physical_metadata_sha256": "21d3fbf281e5a431c2fb2e9332dc70018af2a3ef8471bf04a751e0cb3c2c0535",
+  "physical_metadata_sha256": "d4a3d5cfc392c11a169ebc96d888f173e42418eb2141ae0991429d40dfa8093a",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/Disfigure.java",

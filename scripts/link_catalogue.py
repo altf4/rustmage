@@ -19,6 +19,16 @@ def quote(value):return json.dumps(value,ensure_ascii=False)
 def boolean(value):return str(value).lower()
 def physical_digest(metadata,card):
     return hashlib.sha256(canonical(dict(card=card,intrinsic_colors=metadata['colors'][card['index']]))).hexdigest()
+def validate_spell_type(card):
+    face = card.get('front_face', card)
+    type_line = face['type_line']
+    if ' // ' in type_line:
+        return  # Combined split-card characteristics have separate face records.
+    types = type_line.partition(' — ')[0].split()
+    expected = 8 if 'Instant' in types else 4 if 'Sorcery' in types else None
+    if expected is not None and face['kind'] & 12 != expected:
+        raise ValueError('spell type differs from printed type line: ' + card['name'])
+
 def validate_simple_mana_components(metadata, records):
     """Check fixed printed components, skipping hybrid and other special symbols."""
     checked = 0
@@ -51,6 +61,7 @@ def load(root=ROOT):
                     if oracle_facts.is_meld_result(card)}
     for card in metadata['cards']:
         oracle_id = card['oracle_id']
+        validate_spell_type(card)
         if card['category'] == 'meld_face' and (oracle_id not in meld_results or card['standard_legal']):
             raise ValueError('invalid nondeck meld face: ' + card['name'])
         if card['category'] == 'physical' and oracle_id:

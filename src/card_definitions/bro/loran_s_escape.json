@@ -3,7 +3,7 @@
   "catalogue_id": 6807,
   "oracle_id": "1a9048d6-f3fa-4f3b-9baa-35318177bc6e",
   "facts_sha256": "6f3ea1a4bc676e1c82328261c3c3c51b86d0beefea1ac61cc4725e50307413a7",
-  "physical_metadata_sha256": "109b64c59779835e1427c261c2cee9e1dfbafd2aa3adc09d9d770293bccd2418",
+  "physical_metadata_sha256": "9da5a207d1bd343f6109fdc62ff258cc4ee41e531d9db3413115aaebbde45326",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoransEscape.java",

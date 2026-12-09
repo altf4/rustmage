@@ -3,7 +3,7 @@
   "catalogue_id": 6870,
   "oracle_id": "2a89feeb-9e66-4539-bd75-7d9d53f52d49",
   "facts_sha256": "d4fe7db546558559fd6861ae0fd74d12b980783e61b61aa26445dfe7ccf4542d",
-  "physical_metadata_sha256": "c0994a71d7527fda7de9f66bb5b949bebb5ce449a41c1721ce0fe2506c50a2d2",
+  "physical_metadata_sha256": "c05ff726cb832d8108e238b411dca4eddd771710e09aaad90df85bba08034d1d",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShootDown.java",

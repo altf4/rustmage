@@ -3,7 +3,7 @@
   "catalogue_id": 6787,
   "oracle_id": "c5cbd852-c42f-4592-a0bb-a8bffa2dd2f4",
   "facts_sha256": "5b4519f81516f0d741fd1c7a6bdccd2c3e6744598f6d0a69d01b37c2c2e454fb",
-  "physical_metadata_sha256": "48e539bbe11c79d61c4ff860a9149a7a3f24636b0c06b7d1d0e9223362ce51e0",
+  "physical_metadata_sha256": "f5941a2f98c419613d7052124d4f9d185016c0c56d5d34c35f1bc54a5d17e6fc",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HostileNegotiations.java",

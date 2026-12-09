@@ -3,7 +3,7 @@
   "catalogue_id": 6796,
   "oracle_id": "43bae4b3-57e8-4d9a-9d1b-9805b0e0fff5",
   "facts_sha256": "95c85b932e37f98b7e96f782e417fec32cfea79810e28027bd95c84bea441c9d",
-  "physical_metadata_sha256": "03ad6a79727b2c9f34bf4765adb027abd8b2c35f3444064c55066dc5c83677ab",
+  "physical_metadata_sha256": "95c92e1fc416135caa35a38c057cd2f46602b985d7f9258b764dfa44ff078f82",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KaylasReconstruction.java",

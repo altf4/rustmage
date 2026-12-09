@@ -3,7 +3,7 @@
   "catalogue_id": 6848,
   "oracle_id": "98ec58aa-8776-4a19-bff8-e288a9bd6bac",
   "facts_sha256": "8b60dfb649118940014ee2e24eeac25db08810d4a278eb44b69ec51074f4529f",
-  "physical_metadata_sha256": "d0829eec4481f7cf1f023c44823130e9ba78d36bb284e535b1223ae054ef80de",
+  "physical_metadata_sha256": "c44f202251789e3f0d46f6367dde9a6a46324cb347ef4e8e55b657a377301cac",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PyrrhicBlast.java",

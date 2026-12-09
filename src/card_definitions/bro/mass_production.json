@@ -3,7 +3,7 @@
   "catalogue_id": 6811,
   "oracle_id": "20150b58-a442-472c-8191-b44581322eeb",
   "facts_sha256": "55312cfce3ac767ea67feb7df12400bb380c2cb5f0d7862a67412e7cf38742d4",
-  "physical_metadata_sha256": "6321cd8746f3559d640da49484ac10711d99ec4ad47d394b7525890d9f0fe673",
+  "physical_metadata_sha256": "7a1eeb7a3fbbcf76761230c7887eb9de6f6d599343d12255e502c9f8d9770b60",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MassProduction.java",

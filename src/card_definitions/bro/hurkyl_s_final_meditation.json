@@ -3,7 +3,7 @@
   "catalogue_id": 6789,
   "oracle_id": "a2099033-42d9-47ac-90c7-b41b55b7dadd",
   "facts_sha256": "56c09115650ae3f76fe4760f19177ee8b2183ff15eca100906a6a377188d9911",
-  "physical_metadata_sha256": "778f1741231151d4534aa88f9552388b868cc59a9f145066c9f84c508564ed92",
+  "physical_metadata_sha256": "fa301edd18093451a0461f9c8072911d63d01c16170b232cbf79ca63b959f2a5",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HurkylsFinalMeditation.java",

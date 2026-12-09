@@ -3,7 +3,7 @@
   "catalogue_id": 6846,
   "oracle_id": "f13baf38-27fc-4c5d-8fee-459eefdb32da",
   "facts_sha256": "aae96c2e675228e41227abaa42c1ba496598a7841e3f241e4ef66f2b423da7bd",
-  "physical_metadata_sha256": "07affc9cf94b21c573d3aabb00774fd83cd3dc76159c67d278665b43c4f832ca",
+  "physical_metadata_sha256": "636b02db9742d57f969b18ae03c587a2d52b83bf60f55e21650bec05c9554411",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PowerstoneFracture.java",

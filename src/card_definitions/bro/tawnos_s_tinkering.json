@@ -3,7 +3,7 @@
   "catalogue_id": 6894,
   "oracle_id": "bd101a9b-4c1e-44c8-b9ef-cd79c4d28f36",
   "facts_sha256": "e5b2964209f033fdab22092a748bb67558ae7d6a660811607c9c0c91df4a07a0",
-  "physical_metadata_sha256": "61f8064de9a5111f8bb7ca5ac79f7a0411fd8ef80142f4d58a66511a2c0429b7",
+  "physical_metadata_sha256": "27e5dea9868992acda01a66b0a2df2b74ea3a70b94ef89ee0a4699a03c291393",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TawnossTinkering.java",

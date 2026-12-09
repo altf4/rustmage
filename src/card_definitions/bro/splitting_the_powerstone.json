@@ -3,7 +3,7 @@
   "catalogue_id": 6880,
   "oracle_id": "178828a5-c202-4503-9755-fc6bb2390209",
   "facts_sha256": "e24b6c97ee20e9af7f71f48f85e080336c66b1eff87788320d39b51f8beebde2",
-  "physical_metadata_sha256": "be4a8e416f3cdc4494ef5c9e1c1cba1540f6dc93c43c70969d5ff3c929ed6ebb",
+  "physical_metadata_sha256": "cecaef37c1e26d882306202fb36b576c41deeb60ac9a2d27cbb8c79353917cd2",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SplittingThePowerstone.java",

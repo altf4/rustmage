@@ -3,7 +3,7 @@
   "catalogue_id": 6743,
   "oracle_id": "86b0e978-5b4e-4bb7-bfda-be899c632d8e",
   "facts_sha256": "90c2e1725e6a887df61e4699de58a7dee16b45e525bb7af4b8462e6b602c3936",
-  "physical_metadata_sha256": "b47b9bf2b4ce9108a50b7d2ee75673408680e8d6d94208ec106f0a20a336c349",
+  "physical_metadata_sha256": "57dcdab7e5cae409b4b083f73750940eccd76ab34acd9afd93eead1f53b4ecd2",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmergencyWeld.java",

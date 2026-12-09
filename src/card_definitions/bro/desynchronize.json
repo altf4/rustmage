@@ -3,7 +3,7 @@
   "catalogue_id": 6734,
   "oracle_id": "dae81b1b-28dd-4f7f-9bcb-65e72eaa37e2",
   "facts_sha256": "7eace0fbf9cbbdc71d3891e06a98613158757d6a6cb7b3683b28600ebb0e4dd2",
-  "physical_metadata_sha256": "1f623a5a73d7725106e57612dda927633a1cdaa2985125e97a26c3c2b6590234",
+  "physical_metadata_sha256": "410eed6faf839e3c240e8c1103b02ac6e721881ca31a066a3c20a9c5989e9aa0",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/Desynchronize.java",

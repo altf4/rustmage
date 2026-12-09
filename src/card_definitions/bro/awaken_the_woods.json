@@ -3,7 +3,7 @@
   "catalogue_id": 6705,
   "oracle_id": "3cc79d36-1a24-4395-8ad1-915a65db8a60",
   "facts_sha256": "03430b92d6068c9fc09638b20574ed27089399cf6eb5f6a15da7b8eea5bb6ed1",
-  "physical_metadata_sha256": "2efe16b0b4e7c1f93baf106591688318f8e088fef018d0816d4b1854a54bfa67",
+  "physical_metadata_sha256": "65f63ea4ead298665edee8a485e0e4158817ea14ebf29ddcd767f4091e94d84d",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AwakenTheWoods.java",

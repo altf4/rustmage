@@ -3,7 +3,7 @@
   "catalogue_id": 6701,
   "oracle_id": "c1a7d108-8073-42a5-ade0-a0643d078268",
   "facts_sha256": "a4266f2e76dccfafa2964a77f52439eb3dfc0fb7c469c01bf8137aab4611a604",
-  "physical_metadata_sha256": "e1d00ae0a9dc7621de04608152dd31b3bdba2407aba365b8a524247a617af008",
+  "physical_metadata_sha256": "284ae0303a07b14a706d64a6bdc83d86179813993f8246e46f5560cf581eccfc",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AshnodsIntervention.java",

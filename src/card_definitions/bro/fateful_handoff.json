@@ -3,7 +3,7 @@
   "catalogue_id": 6754,
   "oracle_id": "1ecde43f-e418-437b-8b8f-efe120f96cb3",
   "facts_sha256": "a90da32c32ddcdb2be94e00e26dc40a6b8a7333515d3b9f1c9e18d3260666ca0",
-  "physical_metadata_sha256": "68c744552ec995e7c458ac4f6d047588881f670e6ec1758935c4836572934cbd",
+  "physical_metadata_sha256": "90cf507ebd01b865d7e3a694e150df263df1f6b61a12a0212610980084dbad33",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FatefulHandoff.java",

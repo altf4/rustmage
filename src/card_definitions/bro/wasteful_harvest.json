@@ -3,7 +3,7 @@
   "catalogue_id": 6940,
   "oracle_id": "d44627c0-1617-4706-bbeb-0169745364c7",
   "facts_sha256": "e9e5e22777c03df45a739cbc6f0ef9c5f05bdc74d124eaf273f78a082798693d",
-  "physical_metadata_sha256": "67e8850ce2bfcee876eec846af83baafb6ce6019cdd063fbec8061aedf395ac9",
+  "physical_metadata_sha256": "afb3971c9f67941ef0fe85dc2dbdafa3c9673cb4197ee4ce6504885ebdab2ec6",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WastefulHarvest.java",

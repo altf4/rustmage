@@ -3,7 +3,7 @@
   "catalogue_id": 6745,
   "oracle_id": "31123cb5-2dd5-4f2b-a2fd-8f87095972c6",
   "facts_sha256": "b68aa2bbaf08350c85904d49f29c7661a00e6ff560f60983e73b2c036dec96b4",
-  "physical_metadata_sha256": "d4c90c15b1c14ddff03b7f791118630be7a7fdd580fddfe42b79e1dc782e447e",
+  "physical_metadata_sha256": "686014fd74f0708ddc6672ffcf2e5f6643ef115a5512ec86fb4804e54062b15c",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EpicConfrontation.java",

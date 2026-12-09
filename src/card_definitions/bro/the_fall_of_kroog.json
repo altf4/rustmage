@@ -3,7 +3,7 @@
   "catalogue_id": 6900,
   "oracle_id": "bfd8d447-7253-40d0-a153-78e9700045d7",
   "facts_sha256": "c4ae2e5937fbbd3e5d232a43ede801932973d697ae041d97b5eb64f75995e48a",
-  "physical_metadata_sha256": "87fe26fdf45086b301740a2693276c224bbda8dfe85b51231777e4af1e174671",
+  "physical_metadata_sha256": "76ed6b39320d0bedb11614cc9376e41450d39b9caebff5d1239a25fe8ebc9191",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheFallOfKroog.java",

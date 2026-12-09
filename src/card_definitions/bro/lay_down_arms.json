@@ -3,7 +3,7 @@
   "catalogue_id": 6801,
   "oracle_id": "aa91d092-7f4a-4e4d-85db-e200692f3d9d",
   "facts_sha256": "1f1d8bacf726895d332d9d1325670907e043404dc16e64b0ddb4a2e329e3f255",
-  "physical_metadata_sha256": "3c83402098627011a7b677969ab2c64ab96bf1532e5be374869e94e9a21c968f",
+  "physical_metadata_sha256": "fcd925f5638219db5c62bf462a391b9de5bc807e4d2202f40eb2b010ace9d8a0",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LayDownArms.java",

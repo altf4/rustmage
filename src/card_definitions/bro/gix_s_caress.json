@@ -3,7 +3,7 @@
   "catalogue_id": 6764,
   "oracle_id": "0180bed7-892a-4af9-ac4b-96c9cd4beb42",
   "facts_sha256": "682eb5b220430b228d0a9765bcdd86bdb2f06eb1fb1dd7f250b9a8c4abd82651",
-  "physical_metadata_sha256": "0642113840a35fdf3aaef7595008ab73800eb292832ef03eba19c4489a9cb6fb",
+  "physical_metadata_sha256": "4ae5f7f9312579dedb7ce6e6ded6cde73811115977efed57c55b8fe2864375a2",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GixsCaress.java",

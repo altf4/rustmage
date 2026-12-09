@@ -3,7 +3,7 @@
   "catalogue_id": 6759,
   "oracle_id": "17c5b5c9-5c58-46dc-b0a7-a635b9997bb8",
   "facts_sha256": "aed79f487fde1afe759cc69fa97e869de19dac65a954a2737d4ec153864af739",
-  "physical_metadata_sha256": "71b499144006eaf9cced17d96b5583d6060935ce30be95d10aa3c1a28d8c20b7",
+  "physical_metadata_sha256": "ba14d3ec141483d0b822b828c5a479cb1a5792c4114e7f733c00e2dd5830d17c",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForgingTheAnchor.java",

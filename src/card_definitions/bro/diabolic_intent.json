@@ -3,7 +3,7 @@
   "catalogue_id": 6735,
   "oracle_id": "038519b9-bca8-4b27-b5ac-2409595469d0",
   "facts_sha256": "cc5cd219b1a6ae4f64fd972196b36675a7357392937c1e85112ef2d8662e74d6",
-  "physical_metadata_sha256": "2907466dba5410d5a58fe30e619d6282989469eea0d56fe4afd75b1a8f9e9ff5",
+  "physical_metadata_sha256": "927be6a2670fe54934da044b1a666cbd1ba9b7526f02301e63bc29c818c115a6",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DiabolicIntent.java",

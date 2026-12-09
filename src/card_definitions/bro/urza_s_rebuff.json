@@ -3,7 +3,7 @@
   "catalogue_id": 6931,
   "oracle_id": "db3b294a-87b1-4dda-b1f6-ea63a9722faf",
   "facts_sha256": "3ac4d304ba6eae4635cacfe9139ef7cb6aece4e3991d1df5ac42761451a67940",
-  "physical_metadata_sha256": "724e14b391c09752938b18d395e747c9f3934e465cf1e3a81df730a83175b8cf",
+  "physical_metadata_sha256": "2f43b224718dcdc5baf5a2844cbc9591dbdd2262ea04628190f5fc71c44e7aa8",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrzasRebuff.java",

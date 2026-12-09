@@ -3,7 +3,7 @@
   "catalogue_id": 6792,
   "oracle_id": "4640ce0e-f82f-4bfd-93fc-2d865863fc2e",
   "facts_sha256": "13882736490d2725205c9d545869cdb1291fd06ebe7ff202003d552c57fe4926",
-  "physical_metadata_sha256": "52e272925dd5d0cefac414fa10099966e7745c89eaae66133f2d538bbf2952ec",
+  "physical_metadata_sha256": "0003a2a3114d0458b89b3b876a66a4584d2a459ac072f6f8253d40d6a0f80a66",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvoluntaryCooldown.java",

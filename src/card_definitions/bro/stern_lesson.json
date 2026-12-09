@@ -3,7 +3,7 @@
   "catalogue_id": 6885,
   "oracle_id": "8315aa34-08b8-403e-a2e6-796a2d6978ad",
   "facts_sha256": "9c6feebf821d2c6bbf83261f920147f6300acea59afe3cd5c3894affc7a67506",
-  "physical_metadata_sha256": "09182155b3f8deb995d4ade5dc498b778d4f8eba6a407fc4e22796b22875d4ac",
+  "physical_metadata_sha256": "166d072311d84b60951aafc172445578bb2572e23bd7a932a8bc13aeb5c70dd9",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SternLesson.java",

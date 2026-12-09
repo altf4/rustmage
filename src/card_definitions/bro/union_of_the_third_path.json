@@ -3,7 +3,7 @@
   "catalogue_id": 6928,
   "oracle_id": "4492c329-174a-44aa-be4d-9f018173b9a7",
   "facts_sha256": "1ea68e3afd10c209a79e34d81de2f7c7cbc438cb9f4938f55cac1c42fce4aeb3",
-  "physical_metadata_sha256": "39657132011bc65a113fc939e665f2b39a2fa5e6f551e8cd6df12c1513145c0e",
+  "physical_metadata_sha256": "3e53997e35ab614147473619281aa79a28b11d824ed1096a4543f0c34187bb09",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnionOfTheThirdPath.java",

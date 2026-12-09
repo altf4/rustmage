@@ -3,7 +3,7 @@
   "catalogue_id": 6748,
   "oracle_id": "533767ca-7208-4c88-b160-375479b68285",
   "facts_sha256": "1120109961779f76e54f84f42b1e50730fa176cfe3b7b0b79e825342efa47a2b",
-  "physical_metadata_sha256": "2126819416e0e9e854d148aa14c87330049cc190b2574b59b67f2c4ee92a23e0",
+  "physical_metadata_sha256": "aa8a31766da6096ca227e9adc01823c9554d03ec7b8204302eb4b09f22e1c5a4",
   "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FadeFromHistory.java",
