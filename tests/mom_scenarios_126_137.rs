@@ -409,3 +409,93 @@ fn chandra_can_split_two_colored_mana_or_allow_one_qualified_spell_from_five_exi
     let second = announce(&game, second);
     reject(&mut game, second);
 }
+
+#[test]
+fn etali_casts_from_both_exile_groups_and_the_same_transformed_creature_delivers_poison() {
+    let mut game = scenario(PLAYER);
+    let etali = put(&mut game, PLAYER, "Etali, Primal Conqueror", Zone::Hand);
+    let our_spell = put(&mut game, PLAYER, "Bear Cub", Zone::Library);
+    let our_land = put(&mut game, PLAYER, "Forest", Zone::Library);
+    let other_spell = put(&mut game, PLAYER.other(), "Hill Giant", Zone::Library);
+    let other_land = put(&mut game, PLAYER.other(), "Mountain", Zone::Library);
+    cast(&mut game, etali, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    for card in [our_land, other_land] {
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+        let object = game.object_ref(card);
+        reject(
+            &mut game,
+            Action::CastExiledDuringResolution {
+                object,
+                face: CastFace::Normal,
+            },
+        );
+    }
+    for card in [our_spell, other_spell] {
+        let object = game.object_ref(card);
+        act(
+            &mut game,
+            Action::CastExiledDuringResolution {
+                object,
+                face: CastFace::Normal,
+            },
+        );
+        pay(&mut game);
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(our_spell).controller, PLAYER);
+    assert_eq!(game.object_view(other_spell).controller, PLAYER);
+    assert_eq!(game.object_view(other_spell).owner, PLAYER.other());
+    assert!(
+        game.object_view(our_spell).is_creature() && game.object_view(other_spell).is_creature()
+    );
+    assert_eq!(stats(&game, etali), (7, 7));
+
+    let exact = game.object_ref(etali);
+    game.state.players[PLAYER.index()].mana = [0, 0, 0, 0, 1, 9];
+    announce_activation(&mut game, etali, 0);
+    let life_route = game
+        .observe(PLAYER)
+        .cost_choices
+        .into_iter()
+        .find(|choice| choice.activation_route == Some(ActivationCostRoute::PhyrexianLife))
+        .unwrap();
+    act(
+        &mut game,
+        Action::ChooseActivationCost {
+            cost: life_route.index,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_ref(etali), exact);
+    assert_eq!(game.state.players[PLAYER.index()].life, 18);
+    assert_eq!(stats(&game, etali), (11, 11));
+    assert!(game
+        .keywords(etali)
+        .contains(Keywords::TRAMPLE.union(Keywords::INDESTRUCTIBLE)));
+
+    game.state.objects[etali as usize].summoning_sick = false;
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: etali });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[PLAYER.other().index()].life, 9);
+    assert!(game.outcome().is_none());
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[PLAYER.other().index()].player_counter(PlayerCounterKind::Poison),
+        11
+    );
+    assert!(game.outcome().is_some());
+}

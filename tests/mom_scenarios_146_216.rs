@@ -1377,3 +1377,56 @@ fn grand_evolution_mills_and_deploys_two_creatures_then_retains_fight_after_blin
     assert_eq!(game.object_view(foe).zone, Zone::Graveyard);
     assert_eq!(game.object_view(first).damage, 2);
 }
+
+#[test]
+fn ozolith_increases_its_own_placement_once_and_can_cycle_instead() {
+    let mut game = scenario(ACTIVE);
+    let artifact = put(
+        &mut game,
+        ACTIVE,
+        "Ozolith, the Shattered Spire",
+        Zone::Hand,
+    );
+    let creature = put(&mut game, ACTIVE, "Gingerbrute", Zone::Battlefield);
+    let land = put(&mut game, ACTIVE, "Island", Zone::Library);
+    let mut cycled = game.clone();
+    act(
+        &mut cycled,
+        Action::AnnounceActivate {
+            card: artifact,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut cycled);
+    assert_eq!(cycled.object_view(artifact).zone, Zone::Graveyard);
+    settle(&mut cycled);
+    assert_eq!(cycled.object_view(land).zone, Zone::Hand);
+
+    cast(&mut game, artifact, None);
+    settle(&mut game);
+    activate(&mut game, artifact, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert!(game.object_view(artifact).tapped);
+    assert_eq!(game.counter_count(creature, CounterKind::PlusOne), 2);
+    assert_eq!(stats(&game, creature), (3, 3));
+
+    let incubate = put(&mut game, ACTIVE, "Glistening Dawn", Zone::Hand);
+    put(&mut game, ACTIVE, "Forest", Zone::Battlefield);
+    cast(&mut game, incubate, None);
+    settle(&mut game);
+    let tokens: Vec<_> = game
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, object)| {
+            object.zone == Zone::Battlefield && object.card == Card::from_catalogue_id(6068)
+        })
+        .map(|(id, _)| id as CardId)
+        .collect();
+    assert_eq!(tokens.len(), 2);
+    for token in tokens {
+        assert_eq!(game.counter_count(token, CounterKind::PlusOne), 2);
+    }
+}
