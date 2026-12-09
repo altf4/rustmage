@@ -443,7 +443,12 @@ impl Game {
         let object = &self.state.objects[id as usize];
         let origin_permitted = match object.zone {
             Zone::Hand => object.owner == player,
-            Zone::Graveyard => self.has_graveyard_cast(player, id, GraveyardCastKind::Cast),
+            Zone::Graveyard => self.has_graveyard_cast_with_definition(
+                player,
+                id,
+                GraveyardCastKind::Cast,
+                Card::from_name("@face-down/disguise").expect("pinned catalogue identity"),
+            ),
             Zone::Exile => !object.is_spell_copy() && self.can_play_exiled(player, id),
             Zone::Library => self.can_cast_library_face(
                 player,

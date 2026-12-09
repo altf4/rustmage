@@ -37,6 +37,7 @@ impl Card {
                         | StaticAbilityFragment::PlayLandFromLibraryTop
                         | StaticAbilityFragment::PlayLandFromGraveyard
                         | StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn
+                        | StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
                         | StaticAbilityFragment::CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality
                         | StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
                         | StaticAbilityFragment::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
@@ -89,6 +90,28 @@ fn has_fragment_from<W: ability_world::CharacteristicWorld + ?Sized>(
             && world.fragment_available(id, matches)
     })
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn emblem_permanent_graveyard_origin_available<
+    W: ability_world::CharacteristicWorld + ?Sized,
+>(
+    world: &W,
+    player: Player,
+) -> bool {
+    world.static_sources().iter().any(|&id| {
+        let object = world.object(id);
+        object.zone == Zone::Command
+            && object.controller == player
+            && object.card.is_emblem()
+            && object.card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::EmblemPlayPermanentFromGraveyard
+                    )
+                })
+            })
+    })
+}
 fn source_attacked<W: ability_world::CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
     world
         .game()
@@ -106,6 +129,9 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
 ) -> bool {
     let state = &world.game().state.players[player.index()];
     if origin == Zone::Library && (state.library_top_life_play || state.library_top_play) {
+        return true;
+    }
+    if origin == Zone::Graveyard && emblem_permanent_graveyard_origin_available(world, player) {
         return true;
     }
     if origin == Zone::Graveyard

@@ -139,7 +139,7 @@ impl Game {
         let o = &self.state.objects[id as usize];
         let allowed = match o.zone {
             Zone::Hand => o.owner == actor && o.is_card(),
-            Zone::Graveyard => self.has_graveyard_cast(actor, id, GraveyardCastKind::Cast),
+            Zone::Graveyard => self.has_graveyard_cast_face(actor, id, CastFace::Back),
             Zone::Exile => self.can_play_exiled(actor, id),
             Zone::Library => o
                 .card

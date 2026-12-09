@@ -323,6 +323,9 @@ pub enum StaticAbilityFragment {
     PlayLandFromLibraryTop,
     PlayLandFromGraveyard,
     PlayFromGraveyardDuringOwnTurn,
+    /// This command-zone emblem lets its controller play their graveyard lands
+    /// and cast their permanent spells subject to ordinary timing and costs.
+    EmblemPlayPermanentFromGraveyard,
     /// One artifact creature spell from this source controller's graveyard each own turn;
     /// the cast permanent enters with a finality counter.
     CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality,
