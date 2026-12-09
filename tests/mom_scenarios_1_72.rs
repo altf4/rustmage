@@ -1599,3 +1599,259 @@ fn sunder_puts_incubation_after_targeted_destruction_or_before_an_untargeted_cho
     assert!(game.object_view(old.card).has_subtype("Phyrexian"));
     assert!(game.object_view(new.card).has_subtype("Incubator"));
 }
+
+#[test]
+fn ravnica_excludes_two_color_targets_then_paragon_selects_exactly_two_colors() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let two = put(
+        &mut game,
+        player.other(),
+        "Kraum, Violent Cacophony",
+        Zone::Battlefield,
+    );
+    let eligible = put(&mut game, player.other(), "Candy Trail", Zone::Battlefield);
+    let land = put(&mut game, player.other(), "Forest", Zone::Battlefield);
+    let battle = cast_siege(&mut game, player, "Invasion of Ravnica", 4);
+    for card in [two, land] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(eligible),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(eligible).zone, Zone::Exile);
+    defeat_siege(&mut game, player, battle);
+    assert_eq!(game.object_view(battle).name, "Guildpact Paragon");
+
+    let chosen = put(&mut game, player, "Kraum, Violent Cacophony", Zone::Library);
+    let wrong = put(&mut game, player, "Hill Giant", Zone::Library);
+    let spell = put(&mut game, player, "Kraum, Violent Cacophony", Zone::Hand);
+    cast(&mut game, spell, None);
+    pass_pair(&mut game);
+    assert_eq!(
+        game.observe(player)
+            .library_selection
+            .unwrap()
+            .remaining
+            .len(),
+        6
+    );
+    assert!(game.observe(player.other()).library_selection.is_none());
+    reject(&mut game, Action::SelectLibrary { card: wrong });
+    act(&mut game, Action::SelectLibrary { card: chosen });
+    act(&mut game, Action::FinishLibrarySelection);
+    settle(&mut game);
+    assert_eq!(game.object_view(chosen).zone, Zone::Hand);
+    assert!(game
+        .observe(player.other())
+        .known_hand
+        .contains(&game.object_ref(chosen)));
+    assert_eq!(game.object_view(wrong).zone, Zone::Library);
+}
+
+#[test]
+fn gobakhans_private_exile_sets_a_surcharge_and_array_rewards_only_attackers() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let land = put(&mut game, opponent, "Forest", Zone::Hand);
+    let card = put(&mut game, opponent, "Opt", Zone::Hand);
+    let battle = cast_siege(&mut game, player, "Invasion of Gobakhan", 3);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    pass_pair(&mut game);
+    assert!(game.observe(opponent).hand_choice.is_none());
+    assert_eq!(
+        game.observe(player)
+            .hand_choice
+            .unwrap()
+            .inspected_cards
+            .unwrap()
+            .len(),
+        2
+    );
+    let land = game.object_ref(land);
+    reject(&mut game, Action::ChooseHandCard { object: Some(land) });
+    let object = game.object_ref(card);
+    act(
+        &mut game,
+        Action::ChooseHandCard {
+            object: Some(object),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(card).zone, Zone::Exile);
+
+    let mut paid = game.clone();
+    paid.state.players[opponent.index()].mana = [0, 1, 0, 0, 0, 0];
+    act(&mut paid, Action::Pass);
+    reject(&mut paid, Action::AnnounceExile { card });
+    paid.state.players[opponent.index()].mana[5] = 2;
+    act(&mut paid, Action::AnnounceExile { card });
+    assert_eq!(paid.observe(opponent).payment_request.unwrap().generic, 2);
+    pay(&mut paid);
+    assert_eq!(paid.object_view(card).zone, Zone::Stack);
+
+    defeat_siege(&mut game, player, battle);
+    assert_eq!(game.object_view(battle).name, "Lightshield Array");
+    let attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let bystander = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let opposing = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    attacker_step(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.counter_count(attacker, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(bystander, CounterKind::PlusOne), 0);
+    activate_first(&mut game, battle);
+    settle(&mut game);
+    assert_eq!(game.object_view(battle).zone, Zone::Graveyard);
+    let shield = Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE);
+    assert!(game.keywords(attacker).contains(shield));
+    assert!(game.keywords(bystander).contains(shield));
+    assert!(!game.keywords(opposing).intersects(shield));
+}
+
+#[test]
+fn theros_finds_auras_and_wingspan_convokes_into_epharas_third_enchantment() {
+    use rustmage_core::engine::convoke::ConvokeContribution;
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let wingspan = put(&mut game, player, "Astral Wingspan", Zone::Library);
+    let god = put(&mut game, player, "Heliod, the Radiant Dawn", Zone::Library);
+    let unused = put(&mut game, player, "Phyrexian Awakening", Zone::Library);
+    let battle = cast_siege(&mut game, player, "Invasion of Theros", 4);
+    pass_pair(&mut game);
+    assert!(game
+        .legal_actions()
+        .contains(&Action::ChooseSearch { card: god }));
+    reject(&mut game, Action::ChooseSearch { card: unused });
+    act(&mut game, Action::ChooseSearch { card: wingspan });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.object_view(wingspan).zone, Zone::Hand);
+    defeat_siege(&mut game, player, battle);
+    assert_eq!(game.object_view(battle).name, "Ephara, Ever-Sheltering");
+
+    let old = put(&mut game, player, "Phyrexian Awakening", Zone::Battlefield);
+    put(&mut game, player, "Seal from Existence", Zone::Battlefield);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    assert!(!game.keywords(battle).contains(Keywords::INDESTRUCTIBLE));
+
+    act(&mut game, Action::AnnounceCast { card: wingspan });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    act(&mut game, Action::BeginConvoke);
+    let object = game.object_ref(creature);
+    act(
+        &mut game,
+        Action::ChooseConvoker {
+            object,
+            contribution: ConvokeContribution::Generic,
+        },
+    );
+    pay(&mut game);
+    pass_pair(&mut game);
+    order_own_triggers(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(creature).tapped);
+    assert_eq!(game.object_view(wingspan).attached_to, Some(object));
+    assert_eq!(stats(&game, creature), (4, 4));
+    assert!(game.keywords(creature).contains(Keywords::FLYING));
+    assert!(game
+        .keywords(battle)
+        .contains(Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE)));
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    game.move_object(old, Zone::Graveyard);
+    assert!(!game
+        .keywords(battle)
+        .intersects(Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE)));
+}
+
+#[test]
+fn heliod_recovers_a_non_god_and_casts_off_turn_at_the_live_draw_discount() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Heliod, the Radiant Dawn", Zone::Hand);
+    let god = put(
+        &mut game,
+        player,
+        "Heliod, the Radiant Dawn",
+        Zone::Graveyard,
+    );
+    let enchantment = put(&mut game, player, "Phyrexian Awakening", Zone::Graveyard);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(god),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enchantment),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(enchantment).zone, Zone::Hand);
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if let Some(cost) = game
+        .observe(player)
+        .cost_choices
+        .iter()
+        .find(|choice| choice.activation_route == Some(ActivationCostRoute::Printed))
+        .map(|choice| choice.index)
+    {
+        act(&mut game, Action::ChooseActivationCost { cost });
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).name, "Heliod, the Warped Eclipse");
+
+    game.state.active = opponent;
+    game.state.priority = opponent;
+    game.begin_step(Step::Upkeep);
+    pass_pair(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].cards_drawn_this_turn,
+        1
+    );
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 0];
+    act(&mut game, Action::Pass);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, creature, None);
+    settle(&mut game);
+    assert_eq!(game.state.step, Step::Draw);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[player.index()].mana[4], 0);
+}
