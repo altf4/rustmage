@@ -341,7 +341,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     0
                 }
             }
-            Action::ChooseSearchZones { .. } | Action::ChooseHandLibrarySearchZones { .. } => 50,
+            Action::ChooseSearchZones { .. }
+            | Action::ChooseHandLibrarySearchZones { .. }
+            | Action::OpenCombinedSearchSource { .. } => 50,
             Action::ChooseGraveyardHandLibrarySearchZones {
                 graveyard,
                 hand,
@@ -497,6 +499,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseOutsideSelfReplacement { .. } => 60,
             Action::CancelOutsideCard | Action::DeclineOutsideCards => -1,
             Action::ChooseSearch { .. }
+            | Action::ChooseCombinedOutsideCard { .. }
             | Action::ChooseSearchBattlefield { .. }
             | Action::ChooseSearchGraveyard { .. }
             | Action::ChooseLegendaryFound { .. } => 60,
@@ -516,6 +519,10 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     .hand_library_search
                     .as_ref()
                     .is_some_and(|search| search.selected.is_some())
+                    || observation.zone_search.as_ref().is_some_and(|search| {
+                        search.outside_open.is_some()
+                            && (search.selected.is_some() || search.selected_outside.is_some())
+                    })
                 {
                     70
                 } else {

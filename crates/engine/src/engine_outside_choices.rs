@@ -122,6 +122,7 @@ pub(super) struct OutsideHandEvent {
     self_choices: Vec<u16>,
     provider_applied: Vec<(ObjectRef, u16)>,
     provider_choices: Vec<(ObjectRef, u16, OutsideEntryDestination)>,
+    shuffle_after: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -512,6 +513,7 @@ impl Game {
             self_choices: Vec::new(),
             provider_applied: Vec::new(),
             provider_choices: Vec::new(),
+            shuffle_after: false,
         });
         true
     }
@@ -818,6 +820,35 @@ impl Game {
         true
     }
 
+    pub(super) fn admit_combined_search_card(
+        &mut self,
+        owner: Player,
+        index: u16,
+        shuffle_after: bool,
+    ) {
+        let selected = Selection::Pool(index);
+        let origin = self.state.resolving.as_ref().unwrap().item.id;
+        self.start_outside_choice_inner(owner, ChoiceKind::PublicOne, Some(origin), &[]);
+        self.state
+            .outside_game
+            .as_mut()
+            .unwrap()
+            .choice
+            .as_mut()
+            .unwrap()
+            .first = Some(selected);
+        assert!(self.plan_outside_selection(selected));
+        self.state
+            .outside_game
+            .as_mut()
+            .unwrap()
+            .pending_entry
+            .as_mut()
+            .unwrap()
+            .shuffle_after = shuffle_after;
+        self.advance_outside_entry();
+    }
+
     pub(super) fn choose_outside_revealed(&mut self, index: u8) {
         assert!(self.plan_outside_hand(index), "validated outside selection");
         self.advance_outside_entry();
@@ -851,10 +882,14 @@ impl Game {
             }
             match event.provider_choices.as_slice() {
                 [] => {
+                    let shuffle = event.shuffle_after.then_some(event.owner);
                     assert!(
                         self.commit_outside_hand(),
                         "outside selection remains valid"
                     );
+                    if let Some(player) = shuffle {
+                        self.shuffle_library_cards(player);
+                    }
                     self.run_program();
                     return;
                 }

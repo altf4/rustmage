@@ -10428,6 +10428,10 @@ impl Game {
                     self.start_zone_hand_search(&item, filter, may_decline);
                     return;
                 }
+                Instruction::SearchLibraryGraveyardOrOutsideToHand(filter) => {
+                    self.start_combined_hand_search(&item, filter);
+                    return;
+                }
                 Instruction::SearchHandAndOrLibrary(filter)
                 | Instruction::SearchGraveyardHandAndOrLibrary(filter) => {
                     let include_graveyard =

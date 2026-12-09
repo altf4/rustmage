@@ -12,7 +12,7 @@ pub use hand_library_search::HandLibrarySearchView;
 #[doc(hidden)]
 #[path = "engine_zone_search.rs"]
 pub mod zone_search;
-pub use zone_search::ZoneSearchView;
+pub use zone_search::{CombinedSearchSource, ZoneSearchView};
 #[doc(hidden)]
 #[path = "engine_library_cast_look.rs"]
 pub mod library_cast_look;
@@ -1368,6 +1368,8 @@ define_actions! {
         card: CardId,
     },
     ChooseSearchZones { library:bool, graveyard:bool },
+    OpenCombinedSearchSource { source: CombinedSearchSource },
+    ChooseCombinedOutsideCard { index: u16 },
     ChooseHandLibrarySearchZones { hand: bool, library: bool },
     ChooseGraveyardHandLibrarySearchZones { graveyard: bool, hand: bool, library: bool },
     FinishSearch,
@@ -10391,6 +10393,12 @@ impl Game {
             } => self.choose_hand_library_zones(hand, library, graveyard),
             Action::ChooseSearchZones { library, graveyard } => {
                 self.choose_search_zones(library, graveyard)
+            }
+            Action::OpenCombinedSearchSource { source } => {
+                self.open_combined_search_source(source)
+            }
+            Action::ChooseCombinedOutsideCard { index } => {
+                self.choose_combined_outside_card(index)
             }
             Action::ChooseSearch { card } => {
                 if matches!(self.state.pending, Pending::LegendarySplitSearch { .. }) {
