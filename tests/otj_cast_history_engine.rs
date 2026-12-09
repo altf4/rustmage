@@ -396,6 +396,19 @@ const WIZARD_ENTRY_RULE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const KITHKIN_TOKEN: Card = Card::from_catalogue_id(5306);
+const KITHKIN_FACTORY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokens {
+            token: KITHKIN_TOKEN,
+            amount: 1,
+            tapped: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn subtype_exclusion_uses_committed_faces_before_the_provider_enters() {
     let _rules = fixture_rules::activate(&[(fixture_card(), &WIZARD_CAST_LIMIT)]);
@@ -434,11 +447,12 @@ fn subtype_exclusion_uses_committed_faces_before_the_provider_enters() {
             card: second_adventure,
         },
     );
-    cast(&mut game, spell, None);
+    act(&mut game, Action::AnnounceExile { card: spell });
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
 
-    let forbidden = put(&mut game, p, "Opt", Zone::Hand);
+    let forbidden = put(&mut game, p, "Divination", Zone::Hand);
     let announce = Action::AnnounceCast { card: forbidden };
     reject(&mut game, announce);
     assert!(!game.legal_actions().iter().any(|a| {
@@ -473,7 +487,7 @@ fn subtype_exclusion_retains_cast_time_grants_and_checks_new_proposals_live() {
     assert!(!game.has_subtype(earlier, "Wizard"));
 
     put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
-    let first_nonwizard = put(&mut game, p, "Opt", Zone::Hand);
+    let first_nonwizard = put(&mut game, p, "Divination", Zone::Hand);
     cast(&mut game, first_nonwizard, None);
     settle(&mut game);
     let later = put(&mut game, p, "Grizzly Bears", Zone::Hand);
@@ -494,6 +508,7 @@ fn subtype_exclusion_agrees_for_live_projected_and_token_entries() {
     let _rules = fixture_rules::activate(&[
         (fixture_card(), &WIZARD_ENTRY_RULE),
         (type_provider, &WIZARD_TYPE_PROVIDER),
+        (Card::Divination, &KITHKIN_FACTORY),
     ]);
     for p in [Player::P0, Player::P1] {
         let mut game = scenario(p);
@@ -539,15 +554,15 @@ fn subtype_exclusion_agrees_for_live_projected_and_token_entries() {
             }
         }
 
-        let token = Card::from_name("@token/c48e9e904360e4cee1deeed8").unwrap();
-        game.create_tokens(p, token, 1, false);
+        let factory = put(&mut game, p, "Divination", Zone::Hand);
+        cast(&mut game, factory, None);
         settle(&mut game);
         let entrant = game
             .state
             .objects
             .iter()
             .enumerate()
-            .find(|(_, object)| object.card == token && object.zone == Zone::Battlefield)
+            .find(|(_, object)| object.card == KITHKIN_TOKEN && object.zone == Zone::Battlefield)
             .map(|(id, _)| game.object_view(id as CardId))
             .expect("created token");
         assert!(entrant.tapped);
