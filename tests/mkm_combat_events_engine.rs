@@ -623,7 +623,7 @@ fn combat_damage_cohorts_group_each_recipient_and_keep_exact_return_options() {
     let [first, leaves, borrowed, battle_dragon, bear] =
         [first, leaves, borrowed, battle_dragon, bear].map(|id| game.object_ref(id));
     game.state.objects[first.card as usize].gained_keywords = Keywords::DOUBLE_STRIKE;
-    game.state.objects[borrowed.card as usize].gained_keywords = Keywords::SHROUD;
+    game.state.objects[borrowed.card as usize].gained_keywords = Keywords::HEXPROOF;
     let contributors = |packet: &SpellView| {
         let event = packet.event_object.as_ref().unwrap();
         let mut objects: Vec<_> = std::iter::once(DamageSourceRef::Object(event.object))
