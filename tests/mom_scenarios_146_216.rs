@@ -817,3 +817,151 @@ fn wildwood_escort_returns_a_creature_and_is_exiled_instead_of_dying() {
     settle(&mut game);
     assert_eq!(game.object_view(escort).zone, Zone::Exile);
 }
+
+#[test]
+fn nahiris_warcrafting_looks_at_actual_excess_and_allows_play_of_the_exiled_land() {
+    let mut game = scenario(ACTIVE);
+    let spell = put(&mut game, ACTIVE, "Nahiri's Warcrafting", Zone::Hand);
+    let bear = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    let excluded = put(&mut game, ACTIVE, "Plains", Zone::Library);
+    for _ in 0..2 {
+        put(&mut game, ACTIVE, "Bear Cub", Zone::Library);
+    }
+    let land = put(&mut game, ACTIVE, "Island", Zone::Library);
+    cast(&mut game, spell, Some(Target::Card(bear)));
+    pass_pair(&mut game);
+    assert!(game.observe(ACTIVE.other()).library_selection.is_none());
+    reject(&mut game, Action::SelectLibrary { card: excluded });
+    act(&mut game, Action::SelectLibrary { card: land });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(land).zone, Zone::Exile);
+    act(&mut game, Action::PlayLand { card: land });
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+}
+
+#[test]
+fn overgrown_pest_can_reveal_a_double_faced_nonland_but_cannot_take_a_regular_creature() {
+    let mut game = scenario(ACTIVE);
+    let pest = put(&mut game, ACTIVE, "Overgrown Pest", Zone::Hand);
+    let regular = put(&mut game, ACTIVE, "Bear Cub", Zone::Library);
+    let transforming = put(&mut game, ACTIVE, "Khenra Spellspear", Zone::Library);
+    cast(&mut game, pest, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    reject(&mut game, Action::SelectLibrary { card: regular });
+    act(&mut game, Action::SelectLibrary { card: transforming });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(transforming).zone, Zone::Hand);
+    assert!(game
+        .observe(ACTIVE.other())
+        .known_hand
+        .contains(&game.object_ref(transforming)));
+}
+
+#[test]
+fn portent_tracker_uses_the_live_battle_protector_and_can_untap_any_land() {
+    let mut game = scenario(ACTIVE);
+    let tracker = put(&mut game, ACTIVE, "Portent Tracker", Zone::Battlefield);
+    let battle = put(
+        &mut game,
+        ACTIVE.other(),
+        "@fixture/siege-front",
+        Zone::Battlefield,
+    );
+    let land = put(&mut game, ACTIVE.other(), "Plains", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
+    game.add_counter(battle, CounterKind::Defense, 4);
+    let reference = game.object_ref(battle);
+    game.set_battle_protector(reference, ACTIVE);
+
+    let mut land_branch = game.clone();
+    activate(&mut land_branch, tracker, Some(Target::Card(land)));
+    settle(&mut land_branch);
+    assert!(!land_branch.object_view(land).tapped);
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: tracker,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(battle),
+        },
+    );
+    finish_target_selection(&mut game);
+    pay(&mut game);
+    let mut changed_protector = game.clone();
+    changed_protector.set_battle_protector(reference, ACTIVE.other());
+    settle(&mut changed_protector);
+    assert_eq!(
+        changed_protector.counter_count(battle, CounterKind::Defense),
+        3
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 5);
+}
+
+#[test]
+fn tribute_draws_for_current_power_and_adds_two_counters_to_smaller_entrants() {
+    let mut game = scenario(ACTIVE);
+    let tribute = put(&mut game, ACTIVE, "Tribute to the World Tree", Zone::Hand);
+    let bear = put(&mut game, ACTIVE, "Bear Cub", Zone::Hand);
+    let giant = put(&mut game, ACTIVE, "Hill Giant", Zone::Hand);
+    let top = put(&mut game, ACTIVE, "Island", Zone::Library);
+    cast(&mut game, tribute, None);
+    settle(&mut game);
+    cast(&mut game, bear, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(bear, CounterKind::PlusOne), 2);
+    assert_eq!(game.object_view(top).zone, Zone::Library);
+
+    cast(&mut game, giant, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(giant, CounterKind::PlusOne), 0);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+}
+
+#[test]
+fn vengeant_earth_lets_a_new_land_attack_and_requires_it_to_be_blocked() {
+    let mut game = scenario(ACTIVE);
+    let spell = put(&mut game, ACTIVE, "Vengeant Earth", Zone::Hand);
+    let land = put(&mut game, ACTIVE, "Forest", Zone::Hand);
+    let blocker = put(&mut game, ACTIVE.other(), "Bear Cub", Zone::Battlefield);
+    act(&mut game, Action::PlayLand { card: land });
+    cast(&mut game, spell, Some(Target::Card(land)));
+    settle(&mut game);
+    assert_eq!(game.object_view(land).kinds, 3);
+    assert!(game.object_view(land).has_subtype("Forest"));
+    assert!(game.object_view(land).has_subtype("Elemental"));
+    assert_eq!(stats(&game, land), (4, 4));
+    assert!(game.keywords(land).contains(Keywords::HASTE));
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: land });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    reject(&mut game, Action::FinishBlockers);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::Block { blocker: card, .. } if *card == blocker),
+    );
+    act(&mut game, Action::FinishBlockers);
+}
