@@ -192,6 +192,14 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseDamageEvent { .. } => 120,
             Action::ChooseCreatedToken { .. } => 120,
             Action::ChooseCopiedSagaLore { amount, .. } => 120 + i128::from(*amount),
+            Action::ChooseEnlist { contributor } => contributor
+                .and_then(|reference| {
+                    observation
+                        .objects
+                        .iter()
+                        .find(|o| o.reference == reference)
+                })
+                .map_or(0, |object| object.power),
             Action::ChooseEndure { put_counters } => {
                 if *put_counters {
                     40
@@ -285,6 +293,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     0
                 }
             }
+            Action::ChooseKickerCosts { slots } => i128::from(slots.count_ones()) * 100,
             Action::ChooseCollectEvidence { collect } => {
                 if *collect {
                     60

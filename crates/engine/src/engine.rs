@@ -310,6 +310,10 @@ pub const OBSERVATION_SCHEMA: u32 = observation_schema::VERSION;
 #[path = "engine_attack_trigger_observers.rs"]
 pub mod attack_trigger_observers;
 #[doc(hidden)]
+#[path = "engine_enlist.rs"]
+pub mod enlist;
+pub use enlist::EnlistChoiceView;
+#[doc(hidden)]
 #[path = "engine_bending.rs"]
 pub mod bending;
 #[doc(hidden)]
@@ -1053,6 +1057,8 @@ define_actions! {
     ChooseKicker {
         pay: bool,
     },
+    // A bit per printed once-only kicker cost; bit 0 is the first cost.
+    ChooseKickerCosts { slots: u8 },
     ChooseWaterbendCost {
         pay: bool,
     },
@@ -1338,6 +1344,7 @@ define_actions! {
     },
     AttackBattle { card: CardId, defender: ObjectRef },
     FinishAttackers,
+    ChooseEnlist { contributor: Option<ObjectRef> },
     CancelAttackDeclaration,
     PayAttackCost { payment: Mana },
     AbortAttackPayment,
@@ -1946,8 +1953,11 @@ pub struct CastInfo {
     pub flash_surcharge: bool,
     /// Explicit optional additional cost, declared before targets; None until chosen.
     pub offspring: Option<bool>,
-    /// One fixed optional surcharge, independent of casting method and offspring.
+    /// Whether at least one optional kicker cost was chosen.
     pub kicker: Option<bool>,
+    /// A bit per independently declared kicker cost, in printed order.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kicker_slots: Option<u8>,
     /// The optional printed waterbend cost, retained by copies.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub waterbend: Option<bool>,
@@ -1961,6 +1971,21 @@ pub struct CastInfo {
     pub evidence: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beheld: Option<bool>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl CastInfo {
+    pub(super) fn choose_kicker(&mut self, slots: u8, independent: bool) {
+        self.kicker = Some(slots != 0);
+        self.kicker_slots = independent.then_some(slots);
+    }
+
+    pub(super) fn kicker_count(&self) -> u8 {
+        self.kicker_slots
+            .map_or(u8::from(self.kicker == Some(true)), |slots| {
+                u8::try_from(slots.count_ones()).expect("u8 has at most eight set bits")
+            })
+    }
 }
 
 /// Frozen recipient and immutable program provenance, independent of later attachments.
@@ -2194,6 +2219,9 @@ pub struct SpellView {
     pub cast: Option<CastInfo>,
     /// The exact event object; this is a non-targeted reference, never rebound.
     pub entering_object: Option<ObjectRef>,
+    /// Paid kicker count on this exact source's entry event.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_kicker_count: Option<std::num::NonZeroU8>,
     /// Private latest battlefield facts for an exact entrant instructed to explore.
     #[serde(skip)]
     pub(crate) entering_explorer: Option<Box<ExplorerView>>,
@@ -3177,6 +3205,9 @@ enum Pending {
     AttackPayment {
         player: Player,
     },
+    Enlist {
+        player: Player,
+    },
     BlockPayment {
         player: Player,
     },
@@ -3593,6 +3624,7 @@ struct State {
     linked_choices: Option<Box<linked_choices::ChoiceState>>,
     combat_rules: Option<Box<combat_allocations::CombatRulesState>>,
     combat_payment: Option<Box<combat_restrictions::CombatPayment>>,
+    attack_enlist: Option<Box<enlist::AttackEnlist>>,
     ending_turn: bool,
     turn_skips: Option<Box<[u64; 2]>>,
     player_control: Option<Box<player_control::PlayerControlState>>,
@@ -4026,6 +4058,7 @@ pub struct ZoneChange {
     pub offspring_paid: bool,
     /// Paid qualification belongs only to this exact entry event.
     pub kicked: bool,
+    pub(super) kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
     pub evidence_collected: bool,
@@ -4487,6 +4520,8 @@ pub struct Observation {
     pub secret_creature_types: Vec<SecretCreatureTypeView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attack_payment: Option<AttackPaymentView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enlist_choice: Option<EnlistChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub block_payment: Option<BlockPaymentView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5163,6 +5198,7 @@ impl Game {
                 combat_defender_types: None,
                 combat_rules: None,
                 combat_payment: None,
+                attack_enlist: None,
                 permanent_damage_history: None,
                 turn_event_history: None,
                 tap_history: None,
@@ -5404,6 +5440,7 @@ impl Game {
             | Pending::ResolutionLife { player }
             | Pending::ResolutionMana { player }
             | Pending::AttackPayment { player }
+            | Pending::Enlist { player }
             | Pending::BlockPayment { player }
             | Pending::AdditionalCost { player }
             | Pending::EntryTimestamp { player }
@@ -5572,6 +5609,7 @@ impl Game {
                 || self.face_up_payment().is_some()
                 || self.state.room_unlock_payment().is_some()
                 || self.state.combat_payment.is_some()
+                || self.state.attack_enlist.is_some()
                 || self.state.announcing.is_some()
                 || self.state.entry_batch.is_some())
                 && (!self.state.objects.ptr_eq(&checkpoint.objects)
@@ -5752,6 +5790,7 @@ impl Game {
                     && self.face_up_payment().is_none()
                     && self.state.room_unlock_payment().is_none()
                     && self.state.combat_payment.is_none()
+                    && self.state.attack_enlist.is_none()
                     // The successive mana choices still reverse one casting proposal.
                     // No player would receive priority between retained payments.
                     && !matches!(self.state.pending, Pending::ManaRollback { .. })
@@ -7683,7 +7722,7 @@ impl Game {
                         && self.spell_generic_tax(actor, card, self.effective_spell_card(card)) == 0
                         && obj.zone == Zone::Hand
                         && obj.card.offspring_cost().is_none()
-                        && obj.card.kicker_cost().is_none()
+                        && !obj.card.has_kicker()
                         && obj.card.gift().is_none()
                         && obj.card.collect_evidence_cost().is_none()
                         && !self.has_casualty(actor, obj.card)
@@ -7745,7 +7784,7 @@ impl Game {
                         || target_cost
                         || obj.card.offspring_cost().is_some()
                         || obj.card.teamwork().is_some()
-                        || obj.card.kicker_cost().is_some()
+                        || obj.card.has_kicker()
                         || obj.card.gift().is_some()
                         || obj.card.collect_evidence_cost().is_some()
                         || convoke::potential(self, obj.card, obj.zone == Zone::Exile)
@@ -7882,6 +7921,11 @@ impl Game {
                             return true;
                         }
                     }
+                }
+            }
+            Pending::Enlist { player } => {
+                if self.visit_enlist_actions(player, &mut emit) {
+                    return true;
                 }
             }
             Pending::AttackPayment { .. } => {
@@ -8106,8 +8150,20 @@ impl Game {
             }
             Pending::Kicker { .. } => {
                 let a = s.announcing.as_ref().unwrap();
-                for pay in [false, true] {
-                    if self.kicker_choice_fundable(a, pay) && emit(Action::ChooseKicker { pay }) {
+                let card = a
+                    .item
+                    .source
+                    .expect("cost announcement has object source")
+                    .card;
+                let independent = card.independent_kicker_costs().is_some();
+                for slots in card.kicker_selections() {
+                    if self.kicker_choice_fundable(a, slots)
+                        && emit(if independent {
+                            Action::ChooseKickerCosts { slots }
+                        } else {
+                            Action::ChooseKicker { pay: slots != 0 }
+                        })
+                    {
                         return true;
                     }
                 }
@@ -10109,32 +10165,8 @@ impl Game {
             Action::ChooseLibraryCastPermission { with_counter } => {
                 self.select_library_entry_counter(with_counter)
             }
-            Action::ChooseKicker { pay } => {
-                self.state
-                    .announcing
-                    .as_mut()
-                    .unwrap()
-                    .item
-                    .cast
-                    .as_mut()
-                    .unwrap()
-                    .kicker = Some(pay);
-                if let Some(plan) = self
-                    .state
-                    .announcing
-                    .as_ref()
-                    .unwrap()
-                    .item
-                    .source
-                    .expect("object-backed announcement")
-                    .card
-                    .kicked_targets()
-                    .filter(|_| pay)
-                {
-                    self.state.announcing.as_mut().unwrap().plan = plan;
-                }
-                self.continue_announcement_choices(false);
-            }
+            Action::ChooseKicker { pay } => self.choose_kicker_costs(u8::from(pay), false),
+            Action::ChooseKickerCosts { slots } => self.choose_kicker_costs(slots, true),
             Action::ChooseWaterbendCost { pay } => {
                 self.state
                     .announcing
@@ -10235,23 +10267,8 @@ impl Game {
             Action::AbortAttackPayment | Action::AbortBlockPayment => {
                 self.finish_cast_rollback(false)
             }
-            Action::FinishAttackers => {
-                if self.projected_attack_tax() == 0 {
-                    self.finish_attack_declaration(actor, false);
-                } else {
-                    self.begin_combat_rollback(actor);
-                    let attackers = self
-                        .state
-                        .selected_attackers
-                        .iter()
-                        .map(|a| self.object_ref(a.card))
-                        .collect();
-                    self.tap_selected_attackers();
-                    self.refresh_enduring_stories();
-                    let generic = self.selected_attack_tax();
-                    self.start_combat_payment(actor, generic, CombatDeclaration::Attack(attackers));
-                }
-            }
+            Action::FinishAttackers => self.begin_attack_declaration(actor),
+            Action::ChooseEnlist { contributor } => self.choose_enlist(actor, contributor),
             Action::PayAttackCost { payment } | Action::PayBlockCost { payment } => {
                 self.pay_combat_tax(actor, payment)
             }
@@ -11804,6 +11821,7 @@ impl Game {
                 sacrificed_by: None,
                 offspring_paid: false,
                 kicked: false,
+                kicker_count: 0,
                 bargained: false,
                 x: 0,
                 evidence_collected: false,
@@ -11864,6 +11882,7 @@ impl Game {
                 sacrificed_by: None,
                 offspring_paid: false,
                 kicked: false,
+                kicker_count: 0,
                 bargained: false,
                 x: 0,
                 evidence_collected: false,
@@ -11899,6 +11918,7 @@ impl Game {
                 sacrificed_by: None,
                 offspring_paid: false,
                 kicked: false,
+                kicker_count: 0,
                 bargained: false,
                 x: 0,
                 evidence_collected: false,
@@ -12517,6 +12537,7 @@ impl Game {
             sacrificed_by: None,
             offspring_paid: false,
             kicked: false,
+            kicker_count: 0,
             bargained: false,
             x: 0,
             evidence_collected: false,
@@ -13695,6 +13716,7 @@ impl Game {
             manifest_choice: self.manifest_choice_view(viewer),
             creature_type_choice: self.creature_type_tokens_view(),
             secret_creature_types: self.secret_creature_types_view(viewer),
+            enlist_choice: owns_choice.then(|| self.enlist_choice_view()).flatten(),
             attack_payment: s
                 .combat_payment
                 .as_deref()
@@ -14152,6 +14174,7 @@ impl Game {
                 Pending::CopiedSagaLore { .. } => "copied_saga_lore",
                 Pending::ResolutionMana { .. } => "resolution_mana",
                 Pending::AttackPayment { .. } => "attack_payment",
+                Pending::Enlist { .. } => "enlist",
                 Pending::BlockPayment { .. } => "block_payment",
                 Pending::ResolutionLife { .. } => "resolution_life",
                 Pending::ConniveOrder { .. } => "connive_order",
@@ -14937,12 +14960,16 @@ impl Game {
                         .collect()
                 })
                 .unwrap_or_default(),
-            attackers: if (owns_choice && s.pending == Pending::Attackers) || attack_payment {
+            attackers: if (owns_choice
+                && matches!(s.pending, Pending::Attackers | Pending::Enlist { .. }))
+                || attack_payment
+            {
                 s.selected_attackers.iter().map(|a| a.card).collect()
             } else {
                 s.attackers.iter().map(|a| a.card).collect()
             },
-            attack_declarations: if (owns_choice && s.pending == Pending::Attackers)
+            attack_declarations: if (owns_choice
+                && matches!(s.pending, Pending::Attackers | Pending::Enlist { .. }))
                 || attack_payment
             {
                 s.selected_attackers.clone()
@@ -15456,6 +15483,9 @@ impl Game {
             + s.blocking.len() * std::mem::size_of::<CardId>()
             + s.blocks.len() * std::mem::size_of::<(CardId, CardId)>()
             + s.selected_attackers.len() * std::mem::size_of::<Attacker>()
+            + s.attack_enlist
+                .as_ref()
+                .map_or(0, |enlist| enlist.owned_bytes())
             + s.selected_blocks.len() * std::mem::size_of::<(CardId, CardId)>()
             + s.hits.len() * std::mem::size_of::<DamageEvent>()
             + s.permanent_damage_history.as_ref().map_or(0, |rows| {

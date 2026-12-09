@@ -111,7 +111,7 @@ pub(super) struct EntryMove {
     /// Explicit origin of an actual spell cast; absent for reanimation/put effects.
     pub cast_origin: Option<Zone>,
     pub warp_controller: Option<Player>,
-    pub kicked: bool,
+    pub kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
     pub evidence_collected: bool,
@@ -483,7 +483,7 @@ impl EntryMove {
             cast_added_creature_types: &[],
             cast_origin: None,
             warp_controller: None,
-            kicked: false,
+            kicker_count: 0,
             bargained: false,
             x: 0,
             evidence_collected: false,
@@ -873,6 +873,20 @@ impl Game {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             movement.choose_battle_protector();
+            if movement.destination == Zone::Battlefield
+                && movement.face_down.is_none()
+                && movement.kicker_count > 0
+            {
+                let per_kick = movement
+                    .intrinsic_entry_card()
+                    .map_or(0, |card| usize::from(card.entry_mill_per_kick()));
+                if per_kick > 0 {
+                    self.mill_without_resolution_results(
+                        movement.controller,
+                        per_kick * usize::from(movement.kicker_count),
+                    );
+                }
+            }
             movement.qualify_effect_counter(self, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
@@ -1121,10 +1135,11 @@ impl Game {
                 .counters
                 .add(CounterKind::PlusOne, u64::from(movement.x));
         }
-        if movement.kicked && movement.destination == Zone::Battlefield {
+        if movement.kicker_count > 0 && movement.destination == Zone::Battlefield {
             movement.counters.add(
                 CounterKind::PlusOne,
-                u64::from(movement.before.card.kicked_entry_counters()),
+                u64::from(movement.before.card.kicked_entry_counters())
+                    * u64::from(movement.kicker_count),
             );
         }
         Self::add_entry_copy_counters(movement);
@@ -1591,7 +1606,8 @@ impl Game {
                 }
             }
             event.offspring_paid = movement.offspring_paid;
-            event.kicked = movement.kicked;
+            event.kicked = movement.kicker_count > 0;
+            event.kicker_count = movement.kicker_count;
             if event.moved && event.destination == Zone::Battlefield {
                 event.gift = movement.gift.clone();
             }

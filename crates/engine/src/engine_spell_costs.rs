@@ -383,7 +383,7 @@ impl Game {
                 .source
                 .expect("cost announcement has object source")
                 .card,
-            a.item.cast.is_some_and(|c| c.kicker == Some(true)),
+            a.item.cast.as_ref(),
         )
     }
     pub(super) fn with_flash_surcharge(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
@@ -464,9 +464,22 @@ impl Game {
             }
         })
     }
-    pub(super) fn with_kicker_cost(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
-        if pay {
-            let extra = card.kicker_cost().expect("kicker recipe");
+    pub(super) fn with_kicker_cost(
+        mut base: ManaCost,
+        card: Card,
+        cast: Option<&CastInfo>,
+    ) -> ManaCost {
+        let Some(cast) = cast.filter(|cast| cast.kicker == Some(true)) else {
+            return base;
+        };
+        let costs = card.independent_kicker_costs();
+        let selected = cast.kicker_slots.unwrap_or(1);
+        let ordinary = card.kicker_cost();
+        let choices: &[ManaCost] = costs.as_ref().map_or(ordinary.as_slice(), |costs| costs);
+        for (idx, extra) in choices.iter().enumerate() {
+            if selected & (1 << idx) == 0 {
+                continue;
+            }
             base.generic = base
                 .generic
                 .checked_add(extra.generic)
@@ -479,13 +492,33 @@ impl Game {
         }
         base
     }
-    pub(super) fn kicker_choice_fundable(&self, a: &Announcement, pay: bool) -> bool {
+
+    pub(super) fn choose_kicker_costs(&mut self, slots: u8, independent: bool) {
+        let a = self.state.announcing.as_mut().unwrap();
+        a.item
+            .cast
+            .as_mut()
+            .unwrap()
+            .choose_kicker(slots, independent);
+        if a.item.source.unwrap().card.kicked_targets().is_some() {
+            let plan = self.target_spec(&self.state.announcing.as_ref().unwrap().item);
+            self.state.announcing.as_mut().unwrap().plan = plan;
+        }
+        self.continue_announcement_choices(false);
+    }
+
+    pub(super) fn kicker_choice_fundable(&self, a: &Announcement, slots: u8) -> bool {
         let mut proposal = a.clone();
-        proposal.item.cast.as_mut().unwrap().kicker = Some(pay);
         let source = proposal
             .item
             .source
             .expect("cost announcement has object source");
+        proposal
+            .item
+            .cast
+            .as_mut()
+            .unwrap()
+            .choose_kicker(slots, source.card.independent_kicker_costs().is_some());
         if source.card.kicked_targets().is_some() {
             proposal.plan = self.target_spec(&proposal.item);
             if !self.cast_definition_targets_available(

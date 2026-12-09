@@ -1275,6 +1275,9 @@ impl Game {
                     TriggerCondition::SelfEntersUntapped => same && !entered.tapped,
                     TriggerCondition::SelfOffspring => same && event.offspring_paid,
                     TriggerCondition::SelfKicked => same && event.kicked,
+                    TriggerCondition::SelfKickedAtLeast(minimum) => {
+                        same && event.kicker_count >= minimum
+                    }
                     TriggerCondition::SelfGiftEnters => same && event.gift.is_some(),
                     TriggerCondition::SelfBargained => same && event.bargained,
                     TriggerCondition::SelfEvidence => same && event.evidence_collected,
@@ -1456,6 +1459,8 @@ impl Game {
                     | TriggerCondition::AttackPlayerExcludingSubtype(_)
                     | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
                     | TriggerCondition::SelfAttacks
+                    | TriggerCondition::EnlistBonus
+                    | TriggerCondition::SelfEnlists
                     | TriggerCondition::SelfAttacksBattle
                     | TriggerCondition::SelfAttacksDefendingPlayer
                     | TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(_)
@@ -1670,6 +1675,9 @@ impl Game {
                             Some(Box::new(ExplorerView::from_view(&entered)));
                     }
                     packet.evidence_collected = event.evidence_collected;
+                    if same {
+                        packet.entry_kicker_count = std::num::NonZeroU8::new(event.kicker_count);
+                    }
                     if matches!(
                         ability.condition.event(),
                         TriggerCondition::FilteredEntersOrTurnsFaceUpYou { .. }
@@ -2116,6 +2124,7 @@ impl Game {
             mana_tap_bonus: None,
             related_stack: None,
             entering_object: None,
+            entry_kicker_count: None,
             entering_explorer: None,
             evidence_collected: false,
             damage_event: None,
@@ -4442,6 +4451,8 @@ impl Game {
                             _ => movement.attachment = target.object,
                         }
                         movement.cast_event = item.actual_cast_event().map(Box::new);
+                        movement.kicker_count =
+                            item.cast.as_ref().map_or(0, CastInfo::kicker_count);
                         movement.convokers = item.convokers().cloned();
                         movement.cast_payment =
                             item.cast.filter(|_| !item.is_copy).map(|c| c.payment);
@@ -4479,6 +4490,8 @@ impl Game {
                             // object still has the selected half until the move.
                             self.state.objects[source.id as usize].card = source.card;
                             movement.cast_event = item.actual_cast_event().map(Box::new);
+                            movement.kicker_count =
+                                item.cast.as_ref().map_or(0, CastInfo::kicker_count);
                             movement.convokers = item.convokers().cloned();
                             movement.cast_payment =
                                 item.cast.filter(|_| !item.is_copy).map(|c| c.payment);
@@ -4540,6 +4553,8 @@ impl Game {
                                 item.cast.is_some_and(|c| c.method == CastMethod::Sneak);
                             movement.warp_controller = item.delayed_warp_controller();
                             movement.cast_event = item.actual_cast_event().map(Box::new);
+                            movement.kicker_count =
+                                item.cast.as_ref().map_or(0, CastInfo::kicker_count);
                             movement.convokers = item.convokers().cloned();
                             movement.cast_payment =
                                 item.cast.filter(|_| !item.is_copy).map(|c| c.payment);
@@ -4554,7 +4569,6 @@ impl Game {
                             movement.linked_cast_exile = linked_cast_exile;
                             movement.offspring_paid =
                                 item.cast.is_some_and(|c| c.offspring == Some(true));
-                            movement.kicked = item.cast.is_some_and(|c| c.kicker == Some(true));
                             movement.gift = item.gift_context().map(Box::new);
                             movement.bargained = item.cast.is_some_and(|c| c.bargain == Some(true));
                             movement.x = item.x.unwrap_or(0);
@@ -5549,6 +5563,10 @@ impl Game {
                     for recipient in self.keyword_subjects(&item, Subject::Targets) {
                         self.allow_attack_without_defender(self.object_ref(recipient));
                     }
+                }
+                Instruction::TargetsAssignCombatDamageByToughness => {
+                    let targets = self.keyword_subjects(&item, Subject::Targets);
+                    self.use_toughness_for_combat_assignment(&targets, item.target_source());
                 }
                 Instruction::CombatAndMainAfterCurrentMain(count) => {
                     self.add_combat_main_pairs(count)
@@ -14826,6 +14844,7 @@ impl Game {
                         };
                     }
                 }
+                Instruction::ResolveEnlistBonus => self.resolve_enlist_bonus(&item),
                 Instruction::GrowCreatures {
                     filter,
                     power,

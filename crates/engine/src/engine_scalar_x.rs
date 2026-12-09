@@ -485,6 +485,10 @@ impl Game {
     }
     pub(super) fn item_amount(&self, value: AmountValue, item: &SpellView) -> u128 {
         match value {
+            AmountValue::KickerCount => u128::from(item.cast.as_ref().map_or_else(
+                || item.entry_kicker_count.map_or(0, std::num::NonZeroU8::get),
+                CastInfo::kicker_count,
+            )),
             AmountValue::PaidAdditionalCostSelectionCount => item
                 .paid_additional_cost
                 .as_ref()

@@ -86,8 +86,13 @@ impl Game {
             let mut proposal = a.clone();
             proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
             proposal.plan = mode.targets;
-            return self.kicker_choice_fundable(&proposal, false)
-                || self.kicker_choice_fundable(&proposal, true);
+            return proposal
+                .item
+                .source
+                .expect("cost announcement has object source")
+                .card
+                .kicker_selections()
+                .any(|slots| self.kicker_choice_fundable(&proposal, slots));
         }
         let card = a
             .item

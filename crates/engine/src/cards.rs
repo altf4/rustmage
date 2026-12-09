@@ -3008,6 +3008,7 @@ pub enum Instruction {
     TapCreaturesForActivationMana,
     /// Definition-only marker: exert the exact permanent as an activation cost.
     ExertCost,
+    ResolveEnlistBonus,
     /// Increase the exact source permanent to this Class level.
     GainClassLevel(u8),
     /// First half of amass: create an Army only if none is controlled.
@@ -3373,6 +3374,8 @@ pub enum Instruction {
     },
     AttackWithoutDefenderThisTurn,
     TargetsAttackWithoutDefenderThisTurn,
+    /// Until cleanup, surviving targets assign combat damage using toughness.
+    TargetsAssignCombatDamageByToughness,
     CombatAndMainAfterCurrentMain(u16),
     ScheduleAttackTriggerThisTurn {
         ability: u16,
@@ -7173,6 +7176,8 @@ pub enum AmountValue {
     Fixed(u16),
     /// Explicit immutable parameter of the resolving spell or its exact ETB packet.
     ChosenX,
+    /// The number of kicker costs paid for this spell or its exact entry event.
+    KickerCount,
     MilledCreatures,
     /// Cards of this subtype still identifiable from the preceding actual mill.
     MilledSubtypeCount(&'static str),
@@ -8065,11 +8070,12 @@ pub enum CounterKind {
     Peace,
     Rejection,
     Oil,
+    Phyresis,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 64] = [
+    pub const ALL: [Self; 65] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -8134,6 +8140,7 @@ impl CounterKind {
         Self::Peace,
         Self::Rejection,
         Self::Oil,
+        Self::Phyresis,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -8201,6 +8208,7 @@ impl CounterKind {
                 | Self::Peace
                 | Self::Rejection
                 | Self::Oil
+                | Self::Phyresis
         )
     }
 }
@@ -9600,6 +9608,11 @@ pub enum TriggerCondition {
     ControlledPermanentTransformsOrEntersTransformed,
     SelfOffspring,
     SelfKicked,
+    SelfKickedAtLeast(u8),
+    /// Linked triggered half of an instance of enlist.
+    EnlistBonus,
+    /// This exact creature paid one instance of its enlist cost.
+    SelfEnlists,
     CreatureExploresYou,
     // Only the gated observer fixture currently constructs these triggers.
     #[cfg_attr(not(test), allow(dead_code))]
@@ -11660,13 +11673,16 @@ impl Card {
             })
             .max()
     }
+    pub(crate) fn read_ahead(self) -> bool {
+        authored::rules(self).unwrap().extras.read_ahead
+    }
     pub(crate) fn enters_counters(self) -> Counters {
         let initial = generated::catalogue().definitions[self.0 as usize].enters;
         #[cfg(feature = "test-support")]
         let initial = fixture_rules::rules(self).map_or(initial, |rules| rules.enters);
         let mut counters: Counters = initial.into();
         counters.loyalty = self.starting_loyalty();
-        counters.lore = u64::from(self.saga_final_chapter().is_some());
+        counters.lore = u64::from(self.saga_final_chapter().is_some() && !self.read_ahead());
         counters.add(CounterKind::Defense, self.printed_defense());
         for &(kind, amount) in authored::rules(self).unwrap().extras.fixed_entry_counters {
             counters.add(kind, amount);
@@ -11694,6 +11710,14 @@ impl Card {
         authored::rules(self).unwrap().extras.named_activation_lock
     }
     pub(crate) fn entry_choice(self) -> Option<EntryChoiceKind> {
+        if self.read_ahead() {
+            return self
+                .saga_final_chapter()
+                .map(|maximum| EntryChoiceKind::NumberRange {
+                    minimum: 1,
+                    maximum,
+                });
+        }
         authored::rules(self).unwrap().extras.entry_choice
     }
     pub(crate) fn chosen_entry_counters(self) -> Option<CounterKind> {
@@ -11983,6 +12007,21 @@ impl Card {
     pub fn kicker_cost(self) -> Option<ManaCost> {
         generated::kicker_cost(self)
     }
+    pub(crate) fn independent_kicker_costs(self) -> Option<[ManaCost; 2]> {
+        authored::rules(self).and_then(|rules| rules.extras.independent_kicker_costs)
+    }
+    pub(crate) fn has_kicker(self) -> bool {
+        authored::rules(self).is_some_and(|rules| {
+            rules.extras.kicker_cost.is_some() || rules.extras.independent_kicker_costs.is_some()
+        })
+    }
+    pub(crate) fn kicker_selections(self) -> std::ops::Range<u8> {
+        0..if self.independent_kicker_costs().is_some() {
+            4
+        } else {
+            2
+        }
+    }
     pub(crate) fn waterbend_additional(self) -> Option<WaterbendAdditional> {
         authored::rules(self)?.extras.waterbend_additional
     }
@@ -11991,6 +12030,9 @@ impl Card {
     }
     pub(crate) fn kicked_entry_counters(self) -> u16 {
         generated::kicked_entry_counters(self)
+    }
+    pub(crate) fn entry_mill_per_kick(self) -> u16 {
+        authored::rules(self).map_or(0, |rules| rules.extras.entry_mill_per_kick)
     }
     pub(crate) fn counter_keyword_grants(self) -> &'static [(CounterKind, Keywords)] {
         generated::counter_keyword_grants(self)

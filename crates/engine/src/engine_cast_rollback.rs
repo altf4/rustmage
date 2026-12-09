@@ -450,6 +450,7 @@ impl Game {
                 });
         if (!casting
             && self.state.combat_payment.is_none()
+            && self.state.attack_enlist.is_none()
             && self.face_up_payment().is_none()
             && self.state.room_unlock_payment().is_none()
             && !self.plot_payment().is_some_and(|request| request.foretell))

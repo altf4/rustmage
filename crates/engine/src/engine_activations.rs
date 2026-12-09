@@ -1131,6 +1131,7 @@ impl Game {
             mana_tap_bonus: None,
             related_stack: None,
             entering_object: None,
+            entry_kicker_count: None,
             entering_explorer: None,
             evidence_collected: false,
             damage_event: None,

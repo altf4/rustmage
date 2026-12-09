@@ -191,6 +191,18 @@ impl Game {
             });
         });
     }
+    /// Preserve the contributor's power when phasing makes it absent.
+    pub(super) fn capture_phased_enlist_contributors(&mut self, before: &[&ObjectView]) {
+        self.visit_owned_entry_packets(|item| {
+            if item
+                .program()
+                .is_some_and(|(_, program)| program.contains(&Instruction::ResolveEnlistBonus))
+            {
+                item.capture_chosen_cost_creature_departure(before);
+            }
+        });
+    }
+
     /// Phasing makes the entrant absent without a zone-change event. Retain its
     /// latest controller and types for a queued explore, without recording a departure.
     pub(super) fn capture_phased_entering_explorers(&mut self, before: &[&ObjectView]) {

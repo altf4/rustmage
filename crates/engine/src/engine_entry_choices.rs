@@ -12,6 +12,18 @@ pub(super) struct ChoiceRow {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) type Rows = Option<SharedVec<ChoiceRow>>;
+
+impl entries::EntryMove {
+    pub(super) fn set_entry_choice(&mut self, value: EntryChoiceValue) {
+        self.choice = Some(value);
+        if self.intrinsic_entry_card().is_some_and(Card::read_ahead)
+            && let EntryChoiceValue::Number(chapter) = value
+        {
+            self.counters.add(CounterKind::Lore, u64::from(chapter));
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct EntryChoiceView {
@@ -164,7 +176,7 @@ impl Game {
             0
         };
         let batch = self.state.entry_batch.as_mut().unwrap();
-        batch.moves[index].choice = Some(value);
+        batch.moves[index].set_entry_choice(value);
         if let Some(kind) = counter {
             batch.moves[index].counters.add(kind, count);
             if count != 0 && !batch.counter_order.contains(&index) {

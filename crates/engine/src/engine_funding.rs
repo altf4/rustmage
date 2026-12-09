@@ -1342,7 +1342,9 @@ impl<'g> FundingState<'g> {
                         })
                     || ((graveyard_mana_cost || inheritance_possible) && object.zone == Zone::Graveyard && object.owner == goal.actor && object.is_card())
                     || game.plot_payment().is_some_and(|request| request.object.card == *id as CardId)
-                    || (object.zone == Zone::Command && object.card.is_emblem()) || goal.reserve
+                    || (object.zone == Zone::Command && object.card.is_emblem())
+                    || game.enlist_contributors().any(|object| object.card == *id as CardId)
+                    || goal.reserve
                     .is_some_and(|(reference, _)| reference.card == *id as CardId)
                     || goal
                         .source.as_ref()
@@ -6426,7 +6428,7 @@ impl Game {
                     a.item.cast.is_some_and(|c| c.offspring == Some(true)),
                 ),
                 definition,
-                a.item.cast.is_some_and(|c| c.kicker == Some(true)),
+                a.item.cast.as_ref(),
             );
             if definition.has_bargain() {
                 return match a.item.cast.and_then(|c| c.bargain) {
@@ -6658,7 +6660,7 @@ impl Game {
                         .source
                         .expect("cost announcement has object source")
                         .card,
-                    a.item.cast.is_some_and(|c| c.kicker == Some(true)),
+                    a.item.cast.as_ref(),
                 ),
                 a.item
                     .source
@@ -6828,13 +6830,13 @@ impl Game {
         ) {
             let request = self.state.combat_payment.as_ref()?;
             let available = self.available_mana(request.player, mana_lots::Purpose::Other);
-            return payable(available.map(u128::from), [0; 6], request.generic).then_some(
-                ManaPaymentDomain {
-                    available,
-                    required: [0; 6],
-                    generic: request.generic,
-                },
-            );
+            return (self.enlist_payable_in(self, request.player)
+                && payable(available.map(u128::from), [0; 6], request.generic))
+            .then_some(ManaPaymentDomain {
+                available,
+                required: [0; 6],
+                generic: request.generic,
+            });
         }
         if !matches!(
             self.state.pending,
@@ -8244,7 +8246,17 @@ impl Game {
             generic,
             source: None,
         };
-        FundingState::from_game(self, &goal).reachable(&goal, &mut HashSet::new())
+        let state = FundingState::from_game(self, &goal);
+        Self::combat_funding_reachable(&state, &goal)
+    }
+    fn combat_funding_reachable(state: &FundingState<'_>, goal: &FundingGoal) -> bool {
+        if state.game.state.attack_enlist.is_none() {
+            return state.reachable(goal, &mut HashSet::new());
+        }
+        state.reachable_with_completion(goal, None, &mut HashSet::new(), &mut |world| {
+            world.game.enlist_payable_in(world, goal.actor)
+                && world.complete_funding_continuation(goal)
+        })
     }
     pub(super) fn visit_combat_tax_payment(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
         let payment = self.state.combat_payment.as_ref().unwrap();
@@ -8256,19 +8268,21 @@ impl Game {
             source: None,
         };
         let state = FundingState::from_game(self, &goal);
-        if visit_funding_payments(
-            mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
-            goal.required,
-            goal.generic,
-            |mana| emit(payment.payment_action(concrete_payment(mana))),
-        ) {
+        if self.enlist_payable_in(self, payment.player)
+            && visit_funding_payments(
+                mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
+                goal.required,
+                goal.generic,
+                |mana| emit(payment.payment_action(concrete_payment(mana))),
+            )
+        {
             return true;
         }
         state.visit_distinct_actions(
             &goal,
             |step| {
                 state.visit_applied_for(step, Some(&goal), &mut |next| {
-                    next.reachable(&goal, &mut HashSet::new())
+                    Self::combat_funding_reachable(next, &goal)
                 })
             },
             emit,
@@ -8291,7 +8305,7 @@ impl Game {
                 a.item.cast.is_some_and(|c| c.offspring == Some(true)),
             ),
             source.card,
-            a.item.cast.is_some_and(|c| c.kicker == Some(true)),
+            a.item.cast.as_ref(),
         );
         let Some(total) =
             self.spell_total_for_definition(a.item.controller, source.id, base, source.card)

@@ -47,7 +47,7 @@ pub struct KeywordEffectView {
     pub recipient: ObjectRef,
     pub origin: KeywordEffectOrigin,
     pub keywords: Keywords,
-    /// Resolution-created blocking restrictions are not granted abilities.
+    /// Direct combat rules created by resolution, independent of granted abilities.
     pub rules: Keywords,
     pub timestamp: u64,
     pub expires_turn: Option<u32>,
@@ -355,6 +355,19 @@ impl Game {
         keywords: Keywords,
     ) {
         self.record_keyword_grants(ids, source, keywords, Keywords::NONE, Some(self.state.turn));
+    }
+    pub(super) fn use_toughness_for_combat_assignment(
+        &mut self,
+        ids: &[CardId],
+        source: ObjectRef,
+    ) {
+        self.record_keyword_grants(
+            ids,
+            source,
+            Keywords::NONE,
+            Keywords::COMBAT_DAMAGE_BY_TOUGHNESS,
+            Some(self.state.turn),
+        );
     }
     fn record_keyword_grants(
         &mut self,

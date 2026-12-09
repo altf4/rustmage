@@ -144,8 +144,28 @@ name = "dft_rules_scenarios"
 path = "tests/suite_dft_rules_scenarios.rs"
 
 [[test]]
+name = "dmu_enlist_engine"
+path = "tests/dmu_enlist_engine.rs"
+
+[[test]]
+name = "dmu_kicker_engine"
+path = "tests/dmu_kicker_engine.rs"
+
+[[test]]
+name = "dmu_phyresis_engine"
+path = "tests/dmu_phyresis_engine.rs"
+
+[[test]]
+name = "dmu_read_ahead_engine"
+path = "tests/dmu_read_ahead_engine.rs"
+
+[[test]]
 name = "dmu_shared_values_engine"
 path = "tests/dmu_shared_values_engine.rs"
+
+[[test]]
+name = "dmu_toughness_combat_engine"
+path = "tests/dmu_toughness_combat_engine.rs"
 
 [[test]]
 name = "dsk_complete_games"

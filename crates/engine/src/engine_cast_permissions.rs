@@ -1265,8 +1265,9 @@ impl Game {
                 return self.visit_bargain_choices(choice, |_| true);
             }
             if kicker_changes_targets {
-                return self.kicker_choice_fundable(choice, false)
-                    || self.kicker_choice_fundable(choice, true);
+                return definition
+                    .kicker_selections()
+                    .any(|slots| self.kicker_choice_fundable(choice, slots));
             }
             if choice.independent_additional_mana().is_some() {
                 return choice

@@ -1228,8 +1228,7 @@ impl Announcement {
                 .source
                 .expect("announcement has object source")
                 .card
-                .kicker_cost()
-                .is_some()
+                .has_kicker()
             && self.item.cast.is_some_and(|c| c.kicker.is_none())
     }
     pub(super) fn needs_gift(&self) -> bool {
@@ -3652,6 +3651,7 @@ impl Game {
                 flash_surcharge: false,
                 offspring: None,
                 kicker: None,
+                kicker_slots: None,
                 waterbend: None,
                 teamwork: None,
                 blight: None,
@@ -3669,6 +3669,7 @@ impl Game {
             mana_tap_bonus: None,
             related_stack: None,
             entering_object: None,
+            entry_kicker_count: None,
             entering_explorer: None,
             evidence_collected: false,
             damage_event: None,

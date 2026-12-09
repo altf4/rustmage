@@ -932,10 +932,10 @@ impl FundingState<'_> {
         if card.x_entry_counters() {
             counters.add(CounterKind::PlusOne, u64::from(m.x))
         }
-        if m.kicked {
+        if m.kicker_count > 0 {
             counters.add(
                 CounterKind::PlusOne,
-                u64::from(card.kicked_entry_counters()),
+                u64::from(card.kicked_entry_counters()) * u64::from(m.kicker_count),
             )
         }
         counters
@@ -1409,7 +1409,7 @@ impl FundingState<'_> {
             for value in choices {
                 let mut next = moves.clone();
                 let row = &mut next[at];
-                row.choice = Some(value);
+                row.set_entry_choice(value);
                 if let (Some(kind), EntryChoiceValue::CreatureType(typ)) =
                     (row.before.card.chosen_entry_counters(), value)
                 {
@@ -2712,7 +2712,7 @@ impl Game {
                     .current_entry_value_index()
                     .expect("active entry choice");
                 let m = &mut batch.moves[i];
-                m.choice = Some(*value);
+                m.set_entry_choice(*value);
                 if let (Some(kind), EntryChoiceValue::CreatureType(typ)) =
                     (m.before.card.chosen_entry_counters(), *value)
                 {
