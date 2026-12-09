@@ -4,7 +4,7 @@
   "oracle_id": "e7fa2fc2-8542-4069-b75f-5520dd30f74d",
   "facts_sha256": "ef8753cf4ebc13aaf7cbdb8c2cd42a080f5b20ca728bdd1e294e6428309bc4e1",
   "physical_metadata_sha256": "e55d3cfca3e45eaaf03cd3f7e326928d25dced3246e103f448f324e2bb1443e5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RalsReinforcements.java",
   "java_sha256": "996da1fdfe80d4ee9f09101863ba4b04c2e72b62a8289e92163b8c65d460773b",

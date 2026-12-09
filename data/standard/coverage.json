@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "642b1d25a0d7fafed354af5a7b0c3b94f3f4679fffa06fea25ddb4fe06e1ba4c",
+  "catalogue_version": "ce1e4397b190493c14390f694a0d8592c7d7b35bbf25e6c3b6c7c9409070a7e1",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5550,
+  "implemented_total": 5574,
   "token_definitions": 244,
   "emblem_definitions": 14,
   "adventure_definitions": 75,
@@ -44562,16 +44562,16 @@
     {
       "name": "Invasion of Belenon // Belenon War Anthem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_belenon_belenon_war_anthem.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Dominaria // Serra Faithkeeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_dominaria_serra_faithkeeper.rs",
       "set": "mom"
     },
@@ -44690,8 +44690,8 @@
     {
       "name": "Seraph of New Capenna // Seraph of New Phyrexia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/seraph_of_new_capenna_seraph_of_new_phyrexia.rs",
       "set": "mom"
     },
@@ -44706,8 +44706,8 @@
     {
       "name": "Sun-Blessed Guardian // Furnace-Blessed Conqueror",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/sun_blessed_guardian_furnace_blessed_conqueror.rs",
       "set": "mom"
     },
@@ -44746,8 +44746,8 @@
     {
       "name": "Tarkir Duneshaper // Burnished Dunestomper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/tarkir_duneshaper_burnished_dunestomper.rs",
       "set": "mom"
     },
@@ -44794,8 +44794,8 @@
     {
       "name": "Captive Weird // Compleated Conjurer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/captive_weird_compleated_conjurer.rs",
       "set": "mom"
     },
@@ -44898,24 +44898,24 @@
     {
       "name": "Invasion of Kamigawa // Rooftop Saboteurs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_kamigawa_rooftop_saboteurs.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Segovia // Caetus, Sea Tyrant of Segovia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_segovia_caetus_sea_tyrant_of_segovia.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Vryn // Overloaded Mage-Ring",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_vryn_overloaded_mage_ring.rs",
       "set": "mom"
     },
@@ -44970,8 +44970,8 @@
     {
       "name": "Order of the Mirror // Order of the Alabaster Host",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/order_of_the_mirror_order_of_the_alabaster_host.rs",
       "set": "mom"
     },
@@ -44994,8 +44994,8 @@
     {
       "name": "Rona, Herald of Invasion // Rona, Tolarian Obliterator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/rona_herald_of_invasion_rona_tolarian_obliterator.rs",
       "set": "mom"
     },
@@ -45018,16 +45018,16 @@
     {
       "name": "Skyclave Aerialist // Skyclave Invader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/skyclave_aerialist_skyclave_invader.rs",
       "set": "mom"
     },
     {
       "name": "Stasis Field",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/stasis_field.rs",
       "set": "mom"
     },
@@ -45042,8 +45042,8 @@
     {
       "name": "Tidal Terror",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/tidal_terror.rs",
       "set": "mom"
     },
@@ -45642,8 +45642,8 @@
     {
       "name": "Ral's Reinforcements",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/ral_s_reinforcements.rs",
       "set": "mom"
     },
@@ -45698,16 +45698,16 @@
     {
       "name": "Shivan Branch-Burner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/shivan_branch_burner.rs",
       "set": "mom"
     },
     {
       "name": "Stoke the Flames",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/stoke_the_flames.rs",
       "set": "mom"
     },
@@ -45778,8 +45778,8 @@
     {
       "name": "Arachnoid Adaptation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/arachnoid_adaptation.rs",
       "set": "mom"
     },
@@ -45818,16 +45818,16 @@
     {
       "name": "Converter Beast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/converter_beast.rs",
       "set": "mom"
     },
     {
       "name": "Copper Host Crusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/copper_host_crusher.rs",
       "set": "mom"
     },
@@ -45938,8 +45938,8 @@
     {
       "name": "Iridescent Blademaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/iridescent_blademaster.rs",
       "set": "mom"
     },
@@ -45970,8 +45970,8 @@
     {
       "name": "Placid Rottentail",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/placid_rottentail.rs",
       "set": "mom"
     },
@@ -46018,8 +46018,8 @@
     {
       "name": "Serpent-Blade Assailant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/serpent_blade_assailant.rs",
       "set": "mom"
     },
@@ -46058,8 +46058,8 @@
     {
       "name": "Timberland Ancient",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/timberland_ancient.rs",
       "set": "mom"
     },

@@ -4,7 +4,7 @@
   "oracle_id": "83633ea1-a8d5-4351-9047-625d6905386d",
   "facts_sha256": "4e94f51b8472c0b168e8d3fef7fd283c3fa6e146855efb970e78cf0c904f623d",
   "physical_metadata_sha256": "3fc1d4470cfd0ba92beeb9bff3e08fff4517661bc44f5719b92fa1575aefcc16",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StasisField.java",
   "java_sha256": "75713c3e8184aae5767ad74806b8cf270633d44744c2ed6c5a7610fb5737cf14",

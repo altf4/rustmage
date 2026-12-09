@@ -4,7 +4,7 @@
   "oracle_id": "e71eca6f-388c-4750-b70e-3ee1832931f0",
   "facts_sha256": "cf43392f1ab8afe4863a9e2e78839c201d0ef5aa57be70266e9284820b64528f",
   "physical_metadata_sha256": "ca993a85e837164bedf13a4392d58a71bcc8ac01b91bb616a5336fb8a594ce86",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TimberlandAncient.java",
   "java_sha256": "149459357a5337f1ff61501cafe5c50e12824a3c62cdb81ee327c0420ee21867",

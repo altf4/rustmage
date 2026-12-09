@@ -4,7 +4,7 @@
   "oracle_id": "bf7f5e9d-de3d-4a29-af25-f0b56336cecb",
   "facts_sha256": "e9e98d79674a7c2fd822b7d6c5d5c75f0866db5b82b5d99debeebd942eafbfcd",
   "physical_metadata_sha256": "35c5c689b5281a8e37716b3394c863ef9d051a515c340269146b768805308aac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShivanBranchBurner.java",
   "java_sha256": "60935da2cfad601a9368bbdf75722c1467caa4dd0f010ef22b6eb23baa80a9e3",

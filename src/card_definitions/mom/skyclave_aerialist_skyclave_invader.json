@@ -4,7 +4,7 @@
   "oracle_id": "29e96c47-94ad-4740-ba86-66dc2cf9ae2f",
   "facts_sha256": "f735105f2635b12543a5b60ce50794583ae82313cfc03dae17ed71146e370995",
   "physical_metadata_sha256": "eab6128a42acf2c4acce8679416bfd54a14e702163e8e782d59c0e1a13ccca54",
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "29e96c47-94ad-4740-ba86-66dc2cf9ae2f",
     "index": 0,

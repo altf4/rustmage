@@ -4,7 +4,7 @@
   "oracle_id": "5e1fd76b-46c8-41b5-87b3-e078f7a47535",
   "facts_sha256": "f2830774fb48180b388c48f09d5e1f2111867f2ba29c2fe85a023ee5b9b5bb0c",
   "physical_metadata_sha256": "59be6a498244ce65ef657b662b5a14561bc31a18abd78fceb7be08a1f08ed214",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IridescentBlademaster.java",
   "java_sha256": "3c05e4fdde77667b8eb74625c6a67ab9cc5da100dd07480b4e4a9bb78e134a9e",

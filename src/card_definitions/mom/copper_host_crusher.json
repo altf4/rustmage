@@ -4,7 +4,7 @@
   "oracle_id": "6971eac1-afd0-46c3-a37f-4a26d50ef656",
   "facts_sha256": "b58ec782f925079ce5e7d8b15d6f0a264e3d8acc2c8a2df672383ab2ca49c5a5",
   "physical_metadata_sha256": "96cf61cd0352cc958fca926b2058cd6c9905cb12968b11abe0c2a2fdfe5a63f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CopperHostCrusher.java",
   "java_sha256": "595439528d832825ff7b231707fc26dc9faf3dab762206521da43658afc45d96",

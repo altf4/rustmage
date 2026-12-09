@@ -4,7 +4,7 @@
   "oracle_id": "66a131ae-dbb2-4e7b-b6ce-7695f47c8f87",
   "facts_sha256": "575e4345d75a3600c1f428c0c480301812f6420de7955d0d6188e0bed2940d85",
   "physical_metadata_sha256": "f0fb67cab50313a59c99154283b70cfb115fd12865ee85c392bfa903527d5c72",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SerpentBladeAssailant.java",
   "java_sha256": "18695dff6a57aefd684d74bb74dd29fe050d52a4a72fe8bd64c40f51b666ffc9",
