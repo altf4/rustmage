@@ -1067,3 +1067,252 @@ fn seals_ward_and_linked_exile_are_independent() {
     game.move_object(seal, Zone::Graveyard);
     assert_eq!(game.object_view(target).zone, Zone::Battlefield);
 }
+
+#[test]
+fn intercessor_can_cycle_for_a_nonbasic_plains_or_link_a_creature_exile() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Alabaster Host Intercessor", Zone::Hand);
+    let plains = put(&mut game, player, "Sacred Foundry", Zone::Library);
+    let forest = put(&mut game, player, "Forest", Zone::Library);
+    let creature = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let mut cycling = game.clone();
+    activate_first(&mut cycling, source);
+    pass_pair(&mut cycling);
+    reject(&mut cycling, Action::ChooseSearch { card: forest });
+    act(&mut cycling, Action::ChooseSearch { card: plains });
+    act(&mut cycling, Action::FinishSearch);
+    settle(&mut cycling);
+    assert_eq!(cycling.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(cycling.object_view(plains).zone, Zone::Hand);
+    assert!(cycling
+        .observe(player.other())
+        .known_hand
+        .contains(&cycling.object_ref(plains)));
+
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Exile);
+    game.move_object(source, Zone::Graveyard);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+}
+
+#[test]
+fn halberds_attachment_is_live_and_grasp_disables_its_equip() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let halberd = put(&mut game, player, "Kor Halberd", Zone::Hand);
+    cast(&mut game, halberd, None);
+    settle(&mut game);
+    let equip = |action: &Action| {
+        matches!(action, Action::Activate { card, ability: 0, .. }
+        | Action::AnnounceActivate { card, ability: 0, .. } if *card == halberd)
+    };
+    choose(&mut game, equip);
+    if game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(creature),
+    }) {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(creature),
+            },
+        );
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert_eq!(stats(&game, creature), (3, 3));
+    assert!(game.keywords(creature).contains(Keywords::VIGILANCE));
+    let grasp = put(&mut game, player, "Realmbreaker's Grasp", Zone::Hand);
+    cast(&mut game, grasp, Some(Target::Card(halberd)));
+    settle(&mut game);
+    assert!(!game.legal_actions().iter().any(equip));
+    assert_eq!(stats(&game, creature), (3, 3));
+
+    let rock = put(&mut game, player, "The Mind Stone", Zone::Battlefield);
+    let grasp = put(&mut game, player, "Realmbreaker's Grasp", Zone::Hand);
+    cast(&mut game, grasp, Some(Target::Card(rock)));
+    settle(&mut game);
+    choose(&mut game, |action| {
+        matches!(
+            action, Action::TapMana { card } | Action::ActivateMana { card, .. } if *card == rock
+        )
+    });
+    assert!(game.object_view(rock).tapped);
+
+    let grasp = put(&mut game, player, "Realmbreaker's Grasp", Zone::Hand);
+    cast(&mut game, grasp, Some(Target::Card(creature)));
+    settle(&mut game);
+    attacker_step(&mut game);
+    reject(&mut game, Action::Attack { card: creature });
+    game.move_object(grasp, Zone::Graveyard);
+    assert!(game
+        .legal_actions()
+        .contains(&Action::Attack { card: creature }));
+}
+
+#[test]
+fn censor_consults_earlier_casts_and_taps_new_nonphyrexian_creatures() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let old_creature = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, old_creature, None);
+    settle(&mut game);
+    assert!(!game.object_view(old_creature).tapped);
+    let censor = put(&mut game, player, "Phyrexian Censor", Zone::Hand);
+    cast(&mut game, censor, None);
+    settle(&mut game);
+    assert!(!game.object_view(censor).tapped);
+    let forbidden = put(&mut game, player, "Opt", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: forbidden });
+
+    let valid = put(&mut game, player, "Alabaster Host Sanctifier", Zone::Hand);
+    cast(&mut game, valid, None);
+    settle(&mut game);
+    assert!(!game.object_view(valid).tapped);
+
+    let player = player.other();
+    let mut game = scenario(player);
+    put(
+        &mut game,
+        player.other(),
+        "Phyrexian Censor",
+        Zone::Battlefield,
+    );
+    let new_creature = put(&mut game, player, "Bear Cub", Zone::Hand);
+    cast(&mut game, new_creature, None);
+    settle(&mut game);
+    assert!(game.object_view(new_creature).tapped);
+}
+
+#[test]
+fn sunfall_incubates_the_creatures_exiled_and_still_incubates_at_zero() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creatures =
+        [player, player.other()].map(|owner| put(&mut game, owner, "Bear Cub", Zone::Battlefield));
+    let artifact = put(&mut game, player.other(), "Candy Trail", Zone::Battlefield);
+    let sweep = put(&mut game, player, "Sunfall", Zone::Hand);
+    cast(&mut game, sweep, None);
+    settle(&mut game);
+    assert_eq!(
+        game.counter_count(
+            named_token(&game, "@token/incubator")[0],
+            CounterKind::PlusOne
+        ),
+        2
+    );
+    for creature in creatures {
+        assert_eq!(game.object_view(creature).zone, Zone::Exile);
+    }
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+
+    let sweep = put(&mut game, player, "Sunfall", Zone::Hand);
+    cast(&mut game, sweep, None);
+    settle(&mut game);
+    let tokens = named_token(&game, "@token/incubator");
+    assert_eq!(tokens.len(), 2);
+    assert_eq!(game.counter_count(tokens[1], CounterKind::PlusOne), 0);
+}
+
+#[test]
+fn assimilate_essence_targets_a_battle_and_incubates_only_when_paid() {
+    let opponent = Player::P0;
+    let player = opponent.other();
+    let mut game = scenario(opponent);
+    let battle = put(&mut game, opponent, "Invasion of Belenon", Zone::Hand);
+    cast(&mut game, battle, None);
+    act(&mut game, Action::Pass);
+    let response = put(&mut game, player, "Assimilate Essence", Zone::Hand);
+    cast(&mut game, response, Some(Target::Spell(battle)));
+    pass_pair(&mut game);
+
+    let mut declined = game.clone();
+    act(&mut declined, Action::DeclineEffectPayment);
+    settle(&mut declined);
+    assert_eq!(declined.object_view(battle).zone, Zone::Graveyard);
+    assert!(named_token(&declined, "@token/incubator").is_empty());
+
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(battle).zone, Zone::Battlefield);
+    let token = named_token(&game, "@token/incubator")[0];
+    assert_eq!(game.object_view(token).controller, player);
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 2);
+}
+
+#[test]
+fn equation_and_seedshark_use_the_paid_spells_actual_x_mana_value() {
+    let opponent = Player::P0;
+    let player = opponent.other();
+    let mut game = scenario(opponent);
+    let shark = put(
+        &mut game,
+        opponent,
+        "Chrome Host Seedshark",
+        Zone::Battlefield,
+    );
+    assert!(game.keywords(shark).contains(Keywords::FLYING));
+    let target = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut game, opponent, "Devastating Onslaught", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(&mut game);
+    pass_pair(&mut game);
+    let token = named_token(&game, "@token/incubator")[0];
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 5);
+
+    act(&mut game, Action::Pass);
+    let response = put(&mut game, player, "Change the Equation", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: response });
+    reject(&mut game, Action::ChooseMode { mode: 0 });
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(spell),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 5);
+
+    let mut game = scenario(opponent);
+    let opt = put(&mut game, opponent, "Opt", Zone::Hand);
+    cast(&mut game, opt, None);
+    act(&mut game, Action::Pass);
+    let response = put(&mut game, player, "Change the Equation", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: response });
+    reject(&mut game, Action::ChooseMode { mode: 1 });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(opt),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(opt).zone, Zone::Graveyard);
+    assert_eq!(
+        game.state.players[opponent.index()].cards_drawn_this_turn,
+        0
+    );
+}
