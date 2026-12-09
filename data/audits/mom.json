@@ -4081,13 +4081,13 @@
       "obligations": [
         "Vigilance",
         "controller end step exiles targeted noncreature nonland card from own graveyard linked to exact source and makes 3/2 red-white Spirit",
-        "pay mana, tap and sacrifice a Spirit to target linked exiled card and cast free immediately with library-bottom spell-to-graveyard replacement"
+        "pay mana, tap and sacrifice a Spirit to target a linked exiled card and grant a free cast this turn at normal timing. The granted spell goes to its owner's library bottom if it would go to a graveyard"
       ],
       "blockers": [
         "Exact linked target-cast permission and zone replacement to owner library bottom if absent"
       ],
       "evidence": [
-        "Existing linked exile and CastOneLinkedDuringResolution; targeting must be part of announcement and exact source incarnation matters."
+        "Existing linked exile and duration-bound casting permissions provide separate parts. Targeting happens at activation and the exact source incarnation matters."
       ]
     },
     {
