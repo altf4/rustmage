@@ -1186,6 +1186,7 @@ impl Game {
                         );
                         continue;
                     }
+                    EntryCounterAmount::CastPayment(quantity) => quantity.counters(payment),
                     EntryCounterAmount::ManaSpent => {
                         payment.map_or(0, |mana| mana.into_iter().map(u64::from).sum())
                     }

@@ -6960,6 +6960,8 @@ pub enum AmountValue {
     DelayedExiledCardCount,
     Sum(&'static [AmountValue]),
     ManaSpent,
+    /// Actual mana units of this color spent to cast the spell.
+    ManaSpentOfColor(ChoiceColor),
     ColorsSpent,
     SpellColors,
     CastSpellManaValue,
@@ -7573,10 +7575,38 @@ pub enum TurnUpCounterAmount {
     Stat(StatValue),
 }
 
+/// Quantity evaluated from the entrant's actual cast payment. Noncast entries paid zero.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EntryPaymentCount {
+    PerColorPair { color: ChoiceColor, counters: u16 },
+    IfFewerColors { minimum: u8, counters: u16 },
+}
+
+impl EntryPaymentCount {
+    pub(crate) fn counters(self, payment: Option<Mana>) -> u64 {
+        let paid = payment.unwrap_or([0; 6]);
+        match self {
+            Self::PerColorPair { color, counters } => {
+                u64::from(paid[color.index()] / 2) * u64::from(counters)
+            }
+            Self::IfFewerColors { minimum, counters } => {
+                let colors = paid[..5].iter().filter(|amount| **amount > 0).count();
+                if colors < usize::from(minimum) {
+                    u64::from(counters)
+                } else {
+                    0
+                }
+            }
+        }
+    }
+}
+
 /// Immutable counter replacements evaluated against the pre-entry world.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryCounterAmount {
+    CastPayment(EntryPaymentCount),
     /// Last battlefield mana value of the creature returned to Web-sling this entrant.
     WebSlingingReturnedManaValue,
     ControlledCreatureDeaths,

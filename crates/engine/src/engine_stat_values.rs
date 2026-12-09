@@ -1199,6 +1199,7 @@ impl Game {
             | AmountValue::ChosenX
             | AmountValue::ReflexiveSubjectCount
             | AmountValue::ReflexiveTargetLimit
+            | AmountValue::ManaSpentOfColor(_)
             | AmountValue::ManaSpent
             | AmountValue::CastCardTypeCount
             | AmountValue::CastSpellManaValue

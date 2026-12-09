@@ -4403,6 +4403,7 @@ impl Game {
                                         r.amount,
                                         EntryCounterAmount::ColorsSpent
                                             | EntryCounterAmount::ColorsSpentKind(_)
+                                            | EntryCounterAmount::CastPayment(_)
                                             | EntryCounterAmount::ManaSpent
                                             | EntryCounterAmount::PerConvokingCreature(_)
                                             | EntryCounterAmount::IfNotCastOrZero(_)

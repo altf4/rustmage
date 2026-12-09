@@ -610,6 +610,9 @@ impl Game {
                     0
                 }
             }),
+            AmountValue::ManaSpentOfColor(color) => {
+                u128::from(self.item_cast_payment(item)[color.index()])
+            }
             AmountValue::ManaSpent => u128::from(
                 self.item_cast_payment(item)
                     .into_iter()

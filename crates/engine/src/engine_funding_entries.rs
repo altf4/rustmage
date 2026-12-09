@@ -851,6 +851,7 @@ impl FundingState<'_> {
                     );
                     continue;
                 }
+                EntryCounterAmount::CastPayment(quantity) => quantity.counters(m.cast_payment),
                 EntryCounterAmount::ManaSpent => m
                     .cast_payment
                     .map_or(0, |mana| mana.into_iter().map(u64::from).sum()),
