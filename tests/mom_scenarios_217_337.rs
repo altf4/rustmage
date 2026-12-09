@@ -458,3 +458,458 @@ fn orthodoxy_counts_new_phyrexians_winder_untaps_and_yargle_keeps_its_base() {
     assert!(!game.object_view(giant).tapped);
     assert!(game.keywords(winder).contains(Keywords::FLYING));
 }
+
+fn choose_target(game: &mut Game, target: CardId) {
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+}
+
+fn incubators(game: &Game, player: Player) -> Vec<CardId> {
+    game.controlled_token_ids(player)
+        .filter(|&id| game.object_view(id).has_subtype("Incubator"))
+        .collect()
+}
+
+#[test]
+fn incubate_providers_transform_live_tokens_and_apply_their_bonuses() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let sculpted = put(&mut game, p, "Sculpted Perfection", Zone::Hand);
+    let vatkeeper = put(&mut game, p, "Elvish Vatkeeper", Zone::Hand);
+    cast(&mut game, sculpted, None);
+    settle(&mut game);
+    let first = incubators(&game, p)[0];
+    cast(&mut game, vatkeeper, None);
+    settle(&mut game);
+    assert_eq!(incubators(&game, p).len(), 2);
+    assert_eq!(stats(&game, vatkeeper), (4, 4));
+    activate(&mut game, vatkeeper, 0, Some(Target::Card(first)));
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (5, 5));
+    assert_eq!(game.counter_count(first, CounterKind::PlusOne), 4);
+    assert!(game.object_view(first).has_subtype("Phyrexian"));
+
+    let glissa = put(
+        &mut game,
+        p,
+        "Glissa, Herald of Predation",
+        Zone::Battlefield,
+    );
+    let second = incubators(&game, p)[0];
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    let mut double = game.clone();
+    act(&mut double, Action::ChooseMode { mode: 0 });
+    settle(&mut double);
+    assert_eq!(incubators(&double, p).len(), 3);
+    let mut transformed = game.clone();
+    act(&mut transformed, Action::ChooseMode { mode: 1 });
+    settle(&mut transformed);
+    assert!(incubators(&transformed, p).is_empty());
+    assert_eq!(stats(&transformed, second), (3, 3));
+    act(&mut game, Action::ChooseMode { mode: 2 });
+    settle(&mut game);
+    let bonus = Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH);
+    assert!(game.keywords(glissa).contains(bonus));
+    assert!(game.keywords(first).contains(bonus));
+    assert!(!game.keywords(second).contains(bonus));
+}
+
+#[test]
+fn seedpod_chooses_between_counter_placement_and_transforming() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let artifact = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+    game.create_tokens(p, Card::from_name("@token/incubator").unwrap(), 1, false);
+    let token = incubators(&game, p)[0];
+    game.add_counter(token, CounterKind::PlusOne, 2);
+    let caretaker = put(&mut game, p, "Seedpod Caretaker", Zone::Hand);
+    cast(&mut game, caretaker, None);
+    pass_pair(&mut game);
+    let mut counter = game.clone();
+    act(&mut counter, Action::ChooseMode { mode: 0 });
+    choose_target(&mut counter, artifact);
+    settle(&mut counter);
+    assert_eq!(counter.counter_count(artifact, CounterKind::PlusOne), 1);
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(artifact),
+        },
+    );
+    choose_target(&mut game, token);
+    settle(&mut game);
+    assert!(game.object_view(token).has_subtype("Phyrexian"));
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 2);
+}
+
+#[test]
+fn marshal_rager_and_archivist_resolve_their_exact_selected_objects() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let marshal = put(&mut game, p, "Marshal of Zhalfir", Zone::Battlefield);
+    game.create_tokens(
+        p,
+        Card::from_name("@token/mom-knight-vigilance").unwrap(),
+        1,
+        false,
+    );
+    let other_knight = game.controlled_token_ids(p).next().unwrap();
+    let archivist = put(&mut game, p, "Phyrexian Archivist", Zone::Battlefield);
+    let rager = put(&mut game, p, "Stormclaw Rager", Zone::Battlefield);
+    let artifact = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+    assert_eq!(stats(&game, marshal), (2, 2));
+    assert_eq!(stats(&game, other_knight), (3, 3));
+    start_activation(&mut game, marshal, 0);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(marshal),
+        },
+    );
+    choose_target(&mut game, archivist);
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(archivist).tapped);
+
+    start_activation(&mut game, rager, 0);
+    let forbidden = game.object_ref(rager);
+    reject(
+        &mut game,
+        Action::ChooseAdditionalCost { object: forbidden },
+    );
+    let object = game.object_ref(artifact);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    if matches!(game.state.pending, Pending::CastCosts { .. }) {
+        choose_cost_clause(&mut game, CastCostClause::Mana);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, rager), (3, 3));
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(game.hand_count(p), 1);
+
+    game.state.objects[archivist as usize].tapped = false;
+    let enemy_card = put(&mut game, p.other(), "Shock", Zone::Graveyard);
+    activate(&mut game, archivist, 0, Some(Target::Card(enemy_card)));
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[p.other().index()].library.first(),
+        Some(&enemy_card)
+    );
+}
+
+#[test]
+fn hoplite_copies_yeti_backup_without_moving_the_original_grant() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let hoplite = put(&mut game, p, "Mirror-Shield Hoplite", Zone::Battlefield);
+    let first = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let yeti = put(&mut game, p, "Cragsmasher Yeti", Zone::Hand);
+    cast(&mut game, yeti, None);
+    pass_pair(&mut game);
+    choose_target(&mut game, first);
+    assert_eq!(game.state.stack.len(), 2);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Card(hoplite),
+        },
+    );
+    act(&mut game, Action::FinishStackTargets);
+    settle(&mut game);
+    for target in [hoplite, first] {
+        assert_eq!(stats(&game, target), (4, 4));
+        assert!(game.keywords(target).contains(Keywords::TRAMPLE));
+    }
+    assert!(game.keywords(yeti).contains(Keywords::TRAMPLE));
+
+    let cycling = put(&mut game, p, "Cragsmasher Yeti", Zone::Hand);
+    let mountain = put(&mut game, p, "Mountain", Zone::Library);
+    activate(&mut game, cycling, 0, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseSearch { card: mountain });
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(mountain).zone, Zone::Hand);
+    assert_eq!(game.object_view(cycling).zone, Zone::Graveyard);
+}
+
+#[test]
+fn stormsculptor_recognizes_unassisted_convoke_casts_and_protected_battles() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Joyful Stormsculptor", Zone::Hand);
+    let hopper = put(&mut game, p, "Halo Hopper", Zone::Hand);
+    let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
+    game.set_battle_protector(battle, p.other());
+    game.add_counter(battle, CounterKind::Defense, 2);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_eq!(game.controlled_token_ids(p).count(), 2);
+    cast(&mut game, hopper, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 19);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 1);
+}
+
+#[test]
+fn surrak_grants_only_nontoken_entrants_growth_and_trumpeter_uses_turn_history() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Surrak and Goreclaw", Zone::Battlefield);
+    let trumpeter = put(&mut game, p, "Fairgrounds Trumpeter", Zone::Hand);
+    let newcomer = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, trumpeter, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, source), (6, 5));
+    assert_eq!(stats(&game, trumpeter), (3, 3));
+    cast(&mut game, newcomer, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, newcomer), (3, 3));
+    assert!(
+        game.keywords(newcomer)
+            .contains(Keywords::HASTE.union(Keywords::TRAMPLE))
+    );
+    game.create_tokens(
+        p,
+        Card::from_name("@token/mom-elemental-blue-red").unwrap(),
+        1,
+        false,
+    );
+    settle(&mut game);
+    let token = game.controlled_token_ids(p).next().unwrap();
+    assert_eq!(stats(&game, token), (1, 1));
+    assert!(!game.keywords(token).contains(Keywords::HASTE));
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(stats(&game, trumpeter), (4, 4));
+}
+
+fn combat_hit(game: &mut Game, dealer: CardId, player: Player) {
+    game.apply_damage_batch(&[DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Player(player),
+        amount: 2,
+        preventable: true,
+        combat: true,
+    }]);
+    game.prepare_triggers();
+}
+
+#[test]
+fn sword_protects_its_bearer_and_casts_the_card_just_surveilled() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let sword = put(&mut game, p, "Sword of Once and Future", Zone::Battlefield);
+    let bearer = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let top = put(&mut game, p, "Shock", Zone::Library);
+    let underneath = put(&mut game, p, "Forest", Zone::Library);
+    activate(&mut game, sword, 0, Some(Target::Card(bearer)));
+    settle(&mut game);
+    assert_eq!(stats(&game, bearer), (4, 4));
+    assert!(
+        game.keywords(bearer)
+            .contains(Keywords::PROTECTION_BLUE.union(Keywords::PROTECTION_BLACK))
+    );
+    combat_hit(&mut game, bearer, p.other());
+    pass_pair(&mut game);
+    assert!(game.observe(p).library_choice.unwrap().surveil);
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Graveyard,
+        },
+    );
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: underneath,
+            destination: LibraryDestination::Top,
+        },
+    );
+    assert_eq!(game.object_view(top).zone, Zone::Graveyard);
+    let object = game.object_ref(top);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 16);
+    assert_eq!(game.object_view(top).zone, Zone::Exile);
+}
+
+fn open_attack(game: &mut Game, attackers: &[CardId]) {
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    for &card in attackers {
+        act(game, Action::Attack { card });
+    }
+    act(game, Action::FinishAttackers);
+}
+
+#[test]
+fn pegasus_targets_only_another_ground_attacker_and_terror_pays_before_targeting() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let pegasus = put(&mut game, p, "Phyrexian Pegasus", Zone::Battlefield);
+    let ground = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let back = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    open_attack(&mut game, &[pegasus, ground]);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(back),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(pegasus),
+        },
+    );
+    choose_target(&mut game, ground);
+    settle(&mut game);
+    assert!(game.keywords(ground).contains(Keywords::FLYING));
+    assert!(!game.keywords(back).contains(Keywords::FLYING));
+
+    let mut game = scenario(p);
+    let terror = put(&mut game, p, "Terror of Towashi", Zone::Battlefield);
+    let creature = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let enemy = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    open_attack(&mut game, &[terror]);
+    assert!(game.state.stack.last().unwrap().targets.is_empty());
+    pass_pair(&mut game);
+    let mut declined = game.clone();
+    act(&mut declined, Action::DeclineResolutionMana);
+    assert_eq!(declined.object_view(creature).zone, Zone::Graveyard);
+    choose(&mut game, |action| {
+        matches!(action, Action::PayResolutionMana { .. })
+    });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    choose_target(&mut game, creature);
+    settle(&mut game);
+    let view = game.object_view(creature);
+    assert_eq!(view.zone, Zone::Battlefield);
+    assert!(view.has_subtype("Bear") && view.has_subtype("Phyrexian"));
+}
+
+#[test]
+fn seer_observes_one_simultaneous_departure_while_crocodile_incubates() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let seer = put(&mut game, p, "Seer of Stolen Sight", Zone::Battlefield);
+    let croc = put(&mut game, p, "Injector Crocodile", Zone::Battlefield);
+    let shock = put(&mut game, p, "Shock", Zone::Library);
+    let attacker = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    game.apply_damage_batch(&[seer, croc].map(|card| DamageEvent {
+        source: game.damage_source(attacker),
+        target: Target::Card(card),
+        amount: 5,
+        preventable: true,
+        combat: false,
+    }));
+    game.prepare_triggers();
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    assert_eq!(game.state.stack.len(), 2);
+    for _ in 0..4 {
+        match game.state.pending {
+            Pending::EffectLibrary { .. } => {
+                act(
+                    &mut game,
+                    Action::ArrangeLibrary {
+                        card: shock,
+                        destination: LibraryDestination::Graveyard,
+                    },
+                );
+                break;
+            }
+            Pending::Priority => pass_pair(&mut game),
+            pending => panic!("unexpected departure continuation {pending:?}"),
+        }
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(shock).zone, Zone::Graveyard);
+    let token = incubators(&game, p)[0];
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 3);
+
+    let hand = put(&mut game, p, "Injector Crocodile", Zone::Hand);
+    let swamp = put(&mut game, p, "Swamp", Zone::Library);
+    activate(&mut game, hand, 0, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseSearch { card: swamp });
+    if matches!(game.state.pending, Pending::EffectSearch { .. }) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert_eq!(game.object_view(swamp).zone, Zone::Hand);
+    assert_eq!(incubators(&game, p), [token]);
+}
+
+#[test]
+fn mascot_keeps_its_four_card_choice_private_and_has_ward_three() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let mascot = put(&mut game, p, "Interdisciplinary Mascot", Zone::Hand);
+    let cards = ["Forest", "Mountain", "Island", "Swamp"]
+        .map(|name| put(&mut game, p, name, Zone::Library));
+    cast(&mut game, mascot, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(
+        game.observe(p).library_selection.unwrap().remaining.len(),
+        4
+    );
+    assert!(game.observe(p.other()).library_selection.is_none());
+    act(&mut game, Action::SelectLibrary { card: cards[1] });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(cards[1]).zone, Zone::Hand);
+    act(&mut game, Action::Pass);
+    let removal = put(&mut game, p.other(), "Murder", Zone::Hand);
+    cast(&mut game, removal, Some(Target::Card(mascot)));
+    pass_pair(&mut game);
+    assert!(game.legal_actions().iter().any(|action| matches!(action, Action::PayResolutionMana { payment } if payment.iter().sum::<u32>() == 3)));
+    act(&mut game, Action::DeclineResolutionMana);
+    settle(&mut game);
+    assert!(game.on_battlefield(mascot));
+}
