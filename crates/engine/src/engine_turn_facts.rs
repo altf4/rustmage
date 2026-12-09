@@ -242,6 +242,9 @@ pub struct TurnFactsView {
     pub main_phases_started: u8,
     #[serde(skip_serializing_if = "is_zero_kinds")]
     pub cast_card_kinds: u16,
+    /// Card types of noncreature spells at the time they were cast this turn.
+    #[serde(skip_serializing_if = "is_zero_kinds")]
+    pub noncreature_spell_kinds: u16,
     /// Union of the effective colors of spells this player finished casting.
     #[serde(skip_serializing_if = "is_zero")]
     pub cast_spell_colors: u8,
@@ -423,6 +426,7 @@ fn guard_uses_facts(guard: StepGuard) -> bool {
             | StepGuard::HeroEnteredOrAttackedThisTurn
             | StepGuard::PlayedFromOutsideOwnHandThisTurn
             | StepGuard::NoCardPlayedFromExileThisTurn
+            | StepGuard::CastNoncreatureSpellThisTurn
             | StepGuard::NoSpellCastFromOwnHandThisTurn
             | StepGuard::CastManaValueAtLeastFourThisTurn
             | StepGuard::FirstCombatPhase

@@ -60,6 +60,11 @@ fn self_damage_waits_for_priority_and_tracks_the_source_through_rollback() {
     game.state.players[p.index()].mana = [0; 6];
     let source = spawn(&mut game, p, land, Zone::Battlefield);
     let spell = put(&mut game, p, "Shock", Zone::Hand);
+    game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
+        game.state.clone(),
+        p,
+        spell,
+    )));
     act(&mut game, Action::AnnounceCast { card: spell });
     act(
         &mut game,

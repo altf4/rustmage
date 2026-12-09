@@ -364,8 +364,15 @@ impl Game {
             completion != LibrarySelectionCompletion::MayTransform
                 || effect.spec.count == LibrarySelectionCount::Fixed(1)
         );
-        let spec = effect.spec;
         let chooser = item.controller;
+        let mut spec = effect.spec;
+        if spec.count == LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn {
+            spec.count = LibrarySelectionCount::DistinctCardTypes(
+                self.state.players[chooser.index()]
+                    .turn_facts
+                    .noncreature_spell_kinds,
+            );
+        }
         let chosen_type = self.source_chosen_creature_type(item);
         let strict_bound = match effect.look {
             LibraryLook::UntilMatchBelowManaValue { bound, .. } => {
@@ -554,6 +561,9 @@ impl Game {
                 available_colors.unwrap().count_ones() as usize
             }
             LibrarySelectionCount::DistinctCardTypes(kinds) => kinds.count_ones() as usize,
+            LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn => {
+                unreachable!("type mask was sampled when selection began")
+            }
             LibrarySelectionCount::DistinctPower => {
                 assert!(spec.optional, "distinct powers are an up-to selection");
                 let query = self.characteristic_query();

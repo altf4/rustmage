@@ -602,6 +602,9 @@ impl Game {
             StepGuard::NoCardPlayedFromExileThisTurn => {
                 return !p.turn_facts.played_card_from_exile;
             }
+            StepGuard::CastNoncreatureSpellThisTurn => {
+                return p.turn_facts.noncreature_spell_kinds != 0;
+            }
             StepGuard::NoSpellCastFromOwnHandThisTurn => {
                 return !p.turn_facts.cast_spell_from_own_hand;
             }

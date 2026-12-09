@@ -2727,6 +2727,9 @@ impl Game {
         let player = &mut self.state.players[caster.index()];
         let first_kinds = cast_kinds & !player.turn_facts.cast_card_kinds;
         player.turn_facts.cast_card_kinds |= cast_kinds;
+        if cast_kinds & 1 == 0 {
+            player.turn_facts.noncreature_spell_kinds |= cast_kinds;
+        }
         player.turn_facts.cast_spell_colors |= colors;
         if colors.count_ones() >= 2 {
             // Only the first occurrence is observed. Two denotes every later one.

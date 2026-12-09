@@ -1451,6 +1451,7 @@ pub enum LibrarySelectionCount {
     ControlledColors,
     /// At most one distinct card per enabled type. One card can fill only one slot.
     DistinctCardTypes(u16),
+    DistinctNoncreatureSpellTypesThisTurn,
     /// Choose up to one card of each effective power in the looked group.
     DistinctPower,
     /// Choose at most this many cards within their combined mana-value budget.
@@ -8827,6 +8828,7 @@ pub enum StepGuard {
     /// This player has neither cast a card nor played a land card from exile this turn.
     NoCardPlayedFromExileThisTurn,
     NoSpellCastFromOwnHandThisTurn,
+    CastNoncreatureSpellThisTurn,
     CastManaValueAtLeastFourThisTurn,
     /// An opponent finished casting a spell with any of these effective colors.
     OpponentCastSpellWithAnyColorThisTurn(&'static [ChoiceColor]),
