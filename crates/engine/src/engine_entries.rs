@@ -171,6 +171,7 @@ struct EntryCleanupPacket {
 enum EntryCompletion {
     Cleanup(Box<EntryCleanupPacket>),
     RememberMovesTo(Zone),
+    RememberMovedObjectsTo(Zone),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -684,6 +685,20 @@ impl Game {
             None,
             None,
             Some(EntryCompletion::RememberMovesTo(destination)),
+        );
+    }
+    pub(super) fn stage_entries_remembering_objects(
+        &mut self,
+        moves: Vec<EntryMove>,
+        destination: Zone,
+    ) {
+        self.stage_entries_inner(
+            moves,
+            None,
+            None,
+            None,
+            None,
+            Some(EntryCompletion::RememberMovedObjectsTo(destination)),
         );
     }
     pub(super) fn stage_discard_entries(
@@ -1796,6 +1811,13 @@ impl Game {
                 .count();
             self.state.resolving.as_mut().unwrap().moved_count =
                 Some(u64::try_from(count).capacity("move count exhausted"));
+        }
+        if let Some(EntryCompletion::RememberMovedObjectsTo(destination)) = batch.completion {
+            self.state.resolving.as_mut().unwrap().milled = events
+                .iter()
+                .filter(|event| event.moved && event.destination == destination)
+                .map(|event| event.after)
+                .collect();
         }
         if let Some(EntryCompletion::Cleanup(packet)) = &batch.completion {
             let recipients = events

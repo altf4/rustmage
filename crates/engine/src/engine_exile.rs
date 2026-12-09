@@ -281,6 +281,59 @@ impl Game {
     pub(super) fn exile_top_play(&mut self, player: Player, amount: u128, next_turn: bool) {
         self.exile_top_play_from(player, player, amount, next_turn);
     }
+    pub(super) fn exile_random_hand_card_remember(&mut self, players: PlayerSet, item: &SpellView) {
+        self.state.resolving.as_mut().unwrap().milled.clear();
+        let Some(player) = self.program_players(players, item).next() else {
+            return;
+        };
+        let mut selected = Vec::new();
+        self.select_random_hand_cards(player, 1, &mut selected);
+        if let Some(card) = selected.pop() {
+            let movement = self.entry_move(card, Zone::Exile, false);
+            self.stage_entries_remembering_objects(vec![movement], Zone::Exile);
+        }
+    }
+
+    fn exact_remembered_exile(&self) -> Option<ObjectRef> {
+        let object = *self.state.resolving.as_ref()?.milled.first()?;
+        (self.object_ref(object.card) == object
+            && self.state.objects[object.card as usize].zone == Zone::Exile)
+            .then_some(object)
+    }
+
+    pub(super) fn offer_remembered_exile_land_or_free_cast(&mut self, player: Player) -> bool {
+        let Some(object) = self.exact_remembered_exile() else {
+            return false;
+        };
+        if self.state.objects[object.card as usize].card.is_land() {
+            let skip_to = self.state.resolving.as_ref().unwrap().pc;
+            self.state.pending = Pending::EffectOptional { player, skip_to };
+        } else {
+            self.state.resolving.as_mut().unwrap().milled.clear();
+            self.offer_exact_free_cast(player, object, Zone::Exile, None);
+        }
+        true
+    }
+
+    pub(super) fn complete_optional_remembered_exile_land(&mut self, accept: bool) {
+        let resolution = self.state.resolving.as_ref().unwrap();
+        if resolution.program.get(resolution.pc.saturating_sub(1))
+            != Some(&Instruction::MayDeployRememberedExileLandOrCastFree)
+        {
+            return;
+        }
+        let player = resolution.item.controller;
+        let land = self
+            .exact_remembered_exile()
+            .filter(|&object| self.state.objects[object.card as usize].card.is_land());
+        self.state.resolving.as_mut().unwrap().milled.clear();
+        if accept && let Some(land) = land {
+            let mut movement = self.entry_move(land.card, Zone::Battlefield, false);
+            movement.controller = player;
+            self.stage_entries(vec![movement], None);
+        }
+    }
+
     fn random_graveyard_card(
         &mut self,
         player: Player,

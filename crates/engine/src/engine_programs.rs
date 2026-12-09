@@ -1269,6 +1269,7 @@ impl Game {
                     | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                     | TriggerCondition::SelfDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
+                    | TriggerCondition::SelfDamagedBySource
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
@@ -7742,6 +7743,14 @@ impl Game {
                 Instruction::ExileRandomGraveyardPlayThisTurn => {
                     self.exile_random_graveyard_play(item.controller)
                 }
+                Instruction::ExileRandomHandCardRemember(players) => {
+                    self.exile_random_hand_card_remember(players, &item);
+                }
+                Instruction::MayDeployRememberedExileLandOrCastFree => {
+                    if self.offer_remembered_exile_land_or_free_cast(item.controller) {
+                        return;
+                    }
+                }
                 Instruction::CopyRandomGraveyardPermanentUntilNonland => {
                     self.stage_random_graveyard_copy(item.controller);
                 }
@@ -12141,7 +12150,7 @@ impl Game {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let mut selected = Vec::new();
                     for player in players {
-                        self.select_random_discards(player, amount, &mut selected);
+                        self.select_random_hand_cards(player, amount, &mut selected);
                     }
                     let remember =
                         matches!(instruction, Instruction::DiscardRandomRememberKinds(..))

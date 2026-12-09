@@ -3331,6 +3331,10 @@ pub enum Instruction {
     ExileEachLibraryTopCastFree,
     /// Uniformly exile an own graveyard card; grant normal play through cleanup.
     ExileRandomGraveyardPlayThisTurn,
+    /// Exile a uniform random hand card of the specified player, retaining its exact arrival.
+    ExileRandomHandCardRemember(PlayerSet),
+    /// Offer direct battlefield entry for the remembered land or a free cast for the nonland.
+    MayDeployRememberedExileLandOrCastFree,
     /// Exile a random own permanent card and make a tapped copy. Repeat for lands.
     CopyRandomGraveyardPermanentUntilNonland,
     /// Until cleanup, each tap of a Mountain for mana triggers an extra red mana.
@@ -8516,6 +8520,8 @@ pub enum TriggerCondition {
     SelfDamaged,
     /// Sum actual damage dealt to this exact permanent in one damage event.
     SelfDamagedAtLeast(u16),
+    /// Once per exact source that actually dealt positive damage to this permanent in the batch.
+    SelfDamagedBySource,
     /// The creature this source is attached to was actually dealt damage.
     AttachedCreatureDamaged,
     CreatureDamaged {

@@ -80,7 +80,7 @@ impl DiscardContext {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn select_random_discards(
+    pub(super) fn select_random_hand_cards(
         &mut self,
         player: Player,
         amount: u16,

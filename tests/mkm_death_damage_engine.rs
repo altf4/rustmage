@@ -20,6 +20,19 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const PER_SOURCE_DAMAGE_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfDamagedBySource,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ExileRandomHandCardRemember(PlayerSet::EventPlayer),
+            Instruction::MayDeployRememberedExileLandOrCastFree,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
 const WITHER_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: &[StaticAbilityGroup {
@@ -145,6 +158,219 @@ fn simultaneous_actual_damage_can_trigger_before_its_recipient_dies() {
             .count(),
         1,
     );
+}
+
+#[test]
+fn each_actual_damage_source_uses_its_frozen_controller_and_an_exact_exile_result() {
+    let _rules = fixture_rules::activate(&[(named("Bear Cub"), &PER_SOURCE_DAMAGE_OBSERVER)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(other);
+    let observer = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let first = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.state.objects[first as usize].controller = other;
+    let second = put(&mut game, other, "Goblin Piker", Zone::Battlefield);
+    let friendly = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let zero = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let prevented = put(&mut game, other, "Savannah Lions", Zone::Battlefield);
+    game.state.objects[observer as usize].gained_keywords = Keywords::PROTECTION_WHITE;
+    let exact_recipient = game.object_ref(observer);
+    let land = put(&mut game, other, "Island", Zone::Hand);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    let other_exile = put(&mut game, player, "Divination", Zone::Exile);
+    game.state.land_played = true;
+    game.state.players[player.index()].mana = [0; 6];
+    let hit = |id, amount| DamageEvent {
+        source: game.damage_source(id),
+        target: Target::Card(observer),
+        amount,
+        combat: false,
+        preventable: true,
+    };
+    let first_hit = hit(first, 1);
+    let events = [
+        first_hit,
+        hit(second, 1),
+        hit(first, 2),
+        hit(friendly, 1),
+        hit(zero, 0),
+        hit(prevented, 3),
+    ];
+    game.apply_damage_batch(&events);
+    assert!(!game.advance_replacements(false));
+    game.state.objects[first as usize].controller = player;
+    game.move_object(first, Zone::Graveyard);
+    game.state_based_actions();
+    game.prepare_triggers();
+    assert_eq!(game.object_view(observer).zone, Zone::Graveyard);
+    assert_eq!(game.state.ordering_triggers.len(), 3);
+    let find_trigger = |dealer, triggering_player, amount| {
+        let exact_dealer = events
+            .iter()
+            .find(|event| event.source.object == dealer)
+            .unwrap()
+            .source;
+        let trigger = game
+            .state
+            .ordering_triggers
+            .iter()
+            .find(|trigger| trigger.event_object.as_ref().unwrap().object == exact_dealer.reference)
+            .unwrap();
+        assert_eq!(trigger.event_player, Some(triggering_player));
+        let facts = &trigger.event_object.as_ref().unwrap().facts;
+        assert_eq!(*facts, EventObjectFacts::DamageActorAtEvent(exact_dealer));
+        let damage = trigger.damage_received.as_ref().unwrap();
+        assert_eq!((damage.recipient, damage.amount), (exact_recipient, amount));
+        trigger.id
+    };
+    let first_trigger = find_trigger(first, other, 3);
+    let second_trigger = find_trigger(second, other, 1);
+    let friendly_trigger = find_trigger(friendly, player, 1);
+    act(&mut game, Action::PutTrigger { id: second_trigger });
+    act(
+        &mut game,
+        Action::PutTrigger {
+            id: friendly_trigger,
+        },
+    );
+    assert_eq!(game.state.stack.last().unwrap().id, first_trigger);
+    pass_pair(&mut game);
+
+    assert_eq!(game.actor(), Some(player));
+    assert_eq!(game.object_view(land).zone, Zone::Exile);
+    let saved = game.snapshot();
+    let put_land = Action::ChooseOptional { accept: true };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == put_land)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, put_land);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(land).controller, player);
+    assert_eq!(game.object_view(land).owner, other);
+    assert!(game.state.land_played);
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::ChooseOptional { accept: false });
+    assert_eq!(indexed.object_view(land).zone, Zone::Exile);
+    assert_eq!(game.state.active, other);
+
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(player));
+    let unrelated = game.object_ref(other_exile);
+    reject(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object: unrelated,
+            face: CastFace::Normal,
+        },
+    );
+    let exiled = game.object_ref(spell);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object: exiled,
+            face: CastFace::Normal,
+        },
+    );
+    pay(&mut game);
+    let receipt = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (
+            receipt.caster,
+            receipt.origin,
+            receipt.method,
+            receipt.payment
+        ),
+        (player, Zone::Exile, CastMethod::Free, [0; 6])
+    );
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other_exile).zone, Zone::Exile);
+}
+
+#[test]
+fn random_hand_exile_replays_the_selected_card_without_showing_the_rest_of_the_hand() {
+    let _rules = fixture_rules::activate(&[(named("Bear Cub"), &PER_SOURCE_DAMAGE_OBSERVER)]);
+    let player = Player::P0;
+    let other = player.other();
+    let mut game = scenario(player);
+    let observer = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let dealer = put(&mut game, other, "Hill Giant", Zone::Battlefield);
+    let hand = [
+        put(&mut game, other, "Divination", Zone::Hand),
+        put(&mut game, other, "Opt", Zone::Hand),
+    ];
+    let hit = DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Card(observer),
+        amount: 1,
+        combat: false,
+        preventable: true,
+    };
+    damage(&mut game, &[hit]);
+    for card in hand {
+        assert!(
+            !game
+                .observe(player)
+                .objects
+                .iter()
+                .any(|object| object.id == card)
+        );
+    }
+    act(&mut game, Action::Pass);
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(other, game.revision(), index).unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    let [selected] = hand
+        .iter()
+        .copied()
+        .filter(|&card| game.object_view(card).zone == Zone::Exile)
+        .collect::<Vec<_>>()[..]
+    else {
+        panic!("exactly one hand card must be exiled");
+    };
+    let hidden = hand.into_iter().find(|&card| card != selected).unwrap();
+    let observation = game.observe(player);
+    assert!(
+        observation
+            .objects
+            .iter()
+            .any(|object| object.id == selected)
+    );
+    assert!(!observation.objects.iter().any(|object| object.id == hidden));
+    let cast_selected = Action::CastExiledDuringResolution {
+        object: game.object_ref(selected),
+        face: CastFace::Normal,
+    };
+    assert!(game.legal_actions().contains(&cast_selected));
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(selected).zone, Zone::Exile);
+    assert_eq!(decline.object_view(hidden).zone, Zone::Hand);
+
+    act(&mut game, cast_selected);
+    pay(&mut game);
+    let receipt = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!((receipt.caster, receipt.method), (player, CastMethod::Free));
+    assert_eq!(game.object_view(selected).owner, other);
 }
 
 #[test]

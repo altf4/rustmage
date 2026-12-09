@@ -520,7 +520,7 @@ impl Game {
             .expect("ward stack association");
         if accept {
             let mut selected = Vec::new();
-            self.select_random_discards(related.controller, 1, &mut selected);
+            self.select_random_hand_cards(related.controller, 1, &mut selected);
             self.discard_batch_caused(&selected, None, Some(cause));
         } else {
             self.counter_stack_item(related.id, false);

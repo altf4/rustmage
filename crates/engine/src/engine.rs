@@ -10465,6 +10465,7 @@ impl Game {
                     self.complete_optional_source_attachment(skip_to);
                 }
                 self.complete_optional_source_counter_cast(accept);
+                self.complete_optional_remembered_exile_land(accept);
                 self.run_program();
             }
             Action::Concede => unreachable!(),
@@ -13019,6 +13020,7 @@ impl Game {
         self.excess_noncombat_damage_triggers(&results.excess_noncombat_recipients);
         self.creature_damage_events(events);
         self.creature_received_damage_triggers(events);
+        self.per_source_damage_received_triggers(events);
         self.player_damage_triggers(events);
         self.delayed_target_combat_damage(events);
         // Trigger events are recorded before SBAs, after the whole damage batch.

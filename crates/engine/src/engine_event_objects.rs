@@ -52,6 +52,8 @@ pub enum EventObjectFacts {
     /// The other physical card from one melded permanent's actual death.
     GraveyardCompanion(ObjectRef),
     DamageActor(DamageSource),
+    /// Exact source characteristics frozen when the source dealt the damage.
+    DamageActorAtEvent(DamageSource),
     UntapStepCount(u64),
     ManaAbilityOutput(u64),
     /// Frozen amount this exact event object dealt in one simultaneous damage event.
@@ -556,6 +558,7 @@ impl Game {
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
+                    | EventObjectFacts::DamageActorAtEvent(_)
                     | EventObjectFacts::DepartureManaValue(_)
                     | EventObjectFacts::DepartureQuantities(_)
                     | EventObjectFacts::DepartureArrival(_)
@@ -995,6 +998,7 @@ impl Game {
         let saved = match event.facts {
             EventObjectFacts::Controller(controller) => controller,
             EventObjectFacts::DamageActor(source) => source.controller,
+            EventObjectFacts::DamageActorAtEvent(source) => return Some(source.controller),
             _ => return None,
         };
         let current = self

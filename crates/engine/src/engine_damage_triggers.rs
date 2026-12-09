@@ -684,6 +684,115 @@ impl Game {
         }
     }
 
+    /// Observe hits after their results and before state-based actions. The
+    /// dealer may already be gone and always uses the snapshot from the event.
+    pub(super) fn per_source_damage_received_triggers(&mut self, events: &[DamageEvent]) {
+        let condition = TriggerCondition::SelfDamagedBySource;
+        let has_printed_or_attached = self
+            .state
+            .damage_sources
+            .iter()
+            .any(|&id| self.has_trigger(id, |ability| ability.condition.event() == condition));
+        let grants: Vec<_> = self
+            .state
+            .temporary_abilities
+            .iter()
+            .flat_map(|rows| rows.iter().copied())
+            .filter(|grant| {
+                (grant.permanent || grant.expires_turn == self.state.turn)
+                    && grant.granting_card.triggers()[usize::from(grant.ability)]
+                        .condition
+                        .event()
+                        == condition
+            })
+            .collect();
+        if !has_printed_or_attached && grants.is_empty() {
+            return;
+        }
+        let mut hits =
+            std::collections::BTreeMap::<ObjectRef, std::collections::BTreeMap<_, _>>::new();
+        for event in events {
+            let Target::Card(id) = event.target else {
+                continue;
+            };
+            if event.amount <= 0 || !self.on_battlefield(id) {
+                continue;
+            }
+            let (_, amount) = hits
+                .entry(self.object_ref(id))
+                .or_default()
+                .entry(event.source.reference)
+                .or_insert((event.source, 0u128));
+            *amount = amount
+                .checked_add(event.amount as u128)
+                .capacity("per-source damage-received amount exhausted");
+        }
+        if has_printed_or_attached && !hits.is_empty() {
+            for (recipient, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
+                let Some(dealers) = hits.get(&recipient.reference) else {
+                    continue;
+                };
+                for (index, ability) in recipient.trigger_templates_from(grant.as_ref()) {
+                    if ability.condition.event() == condition {
+                        for &(dealer, amount) in dealers.values() {
+                            self.queue_per_source_damage_received(
+                                &recipient, index, grant, dealer, amount,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        for grant in grants {
+            let Some(dealers) = hits.get(&grant.recipient) else {
+                continue;
+            };
+            let recipient = self.object_view(grant.recipient.card);
+            if recipient.grant_available(
+                grant.grantor,
+                grant.granting_card,
+                grant.ability,
+                Some(grant.timestamp),
+            ) {
+                for &(dealer, amount) in dealers.values() {
+                    self.queue_per_source_damage_received(
+                        &recipient,
+                        usize::from(grant.ability),
+                        Some(grant.context()),
+                        dealer,
+                        amount,
+                    );
+                }
+            }
+        }
+    }
+
+    fn queue_per_source_damage_received(
+        &mut self,
+        recipient: &ObjectView,
+        index: usize,
+        grant: Option<AttachmentTriggerView>,
+        dealer: DamageSource,
+        amount: u128,
+    ) {
+        if !self.queue_trigger_from(recipient, index, grant.map(Box::new)) {
+            return;
+        }
+        let packet = self.state.pending_triggers.last_mut().unwrap();
+        packet.event_player = Some(dealer.controller);
+        packet.set_event_object(EventObjectView {
+            object: dealer.reference,
+            facts: EventObjectFacts::DamageActorAtEvent(dealer),
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
+        });
+        packet.damage_received = Some(Box::new(DamageReceivedView {
+            recipient: recipient.reference,
+            amount,
+        }));
+    }
+
     fn capture_damage_received_trigger(
         &mut self,
         program: &[Instruction],
