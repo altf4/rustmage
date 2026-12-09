@@ -648,7 +648,7 @@ fn stormsculptor_recognizes_unassisted_convoke_casts_and_protected_battles() {
     let source = put(&mut game, p, "Joyful Stormsculptor", Zone::Hand);
     let hopper = put(&mut game, p, "Halo Hopper", Zone::Hand);
     let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
-    game.set_battle_protector(battle, p.other());
+    game.set_battle_protector(game.object_ref(battle), p.other());
     game.add_counter(battle, CounterKind::Defense, 2);
     cast(&mut game, source, None);
     settle(&mut game);
