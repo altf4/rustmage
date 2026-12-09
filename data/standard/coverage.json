@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b48e421dcc0b3714b87b6317e302ce7f29fc3bb205edeec9e8de2f6bc41b1ac8",
+  "catalogue_version": "d5fcd37a8f8efcc1bc37f22c63690064102ffca13050449fcb73fdfe211bc38d",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6325,
+  "implemented_total": 6326,
   "token_definitions": 260,
   "emblem_definitions": 16,
   "adventure_definitions": 75,
@@ -49050,8 +49050,8 @@
     {
       "name": "Defabricate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/defabricate.rs",
       "set": "bro"
     },
