@@ -743,7 +743,7 @@ impl Game {
                 | EffectChoiceKind::HandLand { .. }
         );
         let entitled_player = if hand_choice { o.owner } else { o.controller };
-        if entitled_player != player
+        if (entitled_player != player && choice.kind != EffectChoiceKind::RememberAnyPermanents)
             || self.object_ref(object.card) != object
             || choice.selected[player.index()].contains(&object)
         {
@@ -1945,16 +1945,19 @@ impl Game {
                 PlayerSet::Controller | PlayerSet::Opponent
             ));
         }
-        if let EffectChoiceKind::RememberPermanents {
-            require_battlefield_source,
-        } = kind
-        {
+        if matches!(
+            kind,
+            EffectChoiceKind::RememberPermanents { .. } | EffectChoiceKind::RememberAnyPermanents
+        ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
-            if require_battlefield_source
-                && !item.source.is_some_and(|source| {
-                    self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
-                })
-            {
+            if matches!(
+                kind,
+                EffectChoiceKind::RememberPermanents {
+                    require_battlefield_source: true
+                }
+            ) && !item.source.is_some_and(|source| {
+                self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
+            }) {
                 self.state.resolving.as_mut().unwrap().pc += optional_skip.unwrap_or(0);
                 return false;
             }
@@ -2888,7 +2891,10 @@ impl Game {
             }
             return false;
         }
-        if matches!(choice.kind, EffectChoiceKind::RememberPermanents { .. }) {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::RememberPermanents { .. } | EffectChoiceKind::RememberAnyPermanents
+        ) {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
             selected.sort_unstable();
             self.state.resolving.as_mut().unwrap().remembered_objects =

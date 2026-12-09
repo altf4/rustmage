@@ -216,7 +216,7 @@ impl Game {
         self.destroy_objects_outcome(objects);
     }
 
-    pub(super) fn destroy_creatures_by_power(&mut self, minimum: u16) {
+    pub(super) fn destroy_creatures_by_power(&mut self, matches_power: impl Fn(i128) -> bool) {
         // Read all powers before any creature leaves the battlefield.
         let query = self.characteristic_query();
         let objects = self
@@ -228,7 +228,7 @@ impl Game {
                 let id = id as CardId;
                 (object.zone == Zone::Battlefield
                     && self.is_creature(id)
-                    && query.stats(id).power >= i128::from(minimum))
+                    && matches_power(query.stats(id).power))
                 .then(|| self.object_ref(id))
             })
             .collect::<Vec<_>>();

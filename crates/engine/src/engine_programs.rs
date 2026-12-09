@@ -9347,7 +9347,10 @@ impl Game {
                     return;
                 }
                 Instruction::DestroyCreaturesWithPowerAtLeast(minimum) => {
-                    self.destroy_creatures_by_power(minimum);
+                    self.destroy_creatures_by_power(|power| power >= i128::from(minimum));
+                }
+                Instruction::DestroyCreaturesWithPowerAtMost(maximum) => {
+                    self.destroy_creatures_by_power(|power| power <= i128::from(maximum));
                 }
                 Instruction::ChooseColor => {
                     self.state.resolving.as_mut().unwrap().chosen_color = None;

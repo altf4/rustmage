@@ -2055,6 +2055,8 @@ pub enum EffectChoiceKind {
     RememberPermanents {
         require_battlefield_source: bool,
     },
+    /// Select matching permanents under any player’s control without targeting.
+    RememberAnyPermanents,
     LandCards {
         maximum: u32,
         tapped: bool,
@@ -2971,6 +2973,7 @@ pub enum Instruction {
         maximum: u16,
     },
     DestroyCreaturesWithPowerAtLeast(u16),
+    DestroyCreaturesWithPowerAtMost(i32),
     SetColors {
         subject: Subject,
         colors: ColorValue,

@@ -6447,6 +6447,7 @@ impl Game {
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
                             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
                             | EffectChoiceKind::RememberPermanents { .. }
+                            | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
                             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                     ) {
@@ -6492,6 +6493,7 @@ impl Game {
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
                             | EffectChoiceKind::RememberPermanents { .. }
+                            | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
                             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
                             | EffectChoiceKind::SaddleRider(_)
@@ -10298,7 +10300,7 @@ impl Game {
                 self.run_program();
             }
             Action::ChoosePowerThreshold { value } => {
-                self.destroy_creatures_by_power(value);
+                self.destroy_creatures_by_power(|power| power >= i128::from(value));
                 self.run_program();
             }
             Action::ChooseResolutionColor { color } => {
