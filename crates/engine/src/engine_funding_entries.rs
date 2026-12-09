@@ -654,6 +654,9 @@ impl FundingState<'_> {
                 source,
                 player,
             ),
+            StepGuard::ReceivedPlusOneCounterOnPermanentThisTurn => {
+                self.plus_one_counter_recipients[player.index()]
+            }
             StepGuard::PutCounterOnCreatureThisTurn => {
                 counter_placement_history::placed_on_creature(
                     &self.counter_placement_history,
@@ -2345,6 +2348,7 @@ impl FundingState<'_> {
             if !m.counters.has_any() {
                 continue;
             }
+            next.plus_one_counter_recipients[controller.index()] |= m.counters.plus_one > 0;
             let on_creature = kinds & 1 != 0;
             counter_placement_history::record(
                 &mut next.counter_placement_history,
@@ -2398,6 +2402,8 @@ impl FundingState<'_> {
                     None,
                 );
                 if amount.has_any() {
+                    let controller = next.object(object.card).controller;
+                    next.plus_one_counter_recipients[controller.index()] |= amount.plus_one > 0;
                     let on_creature = CharacteristicWorld::kinds(&next, object.card) & 1 != 0;
                     counter_placement_history::record(
                         &mut next.counter_placement_history,
@@ -2807,6 +2813,8 @@ impl<'g> FundingState<'g> {
                     None,
                 );
                 if placed.has_any() {
+                    let controller = next.object(object.card).controller;
+                    next.plus_one_counter_recipients[controller.index()] |= placed.plus_one > 0;
                     counter_placement_history::record(
                         &mut next.counter_placement_history,
                         object,

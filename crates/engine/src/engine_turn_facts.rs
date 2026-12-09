@@ -52,6 +52,7 @@ pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
     damage_sources: [Vec<ObjectRef>; 2],
     activated_permanents: Vec<ObjectRef>,
+    plus_one_counter_recipients: [bool; 2],
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -110,6 +111,19 @@ impl Game {
             if artifact_permanent {
                 history.record_artifact_permanent_arrival();
             }
+        }
+    }
+
+    pub(super) fn plus_one_counter_recipients(&self) -> [bool; 2] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or([false; 2], |history| history.plus_one_counter_recipients)
+    }
+
+    pub(super) fn record_plus_one_counter_recipient(&mut self, player: Player) {
+        if !self.plus_one_counter_recipients()[player.index()] {
+            self.turn_event_history_mut().plus_one_counter_recipients[player.index()] = true;
         }
     }
 

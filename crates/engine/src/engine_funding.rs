@@ -136,6 +136,7 @@ pub(super) struct FundingState<'g> {
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
     pub(super) zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
+    plus_one_counter_recipients: [bool; 2],
     sacrifice_group: Vec<ObjectRef>,
     cost_group: Option<(AdditionalCost, Vec<ObjectRef>)>,
     cast_costs: Option<Box<CostContext>>,
@@ -533,6 +534,7 @@ struct FundingKey {
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
     zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
+    plus_one_counter_recipients: [bool; 2],
     controlled_creature_deaths: [u64; 2],
     non_zombie_creature_died: bool,
     borrowed_uses: Vec<(ObjectRef, u64)>,
@@ -1467,6 +1469,7 @@ impl<'g> FundingState<'g> {
                 .each_ref()
                 .map(|p| p.food_sacrificed_this_turn),
             zone_change_turn_history: game.zone_change_turn_history(),
+            plus_one_counter_recipients: game.plus_one_counter_recipients(),
             actor: goal.actor,
             life_lost: game
                 .state
@@ -3711,6 +3714,7 @@ impl<'g> FundingState<'g> {
             graveyard_left: self.graveyard_left,
             food_sacrificed: self.food_sacrificed,
             zone_change_turn_history: self.zone_change_turn_history,
+            plus_one_counter_recipients: self.plus_one_counter_recipients,
             controlled_creature_deaths: self.controlled_creatures_died,
             non_zombie_creature_died: self.non_zombie_creature_died,
             entries: self.entry_projection.as_ref().map(|p| EntryFundingKey {

@@ -228,3 +228,53 @@ fn projected_permanent_graveyard_history_uses_the_replaced_destination() {
     }
     assert!(!world.entry_guard(guard, &movement));
 }
+
+#[test]
+fn plus_one_counter_history_tracks_the_recipient_controller_and_entry() {
+    const ENTERS_WITH_COUNTER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        enters: InitialCounters {
+            plus_one: 1,
+            ..CardRules::EMPTY.enters
+        },
+        ..CardRules::EMPTY
+    };
+    let _fixture =
+        fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &ENTERS_WITH_COUNTER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let recipient = put(&mut game, p, "Short Bow", Zone::Battlefield);
+    let check = |game: &Game, player| {
+        game.step_guard(
+            StepGuard::ReceivedPlusOneCounterOnPermanentThisTurn,
+            player,
+            game.object_ref(recipient),
+            false,
+        )
+    };
+    game.effect_counter_by(
+        recipient,
+        CounterKind::Lore,
+        1,
+        p.other(),
+        replacements::ResumeMode::Program,
+    );
+    assert!(!check(&game, p));
+    let initial = game.snapshot();
+    game.effect_counter_by(
+        recipient,
+        CounterKind::PlusOne,
+        1,
+        p.other(),
+        replacements::ResumeMode::Program,
+    );
+    game.move_object(recipient, Zone::Exile);
+    assert!(check(&game, p));
+    assert!(!check(&game, p.other()));
+    game.restore(&initial).unwrap();
+    let entrant = put(&mut game, p, "Short Bow", Zone::Hand);
+    cast(&mut game, entrant, None);
+    settle(&mut game);
+    assert!(check(&game, p));
+    assert!(!check(&game, p.other()));
+}

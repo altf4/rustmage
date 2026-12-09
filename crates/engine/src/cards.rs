@@ -8002,6 +8002,8 @@ pub enum StepGuard {
     /// A land entered under this player's control and their current land count is prime.
     LandEnteredAndPrimeLandCount,
     PutCounterOnCreatureThisTurn,
+    /// A +1/+1 counter was placed on a permanent while controlled by this player.
+    ReceivedPlusOneCounterOnPermanentThisTurn,
     YourTurn,
     YourMainPhase,
     YourCombatPhase,

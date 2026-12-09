@@ -127,6 +127,10 @@ impl Game {
         plus_one: bool,
         lore: bool,
     ) {
+        if plus_one {
+            let controller = self.state.objects[object.card as usize].controller;
+            self.record_plus_one_counter_recipient(controller);
+        }
         let on_creature = self.is_creature(object.card);
         record(
             &mut self.state.counter_placement_history,

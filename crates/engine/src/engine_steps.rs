@@ -625,6 +625,9 @@ impl Game {
             StepGuard::SourceReceivedCounterThisTurn => {
                 return self.put_counter_on_source_this_turn(source, player);
             }
+            StepGuard::ReceivedPlusOneCounterOnPermanentThisTurn => {
+                return self.plus_one_counter_recipients()[player.index()];
+            }
             StepGuard::PutCounterOnCreatureThisTurn => {
                 return counter_placement_history::placed_on_creature(
                     &self.state.counter_placement_history,
