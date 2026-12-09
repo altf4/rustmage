@@ -1,0 +1,52 @@
+{
+  "name": "Disfigure",
+  "catalogue_id": 6737,
+  "oracle_id": "77eafe49-b9c5-461d-89c5-cec217dd2974",
+  "facts_sha256": "adb905be801249a3b98e072e6168f47e7e217bdba4e3e352229485276ec0a1af",
+  "physical_metadata_sha256": "21d3fbf281e5a431c2fb2e9332dc70018af2a3ef8471bf04a751e0cb3c2c0535",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Disfigure.java",
+  "java_sha256": "dd865482323f88b149f65cf934fad3b4b69db4632cb386b82c04bc107b1cecfa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "aaa9c6f1-3938-448b-bdc3-22420c5984d3",
+    "set": "bro",
+    "collector_number": "91",
+    "uri": "https://scryfall.com/card/bro/91/disfigure",
+    "card_api": "https://api.scryfall.com/cards/aaa9c6f1-3938-448b-bdc3-22420c5984d3",
+    "type_line": "Instant"
+  }
+}

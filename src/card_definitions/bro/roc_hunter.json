@@ -1,0 +1,52 @@
+{
+  "name": "Roc Hunter",
+  "catalogue_id": 6859,
+  "oracle_id": "0ed811b7-6ead-4906-9e40-9096b735e271",
+  "facts_sha256": "6a09588b0ef50d07239d7c22e87ce399cd561ca71463cfb2eddd1cea71fd4026",
+  "physical_metadata_sha256": "3388555c398facd51b608cc289051c3d5e2ade1a110223b0aa83edb02303e3e1",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RocHunter.java",
+  "java_sha256": "d5c0426acf9a3a068ed84fcdf667fdf615b8c5841b3e87c971f284a57c5cc022",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "5c8b2f2b-6f19-47f7-bb65-00665989bc30",
+    "set": "bro",
+    "collector_number": "150",
+    "uri": "https://scryfall.com/card/bro/150/roc-hunter",
+    "card_api": "https://api.scryfall.com/cards/5c8b2f2b-6f19-47f7-bb65-00665989bc30",
+    "type_line": "Creature — Human Soldier"
+  }
+}

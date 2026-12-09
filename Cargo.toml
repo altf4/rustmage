@@ -22,6 +22,7 @@ rustmage-core = { path = "crates/engine", version = "=0.1.0" }
 rustmage-cards-afr = { path = "crates/cards/afr", version = "=0.1.0" }
 rustmage-cards-big = { path = "crates/cards/big", version = "=0.1.0" }
 rustmage-cards-blb = { path = "crates/cards/blb", version = "=0.1.0" }
+rustmage-cards-bro = { path = "crates/cards/bro", version = "=0.1.0" }
 rustmage-cards-cmm = { path = "crates/cards/cmm", version = "=0.1.0" }
 rustmage-cards-ddg = { path = "crates/cards/ddg", version = "=0.1.0" }
 rustmage-cards-dft = { path = "crates/cards/dft", version = "=0.1.0" }
@@ -121,6 +122,10 @@ path = "tests/blb_complete_games.rs"
 [[test]]
 name = "blb_scenarios"
 path = "tests/suite_blb_scenarios.rs"
+
+[[test]]
+name = "bro_complete_games"
+path = "tests/bro_complete_games.rs"
 
 [[test]]
 name = "bro_scenarios"

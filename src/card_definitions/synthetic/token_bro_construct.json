@@ -1,0 +1,42 @@
+{
+  "name": "@token/bro-construct",
+  "catalogue_id": 6970,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "12921014017d386a699f3deaad452d7c64bb387d8aca93d51dbecba74cc3d77d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/Construct2Token.java",
+  "java_sha256": "5f77e1c32aaeccc3c0b20b497175312457364babe8d04dd085503c81cdf400c8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "087ab398-474f-4455-bef4-ea42c6913486",
+    "set": "tbro",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/tbro/4/construct",
+    "card_api": "https://api.scryfall.com/cards/087ab398-474f-4455-bef4-ea42c6913486",
+    "type_line": "Token Artifact Creature — Construct"
+  }
+}

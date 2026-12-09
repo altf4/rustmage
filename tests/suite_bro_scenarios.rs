@@ -43,6 +43,7 @@ mod bro_permanent_choice_engine;
 mod bro_permanent_controller_tokens_engine;
 mod bro_player_protection_engine;
 mod bro_prototype_engine;
+mod bro_reprints;
 mod bro_retained_damage_engine;
 mod bro_reveal_deployment_engine;
 mod bro_scry_exile_engine;

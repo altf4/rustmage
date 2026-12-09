@@ -1,0 +1,42 @@
+{
+  "name": "@token/bro-zombie",
+  "catalogue_id": 6974,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "501d8d1bdeb73490b8e038b3379da7c58b0f4a695f5cceb3965370b0d39d65f4",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/AshnodZombieToken.java",
+  "java_sha256": "9c57f931ae24b34bcfe8808d64436e4646d6635423dd3b17cb138957e8283774",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/the-brothers-war-release-notes",
+  "scryfall_reference": {
+    "scryfall_id": "fef47d03-9050-48ed-994f-f72582967dbd",
+    "set": "tbro",
+    "collector_number": "11",
+    "uri": "https://scryfall.com/card/tbro/11/zombie",
+    "card_api": "https://api.scryfall.com/cards/fef47d03-9050-48ed-994f-f72582967dbd",
+    "type_line": "Token Artifact Creature — Zombie"
+  }
+}
