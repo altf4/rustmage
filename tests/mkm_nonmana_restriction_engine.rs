@@ -71,6 +71,10 @@ fn attached_nonmana_restriction_preserves_mana_and_its_funding_projection() {
         |action| matches!(action, Action::ActivateMana { card, ability: 0, .. } if *card == permanent),
     );
     pay(&mut game);
+    for _ in 0..4 {
+        act(&mut game, Action::Pass);
+    }
+    act(&mut game, Action::ChooseOptional { accept: false });
     settle(&mut game);
     assert!(game.on_battlefield(artifact));
     assert!(game.object_view(permanent).tapped);
