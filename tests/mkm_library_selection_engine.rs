@@ -42,6 +42,29 @@ const LOOK: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const LOOK_FOR_LEGEND: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                look: 6,
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::AllOf(&[
+                    LibrarySelectionFilter::Legendary,
+                    LibrarySelectionFilter::Kinds(1),
+                ]),
+                optional: true,
+                reveal: false,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+            look: LibraryLook::Fixed(6),
+            destination: LibraryPickDestination::ExileCastFreeThisTurn,
+            public: false,
+            maximum_mana_value: None,
+        })],
+    ),
+    ..CardRules::EMPTY
+};
 
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap()
@@ -146,6 +169,87 @@ fn qualified_search_reveals_before_lands_enter_tapped_or_creatures_go_to_hand() 
 fn select(game: &mut Game, card: CardId) {
     act(game, Action::SelectLibrary { card });
     act(game, Action::FinishLibrarySelection);
+}
+
+#[test]
+fn private_legendary_selection_grants_one_exact_free_cast_for_the_turn() {
+    let _rules = fixture_rules::activate(&[(named("Opt"), &LOOK_FOR_LEGEND)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let unrelated = put(&mut game, p, "Trostani, Three Whispers", Zone::Exile);
+    let [
+        outside,
+        basic,
+        nonlegend,
+        noncreature,
+        other,
+        selected,
+        another,
+    ] = [
+        "Trostani, Three Whispers",
+        "Forest",
+        "Hill Giant",
+        "The Enigma Jewel",
+        "Island",
+        "Trostani, Three Whispers",
+        "Mountain",
+    ]
+    .map(|name| put(&mut game, p, name, Zone::Library));
+    start(&mut game, p);
+    assert!(game.observe(p.other()).library_selection.is_none());
+    assert_eq!(
+        game.observe(p)
+            .library_selection
+            .unwrap()
+            .candidates
+            .iter()
+            .map(|row| row.card)
+            .collect::<Vec<_>>(),
+        [selected],
+    );
+    reject(&mut game, Action::SelectLibrary { card: outside });
+    reject(&mut game, Action::SelectLibrary { card: nonlegend });
+    reject(&mut game, Action::SelectLibrary { card: noncreature });
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishLibrarySelection);
+    assert_remainder(
+        &decline,
+        p,
+        vec![basic, nonlegend, noncreature, other, selected, another],
+        outside,
+    );
+
+    select(&mut game, selected);
+    assert!(
+        game.observe(p.other())
+            .objects
+            .iter()
+            .any(|object| { object.id == selected && object.zone == Zone::Exile })
+    );
+    assert_remainder(
+        &game,
+        p,
+        vec![basic, nonlegend, noncreature, other, another],
+        outside,
+    );
+    let free = |card| Action::AnnounceExileFree {
+        card,
+        face: CastFace::Front,
+        flash_surcharge: false,
+    };
+    game.state.players[p.index()].mana = [0; 6];
+    reject(&mut game, free(unrelated));
+    let mut combat = game.clone();
+    combat.state.step = Step::BeginCombat;
+    reject(&mut combat, free(selected));
+    let mut expires = game.clone();
+    pass_end_of_turn(&mut expires);
+    assert!(!expires.has_exile_free_permission(p, selected));
+    assert_eq!(expires.object_view(selected).zone, Zone::Exile);
+    act(&mut game, free(selected));
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.on_battlefield(selected));
 }
 
 fn assert_remainder(game: &Game, player: Player, mut cards: Vec<CardId>, next: CardId) {

@@ -1329,6 +1329,7 @@ pub enum LibraryRemainder {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibrarySelectionFilter {
     SourceChosenCreatureType,
+    Legendary,
     /// The physical card has a second full face, including a modal double-faced card.
     DoubleFaced,
     HasX,
@@ -1384,6 +1385,8 @@ pub struct LibrarySelectionSpec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibraryPickDestination {
     ExileCastThisTurn,
+    /// Exile face up with a free cast permission, subject to ordinary timing this turn.
+    ExileCastFreeThisTurn,
     /// Exile the selected physical card face up and mark the actual exile plotted.
     ExilePlotted,
     /// The selector can look at and play each exact face-down exile result.

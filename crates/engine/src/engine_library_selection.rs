@@ -139,6 +139,9 @@ impl Game {
             LibrarySelectionFilter::SourceChosenCreatureType => {
                 chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
             }
+            LibrarySelectionFilter::Legendary => {
+                ability_world::CharacteristicWorld::legendary(self, id)
+            }
             LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
             LibrarySelectionFilter::HasX => c.x_symbols() > 0,
             LibrarySelectionFilter::Any => true,
@@ -1099,6 +1102,7 @@ impl Game {
             LibraryPickDestination::Exile
             | LibraryPickDestination::ExilePlotted
             | LibraryPickDestination::ExileCastThisTurn
+            | LibraryPickDestination::ExileCastFreeThisTurn
             | LibraryPickDestination::ExileFaceDownPlay { .. } => {
                 self.move_objects_raw(&ids, Zone::Exile)
             }
@@ -1122,6 +1126,13 @@ impl Game {
                         .find(|p| p.object == event.after && p.player == owner && !p.cast_only)
                         .unwrap()
                         .cast_only = true;
+                }
+            }
+        }
+        if f.destination == LibraryPickDestination::ExileCastFreeThisTurn {
+            for event in &events {
+                if event.moved && event.destination == Zone::Exile {
+                    self.grant_exile_free_permission_until_end(chooser, event.after);
                 }
             }
         }
@@ -1594,6 +1605,7 @@ impl Game {
                 LibraryPickDestination::Exile => "exile",
                 LibraryPickDestination::ExilePlotted => "exile_plotted",
                 LibraryPickDestination::ExileCastThisTurn => "exile_cast_this_turn",
+                LibraryPickDestination::ExileCastFreeThisTurn => "exile_cast_free_this_turn",
                 LibraryPickDestination::ExileFaceDownPlay { .. } => "exile_face_down_play",
             },
             remainder: match f.spec.remainder {
