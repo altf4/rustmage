@@ -2243,7 +2243,7 @@ impl Game {
         }
         qualification.is_some_and(|source| source.snapshot.is_some() && source.spell.is_none())
             && self
-                .target_source_qualities(source, qualification)
+                .target_source_qualities(world, source, qualification)
                 .is_some_and(|(_, kinds)| kinds & 16 != 0)
     }
 
@@ -2292,7 +2292,7 @@ impl Game {
         {
             return false;
         }
-        let Some((colors, kinds)) = self.target_source_qualities(source, qualification) else {
+        let Some((colors, kinds)) = self.target_source_qualities(world, source, qualification) else {
             return false;
         };
         if (monocolored && colors.count_ones() == 1)
