@@ -2121,17 +2121,8 @@ impl Game {
             self.state.pending = Pending::Harmonize { player };
         } else {
             self.capture_announcement_division();
-            let improvise = convoke::cost_potential(
-                self,
-                self.state
-                    .announcing
-                    .as_ref()
-                    .unwrap()
-                    .item
-                    .source
-                    .expect("announcement has object source")
-                    .card,
-            );
+            let improvise =
+                convoke::item_cost_potential(self, &self.state.announcing.as_ref().unwrap().item);
             if self.state.announcing.as_ref().unwrap().item.kind == StackKind::Spell
                 && delve::potential(self)
             {
@@ -3762,8 +3753,8 @@ impl Game {
                 let fees = self.locked_target_life_costs(announcement);
                 let evidence = self.target_evidence_threshold(announcement);
                 let initialize = !fees.is_empty() || evidence.is_some();
-                let can_contribute = initialize
-                    && convoke::cost_potential(self, announcement.item.source.unwrap().card);
+                let can_contribute =
+                    initialize && convoke::item_cost_potential(self, &announcement.item);
                 let announcement = self.state.announcing.as_mut().unwrap();
                 if let Some(threshold) = evidence {
                     announcement.lock_target_evidence(threshold);

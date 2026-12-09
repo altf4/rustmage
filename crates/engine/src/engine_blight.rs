@@ -66,13 +66,7 @@ impl Game {
     pub(super) fn blight_intent_fundable(&self, pay: bool) -> bool {
         let mut a = self.state.announcing.as_ref().unwrap().clone();
         a.item.cast.as_mut().unwrap().blight = Some(pay);
-        a.initialize_cast_costs(convoke::cost_potential(
-            self,
-            a.item
-                .source
-                .expect("cost announcement has object source")
-                .card,
-        ));
+        a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         let available = if let Some(modes) = a.item.modes() {
             modes.iter().enumerate().any(|(i, m)| {
                 self.item_mode_eligible(&a.item, i)

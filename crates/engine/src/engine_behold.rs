@@ -119,10 +119,7 @@ impl Game {
             });
         }
         proposal.cast_costs.get_or_insert_with(Default::default);
-        proposal.initialize_cast_costs(convoke::cost_potential(
-            self,
-            proposal.item.source.unwrap().card,
-        ));
+        proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
         let plan = if proposal.plan == TargetPlan::NONE {
             self.target_spec(&proposal.item)
         } else {
@@ -174,10 +171,7 @@ impl Game {
         proposal.item.cast.as_mut().expect("cast receipt").beheld = Some(pay);
         // Intent precedes the mana equivalent; preview all permitted equivalents.
         proposal.cost = None;
-        proposal.initialize_cast_costs(convoke::cost_potential(
-            self,
-            proposal.item.source.unwrap().card,
-        ));
+        proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
         proposal
             .cost_options()
             .any(|cost| self.announcement_cost_fundable(&proposal, cost))

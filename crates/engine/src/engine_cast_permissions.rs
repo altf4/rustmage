@@ -1078,7 +1078,7 @@ impl Game {
             || life.is_some() && warp.is_none()
             || origin_discard
         {
-            a.initialize_cast_costs(convoke::cost_potential(self, definition));
+            a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }
         if scalar_x
             || (!source_alternative

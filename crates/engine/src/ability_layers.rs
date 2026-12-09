@@ -531,6 +531,7 @@ pub enum StaticAbilityFragment {
     NoncreatureConspire,
     ConvokeCreatureSpells,
     ConvokeNoncreatureSpells,
+    ConvokeSpellsFromExile,
     ControlledSpellsCasualty {
         kinds: u16,
         minimum: u16,

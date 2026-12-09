@@ -992,7 +992,7 @@ impl<'g> FundingState<'g> {
 
     fn set_purpose(&mut self, purpose: mana_lots::Purpose) {
         self.purpose = purpose;
-        let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card));
+        let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile));
         self.convoke |= needs_convoke_resources;
         let needs_improvise_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if improvise::potential(self, spell.card));
         let needs_delve_resources =
@@ -1026,7 +1026,9 @@ impl<'g> FundingState<'g> {
     }
     fn convoke_available(&self) -> bool {
         match self.purpose {
-            mana_lots::Purpose::Spell(spell) => convoke::available(self, self.actor, spell.card),
+            mana_lots::Purpose::Spell(spell) => {
+                convoke::available(self, self.actor, spell.card, spell.cast_from_exile)
+            }
             _ => self.convoke,
         }
     }
@@ -5761,7 +5763,7 @@ impl Game {
                 goal.actor,
                 match purpose {
                     mana_lots::Purpose::Spell(spell) => {
-                        convoke::available(self, goal.actor, spell.card)
+                        convoke::available(self, goal.actor, spell.card, spell.cast_from_exile)
                     }
                     _ => convoke,
                 },
@@ -5882,24 +5884,12 @@ impl Game {
         if let Some(reference) = object {
             proposal.add_cast_cost_clause(CastCostClause::Harmonize(reference));
         }
-        proposal.initialize_cast_costs(convoke::cost_potential(
-            self,
-            a.item
-                .source
-                .expect("cost announcement has object source")
-                .card,
-        ));
+        proposal.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         let goal = self.funding_goal(&proposal);
         let mut world = FundingState::from_game_with_convoke(
             self,
             &goal,
-            convoke::potential(
-                self,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ),
+            convoke::item_potential(self, &a.item),
         );
         world.set_purpose(self.purpose_for_item(&a.item));
         world.set_tap_payment(proposal.tap_payment());
@@ -5911,10 +5901,13 @@ impl Game {
         proposal.item.x = Some(x);
         proposal.cost = Some(cost);
         proposal.total_cost = None;
-        let definition = proposal.item.source.unwrap().card;
-        proposal.initialize_cast_costs(improvise::potential(self, definition));
+        proposal.initialize_cast_costs(convoke::item_cost_potential(self, &proposal.item));
         let goal = self.funding_goal(&proposal);
-        let mut world = FundingState::from_game_with_convoke(self, &goal, definition.has_convoke());
+        let mut world = FundingState::from_game_with_convoke(
+            self,
+            &goal,
+            convoke::item_potential(self, &proposal.item),
+        );
         world.set_purpose(self.purpose_for_item(&proposal.item));
         world.set_cost_context(Some(&proposal));
         world.reachable(&goal, &mut HashSet::new())
@@ -5953,12 +5946,7 @@ impl Game {
         let total =
             self.provisional_target_cost(&proposal, Self::announcement_base_cost(&proposal));
         proposal.total_cost = Some(total);
-        let definition = proposal
-            .item
-            .source
-            .expect("sacrifice discount source")
-            .card;
-        let convoke = convoke::cost_potential(self, definition);
+        let convoke = convoke::item_cost_potential(self, &proposal.item);
         proposal.initialize_cast_costs(convoke);
         let goal = self.funding_goal(&proposal);
         let mut world = FundingState::from_game_with_convoke(self, &goal, convoke);
@@ -6450,24 +6438,12 @@ impl Game {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
             proposal.cast_costs = Some(Box::default());
-            proposal.initialize_cast_costs(convoke::cost_potential(
-                self,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ));
+            proposal.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
             let goal = self.funding_goal(&proposal);
             let mut world = FundingState::from_game_with_convoke(
                 self,
                 &goal,
-                convoke::potential(
-                    self,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .card,
-                ),
+                convoke::item_potential(self, &a.item),
             );
             world.set_purpose(self.purpose_for_item(&a.item));
             world.set_payment_context(&proposal);
@@ -6846,14 +6822,7 @@ impl Game {
         let mut world = FundingState::from_game_with_convoke(
             self,
             &goal,
-            convoke::potential(
-                self,
-                proposal
-                    .item
-                    .source
-                    .expect("cost announcement has object source")
-                    .card,
-            ),
+            convoke::item_potential(self, &proposal.item),
         );
         world.set_purpose(self.purpose_for_item(&proposal.item));
         world.set_payment_context(&proposal);
@@ -6978,8 +6947,7 @@ impl Game {
     ) -> bool {
         let mut proposal = announcement.clone();
         proposal.total_cost = Some(total);
-        let definition = proposal.item.source.expect("spell source").card;
-        let convoke = convoke::cost_potential(self, definition);
+        let convoke = convoke::item_cost_potential(self, &proposal.item);
         proposal.initialize_cast_costs(convoke);
         let goal = self.funding_goal(&proposal);
         let mut world = FundingState::from_game_with_convoke(self, &goal, convoke);
@@ -7193,10 +7161,7 @@ impl Game {
         // still requires a complete payment with the grant actually available.
         let deferred_convoke = !convoke
             && announcement.item.kind == StackKind::Spell
-            && announcement
-                .item
-                .source
-                .is_some_and(|source| convoke::potential(self, source.card));
+            && convoke::item_potential(self, &announcement.item);
         if (deferred_convoke
             || delve::potential(self)
             || announcement
@@ -7727,14 +7692,7 @@ impl Game {
                 let a = self.state.announcing.as_ref().unwrap();
                 (
                     self.funding_goal(a),
-                    a.item.kind == StackKind::Spell
-                        && convoke::potential(
-                            self,
-                            a.item
-                                .source
-                                .expect("cost announcement has object source")
-                                .card,
-                        ),
+                    a.item.kind == StackKind::Spell && convoke::item_potential(self, &a.item),
                     a.evidence.as_ref().map(|e| e.threshold),
                     a.tap_payment(),
                 )
@@ -8229,12 +8187,12 @@ impl Game {
         let mut proposed = a.clone();
         proposed.cost = Some(cost);
         proposed.total_cost = Some(total);
-        proposed.initialize_cast_costs(convoke::cost_potential(self, source.card));
+        proposed.initialize_cast_costs(convoke::item_cost_potential(self, &proposed.item));
         let goal = self.funding_goal(&proposed);
         let mut world = FundingState::from_game_with_convoke(
             self,
             &goal,
-            convoke::potential(self, source.card),
+            convoke::item_potential(self, &proposed.item),
         );
         world.set_purpose(self.purpose_for_item(&proposed.item));
         world.set_payment_context(&proposed);
@@ -8450,10 +8408,7 @@ impl Game {
                 self,
                 &goal,
                 parent.announcement.item.kind == StackKind::Spell
-                    && convoke::potential(
-                        self,
-                        parent.announcement.item.source.expect("parent source").card,
-                    ),
+                    && convoke::item_potential(self, &parent.announcement.item),
             );
             world.set_purpose(self.purpose_for_item(&parent.announcement.item));
             world.set_payment_context(&parent.announcement);
@@ -8562,8 +8517,7 @@ impl Game {
             let mut world = FundingState::from_game_with_convoke(
                 self,
                 &goal,
-                a.item.kind == StackKind::Spell
-                    && convoke::potential(self, a.item.source.unwrap().card),
+                a.item.kind == StackKind::Spell && convoke::item_potential(self, &a.item),
             );
             world.set_purpose(self.purpose_for_item(&a.item));
             world.set_payment_context(a);

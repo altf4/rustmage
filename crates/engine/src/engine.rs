@@ -7369,7 +7369,7 @@ impl Game {
                                 != 0
                                 || self.foreign_stash(actor, card)
                                 || self.exile_cast_modifiers(actor, card).0
-                                || convoke::potential(self, obj.card)
+                                || convoke::potential(self, obj.card, obj.zone == Zone::Exile)
                                 || improvise::potential(self, obj.card)
                                 || delve::potential(self)
                                 || obj.card.additional_cost().is_some()
@@ -7507,7 +7507,7 @@ impl Game {
                         || obj.card.kicker_cost().is_some()
                         || obj.card.gift().is_some()
                         || obj.card.collect_evidence_cost().is_some()
-                        || convoke::potential(self, obj.card)
+                        || convoke::potential(self, obj.card, obj.zone == Zone::Exile)
                         || improvise::potential(self, obj.card)
                         || self.has_casualty(actor, obj.card)
                         || self.has_conspire(actor, obj.card)

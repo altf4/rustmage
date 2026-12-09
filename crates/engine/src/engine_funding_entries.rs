@@ -2522,15 +2522,7 @@ impl Game {
                 self,
                 &goal,
                 parent.announcement.item.kind == StackKind::Spell
-                    && convoke::potential(
-                        self,
-                        parent
-                            .announcement
-                            .item
-                            .source
-                            .expect("cost announcement has object source")
-                            .card,
-                    ),
+                    && convoke::item_potential(self, &parent.announcement.item),
             );
             world.set_purpose(self.purpose_for_item(&parent.announcement.item));
             world.set_payment_context(&parent.announcement);
@@ -2545,14 +2537,7 @@ impl Game {
             let mut world = FundingState::from_game_with_convoke(
                 self,
                 &goal,
-                a.item.kind == StackKind::Spell
-                    && convoke::potential(
-                        self,
-                        a.item
-                            .source
-                            .expect("cost announcement has object source")
-                            .card,
-                    ),
+                a.item.kind == StackKind::Spell && convoke::item_potential(self, &a.item),
             );
             world.set_purpose(self.purpose_for_item(&a.item));
             world.set_payment_context(a);
@@ -3348,15 +3333,7 @@ impl<'g> FundingState<'g> {
                         next.continuation_memo = query.continuation_memo.clone();
                         next.set_purpose(self.game.purpose_for_item(&parent.announcement.item));
                         next.convoke = parent.announcement.item.kind == StackKind::Spell
-                            && convoke::potential(
-                                self,
-                                parent
-                                    .announcement
-                                    .item
-                                    .source
-                                    .expect("cost announcement has object source")
-                                    .card,
-                            );
+                            && convoke::item_potential(self, &parent.announcement.item);
                         next.set_payment_context(&parent.announcement);
                         next.reachable_with_evidence(
                             parent_goal.as_ref().expect("parent goal"),

@@ -410,3 +410,60 @@ fn additional_cost_cannot_sacrifice_the_only_convoke_grant_before_mana() {
     reject(&mut g, Action::ChooseAdditionalCost { object });
     assert_eq!(g.object_view(grant).zone, Zone::Battlefield);
 }
+
+#[test]
+fn exile_convoke_grant_uses_the_committed_cast_origin_and_caster() {
+    const EXILE_GRANT: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ConvokeSpellsFromExile],
+        }],
+        ..GRANT
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &EXILE_GRANT)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let from_hand = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let from_exile = put(&mut game, p.other(), "Grizzly Bears", Zone::Exile);
+    game.grant_exile_play_permission_with_expiry(
+        p,
+        game.object_ref(from_exile),
+        None,
+        ExilePlayExpiry::WhileExiled,
+    )
+    .unwrap();
+    put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
+    game.state.players[p.index()].mana = [0; 6];
+    reject(&mut game, Action::AnnounceExile { card: from_exile });
+    put(&mut game, p, "Short Bow", Zone::Battlefield);
+    reject(&mut game, Action::AnnounceCast { card: from_hand });
+
+    act(&mut game, Action::AnnounceExile { card: from_exile });
+    act(&mut game, Action::BeginConvoke);
+    for (card, contribution) in [
+        (first, ConvokeContribution::Generic),
+        (second, ConvokeContribution::Green),
+    ] {
+        let object = game.object_ref(card);
+        act(
+            &mut game,
+            Action::ChooseConvoker {
+                object,
+                contribution,
+            },
+        );
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(from_exile).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(from_exile).controller, p);
+    assert_eq!(game.object_view(from_exile).owner, p.other());
+    assert!(
+        [first, second]
+            .iter()
+            .all(|&card| game.object_view(card).tapped)
+    );
+}
