@@ -4,7 +4,7 @@
   "oracle_id": "422a76e1-97a2-4a90-b07d-f487a2d8c236",
   "facts_sha256": "58b0b2fb84291c637f7b1e72333ede327de20158399864a68a16d9e985869b37",
   "physical_metadata_sha256": "245be36b7c7aefb74e31d286f73794502370e881a6795cf09307dd8ef55610af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThaliaAndTheGitrogMonster.java",
   "java_sha256": "70f4f5337e3aca05a86014b5e53c681c141886c5dc4b4d6a86a04026614024e3",

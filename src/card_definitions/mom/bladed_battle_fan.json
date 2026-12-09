@@ -4,7 +4,7 @@
   "oracle_id": "c4614b6c-5e77-465f-996f-504121ea8eff",
   "facts_sha256": "ac84a7d2a9bf013f976bacbb423f125170994ede8db309e300e2880fca222c19",
   "physical_metadata_sha256": "c62a8397eda58d501ff8b0332f3df5dd1b830a28810a38dc46973364a1c0adcc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BladedBattleFan.java",
   "java_sha256": "08464c797c72c2401f36e550fb5ffcf59afaae63c4394934289a5388c90ee163",

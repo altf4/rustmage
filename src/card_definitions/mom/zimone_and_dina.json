@@ -4,7 +4,7 @@
   "oracle_id": "5bc66b18-22ac-4138-b527-fa711116e298",
   "facts_sha256": "67180dffaaa2a142b4f434a9f42ced21fc332082fac844dd07c9394426e47512",
   "physical_metadata_sha256": "601cf313540bf4c72d359c25b88a22cd9a9f64fd587515b3e666a226043472df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZimoneAndDina.java",
   "java_sha256": "ad76eed0ac99f947119ffefc4946b43ab2a4fb14db748598fc10edb98dbe045e",

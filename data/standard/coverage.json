@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "5a9bee0bbed6e35fc28155291865a7cdcddc88fc53671db1a54d5739ffb88401",
+  "catalogue_version": "9e9a2b953dc1eb52e744a8842244c369bf2c5eb8cea207352b48b7f891190311",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 5701,
+  "implemented_total": 5715,
   "token_definitions": 244,
   "emblem_definitions": 14,
   "adventure_definitions": 75,
@@ -45114,8 +45114,8 @@
     {
       "name": "Bladed Battle-Fan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/bladed_battle_fan.rs",
       "set": "mom"
     },
@@ -45586,8 +45586,8 @@
     {
       "name": "Khenra Spellspear // Gitaxian Spellstalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/khenra_spellspear_gitaxian_spellstalker.rs",
       "set": "mom"
     },
@@ -45986,8 +45986,8 @@
     {
       "name": "Portent Tracker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/portent_tracker.rs",
       "set": "mom"
     },
@@ -46098,8 +46098,8 @@
     {
       "name": "Wildwood Escort",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/wildwood_escort.rs",
       "set": "mom"
     },
@@ -46138,8 +46138,8 @@
     {
       "name": "Djeru and Hazoret",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/djeru_and_hazoret.rs",
       "set": "mom"
     },
@@ -46186,32 +46186,32 @@
     {
       "name": "Halo Forager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/halo_forager.rs",
       "set": "mom"
     },
     {
       "name": "Hidetsugu and Kairi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/hidetsugu_and_kairi.rs",
       "set": "mom"
     },
     {
       "name": "Inga and Esika",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/inga_and_esika.rs",
       "set": "mom"
     },
     {
       "name": "Invasion of Alara // Awaken the Maelstrom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_alara_awaken_the_maelstrom.rs",
       "set": "mom"
     },
@@ -46282,8 +46282,8 @@
     {
       "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/invasion_of_new_phyrexia_teferi_akosa_of_zhalfir.rs",
       "set": "mom"
     },
@@ -46330,8 +46330,8 @@
     {
       "name": "Kroxa and Kunoros",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/kroxa_and_kunoros.rs",
       "set": "mom"
     },
@@ -46370,8 +46370,8 @@
     {
       "name": "Quintorius, Loremaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/quintorius_loremaster.rs",
       "set": "mom"
     },
@@ -46410,8 +46410,8 @@
     {
       "name": "Thalia and The Gitrog Monster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/thalia_and_the_gitrog_monster.rs",
       "set": "mom"
     },
@@ -46426,8 +46426,8 @@
     {
       "name": "Zimone and Dina",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mom/zimone_and_dina.rs",
       "set": "mom"
     },

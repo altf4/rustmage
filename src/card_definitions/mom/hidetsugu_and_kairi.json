@@ -4,7 +4,7 @@
   "oracle_id": "18591d9e-c9f5-4ae8-aee1-8580bc8fa600",
   "facts_sha256": "ee3f8b3bf45365654a909050663f760ffe5eec3079188b3d42cba0afb519b1eb",
   "physical_metadata_sha256": "1a7fb64b8740167a39f2f517b0f95f368e8f5745ec9f405820ca3540c6f14f08",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HidetsuguAndKairi.java",
   "java_sha256": "52bef94065f43b4c4dd853aae007c2bf51f80e461785bd707ba813378a4490f0",

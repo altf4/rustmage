@@ -4,7 +4,7 @@
   "oracle_id": "ce807ee3-a27c-4f3b-92a4-37faaca42aa1",
   "facts_sha256": "9022e22d78e0c662a7a6798267aa1c134456f511448c59d9065b568ef1044413",
   "physical_metadata_sha256": "fa16a0fc3f253e66c382d68810574db353dcc770e5dbbd45d77e8b90ee68cd6b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WildwoodEscort.java",
   "java_sha256": "88da79abd185d91abfd5b7acc2061221cd682c0193d03b0481119acd0bb84f1c",

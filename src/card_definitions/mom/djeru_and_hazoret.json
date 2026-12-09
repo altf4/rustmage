@@ -4,7 +4,7 @@
   "oracle_id": "2c0061ab-4123-4b0c-8286-3207e8f9497d",
   "facts_sha256": "9006227495ae30c1bb164b06453b3ee698ee67042fc19cd9b98b05b7a89199b2",
   "physical_metadata_sha256": "f9ceb2952af30906cb0249955d509db8ac94d5efe69e18bbb5b68122a3328a6e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DjeruAndHazoret.java",
   "java_sha256": "17e678c08517f3b1c13d642d6c7e72c27eb5612893f692e7b482d9b293dcdb3a",

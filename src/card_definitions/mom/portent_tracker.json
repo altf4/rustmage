@@ -4,7 +4,7 @@
   "oracle_id": "ca49d6ad-97b1-4fd4-b1cf-fecd9cafee6d",
   "facts_sha256": "2ba0111c810efc415d7a76242314c7aff32013bb788c0147eed8e3842a00e16c",
   "physical_metadata_sha256": "9fc344893cbd9e2d165d9215bf3deaae93a03532b16a9f94d08e10e326f37f1f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PortentTracker.java",
   "java_sha256": "6c2cbcdfca96dae96c994f2d4480692439755509df4e22f6b8e1e5630636c8ca",

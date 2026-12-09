@@ -4,7 +4,7 @@
   "oracle_id": "56679f06-982b-4f33-9e48-ecc64c802393",
   "facts_sha256": "08b6deefc85a5e786b2c4e9ba9eb3035a529bc37d6594c7cbc87aa3fdaa5d8fc",
   "physical_metadata_sha256": "ed3c803e77001fadec4db32a04f321ccea96fd029d1637c9343ac6727e14c4ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KroxaAndKunoros.java",
   "java_sha256": "daf492b15e9435b68aaa9f4e7aae3d6da1dd6b6bbeebaf824d5c3efda59aa69e",

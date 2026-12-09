@@ -4,7 +4,7 @@
   "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9",
   "facts_sha256": "621ae101fb9cfeccdc9932ce9598a0cedb84d9f8f3b5191e7097e512e0275293",
   "physical_metadata_sha256": "8ece200c415937ab7d0f717f06d10e1ccb87ea4a9e34f531a38839dce80296ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuintoriusLoremaster.java",
   "java_sha256": "44cc081d017e4e29f9e87b8bdfb6fbe123fbc8e69334ff90b41e2fef9ca436f5",
