@@ -1486,3 +1486,105 @@ fn kaldheim_exiles_the_hand_and_pyre_triggers_on_a_land_discard_cost() {
             .contains(&Action::PlayLand { card: top })
     );
 }
+
+#[test]
+fn doombringer_drains_an_opponent_or_adjusts_defense_by_the_current_protector() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let doombringer = put(&mut game, player, "Etched Host Doombringer", Zone::Hand);
+    let yours = put(&mut game, player, "Invasion of Belenon", Zone::Battlefield);
+    let theirs = put(
+        &mut game,
+        opponent,
+        "Invasion of Belenon",
+        Zone::Battlefield,
+    );
+    for (battle, protector) in [(yours, opponent), (theirs, player)] {
+        let exact = game.object_ref(battle);
+        game.add_counter(battle, CounterKind::Defense, 5);
+        game.set_battle_protector(exact, protector);
+    }
+    cast(&mut game, doombringer, None);
+    pass_pair(&mut game);
+    let mut drain = game.clone();
+    act(&mut drain, Action::ChooseMode { mode: 0 });
+    reject(
+        &mut drain,
+        Action::ChooseTarget {
+            target: Target::Player(player),
+        },
+    );
+    act(
+        &mut drain,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    settle(&mut drain);
+    assert_eq!(drain.state.players[player.index()].life, 22);
+    assert_eq!(drain.state.players[opponent.index()].life, 18);
+
+    for (battle, defense) in [(yours, 2), (theirs, 8)] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseMode { mode: 1 });
+        target(&mut branch, battle);
+        settle(&mut branch);
+        assert_eq!(branch.counter_count(battle, CounterKind::Defense), defense);
+    }
+}
+
+#[test]
+fn broodlord_convoke_applies_to_a_private_searched_spell_while_the_permission_outlasts_it() {
+    use rustmage_core::engine::convoke::ConvokeContribution;
+
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let broodlord = put(&mut game, player, "Hoarding Broodlord", Zone::Hand);
+    let helper = put(&mut game, player, "Vampire Nighthawk", Zone::Battlefield);
+    let prey = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut game, player, "Cut Down", Zone::Library);
+    cast(&mut game, broodlord, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    reject(&mut game, Action::FinishSearch);
+    act(&mut game, Action::ChooseSearch { card: spell });
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+    assert!(
+        game.observe(opponent)
+            .objects
+            .iter()
+            .all(|object| object.id != spell)
+    );
+    assert!(game.keywords(broodlord).contains(Keywords::FLYING));
+
+    let announce = Action::AnnounceExile { card: spell };
+    game.state.players[player.index()].mana = [0; 6];
+    let mut gone = game.clone();
+    gone.move_object(broodlord, Zone::Graveyard);
+    reject(&mut gone, announce.clone());
+    gone.state.players[player.index()].mana = [0, 0, 1, 0, 0, 0];
+    act(&mut gone, announce.clone());
+    target(&mut gone, prey);
+    pay(&mut gone);
+    settle(&mut gone);
+    assert_eq!(gone.object_view(prey).zone, Zone::Graveyard);
+
+    act(&mut game, announce);
+    target(&mut game, prey);
+    act(&mut game, Action::BeginConvoke);
+    let object = game.object_ref(helper);
+    act(
+        &mut game,
+        Action::ChooseConvoker {
+            object,
+            contribution: ConvokeContribution::Black,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(helper).tapped);
+    assert_eq!(game.object_view(prey).zone, Zone::Graveyard);
+}
