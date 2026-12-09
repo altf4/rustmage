@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "f8e0a8bb0b25e0b7ec3e0278063f82938db86177d0be09a853578f1606d3526c",
+  "catalogue_version": "e2c8d35b878840696d9cac16eb9085af1d5106e4cc9f084a5c4b768a0c2cdee5",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
   "implemented_total": 5529,
-  "token_definitions": 232,
+  "token_definitions": 234,
   "emblem_definitions": 12,
   "adventure_definitions": 75,
   "omen_definitions": 13,
