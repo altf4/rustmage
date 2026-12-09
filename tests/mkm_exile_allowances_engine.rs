@@ -147,6 +147,7 @@ fn paid_exile_allowance_qualifies_selected_faces_and_spends_on_the_committed_cas
         source: failed.object_ref(blocker),
         exiled: failed.object_ref(prisoner),
         return_zone: Zone::Battlefield,
+        ability_origin: None,
     });
     act(&mut failed, strike.clone());
     assert!(failed.state.cast_rollback.is_some());
