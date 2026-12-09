@@ -7207,6 +7207,8 @@ pub enum ReplacementFilter {
     #[cfg_attr(not(test), allow(dead_code))]
     CreaturePowerAtMost(i128),
     Permanent,
+    /// At least one current card type in the mask qualifies the permanent once.
+    PermanentWithAnyKinds(u16),
     Creature,
     CreatureOrVehicle,
     CreatureSpacecraftPlanet,

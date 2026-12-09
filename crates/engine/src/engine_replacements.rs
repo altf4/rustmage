@@ -976,6 +976,7 @@ fn matches_filter_values(
     match filter {
         ReplacementFilter::CreaturePowerAtMost(maximum) => kinds & 1 != 0 && power <= maximum,
         ReplacementFilter::Permanent => true,
+        ReplacementFilter::PermanentWithAnyKinds(mask) => kinds & mask != 0,
         ReplacementFilter::BattleProtectedByOpponent => {
             kinds & crate::cards::BATTLE_KIND != 0 && protector == Some(controller.other())
         }
