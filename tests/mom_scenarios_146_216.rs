@@ -1430,3 +1430,107 @@ fn ozolith_increases_its_own_placement_once_and_can_cycle_instead() {
         assert_eq!(game.counter_count(token, CounterKind::PlusOne), 2);
     }
 }
+
+#[test]
+fn zendikar_searches_for_two_tapped_basics_and_its_back_face_is_a_land_only_on_the_battlefield() {
+    let mut game = scenario(ACTIVE);
+    let siege = put(&mut game, ACTIVE, "Invasion of Zendikar", Zone::Hand);
+    let burn = put(&mut game, ACTIVE, "Stoke the Flames", Zone::Hand);
+    let forest = put(&mut game, ACTIVE, "Forest", Zone::Library);
+    let island = put(&mut game, ACTIVE, "Island", Zone::Library);
+    let portico = put(&mut game, ACTIVE, "Lush Portico", Zone::Library);
+    cast(&mut game, siege, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: portico });
+    for card in [forest, island] {
+        act(&mut game, Action::ChooseSearch { card });
+    }
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    settle(&mut game);
+    for card in [forest, island] {
+        assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+        assert!(game.object_view(card).tapped);
+    }
+    assert_eq!(game.counter_count(siege, CounterKind::Defense), 3);
+
+    cast(&mut game, burn, Some(Target::Card(siege)));
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let object = game.object_ref(siege);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Back,
+        },
+    );
+    pay(&mut game);
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    assert_eq!(game.object_view(siege).zone, Zone::Stack);
+    assert_eq!(game.object_view(siege).kinds, 1);
+    settle(&mut game);
+    assert_eq!(game.object_view(siege).kinds, 3);
+    assert_eq!(stats(&game, siege), (4, 4));
+    assert!(game
+        .keywords(siege)
+        .contains(Keywords::VIGILANCE.union(Keywords::HASTE)));
+    game.state.players[ACTIVE.index()].mana = [0; 6];
+    choose(&mut game, |action| {
+        matches!(action, Action::ActivateMana {
+        card, production: [0, 1, 0, 0, 0, 0], ..
+    } if *card == siege)
+    });
+    assert_eq!(game.state.players[ACTIVE.index()].mana, [0, 1, 0, 0, 0, 0]);
+    assert!(game.object_view(siege).tapped);
+}
+
+#[test]
+fn tandem_takedown_boosts_then_batches_both_distinct_creatures_damage_to_a_battle() {
+    let mut game = scenario(ACTIVE);
+    let first = put(&mut game, ACTIVE, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, ACTIVE, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, ACTIVE, "Tandem Takedown", Zone::Hand);
+    let battle = put(&mut game, ACTIVE, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(battle, CounterKind::Defense, 10);
+    let object = game.object_ref(battle);
+    game.set_battle_protector(object, ACTIVE.other());
+    act(&mut game, Action::AnnounceCast { card: spell });
+    for card in [first, second] {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(first),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(battle),
+        },
+    );
+    finish_target_selection(&mut game);
+    pay(&mut game);
+    let mut removed = game.clone();
+    removed.move_object(second, Zone::Exile);
+    settle(&mut removed);
+    assert_eq!(removed.counter_count(battle, CounterKind::Defense), 7);
+    settle(&mut game);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 3);
+    assert_eq!(stats(&game, first), (3, 2));
+    assert_eq!(stats(&game, second), (4, 3));
+}
