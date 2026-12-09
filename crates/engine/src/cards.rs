@@ -1811,6 +1811,8 @@ pub enum EffectChoiceKind {
     },
     HandToTop,
     BottomHand,
+    /// Privately bottom any number of hand cards and remember the actual moves.
+    BottomHandRememberCount,
     RemoveCreatureCounters(u16),
     RemoveCreatureCounter(CounterKind),
     /// Remove exactly this many counters of one kind from controlled permanents
@@ -2039,6 +2041,7 @@ impl EffectChoiceKind {
                 | Self::SacrificeSelection
                 | Self::SacrificeSelectionForPower
                 | Self::TapAnyUntappedPermanents
+                | Self::BottomHandRememberCount
                 | Self::ExileGraveyardCreaturesReflexive { .. }
                 | Self::SaddleRider(SaddleRiderEffect::ReturnAnyToHand)
                 | Self::BlinkControlledCreatures
@@ -2077,6 +2080,7 @@ impl EffectChoiceKind {
             Self::ExileFromHandWithPlaySurcharge(_) => Self::ExileFromHand,
             Self::ExileFromHandLinked => Self::ExileFromHand,
             Self::DiscardOneMatchingOr { .. } => Self::Discard,
+            Self::BottomHandRememberCount => Self::BottomHand,
             Self::ExileSourceAndNamed { amount, .. } => Self::ExileGraveyardCards(amount),
             Self::ExileControlledForLinkedReturn => Self::ExileControlled,
             Self::ExileGraveyardLinked => Self::ExileGraveyard,

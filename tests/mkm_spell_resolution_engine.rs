@@ -953,3 +953,115 @@ fn an_enters_trigger_can_destroy_one_legendary_group_or_both_in_order() {
         assert_eq!(branch.object_view(entrant).zone, Zone::Battlefield);
     }
 }
+
+#[test]
+fn private_hand_bottom_counts_actual_moves_before_the_draw() {
+    use rustmage_core::engine::zone_replacements;
+
+    const CYCLE_HAND: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::BottomHandRememberCount,
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 0,
+                        nonland: false,
+                        other: false,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 0,
+                    optional_skip: None,
+                },
+                Instruction::DrawScaled(
+                    PlayerSet::Controller,
+                    AmountValue::Sum(&[AmountValue::MovedCount, AmountValue::Fixed(1)]),
+                ),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+
+    struct ResetPrevention;
+    impl Drop for ResetPrevention {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+        }
+    }
+
+    let _rules = fixture_rules::activate(&[(named("Opt"), &CYCLE_HAND)]);
+    for player in [Player::P0, Player::P1] {
+        let _reset = ResetPrevention;
+        let mut game = scenario(player);
+        let opponent = player.other();
+        let foreign = put(&mut game, opponent, "Negate", Zone::Hand);
+        let first_bottom = put(&mut game, player, "Disenchant", Zone::Hand);
+        let second_bottom = put(&mut game, player, "Shock", Zone::Hand);
+        let prevented = put(&mut game, player, "Negate", Zone::Hand);
+        let retained = put(&mut game, player, "Savannah Lions", Zone::Hand);
+        let top = [0; 4].map(|_| put(&mut game, player, "Forest", Zone::Library));
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(game.observe(player).effect_choice.is_some());
+        assert!(game.observe(opponent).effect_choice.is_none());
+        assert!(game.observe(opponent).actions.is_empty());
+
+        let mut zero = game.clone();
+        act(&mut zero, Action::FinishEffectChoice);
+        assert_eq!(zero.state.players[player.index()].cards_drawn_this_turn, 1);
+        assert_eq!(zero.object_view(top[3]).zone, Zone::Hand);
+        assert_eq!(zero.object_view(top[2]).zone, Zone::Library);
+        assert_eq!(zero.object_view(first_bottom).zone, Zone::Hand);
+
+        let foreign = game.object_ref(foreign);
+        reject(&mut game, Action::BottomHandCard { object: foreign });
+        for card in [first_bottom, prevented, second_bottom] {
+            let object = game.object_ref(card);
+            act(&mut game, Action::BottomHandCard { object });
+            reject(&mut game, Action::BottomHandCard { object });
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+            assert!(game.observe(opponent).effect_choice.is_none());
+        }
+
+        zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| {
+            rule.set(Some(game.object_ref(prevented)));
+        });
+        let saved = game.snapshot();
+        let revision = game.revision();
+        let finish = Action::FinishEffectChoice;
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| action == &finish)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, index).unwrap();
+        act(&mut game, finish.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 3);
+        assert_eq!(
+            game.state.players[player.index()].library[..2],
+            [first_bottom, second_bottom],
+        );
+        assert_eq!(game.object_view(prevented).zone, Zone::Hand);
+        assert_eq!(game.object_view(retained).zone, Zone::Hand);
+        assert_eq!(game.object_view(top[0]).zone, Zone::Library);
+        for card in top.into_iter().skip(1) {
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+        }
+        indexed.restore(&saved).unwrap();
+        assert_eq!(
+            indexed.apply_index(player, revision, index),
+            Err(Error::StaleRevision)
+        );
+        act(&mut indexed, finish);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}

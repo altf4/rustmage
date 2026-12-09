@@ -1490,6 +1490,7 @@ impl Game {
             | EffectChoiceKind::EmpowerJace(_)
             | EffectChoiceKind::HandToTop
             | EffectChoiceKind::BottomHand
+            | EffectChoiceKind::BottomHandRememberCount
             | EffectChoiceKind::ExileCardFromAnyGraveyard
             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
             | EffectChoiceKind::ExileNoncreatureNonlandFromGraveyard { .. }

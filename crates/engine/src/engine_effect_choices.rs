@@ -1967,6 +1967,7 @@ impl Game {
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                 | EffectChoiceKind::TapAnyUntappedPermanents
+                | EffectChoiceKind::BottomHandRememberCount
                 | EffectChoiceKind::SacrificeAsCost
         ) {
             self.state.resolving.as_mut().unwrap().moved_count = Some(0);
@@ -2637,48 +2638,7 @@ impl Game {
             choice.kind.payment_kind(),
             EffectChoiceKind::HandToTop | EffectChoiceKind::BottomHand
         ) {
-            let choice = self
-                .state
-                .resolving
-                .as_mut()
-                .unwrap()
-                .choice
-                .take()
-                .unwrap();
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
-            let ids: Vec<_> = choice.selected[player.index()]
-                .iter()
-                .map(|r| r.card)
-                .collect();
-            if !ids.is_empty() {
-                self.obscure_private_hand_selection(player);
-            }
-            let bottom = choice.kind == EffectChoiceKind::BottomHand;
-            let prior_top = bottom.then(|| self.public_library_top(player)).flatten();
-            self.forget_library_top(player);
-            let events = self.move_objects_raw(&ids, Zone::Library);
-            if bottom {
-                let library = &mut self.state.players[player.index()].library;
-                for event in events
-                    .iter()
-                    .rev()
-                    .filter(|e| e.moved && e.destination == Zone::Library)
-                {
-                    let position = library
-                        .iter()
-                        .position(|&id| id == event.after.card)
-                        .unwrap();
-                    let id = library.remove(position);
-                    library.insert(0, id);
-                }
-                if let Some(prior) = prior_top
-                    && self.top_library_card(player) == Some(prior.card)
-                    && self.object_ref(prior.card) == prior
-                {
-                    self.remember_library_top(player, prior);
-                }
-            }
-            self.finish_zone_events(&events, &[]);
+            self.finish_hand_library_choice();
             return false;
         }
         if matches!(
@@ -3553,6 +3513,57 @@ impl Game {
             }
             self.finish_zone_events(&events, &[]);
         }
+    }
+
+    pub(super) fn finish_hand_library_choice(&mut self) {
+        let choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .take()
+            .unwrap();
+        let player = self.state.resolving.as_ref().unwrap().item.controller;
+        let ids: Vec<_> = choice.selected[player.index()]
+            .iter()
+            .map(|r| r.card)
+            .collect();
+        if ids.is_empty() {
+            return;
+        }
+        self.obscure_private_hand_selection(player);
+        let bottom = choice.kind.payment_kind() == EffectChoiceKind::BottomHand;
+        let prior_top = bottom.then(|| self.public_library_top(player)).flatten();
+        self.forget_library_top(player);
+        let events = self.move_objects_raw(&ids, Zone::Library);
+        if bottom {
+            let library = &mut self.state.players[player.index()].library;
+            let mut moved = 0;
+            for event in events
+                .iter()
+                .rev()
+                .filter(|e| e.moved && e.destination == Zone::Library)
+            {
+                let position = library
+                    .iter()
+                    .position(|&id| id == event.after.card)
+                    .unwrap();
+                let id = library.remove(position);
+                library.insert(0, id);
+                moved += 1;
+            }
+            if choice.kind == EffectChoiceKind::BottomHandRememberCount {
+                self.state.resolving.as_mut().unwrap().moved_count = Some(moved);
+            }
+            if let Some(prior) = prior_top
+                && self.top_library_card(player) == Some(prior.card)
+                && self.object_ref(prior.card) == prior
+            {
+                self.remember_library_top(player, prior);
+            }
+        }
+        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn finish_sacrifice_selection(&mut self) {
