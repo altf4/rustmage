@@ -630,6 +630,7 @@ fn battle_fan_flashes_in_to_protect_one_recipient_and_can_equip_a_different_one(
     game.state.active = player;
     game.state.priority = player;
     game.state.step = Step::Main1;
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
     activate(&mut game, fan, 0);
     target(&mut game, second);
     pay(&mut game);
