@@ -465,6 +465,10 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        EffectChoiceKind::DiscardXCards(None) => {
+                            let count = std::num::NonZeroU32::new(self.item.x?)?;
+                            cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
+                        }
                         EffectChoiceKind::TapXPermanents => {
                             let amount = self.item.x.filter(|&amount| amount != 0)?;
                             cost.kind = EffectChoiceKind::TapPermanents(amount);

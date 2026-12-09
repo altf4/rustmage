@@ -210,6 +210,7 @@ impl FundingState<'_> {
                                     | EffectChoiceKind::ExileGraveyard
                                     | EffectChoiceKind::ExileGraveyardCards(_)
                                     | EffectChoiceKind::DiscardCards(_)
+                                    | EffectChoiceKind::DiscardXCards(Some(_))
                                     | EffectChoiceKind::ExileGraveyardRange { .. }
                                     | EffectChoiceKind::ExileGraveyardSymbols { .. }
                                     | EffectChoiceKind::ExileCraftNonlands(_)
@@ -404,7 +405,10 @@ impl FundingState<'_> {
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary
             | EffectChoiceKind::ExileFromHand => hand > 0,
-            EffectChoiceKind::DiscardCards(n) => hand >= usize::from(n.get()),
+            kind @ (EffectChoiceKind::DiscardCards(_)
+            | EffectChoiceKind::DiscardXCards(Some(_))) => {
+                hand >= kind.discard_group_size().unwrap()
+            }
             EffectChoiceKind::DiscardOrLife(life) => hand > 0 || self.life >= i128::from(life),
             EffectChoiceKind::Behold
             | EffectChoiceKind::BeholdMany(_)
@@ -814,6 +818,7 @@ impl FundingState<'_> {
                     spec.kind.payment_kind(),
                     EffectChoiceKind::Discard
                         | EffectChoiceKind::DiscardCards(_)
+                        | EffectChoiceKind::DiscardXCards(Some(_))
                         | EffectChoiceKind::DiscardNamed(_)
                         | EffectChoiceKind::DiscardMatchingLegendary
                         | EffectChoiceKind::DiscardLegendary
@@ -2144,7 +2149,10 @@ impl FundingState<'_> {
                 destination = Zone::Exile;
                 amount = usize::from(n);
             }
-            EffectChoiceKind::DiscardCards(n) => amount = usize::from(n.get()),
+            kind @ (EffectChoiceKind::DiscardCards(_)
+            | EffectChoiceKind::DiscardXCards(Some(_))) => {
+                amount = kind.discard_group_size().unwrap()
+            }
             EffectChoiceKind::ReturnUnblockedAttacker | EffectChoiceKind::ReturnToHand => {
                 destination = Zone::Hand
             }

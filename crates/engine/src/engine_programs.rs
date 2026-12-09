@@ -8760,6 +8760,19 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::ExileTargetTopPlayFree(amount) => {
+                    let amount = self.item_amount(amount, &item);
+                    if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next()
+                        && self.exile_top_offer_free_cast(item.controller, player, amount, None, 0)
+                    {
+                        self.state
+                            .resolution_free_casts
+                            .as_mut()
+                            .unwrap()
+                            .allow_lands = true;
+                        return;
+                    }
+                }
                 Instruction::ExileTopCastFree { amount, kinds } => {
                     let amount = self.item_amount(amount, &item);
                     if self.exile_top_offer_free_cast(

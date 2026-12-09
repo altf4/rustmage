@@ -2110,6 +2110,9 @@ pub enum EffectChoiceKind {
     Discard,
     /// Discard exactly this many distinct cards as one additional cost.
     DiscardCards(std::num::NonZeroU16),
+    /// Discard a declared number of distinct cards as one activation cost.
+    /// Authored with no amount, then bound during the announcement.
+    DiscardXCards(Option<std::num::NonZeroU32>),
     /// Resolution only: decline the filtered single discard to discard any cards.
     DiscardOneMatchingOr {
         filter: SearchFilter,
@@ -2264,6 +2267,13 @@ impl EffectChoiceKind {
         }
     }
 
+    pub(crate) fn discard_group_size(self) -> Option<usize> {
+        match self {
+            Self::DiscardCards(n) => Some(usize::from(n.get())),
+            Self::DiscardXCards(Some(n)) => Some(n.get() as usize),
+            _ => None,
+        }
+    }
     pub(crate) fn payment_kind(self) -> Self {
         match self {
             Self::BlightXCost => Self::BlightCost(0),
@@ -5162,6 +5172,9 @@ pub enum Instruction {
     /// Immediate free casts from the damaged player's top X, each mana value
     /// at most the frozen actual damage X; no shared mana-value budget.
     ExileDamageEventLibraryCastFree,
+    /// Exile the specified number from the targeted player's library and allow
+    /// lands and free spells from this exact cohort during this resolution.
+    ExileTargetTopPlayFree(AmountValue),
     /// Exile the controller's top cards. Immediately offer any number of spells
     /// whose chosen faces match the mask from among this exact batch for free.
     ExileTopCastFree {

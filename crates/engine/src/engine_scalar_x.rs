@@ -324,11 +324,13 @@ impl Game {
         let source = a.item.source.expect("activation source");
         let definition = source.card.activation(ability);
         let minimum = definition.minimum_x();
-        let tap_x = definition.tap_x_cost();
+        let counted_objects = definition.counted_object_x_cost();
         let fundable = |value: u32| {
             let mut probe = a.clone();
             probe.item.x = Some(value);
-            if tap_x && !self.item_targets_available(&probe.item, self.target_spec(&probe.item)) {
+            if counted_objects
+                && !self.item_targets_available(&probe.item, self.target_spec(&probe.item))
+            {
                 return false;
             }
             probe
@@ -338,9 +340,9 @@ impl Game {
         if !fundable(minimum) {
             return Vec::new();
         }
-        // Every possible tap contributor corresponds to a distinct object,
+        // Each contributor to a grouped tap or discard cost is a distinct object,
         // including cards that could enter during an intervening mana ability.
-        let upper = if tap_x {
+        let upper = if counted_objects {
             u32::try_from(self.state.objects.len()).unwrap_or(u32::MAX)
         } else {
             u32::MAX
