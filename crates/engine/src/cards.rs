@@ -7414,6 +7414,8 @@ pub enum StatValue {
     ControllerSpeed,
     /// Compare current land counts using the same actual or speculative world.
     OpponentControlsMoreLands,
+    /// Nonbasic lands controlled by the matching players in the current world.
+    NonbasicLands(CastRelation),
     /// Whether the opposing player's life is at most this threshold.
     OpponentLifeAtMost(u16),
     /// Boolean threshold relative to the rules configuration, not a printed 20.

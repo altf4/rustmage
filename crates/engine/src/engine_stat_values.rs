@@ -3,6 +3,24 @@ use super::*;
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn nonbasic_lands_in_world<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    relation: CastRelation,
+) -> usize {
+    (0..world.game().state.objects.len())
+        .map(|id| id as CardId)
+        .filter(|&id| {
+            let object = world.object(id);
+            object.zone == Zone::Battlefield
+                && relation.matches(player, object.controller)
+                && world.kinds(id) & 2 != 0
+                && !world.definition(id).is_basic_land()
+        })
+        .count()
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn count_object_matches(
         filter: CountFilter,
@@ -789,6 +807,9 @@ impl Game {
             StatValue::ControllerLife => life,
             StatValue::ControllerHasMostLife => i128::from(life >= opponent_life),
             StatValue::ControllerSpeed => i128::from(self.state.players[owner.index()].speed),
+            StatValue::NonbasicLands(relation) => {
+                nonbasic_lands_in_world(world, owner, relation) as i128
+            }
             StatValue::OpponentControlsMoreLands => {
                 let mut counts = [0usize; 2];
                 for (id, object) in objects() {
@@ -1039,17 +1060,7 @@ impl Game {
         }
     }
     pub(super) fn nonbasic_land_count(&self, controller: Player) -> usize {
-        self.state
-            .objects
-            .iter()
-            .enumerate()
-            .filter(|(id, object)| {
-                object.zone == Zone::Battlefield
-                    && object.controller == controller
-                    && self.current_kinds(*id as CardId) & 2 != 0
-                    && !object.card.is_basic_land()
-            })
-            .count()
+        nonbasic_lands_in_world(self, controller, CastRelation::You)
     }
 
     pub(super) fn amount_value(
