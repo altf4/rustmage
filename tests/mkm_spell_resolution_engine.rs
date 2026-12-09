@@ -33,6 +33,67 @@ const MULTIPLE_TARGET_COPIES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const FORK: Instruction = Instruction::CopyTargetSpell {
+    group: 0,
+    retarget: true,
+    exceptions: CopyExceptions::NONE,
+};
+const CREATURE_COPY: Instruction = Instruction::CreateCopyToken {
+    subject: Subject::Targets,
+    amount: 1,
+};
+const GRAVEYARD_MODES: CardRules = CardRules {
+    effect: Effect::Modal(&[
+        SpellMode {
+            text: "Copy a spell",
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            program: &[FORK],
+        },
+        SpellMode {
+            text: "Copy a creature",
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            program: &[CREATURE_COPY],
+        },
+        SpellMode {
+            text: "Both",
+            targets: TargetPlan::Groups(&[
+                TargetSpec::one(TargetRule::Spell),
+                TargetSpec::one(TargetRule::Creature),
+            ]),
+            program: &[FORK, CREATURE_COPY],
+        },
+    ]),
+    extras: &CardExtras {
+        spell_cannot_be_copied: true,
+        cast_mode_requirements: &[(
+            2,
+            StatValue::AtLeast {
+                value: &StatValue::Count(CountFilter {
+                    zone: CountZone::Graveyard,
+                    relation: 1,
+                    kind: 0,
+                    exclude: 0,
+                    subtype: None,
+                    basic: false,
+                    other: false,
+                    cards_only: true,
+                }),
+                minimum: 8,
+            },
+        )],
+        ..CardExtras::EMPTY
+    },
+    mode_counts: Some(&[1, 1, 2]),
+    ..CardRules::EMPTY
+};
+const TARGETED_FORK: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[FORK],
+    ),
+    ..CardRules::EMPTY
+};
+
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap_or_else(|| panic!("unknown fixture {name}"))
 }
@@ -56,6 +117,63 @@ fn copies(game: &Game, player: Player, name: &str) -> Vec<ObjectView> {
             (view.is_token() && view.card == named(name)).then_some(view)
         })
         .collect()
+}
+
+#[test]
+fn opponent_graveyard_modes_lock_at_cast_and_the_spell_remains_a_legal_copy_target() {
+    let _rules = fixture_rules::activate(&[
+        (named("Negate"), &GRAVEYARD_MODES),
+        (named("Opt"), &TARGETED_FORK),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Negate", Zone::Hand);
+    let original = put(&mut game, p, "Shock", Zone::Hand);
+    let creature = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    cast(&mut game, original, Some(Target::Player(p.other())));
+    if game.actor() != Some(p) {
+        act(&mut game, Action::Pass);
+    }
+    for _ in 0..8 {
+        put(&mut game, p, "Forest", Zone::Graveyard);
+    }
+    for _ in 0..7 {
+        put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    }
+    let mut below_threshold = game.clone();
+    act(&mut below_threshold, Action::AnnounceCast { card: spell });
+    reject(&mut below_threshold, Action::ChooseMode { mode: 2 });
+    let eighth = put(&mut game, p.other(), "Forest", Zone::Graveyard);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseMode { mode: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Spell(original),
+        },
+    );
+    act(&mut game, target(creature));
+    pay(&mut game);
+    game.move_object(eighth, Zone::Exile);
+
+    if game.actor() != Some(p.other()) {
+        act(&mut game, Action::Pass);
+    }
+    let fork = put(&mut game, p.other(), "Opt", Zone::Hand);
+    cast(&mut game, fork, Some(Target::Spell(spell)));
+    while game.state.stack.len() == 3 {
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.object_view(fork).zone, Zone::Graveyard);
+    assert!(game.state.stack.iter().all(|item| !item.is_copy));
+    while matches!(game.state.pending, Pending::Priority) && game.state.stack.len() == 2 {
+        act(&mut game, Action::Pass);
+    }
+    assert!(matches!(game.state.pending, Pending::Retarget { .. }));
+    act(&mut game, Action::FinishStackTargets);
+    settle(&mut game);
+    assert_eq!(copies(&game, p, "Bear Cub").len(), 1);
+    assert_eq!(game.state.players[p.other().index()].life, 16);
 }
 
 #[test]
