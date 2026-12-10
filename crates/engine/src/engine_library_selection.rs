@@ -1193,8 +1193,20 @@ impl Game {
         let owner = f.owner;
         let chooser = self.state.resolving.as_ref().unwrap().item.controller;
         let remembers_hand = f.completion == LibrarySelectionCompletion::RememberHandCount;
+        let private_top_pick = !f.public && f.destination == LibraryPickDestination::Top;
+        let preserves_looked_top = private_top_pick
+            && ((f.selected.is_empty() && f.spec.remainder == LibraryRemainder::Keep)
+                || self.library_card_count(owner) == 1);
+        let privately_known_top = match (private_top_pick, f.selected.first()) {
+            (true, Some(&top)) => Some(top),
+            (true, None) if preserves_looked_top => {
+                f.remaining.first().or(f.bottom.first()).copied()
+            }
+            _ => None,
+        };
         let preserve_top = f.top_land == Some(TopLandStage::BattlefieldOrHand)
             || f.completion.preserves_private_keep_look(f.spec, f.public)
+            || preserves_looked_top
             || (f.spec.remainder == LibraryRemainder::OptionalBottom
                 && f.selected.is_empty()
                 && (f.bottom.is_empty() || self.state.players[owner.index()].library.len() == 1))
@@ -1405,6 +1417,12 @@ impl Game {
                 .collect();
         }
         self.commit_library_remainder(owner, *f);
+        if let Some(top) = privately_known_top
+            && self.top_library_card(owner) == Some(top.card)
+            && self.object_ref(top.card) == top
+        {
+            self.remember_private_library_top(owner, chooser, top);
+        }
     }
     fn library_selected_to_hand(&mut self, frame: &LibrarySelection) {
         let nonlands_only = frame.destination == LibraryPickDestination::LandsTappedRestHand;

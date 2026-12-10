@@ -232,6 +232,10 @@ name = "dmu_land_types_engine"
 path = "tests/dmu_land_types_engine.rs"
 
 [[test]]
+name = "dmu_legendary_anthem_engine"
+path = "tests/dmu_legendary_anthem_engine.rs"
+
+[[test]]
 name = "dmu_legendary_exile_engine"
 path = "tests/dmu_legendary_exile_engine.rs"
 

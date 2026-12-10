@@ -23,6 +23,98 @@ const DEPLOY: &[Instruction] = &[Instruction::DeployFilteredHandPermanents {
     filter: SearchFilter::NonSubtype("Saga"),
 }];
 
+const PRIVATE_TOP_PICK: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                look: 0,
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Any,
+                optional: true,
+                reveal: false,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+            look: LibraryLook::Amount(AmountValue::Stat(StatValue::ControllerDomain)),
+            destination: LibraryPickDestination::Top,
+            public: false,
+            maximum_mana_value: None,
+        })],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn reordered_top_is_known_to_the_chooser_but_a_random_top_is_not() {
+    use rustmage_core::rng::Rng;
+
+    let _rules = fixture_rules::activate(&[(Card::Divination, &PRIVATE_TOP_PICK)]);
+    let look = |player, names: &[&str], public| {
+        let mut game = scenario(player);
+        while let Some(card) = game.top_library_card(player) {
+            game.move_object(card, Zone::Graveyard);
+        }
+        put(&mut game, player, "Mountain", Zone::Battlefield);
+        put(&mut game, player, "Forest", Zone::Battlefield);
+        let cards: Vec<_> = names
+            .iter()
+            .map(|name| put(&mut game, player, name, Zone::Library))
+            .collect();
+        if public {
+            game.remember_library_top(player, game.object_ref(*cards.last().unwrap()));
+        }
+        let spell = put(&mut game, player, "Divination", Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        game.state.rng = Rng(0);
+        (game, cards)
+    };
+
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let known = |game: &Game, viewer| {
+            game.observe(viewer).known_library_top[player.index()].map(|revealed| revealed.object)
+        };
+        let (mut game, cards) = look(player, &["Shock", "Opt"], true);
+        let [lower, old_top] = [game.object_ref(cards[0]), game.object_ref(cards[1])];
+        assert_eq!(known(&game, opponent), Some(old_top));
+        assert!(game.observe(opponent).library_selection.is_none());
+        let fork = game.snapshot();
+        for pick in [lower, old_top] {
+            game.restore(&fork).unwrap();
+            act(&mut game, Action::SelectLibrary { card: pick.card });
+            let mut indexed = game.clone();
+            let action = Action::FinishLibrarySelection;
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|a| a == &action)
+                .unwrap();
+            indexed.apply_index(player, game.revision(), index).unwrap();
+            act(&mut game, action);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            assert_eq!(game.top_library_card(player), Some(pick.card));
+            assert_eq!(known(&game, player), Some(pick));
+            assert!(known(&game, opponent).is_none());
+        }
+
+        game.restore(&fork).unwrap();
+        act(&mut game, Action::FinishLibrarySelection);
+        assert_eq!(game.top_library_card(player), Some(old_top.card));
+        assert!(known(&game, player).is_none());
+        assert!(known(&game, opponent).is_none());
+
+        for public in [false, true] {
+            let (mut singleton, cards) = look(player, &["Opt"], public);
+            let top = singleton.object_ref(cards[0]);
+            act(&mut singleton, Action::FinishLibrarySelection);
+            assert_eq!(known(&singleton, player), Some(top));
+            assert_eq!(known(&singleton, opponent), public.then_some(top));
+        }
+    }
+}
+
 const SAGA_NAME: &str = "Amok Time";
 const SAGA: CardRules = CardRules {
     effect: Effect::Permanent,

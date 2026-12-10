@@ -1405,6 +1405,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledActivationReduction { .. }
                                         | StaticAbilityFragment::OtherEquipActivationReduction(_)
                                         | StaticAbilityFragment::ControlledCreatureKindBonus { .. }
+                                        | StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                                         | StaticAbilityFragment::EntryChosenPermanentBonus(_)
                                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }

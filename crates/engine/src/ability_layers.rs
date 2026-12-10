@@ -922,6 +922,11 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// A layer-7c bonus to controlled legendary creatures, scaled by a live quantity.
+    ControlledLegendaryCreatureScaling {
+        value: StatValue,
+        stats: Stats,
+    },
     /// A layer-7c bonus to controlled creatures with every listed card type.
     ControlledCreatureKindBonus {
         kinds: u16,

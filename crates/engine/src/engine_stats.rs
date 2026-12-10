@@ -603,6 +603,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
+                            | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
                             | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)

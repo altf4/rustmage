@@ -442,15 +442,33 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             };
                         }
                     }
-                    if let StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus) =
-                        *fragment
+                    let legendary_bonus = match *fragment {
+                        StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus) => {
+                            Some((bonus, None))
+                        }
+                        StaticAbilityFragment::ControlledLegendaryCreatureScaling {
+                            value,
+                            stats,
+                        } => Some((stats, Some(value))),
+                        _ => None,
+                    };
+                    if let Some((bonus, value)) = legendary_bonus
                         && object.controller == self.object(id).controller
                         && self.legendary(id)
                         && self.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
                         })
                     {
-                        stats += bonus;
+                        let value = value.map_or(1, |value| {
+                            self.stat_value(value, self.object_ref(source), object.controller)
+                        });
+                        stats += Stats {
+                            power: bonus.power.checked_mul(value).capacity("power exhausted"),
+                            toughness: bonus
+                                .toughness
+                                .checked_mul(value)
+                                .capacity("toughness exhausted"),
+                        };
                     }
                     if let StaticAbilityFragment::ControlledCreatureKindBonus {
                         kinds,
