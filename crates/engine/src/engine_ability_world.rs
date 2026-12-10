@@ -512,6 +512,39 @@ pub(super) trait CharacteristicWorld {
         };
         (query.stats(card).power, bonus)
     }
+    fn mana_activation_life_increase(&self, id: CardId) -> u64 {
+        if self.object(id).zone != Zone::Battlefield {
+            return 0;
+        }
+        let query = std::cell::OnceCell::new();
+        self.definition(id)
+            .static_ability_groups()
+            .iter()
+            .enumerate()
+            .map(|(index, group)| {
+                let amount: u64 = group
+                    .fragments
+                    .iter()
+                    .filter_map(|fragment| match *fragment {
+                        StaticAbilityFragment::SourceManaActivationAdditionalLife(amount) => {
+                            Some(u64::from(amount))
+                        }
+                        _ => None,
+                    })
+                    .sum();
+                if amount != 0
+                    && query
+                        .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                        .continuous_group_available(self.reference(id), index, group)
+                {
+                    amount
+                } else {
+                    0
+                }
+            })
+            .sum()
+    }
+
     fn named_activation_generic_increase(&self, id: CardId) -> u32 {
         self.named_activation_generic_increase_for(id, true)
     }
@@ -1442,6 +1475,10 @@ pub(super) trait CharacteristicWorld {
                     || state.source_linked_effects.iter().any(|row| {
                         row.kind.removes_abilities() && source_linked_effects::active(self, row)
                     })
+                    || state
+                        .basic_land_types
+                        .iter()
+                        .any(|row| row.replaces_printed(self))
                     || state.ability_removal_sources.iter().any(|&source| {
                         self.object(source.card).zone == Zone::Battlefield
                             && self.reference(source.card) == source
@@ -1496,6 +1533,14 @@ pub(super) trait CharacteristicWorld {
             })
     }
     fn printed_abilities_available(&self, id: CardId) -> bool {
+        if self.roles().is_some_and(|state| {
+            state
+                .basic_land_types
+                .iter()
+                .any(|row| row.recipient.card == id && row.replaces_printed(self))
+        }) {
+            return false;
+        }
         if self.object(id).zone == Zone::Battlefield
             && !self.object(id).card.is_basic_land()
             && subtypes::nonbasic_land_type_setters(self).next().is_some()

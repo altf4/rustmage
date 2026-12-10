@@ -675,6 +675,7 @@ impl FundingState<'_> {
     pub(super) fn set_payment_context(&mut self, a: &Announcement) {
         self.set_tap_payment(a.tap_payment());
         self.payment_source = a.item.source.map(|s| s.object);
+        self.payment_mana_life_increase = a.item.mana_activation_life_increase;
         self.exhaust_source_reuse_authorized = a.exhaust_reuse_authorized;
         self.source_use_independent = a.item.self_granted_activation.is_some();
         if a.cast_costs.is_none() && a.additional_cost().is_some() {

@@ -2151,15 +2151,22 @@ impl Game {
                     })
                     .max();
             }
-            let available = self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .filter(|(id, _)| {
-                    self.effect_choice_candidate(&choice, player, self.object_ref(*id as CardId))
-                })
-                .count();
+            let available = if kind == EffectChoiceKind::OrderExiledTypeReplacements {
+                self.exiled_type_candidates(player).count()
+            } else {
+                self.state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|(id, _)| {
+                        self.effect_choice_candidate(
+                            &choice,
+                            player,
+                            self.object_ref(*id as CardId),
+                        )
+                    })
+                    .count()
+            };
             if matches!(kind, EffectChoiceKind::CounterDistribution { .. }) {
                 choice.required[player.index()] = if available == 0 { 0 } else { amount };
                 continue;
@@ -2627,6 +2634,26 @@ impl Game {
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
             }
+        }
+        if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
+            let choice = self
+                .state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .choice
+                .take()
+                .unwrap();
+            let (player, object) = [Player::P0, Player::P1]
+                .into_iter()
+                .find_map(|player| {
+                    choice.selected[player.index()]
+                        .first()
+                        .map(|object| (player, *object))
+                })
+                .expect("selected exile receipt");
+            self.replace_exiled_type_permanent(player, object);
+            return false;
         }
         if let EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts } = choice.kind {
             let resolution = self.state.resolving.as_mut().unwrap();
@@ -4068,17 +4095,20 @@ impl Game {
                 EffectChoiceKind::LandCards { .. }
                     | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
             );
-        let candidates = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .map(|(id, _)| self.object_ref(id as CardId))
-            .filter(|&object| self.effect_choice_candidate(choice, actor, object))
-            .filter(|object| {
-                !public_only || self.state.objects[object.card as usize].zone == Zone::Graveyard
-            })
-            .collect();
+        let candidates = if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
+            self.exiled_type_candidates(actor).collect()
+        } else {
+            self.state
+                .objects
+                .iter()
+                .enumerate()
+                .map(|(id, _)| self.object_ref(id as CardId))
+                .filter(|&object| self.effect_choice_candidate(choice, actor, object))
+                .filter(|object| {
+                    !public_only || self.state.objects[object.card as usize].zone == Zone::Graveyard
+                })
+                .collect()
+        };
         Some(EffectChoiceView {
             kind: choice.kind,
             amount: choice.amount,

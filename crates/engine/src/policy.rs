@@ -852,6 +852,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseSourceCounterKind { .. }
             | Action::ChooseTargetExistingCounterKindToPut { .. }
             | Action::ChooseResolutionColor { .. }
+            | Action::ChooseBasicLandType { .. }
             | Action::ChoosePermanentType { .. }
             | Action::ChoosePowerThreshold { .. } => 10,
             Action::CancelAttackDeclaration

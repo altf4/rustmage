@@ -79,6 +79,7 @@ impl Game {
             life_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
+            mana_activation_life_increase: 0,
             loyalty_counters_paid: 0,
             exiled_symbol_cards: None,
             craft_materials: None,

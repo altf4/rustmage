@@ -595,6 +595,8 @@ pub mod craft;
 #[doc(hidden)]
 #[path = "engine_delayed_steps.rs"]
 pub mod delayed_steps;
+#[path = "engine_exiled_type_replacements.rs"]
+mod exiled_type_replacements;
 #[doc(hidden)]
 #[path = "engine_explore.rs"]
 pub mod explore;
@@ -955,6 +957,7 @@ define_actions! {
     ChooseSourceCounterKind { counter: CounterKind },
     ChooseTargetExistingCounterKindToPut { counter: CounterKind },
     ChooseResolutionColor { color: crate::cards::ChoiceColor },
+    ChooseBasicLandType { land_type: crate::cards::BasicLandType },
     ChoosePermanentType { permanent_type: PermanentType },
     ChoosePowerThreshold { value: u16 },
     PutHandCreature { object: ObjectRef },
@@ -2135,6 +2138,9 @@ pub struct SpellView {
     /// Actual loyalty counters removed during the committed activation cost.
     #[serde(skip)]
     pub(crate) loyalty_counters_paid: u64,
+    /// Frozen source-wide addition to a mana activation's life cost.
+    #[serde(skip)]
+    pub(crate) mana_activation_life_increase: u64,
     /// Declared nonmana counter cost; paid is set only by the committed cost executor.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_counter_payment: Option<SourceCounterPaymentView>,
@@ -3534,6 +3540,9 @@ enum Pending {
         tokens: &'static [Card],
     },
     ResolutionColor {
+        player: Player,
+    },
+    ResolutionBasicLandType {
         player: Player,
     },
     ResolutionPermanentType {
@@ -5457,6 +5466,7 @@ impl Game {
             | Pending::SourceCounterKind { player, .. }
             | Pending::TargetExistingCounterKindToPut { player, .. }
             | Pending::ResolutionColor { player }
+            | Pending::ResolutionBasicLandType { player }
             | Pending::ResolutionPermanentType { player }
             | Pending::PowerThreshold { player, .. }
             | Pending::Proliferate { player }
@@ -6337,6 +6347,13 @@ impl Game {
                     }
                 }
             }
+            Pending::ResolutionBasicLandType { .. } => {
+                for land_type in crate::cards::BasicLandType::ALL {
+                    if emit(Action::ChooseBasicLandType { land_type }) {
+                        return true;
+                    }
+                }
+            }
             Pending::ResolutionPermanentType { .. } => {
                 let resolution = s
                     .resolving
@@ -6420,6 +6437,11 @@ impl Game {
             }
             Pending::EffectChoice { player } => {
                 let choice = s.resolving.as_ref().unwrap().choice.as_ref().unwrap();
+                if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
+                    return self
+                        .exiled_type_candidates(player)
+                        .any(|object| emit(Action::ChooseEffectObject { object }));
+                }
                 if choice.kind == EffectChoiceKind::RemoveCreatureCounters(1) {
                     return self.visit_resolution_counter_payments(player, &mut emit);
                 }
@@ -6555,6 +6577,7 @@ impl Game {
                             | EffectChoiceKind::TransformPermanent(_)
                             | EffectChoiceKind::AttemptTransformPermanent(_)
                             | EffectChoiceKind::OrderTransformations(_)
+                            | EffectChoiceKind::OrderExiledTypeReplacements
                             | EffectChoiceKind::ReturnToHandCounting
                             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
@@ -10407,6 +10430,10 @@ impl Game {
                 self.destroy_creatures_by_power(|power| power >= i128::from(value));
                 self.run_program();
             }
+            Action::ChooseBasicLandType { land_type } => {
+                self.set_target_basic_land_type_until_cleanup(land_type);
+                self.run_program();
+            }
             Action::ChooseResolutionColor { color } => {
                 let resolution = self
                     .state
@@ -13913,7 +13940,19 @@ impl Game {
             revealed_library_batch: s
                 .resolving
                 .as_ref()
-                .and_then(|r| r.facts.as_ref()?.revealed_library_batch.as_ref())
+                .and_then(|r| {
+                    r.exiled_type_replacements
+                        .as_ref()
+                        .filter(|sequence| !sequence.revealed.is_empty())
+                        .map(|sequence| sequence.revealed.as_slice())
+                        .or_else(|| {
+                            r.facts
+                                .as_ref()?
+                                .revealed_library_batch
+                                .as_ref()
+                                .map(|rows| rows.as_slice())
+                        })
+                })
                 .into_iter()
                 .flatten()
                 .filter(|reference| {
@@ -14371,6 +14410,7 @@ impl Game {
                     "target_existing_counter_kind_to_put"
                 }
                 Pending::ResolutionColor { .. } => "resolution_color",
+                Pending::ResolutionBasicLandType { .. } => "resolution_basic_land_type",
                 Pending::ResolutionPermanentType { .. } => "resolution_permanent_type",
                 Pending::PowerThreshold { .. } => "power_threshold",
                 Pending::Proliferate { .. } => "proliferate",
@@ -15407,6 +15447,10 @@ impl Game {
                             .sacrificed_power
                             .as_ref()
                             .map_or(0, |_| std::mem::size_of::<i128>())
+                        + resolution
+                            .exiled_type_replacements
+                            .as_deref()
+                            .map_or(0, exiled_type_replacements::Replacements::bytes)
                         + resolution.facts.as_deref().map_or(0, |facts| {
                             std::mem::size_of_val(facts)
                                 + std::mem::size_of_val(facts.targets.as_slice())

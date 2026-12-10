@@ -342,6 +342,21 @@ impl Game {
         self.move_object(object.card, Zone::Exile);
     }
 
+    pub(super) fn copy_creature_from_death_event(
+        &mut self,
+        item: &SpellView,
+        exceptions: CopyExceptions,
+    ) {
+        if let Some(event) = &item.event_object
+            && let EventObjectFacts::DeathCopy(facts) = &event.facts
+        {
+            let recipe = facts.recipe.with_exceptions(exceptions);
+            if recipe.can_create_token() {
+                self.stage_copy_creation(item.controller, recipe, 1);
+            }
+        }
+    }
+
     pub(super) fn can_exile_death_copy_cards(&self, item: &SpellView) -> bool {
         item.event_object.as_ref().is_some_and(|event| {
             matches!(event.facts, EventObjectFacts::DeathCopy(_))

@@ -3489,6 +3489,7 @@ impl Game {
                     ReplacementSpec::DoubleTokens { effects_only } => !effects_only || b.effect,
                     ReplacementSpec::MultiplyTokens { kinds, .. } => b.has_matching_group(kinds),
                     ReplacementSpec::AddToken(_) => true,
+                    ReplacementSpec::AddCreatureToken(_) => b.has_matching_group(1),
                     ReplacementSpec::ReplaceTokens(_) => true,
                     ReplacementSpec::FirstTokensCopyAttached => {
                         b.first_this_turn == Some(true)
@@ -3526,9 +3527,21 @@ impl Game {
             }
             ReplacementSpec::DoubleTokens { .. } => b.multiply_groups(0, 2),
             ReplacementSpec::MultiplyTokens { kinds, factor } => b.multiply_groups(kinds, factor),
-            ReplacementSpec::AddToken(token) | ReplacementSpec::AddArtifactToken(token) => {
-                // The added token inherits the event's tapped/attacking instructions.
-                let tapped = b.groups[0].tapped;
+            addition @ (ReplacementSpec::AddToken(token)
+            | ReplacementSpec::AddArtifactToken(token)
+            | ReplacementSpec::AddCreatureToken(token)) => {
+                // The addition inherits the tapped instruction from its qualified creation.
+                let tapped = if matches!(addition, ReplacementSpec::AddCreatureToken(_)) {
+                    b.groups
+                        .iter()
+                        .enumerate()
+                        .find(|(index, group)| group.amount > 0 && b.group_matches_kinds(*index, 1))
+                        .expect("qualified token group")
+                        .1
+                        .tapped
+                } else {
+                    b.groups[0].tapped
+                };
                 if let Some(index) = b.groups.iter().enumerate().position(|(index, g)| {
                     g.token == token
                         && g.tapped == tapped
@@ -3948,6 +3961,8 @@ impl Game {
                             if *kinds == 0 || token.kind_mask() & *kinds != 0)
                             || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
                                 && token.is_artifact()
+                            || matches!(s, ReplacementSpec::AddCreatureToken(_))
+                                && token.is_creature()
                     })
             })
         {

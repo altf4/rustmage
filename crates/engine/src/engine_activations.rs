@@ -474,6 +474,16 @@ impl Game {
         sorcery: bool,
     ) -> bool {
         let readiness = self.activation_readiness(actor, ability);
+        if ability.mana_production().is_some() {
+            let additional_life =
+                ability_world::CharacteristicWorld::mana_activation_life_increase(self, card);
+            if additional_life != 0
+                && i128::from(ability.cost.life) + i128::from(additional_life)
+                    > self.state.players[actor.index()].life
+            {
+                return false;
+            }
+        }
         !pure_loyalty_placement_prohibited(self, self.object_ref(card), &readiness)
             && !ability_world::CharacteristicWorld::activation_prohibited(self, actor, card)
             && (ability.origin != ActivationOrigin::GraveyardBottomLibrary
@@ -606,7 +616,9 @@ impl Game {
         ) {
             return false;
         }
-        if self.named_activation_generic_increase(card) == 0 {
+        if self.named_activation_generic_increase(card) == 0
+            && self.mana_activation_life_increase(card) == 0
+        {
             return emit(Action::TapMana { card });
         }
         let mut production = [0; 6];
@@ -694,14 +706,18 @@ impl Game {
             {
                 continue;
             }
-            let increase =
-                ability_world::CharacteristicWorld::named_activation_generic_increase(self, card);
+            let requires_payment =
+                ability_world::CharacteristicWorld::named_activation_generic_increase(self, card)
+                    != 0
+                    || ability_world::CharacteristicWorld::mana_activation_life_increase(
+                        self, card,
+                    ) != 0;
             if grant.production.visit_at_start_with_fixed_choice(
                 self,
                 card,
-                grant.sacrifice || increase != 0,
+                grant.sacrifice || requires_payment,
                 |production| {
-                    if increase == 0 {
+                    if !requires_payment {
                         emit(Action::TapGrantedMana {
                             card,
                             grantor: grant.source,
@@ -1150,6 +1166,8 @@ impl Game {
             life_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
+            mana_activation_life_increase:
+                ability_world::CharacteristicWorld::mana_activation_life_increase(self, card),
             loyalty_counters_paid: 0,
             exiled_symbol_cards: None,
             craft_materials: None,
@@ -1282,7 +1300,13 @@ impl Game {
         }
         self.pay_life(
             item.controller,
-            i128::from(cost.life) + i128::from(route.extra_life()),
+            i128::from(cost.life)
+                + i128::from(route.extra_life())
+                + if definition.mana_production().is_some() {
+                    i128::from(item.mana_activation_life_increase)
+                } else {
+                    0
+                },
         );
         let object = &mut self.state.objects[source.id as usize];
         if object.generation != source.object.generation || object.zone != definition.source_zone()

@@ -361,6 +361,7 @@ impl Game {
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
                     | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
+                    | TriggerCondition::OtherControlledLegendaryCreatureDies
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
                     | TriggerCondition::CreatureDiesWithMaximumStat { .. }
@@ -469,6 +470,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
+                            | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
                             | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_)
@@ -495,6 +497,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandType
+                            | crate::cards::StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | crate::cards::StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | crate::cards::StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                             | crate::cards::StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts

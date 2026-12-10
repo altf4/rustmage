@@ -139,6 +139,8 @@ pub enum StaticAbilityFragment {
     SourceMaxSpeedActivation(u16),
     /// Generic increase for activations whose actual source has this chosen name.
     NamedActivationGenericIncrease(u32),
+    /// Each mana ability of the source costs this much additional life.
+    SourceManaActivationAdditionalLife(u16),
     /// Generic increase for nonmana activations of sources with the chosen name.
     NamedNonmanaActivationGenericIncrease(u32),
     /// During own turn, ignore spent exhaust use before the first exhaust activation.
@@ -417,6 +419,8 @@ pub enum StaticAbilityFragment {
     SourceOffTurnCreature,
     /// This land is the chosen basic land type (CR305.7).
     ChosenBasicLandType,
+    /// Add the chosen basic land type without removing existing subtypes or abilities.
+    ChosenBasicLandTypeInAddition,
     /// Add all five basic land subtypes to each controlled land in layer four.
     ControlledLandsAllBasicTypes,
     /// This controller’s nontoken artifacts are also lands.

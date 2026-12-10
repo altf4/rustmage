@@ -114,6 +114,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenTypeKeywords(..)
                             | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | StaticAbilityFragment::ChosenBasicLandType
+                            | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                             | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts

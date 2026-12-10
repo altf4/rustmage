@@ -144,12 +144,20 @@ name = "dft_rules_scenarios"
 path = "tests/suite_dft_rules_scenarios.rs"
 
 [[test]]
+name = "dmu_animation_engine"
+path = "tests/dmu_animation_engine.rs"
+
+[[test]]
 name = "dmu_astor_engine"
 path = "tests/dmu_astor_engine.rs"
 
 [[test]]
 name = "dmu_card_stats_engine"
 path = "tests/dmu_card_stats_engine.rs"
+
+[[test]]
+name = "dmu_chaotic_transformation_engine"
+path = "tests/dmu_chaotic_transformation_engine.rs"
 
 [[test]]
 name = "dmu_damage_sweep_engine"
@@ -188,12 +196,20 @@ name = "dmu_kicker_engine"
 path = "tests/dmu_kicker_engine.rs"
 
 [[test]]
+name = "dmu_land_types_engine"
+path = "tests/dmu_land_types_engine.rs"
+
+[[test]]
 name = "dmu_legendary_exile_engine"
 path = "tests/dmu_legendary_exile_engine.rs"
 
 [[test]]
 name = "dmu_legendary_mana_engine"
 path = "tests/dmu_legendary_mana_engine.rs"
+
+[[test]]
+name = "dmu_library_movement_engine"
+path = "tests/dmu_library_movement_engine.rs"
 
 [[test]]
 name = "dmu_library_piles_engine"
@@ -254,6 +270,14 @@ path = "tests/dmu_spell_cost_filters_engine.rs"
 [[test]]
 name = "dmu_target_copy_engine"
 path = "tests/dmu_target_copy_engine.rs"
+
+[[test]]
+name = "dmu_thran_portal_engine"
+path = "tests/dmu_thran_portal_engine.rs"
+
+[[test]]
+name = "dmu_token_rules_engine"
+path = "tests/dmu_token_rules_engine.rs"
 
 [[test]]
 name = "dmu_toughness_combat_engine"

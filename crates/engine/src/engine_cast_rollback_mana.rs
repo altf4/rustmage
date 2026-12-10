@@ -591,9 +591,9 @@ impl Game {
                     .card
                     .activation(ability);
                 let cost = definition.cost;
-                if self.state.players[event.actor.index()].life < i128::from(cost.life)
-                    && cost.life > 0
-                {
+                let life_cost =
+                    i128::from(cost.life) + i128::from(item.mana_activation_life_increase);
+                if life_cost != 0 && self.state.players[event.actor.index()].life < life_cost {
                     return false;
                 }
                 let source_cost = cost.tap

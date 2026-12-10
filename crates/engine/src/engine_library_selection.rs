@@ -161,6 +161,7 @@ impl Game {
             LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
             LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
             LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+            LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
             LibrarySelectionFilter::ColorCount(count) => {
                 count.matches(ability_world::CharacteristicWorld::colors(self, id))
             }

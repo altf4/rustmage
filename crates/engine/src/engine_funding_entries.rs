@@ -3417,6 +3417,7 @@ impl<'g> FundingState<'g> {
                     let step = FundingMove {
                         resource,
                         ability: Some(ability),
+                        mana_activation_life_increase: a.item.mana_activation_life_increase,
                         grantor: a.item.attachment_trigger.as_ref().and_then(|grant| {
                             grant
                                 .granting_card

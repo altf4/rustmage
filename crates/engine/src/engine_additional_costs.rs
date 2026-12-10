@@ -1653,6 +1653,7 @@ impl Game {
             | EffectChoiceKind::AttemptTransformPermanent(_)
             | EffectChoiceKind::ReturnCombatDamageContributor
             | EffectChoiceKind::OrderTransformations(_)
+            | EffectChoiceKind::OrderExiledTypeReplacements
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)

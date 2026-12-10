@@ -1,11 +1,15 @@
 //! Exact exile results and APNAP private hand selections with simultaneous entry.
 use super::*;
+use crate::cards::SearchFilter;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum HandDeploymentMode {
     CreaturesEach,
     ControllerCreatures,
-    ControllerPermanents,
+    ControllerPermanents {
+        maximum: Option<u16>,
+        filter: SearchFilter,
+    },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,11 +31,21 @@ impl HandDeployment {
     fn player_count(&self) -> usize {
         match self.mode {
             HandDeploymentMode::CreaturesEach => 2,
-            HandDeploymentMode::ControllerCreatures | HandDeploymentMode::ControllerPermanents => 1,
+            HandDeploymentMode::ControllerCreatures
+            | HandDeploymentMode::ControllerPermanents { .. } => 1,
         }
     }
     fn actor(&self) -> Option<Player> {
         (self.next < self.player_count()).then(|| self.players[self.next])
+    }
+    fn can_select(&self, player: Player) -> bool {
+        match self.mode {
+            HandDeploymentMode::ControllerPermanents {
+                maximum: Some(maximum),
+                ..
+            } => self.selected[player.index()].len() < usize::from(maximum),
+            _ => true,
+        }
     }
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
@@ -123,8 +137,16 @@ impl Game {
         self.start_hand_deployment_mode(item.controller, HandDeploymentMode::ControllerCreatures);
     }
 
-    pub(super) fn start_controller_hand_permanent_deployment(&mut self, item: &SpellView) {
-        self.start_hand_deployment_mode(item.controller, HandDeploymentMode::ControllerPermanents);
+    pub(super) fn start_controller_hand_permanent_deployment(
+        &mut self,
+        item: &SpellView,
+        maximum: Option<u16>,
+        filter: SearchFilter,
+    ) {
+        self.start_hand_deployment_mode(
+            item.controller,
+            HandDeploymentMode::ControllerPermanents { maximum, filter },
+        );
     }
     fn start_hand_deployment_mode(&mut self, player: Player, mode: HandDeploymentMode) {
         self.state.linked_choices.get_or_insert_default().deployment =
@@ -154,14 +176,16 @@ impl Game {
                 HandDeploymentMode::CreaturesEach | HandDeploymentMode::ControllerCreatures => {
                     o.card.is_creature()
                 }
-                HandDeploymentMode::ControllerPermanents => PermanentType::ALL
-                    .into_iter()
-                    .any(|kind| o.card.kind_mask() & kind.mask() != 0),
+                HandDeploymentMode::ControllerPermanents { filter, .. } => {
+                    o.card.kind_mask() & crate::cards::PERMANENT_KINDS != 0
+                        && self.card_search_filter_matches(filter, player, object.card)
+                }
             }
     }
     fn deployment_candidate(&self, player: Player, object: ObjectRef) -> bool {
         let deployment = self.hand_deployment().unwrap();
-        self.deployment_object_eligible(player, object, deployment.mode)
+        deployment.can_select(player)
+            && self.deployment_object_eligible(player, object, deployment.mode)
             && !deployment.selected[player.index()].contains(&object)
     }
     pub(super) fn visit_hand_deployment(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
@@ -198,7 +222,7 @@ impl Game {
                 HandDeploymentMode::CreaturesEach | HandDeploymentMode::ControllerCreatures => {
                     HandChoiceKind::DeployCreatures
                 }
-                HandDeploymentMode::ControllerPermanents => HandChoiceKind::DeployPermanents,
+                HandDeploymentMode::ControllerPermanents { .. } => HandChoiceKind::DeployPermanents,
             },
             inspected_cards: None,
             actor,
@@ -230,7 +254,9 @@ impl Game {
         let player = d.players[d.next];
         if let Some(object) = object {
             d.selected[player.index()].push(object);
-            return;
+            if d.can_select(player) {
+                return;
+            }
         }
         d.counts[player.index()] = Some(d.selected[player.index()].len());
         d.next += 1;

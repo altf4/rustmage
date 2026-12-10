@@ -1475,6 +1475,7 @@ pub enum LibrarySelectionFilter {
     Kinds(u16),
     ExcludingKinds(u16),
     Subtype(&'static str),
+    NonSubtype(&'static str),
     ColorCount(ColorCount),
     AnyOf(&'static [LibrarySelectionFilter]),
     AllOf(&'static [LibrarySelectionFilter]),
@@ -1827,6 +1828,7 @@ pub enum EffectChoiceKind {
     TransformPermanent(TransformationFilter),
     AttemptTransformPermanent(TransformationFilter),
     OrderTransformations(TransformationFilter),
+    OrderExiledTypeReplacements,
     HandCreatures {
         maximum: u16,
     },
@@ -4264,6 +4266,8 @@ pub enum Instruction {
     },
     /// Exile the exact permanent, remembering a 1/1 white flying Spirit copy if it was not an Aura.
     ExileTargetRememberSpiritCopy,
+    /// Create a copy of the creature's frozen pre-departure recipe, with these exceptions.
+    CopyCreatureFromDeathEvent(&'static CopyExceptions),
     /// Optionally pay both life and exile of the exact death arrival, then copy its battlefield recipe.
     MayPayLifeExileDeathAndCopy {
         life: u16,
@@ -5171,6 +5175,7 @@ pub enum Instruction {
     ExileAllCreaturesRemember,
     /// Remember the exact physical cards actually exiled by this target group.
     ExileTargetsRemember,
+    ExileTargetsReplaceWithSharedTypes,
     IfTargetHasUnearth {
         skip: usize,
     },
@@ -5182,6 +5187,12 @@ pub enum Instruction {
     /// Privately choose any number of the resolving controller's hand permanents,
     /// then put the exact chosen cards onto the battlefield simultaneously.
     DeployHandPermanents,
+    /// Privately choose up to a fixed number of matching hand permanents and
+    /// put them onto the battlefield as one batch.
+    DeployFilteredHandPermanents {
+        maximum: u16,
+        filter: SearchFilter,
+    },
     /// Privately choose up to one qualifying creature card in your hand or
     /// graveyard and put it onto the battlefield with the given counter.
     MayDeployFromHandOrGraveyard {
@@ -5615,6 +5626,8 @@ pub enum Instruction {
         kind: crate::engine::SelfGrantedAbilityKind,
     },
     AnimateTargets(AnimationSpec),
+    /// Permanently add creature and set its base stats to its live mana value.
+    AnimateTargetsWithManaValueBase,
     /// Sample the source's signed power and toughness (or LKI) as the animation's base.
     AnimateTargetsWithSourceStats(AnimationSpec),
     /// Add the creature type and set base stats while the exact source remains.
@@ -6179,6 +6192,9 @@ pub enum Instruction {
     )]
     /// Give the currently controlled lands all five basic land types until cleanup.
     GrantAllBasicLandTypesUntilCleanup,
+    /// Choose a basic land type as this resolves and replace the target land's
+    /// land types and rules-text abilities through cleanup (CR 305.7).
+    SetTargetBasicLandTypeUntilCleanup,
     AddBasicLandType {
         subject: Subject,
         kind: BasicLandType,
@@ -8025,6 +8041,8 @@ pub enum ReplacementSpec {
     ReplaceTokens(Card),
     ReplaceArtifactTokens(Card),
     AddArtifactToken(Card),
+    /// Add one token when at least one creature token would be created in this event.
+    AddCreatureToken(Card),
 }
 
 impl ReplacementSpec {
@@ -9585,6 +9603,8 @@ pub enum TriggerCondition {
     SelfOrOtherControlledNontokenSubtypeDies(&'static str),
     /// A creature controlled by this observer was legendary immediately before it died.
     ControlledLegendaryCreatureDies,
+    /// Another controlled creature was legendary immediately before it died.
+    OtherControlledLegendaryCreatureDies,
     OtherCreatureCountersAdded {
         kind: CounterKind,
         excluded_subtype: &'static str,

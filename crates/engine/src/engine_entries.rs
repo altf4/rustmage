@@ -177,6 +177,7 @@ enum EntryCompletion {
     Cleanup(Box<EntryCleanupPacket>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
+    ExiledTypeReplacements,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -713,6 +714,16 @@ impl Game {
     }
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
+    }
+    pub(super) fn stage_exile_for_type_replacements(&mut self, moves: Vec<EntryMove>) {
+        self.stage_entries_inner(
+            moves,
+            None,
+            None,
+            None,
+            None,
+            Some(EntryCompletion::ExiledTypeReplacements),
+        );
     }
     pub(super) fn stage_entries_remembering_moves(
         &mut self,
@@ -1870,6 +1881,22 @@ impl Game {
             self.capture_search_result_entry(&events);
         }
         self.capture_returned_explorer(&events);
+        if matches!(
+            batch.completion,
+            Some(EntryCompletion::ExiledTypeReplacements)
+        ) {
+            self.remember_exiled_type_receipts(
+                events
+                    .iter()
+                    .filter(|event| event.moved && event.destination == Zone::Exile)
+                    .map(|event| exiled_type_replacements::ExileReceipt {
+                        exiled: event.after,
+                        controller: event.before.controller,
+                        kinds: event.before.kinds,
+                    })
+                    .collect(),
+            );
+        }
         if let Some(EntryCompletion::RememberMovesTo(destination)) = batch.completion {
             let count = events
                 .iter()

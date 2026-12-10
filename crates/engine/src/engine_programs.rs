@@ -1,8 +1,8 @@
 //! Typed immutable programs and owned, snapshot-safe execution continuations.
 use super::*;
 use crate::cards::{
-    CastFilter, CastTarget, CreatureCastQualifier, StaticAbilityFragment, TriggerLimit,
-    TurnCallbackEvent,
+    CastFilter, CastTarget, CreatureCastQualifier, SearchFilter, StaticAbilityFragment,
+    TriggerLimit, TurnCallbackEvent,
 };
 
 /// Effective characteristics of the committed spell face at the cast event.
@@ -85,6 +85,7 @@ pub(super) struct Resolution {
     /// Captured facts used only by programs that read targets, damage or revealed cards.
     pub facts: Option<Box<ResolutionFacts>>,
     pub exile_continuation: Option<Box<return_links::ExileContinuation>>,
+    pub exiled_type_replacements: Option<Box<exiled_type_replacements::Replacements>>,
     /// A count owned by the current repeating instruction until it advances.
     pub repeated_instruction_remaining: Option<u32>,
     pub connive: Option<Box<super::connive::ConniveSequence>>,
@@ -1040,10 +1041,13 @@ impl Game {
                                     || source.reference != event.before.reference)
                                 && subtypes.iter().any(|subtype| event.before.has_subtype(subtype))
                         }
-                        TriggerCondition::ControlledLegendaryCreatureDies => {
+                        condition @ (TriggerCondition::ControlledLegendaryCreatureDies
+                        | TriggerCondition::OtherControlledLegendaryCreatureDies) => {
                             source.controller == event.before.controller
                                 && event.before.is_creature()
                                 && event.before.is_legendary()
+                                && (condition == TriggerCondition::ControlledLegendaryCreatureDies
+                                    || source.reference != event.before.reference)
                         }
                         TriggerCondition::ControlledPermanentWithSubtypeDies(subtype) => {
                             source.controller == event.before.controller
@@ -1423,6 +1427,7 @@ impl Game {
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
                     | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
+                    | TriggerCondition::OtherControlledLegendaryCreatureDies
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
                     | TriggerCondition::CreatureDiesWithMaximumStat { .. }
@@ -1806,27 +1811,34 @@ impl Game {
                 false,
             )));
         }
-        if event.before.zone == Zone::Battlefield
-            && event.destination == Zone::Graveyard
-            && (matches!(
-                ability.targets,
-                TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::OtherThanEventObject { .. },
-                    ..
-                })
-            ) || ability.program.iter().any(|instruction| {
+        let death = event.before.zone == Zone::Battlefield && event.destination == Zone::Graveyard;
+        let copies_death = death
+            && ability.program.iter().any(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::ExileEventGraveyardCard
-                        | Instruction::ExileEventGraveyardCardLinked
-                        | Instruction::MayPayLifeExileDeathAndCopy { .. }
+                    Instruction::MayPayLifeExileDeathAndCopy { .. }
+                        | Instruction::CopyCreatureFromDeathEvent(_)
                 )
-            }))
+            });
+        if death
+            && (copies_death
+                || matches!(
+                    ability.targets,
+                    TargetPlan::Single(TargetSpec {
+                        rule: TargetRule::OtherThanEventObject { .. },
+                        ..
+                    })
+                )
+                || ability.program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::ExileEventGraveyardCard
+                            | Instruction::ExileEventGraveyardCardLinked
+                    )
+                }))
         {
             let companion = event.objects_after().find(|&object| object != event.after);
-            let facts = if ability.program.iter().any(|instruction| {
-                matches!(instruction, Instruction::MayPayLifeExileDeathAndCopy { .. })
-            }) {
+            let facts = if copies_death {
                 EventObjectFacts::DeathCopy(Box::new(event_objects::DeathCopyFacts {
                     recipe: event
                         .before
@@ -2139,6 +2151,7 @@ impl Game {
             life_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
+            mana_activation_life_increase: 0,
             loyalty_counters_paid: 0,
             exiled_symbol_cards: None,
             craft_materials: None,
@@ -4764,6 +4777,7 @@ impl Game {
             sacrificed_power: None,
             sacrificed_mana_value: None,
             exile_continuation: None,
+            exiled_type_replacements: None,
             repeated_instruction_remaining: None,
             explore: None,
             manifest_sequence: None,
@@ -5071,6 +5085,15 @@ impl Game {
             {
                 return;
             }
+            if self.advance_exiled_type_replacements() {
+                if self.advance_entries_with_resume(false)
+                    || self.state.replacements.is_some()
+                    || self.state.resolving.as_ref().unwrap().choice.is_some()
+                {
+                    return;
+                }
+                continue;
+            }
             if self.finish_revealed_library_batch() {
                 continue;
             }
@@ -5222,6 +5245,7 @@ impl Game {
                     | Instruction::ReturnGraveyardTargetsAnimated { .. }
                     | Instruction::ExileAllTargetsLinkedToSource
                     | Instruction::ExileAllTargets
+                    | Instruction::ExileTargetsReplaceWithSharedTypes
                     // These aggregate operations consume every independently
                     // revalidated target role, regardless of SelectGroup.
                     | Instruction::MayIfTargetGroupsPresent { .. }
@@ -8896,6 +8920,9 @@ impl Game {
                     }
                 }
                 Instruction::ExileAllCreaturesRemember => self.exile_all_creatures_remember(),
+                Instruction::ExileTargetsReplaceWithSharedTypes => {
+                    self.start_exiled_type_replacements(&item);
+                }
                 Instruction::ExileTargetsRemember => {
                     let ids = item
                         .targets
@@ -8929,8 +8956,18 @@ impl Game {
                     }
                 }
                 Instruction::DeployHandPermanents => {
-                    self.start_controller_hand_permanent_deployment(&item);
+                    self.start_controller_hand_permanent_deployment(&item, None, SearchFilter::Any);
                     return;
+                }
+                Instruction::DeployFilteredHandPermanents { maximum, filter } => {
+                    if maximum != 0 {
+                        self.start_controller_hand_permanent_deployment(
+                            &item,
+                            Some(maximum),
+                            filter,
+                        );
+                        return;
+                    }
                 }
                 Instruction::DeployControllerHandCreatures => {
                     self.start_controller_hand_creature_deployment(&item);
@@ -10334,6 +10371,9 @@ impl Game {
                 Instruction::ExileTargetRememberSpiritCopy => {
                     self.exile_target_remember_spirit_copy(&item);
                 }
+                Instruction::CopyCreatureFromDeathEvent(exceptions) => {
+                    self.copy_creature_from_death_event(&item, *exceptions);
+                }
                 Instruction::MayPayLifeExileDeathAndCopy { life, .. } => {
                     if self.can_exile_death_copy_cards(&item)
                         && self.start_optional_resolution_life(item.controller, i128::from(life), 0)
@@ -11190,6 +11230,17 @@ impl Game {
                     &item,
                     spec,
                     characteristic_layers::AnimationTypeMode::AddCreature,
+                ),
+                Instruction::AnimateTargetsWithManaValueBase => self.change_targets_form(
+                    &item,
+                    crate::cards::AnimationSpec {
+                        artifact: false,
+                        creature_types: crate::cards::AnimationCreatureTypes::Unchanged,
+                        base: None,
+                        keywords: Keywords::NONE,
+                        duration: crate::cards::AnimationDuration::Permanent,
+                    },
+                    characteristic_layers::AnimationTypeMode::AddCreatureWithManaValueBase,
                 ),
                 Instruction::AnimateTargetsWhileSourceRemains { artifact, base } => {
                     self.animate_targets_while_source_remains(&item, artifact, base)
@@ -14485,6 +14536,12 @@ impl Game {
                 }
                 Instruction::GrantAllCreatureTypes(subject) => {
                     self.grant_all_creature_types(&item, subject)
+                }
+                Instruction::SetTargetBasicLandTypeUntilCleanup => {
+                    self.state.pending = Pending::ResolutionBasicLandType {
+                        player: item.controller,
+                    };
+                    return;
                 }
                 Instruction::GrantAllBasicLandTypesUntilCleanup => {
                     self.grant_all_basic_land_types_until_cleanup(&item);
