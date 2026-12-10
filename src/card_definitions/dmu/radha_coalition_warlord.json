@@ -1,0 +1,74 @@
+{
+  "name": "Radha, Coalition Warlord",
+  "catalogue_id": 7178,
+  "oracle_id": "fbf0bde7-cb13-402b-b3ab-81c787ce4827",
+  "facts_sha256": "d1b665e099cb537393b45bc451938f4582e19a189a1a487bdc3845df4fbd8571",
+  "physical_metadata_sha256": "ee0f48491ba43c8250b680a720e111bfdf46c60760068f582ba57e9f1e30190f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RadhaCoalitionWarlord.java",
+  "java_sha256": "9b07a6a25c80654f5d11e375f89a330b2641ea26b4a60d6361d638afbd7c1643",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTappedSourceTriggeredAbility.java",
+      "sha256": "8a11b9ab0cb2d8e82af1f0bea26253e728f0a8f2c8d2e7847d99db88aa97519c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/DomainValue.java",
+      "sha256": "672ff499a53807d016efec0d4b80c68aaa913f3b9388013fd170ff98e46c0d5d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/DomainHint.java",
+      "sha256": "1cf0b2b769e1f4e67189ace7067d5846b00c8228aeb7f37155570065b1f26f9e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2cec235e-7ce0-4947-b221-a555b2c865bd",
+    "set": "dmu",
+    "collector_number": "211",
+    "uri": "https://scryfall.com/card/dmu/211/radha-coalition-warlord?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2cec235e-7ce0-4947-b221-a555b2c865bd",
+    "type_line": "Legendary Creature — Elf Warrior",
+    "response_sha256": "d4f0f9a7d720a44eb50411785790be588b632e794af1c8606d550bdbedd2f3eb"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "name": "Hexbane Tortoise",
+  "catalogue_id": 7136,
+  "oracle_id": "f3b4097f-b84f-4645-81f1-018366e40eeb",
+  "facts_sha256": "bac5df55bfb23099cf6837c3ace33b8b53d948c69eff8b8b5bd6d9fc186e69aa",
+  "physical_metadata_sha256": "841dc39f36d6650fc7d13db30fd7abc956f4646c3ae0cb551432f8c555b74688",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HexbaneTortoise.java",
+  "java_sha256": "c85d7f8b894a1d3029bc3a92a4f84f3d23f2b1e37f1a8e6c177cd765d634bbb5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnlistAbility.java",
+      "sha256": "5ef9cf6533487c74a1e229ae2fcbe2ae3c6c9b90b0605df836a68b4121e6144f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/WardAbility.java",
+      "sha256": "0faa4983a1bca62b83046bb50132641059988b79ddac19b918a72fd46312d09c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "acd5a635-bcf5-4a05-b00b-bf40322823fe",
+    "set": "dmu",
+    "collector_number": "166",
+    "uri": "https://scryfall.com/card/dmu/166/hexbane-tortoise?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/acd5a635-bcf5-4a05-b00b-bf40322823fe",
+    "type_line": "Creature — Turtle",
+    "response_sha256": "7327951fd51284c90c26d87a6c3fccd0227408782c616e5228ae941a077f2a18"
+  }
+}

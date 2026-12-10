@@ -1,0 +1,54 @@
+{
+  "name": "Join Forces",
+  "catalogue_id": 7004,
+  "oracle_id": "6f8bf849-890e-4fc7-981f-37ff4b4fb844",
+  "facts_sha256": "79c79db31ad4e3486bd0e35cfad5ddd0a5f03e2c6b748b4c71092db4a2d7eb1e",
+  "physical_metadata_sha256": "de8302f9901fdb18122f182d3e9c0e9a455427501ab320abfb3d6a002d94826c",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/j/JoinForces.java",
+  "java_sha256": "1fd69d1507fff445ec3ee5376f71cd40d24ba95a2db95bff69ee34f3e72a945f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapTargetEffect.java",
+      "sha256": "69bec57593db2620ef750768e381badf6843aefaf7584c796037dcdf87f1b973"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "e4dce5e7-c864-4239-bab7-af6a3adcb731",
+    "set": "dmu",
+    "collector_number": "21",
+    "uri": "https://scryfall.com/card/dmu/21/join-forces?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e4dce5e7-c864-4239-bab7-af6a3adcb731",
+    "type_line": "Instant",
+    "response_sha256": "7327951fd51284c90c26d87a6c3fccd0227408782c616e5228ae941a077f2a18"
+  }
+}

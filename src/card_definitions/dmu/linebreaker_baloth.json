@@ -1,0 +1,59 @@
+{
+  "name": "Linebreaker Baloth",
+  "catalogue_id": 7138,
+  "oracle_id": "c3b395b3-fea0-41d9-a3f2-6c90f89d8bdb",
+  "facts_sha256": "093b51cbe47ae0192eab782d7ebf66148540fa581b24d6113c75ca209f47c9ff",
+  "physical_metadata_sha256": "4bd6878544a1148066e30ceb4f1fe58ae9339c827ce16a51087d26928b4059a1",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LinebreakerBaloth.java",
+  "java_sha256": "e89992e7c93c148c4862b34e8a6af442a59ea08a1d865ae783e1ae920f975f18",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DauntAbility.java",
+      "sha256": "c993aad0af01a2479b23a8752136b1fda361fc28da3e1b921be9d6d945906a02"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EnlistAbility.java",
+      "sha256": "5ef9cf6533487c74a1e229ae2fcbe2ae3c6c9b90b0605df836a68b4121e6144f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "15cc59c7-6478-4f84-898a-7e0fed10f004",
+    "set": "dmu",
+    "collector_number": "168",
+    "uri": "https://scryfall.com/card/dmu/168/linebreaker-baloth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/15cc59c7-6478-4f84-898a-7e0fed10f004",
+    "type_line": "Creature — Beast",
+    "response_sha256": "7327951fd51284c90c26d87a6c3fccd0227408782c616e5228ae941a077f2a18"
+  }
+}

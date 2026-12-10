@@ -1,0 +1,49 @@
+{
+  "name": "Shivan Reef",
+  "catalogue_id": 7221,
+  "oracle_id": "0fe16212-66c3-4e45-a641-7391e9b2e304",
+  "facts_sha256": "478d7bcaeb0f2aa79fb614c2bfa220f177d5b528028cdff869c33349975518ce",
+  "physical_metadata_sha256": "2b3d512f666f8ea462a1e2eb6f1ef28aa641eddb178acae47326ece40962f5d2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShivanReef.java",
+  "java_sha256": "dfa58e56b9341b8f3a7bf3979ea8c184e80fa1eaa54b064667e407b59c3c1f63",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageControllerEffect.java",
+      "sha256": "069383d3272a14cdd7359dc6071c52621fa1dd8dedfba385a1f3d6601c2c3ab9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a338107b-0960-4496-a9a5-f7b672e7c043",
+    "set": "dmu",
+    "collector_number": "255",
+    "uri": "https://scryfall.com/card/dmu/255/shivan-reef?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a338107b-0960-4496-a9a5-f7b672e7c043",
+    "type_line": "Land",
+    "response_sha256": "d4f0f9a7d720a44eb50411785790be588b632e794af1c8606d550bdbedd2f3eb"
+  }
+}

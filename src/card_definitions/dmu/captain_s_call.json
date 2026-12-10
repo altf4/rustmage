@@ -1,0 +1,49 @@
+{
+  "name": "Captain's Call",
+  "catalogue_id": 6992,
+  "oracle_id": "46418fe4-065c-4dfa-b796-eee02c14f351",
+  "facts_sha256": "35da4f2cf0154416a1cea3701f59f4cc794bf40adfa0870a32e4d1c362383a72",
+  "physical_metadata_sha256": "97e4e239efc3cd45901d96701aa0dc71e9efd656aa3399f46bae681e2619228a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CaptainsCall.java",
+  "java_sha256": "8c6000819af941148c62fbc3b7a0f4062e07e75e0ddedad601f5cfa05bc4b862",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SoldierToken.java",
+      "sha256": "7c859e450b096f19105ca3418abdce2a01555a2d61e0c545e2c04fb162cb891c"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "0c7ed7e0-0e80-44d3-a7af-b4c321239df8",
+    "set": "dmu",
+    "collector_number": "9",
+    "uri": "https://scryfall.com/card/dmu/9/captains-call?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0c7ed7e0-0e80-44d3-a7af-b4c321239df8",
+    "type_line": "Sorcery",
+    "response_sha256": "7327951fd51284c90c26d87a6c3fccd0227408782c616e5228ae941a077f2a18"
+  }
+}

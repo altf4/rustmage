@@ -1,0 +1,49 @@
+{
+  "name": "Sulfurous Springs",
+  "catalogue_id": 7222,
+  "oracle_id": "f5c38c01-4a40-469f-91a0-7479daf4e8e7",
+  "facts_sha256": "4816f86c02ae67912be67b10bf4ccc04e0bfebd4463ac52d9026b628fa3e0843",
+  "physical_metadata_sha256": "3d89f30a390a7e935431f62373b15a5fbd7ee055c965f383d42ec5345c2b320c",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SulfurousSprings.java",
+  "java_sha256": "66c077963c6d6302891b6495e6632f7f87ff8f6b5b547653a69d9bf55ca80cde",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageControllerEffect.java",
+      "sha256": "069383d3272a14cdd7359dc6071c52621fa1dd8dedfba385a1f3d6601c2c3ab9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "dfd5450a-6490-417f-9aea-b6fca6f380d7",
+    "set": "dmu",
+    "collector_number": "256",
+    "uri": "https://scryfall.com/card/dmu/256/sulfurous-springs?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dfd5450a-6490-417f-9aea-b6fca6f380d7",
+    "type_line": "Land",
+    "response_sha256": "d4f0f9a7d720a44eb50411785790be588b632e794af1c8606d550bdbedd2f3eb"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Flowstone Infusion",
+  "catalogue_id": 7098,
+  "oracle_id": "6c75b92a-4fc1-4f26-95be-1b92f462c111",
+  "facts_sha256": "cedbf8f781b91523b1346fcd885b10e3f7af5d80bb7325ee2489505bc6bb6a48",
+  "physical_metadata_sha256": "87bcec16244e8c88767dee46d82d6248a4cf67adfa2e6baf6acb8700d6b7a0ea",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FlowstoneInfusion.java",
+  "java_sha256": "3f928c5a50fda0e78bf98e5cc2ba1452c98f010e976f08986b3ed3e5f214fb0e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b57c3674-9a31-4418-b306-e6b0a2514d8f",
+    "set": "dmu",
+    "collector_number": "124",
+    "uri": "https://scryfall.com/card/dmu/124/flowstone-infusion?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b57c3674-9a31-4418-b306-e6b0a2514d8f",
+    "type_line": "Instant",
+    "response_sha256": "7327951fd51284c90c26d87a6c3fccd0227408782c616e5228ae941a077f2a18"
+  }
+}

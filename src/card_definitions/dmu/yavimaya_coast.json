@@ -1,0 +1,49 @@
+{
+  "name": "Yavimaya Coast",
+  "catalogue_id": 7227,
+  "oracle_id": "40b36bc6-c185-4bda-99e7-0118953c2c97",
+  "facts_sha256": "fdcc39296ebab9ced7378ee81be5d613a23e8fbfffb1071f13719a55130c9ac6",
+  "physical_metadata_sha256": "7b4476854f9b5a778e1b9147ed5d2ee7e283d62497fd4e40a4b8cd32fc9d29c5",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/y/YavimayaCoast.java",
+  "java_sha256": "2f6a8aba94246823a6f4a2d1cd1e0ee7420ecc53c20f1371b5eaab713af21933",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageControllerEffect.java",
+      "sha256": "069383d3272a14cdd7359dc6071c52621fa1dd8dedfba385a1f3d6601c2c3ab9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "0ed6c8b0-f154-4678-89d0-9869864ead8d",
+    "set": "dmu",
+    "collector_number": "261",
+    "uri": "https://scryfall.com/card/dmu/261/yavimaya-coast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0ed6c8b0-f154-4678-89d0-9869864ead8d",
+    "type_line": "Land",
+    "response_sha256": "d4f0f9a7d720a44eb50411785790be588b632e794af1c8606d550bdbedd2f3eb"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@token/dmu-ornithopter",
+  "catalogue_id": 6980,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "be1df868ffa7d8e3756a34506f05d1575b51c4d0913081b44f1909e6e0e1acca",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/OrnithopterToken.java",
+  "java_sha256": "ad3c5f0c272ee4173d957fd8d6f32c6df2dcd546a9e51b37509e368264908519",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a63d3174-75af-4dfa-b2f9-c4330c755af1",
+    "set": "tdmu",
+    "collector_number": "22",
+    "uri": "https://scryfall.com/card/tdmu/22/ornithopter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a63d3174-75af-4dfa-b2f9-c4330c755af1",
+    "type_line": "Token Artifact Creature — Thopter"
+  }
+}
