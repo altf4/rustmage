@@ -188,6 +188,18 @@ impl Game {
             })
             .then_some(event.object)
     }
+    pub(super) fn grant_cast_spell_trigger(&mut self, item: &SpellView, ability: u16) {
+        let (Some(recipient), Some(grantor)) = (self.live_cast_spell(item), item.source) else {
+            return;
+        };
+        self.grant_trigger_to_entering_object(
+            recipient,
+            grantor.object,
+            item.trigger_definition(),
+            item.controller,
+            ability,
+        );
+    }
     pub(super) fn item_cast_payment(&self, item: &SpellView) -> Mana {
         item.cast_event
             .as_ref()

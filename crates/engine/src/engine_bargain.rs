@@ -87,6 +87,7 @@ impl Game {
         let changes_targets = source.card.bargain_targets().is_some();
         if changes_targets
             || a.source_mana_alternative().is_some()
+            || self.item_has_defiler_offer(&a.item)
             || a.has_ordered_origin_payment()
             || a.has_ordered_life_cost()
             || self.cast_requires_target_payment(a.item.controller, source.card)

@@ -202,7 +202,20 @@ impl Game {
             return Vec::new();
         };
         let minimum = u64::from(minimum);
-        let end = self.scalar_x_end(card);
+        let mut end = self.scalar_x_end(card);
+        if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
+            end = end.min(u64::from(maximum) + 1);
+        }
+        if symbols != 0
+            && let Some(maximum) = current
+                .and_then(|a| a.limited_cast_permission.as_deref().copied())
+                .and_then(LimitedCastPermission::maximum_mana_value)
+        {
+            let Some(remaining) = maximum.checked_sub(card.fixed_mana_value()) else {
+                return Vec::new();
+            };
+            end = end.min((remaining / symbols).saturating_add(1));
+        }
         if minimum >= end {
             return Vec::new();
         }
@@ -418,7 +431,7 @@ impl Game {
                 });
             }
             let mut lo = 0u64;
-            let payment = self.reflexive_mana_payment()?;
+            let payment = self.variable_resolution_mana_payment()?;
             let mut hi = u64::from(payment.maximum.unwrap_or(u32::MAX)) + 1;
             while lo + 1 < hi {
                 let mid = lo + (hi - lo) / 2;
@@ -485,6 +498,10 @@ impl Game {
     }
     pub(super) fn item_amount(&self, value: AmountValue, item: &SpellView) -> u128 {
         match value {
+            AmountValue::KickerCount => u128::from(item.cast.as_ref().map_or_else(
+                || item.entry_kicker_count.map_or(0, std::num::NonZeroU8::get),
+                CastInfo::kicker_count,
+            )),
             AmountValue::PaidAdditionalCostSelectionCount => item
                 .paid_additional_cost
                 .as_ref()
@@ -556,7 +573,8 @@ impl Game {
                     })
                     .unwrap_or(0)
             }
-            AmountValue::TargetPermanentManaValue(group) => item
+            AmountValue::TargetPermanentManaValue(group)
+            | AmountValue::TargetCardManaValue(group) => item
                 .targets
                 .iter()
                 .find_map(|&bound| {
@@ -564,7 +582,8 @@ impl Game {
                         return None;
                     };
                     (bound.group == group
-                        && self.on_battlefield(id)
+                        && (!matches!(value, AmountValue::TargetPermanentManaValue(_))
+                            || self.on_battlefield(id))
                         && self.same_target_object(bound))
                     .then(|| u128::from(self.object_mana_value(id)))
                 })
@@ -921,6 +940,15 @@ impl Game {
             AmountValue::ReflexiveTargetLimit => {
                 u128::from(item.reflexive_target_limit.unwrap_or(0))
             }
+            AmountValue::ResolutionManaPaid => u128::from(
+                self.state
+                    .resolving
+                    .as_ref()
+                    .filter(|resolution| resolution.item.id == item.id)
+                    .and_then(|resolution| resolution.facts.as_deref())
+                    .and_then(|facts| facts.resolution_x)
+                    .unwrap_or(0),
+            ),
             AmountValue::ChosenX => u128::from(
                 item.paid_additional_cost
                     .as_ref()

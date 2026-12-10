@@ -1,0 +1,43 @@
+{
+  "name": "@token/dmu-phyrexian",
+  "catalogue_id": 6977,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "982134f97151b81e5f8af11b7cee9c2ae60287b01dfed31a7e134790b91a82aa",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/PhyrexianToken.java",
+  "java_sha256": "b789f309f5ef3efd25f10ef0ce18ae07f8b2e77ce9d35f04e2d35e328874bd74",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "ba2a7b17-a65a-4c37-bc2b-8be5ff8ce692",
+    "set": "tdmu",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/tdmu/8/phyrexian?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ba2a7b17-a65a-4c37-bc2b-8be5ff8ce692",
+    "type_line": "Token Creature — Phyrexian"
+  }
+}

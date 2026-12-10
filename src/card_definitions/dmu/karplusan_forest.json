@@ -1,0 +1,49 @@
+{
+  "name": "Karplusan Forest",
+  "catalogue_id": 7216,
+  "oracle_id": "bd912666-f37f-4767-af6f-9e6d0fcccacf",
+  "facts_sha256": "98228559248bfaa0498aa6532086333edb8a7adc31eb49619e92505f545fdfcb",
+  "physical_metadata_sha256": "4b6284e6c8c2f893cdd5b58294c41d10475f79b62035d268d48ac14b1351a8ea",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KarplusanForest.java",
+  "java_sha256": "825bb686ed52593792bb7c58ff44b08aa8992cb7401766291ca7437745b0b985",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageControllerEffect.java",
+      "sha256": "069383d3272a14cdd7359dc6071c52621fa1dd8dedfba385a1f3d6601c2c3ab9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b89b2c79-e3d3-4ef9-bfc8-f9c090975011",
+    "set": "dmu",
+    "collector_number": "250",
+    "uri": "https://scryfall.com/card/dmu/250/karplusan-forest?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b89b2c79-e3d3-4ef9-bfc8-f9c090975011",
+    "type_line": "Land",
+    "response_sha256": "d4f0f9a7d720a44eb50411785790be588b632e794af1c8606d550bdbedd2f3eb"
+  }
+}

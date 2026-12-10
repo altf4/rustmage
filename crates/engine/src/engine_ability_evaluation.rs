@@ -424,8 +424,12 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             });
         }
         StaticAbilityFragment::AttachmentTrigger(ability)
+        | StaticAbilityFragment::AttachmentConditionalTrigger { ability, .. }
         | StaticAbilityFragment::AttachmentActivation { ability, .. } => {
-            if !world.attached(source, id) {
+            if !world.attached(source, id)
+                || matches!(*fragment, StaticAbilityFragment::AttachmentConditionalTrigger { condition, .. }
+                    if world.value(condition, source.card) == 0)
+            {
                 return None;
             }
             return Some(LayerSixGrant {
@@ -434,7 +438,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 requires_toxic: false,
                 keywords: Keywords::NONE,
                 abilities: vec![match *fragment {
-                    StaticAbilityFragment::AttachmentTrigger(_) => triggered(ability),
+                    StaticAbilityFragment::AttachmentTrigger(_)
+                    | StaticAbilityFragment::AttachmentConditionalTrigger { .. } => {
+                        triggered(ability)
+                    }
                     _ => activated(ability),
                 }],
                 mana: Vec::new(),
@@ -483,8 +490,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { subtype, ability } => {
-            if !own || id == source.card || !world.subtypes(id).has(target.card, subtype) {
+        StaticAbilityFragment::ControlledSubtypeActivation { subtype, ability }
+        | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { subtype, ability } => {
+            if !own
+                || (id == source.card
+                    && matches!(
+                        fragment,
+                        StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
+                    ))
+                || !world.subtypes(id).has(target.card, subtype)
+            {
                 return None;
             }
             return Some(LayerSixGrant {
@@ -785,6 +800,12 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
+        StaticAbilityFragment::EntryChosenPermanentKeywords(keywords) => {
+            if world.entry_value(source) != Some(EntryChoiceValue::Object(world.reference(id))) {
+                return None;
+            }
+            keywords
+        }
         StaticAbilityFragment::ChosenPlaneswalkerHexproof => {
             if !world.chosen_controlled_planeswalker(source, id) {
                 return None;
@@ -846,7 +867,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
                 })
         })
@@ -868,6 +889,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
+                            | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
@@ -897,6 +919,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
+                        | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::RemoveAttachedKeywords(_) => true,
                         StaticAbilityFragment::AttachmentEntryTurnKeywords(_) => {
                             world.entered_this_turn(world.reference(id))
@@ -1143,6 +1166,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                         | StaticAbilityFragment::LinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachmentTrigger(..)
+                        | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
                         | StaticAbilityFragment::AttachmentActivation { .. }
                         | StaticAbilityFragment::AttachmentMana(..)
@@ -1160,6 +1184,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::DeathBaronLord
                         | StaticAbilityFragment::KeywordGrant(..)
                         | StaticAbilityFragment::ChosenTypeKeywords(..)
+                        | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                         | StaticAbilityFragment::ControlledPermanentKeywords { .. }
                         | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
                         | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
@@ -1176,6 +1201,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledArtifactActivation(_)
                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
                         | StaticAbilityFragment::ControlledCreatureActivation(_)
+                        | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit

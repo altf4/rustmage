@@ -148,6 +148,14 @@ impl Game {
         W: CharacteristicWorld + ?Sized,
     {
         match value {
+            StatValue::AttachedPermanentIsLegendary => i128::from(
+                world
+                    .object(source.card)
+                    .attached_to
+                    .is_some_and(|recipient| {
+                        world.attachment_link(source, recipient) && legendary(recipient.card)
+                    }),
+            ),
             StatValue::UnspentMana => {
                 i128::try_from(world.unspent_mana(owner)).unwrap_or(i128::MAX)
             }
@@ -714,6 +722,9 @@ impl Game {
             StatValue::SpellsCastThisTurn => {
                 i128::from(self.state.players[owner.index()].spells_cast_this_turn)
             }
+            StatValue::OpponentSpellsCastThisTurn => {
+                i128::from(self.state.players[owner.other().index()].spells_cast_this_turn)
+            }
             StatValue::DilemmasFacedThisTurn => {
                 i128::from(self.state.players[owner.index()].dilemmas_faced_this_turn)
             }
@@ -1095,6 +1106,21 @@ impl Game {
                 .characteristic_query()
                 .controlled_creature_power_count(owner, None, i128::from(minimum)..)
                 as u128,
+            AmountValue::ControlledCreatureKeywordCount(keyword) => {
+                let query = self.characteristic_query();
+                self.state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|&(index, object)| {
+                        let id = index as CardId;
+                        object.zone == Zone::Battlefield
+                            && object.controller == owner
+                            && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0
+                            && query.keywords(id).contains(keyword)
+                    })
+                    .count() as u128
+            }
             AmountValue::ControlledCreaturePowerAtMost { maximum, other } => {
                 self.characteristic_query().controlled_creature_power_count(
                     owner,
@@ -1202,6 +1228,7 @@ impl Game {
             | AmountValue::TargetPlayerHandSize
             | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetPermanentManaValue(_)
+            | AmountValue::TargetCardManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::TargetPlayerCreatureCount
@@ -1217,6 +1244,8 @@ impl Game {
             | AmountValue::PaidAdditionalCostCount
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX
+            | AmountValue::KickerCount
+            | AmountValue::ResolutionManaPaid
             | AmountValue::ReflexiveSubjectCount
             | AmountValue::ReflexiveTargetLimit
             | AmountValue::ManaSpentOfColor(_)

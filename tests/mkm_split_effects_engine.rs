@@ -133,7 +133,11 @@ const RETURN_WITH_DELAY: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice],
+        &[
+            Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
+                permanent_haste: false,
+            },
+        ],
     ),
     ..CardRules::EMPTY
 };

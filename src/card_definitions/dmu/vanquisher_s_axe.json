@@ -1,0 +1,59 @@
+{
+  "name": "Vanquisher's Axe",
+  "catalogue_id": 7207,
+  "oracle_id": "fbdd3ba9-d799-476b-87bc-a689d8e3cff9",
+  "facts_sha256": "31ed52fe2e5c2e3674b0113da9c8d4e50ce729649859b7163526dc65e939c422",
+  "physical_metadata_sha256": "f7a7b05a33bf67c55288c2bc0cf0857a067fd762e2253a032a794109029b8897",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VanquishersAxe.java",
+  "java_sha256": "ce105633f1332d2926e2a24d11d4065d94b919945d226acd39595bd7106ba942",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostEquippedEffect.java",
+      "sha256": "20c07e3a993cdfc71d3734aeffe2b4f3e1f96d05f72a09aef27511bbcc19a74b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EquipAbility.java",
+      "sha256": "2110082abdb67e85629505ea5379fbf4205caf8df551d0cdf953a876e9eb051d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "aef37244-deb9-464e-ab8c-4308369ae09b",
+    "set": "dmu",
+    "collector_number": "240",
+    "uri": "https://scryfall.com/card/dmu/240/vanquishers-axe?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/aef37244-deb9-464e-ab8c-4308369ae09b",
+    "type_line": "Artifact — Equipment",
+    "response_sha256": "d4f0f9a7d720a44eb50411785790be588b632e794af1c8606d550bdbedd2f3eb"
+  }
+}

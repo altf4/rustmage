@@ -287,6 +287,7 @@ impl Game {
             | Action::AnnounceGrantedWarp { card, .. }
             | Action::AnnounceDisguise { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
+            | Action::AnnounceSourceGraveyardDisguise { card, .. }
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }
@@ -450,6 +451,7 @@ impl Game {
                 });
         if (!casting
             && self.state.combat_payment.is_none()
+            && self.state.attack_enlist.is_none()
             && self.face_up_payment().is_none()
             && self.state.room_unlock_payment().is_none()
             && !self.plot_payment().is_some_and(|request| request.foretell))

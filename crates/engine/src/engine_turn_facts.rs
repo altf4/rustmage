@@ -11,6 +11,7 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
     pub(super) permanent_put_into_graveyard: bool,
+    pub(super) controlled_non_skeleton_creature_died: [bool; 2],
     pub(super) artifact_entries: [u64; 2],
     pub(super) removed_named_counters: [u128; 2],
     pub(super) graveyard_permanent_named_counters: u128,
@@ -170,6 +171,11 @@ impl Game {
             if permanent {
                 history.graveyard_permanent_named_counters |=
                     CounterAmounts::from(&before.counters).named_mask();
+                let non_skeleton_death =
+                    &mut history.controlled_non_skeleton_creature_died[before.controller.index()];
+                if !*non_skeleton_death && before.is_creature() {
+                    *non_skeleton_death = !before.has_subtype("Skeleton");
+                }
             }
             if creature_card {
                 history.record_creature_card_arrival(owner);
@@ -477,6 +483,7 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         | TriggerCondition::DuringOpponentsTurn(event)
         | TriggerCondition::CastFromHand(event)
         | TriggerCondition::CastFromExile(event)
+        | TriggerCondition::CastFromOwnGraveyard(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
         | TriggerCondition::ManaSpentAboveSourcePower(event)

@@ -1,0 +1,49 @@
+{
+  "name": "Caves of Koilos",
+  "catalogue_id": 7211,
+  "oracle_id": "33de01e9-ce5a-42d4-afcb-343cd54a6d80",
+  "facts_sha256": "53d1311fe2317dcb9605a7f409c8f3ab11a43988007024824f463800c7f3dd2c",
+  "physical_metadata_sha256": "bccf52711307a4e072da39874800e1e2929f9457b88e0022debbad4af2960767",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CavesOfKoilos.java",
+  "java_sha256": "0810a5d40ae53729e9919d70dab506572fd7f406d9eb97a787424711a7f2de41",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageControllerEffect.java",
+      "sha256": "069383d3272a14cdd7359dc6071c52621fa1dd8dedfba385a1f3d6601c2c3ab9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "99264beb-2149-4cd4-9880-f0dc5c570c1b",
+    "set": "dmu",
+    "collector_number": "244",
+    "uri": "https://scryfall.com/card/dmu/244/caves-of-koilos?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/99264beb-2149-4cd4-9880-f0dc5c570c1b",
+    "type_line": "Land",
+    "response_sha256": "d4f0f9a7d720a44eb50411785790be588b632e794af1c8606d550bdbedd2f3eb"
+  }
+}

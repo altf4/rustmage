@@ -152,11 +152,24 @@ impl Game {
         once: bool,
         expiry: Option<TurnCallbackExpiry>,
     ) {
+        self.schedule_turn_callback_referencing(item, event, ability, once, expiry, None);
+    }
+
+    pub(super) fn schedule_turn_callback_referencing(
+        &mut self,
+        item: &SpellView,
+        event: TurnCallbackEvent,
+        ability: u16,
+        once: bool,
+        expiry: Option<TurnCallbackExpiry>,
+        reference: Option<ObjectRef>,
+    ) {
         let mut packet = item.clone();
         packet.id = self.next_stack_id();
         packet.kind = StackKind::TriggeredAbility { ability };
         packet.targets.clear();
         packet.clear_initiating_event_references();
+        packet.refer_objects(reference);
         packet.target_type_slots = None;
         packet.mode = None;
         packet.cast = None;

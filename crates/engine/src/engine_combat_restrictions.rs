@@ -215,6 +215,7 @@ impl Game {
                 self.state
                     .selected_attackers
                     .retain(|attack| live.contains(&attack.card));
+                self.pay_enlist_contributors(actor);
                 self.finish_attack_declaration(actor, true);
             }
             CombatDeclaration::Block(blocks) => {

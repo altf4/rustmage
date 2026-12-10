@@ -1,0 +1,74 @@
+{
+  "name": "Sphinx of Clear Skies",
+  "catalogue_id": 7043,
+  "oracle_id": "7ee394a2-84de-42e8-834e-6c1030be0aef",
+  "facts_sha256": "2141024c05a37630ba8c1c836e2cac7301ec98c2aa9a7f6edfc9e8054954b951",
+  "physical_metadata_sha256": "4ee04ecf26e72de27fefc46e770b3256fd29e314816f71fe3db95a6c5405af49",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SphinxOfClearSkies.java",
+  "java_sha256": "5fd05e6d855983b6dd6fe3d7a81ff50905a63d20cd25614d27ef4271d39bbb19",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsCombatDamageToAPlayerTriggeredAbility.java",
+      "sha256": "4826a26f14f7c32de8ceb0871e12f257bee129e617692a51866243e43865eb11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/DomainValue.java",
+      "sha256": "672ff499a53807d016efec0d4b80c68aaa913f3b9388013fd170ff98e46c0d5d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealAndSeparatePilesEffect.java",
+      "sha256": "0c3f5c7ed0827f16e9e62c92e4dd12615d43b19ef02528b99abb89b04b0dcbc6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/DomainHint.java",
+      "sha256": "1cf0b2b769e1f4e67189ace7067d5846b00c8228aeb7f37155570065b1f26f9e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/WardAbility.java",
+      "sha256": "0faa4983a1bca62b83046bb50132641059988b79ddac19b918a72fd46312d09c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "974c9e0c-07b2-4535-a3d0-bb827b651075",
+    "set": "dmu",
+    "collector_number": "67",
+    "uri": "https://scryfall.com/card/dmu/67/sphinx-of-clear-skies?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/974c9e0c-07b2-4535-a3d0-bb827b651075",
+    "type_line": "Creature — Sphinx",
+    "response_sha256": "7327951fd51284c90c26d87a6c3fccd0227408782c616e5228ae941a077f2a18"
+  }
+}

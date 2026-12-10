@@ -775,13 +775,16 @@ impl DamageFacts {
         self.granted_subtypes.has(self.card, subtype)
     }
 }
-/// An exact-incarnation, resolution-created additive land type effect.
+/// An exact-incarnation, resolution-created basic land type effect.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub struct BasicLandTypesEffectView {
     pub recipient: ObjectRef,
     pub source: ObjectRef,
     pub kind: crate::cards::BasicLandType,
+    /// A type-setting effect removes rules-text and older intrinsic land abilities.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub replace: bool,
     pub timestamp: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub while_counter: Option<CounterKind>,
@@ -790,6 +793,17 @@ pub struct BasicLandTypesEffectView {
 }
 
 impl BasicLandTypesEffectView {
+    pub(super) fn replaces_printed<W: ability_world::CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+    ) -> bool {
+        let id = self.recipient.card;
+        self.replace
+            && world.object(id).zone == Zone::Battlefield
+            && world.reference(id) == self.recipient
+            && world.kinds(id) & 2 != 0
+    }
+
     pub(super) fn expires_with(self, object: ObjectRef, counters: &Counters) -> bool {
         self.recipient == object
             && self
@@ -920,7 +934,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             state
                 .basic_land_types
                 .iter()
-                .filter(|row| row.recipient == reference)
+                .filter(|row| row.recipient == reference && !row.replace)
                 .map(|row| {
                     (
                         row.timestamp,
@@ -963,14 +977,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     }
     // The chosen type starts in layer four and retains the source's timestamp.
     if kinds(id, target) & 2 != 0
-        && target.card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(
-                    fragment,
-                    crate::cards::StaticAbilityFragment::ChosenBasicLandType
-                )
-            })
-        })
+        && let Some(additive) = chosen_basic_land_type_additive(target.card)
         && let Some(EntryChoiceValue::BasicLandType(kind)) = world.entry_value(reference)
     {
         let timestamp = world
@@ -983,10 +990,12 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             })
             .expect("registered type source timestamp")
             .timestamp;
-        changes.push((
-            timestamp,
-            characteristic_layers::SubtypeChange::BasicLand(kind),
-        ));
+        let change = if additive {
+            characteristic_layers::SubtypeChange::AddBasicLand(kind)
+        } else {
+            characteristic_layers::SubtypeChange::BasicLand(kind)
+        };
+        changes.push((timestamp, change));
     }
     let source_time = |source: ObjectRef| {
         world
@@ -1389,6 +1398,18 @@ pub(super) fn is_nonbasic_land<W: ability_world::CharacteristicWorld + ?Sized>(
     !world.object(id).card.is_basic_land() && world.kinds(id) & 2 != 0
 }
 
+/// Whether the card adds its chosen type or sets its basic land types.
+fn chosen_basic_land_type_additive(card: Card) -> Option<bool> {
+    card.static_ability_groups()
+        .iter()
+        .flat_map(|group| group.fragments)
+        .find_map(|fragment| match fragment {
+            StaticAbilityFragment::ChosenBasicLandType => Some(false),
+            StaticAbilityFragment::ChosenBasicLandTypeInAddition => Some(true),
+            _ => None,
+        })
+}
+
 /// Run all supported layer-four card-type and basic-land-type changes in
 /// timestamp order, recording precisely when intrinsic mana is lost or gained.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1422,14 +1443,20 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
         .iter()
         .map(|&(time, land)| ((time, 0), Event::Land(land)))
         .collect();
-    events.extend(
-        world
-            .roles()
-            .into_iter()
-            .flat_map(|state| &state.basic_land_types)
-            .filter(|row| row.recipient == reference)
-            .map(|row| (land_effect_order(row.timestamp), Event::Add(row.kind))),
-    );
+    let exact_rows = world
+        .roles()
+        .into_iter()
+        .flat_map(|state| &state.basic_land_types)
+        .filter(|row| row.recipient == reference);
+    let local_setter = land_since.is_some() && exact_rows.clone().any(|row| row.replace);
+    events.extend(exact_rows.map(|row| {
+        let event = if row.replace {
+            Event::Set(row.kind)
+        } else {
+            Event::Add(row.kind)
+        };
+        (land_effect_order(row.timestamp), event)
+    }));
     events.extend(
         world
             .roles()
@@ -1442,15 +1469,11 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             })
             .map(|row| ((row.timestamp, row.timestamp), Event::Clear)),
     );
-    // An external basic-type setter removes this native type-setting ability
-    // before it can apply. Keep the stored choice for when the setter leaves.
+    // A basic-type setter removes this printed ability before it can apply.
+    // Keep the stored choice for when the setter leaves.
     if !removes_printed
-        && object.card.static_ability_groups().iter().any(|group| {
-            group
-                .fragments
-                .iter()
-                .any(|f| matches!(f, StaticAbilityFragment::ChosenBasicLandType))
-        })
+        && !local_setter
+        && let Some(additive) = chosen_basic_land_type_additive(object.card)
         && let Some(EntryChoiceValue::BasicLandType(kind)) = world.entry_value(reference)
         && let Some(time) = world
             .roles()
@@ -1462,7 +1485,12 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             })
             .map(|row| row.timestamp)
     {
-        events.push((land_effect_order(time), Event::Set(kind)));
+        let event = if additive {
+            Event::Add(kind)
+        } else {
+            Event::Set(kind)
+        };
+        events.push((land_effect_order(time), event));
     }
     if land_since.is_some() {
         events.extend(
@@ -1642,7 +1670,14 @@ impl Game {
             })
             .map(|id| self.object_ref(id))
             .collect();
-        self.record_basic_land_types(source.object, &recipients, &[kind], while_counter, false);
+        self.record_basic_land_types(
+            source.object,
+            &recipients,
+            &[kind],
+            while_counter,
+            false,
+            false,
+        );
     }
 
     pub(super) fn grant_all_basic_land_types_until_cleanup(&mut self, item: &SpellView) {
@@ -1666,7 +1701,26 @@ impl Game {
             &crate::cards::BasicLandType::ALL,
             None,
             true,
+            false,
         );
+    }
+
+    pub(super) fn set_target_basic_land_type_until_cleanup(
+        &mut self,
+        kind: crate::cards::BasicLandType,
+    ) {
+        let item = &self.state.resolving.as_ref().unwrap().item;
+        let Some(source) = item.source else {
+            return;
+        };
+        let recipients: Vec<_> = self
+            .keyword_subjects(item, Subject::Targets)
+            .into_iter()
+            .filter(|&id| self.on_battlefield(id) && self.current_kinds(id) & 2 != 0)
+            .map(|id| self.object_ref(id))
+            .collect();
+        self.record_basic_land_types(source.object, &recipients, &[kind], None, true, true);
+        self.refresh_copy_grant_availability();
     }
 
     fn record_basic_land_types(
@@ -1676,6 +1730,7 @@ impl Game {
         kinds: &[crate::cards::BasicLandType],
         while_counter: Option<CounterKind>,
         until_cleanup: bool,
+        replace: bool,
     ) {
         if recipients.is_empty() {
             return;
@@ -1691,6 +1746,7 @@ impl Game {
                 recipient,
                 source,
                 kind,
+                replace,
                 timestamp,
                 while_counter,
                 until_cleanup,
@@ -1828,18 +1884,16 @@ impl Game {
         {
             result.set_flag(ALL_CREATURE_TYPES, true);
         }
-        if m.before.card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(
-                    fragment,
-                    crate::cards::StaticAbilityFragment::ChosenBasicLandType
-                )
-            })
-        }) && let Some(EntryChoiceValue::BasicLandType(kind)) = m.choice
+        if let Some(additive) = chosen_basic_land_type_additive(m.before.card)
+            && let Some(EntryChoiceValue::BasicLandType(kind)) = m.choice
             && m.entry_kinds() & 2 != 0
         {
-            result.basic_land = Some(kind);
-            result.added_cave = false;
+            if additive {
+                result.added_basic_lands |= 1 << kind.index();
+            } else {
+                result.basic_land = Some(kind);
+                result.added_cave = false;
+            }
         }
         if m.before.card.static_ability_groups().iter().any(|g| {
             g.fragments

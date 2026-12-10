@@ -19,7 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 2,
         }),
-        &[Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice],
+        &[
+            Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
+                permanent_haste: false,
+            },
+        ],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(3287)),

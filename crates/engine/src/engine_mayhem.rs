@@ -190,6 +190,7 @@ impl Game {
                 grantor_controller: grant.controller,
                 expires_turn: self.state.turn,
                 permanent: true,
+                follow_entry: false,
                 timestamp,
                 origin: Some(timestamp),
             });

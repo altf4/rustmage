@@ -243,6 +243,10 @@ impl Coverage {
 }
 
 pub(super) trait Mechanics: Default {
+    fn preferred_action(&self, _before: &Observation, _actions: &[Action]) -> Option<usize> {
+        None
+    }
+
     fn record(
         &mut self,
         coverage: &mut Coverage,
@@ -342,7 +346,9 @@ pub(super) fn run_pair<M: Mechanics>(
                     .iter()
                     .map(|(_, action)| (*action).clone())
                     .collect();
-                let selected = policy::smoke_index_from_observation(&before, &actions);
+                let selected = mechanics
+                    .preferred_action(&before, &actions)
+                    .unwrap_or_else(|| policy::smoke_index_from_observation(&before, &actions));
                 let (index, action) = eligible[selected];
 
                 // An attack tax can leave a declaration fundable only after

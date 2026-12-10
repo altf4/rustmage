@@ -129,6 +129,7 @@ impl Game {
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
+                            | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_) => {
                                 giver.controller == actor
@@ -150,9 +151,6 @@ impl Game {
     ) -> bool {
         let kinds = self.current_kinds(card);
         let nontoken_creature = kinds & 1 != 0 && !self.state.objects[card as usize].is_token();
-        if kinds & (1 | 16 | 64) == 0 {
-            return false;
-        }
         let source = self.object_ref(card);
         let graveyard = self.state.objects[card as usize].zone == Zone::Graveyard;
         let mut view = None;
@@ -225,6 +223,17 @@ impl Game {
                             },
                         )
                     }
+                    StaticAbilityFragment::ControlledSubtypeActivation {
+                        subtype,
+                        ability: index,
+                    } if giver.controller == actor && self.has_subtype(card, subtype) => (
+                        index,
+                        Action::AnnounceSubtypeGrant {
+                            source,
+                            grantor,
+                            ability: index,
+                        },
+                    ),
                     StaticAbilityFragment::ControlledCreatureActivation(index)
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
@@ -264,7 +273,12 @@ impl Game {
                     continue;
                 };
                 let recipient = view.get_or_insert_with(|| self.object_view(card));
-                if (graveyard && recipient.abilities.is_none())
+                let needs_visible_grant = graveyard
+                    || matches!(
+                        fragment,
+                        StaticAbilityFragment::ControlledSubtypeActivation { .. }
+                    );
+                if (needs_visible_grant && recipient.abilities.is_none())
                     || activations::pure_loyalty_placement_prohibited(self, source, &readiness)
                     || (ability.cost.sacrifice
                         && CharacteristicWorld::sacrifice_prohibited(self, card))
@@ -401,6 +415,7 @@ impl Game {
                     grantor_controller: item.controller,
                     expires_turn: self.state.turn,
                     permanent: true,
+                    follow_entry: false,
                     timestamp,
                     origin: Some(timestamp),
                 });

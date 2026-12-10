@@ -109,16 +109,25 @@ pub(super) enum LimitedCastPermission {
     LibraryTop(LibraryTopCastPermission),
     LinkedExilePaid(linked_source_casts::LinkedExilePaidCast),
     PaidGraveyard(PaidGraveyardCastPermission),
+    GraveyardSource(source_permissions::GraveyardSourcePlay),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LimitedCastPermission {
+    pub(super) fn maximum_mana_value(self) -> Option<u64> {
+        match self {
+            Self::GraveyardSource(play) => play.maximum_mana_value,
+            _ => None,
+        }
+    }
+
     pub(super) fn source(self) -> ObjectRef {
         match self {
             Self::FreeHand(source) => source,
             Self::LibraryTop(permission) => permission.source,
             Self::LinkedExilePaid(permission) => permission.source,
             Self::PaidGraveyard(permission) => permission.source,
+            Self::GraveyardSource(permission) => permission.source,
         }
     }
 }
@@ -127,6 +136,8 @@ impl LimitedCastPermission {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Announcement {
     pub behold_required: bool,
+    /// Restriction from the timing permission used to start this cast.
+    pub maximum_timing_x: Option<u32>,
     /// Fixed alternative mana base selected when the cast was announced.
     pub origin_alternative_cost: Option<ManaCost>,
     pub item: SpellView,
@@ -161,6 +172,7 @@ pub(super) struct Announcement {
     pub additional: Option<ObjectRef>,
     /// Explicit chosen life route for a discard-or-life additional cost.
     pub additional_life: bool,
+    pub defiler_selection: Option<Box<defilers::DefilerSelection>>,
     pub additional_group_complete: bool,
     #[allow(
         clippy::box_collection,
@@ -234,9 +246,16 @@ impl Announcement {
         card.sneak_cost_options().chain(grant)
     }
     pub(super) fn source_mana_alternative(&self) -> Option<ManaCost> {
-        self.item
+        let cast = self
+            .item
             .cast
             .filter(|cast| cast.method.allows_printed_alternative())?;
+        if cast.method == CastMethod::GraveyardAdditionalCosts {
+            let card = cast.physical_card.unwrap_or(self.item.source?.card);
+            if let Some(mana) = card.self_graveyard_alternative_mana() {
+                return Some(mana);
+            }
+        }
         self.origin_alternative_cost
     }
     pub(super) fn independent_additional_mana(&self) -> Option<ManaCost> {
@@ -1228,8 +1247,7 @@ impl Announcement {
                 .source
                 .expect("announcement has object source")
                 .card
-                .kicker_cost()
-                .is_some()
+                .has_kicker()
             && self.item.cast.is_some_and(|c| c.kicker.is_none())
     }
     pub(super) fn needs_gift(&self) -> bool {
@@ -1296,6 +1314,7 @@ struct TargetSourceCharacteristics<'a> {
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
     damaged_player: Option<Player>,
+    defending_player: Option<Player>,
     acquired_link_cohort: Option<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1312,6 +1331,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_counters: None,
             event_object: None,
             damaged_player: None,
+            defending_player: None,
             acquired_link_cohort: None,
         }
     }
@@ -1334,6 +1354,12 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
             damaged_player: item.damage_event.map(|event| event.player),
+            defending_player: item
+                .attachment_trigger
+                .as_ref()
+                .map_or(item.event_player, |event| {
+                    Some(event.defender.unwrap_or(item.controller.other()))
+                }),
             acquired_link_cohort: item.linked_activation_cohort(),
         }
     }
@@ -2382,6 +2408,9 @@ impl Game {
         {
             self.state.pending = Pending::Harmonize { player };
         } else {
+            if self.begin_defiler_choices() {
+                return;
+            }
             self.capture_announcement_division();
             let improvise =
                 convoke::item_cost_potential(self, &self.state.announcing.as_ref().unwrap().item);
@@ -3044,7 +3073,8 @@ impl Game {
                             <= self.state.players[controller.index()].life_gained_this_turn
                     }
                     TargetPredicate::ManaValueLessThanSourcePower
-                    | TargetPredicate::ManaValueAtMostSourcePower => {
+                    | TargetPredicate::ManaValueAtMostSourcePower
+                    | TargetPredicate::PowerLessThanSourcePower => {
                         let power = if lookup(source.card).is_some_and(|object| {
                             object.zone == Zone::Battlefield
                                 && world.reference(source.card) == source
@@ -3055,11 +3085,14 @@ impl Game {
                                 .and_then(|facts| facts.source_quantities)
                                 .and_then(|facts| facts.power)
                         };
-                        let value = i128::from(world.mana_value(id));
-                        if *predicate == TargetPredicate::ManaValueAtMostSourcePower {
-                            value <= power.unwrap_or(0)
-                        } else {
-                            power.is_some_and(|power| value < power)
+                        match *predicate {
+                            TargetPredicate::ManaValueLessThanSourcePower => {
+                                power.is_some_and(|power| i128::from(world.mana_value(id)) < power)
+                            }
+                            TargetPredicate::ManaValueAtMostSourcePower => {
+                                i128::from(world.mana_value(id)) <= power.unwrap_or(0)
+                            }
+                            _ => world.power(id) < power.unwrap_or(0),
                         }
                     }
                     TargetPredicate::ManaValueLessThanSourceCounter(kind) => {
@@ -3189,6 +3222,10 @@ impl Game {
                         let stats = characteristics().stats(id);
                         stats.power >= i128::from(n) || stats.toughness >= i128::from(n)
                     }
+                    TargetPredicate::PowerPlusToughnessAtMost(n) => {
+                        let stats = characteristics().stats(id);
+                        stats.power.saturating_add(stats.toughness) <= i128::from(n)
+                    }
                     TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
                     TargetPredicate::Keyword(keyword) => {
@@ -3304,6 +3341,12 @@ impl Game {
                     }
                     TargetRule::Creature => {
                         obj.zone == Zone::Battlefield && world.kinds(id) & 1 != 0
+                    }
+                    TargetRule::DefendingCreature => {
+                        obj.zone == Zone::Battlefield
+                            && world.kinds(id) & 1 != 0
+                            && qualification.and_then(|facts| facts.defending_player)
+                                == Some(obj.controller)
                     }
                     TargetRule::Any => {
                         obj.zone == Zone::Battlefield
@@ -3625,6 +3668,7 @@ impl Game {
                 bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
+                cast_during_casters_main_phase: false,
                 gift: None,
                 physical_card: None,
                 face: CastFace::Normal,
@@ -3648,6 +3692,7 @@ impl Game {
                 flash_surcharge: false,
                 offspring: None,
                 kicker: None,
+                kicker_slots: None,
                 waterbend: None,
                 teamwork: None,
                 blight: None,
@@ -3665,6 +3710,7 @@ impl Game {
             mana_tap_bonus: None,
             related_stack: None,
             entering_object: None,
+            entry_kicker_count: None,
             entering_explorer: None,
             evidence_collected: false,
             damage_event: None,
@@ -3675,6 +3721,7 @@ impl Game {
             life_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
+            mana_activation_life_increase: 0,
             loyalty_counters_paid: 0,
             exiled_symbol_cards: None,
             craft_materials: None,
@@ -3752,6 +3799,7 @@ impl Game {
         let (activation_discount, activation_reductions) = self.capture_activation_discounts(&item);
         self.state.announcing = Some(Announcement {
             behold_required: false,
+            maximum_timing_x: None,
             equip_zero_available: false,
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
@@ -3760,8 +3808,8 @@ impl Game {
                 .source
                 .filter(|_| matches!(item.kind, StackKind::ActivatedAbility { .. }))
                 .map_or(0, |s| {
-                    ability_world::CharacteristicWorld::named_activation_generic_increase(
-                        self, s.id,
+                    ability_world::CharacteristicWorld::named_activation_generic_increase_for(
+                        self, s.id, false,
                     )
                 }),
             activation_choice: None,
@@ -3782,6 +3830,7 @@ impl Game {
             counter_payment: Counters::default(),
             additional: None,
             additional_life: false,
+            defiler_selection: None,
             additional_group_complete: false,
             additional_group: None,
             creature_counter_cost: None,
@@ -3936,6 +3985,7 @@ impl Game {
         let mut announcement =
             self.payment_announcement(item, counters, production, origin_counter_cost);
         configure(&mut announcement);
+        announcement.maximum_timing_x = self.announcement_timing_maximum_x(&announcement);
         if matches!(
             announcement.limited_cast_permission.as_deref(),
             Some(LimitedCastPermission::LinkedExilePaid(grant)) if grant.grants_flash
@@ -4000,6 +4050,7 @@ impl Game {
         let (activation_discount, activation_reductions) = self.capture_activation_discounts(&item);
         Announcement {
             behold_required: self.behold_timing_required(&item),
+            maximum_timing_x: None,
             equip_zero_available: self.item_first_equip_zero_available(&item)
                 && counters == Counters::default(),
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
@@ -4009,8 +4060,10 @@ impl Game {
                 .source
                 .filter(|_| matches!(item.kind, StackKind::ActivatedAbility { .. }))
                 .map_or(0, |s| {
-                    ability_world::CharacteristicWorld::named_activation_generic_increase(
-                        self, s.id,
+                    ability_world::CharacteristicWorld::named_activation_generic_increase_for(
+                        self,
+                        s.id,
+                        production.is_some(),
                     )
                 }),
             activation_choice: None,
@@ -4031,6 +4084,7 @@ impl Game {
             counter_payment: counters,
             additional: None,
             additional_life: false,
+            defiler_selection: None,
             additional_group_complete: false,
             additional_group: None,
             creature_counter_cost: None,
@@ -4384,6 +4438,14 @@ impl Game {
                         .use_library_top_cast_permission(announcement.item.controller, permission),
                     LimitedCastPermission::PaidGraveyard(permission) => {
                         self.consume_paid_graveyard_permission(&announcement.item, permission);
+                    }
+                    LimitedCastPermission::GraveyardSource(play) => {
+                        self.use_source_play(play.source, SourcePlayKind::FilteredGraveyardPlay);
+                        self.grant_graveyard_source_play_trigger(
+                            announcement.item.source.expect("graveyard spell").object,
+                            announcement.item.controller,
+                            play,
+                        );
                     }
                     LimitedCastPermission::LinkedExilePaid(permission) => {
                         if let Some(allowance) = permission.allowance {

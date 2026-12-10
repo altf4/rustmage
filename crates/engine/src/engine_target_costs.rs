@@ -258,12 +258,21 @@ impl Game {
         cost: ManaCost,
     ) -> bool {
         let source = a.item.source.expect("spell cost source");
-        if a.needs_bargain()
-            || a.needs_evidence()
-            || a.needs_kicker()
-            || a.needs_gift()
-            || a.needs_blight()
-        {
+        if a.needs_kicker() {
+            let independent = source.card.independent_kicker_costs().is_some();
+            return source.card.kicker_selections().any(|slots| {
+                let mut proposal = a.clone();
+                proposal
+                    .item
+                    .cast
+                    .as_mut()
+                    .unwrap()
+                    .choose_kicker(slots, independent);
+                proposal.plan = self.target_spec(&proposal.item);
+                self.target_payment_announcement_fundable(&proposal, cost)
+            });
+        }
+        if a.needs_bargain() || a.needs_evidence() || a.needs_gift() || a.needs_blight() {
             return [false, true].into_iter().any(|pay| {
                 let mut proposal = a.clone();
                 let cast = proposal.item.cast.as_mut().unwrap();
@@ -271,8 +280,6 @@ impl Game {
                     cast.bargain = Some(pay);
                 } else if a.needs_evidence() {
                     cast.evidence = Some(pay);
-                } else if a.needs_kicker() {
-                    cast.kicker = Some(pay);
                 } else if a.needs_gift() {
                     cast.gift = Some(if pay {
                         GiftDeclaration::Promised {
@@ -704,7 +711,7 @@ impl Game {
                     .source
                     .expect("cost announcement has object source")
                     .card,
-                a.item.cast.is_some_and(|c| c.kicker == Some(true)),
+                a.item.cast.as_ref(),
             );
             if a.forage
                 .as_ref()
@@ -716,7 +723,7 @@ impl Game {
             }
             self.target_proposal_total(
                 a,
-                base,
+                a.apply_defiler_reductions(base),
                 plan,
                 extra,
                 finished,
@@ -746,12 +753,8 @@ impl Game {
                 {
                     return self.harmonize_proposal_fundable(a, a.harmonizer.flatten(), total);
                 }
-                self.spell_can_fund_total(
-                    a.item.controller,
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .id,
+                self.announcement_spell_total_fundable(
+                    a,
                     total,
                     a.forage.as_ref().and_then(|f| f.route),
                 )

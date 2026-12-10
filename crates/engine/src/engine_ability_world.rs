@@ -512,7 +512,44 @@ pub(super) trait CharacteristicWorld {
         };
         (query.stats(card).power, bonus)
     }
+    fn mana_activation_life_increase(&self, id: CardId) -> u64 {
+        if self.object(id).zone != Zone::Battlefield {
+            return 0;
+        }
+        let query = std::cell::OnceCell::new();
+        self.definition(id)
+            .static_ability_groups()
+            .iter()
+            .enumerate()
+            .map(|(index, group)| {
+                let amount: u64 = group
+                    .fragments
+                    .iter()
+                    .filter_map(|fragment| match *fragment {
+                        StaticAbilityFragment::SourceManaActivationAdditionalLife(amount) => {
+                            Some(u64::from(amount))
+                        }
+                        _ => None,
+                    })
+                    .sum();
+                if amount != 0
+                    && query
+                        .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                        .continuous_group_available(self.reference(id), index, group)
+                {
+                    amount
+                } else {
+                    0
+                }
+            })
+            .sum()
+    }
+
     fn named_activation_generic_increase(&self, id: CardId) -> u32 {
+        self.named_activation_generic_increase_for(id, true)
+    }
+
+    fn named_activation_generic_increase_for(&self, id: CardId, mana_ability: bool) -> u32 {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         self.static_sources()
             .iter()
@@ -531,11 +568,13 @@ pub(super) trait CharacteristicWorld {
                     .iter()
                     .flat_map(|g| g.fragments)
                     .fold(total, |total, fragment| {
-                        let crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(
-                            amount,
-                        ) = *fragment
-                        else {
-                            return total;
+                        use crate::cards::StaticAbilityFragment::*;
+                        let amount = match *fragment {
+                            NamedActivationGenericIncrease(amount) => amount,
+                            NamedNonmanaActivationGenericIncrease(amount) if !mana_ability => {
+                                amount
+                            }
+                            _ => return total,
                         };
                         if query.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(candidate, fragment)
@@ -897,6 +936,14 @@ pub(super) trait CharacteristicWorld {
         let object = self.object(id);
         let mut usage = object.loyalty_usage;
         if object.zone == Zone::Battlefield {
+            if self
+                .game()
+                .player_cast_grants_view(object.controller.index())
+                .is_some_and(|grants| grants.controlled_planeswalker_loyalty_twice)
+                && self.kinds(id) & 64 != 0
+            {
+                usage.enable_two(object.controller);
+            }
             let twice = |fragment: &crate::cards::StaticAbilityFragment| {
                 matches!(
                     fragment,
@@ -1428,6 +1475,10 @@ pub(super) trait CharacteristicWorld {
                     || state.source_linked_effects.iter().any(|row| {
                         row.kind.removes_abilities() && source_linked_effects::active(self, row)
                     })
+                    || state
+                        .basic_land_types
+                        .iter()
+                        .any(|row| row.replaces_printed(self))
                     || state.ability_removal_sources.iter().any(|&source| {
                         self.object(source.card).zone == Zone::Battlefield
                             && self.reference(source.card) == source
@@ -1482,6 +1533,14 @@ pub(super) trait CharacteristicWorld {
             })
     }
     fn printed_abilities_available(&self, id: CardId) -> bool {
+        if self.roles().is_some_and(|state| {
+            state
+                .basic_land_types
+                .iter()
+                .any(|row| row.recipient.card == id && row.replaces_printed(self))
+        }) {
+            return false;
+        }
         if self.object(id).zone == Zone::Battlefield
             && !self.object(id).card.is_basic_land()
             && subtypes::nonbasic_land_type_setters(self).next().is_some()
@@ -2394,6 +2453,34 @@ impl ManaProduction {
                 Self::Fixed(std::array::from_fn(|i| {
                     u32::from(i < 5 && mask & (1 << i) != 0)
                 }))
+            }
+            Self::TapLegendaryPermanentColor => {
+                let mut object = world.object(source).clone();
+                object.tapped = true;
+                let tapped = SourceTappedWorld {
+                    parent: world,
+                    source,
+                    object,
+                };
+                let mut mask = 0;
+                for id in 0..tapped.game().state.objects.len() {
+                    let id = id as CardId;
+                    let permanent = tapped.object(id);
+                    if permanent.zone == Zone::Battlefield
+                        && permanent.controller == controller
+                        && tapped.legendary(id)
+                    {
+                        mask |= tapped.colors(id) & 31;
+                        if mask == 31 {
+                            break;
+                        }
+                    }
+                }
+                if mask == 0 {
+                    Self::Fixed([0; 6])
+                } else {
+                    Self::Choice { mask, amount: 1 }
+                }
             }
             Self::ChoiceStat { colors, amount } => {
                 let amount = world.game().stat_value_in_world(

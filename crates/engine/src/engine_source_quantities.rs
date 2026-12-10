@@ -22,6 +22,9 @@ pub struct SourceQuantityView {
     /// This exact explorer's current or last-known battlefield characteristics.
     #[serde(skip)]
     pub(super) explorer: Option<ExplorerView>,
+    /// Tracks the uninterrupted source-control duration of the pending ability.
+    #[serde(skip)]
+    pub(super) source_control_lost: Option<bool>,
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -31,6 +34,7 @@ struct SelectedQuantities {
     equipment: bool,
     attached_equipment: bool,
     explorer: bool,
+    source_control: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -67,6 +71,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     result.equipment |= nested.equipment;
                     result.attached_equipment |= nested.attached_equipment;
                     result.explorer |= nested.explorer;
+                    result.source_control |= nested.source_control;
                 }
             }
             Instruction::CounterUnlessPayCosts { costs, .. }
@@ -83,6 +88,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 result.toughness = true;
             }
             Instruction::DestroyOthersIfSourcePowerTwenty => result.power = true,
+            Instruction::GainControlTargetsWhileSourceControlled => result.source_control = true,
             Instruction::Explore(Subject::Source) => result.explorer = true,
             Instruction::ExploreRepeated {
                 subject,
@@ -95,6 +101,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::AttachPriorSourceEquipment { .. } => result.attached_equipment = true,
             Instruction::SelectLibraryTo(effect)
             | Instruction::SelectLibraryToHandRememberCount(effect)
+            | Instruction::SelectLibraryToExileRemember(effect)
+            | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
             | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
                 for value in effect.sampled_amounts() {
@@ -107,6 +115,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::IfAmountAtLeast { value, .. }
             | Instruction::IfAmountParity { value, .. }
             | Instruction::PutLandCards { maximum: value, .. }
+            | Instruction::PutHandFilteredUpTo { maximum: value, .. }
+            | Instruction::IfTargetManaValueAtMostAmount { maximum: value, .. }
             | Instruction::DestroyTargetsAtMostManaValue(value)
             | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
@@ -194,6 +204,53 @@ impl Game {
             )
             .flat_map(SpellView::with_captured_copies)
     }
+    fn visit_source_quantity_packets_mut(&mut self, mut visit: impl FnMut(&mut SpellView)) {
+        for item in self
+            .state
+            .stack
+            .iter_mut()
+            .chain(&mut self.state.pending_triggers)
+            .chain(&mut self.state.ordering_triggers)
+            .chain(self.state.resolving.iter_mut().map(|r| &mut r.item))
+            .chain(self.state.announcing.iter_mut().map(|a| &mut a.item))
+            .chain(
+                self.state
+                    .activation_payment
+                    .iter_mut()
+                    .map(|p| &mut p.item),
+            )
+            .chain(
+                self.state
+                    .mana_announcement_stack
+                    .iter_mut()
+                    .flat_map(|frames| frames.iter_mut())
+                    .map(|frame| &mut frame.announcement.item),
+            )
+        {
+            item.visit_with_captured_copies_mut(&mut visit);
+        }
+    }
+
+    /// As with an active source-linked duration, a pending one cannot restart
+    /// by regaining the original source after it ceased to be controlled.
+    pub(super) fn end_waiting_source_control(
+        &mut self,
+        sources: &[ObjectRef],
+        new_controller: Option<Player>,
+    ) {
+        self.visit_source_quantity_packets_mut(|item| {
+            if new_controller != Some(item.controller)
+                && item
+                    .source
+                    .is_some_and(|source| sources.contains(&source.object))
+                && let Some(facts) = &mut item.source_quantity_lki
+                && facts.source_control_lost == Some(false)
+            {
+                facts.source_control_lost = Some(true);
+            }
+        });
+    }
+
     pub(super) fn equipped_creature_count(&self, player: Player) -> u128 {
         self.state
             .attachment_sources
@@ -247,8 +304,15 @@ impl Game {
         let chosen_type = targets.reads_source_creature_type() || reads_chosen_type(program);
         (quantities != SelectedQuantities::default() || chosen_type).then(|| {
             Box::new(SourceQuantityView {
-                power: quantities.power.then_some(source.power),
+                power: quantities.power.then_some(
+                    if source.zone == Zone::Battlefield && !source.is_creature() {
+                        0
+                    } else {
+                        source.power
+                    },
+                ),
                 creature_comparison: None,
+                source_control_lost: quantities.source_control.then_some(false),
                 explorer: quantities.explorer.then(|| ExplorerView::from_view(source)),
                 chosen_creature_type: if chosen_type {
                     match source.entry_choice {
@@ -303,8 +367,18 @@ impl Game {
             || targets.reads_source_creature_type()
             || targets.reads_source_power()
         {
+            let control_lost = item
+                .source_quantity_lki
+                .as_ref()
+                .is_some_and(|facts| facts.source_control_lost == Some(true));
             item.source_quantity_lki =
                 self.source_quantity_facts(program, targets, &self.object_view(source.card), false);
+            if control_lost
+                && let Some(facts) = &mut item.source_quantity_lki
+                && facts.source_control_lost.is_some()
+            {
+                facts.source_control_lost = Some(true);
+            }
         } else {
             item.source_quantity_lki = None;
         }
@@ -327,7 +401,11 @@ impl Game {
         let view = self.object_view(source.card);
         let saved = item.source_quantity_lki.as_mut().unwrap();
         if saved.power.is_some() {
-            saved.power = Some(view.power);
+            saved.power = Some(if view.zone == Zone::Battlefield && !view.is_creature() {
+                0
+            } else {
+                view.power
+            });
         }
         if saved.toughness.is_some() {
             saved.toughness = Some(if view.is_creature() {
@@ -381,8 +459,13 @@ impl Game {
                     (
                         source.reference,
                         SourceQuantityView {
-                            power: selected.power.then_some(source.power),
+                            power: selected.power.then_some(if source.is_creature() {
+                                source.power
+                            } else {
+                                0
+                            }),
                             creature_comparison: None,
+                            source_control_lost: None,
                             explorer: selected.explorer.then(|| ExplorerView::from_view(source)),
                             chosen_creature_type: None,
                             toughness: selected.toughness.then_some(if source.is_creature() {
@@ -404,52 +487,29 @@ impl Game {
         if facts.is_empty() {
             return;
         }
-        for item in self
-            .state
-            .stack
-            .iter_mut()
-            .chain(&mut self.state.pending_triggers)
-            .chain(&mut self.state.ordering_triggers)
-            .chain(self.state.resolving.iter_mut().map(|r| &mut r.item))
-            .chain(self.state.announcing.iter_mut().map(|a| &mut a.item))
-            .chain(
-                self.state
-                    .activation_payment
-                    .iter_mut()
-                    .map(|p| &mut p.item),
-            )
-            .chain(
-                self.state
-                    .mana_announcement_stack
-                    .iter_mut()
-                    .flat_map(|frames| frames.iter_mut())
-                    .map(|frame| &mut frame.announcement.item),
-            )
-        {
-            item.visit_with_captured_copies_mut(|item| {
-                if let Some(saved) = &mut item.source_quantity_lki
-                    && let Some((_, frozen)) = facts.iter().find(|(object, _)| {
-                        item.source.is_some_and(|source| *object == source.object)
-                    })
-                {
-                    if saved.power.is_some() {
-                        saved.power = frozen.power;
-                    }
-                    if saved.toughness.is_some() {
-                        saved.toughness = frozen.toughness;
-                    }
-                    if saved.equipment_count.is_some() {
-                        saved.equipment_count = frozen.equipment_count;
-                    }
-                    if saved.attached_equipment.is_some() {
-                        saved.attached_equipment = frozen.attached_equipment.clone();
-                    }
-                    if saved.explorer.is_some() {
-                        saved.explorer = frozen.explorer;
-                    }
+        self.visit_source_quantity_packets_mut(|item| {
+            if let Some(saved) = &mut item.source_quantity_lki
+                && let Some((_, frozen)) = facts
+                    .iter()
+                    .find(|(object, _)| item.source.is_some_and(|source| *object == source.object))
+            {
+                if saved.power.is_some() {
+                    saved.power = frozen.power;
                 }
-            });
-        }
+                if saved.toughness.is_some() {
+                    saved.toughness = frozen.toughness;
+                }
+                if saved.equipment_count.is_some() {
+                    saved.equipment_count = frozen.equipment_count;
+                }
+                if saved.attached_equipment.is_some() {
+                    saved.attached_equipment = frozen.attached_equipment.clone();
+                }
+                if saved.explorer.is_some() {
+                    saved.explorer = frozen.explorer;
+                }
+            }
+        });
     }
     pub(super) fn source_toughness(&self, item: &SpellView) -> u128 {
         let Some(source) = item.source else {
@@ -523,6 +583,8 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
         Instruction::SelectLibrary(spec) => filter(spec.filter),
         Instruction::SelectLibraryTo(effect)
         | Instruction::SelectLibraryToHandRememberCount(effect)
+        | Instruction::SelectLibraryToExileRemember(effect)
+        | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
         | Instruction::SelectLibraryThenMayTransform(effect)
         | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
             filter(effect.spec.filter)

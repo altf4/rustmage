@@ -107,6 +107,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                 || matches!(
                     fragment,
                     F::AttachmentTrigger(_)
+                        | F::AttachmentConditionalTrigger { .. }
                         | F::ConditionalWard { .. }
                         | F::CounterBearingPermanentWard { .. }
                         | F::ControlledPermanentWard { .. }
@@ -124,6 +125,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::ControlledArtifactActivation(_)
                         | F::GraveyardArtifactActivation(_)
                         | F::ControlledCreatureActivation(_)
+                        | F::ControlledSubtypeActivation { .. }
                         | F::ControlledNontokenCreatureActivation(_)
                         | F::ControlledFaceDownCreatureActivation(_)
                         | F::OtherControlledSubtypeTapManaActivation { .. }

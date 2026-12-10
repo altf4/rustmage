@@ -4,14 +4,15 @@ use crate::cards::{ChoiceColor, ResolutionCost, ResolutionObjectCost};
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) struct ReflexiveManaPayment {
-    ability: u16,
+pub(super) struct VariableResolutionManaPayment {
+    /// None preserves the existing reflexive payment behavior.
+    unpaid_skip: Option<usize>,
     pub(super) maximum: Option<u32>,
     color: Option<ChoiceColor>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ReflexiveManaPayment {
+impl VariableResolutionManaPayment {
     pub(super) fn cost(&self, count: u32) -> ManaCost {
         let mut cost = ManaCost::ZERO;
         if let Some(color) = self.color {
@@ -25,43 +26,90 @@ impl ReflexiveManaPayment {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn reflexive_mana_payment(&self) -> Option<ReflexiveManaPayment> {
+    fn previous_resolution_instruction(&self) -> Option<Instruction> {
         let resolution = self.state.resolving.as_ref()?;
-        match *resolution.program.get(resolution.pc.checked_sub(1)?)? {
-            Instruction::PayXReflexive { ability } => Some(ReflexiveManaPayment {
-                ability,
+        resolution
+            .program
+            .get(resolution.pc.checked_sub(1)?)
+            .copied()
+    }
+
+    pub(super) fn variable_resolution_mana_payment(&self) -> Option<VariableResolutionManaPayment> {
+        match self.previous_resolution_instruction()? {
+            Instruction::PayXReflexive { .. } => Some(VariableResolutionManaPayment {
+                unpaid_skip: None,
                 maximum: None,
                 color: None,
             }),
-            Instruction::PayXReflexiveLimited { ability, maximum } => Some(ReflexiveManaPayment {
-                ability,
-                maximum: Some(maximum),
+            Instruction::PayXReflexiveLimited { maximum, .. } => {
+                Some(VariableResolutionManaPayment {
+                    unpaid_skip: None,
+                    maximum: Some(maximum),
+                    color: None,
+                })
+            }
+            Instruction::PayColoredUnitsReflexive { color, maximum, .. } => {
+                Some(VariableResolutionManaPayment {
+                    unpaid_skip: None,
+                    maximum: Some(maximum),
+                    color: Some(color),
+                })
+            }
+            Instruction::MayPayGenericX { maximum, skip } => Some(VariableResolutionManaPayment {
+                unpaid_skip: Some(skip),
+                maximum: maximum.map(|value| {
+                    let item = &self.state.resolving.as_ref().unwrap().item;
+                    self.item_amount(value, item).min(u128::from(u32::MAX)) as u32
+                }),
                 color: None,
-            }),
-            Instruction::PayColoredUnitsReflexive {
-                ability,
-                color,
-                maximum,
-            } => Some(ReflexiveManaPayment {
-                ability,
-                maximum: Some(maximum),
-                color: Some(color),
             }),
             _ => None,
         }
     }
 
-    pub(super) fn choose_reflexive_mana_amount(&mut self, count: u32) {
-        let payment = self
-            .reflexive_mana_payment()
-            .expect("reflexive mana declaration");
+    pub(super) fn can_decline_variable_resolution_mana(&self) -> bool {
+        matches!(
+            self.previous_resolution_instruction(),
+            Some(Instruction::MayPayGenericX { .. })
+        )
+    }
+
+    pub(super) fn decline_variable_resolution_mana(&mut self) {
+        let Some(Instruction::MayPayGenericX { skip, .. }) = self.previous_resolution_instruction()
+        else {
+            unreachable!("only a same-resolution variable cost can be declined before choosing X");
+        };
         let resolution = self.state.resolving.as_mut().unwrap();
-        resolution.item.x = Some(count);
-        if count == 0 && payment.maximum.is_some() {
-            self.run_program();
-        } else {
-            let payer = resolution.item.controller;
-            self.start_optional_resolution_payment(payer, payment.cost(count), 0);
+        resolution.pc = resolution.pc.checked_add(skip).expect("program offset");
+        assert!(resolution.pc <= resolution.program.len());
+        self.run_program();
+    }
+
+    pub(super) fn choose_variable_resolution_mana_amount(&mut self, count: u32) {
+        let payment = self
+            .variable_resolution_mana_payment()
+            .expect("variable mana declaration");
+        let resolution = self.state.resolving.as_mut().unwrap();
+        let payer = resolution.item.controller;
+        match payment.unpaid_skip {
+            None => {
+                resolution.item.x = Some(count);
+                if count == 0 && payment.maximum.is_some() {
+                    self.run_program();
+                } else {
+                    self.start_optional_resolution_payment(payer, payment.cost(count), 0);
+                }
+            }
+            Some(_) if count == 0 => {
+                resolution
+                    .facts
+                    .get_or_insert_with(Default::default)
+                    .resolution_x = Some(0);
+                self.run_program();
+            }
+            Some(skip) => {
+                self.start_optional_resolution_payment(payer, payment.cost(count), skip);
+            }
         }
     }
 }
@@ -1026,9 +1074,25 @@ impl Game {
                 let objects = &request.choices.as_ref().unwrap().objects;
                 self.pay_resolution_objects(request.payer, required.cost, objects);
             }
-            if let Some(payment) = self.reflexive_mana_payment() {
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
-                self.queue_reflexive(&item, payment.ability, None);
+            match self.previous_resolution_instruction() {
+                Some(Instruction::MayPayGenericX { .. }) => {
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .unwrap()
+                        .facts
+                        .get_or_insert_with(Default::default)
+                        .resolution_x = Some(request.cost.generic);
+                }
+                Some(
+                    Instruction::PayXReflexive { ability }
+                    | Instruction::PayXReflexiveLimited { ability, .. }
+                    | Instruction::PayColoredUnitsReflexive { ability, .. },
+                ) => {
+                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    self.queue_reflexive(&item, ability, None);
+                }
+                _ => (),
             }
         } else {
             self.decline_resolution_payment(&request);

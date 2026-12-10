@@ -501,6 +501,11 @@ impl FundingState<'_> {
             StepGuard::OpponentCastSpellWithAnyColorThisTurn(colors) => {
                 self.game.opponent_cast_spell_with_any_color(player, colors)
             }
+            StepGuard::OpponentPermanentDealtExcessDamageThisTurn
+            | StepGuard::ControlsCreatureWithPowerAboveBase => {
+                self.game
+                    .step_guard_in_world(self, guard, player, source, movement.tapped)
+            }
             StepGuard::SourceUnprepared => {
                 let object = ability_world::CharacteristicWorld::object(self, source.card);
                 object.zone == Zone::Battlefield
@@ -600,6 +605,7 @@ impl FundingState<'_> {
             StepGuard::GainedAndLostLife => self.gained_life(player) && self.lost_life(player),
             StepGuard::Attacked => state.attacked_this_turn,
             StepGuard::CreatureDied => self.creatures_died > 0,
+            StepGuard::AnyPlayerDiscardedThisTurn => self.game.any_player_discarded_this_turn(),
             StepGuard::OpponentControlledCreatureDied => {
                 self.controlled_creatures_died[player.other().index()] > 0
             }
@@ -932,10 +938,10 @@ impl FundingState<'_> {
         if card.x_entry_counters() {
             counters.add(CounterKind::PlusOne, u64::from(m.x))
         }
-        if m.kicked {
+        if m.kicker_count > 0 {
             counters.add(
                 CounterKind::PlusOne,
-                u64::from(card.kicked_entry_counters()),
+                u64::from(card.kicked_entry_counters()) * u64::from(m.kicker_count),
             )
         }
         counters
@@ -1355,12 +1361,10 @@ impl FundingState<'_> {
                 crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
                     choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
                 }
-                crate::cards::EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand => choices
-                    .extend(
-                        crate::cards::NoncreatureCardType::ALL
-                            .into_iter()
-                            .map(EntryChoiceValue::CardType),
-                    ),
+                crate::cards::EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
+                | crate::cards::EntryChoiceKind::NonlandNoncreatureCardType => {
+                    choices.extend(kind.card_type_choices().map(EntryChoiceValue::CardType));
+                }
                 crate::cards::EntryChoiceKind::ManaValueParity => choices.extend(
                     [ManaValueParity::Odd, ManaValueParity::Even]
                         .into_iter()
@@ -1387,6 +1391,16 @@ impl FundingState<'_> {
                         )
                     }))
                 }
+                crate::cards::EntryChoiceKind::OtherControlledCreature => {
+                    choices.extend(
+                        entry_choices::other_controlled_creatures(
+                            self,
+                            m.before.reference,
+                            m.controller,
+                        )
+                        .map(EntryChoiceValue::Object),
+                    );
+                }
                 crate::cards::EntryChoiceKind::LandCardName => {
                     choices.extend(crate::CardName::lands().map(EntryChoiceValue::CardName));
                 }
@@ -1406,10 +1420,12 @@ impl FundingState<'_> {
                     }
                 }
             }
+            let skip_unavailable =
+                kind == EntryChoiceKind::OtherControlledCreature && choices.is_empty();
             for value in choices {
                 let mut next = moves.clone();
                 let row = &mut next[at];
-                row.choice = Some(value);
+                row.set_entry_choice(value);
                 if let (Some(kind), EntryChoiceValue::CreatureType(typ)) =
                     (row.before.card.chosen_entry_counters(), value)
                 {
@@ -1429,7 +1445,9 @@ impl FundingState<'_> {
                     return true;
                 }
             }
-            return false;
+            if !skip_unavailable {
+                return false;
+            }
         }
         if m.life_paid.is_none()
             && let EntryTapped::PayLife(cost) = m.intrinsic_entry_tapped()
@@ -1844,6 +1862,11 @@ impl FundingState<'_> {
                 next.zone_change_turn_history.permanent_put_into_graveyard |=
                     m.destination == Zone::Graveyard;
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
+                if m.destination == Zone::Graveyard && m.before.is_creature() {
+                    next.zone_change_turn_history
+                        .controlled_non_skeleton_creature_died[m.before.controller.index()] |=
+                        !m.before.has_subtype("Skeleton");
+                }
             }
             let mut entering_meld = m.meld.as_deref().copied();
             if m.destination == Zone::Battlefield
@@ -2712,7 +2735,7 @@ impl Game {
                     .current_entry_value_index()
                     .expect("active entry choice");
                 let m = &mut batch.moves[i];
-                m.choice = Some(*value);
+                m.set_entry_choice(*value);
                 if let (Some(kind), EntryChoiceValue::CreatureType(typ)) =
                     (m.before.card.chosen_entry_counters(), *value)
                 {
@@ -3399,6 +3422,7 @@ impl<'g> FundingState<'g> {
                     let step = FundingMove {
                         resource,
                         ability: Some(ability),
+                        mana_activation_life_increase: a.item.mana_activation_life_increase,
                         grantor: a.item.attachment_trigger.as_ref().and_then(|grant| {
                             grant
                                 .granting_card

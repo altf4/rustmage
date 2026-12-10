@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "b4c3c593a2188d76463a0756a6bb5c30f0dc23b445d869eb556141cd9e5eaa41",
+  "catalogue_version": "f288d030a46d81de74145bcb7d194d825e48d128c6de18e9dba571061399f5ba",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6326,
-  "token_definitions": 260,
-  "emblem_definitions": 16,
+  "implemented_total": 6574,
+  "token_definitions": 265,
+  "emblem_definitions": 19,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -50790,6 +50790,1990 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/bro/zephyr_sentinel.rs",
       "set": "bro"
+    },
+    {
+      "name": "Karn, Living Legacy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/karn_living_legacy.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Anointed Peacekeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/anointed_peacekeeper.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Archangel of Wrath",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/archangel_of_wrath.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Argivian Cavalier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/argivian_cavalier.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Argivian Phalanx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/argivian_phalanx.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Artillery Blast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/artillery_blast.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Benalish Faithbonder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/benalish_faithbonder.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Benalish Sleeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/benalish_sleeper.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Captain's Call",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/captain_s_call.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Charismatic Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/charismatic_vanguard.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Citizen's Arrest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/citizen_s_arrest.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Cleaving Skyrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/cleaving_skyrider.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Clockwork Drawbridge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/clockwork_drawbridge.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Coalition Skyknight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/coalition_skyknight.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Danitha, Benalia's Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/danitha_benalia_s_hope.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Defiler of Faith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/defiler_of_faith.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Destroy Evil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/destroy_evil.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Griffin Protector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/griffin_protector.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Guardian of New Benalia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/guardian_of_new_benalia.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Heroic Charge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/heroic_charge.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Join Forces",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/join_forces.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Juniper Order Rootweaver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/juniper_order_rootweaver.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Knight of Dawn's Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/knight_of_dawn_s_light.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Leyline Binding",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/leyline_binding.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Love Song of Night and Day",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/love_song_of_night_and_day.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Mesa Cavalier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/mesa_cavalier.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Phyrexian Missionary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/phyrexian_missionary.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Runic Shot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/runic_shot.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Samite Herbalist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/samite_herbalist.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Serra Paragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/serra_paragon.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Shalai's Acolyte",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/shalai_s_acolyte.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Stall for Time",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/stall_for_time.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Temporary Lockdown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/temporary_lockdown.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Urza Assembles the Titans",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/urza_assembles_the_titans.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Valiant Veteran",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/valiant_veteran.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Wingmantle Chaplain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/wingmantle_chaplain.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Academy Loremaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/academy_loremaster.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Academy Wall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/academy_wall.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Aether Channeler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/aether_channeler.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Battlewing Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/battlewing_mystic.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Combat Research",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/combat_research.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Coral Colony",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/coral_colony.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Defiler of Dreams",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/defiler_of_dreams.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Djinn of the Fountain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/djinn_of_the_fountain.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Ertai's Scorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/ertai_s_scorn.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Founding the Third Path",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/founding_the_third_path.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Frostfist Strider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/frostfist_strider.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Haughty Djinn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/haughty_djinn.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Haunting Figment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/haunting_figment.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Impede Momentum",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/impede_momentum.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Impulse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/impulse.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Joint Exploration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/joint_exploration.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "The Phasing of Zhalfir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/the_phasing_of_zhalfir.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Phyrexian Espionage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/phyrexian_espionage.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Pixie Illusionist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/pixie_illusionist.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Protect the Negotiators",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/protect_the_negotiators.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Rona's Vortex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/rona_s_vortex.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Silver Scrutiny",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/silver_scrutiny.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Soaring Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/soaring_drake.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sphinx of Clear Skies",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sphinx_of_clear_skies.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Talas Lookout",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/talas_lookout.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tidepool Turtle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tidepool_turtle.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Timely Interference",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/timely_interference.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tolarian Geyser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tolarian_geyser.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Vesuvan Duplimancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/vesuvan_duplimancy.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Voda Sea Scavenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/voda_sea_scavenger.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Vodalian Hexcatcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/vodalian_hexcatcher.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Vodalian Mindsinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/vodalian_mindsinger.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Volshe Tideturner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/volshe_tideturner.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Aggressive Sabotage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/aggressive_sabotage.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Balduvian Atrocity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/balduvian_atrocity.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Battle-Rage Blessing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/battle_rage_blessing.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Battlefly Swarm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/battlefly_swarm.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Blight Pile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/blight_pile.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Bone Splinters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/bone_splinters.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Braids, Arisen Nightmare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/braids_arisen_nightmare.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Braids's Frightful Return",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/braids_s_frightful_return.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Choking Miasma",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/choking_miasma.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "The Cruelty of Gix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/the_cruelty_of_gix.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Cult Conscript",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/cult_conscript.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Cut Down",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/cut_down.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Defiler of Flesh",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/defiler_of_flesh.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Drag to the Bottom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/drag_to_the_bottom.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Eerie Soultender",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/eerie_soultender.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Evolved Sleeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/evolved_sleeper.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Extinguish the Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/extinguish_the_light.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Gibbering Barricade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/gibbering_barricade.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Knight of Dusk's Shadow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/knight_of_dusk_s_shadow.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Liliana of the Veil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/liliana_of_the_veil.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Monstrous War-Leech",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/monstrous_war_leech.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Phyrexian Rager",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/phyrexian_rager.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Phyrexian Vivisector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/phyrexian_vivisector.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Phyrexian Warhorse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/phyrexian_warhorse.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "The Raven Man",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/the_raven_man.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sengir Connoisseur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sengir_connoisseur.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Shadow Prophecy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/shadow_prophecy.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Shadow-Rite Priest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/shadow_rite_priest.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sheoldred, the Apocalypse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sheoldred_the_apocalypse.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sheoldred's Restoration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sheoldred_s_restoration.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Splatter Goblin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/splatter_goblin.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Stronghold Arena",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/stronghold_arena.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tattered Apparition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tattered_apparition.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Toxic Abomination",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/toxic_abomination.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tribute to Urborg",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tribute_to_urborg.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Urborg Repossession",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/urborg_repossession.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Writhing Necromass",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/writhing_necromass.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Balduvian Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/balduvian_berserker.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Chaotic Transformation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/chaotic_transformation.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Coalition Warbrute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/coalition_warbrute.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Defiler of Instinct",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/defiler_of_instinct.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Dragon Whelp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/dragon_whelp.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "The Elder Dragon War",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/the_elder_dragon_war.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Electrostatic Infantry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/electrostatic_infantry.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Fires of Victory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/fires_of_victory.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Flowstone Infusion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/flowstone_infusion.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Flowstone Kavu",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/flowstone_kavu.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Furious Bellow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/furious_bellow.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Ghitu Amplifier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/ghitu_amplifier.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Goblin Picker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/goblin_picker.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Hammerhand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/hammerhand.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Hurler Cyclops",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/hurler_cyclops.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Hurloon Battle Hymn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/hurloon_battle_hymn.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "In Thrall to the Pit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/in_thrall_to_the_pit.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Jaya, Fiery Negotiator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/jaya_fiery_negotiator.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Jaya's Firenado",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/jaya_s_firenado.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Keldon Flamesage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/keldon_flamesage.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Keldon Strike Team",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/keldon_strike_team.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Meria's Outrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/meria_s_outrider.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Molten Monstrosity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/molten_monstrosity.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Phoenix Chick",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/phoenix_chick.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Radha's Firebrand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/radha_s_firebrand.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Rundvelt Hordemaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/rundvelt_hordemaster.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Shivan Devastator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/shivan_devastator.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Smash to Dust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/smash_to_dust.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sprouting Goblin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sprouting_goblin.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Squee, Dubious Monarch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/squee_dubious_monarch.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Temporal Firestorm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/temporal_firestorm.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Twinferno",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/twinferno.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Viashino Branchrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/viashino_branchrider.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Warhost's Frenzy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/warhost_s_frenzy.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Yavimaya Steelcrusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/yavimaya_steelcrusher.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Yotia Declares War",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/yotia_declares_war.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Barkweave Crusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/barkweave_crusher.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Bog Badger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/bog_badger.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Colossal Growth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/colossal_growth.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Deathbloom Gardener",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/deathbloom_gardener.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Defiler of Vigor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/defiler_of_vigor.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Elfhame Wurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/elfhame_wurm.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Elvish Hydromancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/elvish_hydromancer.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Floriferous Vinewall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/floriferous_vinewall.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Gaea's Might",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/gaea_s_might.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Herd Migration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/herd_migration.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Hexbane Tortoise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/hexbane_tortoise.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Leaf-Crowned Visionary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/leaf_crowned_visionary.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Linebreaker Baloth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/linebreaker_baloth.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Llanowar Greenwidow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/llanowar_greenwidow.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Llanowar Loamspeaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/llanowar_loamspeaker.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Llanowar Stalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/llanowar_stalker.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Mossbeard Ancient",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/mossbeard_ancient.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Nishoba Brawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/nishoba_brawler.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Quirion Beastcaller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/quirion_beastcaller.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Scout the Wilderness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/scout_the_wilderness.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Silverback Elder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/silverback_elder.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Slimefoot's Survey",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/slimefoot_s_survey.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Snarespinner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/snarespinner.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Strength of the Coalition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/strength_of_the_coalition.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sunbathing Rootwalla",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sunbathing_rootwalla.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tail Swipe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tail_swipe.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tear Asunder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tear_asunder.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Territorial Maro",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/territorial_maro.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Threats Undetected",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/threats_undetected.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Urborg Lhurgoyf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/urborg_lhurgoyf.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Vineshaper Prodigy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/vineshaper_prodigy.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "The Weatherseed Treaty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/the_weatherseed_treaty.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "The World Spell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/the_world_spell.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Yavimaya Iconoclast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/yavimaya_iconoclast.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Yavimaya Sojourner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/yavimaya_sojourner.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Ajani, Sleeper Agent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/ajani_sleeper_agent.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Aron, Benalia's Ruin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/aron_benalia_s_ruin.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Astor, Bearer of Blades",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/astor_bearer_of_blades.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Baird, Argivian Recruiter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/baird_argivian_recruiter.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Bortuk Bonerattle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/bortuk_bonerattle.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Elas il-Kor, Sadistic Pilgrim",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/elas_il_kor_sadistic_pilgrim.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Ertai Resurrected",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/ertai_resurrected.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Ivy, Gleeful Spellthief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/ivy_gleeful_spellthief.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Jhoira, Ageless Innovator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/jhoira_ageless_innovator.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Jodah, the Unifier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/jodah_the_unifier.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "King Darien XLVIII",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/king_darien_xlviii.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Lagomos, Hand of Hatred",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/lagomos_hand_of_hatred.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Meria, Scholar of Antiquity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/meria_scholar_of_antiquity.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Nael, Avizoa Aeronaut",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/nael_avizoa_aeronaut.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Najal, the Storm Runner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/najal_the_storm_runner.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Nemata, Primeval Warden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/nemata_primeval_warden.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Queen Allenal of Ruadach",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/queen_allenal_of_ruadach.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Radha, Coalition Warlord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/radha_coalition_warlord.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Raff, Weatherlight Stalwart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/raff_weatherlight_stalwart.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Ratadrabik of Urborg",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/ratadrabik_of_urborg.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Rith, Liberated Primeval",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/rith_liberated_primeval.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Rivaz of the Claw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/rivaz_of_the_claw.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Rona, Sheoldred's Faithful",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/rona_sheoldred_s_faithful.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Rulik Mons, Warren Chief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/rulik_mons_warren_chief.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Shanna, Purifying Blade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/shanna_purifying_blade.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sol'Kanar the Tainted",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sol_kanar_the_tainted.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Soul of Windgrace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/soul_of_windgrace.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Stenn, Paranoid Partisan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/stenn_paranoid_partisan.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tatyova, Steward of Tides",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tatyova_steward_of_tides.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tori D'Avenant, Fury Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tori_d_avenant_fury_rider.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tura Kennerüd, Skyknight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tura_kennerud_skyknight.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Uurg, Spawn of Turg",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/uurg_spawn_of_turg.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Vohar, Vodalian Desecrator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/vohar_vodalian_desecrator.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Zar Ojanen, Scion of Efrava",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/zar_ojanen_scion_of_efrava.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Zur, Eternal Schemer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/zur_eternal_schemer.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Automatic Librarian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/automatic_librarian.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Golden Argosy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/golden_argosy.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Hero's Heirloom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/hero_s_heirloom.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Inscribed Tablet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/inscribed_tablet.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Jodah's Codex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/jodah_s_codex.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Karn's Sylex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/karn_s_sylex.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Meteorite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/meteorite.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Relic of Legends",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/relic_of_legends.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Salvaged Manaworker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/salvaged_manaworker.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Shield-Wall Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/shield_wall_sentinel.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Timeless Lotus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/timeless_lotus.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Vanquisher's Axe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/vanquisher_s_axe.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Walking Bulwark",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/walking_bulwark.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Weatherlight Compleated",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/weatherlight_compleated.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Adarkar Wastes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/adarkar_wastes.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Caves of Koilos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/caves_of_koilos.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Contaminated Aquifer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/contaminated_aquifer.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Geothermal Bog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/geothermal_bog.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Haunted Mire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/haunted_mire.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Idyllic Beachfront",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/idyllic_beachfront.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Karplusan Forest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/karplusan_forest.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Molten Tributary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/molten_tributary.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Plaza of Heroes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/plaza_of_heroes.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Radiant Grove",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/radiant_grove.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sacred Peaks",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sacred_peaks.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Shivan Reef",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/shivan_reef.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sulfurous Springs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sulfurous_springs.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Sunlit Marsh",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/sunlit_marsh.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tangled Islet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tangled_islet.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Thran Portal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/thran_portal.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Wooded Ridgeline",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/wooded_ridgeline.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Yavimaya Coast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/yavimaya_coast.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Cosmic Epiphany",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/cosmic_epiphany.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Tyrannical Pitlord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/tyrannical_pitlord.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Ragefire Hellkite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/ragefire_hellkite.rs",
+      "set": "dmu"
+    },
+    {
+      "name": "Briar Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/dmu/briar_hydra.rs",
+      "set": "dmu"
     }
   ]
 }

@@ -32,10 +32,12 @@ pub(super) struct SearchChoice {
     pub minimum: u64,
     pub different_names: bool,
     pub distinct_colors: u8,
+    pub distinct_powers: bool,
     pub paired_qualities: Option<&'static [crate::SearchFilter; 2]>,
     pub selected: Vec<CardId>,
     /// Revealed cards assigned by the active distribution chooser.
     pub distributed: Option<Vec<CardId>>,
+    pub shuffle_cohort: Option<Box<[ObjectRef]>>,
     pub destination_pending: bool,
 }
 
@@ -55,6 +57,17 @@ impl SearchChoice {
         };
         let matches = |role: usize, id| game.card_search_filter_matches(roles[role], player, id);
         (matches(0, first) && matches(1, candidate)) || (matches(1, first) && matches(0, candidate))
+    }
+
+    pub(super) fn power_allows(&self, game: &Game, candidate: CardId) -> bool {
+        if !self.distinct_powers || self.selected.is_empty() {
+            return true;
+        }
+        let query = game.characteristic_query();
+        let power = query.stats(candidate).power;
+        self.selected
+            .iter()
+            .all(|&id| query.stats(id).power != power)
     }
 
     pub(super) fn colors_allow(&self, game: &Game, candidate: CardId) -> bool {
@@ -152,6 +165,9 @@ impl Game {
             SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard } => {
                 (chooser.other(), graveyard)
             }
+            SearchDestination::OpponentChosenShuffleRestHand { shuffle } => {
+                (chooser.other(), shuffle)
+            }
             _ => unreachable!("validated split-search action"),
         };
         let chosen = choice.distributed.as_mut().unwrap();
@@ -177,6 +193,10 @@ impl Game {
             return;
         }
         match choice.spec.destination {
+            SearchDestination::OpponentChosenShuffleRestHand { shuffle } => {
+                self.reveal_shuffle_search(player, shuffle);
+                return;
+            }
             SearchDestination::BattlefieldThenHand { battlefield } => {
                 if battlefield == 0 {
                     choice.distributed = Some(Vec::new());
@@ -213,6 +233,98 @@ impl Game {
             _ => {}
         }
         self.commit_search(player);
+    }
+
+    fn reveal_shuffle_search(&mut self, player: Player, shuffle: u16) {
+        let choice = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .search
+            .as_ref()
+            .unwrap();
+        assert!(choice.spec.reveal && !choice.defer_shuffle);
+        let cohort: Box<[_]> = choice
+            .selected
+            .iter()
+            .map(|&card| self.object_ref(card))
+            .collect();
+        for object in &cohort {
+            let card = self.state.objects[object.card as usize].card;
+            self.record_zone_reveal(card, player, Zone::Library);
+        }
+        let choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .search
+            .as_mut()
+            .unwrap();
+        let needs_choice = shuffle != 0 && cohort.len() > usize::from(shuffle);
+        choice.distributed = Some(if needs_choice || shuffle == 0 {
+            Vec::new()
+        } else {
+            choice.selected.clone()
+        });
+        choice.shuffle_cohort = Some(cohort);
+        if needs_choice {
+            self.state.pending = Pending::EffectSearch {
+                player: player.other(),
+            };
+        } else {
+            self.commit_search(player);
+        }
+    }
+
+    pub(super) fn exact_search_shuffle_card(&self, player: Player, object: ObjectRef) -> bool {
+        self.state
+            .objects
+            .get(object.card as usize)
+            .is_some_and(|card| {
+                card.zone == Zone::Library
+                    && card.owner == player
+                    && card.is_card()
+                    && self.object_ref(object.card) == object
+            })
+    }
+
+    fn commit_shuffle_search(&mut self, player: Player, choice: &SearchChoice) {
+        let assigned = choice
+            .distributed
+            .as_ref()
+            .expect("assigned shuffle results");
+        let hand: Vec<_> = choice
+            .shuffle_cohort
+            .as_ref()
+            .expect("revealed search cohort")
+            .iter()
+            .copied()
+            .filter(|object| {
+                self.exact_search_shuffle_card(player, *object) && !assigned.contains(&object.card)
+            })
+            .map(|object| object.card)
+            .collect();
+        // The found cards destined for hand are withheld from randomization
+        // while their zone and identity remain intact up to the following move.
+        if self.library_card_count(player).saturating_sub(hand.len()) > 1 {
+            self.forget_library_top(player);
+        }
+        self.shuffle_library_except(player, &hand);
+        if !hand.is_empty() {
+            let moves = hand
+                .into_iter()
+                .map(|id| {
+                    let mut movement = self.entry_move(id, Zone::Hand, false);
+                    movement.public_origin = true;
+                    movement.reveal_hand = true;
+                    movement
+                })
+                .collect();
+            self.stage_entries(moves, None);
+        }
+        self.run_program();
     }
 
     pub(super) fn choose_search_destination(
@@ -287,6 +399,13 @@ impl Game {
             frame.exiled = None;
             frame.closed = false;
         }
+        if matches!(
+            choice.spec.destination,
+            SearchDestination::OpponentChosenShuffleRestHand { .. }
+        ) {
+            self.commit_shuffle_search(player, &choice);
+            return;
+        }
         if choice.spec.destination == SearchDestination::Top {
             assert!(
                 !choice.defer_shuffle,
@@ -352,8 +471,9 @@ impl Game {
             .iter()
             .map(|&id| {
                 let destination = match choice.spec.destination {
-                    SearchDestination::Top => {
-                        unreachable!("top search committed before entry moves")
+                    SearchDestination::Top
+                    | SearchDestination::OpponentChosenShuffleRestHand { .. } => {
+                        unreachable!("custom search committed before entry moves")
                     }
                     SearchDestination::HandOrGraveyard => {
                         unreachable!("destination chosen before movement")
@@ -617,9 +737,11 @@ impl Game {
                 minimum: 0,
                 different_names: false,
                 distinct_colors: 0,
+                distinct_powers: false,
                 paired_qualities: None,
                 selected: Vec::new(),
                 distributed: None,
+                shuffle_cohort: None,
                 destination_pending: false,
             }));
             self.state.pending = Pending::EffectSearch { player };

@@ -244,7 +244,10 @@ impl Game {
         });
     }
     fn excess_damage_threshold(&self, target: CardId, deathtouch: bool) -> i128 {
-        let kinds = self.current_kinds(target);
+        self.excess_threshold_for_kinds(target, self.current_kinds(target), deathtouch)
+    }
+
+    fn excess_threshold_for_kinds(&self, target: CardId, kinds: u16, deathtouch: bool) -> i128 {
         let creature = (kinds & 1 != 0).then(|| self.lethal_damage_to_creature(target, deathtouch));
         let loyalty =
             (kinds & 64 != 0).then(|| i128::from(self.counter_count(target, CounterKind::Loyalty)));
@@ -291,8 +294,56 @@ impl Game {
             .lethal = lethal;
     }
 
-    /// Capture each exact recipient of excess damage before simultaneous
-    /// damage results change its marked damage, toughness, loyalty or defense.
+    /// Measure actual, unprevented hits against the same pre-damage threshold.
+    fn visit_excess_damage_recipients(
+        &self,
+        events: &[DamageEvent],
+        only_noncombat: bool,
+        required_kinds: u16,
+        mut visit: impl FnMut(CardId),
+    ) {
+        let eligible_hit = |event: &DamageEvent| {
+            let Target::Card(id) = event.target else {
+                return None;
+            };
+            (event.amount > 0 && (!only_noncombat || !event.combat) && self.on_battlefield(id))
+                .then_some((
+                    id,
+                    event.amount,
+                    event.source.keywords.contains(Keywords::DEATHTOUCH),
+                ))
+        };
+        let mut report = |target, amount, deathtouch| {
+            let kinds = self.current_kinds(target);
+            if kinds & required_kinds != 0
+                && amount > self.excess_threshold_for_kinds(target, kinds, deathtouch)
+            {
+                visit(target);
+            }
+        };
+        // The common one-hit case needs no aggregate allocation.
+        let mut hits = events.iter().filter_map(eligible_hit);
+        let Some((first, amount, deathtouch)) = hits.next() else {
+            return;
+        };
+        let Some(second) = hits.next() else {
+            report(first, amount, deathtouch);
+            return;
+        };
+        let mut aggregate = std::collections::BTreeMap::from([(first, (amount, deathtouch))]);
+        for (id, amount, deathtouch) in std::iter::once(second).chain(hits) {
+            let hit = aggregate.entry(id).or_default();
+            hit.0 = hit
+                .0
+                .checked_add(amount)
+                .capacity("simultaneous excess damage quantity exhausted");
+            hit.1 |= deathtouch;
+        }
+        for (id, (amount, deathtouch)) in aggregate {
+            report(id, amount, deathtouch);
+        }
+    }
+
     pub(super) fn excess_noncombat_recipients(&self, events: &[DamageEvent]) -> Vec<ObjectRef> {
         if !events.iter().any(|event| {
             !event.combat && event.amount > 0 && matches!(event.target, Target::Card(_))
@@ -307,29 +358,28 @@ impl Game {
                 )
             })
         });
-        if !observes_excess {
-            return Vec::new();
+        let mut recipients = Vec::new();
+        if observes_excess {
+            self.visit_excess_damage_recipients(
+                events,
+                true,
+                1 | 64 | crate::cards::BATTLE_KIND,
+                |id| recipients.push(self.object_ref(id)),
+            );
         }
-        let mut hits = std::collections::BTreeMap::<ObjectRef, (i128, bool)>::new();
-        for event in events {
-            let Target::Card(id) = event.target else {
-                continue;
-            };
-            if event.combat || event.amount <= 0 || !self.on_battlefield(id) {
-                continue;
-            }
-            let (amount, deathtouch) = hits.entry(self.object_ref(id)).or_default();
-            *amount = amount
-                .checked_add(event.amount)
-                .capacity("simultaneous excess damage quantity exhausted");
-            *deathtouch |= event.source.keywords.contains(Keywords::DEATHTOUCH);
-        }
-        hits.into_iter()
-            .filter_map(|(recipient, (amount, deathtouch))| {
-                (amount > self.excess_damage_threshold(recipient.card, deathtouch))
-                    .then_some(recipient)
-            })
-            .collect()
+        recipients
+    }
+
+    pub(super) fn excess_damage_controllers(&self, events: &[DamageEvent]) -> u8 {
+        let mut controllers = 0;
+        self.visit_excess_damage_recipients(events, false, 1 | 64, |id| {
+            controllers |= 1 << self.state.objects[id as usize].controller.index();
+        });
+        controllers
+    }
+
+    pub(super) fn opponent_permanent_dealt_excess_damage(&self, player: Player) -> bool {
+        self.state.excess_damage_controllers & (1 << player.other().index()) != 0
     }
 
     /// Called only for actual positive damage, after replacement/prevention and

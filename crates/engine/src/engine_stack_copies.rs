@@ -589,7 +589,8 @@ impl Game {
                 Instruction::CopyPreparedCastSpell if instant_or_sorcery || prepared => Some(1),
                 Instruction::CopyCapturedSpellModified { .. }
                 | Instruction::FlipCoinForCapturedSpell { .. }
-                | Instruction::MayCopyCastSpellWithKeywords(_) => Some(1),
+                | Instruction::MayCopyCastSpellWithKeywords(_)
+                | Instruction::MayCopyCastSpellTargetingSource => Some(1),
                 _ => None,
             }) {
                 trigger.copy_event = Some(Box::new(CopyEvent {
@@ -785,6 +786,7 @@ impl Game {
         if let Some(cast) = &mut copy.cast {
             cast.payment = [0; 6];
             cast.first_spell_cast_this_game = false;
+            cast.cast_during_casters_main_phase = false;
             cast.controlled_subtype_at_cast = false;
             cast.behold_exiled = None;
             // The permission-created replacement is external to copiable values.
@@ -1015,6 +1017,15 @@ impl Game {
     fn allocate_ability_copy(&mut self, template: &SpellView, controller: Player) -> SpellView {
         let mut copy = template.clone();
         copy.id = self.next_stack_id();
+        if let Some(facts) = &mut copy.source_quantity_lki
+            && facts.source_control_lost.is_some()
+        {
+            facts.source_control_lost = Some(copy.source.is_none_or(|source| {
+                !self.on_battlefield(source.id)
+                    || self.object_ref(source.id) != source.object
+                    || self.state.objects[source.id as usize].controller != controller
+            }));
+        }
         copy.controller = controller;
         copy.is_copy = true;
         copy
@@ -1371,15 +1382,20 @@ impl Game {
                     && self.stack_target_relations_hold(&r.template, index);
                 return !was_legal || self.stack_target_relations_hold(&r.item, index);
             }
-            self.item_target_matches(&r.item, spec.rule, bound.target)
-                && !r.item.targets.iter().enumerate().any(|(i, other)| {
-                    i != index
-                        && other.group == bound.group
-                        && other.target == bound.target
-                        && other.object == bound.object
-                })
-                && self.stack_target_relations_hold(&r.item, index)
+            self.changed_stack_target_legal(&r.item, index, spec.rule)
         })
+    }
+
+    fn changed_stack_target_legal(&self, item: &SpellView, index: usize, rule: TargetRule) -> bool {
+        let bound = item.targets[index];
+        self.item_target_matches(item, rule, bound.target)
+            && !item.targets.iter().enumerate().any(|(i, other)| {
+                i != index
+                    && other.group == bound.group
+                    && other.target == bound.target
+                    && other.object == bound.object
+            })
+            && self.stack_target_relations_hold(item, index)
     }
     pub(super) fn visit_retarget_actions(&self, mut emit: impl FnMut(Action) -> bool) -> bool {
         let r = self
@@ -1467,10 +1483,7 @@ impl Game {
                 self.state.stack[index] = r.item.clone();
             }
         } else {
-            let mut copy = r.item.clone();
-            self.capture_transform_stack_serial(&mut copy);
-            self.acquire_stack_target_set(&copy, &[]);
-            self.state.stack.push(copy);
+            self.push_targeted_stack_copy(r.item.clone());
         }
         let state = self.state.stack_copy_data.as_mut().unwrap();
         if r.remaining == 0 {
@@ -1490,6 +1503,48 @@ impl Game {
             });
         }
     }
+    fn push_targeted_stack_copy(&mut self, mut copy: SpellView) {
+        self.capture_transform_stack_serial(&mut copy);
+        self.acquire_stack_target_set(&copy, &[]);
+        self.state.stack.push(copy);
+    }
+
+    fn allocate_cast_spell_copy_to_source(&mut self, item: &SpellView) -> Option<SpellView> {
+        let source = item.source?.object;
+        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+            return None;
+        }
+        let template = self.captured_copy_template(item)?.clone();
+        if template.targets.is_empty() {
+            return None;
+        }
+        let mut copy = self.allocate_spell_copy(&template, item.controller);
+        for (index, previous) in template.targets.iter().enumerate() {
+            let bound = BoundTarget {
+                target: Target::Card(source.card),
+                object: Some(source),
+                group: previous.group,
+            };
+            copy.retarget_allocation(index, bound);
+            copy.targets[index] = bound;
+        }
+        Some(copy)
+    }
+
+    pub(super) fn cast_spell_copy_to_source_available(&self, item: &SpellView) -> bool {
+        // Target restrictions read the copied spell's own source and controller.
+        // Use an isolated allocation so an unavailable copy changes no game state.
+        let mut probe = self.clone();
+        let Some(copy) = probe.allocate_cast_spell_copy_to_source(item) else {
+            return false;
+        };
+        let plan = probe.target_spec(&copy);
+        copy.targets.iter().enumerate().all(|(index, bound)| {
+            plan.group(bound.group)
+                .is_some_and(|spec| probe.changed_stack_target_legal(&copy, index, spec.rule))
+        })
+    }
+
     fn advance_copy_targets(&mut self) -> bool {
         loop {
             let Some(r) = self
@@ -1522,7 +1577,7 @@ impl Game {
             return false;
         };
         let program = resolution.program;
-        let Some(Instruction::MayCopyCastSpellWithKeywords(keywords)) = resolution
+        let Some(instruction) = resolution
             .pc
             .checked_sub(1)
             .and_then(|pc| program.get(pc))
@@ -1530,16 +1585,31 @@ impl Game {
         else {
             return false;
         };
-        let item = resolution.item.clone();
-        if !accept
-            || !self.copy_captured_spell_modified(
-                &item,
-                true,
-                CapturedSpellModification::OriginalAndCopies(keywords),
-            )
-        {
-            self.run_program();
+        match instruction {
+            Instruction::MayCopyCastSpellWithKeywords(keywords) => {
+                let item = resolution.item.clone();
+                if accept
+                    && self.copy_captured_spell_modified(
+                        &item,
+                        true,
+                        CapturedSpellModification::OriginalAndCopies(keywords),
+                    )
+                {
+                    return true;
+                }
+            }
+            Instruction::MayCopyCastSpellTargetingSource => {
+                if accept {
+                    let item = resolution.item.clone();
+                    let copy = self
+                        .allocate_cast_spell_copy_to_source(&item)
+                        .expect("validated copy with a forced target");
+                    self.push_targeted_stack_copy(copy);
+                }
+            }
+            _ => return false,
         }
+        self.run_program();
         true
     }
 }

@@ -43,6 +43,7 @@ dependencies = [
  "rustmage-cards-cmm",
  "rustmage-cards-ddg",
  "rustmage-cards-dft",
+ "rustmage-cards-dmu",
  "rustmage-cards-dsk",
  "rustmage-cards-ecc",
  "rustmage-cards-ecl",
@@ -132,6 +133,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-dft"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-dmu"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",

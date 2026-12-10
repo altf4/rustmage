@@ -9,6 +9,7 @@ pub enum SourcePlayKind {
     GraveyardArtifactCreatureFinality,
     GraveyardOrOutsidePermanent,
     GraveyardAuraOrEquipment,
+    FilteredGraveyardPlay,
 }
 
 impl SourcePlayKind {
@@ -24,6 +25,9 @@ impl SourcePlayKind {
             ) | (
                 Self::GraveyardAuraOrEquipment,
                 StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
+            ) | (
+                Self::FilteredGraveyardPlay,
+                StaticAbilityFragment::PlayFromGraveyardOnceEachOwnTurn { .. }
             )
         )
     }
@@ -39,6 +43,7 @@ impl SourcePlayKind {
             Self::GraveyardAuraOrEquipment => {
                 definition.has_subtype("Aura") || definition.has_subtype("Equipment")
             }
+            Self::FilteredGraveyardPlay => false,
         }
     }
 }
@@ -49,6 +54,14 @@ pub struct SourcePlayUse {
     pub source: ObjectRef,
     pub kind: SourcePlayKind,
     pub turn: u32,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct GraveyardSourcePlay {
+    pub source: ObjectRef,
+    pub maximum_mana_value: Option<u64>,
+    pub grant: Option<(Card, u16)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -246,6 +259,96 @@ impl Game {
         uses.push(SourcePlayUse { source, kind, turn });
     }
 
+    fn filtered_graveyard_play(
+        &self,
+        source: ObjectRef,
+    ) -> (
+        Card,
+        crate::cards::CastFilter,
+        Option<u64>,
+        bool,
+        Option<u16>,
+    ) {
+        let definition = self.copiable_recipe(source).definition;
+        let (spells, maximum, lands, grant) = definition
+            .static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::PlayFromGraveyardOnceEachOwnTurn {
+                    spells,
+                    maximum_mana_value,
+                    lands,
+                    granted_trigger,
+                } => Some((spells, maximum_mana_value, lands, granted_trigger)),
+                _ => None,
+            })
+            .expect("exact graveyard play source");
+        (definition, spells, maximum, lands, grant)
+    }
+
+    pub(super) fn graveyard_source_play(&self, source: ObjectRef) -> GraveyardSourcePlay {
+        let (definition, _, maximum_mana_value, _, grant) = self.filtered_graveyard_play(source);
+        GraveyardSourcePlay {
+            source,
+            maximum_mana_value,
+            grant: grant.map(|ability| (definition, ability)),
+        }
+    }
+
+    pub(super) fn source_graveyard_play_accepts(
+        &self,
+        actor: Player,
+        source: ObjectRef,
+        kind: SourcePlayKind,
+        object: ObjectRef,
+        definition: Card,
+    ) -> bool {
+        let kinds = self.spell_face_kinds_for(actor, object, definition);
+        if kind != SourcePlayKind::FilteredGraveyardPlay {
+            return kind.accepts_kinds(definition, kinds);
+        }
+        let (_, spells, maximum, lands, _) = self.filtered_graveyard_play(source);
+        if definition.is_land() {
+            return lands;
+        }
+        let mana_value = definition.fixed_mana_value();
+        if maximum.is_some_and(|maximum| mana_value > maximum) {
+            return false;
+        }
+        let subtypes =
+            subtypes::spell_subtypes(self, actor, definition, GrantedSubtypes::default());
+        spells.matches_characteristics(
+            definition,
+            mana_value,
+            kinds,
+            |subtype| subtypes.has(definition, subtype),
+            |wanted| {
+                definition.keywords().intersects(wanted)
+                    || characteristic_query::CharacteristicQuery::in_world(self)
+                        .proposed_spell_keywords(actor, definition, subtypes)
+                        .intersects(wanted)
+            },
+        )
+    }
+
+    pub(super) fn grant_graveyard_source_play_trigger(
+        &mut self,
+        recipient: ObjectRef,
+        controller: Player,
+        play: GraveyardSourcePlay,
+    ) {
+        if let Some((definition, ability)) = play.grant {
+            self.grant_trigger_to_entering_object(
+                recipient,
+                play.source,
+                definition,
+                controller,
+                ability,
+            );
+        }
+    }
+
     pub(super) fn visit_source_graveyard_plays(
         &self,
         actor: Player,
@@ -258,6 +361,7 @@ impl Game {
             SourcePlayKind::GraveyardArtifactCreatureFinality,
             SourcePlayKind::GraveyardOrOutsidePermanent,
             SourcePlayKind::GraveyardAuraOrEquipment,
+            SourcePlayKind::FilteredGraveyardPlay,
         ] {
             for source in self.source_play_sources(actor, kind) {
                 for (index, object) in self.state.objects.iter().enumerate() {
@@ -266,19 +370,46 @@ impl Game {
                         continue;
                     }
                     let card = index as CardId;
+                    if kind == SourcePlayKind::FilteredGraveyardPlay
+                        && !casting_prohibited
+                        && let Some(definition) = self.disguise_cast_definition(card)
+                        && (sorcery || self.cast_timing_granted(actor, definition))
+                        && self.source_graveyard_play_accepts(
+                            actor,
+                            source,
+                            kind,
+                            self.object_ref(card),
+                            definition,
+                        )
+                        && self.disguise_mana_fundable(actor, card)
+                        && emit(Action::AnnounceSourceGraveyardDisguise { card, source })
+                    {
+                        return true;
+                    }
                     for face in CastFace::choices(object.card) {
                         let Some(definition) = face.definition(object.card) else {
                             continue;
                         };
-                        if !kind.accepts_kinds(
-                            definition,
-                            self.spell_face_kinds_for(actor, self.object_ref(card), definition),
-                        ) {
+                        if (face == CastFace::Back && object.card.transforming_double_face())
+                            || !self.source_graveyard_play_accepts(
+                                actor,
+                                source,
+                                kind,
+                                self.object_ref(card),
+                                definition,
+                            )
+                        {
                             continue;
                         }
                         if definition.is_land() {
-                            if kind == SourcePlayKind::GraveyardOrOutsidePermanent
-                                && face == CastFace::Normal
+                            if matches!(
+                                kind,
+                                SourcePlayKind::GraveyardOrOutsidePermanent
+                                    | SourcePlayKind::FilteredGraveyardPlay
+                            ) && face == CastFace::Normal
+                                && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(
+                                    self, card,
+                                )
                                 && sorcery
                                 && (!self.state.land_played
                                     || self
@@ -313,14 +444,24 @@ impl Game {
                             ) {
                                 return true;
                             }
+                            let graveyard_source = (kind == SourcePlayKind::FilteredGraveyardPlay)
+                                .then(|| self.graveyard_source_play(source));
                             for flash_surcharge in [false, true] {
-                                if self.permitted_cast_available(
+                                if self.permitted_cast_with_alternative(
                                     actor,
                                     card,
                                     CastMethod::Normal,
                                     face,
                                     sorcery,
                                     flash_surcharge,
+                                    None,
+                                    None,
+                                    None,
+                                    false,
+                                    cast_permissions::OriginAlternative {
+                                        graveyard_source,
+                                        ..Default::default()
+                                    },
                                 ) && emit(Action::AnnounceSourceGraveyard {
                                     card,
                                     source,

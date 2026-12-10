@@ -26,6 +26,14 @@ pub(super) struct DiscoverResult {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+enum ExileCastMode {
+    Cascade,
+    Discover(u64),
+    LesserLegendary,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum CascadeState {
     Active {
@@ -132,11 +140,26 @@ impl Game {
             .cast_event
             .as_ref()
             .map_or_else(|| item.mana_value(), |event| event.mana_value);
-        self.start_cascade_or_discover(item.controller, Some(maximum), None)
+        self.start_exile_cast_prefix(item.controller, Some(maximum), ExileCastMode::Cascade)
     }
 
     pub(super) fn start_discover(&mut self, player: Player, amount: u64) -> bool {
-        self.start_cascade_or_discover(player, amount.checked_add(1), Some(amount))
+        self.start_exile_cast_prefix(
+            player,
+            amount.checked_add(1),
+            ExileCastMode::Discover(amount),
+        )
+    }
+
+    pub(super) fn exile_until_lesser_legendary_cast_free(&mut self, item: &SpellView) -> bool {
+        let Some(event) = item.cast_event.as_ref() else {
+            return false;
+        };
+        self.start_exile_cast_prefix(
+            item.controller,
+            Some(event.mana_value),
+            ExileCastMode::LesserLegendary,
+        )
     }
 
     pub(super) fn counter_target_then_discover(&mut self, item: &SpellView) -> bool {
@@ -165,19 +188,26 @@ impl Game {
         self.start_discover(owner, amount)
     }
 
-    fn start_cascade_or_discover(
+    fn start_exile_cast_prefix(
         &mut self,
         player: Player,
         maximum: Option<u64>,
-        discover: Option<u64>,
+        mode: ExileCastMode,
     ) -> bool {
+        let legendary = matches!(mode, ExileCastMode::LesserLegendary);
         let mut exiled = Vec::new();
         let mut eligible = None;
         let mut hit_mana_value = None;
-        self.exile_library_prefix(player, |_, object, definition| {
+        self.exile_library_prefix(player, |game, object, definition| {
             exiled.push(object);
+            if legendary {
+                game.record_zone_reveal(definition, player, Zone::Library);
+            }
             let mana_value = definition.fixed_mana_value();
-            if !definition.is_land() && maximum.is_none_or(|limit| mana_value < limit) {
+            if !definition.is_land()
+                && maximum.is_none_or(|limit| mana_value < limit)
+                && (!legendary || definition.is_legendary())
+            {
                 eligible = Some(object);
                 hit_mana_value = Some(mana_value);
                 return true;
@@ -189,14 +219,20 @@ impl Game {
                 controller: player,
                 maximum_mana_value: maximum.unwrap_or(u64::MAX),
                 exiled,
-                discovered: discover.and(eligible),
+                discovered: match mode {
+                    ExileCastMode::Cascade => None,
+                    _ => eligible,
+                },
                 keep_exiled: false,
-                leave_discovered_exiled: false,
+                leave_discovered_exiled: legendary,
             },
-            discover: discover.map(|amount| DiscoverResult {
-                amount,
-                hit_mana_value,
-            }),
+            discover: match mode {
+                ExileCastMode::Discover(amount) => Some(DiscoverResult {
+                    amount,
+                    hit_mana_value,
+                }),
+                _ => None,
+            },
         }));
         if let Some(object) = eligible {
             self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
@@ -211,7 +247,7 @@ impl Game {
                 pending_cast: None,
                 remaining_mana_value: None,
                 alternative_cost: None,
-                maximum_mana_value: maximum,
+                maximum_mana_value: if legendary { None } else { maximum },
                 origin: Zone::Exile,
                 exile_on_graveyard: false,
                 allow_lands: false,
@@ -423,7 +459,11 @@ impl Game {
             }
         }
         if !view.keep_exiled {
-            self.bottom_exact_library_exiles(view.controller, &view.exiled);
+            let mut exiled = view.exiled;
+            if view.leave_discovered_exiled {
+                exiled.retain(|object| Some(*object) != view.discovered);
+            }
+            self.bottom_exact_library_exiles(view.controller, &exiled);
         }
         if let Some(result) = discover {
             self.state.resolving.as_mut().unwrap().cascade =

@@ -47,7 +47,7 @@ pub struct KeywordEffectView {
     pub recipient: ObjectRef,
     pub origin: KeywordEffectOrigin,
     pub keywords: Keywords,
-    /// Resolution-created blocking restrictions are not granted abilities.
+    /// Direct combat rules created by resolution, independent of granted abilities.
     pub rules: Keywords,
     pub timestamp: u64,
     pub expires_turn: Option<u32>,
@@ -112,7 +112,9 @@ impl Card {
                             | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
                             | StaticAbilityFragment::ChosenCreatureType
                             | StaticAbilityFragment::ChosenTypeKeywords(..)
+                            | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | StaticAbilityFragment::ChosenBasicLandType
+                            | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                             | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
@@ -139,6 +141,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
+                            | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
@@ -172,6 +175,7 @@ impl Card {
                             | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                             | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                             | StaticAbilityFragment::AttachmentTrigger(..)
+                            | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop
                             | StaticAbilityFragment::AttachmentActivation { .. }
                             | StaticAbilityFragment::AttachmentMana(..)
@@ -355,6 +359,19 @@ impl Game {
         keywords: Keywords,
     ) {
         self.record_keyword_grants(ids, source, keywords, Keywords::NONE, Some(self.state.turn));
+    }
+    pub(super) fn use_toughness_for_combat_assignment(
+        &mut self,
+        ids: &[CardId],
+        source: ObjectRef,
+    ) {
+        self.record_keyword_grants(
+            ids,
+            source,
+            Keywords::NONE,
+            Keywords::COMBAT_DAMAGE_BY_TOUGHNESS,
+            Some(self.state.turn),
+        );
     }
     fn record_keyword_grants(
         &mut self,

@@ -26,6 +26,7 @@ rustmage-cards-bro = { path = "crates/cards/bro", version = "=0.1.0" }
 rustmage-cards-cmm = { path = "crates/cards/cmm", version = "=0.1.0" }
 rustmage-cards-ddg = { path = "crates/cards/ddg", version = "=0.1.0" }
 rustmage-cards-dft = { path = "crates/cards/dft", version = "=0.1.0" }
+rustmage-cards-dmu = { path = "crates/cards/dmu", version = "=0.1.0" }
 rustmage-cards-dsk = { path = "crates/cards/dsk", version = "=0.1.0" }
 rustmage-cards-ecc = { path = "crates/cards/ecc", version = "=0.1.0" }
 rustmage-cards-ecl = { path = "crates/cards/ecl", version = "=0.1.0" }
@@ -142,6 +143,18 @@ path = "tests/suite_dft_card_scenarios.rs"
 [[test]]
 name = "dft_rules_scenarios"
 path = "tests/suite_dft_rules_scenarios.rs"
+
+[[test]]
+name = "dmu_complete_games"
+path = "tests/dmu_complete_games.rs"
+
+[[test]]
+name = "dmu_card_scenarios"
+path = "tests/suite_dmu_card_scenarios.rs"
+
+[[test]]
+name = "dmu_rules_scenarios"
+path = "tests/suite_dmu_rules_scenarios.rs"
 
 [[test]]
 name = "dsk_complete_games"

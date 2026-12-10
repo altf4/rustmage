@@ -76,6 +76,8 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             }
             Instruction::SelectLibraryTo(effect)
             | Instruction::SelectLibraryToHandRememberCount(effect)
+            | Instruction::SelectLibraryToExileRemember(effect)
+            | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
             | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
                 for value in effect.sampled_amounts() {
@@ -90,16 +92,25 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
                     }
                 }
             }
+            Instruction::MayPayGenericX {
+                maximum: Some(value),
+                ..
+            } => {
+                read_counter_amount(value, kinds);
+            }
             Instruction::UpToTargets(value)
             | Instruction::RememberCount(value)
             | Instruction::DiscoverScaled(value)
             | Instruction::IfAmountAtLeast { value, .. }
             | Instruction::IfAmountParity { value, .. }
             | Instruction::PutLandCards { maximum: value, .. }
+            | Instruction::PutHandFilteredUpTo { maximum: value, .. }
+            | Instruction::IfTargetManaValueAtMostAmount { maximum: value, .. }
             | Instruction::DestroyTargetsAtMostManaValue(value)
             | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
+            | Instruction::DestroyNonlandsAtMostManaValue(value)
             | Instruction::DiscardScaled(_, value)
             | Instruction::AddCastEntryCounters { amount: value, .. }
             | Instruction::SearchScaled { maximum: value, .. }
@@ -121,6 +132,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::DrainLifeScaled(value)
             | Instruction::LoseOpponentGainSame(value)
             | Instruction::DamageScaled(value)
+            | Instruction::DistributeCountersScaled { total: value, .. }
             | Instruction::DamageRememberPlayersScaled(value)
             | Instruction::DamageWithControllerScaled {
                 controller_damage: value,
@@ -137,6 +149,9 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::CastHandPermanentFreeUpTo(value)
             | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
             | Instruction::PutCountersScaled { amount: value, .. }
+            | Instruction::PutControlledCreatureCountersBelowToughness {
+                threshold: value, ..
+            }
             | Instruction::PutPlayerCountersScaled { amount: value, .. }
             | Instruction::PutPermanentCountersScaled { amount: value, .. }
             | Instruction::PutPermanentCountersWithColors { amount: value, .. }

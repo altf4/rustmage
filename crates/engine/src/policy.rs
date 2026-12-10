@@ -159,6 +159,14 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 // Give away the smaller pile using only its public size.
                 -i128::try_from(piles.counts()[pile.index()]).unwrap()
             }
+            Action::AssignBattlefieldPile { pile, .. } => {
+                let view = observation.battlefield_piles.as_ref().unwrap();
+                i128::from((pile.index() == 0) == (view.piles[0].len() <= view.piles[1].len()))
+            }
+            Action::ChooseBattlefieldPile { pile } => {
+                let view = observation.battlefield_piles.as_ref().unwrap();
+                -i128::try_from(view.piles[pile.index()].len()).unwrap()
+            }
             Action::KeepPermanentType { object } => {
                 let permanent = observation
                     .objects
@@ -192,6 +200,15 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseDamageEvent { .. } => 120,
             Action::ChooseCreatedToken { .. } => 120,
             Action::ChooseCopiedSagaLore { amount, .. } => 120 + i128::from(*amount),
+            Action::ChooseDefiler { pay } => i128::from(!pay),
+            Action::ChooseEnlist { contributor } => contributor
+                .and_then(|reference| {
+                    observation
+                        .objects
+                        .iter()
+                        .find(|o| o.reference == reference)
+                })
+                .map_or(0, |object| object.power),
             Action::ChooseEndure { put_counters } => {
                 if *put_counters {
                     40
@@ -285,6 +302,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     0
                 }
             }
+            Action::ChooseKickerCosts { slots } => i128::from(slots.count_ones()) * 100,
             Action::ChooseCollectEvidence { collect } => {
                 if *collect {
                     60
@@ -416,6 +434,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceDisguise { .. }
             | Action::AnnounceLinkedAlternative { .. }
             | Action::AnnounceDisguiseGraveyard { .. }
+            | Action::AnnounceSourceGraveyardDisguise { .. }
             | Action::AnnounceSneak { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }
@@ -459,6 +478,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceGraveyardGrant { .. }
             | Action::AnnounceArtifactFood { .. }
             | Action::AnnounceCreatureGrant { .. }
+            | Action::AnnounceSubtypeGrant { .. }
             | Action::AnnounceSelfGrantedAbility { .. }
             | Action::AnnounceRetainedCopyAbility { .. }
             | Action::AnnounceEmbalm { .. }
@@ -504,6 +524,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseCombinedOutsideCard { .. }
             | Action::ChooseSearchBattlefield { .. }
             | Action::ChooseSearchGraveyard { .. }
+            | Action::ChooseSearchShuffle { .. }
             | Action::ChooseLegendaryFound { .. } => 60,
             Action::ChooseLegendarySearchZones { library, outside } => {
                 60 + i128::from(*library) + i128::from(*outside)
@@ -840,6 +861,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseSourceCounterKind { .. }
             | Action::ChooseTargetExistingCounterKindToPut { .. }
             | Action::ChooseResolutionColor { .. }
+            | Action::ChooseBasicLandType { .. }
             | Action::ChoosePermanentType { .. }
             | Action::ChoosePowerThreshold { .. } => 10,
             Action::CancelAttackDeclaration

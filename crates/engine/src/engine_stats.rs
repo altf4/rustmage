@@ -77,6 +77,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::ControlledSubtypeAttackDeclaration(_)
+                        | TriggerCondition::CreaturesAttackDeclared { .. }
                         | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                         | TriggerCondition::ControlledSubtypeAttacks { .. }
                         | TriggerCondition::ControlledSubtypeAttacksAny(_)
@@ -361,6 +362,7 @@ impl Game {
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
                     | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
+                    | TriggerCondition::OtherControlledLegendaryCreatureDies
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
                     | TriggerCondition::CreatureDiesWithMaximumStat { .. }
@@ -454,6 +456,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
                             | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn
                             | crate::cards::StaticAbilityFragment::SpellAlternativeManaCost(_)
@@ -467,6 +471,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
+                            | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
+                            | crate::cards::StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited
@@ -487,10 +493,12 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(_)
                             | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
+                            | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandType
+                            | crate::cards::StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | crate::cards::StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | crate::cards::StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                             | crate::cards::StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
@@ -572,11 +580,15 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::RetainDamageDuringCleanup
                             | crate::cards::StaticAbilityFragment::RetainManaColor(_)
                             | crate::cards::StaticAbilityFragment::CantGainLife
+                            | crate::cards::StaticAbilityFragment::CantPayLifeForSpellsOrNonmanaAbilities
+                            | crate::cards::StaticAbilityFragment::OpponentsCantGainLife
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerCantGainLife
                             | crate::cards::StaticAbilityFragment::LookAtOpponentFaceDownCreatures
                             | crate::cards::StaticAbilityFragment::OpponentFaceUpProhibitedOnOwnTurn
                             | crate::cards::StaticAbilityFragment::ChosenModifier(..)
                             | crate::cards::StaticAbilityFragment::ChosenTypeKeywords(..)
+                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentBonus(_)
+                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
@@ -591,6 +603,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
+                            | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
                             | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)

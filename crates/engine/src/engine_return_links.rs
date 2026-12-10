@@ -752,9 +752,52 @@ impl Game {
                 (self.same_target_object(*bound) && self.on_battlefield(id)).then_some(id)
             })
             .collect();
+        self.blink_battlefield_until_end_step(
+            item,
+            &ids,
+            under_owner,
+            tapped,
+            actual_exile_only,
+            counter,
+        );
+    }
+
+    pub(super) fn blink_source_until_end_step(&mut self, item: &SpellView) {
+        if let Some(source) = item.source.filter(|source| {
+            self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
+        }) {
+            self.blink_battlefield_until_end_step(item, &[source.id], true, false, true, None);
+        }
+    }
+
+    pub(super) fn blink_crew_contributors_until_end_step(&mut self, item: &SpellView) {
+        let Some(source) = item.source else { return };
+        let ids: Vec<_> = self
+            .crew_contributors(source.object)
+            .iter()
+            .filter_map(|object| {
+                (self.on_battlefield(object.card) && self.object_ref(object.card) == *object)
+                    .then_some(object.card)
+            })
+            .collect();
+        self.blink_battlefield_until_end_step(item, &ids, true, true, true, None);
+    }
+
+    fn blink_battlefield_until_end_step(
+        &mut self,
+        item: &SpellView,
+        ids: &[CardId],
+        under_owner: bool,
+        tapped: bool,
+        actual_exile_only: bool,
+        counter: Option<(CounterKind, u64)>,
+    ) {
+        if ids.is_empty() {
+            return;
+        }
         // Freeze all recipients and their owners before ANY departure. Linked
         // returns may suspend entry choices only after the entire exile batch.
-        let events = self.move_objects_raw(&ids, Zone::Exile);
+        let events = self.move_objects_raw(ids, Zone::Exile);
         let mut returning = events
             .iter()
             .filter(|event| {
@@ -777,17 +820,23 @@ impl Game {
                     counter,
                 })
             });
-        // A chosen target still establishes a delayed trigger if the counter
-        // return has no physical card to follow. An exact exile link cannot
-        // return a token, a redirected object, or a later incarnation.
+        // These events can establish the delayed trigger even if its return
+        // effect has no physical card to follow.
         let empty_return = || {
-            let counter = counter?;
-            let event = events.first()?;
+            let event = if counter.is_some() {
+                events.first()
+            } else if actual_exile_only {
+                events.iter().find(|event| {
+                    event.moved && event.destination == Zone::Exile && event.before.is_token()
+                })
+            } else {
+                None
+            }?;
             Some(ReturnCardView {
                 object: event.after,
                 zone: Zone::Exile,
                 controller: event.before.owner,
-                counter: Some(counter),
+                counter,
                 tapped,
             })
         };

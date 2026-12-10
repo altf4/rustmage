@@ -501,6 +501,22 @@ impl Game {
         cost: ManaCost,
         definition: Card,
     ) -> bool {
+        self.spell_can_fund_for_purpose(
+            actor,
+            card,
+            cost,
+            definition,
+            self.spell_mana_purpose_for_card(actor, card, definition),
+        )
+    }
+    pub(super) fn spell_can_fund_for_purpose(
+        &self,
+        actor: Player,
+        card: CardId,
+        cost: ManaCost,
+        definition: Card,
+        purpose: mana_lots::Purpose,
+    ) -> bool {
         if self.spell_origin_prohibited(card, definition) {
             return false;
         }
@@ -517,10 +533,10 @@ impl Game {
                     source: None,
                     reserve: None,
                 },
-                self.spell_mana_purpose_for_card(actor, card, definition),
+                purpose,
             );
         }
-        self.spell_can_fund_total_for_definition(actor, card, cost, None, definition)
+        self.spell_total_fundable_for_purpose(actor, card, cost, None, definition, purpose)
     }
     pub(super) fn spell_can_fund_total(
         &self,
@@ -560,6 +576,35 @@ impl Game {
         if let (mana_lots::Purpose::Spell(source), Some(value)) = (&mut purpose, mana_value) {
             source.mana_value = value;
         }
+        self.spell_total_fundable_for_purpose(actor, card, cost, route, definition, purpose)
+    }
+
+    pub(super) fn announcement_spell_total_fundable(
+        &self,
+        a: &Announcement,
+        cost: ManaCost,
+        route: Option<ForageRoute>,
+    ) -> bool {
+        let source = a.item.source.expect("spell announcement source");
+        self.spell_total_fundable_for_purpose(
+            a.item.controller,
+            source.id,
+            cost,
+            route,
+            source.card,
+            self.purpose_for_item(&a.item),
+        )
+    }
+
+    fn spell_total_fundable_for_purpose(
+        &self,
+        actor: Player,
+        card: CardId,
+        cost: ManaCost,
+        route: Option<ForageRoute>,
+        definition: Card,
+        purpose: mana_lots::Purpose,
+    ) -> bool {
         let base = FundingGoal {
             actor,
             required: cost.colored,
@@ -797,7 +842,9 @@ impl Game {
         if matches!(spec.kind.payment_kind(), EffectChoiceKind::BlightCost(_)) {
             return self.preview_blight_activation(goal, spec);
         }
-        if spec.kind == EffectChoiceKind::ReturnTappedCreature {
+        if spec.kind == EffectChoiceKind::ReturnTappedCreature
+            || spec.kind.additional_life_payment().is_some()
+        {
             return self.preview_ordered_activation_cost(goal, spec, false);
         }
         if spec.kind == EffectChoiceKind::DiscardXCards(None) {
@@ -1043,7 +1090,7 @@ impl Game {
         else {
             return false;
         };
-        if self.state.players[a.item.controller.index()].life < i128::from(amount) {
+        if amount > 0 && self.state.players[a.item.controller.index()].life < i128::from(amount) {
             return false;
         }
         self.discard_or_life_route_fundable(a)
@@ -1427,6 +1474,11 @@ impl Game {
         if let Some(amount) = spec.kind.additional_life_payment()
             && a.additional_life
         {
+            debug_assert!(life_loss::cost_payment_allowed(
+                self,
+                life_loss::item_cost_is_restricted(&a.item),
+                i128::from(amount),
+            ));
             self.pay_life(a.item.controller, i128::from(amount));
             a.additional_paid = true;
             return;
@@ -1502,6 +1554,7 @@ impl Game {
             | EffectChoiceKind::DrawChosenCreatureToxic
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+            | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
@@ -1509,6 +1562,7 @@ impl Game {
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
+            | EffectChoiceKind::PhaseOutControlledPermanents { .. }
             | EffectChoiceKind::ColorCounter { .. }
             | EffectChoiceKind::CounterDistribution { .. }
             | EffectChoiceKind::CountersOnTarget { .. }
@@ -1600,6 +1654,8 @@ impl Game {
             | EffectChoiceKind::AttemptTransformPermanent(_)
             | EffectChoiceKind::ReturnCombatDamageContributor
             | EffectChoiceKind::OrderTransformations(_)
+            | EffectChoiceKind::OrderExiledTypeReplacements
+            | EffectChoiceKind::SacrificeMatchingCardTypes(_)
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)

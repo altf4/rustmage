@@ -249,6 +249,7 @@ impl Game {
             attachment_trigger: None,
             cast: None,
             entering_object: None,
+            entry_kicker_count: None,
             entering_explorer: None,
             evidence_collected: false,
             id,
@@ -272,6 +273,7 @@ impl Game {
             life_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
+            mana_activation_life_increase: 0,
             exiled_symbol_cards: None,
             craft_materials: None,
             paid_additional_cost: None,
@@ -560,6 +562,9 @@ impl Game {
             StepGuard::AnyPlayerCombatDamageAtLeast(minimum) => {
                 return self.any_player_combat_damage_at_least(minimum);
             }
+            StepGuard::OpponentPermanentDealtExcessDamageThisTurn => {
+                return self.opponent_permanent_dealt_excess_damage(player);
+            }
             StepGuard::SourceDeclaredAttackThisCombat => {
                 return self.declared_attack_this_combat(source);
             }
@@ -628,6 +633,21 @@ impl Game {
             }
             StepGuard::ControlsGreatestCreaturePower => {
                 return world.controls_greatest_creature_power(player);
+            }
+            StepGuard::ControlsCreatureWithPowerAboveBase => {
+                let query = characteristic_query::CharacteristicQuery::in_world(world);
+                return (0..self.state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    if object.zone != Zone::Battlefield
+                        || object.controller != player
+                        || world.kinds(id) & 1 == 0
+                    {
+                        return false;
+                    }
+                    let (base, current) = query.layered_stats(id);
+                    current.power > base.power
+                });
             }
             StepGuard::OwnSourceAndNamedCreature(partner) => {
                 return meld::owns_source_and_named_partner(
@@ -767,6 +787,7 @@ impl Game {
             }
             StepGuard::Attacked => return p.attacked_this_turn,
             StepGuard::CreatureDied => return self.state.creatures_died_this_turn > 0,
+            StepGuard::AnyPlayerDiscardedThisTurn => return self.any_player_discarded_this_turn(),
             StepGuard::OpponentControlledCreatureDied => {
                 return self.state.players[player.other().index()]
                     .controlled_creature_died_this_turn;

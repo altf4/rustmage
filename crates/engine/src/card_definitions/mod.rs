@@ -244,6 +244,7 @@ impl CardRules {
                         );
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(ability)
+                    | StaticAbilityFragment::ControlledSubtypeActivation { ability, .. }
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
                         assert!(matches!(
@@ -256,7 +257,7 @@ impl CardRules {
                                     self.activated[ability as usize].origin,
                                     ActivationOrigin::Battlefield
                                 ),
-                            "creature activation grant needs a battlefield activation slot"
+                            "controlled activation grant needs a battlefield activation slot"
                         );
                     }
                     _ => {}
@@ -520,6 +521,8 @@ pub struct CardExtras {
     pub battle_defense: u64,
     pub as_turned_face_up_counters: &'static [(CounterKind, TurnUpCounterAmount)],
     pub entry_choice: Option<EntryChoiceKind>,
+    /// CR 702.155: choose the initial lore and restrict chapter triggers on the entry turn.
+    pub read_ahead: bool,
     /// (trigger slot, named-mode index), checked only at the triggering event.
     pub entry_mode_triggers: &'static [(u16, u16)],
     pub entry_copy: Option<EntryCopySpec>,
@@ -588,10 +591,15 @@ pub struct CardExtras {
     pub teamwork: Option<TeamworkSpec>,
     pub blight: Option<BlightSpec>,
     pub kicker_cost: Option<ManaCost>,
+    /// Two separate, once-only kicker costs in printed order.
+    pub independent_kicker_costs: Option<[ManaCost; 2]>,
     pub waterbend_additional: Option<WaterbendAdditional>,
     pub kicker_additional_cost: Option<AdditionalCost>,
     pub gift: Option<GiftSpec>,
+    /// +1/+1 counters added as this permanent enters for each paid kicker cost.
     pub kicked_entry_counters: u16,
+    /// Mill this many cards per paid kicker cost before the permanent enters.
+    pub entry_mill_per_kick: u16,
     pub counter_keyword_grants: &'static [(CounterKind, Keywords)],
     pub offspring_cost: Option<ManaCost>,
     pub offspring_copy: Option<Card>,
@@ -621,6 +629,8 @@ pub struct CardExtras {
     pub evoke_costs: &'static [ManaCost],
     pub cost_alternative_guard: Option<StepGuard>,
     pub mana_alternative_replaces_additional: bool,
+    /// Alternative mana cost of the source's own graveyard permission.
+    pub self_graveyard_alternative_mana: Option<ManaCost>,
     /// Mandatory alternative to the printed nonmana additional cost, independent of the spell's mana base.
     pub additional_mana_alternative: Option<ManaCost>,
     /// Legacy reminder-text activation replaced by rules-derived basic-land mana.
@@ -699,6 +709,7 @@ impl CardExtras {
         hand_cast_entry_counters: &[],
         named_activation_lock: false,
         entry_choice: None,
+        read_ahead: false,
         entry_mode_triggers: &[],
         entry_copy: None,
         entry_copy_options: None,
@@ -759,10 +770,12 @@ impl CardExtras {
         teamwork: None,
         blight: None,
         kicker_cost: None,
+        independent_kicker_costs: None,
         waterbend_additional: None,
         kicker_additional_cost: None,
         gift: None,
         kicked_entry_counters: 0,
+        entry_mill_per_kick: 0,
         counter_keyword_grants: &[],
         offspring_cost: None,
         offspring_copy: None,
@@ -786,6 +799,7 @@ impl CardExtras {
         evoke_costs: &[],
         cost_alternative_guard: None,
         mana_alternative_replaces_additional: false,
+        self_graveyard_alternative_mana: None,
         additional_mana_alternative: None,
         legacy_subtype_mana_activation: None,
         kicked_targets: None,

@@ -52,6 +52,8 @@ pub(super) struct EntryMove {
     pub destination: Zone,
     pub tapped: bool,
     pub attachment: Option<ObjectRef>,
+    /// An effect specified this exact recipient. An Aura may not choose another.
+    pub specified_aura_attachment: Option<ObjectRef>,
     pub player_attachment: Option<Player>,
     /// Owned completion tied to this move's actual successful public result.
     pub role_after: Option<(Card, Player)>,
@@ -111,7 +113,7 @@ pub(super) struct EntryMove {
     /// Explicit origin of an actual spell cast; absent for reanimation/put effects.
     pub cast_origin: Option<Zone>,
     pub warp_controller: Option<Player>,
-    pub kicked: bool,
+    pub kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
     pub evidence_collected: bool,
@@ -177,6 +179,7 @@ enum EntryCompletion {
     Cleanup(Box<EntryCleanupPacket>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
+    ExiledTypeReplacements,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -254,6 +257,7 @@ impl EntryMove {
     pub(super) fn needs_aura_attachment(&self) -> bool {
         !self.artifact_return
             && !self.enchantment_return
+            && self.specified_aura_attachment.is_none()
             && (self.before.card.aura().is_some() && self.attachment.is_none()
                 || self.before.card.enchants_player() && self.player_attachment.is_none())
     }
@@ -442,6 +446,7 @@ impl EntryMove {
             destination,
             tapped,
             attachment: None,
+            specified_aura_attachment: None,
             player_attachment: None,
             role_after: None,
             suspect_after: false,
@@ -483,7 +488,7 @@ impl EntryMove {
             cast_added_creature_types: &[],
             cast_origin: None,
             warp_controller: None,
-            kicked: false,
+            kicker_count: 0,
             bargained: false,
             x: 0,
             evidence_collected: false,
@@ -714,6 +719,16 @@ impl Game {
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
     }
+    pub(super) fn stage_exile_for_type_replacements(&mut self, moves: Vec<EntryMove>) {
+        self.stage_entries_inner(
+            moves,
+            None,
+            None,
+            None,
+            None,
+            Some(EntryCompletion::ExiledTypeReplacements),
+        );
+    }
     pub(super) fn stage_entries_remembering_moves(
         &mut self,
         moves: Vec<EntryMove>,
@@ -861,10 +876,40 @@ impl Game {
             self.initialize_entry_batch(batch);
         }
     }
+    fn validate_specified_aura_attachment(&self, movement: &mut EntryMove) {
+        let Some(recipient) = movement.specified_aura_attachment else {
+            return;
+        };
+        if movement.destination != Zone::Battlefield || movement.skipped {
+            return;
+        }
+        movement.attachment = None;
+        let preview = self.ghost_entry_preview(&movement.replacement_preview());
+        let entrant = preview.as_ref().unwrap_or(&movement.before);
+        if entrant.kinds & 32 == 0 || !entrant.has_subtype("Aura") {
+            return;
+        }
+        if entrant.kinds & (1 | crate::cards::BATTLE_KIND) == 0
+            && ability_world::aura_can_enchant(
+                self,
+                entrant.card,
+                movement.controller,
+                entrant.colors,
+                || entrant.granted_subtypes,
+                recipient,
+            )
+        {
+            movement.attachment = Some(recipient);
+        } else {
+            movement.reject_aura_entry();
+        }
+    }
+
     fn initialize_entry_batch(&mut self, mut batch: EntryBatch) {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
         for movement in &mut moves {
+            self.validate_specified_aura_attachment(movement);
             movement.prevent_battle_entry_attachment();
             if movement.skipped {
                 continue;
@@ -873,6 +918,20 @@ impl Game {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             movement.choose_battle_protector();
+            if movement.destination == Zone::Battlefield
+                && movement.face_down.is_none()
+                && movement.kicker_count > 0
+            {
+                let per_kick = movement
+                    .intrinsic_entry_card()
+                    .map_or(0, |card| usize::from(card.entry_mill_per_kick()));
+                if per_kick > 0 {
+                    self.mill_without_resolution_results(
+                        movement.controller,
+                        per_kick * usize::from(movement.kicker_count),
+                    );
+                }
+            }
             movement.qualify_effect_counter(self, |m| {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
@@ -1121,10 +1180,11 @@ impl Game {
                 .counters
                 .add(CounterKind::PlusOne, u64::from(movement.x));
         }
-        if movement.kicked && movement.destination == Zone::Battlefield {
+        if movement.kicker_count > 0 && movement.destination == Zone::Battlefield {
             movement.counters.add(
                 CounterKind::PlusOne,
-                u64::from(movement.before.card.kicked_entry_counters()),
+                u64::from(movement.before.card.kicked_entry_counters())
+                    * u64::from(movement.kicker_count),
             );
         }
         Self::add_entry_copy_counters(movement);
@@ -1252,7 +1312,8 @@ impl Game {
         counters
     }
     pub(super) fn commit_entries(&mut self, mut batch: EntryBatch) {
-        for movement in &batch.moves {
+        for movement in &mut batch.moves {
+            self.validate_specified_aura_attachment(movement);
             if movement.skipped
                 && let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin)
             {
@@ -1591,7 +1652,8 @@ impl Game {
                 }
             }
             event.offspring_paid = movement.offspring_paid;
-            event.kicked = movement.kicked;
+            event.kicked = movement.kicker_count > 0;
+            event.kicker_count = movement.kicker_count;
             if event.moved && event.destination == Zone::Battlefield {
                 event.gift = movement.gift.clone();
             }
@@ -1854,6 +1916,22 @@ impl Game {
             self.capture_search_result_entry(&events);
         }
         self.capture_returned_explorer(&events);
+        if matches!(
+            batch.completion,
+            Some(EntryCompletion::ExiledTypeReplacements)
+        ) {
+            self.remember_exiled_type_receipts(
+                events
+                    .iter()
+                    .filter(|event| event.moved && event.destination == Zone::Exile)
+                    .map(|event| exiled_type_replacements::ExileReceipt {
+                        exiled: event.after,
+                        controller: event.before.controller,
+                        kinds: event.before.kinds,
+                    })
+                    .collect(),
+            );
+        }
         if let Some(EntryCompletion::RememberMovesTo(destination)) = batch.completion {
             let count = events
                 .iter()
@@ -2076,7 +2154,17 @@ impl Game {
                     movement.attacking = attacking.then_some(CombatDefender::Player(owner.other()));
                     continue;
                 }
-                if movement.intrinsic_entry_choice().is_some() && movement.choice.is_none() {
+                if let Some(kind) = movement.intrinsic_entry_choice()
+                    && movement.choice.is_none()
+                    && (kind != EntryChoiceKind::OtherControlledCreature
+                        || entry_choices::other_controlled_creatures(
+                            self,
+                            movement.before.reference,
+                            movement.controller,
+                        )
+                        .next()
+                        .is_some())
+                {
                     self.state.pending = Pending::EntryValue { player: owner };
                     return true;
                 }

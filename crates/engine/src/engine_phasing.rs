@@ -1,4 +1,5 @@
 //! CR 702.26: phasing changes a permanent's status, never its incarnation.
+use super::source_linked_effects::{self, SourceLinkedEffectKind};
 use super::*;
 use crate::cards::StaticAbilityFragment;
 
@@ -50,7 +51,10 @@ impl Game {
             .filter(|row| *row.1)
             .map(|(id, _)| self.object_view(id as CardId))
             .collect();
-        self.capture_phased_entering_explorers(&before.iter().collect::<Vec<_>>());
+        let phased = before.iter().collect::<Vec<_>>();
+        self.capture_phased_entering_explorers(&phased);
+        self.capture_phased_enlist_contributors(&phased);
+        self.capture_phased_copy_recipes(&phased);
         self.capture_source_quantities(&before);
         for source in &before {
             self.capture_waiting_source_types(source);
@@ -62,10 +66,9 @@ impl Game {
             .filter(|row| *row.1)
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect();
-        // A source that phases out ceases to exist for CR 702.26f. A "for as
-        // long as this remains tapped" duration ends here and never resumes
-        // when that exact incarnation phases in.
-        self.forget_phased_tapped_source_effects(&phased_defenders);
+        // CR 702.26f ends durations that require the phased source to exist.
+        self.forget_phased_source_effects(&phased_defenders);
+        self.end_waiting_source_control(&phased_defenders, None);
         self.end_phased_source_animations(&phased_defenders);
         self.end_linked_hand_size_effects(&phased_defenders);
         for (index, object) in self.state.objects.iter_mut().enumerate() {
@@ -122,6 +125,41 @@ impl Game {
         self.phase_out_batch(&direct);
     }
 
+    pub(super) fn finish_phase_out_selection(&mut self) {
+        let resolving = self.state.resolving.as_mut().unwrap();
+        let choice = resolving.choice.take().unwrap();
+        let player = resolving.item.controller;
+        let direct: Vec<_> = choice.selected[player.index()]
+            .iter()
+            .copied()
+            .filter(|reference| self.object_ref(reference.card) == *reference)
+            .map(|reference| reference.card)
+            .collect();
+        self.phase_out_batch(&direct);
+    }
+
+    pub(super) fn phase_out_target_while_source_controlled(&mut self, item: &SpellView) {
+        let direct = self.keyword_subjects(item, Subject::Targets);
+        assert!(
+            direct.len() <= 1,
+            "phase-in prohibition requires a single target"
+        );
+        // Record the duration while the recipient still exists. Even if the
+        // source cannot establish the duration, the target still phases out.
+        self.resolve_source_linked_effect(item, SourceLinkedEffectKind::PreventPhaseIn);
+        self.phase_out_batch(&direct);
+    }
+
+    fn phase_in_link_prohibited(&self, recipient: ObjectRef) -> bool {
+        self.state.roles.as_ref().is_some_and(|roles| {
+            roles.source_linked_effects.iter().any(|row| {
+                row.kind == SourceLinkedEffectKind::PreventPhaseIn
+                    && row.recipient == recipient
+                    && source_linked_effects::active(self, row)
+            })
+        })
+    }
+
     fn phase_in_prohibited(&self) -> bool {
         self.state.static_sources.iter().copied().any(|id| {
             self.on_battlefield(id)
@@ -160,7 +198,8 @@ impl Game {
         for (id, object) in self.state.objects.iter().enumerate() {
             returning[id] = object.zone == Zone::PhasedOut
                 && !object.phased_out_indirectly
-                && object.phased_out_under == Some(active);
+                && object.phased_out_under == Some(active)
+                && !self.phase_in_link_prohibited(self.object_ref(id as CardId));
         }
         let mut changed = true;
         while changed {

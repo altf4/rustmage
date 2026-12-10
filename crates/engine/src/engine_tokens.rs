@@ -340,6 +340,7 @@ impl Game {
                     sacrificed_by: None,
                     offspring_paid: false,
                     kicked: false,
+                    kicker_count: 0,
                     bargained: false,
                     x: 0,
                     evidence_collected: false,

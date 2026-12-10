@@ -88,6 +88,15 @@ impl Game {
         values.into_iter().any(|value| {
             let mut proposal = a.clone();
             proposal.item.x = Some(value);
+            if proposal
+                .limited_cast_permission
+                .as_deref()
+                .copied()
+                .and_then(LimitedCastPermission::maximum_mana_value)
+                .is_some_and(|maximum| proposal.item.mana_value() > maximum)
+            {
+                return false;
+            }
             self.capture_division(&mut proposal.item);
             proposal.plan = self.target_spec(&proposal.item);
             self.item_targets_available(&proposal.item, proposal.plan)

@@ -21,10 +21,12 @@ impl Game {
             return;
         }
         let source = self.object_view(object.card);
+        let read_ahead = source.card.read_ahead() && self.entered_this_turn(object);
         for (index, ability) in source.trigger_templates() {
             if let TriggerCondition::Chapter { number } = ability.condition
                 && before < u64::from(number)
                 && u64::from(number) <= after
+                && (!read_ahead || u64::from(number) == after)
             {
                 self.queue_trigger(&source, index);
             }

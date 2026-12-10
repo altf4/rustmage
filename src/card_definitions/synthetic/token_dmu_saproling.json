@@ -1,0 +1,43 @@
+{
+  "name": "@token/dmu-saproling",
+  "catalogue_id": 6979,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "e30201baba9ef5485a467fb93d13b6265daa4257fcfed3d30281cd478d4b5a78",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SaprolingToken.java",
+  "java_sha256": "964cee4ec38d919252e3eae39cf2ae36a339cafef3ecf2671cc7d2ead9234d47",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
+  "rules_tests": "tests/dmu_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "d5a07153-9eb6-4366-aa09-ebe9b4868e7f",
+    "set": "tdmu",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/tdmu/18/saproling?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d5a07153-9eb6-4366-aa09-ebe9b4868e7f",
+    "type_line": "Token Creature — Saproling"
+  }
+}

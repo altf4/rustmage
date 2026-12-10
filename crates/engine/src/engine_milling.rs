@@ -143,8 +143,12 @@ impl Game {
 
     pub(super) fn mill_after_damage(&mut self, opponent: Player, amount: u128) {
         let maximum = usize::try_from(amount).unwrap_or(usize::MAX);
-        let events = self.move_milled_cards(&[opponent], |_, _| maximum);
-        // The prevention effect owns this mill, including during combat.
+        self.mill_without_resolution_results(opponent, maximum);
+    }
+
+    /// Mills caused by replacement effects do not write to an instruction's result.
+    pub(super) fn mill_without_resolution_results(&mut self, player: Player, maximum: usize) {
+        let events = self.move_milled_cards(&[player], |_, _| maximum);
         self.finish_zone_events(&events, &[]);
     }
 

@@ -62,6 +62,7 @@ pub(super) enum ManaDamageStep {
         losses: [i128; 2],
         lifelink_events: usize,
     },
+    ExcessControllers(u8),
     RemoveShield(ObjectRef),
     ConsumePrevention {
         id: u64,
@@ -517,6 +518,9 @@ impl Game {
                     self.commit_life_gain(gain.player, gain.amount);
                 }
             }
+            ManaDamageStep::ExcessControllers(controllers) => {
+                self.state.excess_damage_controllers |= controllers;
+            }
             ManaDamageStep::RemoveShield(r) => {
                 if !self.retained_damage_recipient_exists(*r)
                     || self.counter_count(r.card, CounterKind::Shield) == 0
@@ -591,9 +595,9 @@ impl Game {
                     .card
                     .activation(ability);
                 let cost = definition.cost;
-                if self.state.players[event.actor.index()].life < i128::from(cost.life)
-                    && cost.life > 0
-                {
+                let life_cost =
+                    i128::from(cost.life) + i128::from(item.mana_activation_life_increase);
+                if life_cost != 0 && self.state.players[event.actor.index()].life < life_cost {
                     return false;
                 }
                 let source_cost = cost.tap

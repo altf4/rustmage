@@ -663,13 +663,21 @@ impl Game {
         }
         true
     }
-    pub(super) fn reveal_top_move_if_permanent(&mut self, item: &SpellView) {
-        if let Some(reveal) = self.reveal_top_for(item) {
-            let revealed = reveal.revealed;
-            self.state.library_top.get_or_insert_default().reveal = Some(reveal);
-            if revealed.card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 128 | 256) != 0 {
-                self.move_revealed_top_to_hand(revealed.object.card);
-            }
+    pub(super) fn reveal_top_move_if(
+        &mut self,
+        item: &SpellView,
+        matches: impl FnOnce(&Self, RevealedLibraryCard) -> bool,
+    ) -> bool {
+        let Some(reveal) = self.reveal_top_for(item) else {
+            return false;
+        };
+        let revealed = reveal.revealed;
+        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        if matches(self, revealed) {
+            self.move_revealed_top_to_hand(revealed.object.card);
+            false
+        } else {
+            true
         }
     }
 

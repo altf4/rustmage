@@ -139,6 +139,10 @@ pub enum StaticAbilityFragment {
     SourceMaxSpeedActivation(u16),
     /// Generic increase for activations whose actual source has this chosen name.
     NamedActivationGenericIncrease(u32),
+    /// Each mana ability of the source costs this much additional life.
+    SourceManaActivationAdditionalLife(u16),
+    /// Generic increase for nonmana activations of sources with the chosen name.
+    NamedNonmanaActivationGenericIncrease(u32),
     /// During own turn, ignore spent exhaust use before the first exhaust activation.
     ReuseExhaustBeforeFirstActivationOwnTurn,
     /// Generic reduction for exhaust abilities of other controlled permanents.
@@ -270,6 +274,10 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Generic increase for opposing spells with the source's chosen name.
+    OpponentNamedSpellTax(u32),
+    /// Optional payment of 2 life to subtract one strictly colored mana.
+    OptionalLifeForColoredPermanent(crate::cards::ChoiceColor),
     /// Generic cost increase on opposing casts from a graveyard or exile.
     OpponentGraveyardOrExileSpellTax(u32),
     /// Each player can cast at most this many spells per turn.
@@ -351,6 +359,13 @@ pub enum StaticAbilityFragment {
     /// One permanent card owned by this source controller may be played from
     /// their graveyard or outside-game pool each own turn.
     PlayPermanentFromGraveyardOrOutsideOnceEachTurn,
+    /// Use this source once on each of its controller's turns for a graveyard play.
+    PlayFromGraveyardOnceEachOwnTurn {
+        spells: CastFilter,
+        maximum_mana_value: Option<u64>,
+        lands: bool,
+        granted_trigger: Option<u16>,
+    },
     /// Eligible nonland faces in your graveyard have Mayhem for their mana cost.
     GrantManaCostMayhem,
     /// Matching instant and sorcery faces in your graveyard have jump-start.
@@ -404,6 +419,8 @@ pub enum StaticAbilityFragment {
     SourceOffTurnCreature,
     /// This land is the chosen basic land type (CR305.7).
     ChosenBasicLandType,
+    /// Add the chosen basic land type without removing existing subtypes or abilities.
+    ChosenBasicLandTypeInAddition,
     /// Add all five basic land subtypes to each controlled land in layer four.
     ControlledLandsAllBasicTypes,
     /// This controller’s nontoken artifacts are also lands.
@@ -444,6 +461,10 @@ pub enum StaticAbilityFragment {
         above: u16,
     },
     ChosenModifier(ChosenModifier),
+    /// Modify the exact permanent chosen by this as-entry ability.
+    EntryChosenPermanentBonus(Stats),
+    /// Grant keywords to the exact permanent chosen by this as-entry ability.
+    EntryChosenPermanentKeywords(Keywords),
     /// Grant keywords to creatures of the source's chosen creature type.
     ChosenTypeKeywords(Keywords),
     /// Sample an earlier-layer quantity for each controlled creature's modifier.
@@ -599,6 +620,8 @@ pub enum StaticAbilityFragment {
     /// The controller's first positive batch of coin flips comes up heads and is won.
     FirstCoinFlipsHeads,
     CantGainLife,
+    CantPayLifeForSpellsOrNonmanaAbilities,
+    OpponentsCantGainLife,
     EnchantedPlayerCantGainLife,
     DamageCantBePrevented,
     /// Combat damage from any source ignores prevention.
@@ -742,6 +765,11 @@ pub enum StaticAbilityFragment {
     AttachedTurnKeywords(Keywords),
     /// Stable index into the granting definition's immutable trigger array.
     AttachmentTrigger(u16),
+    /// Grant the indexed trigger to the attached permanent while this condition holds.
+    AttachmentConditionalTrigger {
+        condition: StatValue,
+        ability: u16,
+    },
     /// The attached permanent's controller may privately view their library top.
     AttachmentLookAtLibraryTop,
     /// Each matching creature owns the indexed granted trigger template.
@@ -850,6 +878,11 @@ pub enum StaticAbilityFragment {
     GraveyardArtifactActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
     ControlledCreatureActivation(u16),
+    /// Layer six gives each controlled permanent of this subtype a nonmana activation.
+    ControlledSubtypeActivation {
+        subtype: &'static str,
+        ability: u16,
+    },
     /// In layer six, grant this indexed nonmana activation to controlled nontoken creatures.
     ControlledNontokenCreatureActivation(u16),
     /// Grant the provider's activation template to its controller's face-down creatures.
@@ -889,6 +922,11 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// A layer-7c bonus to controlled legendary creatures, scaled by a live quantity.
+    ControlledLegendaryCreatureScaling {
+        value: StatValue,
+        stats: Stats,
+    },
     /// A layer-7c bonus to controlled creatures with every listed card type.
     ControlledCreatureKindBonus {
         kinds: u16,

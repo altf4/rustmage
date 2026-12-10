@@ -44,6 +44,12 @@ pub(super) enum LibrarySelectionCompletion {
 }
 
 impl LibrarySelectionCompletion {
+    fn preserves_private_keep_look(self, spec: LibrarySelectionSpec, public: bool) -> bool {
+        !public
+            && spec.remainder == LibraryRemainder::Keep
+            && matches!(self, Self::RememberEnteredCount(_))
+    }
+
     fn follows_public_entry_redirect(self) -> bool {
         matches!(
             self,
@@ -161,6 +167,7 @@ impl Game {
             LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
             LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
             LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+            LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
             LibrarySelectionFilter::ColorCount(count) => {
                 count.matches(ability_world::CharacteristicWorld::colors(self, id))
             }
@@ -477,9 +484,12 @@ impl Game {
             }
             return false;
         }
-        let private_look = remembers_hand && !effect.public;
+        let private_look = (remembers_hand && !effect.public)
+            || completion.preserves_private_keep_look(spec, effect.public);
         if private_look {
             self.remember_private_library_top(owner, owner, remaining[0]);
+        } else if remembers_hand && spec.reveal {
+            self.remember_library_top(owner, remaining[0]);
         }
         let eligible: Vec<_> = remaining
             .iter()
@@ -681,6 +691,26 @@ impl Game {
         self.state.pending = Pending::EffectLibrarySelection { player: chooser };
         true
     }
+    pub(super) fn start_optional_bottom_of_top(&mut self, item: &SpellView) -> bool {
+        self.start_library_selection_to(
+            item,
+            LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 1,
+                    count: LibrarySelectionCount::Fixed(0),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::OptionalBottom,
+                },
+                look: LibraryLook::Fixed(1),
+                destination: LibraryPickDestination::Hand,
+                public: true,
+                maximum_mana_value: None,
+            },
+        ) && self.finish_library_selection_internal()
+    }
+
     pub(super) fn start_alternating_library_picks(&mut self, item: &SpellView, look: u16) -> bool {
         if !self.start_library_selection_to(
             item,
@@ -1163,7 +1193,23 @@ impl Game {
         let owner = f.owner;
         let chooser = self.state.resolving.as_ref().unwrap().item.controller;
         let remembers_hand = f.completion == LibrarySelectionCompletion::RememberHandCount;
+        let private_top_pick = !f.public && f.destination == LibraryPickDestination::Top;
+        let preserves_looked_top = private_top_pick
+            && ((f.selected.is_empty() && f.spec.remainder == LibraryRemainder::Keep)
+                || self.library_card_count(owner) == 1);
+        let privately_known_top = match (private_top_pick, f.selected.first()) {
+            (true, Some(&top)) => Some(top),
+            (true, None) if preserves_looked_top => {
+                f.remaining.first().or(f.bottom.first()).copied()
+            }
+            _ => None,
+        };
         let preserve_top = f.top_land == Some(TopLandStage::BattlefieldOrHand)
+            || f.completion.preserves_private_keep_look(f.spec, f.public)
+            || preserves_looked_top
+            || (f.spec.remainder == LibraryRemainder::OptionalBottom
+                && f.selected.is_empty()
+                && (f.bottom.is_empty() || self.state.players[owner.index()].library.len() == 1))
             || (remembers_hand
                 && f.selected.is_empty()
                 && f.spec.remainder == LibraryRemainder::Keep);
@@ -1210,7 +1256,25 @@ impl Game {
         }
         let ids: Vec<_> = f.selected.iter().map(|r| r.card).collect();
         if remembers_hand && f.spec.reveal {
-            for &reference in &f.selected {
+            let revealed = if f.public {
+                let cohort: std::collections::HashSet<_> = f
+                    .remaining
+                    .iter()
+                    .chain(&f.selected)
+                    .chain(&f.bottom)
+                    .copied()
+                    .collect();
+                self.state.players[owner.index()]
+                    .library
+                    .iter()
+                    .rev()
+                    .map(|&card| self.object_ref(card))
+                    .filter(|object| cohort.contains(object))
+                    .collect::<Vec<_>>()
+            } else {
+                f.selected.clone()
+            };
+            for reference in revealed {
                 let card = self.state.objects[reference.card as usize].card;
                 self.record_zone_reveal(card, owner, Zone::Library);
                 if self.top_library_card(owner) == Some(reference.card) {
@@ -1286,7 +1350,10 @@ impl Game {
         }
         if f.spec.reveal {
             for e in &events {
-                if e.moved && e.destination == Zone::Hand {
+                if e.moved
+                    && e.destination == Zone::Hand
+                    && !self.state.known_hand.contains(&e.after)
+                {
                     self.state.known_hand.push(e.after);
                 }
             }
@@ -1350,6 +1417,12 @@ impl Game {
                 .collect();
         }
         self.commit_library_remainder(owner, *f);
+        if let Some(top) = privately_known_top
+            && self.top_library_card(owner) == Some(top.card)
+            && self.object_ref(top.card) == top
+        {
+            self.remember_private_library_top(owner, chooser, top);
+        }
     }
     fn library_selected_to_hand(&mut self, frame: &LibrarySelection) {
         let nonlands_only = frame.destination == LibraryPickDestination::LandsTappedRestHand;
@@ -1397,12 +1470,12 @@ impl Game {
         f.bottom.retain(remains);
         if !f.random
             && !f.exclude_selected_from_remainder
-            && matches!(
+            && (matches!(
                 f.destination,
                 LibraryPickDestination::Battlefield
                     | LibraryPickDestination::BattlefieldTapped
                     | LibraryPickDestination::BattlefieldTappedAttacking
-            )
+            ) || f.completion == LibrarySelectionCompletion::RememberExile)
         {
             f.remaining.extend(f.selected.iter().copied().filter(|r| {
                 self.object_ref(r.card) == *r
@@ -1443,6 +1516,15 @@ impl Game {
                 if f.spec.remainder == LibraryRemainder::BottomRandom {
                     f.bottom = std::mem::take(&mut f.remaining);
                     self.state.rng.shuffle(&mut f.bottom);
+                }
+                // A reveal identifies the old top, while a random bottom order
+                // hides the exact positions of the objects moved there.
+                if self.state.players[owner.index()].library.len() > 1
+                    && self
+                        .public_library_top(owner)
+                        .is_some_and(|top| f.bottom.contains(&top))
+                {
+                    self.forget_library_top(owner);
                 }
                 self.place_library_bottom(owner, &f.bottom);
             }

@@ -39,23 +39,31 @@ impl Game {
     /// Compute the wide pre-reduction generic increase from active sources.
     pub(super) fn spell_generic_tax(&self, actor: Player, card: CardId, definition: Card) -> u64 {
         use crate::cards::StaticAbilityFragment::{
-            ChosenCardTypeSpellTax, OpponentGraveyardOrExileSpellTax, OpponentNoncreatureSpellTax,
+            ChosenCardTypeSpellTax, OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax,
+            OpponentNoncreatureSpellTax,
         };
 
-        let kinds = self.spell_face_kinds_for(actor, self.object_ref(card), definition);
+        let object = self.object_ref(card);
+        let kinds = self.spell_face_kinds_for(actor, object, definition);
         let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
-        let mut total = if self.state.active == actor {
-            0
-        } else {
-            u64::from(definition.off_turn_spell_surcharge())
+        let mut total = self.turn_spell_generic_cost_increase(actor);
+        if self.state.active != actor {
+            total = total.saturating_add(u64::from(definition.off_turn_spell_surcharge()));
+        }
+        let spell_name = || {
+            self.copy_recipe(object)
+                .and_then(|recipe| recipe.overrides?.name)
+                .unwrap_or_else(|| definition.name())
         };
-        // A creature cast from neither taxed zone needs a chosen-type tax
+        // A creature cast from neither taxed zone needs a matching entry choice
         // to have any applicable generic increase.
         if !graveyard_or_exile
             && kinds & 1 != 0
             && !self.state.entry_values.as_ref().is_some_and(|rows| {
-                rows.iter().any(|row| {
-                    matches!(row.value, EntryChoiceValue::CardType(kind) if kind.spell_mask() & kinds != 0)
+                rows.iter().any(|row| match row.value {
+                    EntryChoiceValue::CardType(kind) => kind.spell_mask() & kinds != 0,
+                    EntryChoiceValue::CardName(chosen) => chosen.matches(spell_name()),
+                    _ => false,
                 })
             })
         {
@@ -80,6 +88,15 @@ impl Game {
                         }
                         OpponentGraveyardOrExileSpellTax(amount)
                             if graveyard_or_exile && object.controller != actor =>
+                        {
+                            Some(amount)
+                        }
+                        OpponentNamedSpellTax(amount)
+                            if object.controller != actor
+                                && matches!(
+                                    CharacteristicWorld::entry_value(self, source),
+                                    Some(EntryChoiceValue::CardName(chosen)) if chosen.matches(spell_name())
+                                ) =>
                         {
                             Some(amount)
                         }
@@ -370,7 +387,7 @@ impl Game {
                 .checked_add(1)
                 .capacity("forage alternative mana cost exhausted");
         }
-        Self::with_kicker_cost(
+        let base = Self::with_kicker_cost(
             Self::with_offspring_cost(
                 base,
                 a.item
@@ -383,8 +400,9 @@ impl Game {
                 .source
                 .expect("cost announcement has object source")
                 .card,
-            a.item.cast.is_some_and(|c| c.kicker == Some(true)),
-        )
+            a.item.cast.as_ref(),
+        );
+        a.apply_defiler_reductions(base)
     }
     pub(super) fn with_flash_surcharge(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
         if pay {
@@ -464,9 +482,22 @@ impl Game {
             }
         })
     }
-    pub(super) fn with_kicker_cost(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
-        if pay {
-            let extra = card.kicker_cost().expect("kicker recipe");
+    pub(super) fn with_kicker_cost(
+        mut base: ManaCost,
+        card: Card,
+        cast: Option<&CastInfo>,
+    ) -> ManaCost {
+        let Some(cast) = cast.filter(|cast| cast.kicker == Some(true)) else {
+            return base;
+        };
+        let costs = card.independent_kicker_costs();
+        let selected = cast.kicker_slots.unwrap_or(1);
+        let ordinary = card.kicker_cost();
+        let choices: &[ManaCost] = costs.as_ref().map_or(ordinary.as_slice(), |costs| costs);
+        for (idx, extra) in choices.iter().enumerate() {
+            if selected & (1 << idx) == 0 {
+                continue;
+            }
             base.generic = base
                 .generic
                 .checked_add(extra.generic)
@@ -479,13 +510,42 @@ impl Game {
         }
         base
     }
-    pub(super) fn kicker_choice_fundable(&self, a: &Announcement, pay: bool) -> bool {
+
+    pub(super) fn choose_kicker_costs(&mut self, slots: u8, independent: bool) {
+        let a = self.state.announcing.as_mut().unwrap();
+        a.item
+            .cast
+            .as_mut()
+            .unwrap()
+            .choose_kicker(slots, independent);
+        if a.item.source.unwrap().card.kicked_targets().is_some() {
+            let plan = self.target_spec(&self.state.announcing.as_ref().unwrap().item);
+            self.state.announcing.as_mut().unwrap().plan = plan;
+        }
+        self.continue_announcement_choices(false);
+    }
+
+    pub(super) fn kicker_choice_fundable(&self, a: &Announcement, slots: u8) -> bool {
+        let Some(proposal) = self.kicker_proposal(a, slots) else {
+            return false;
+        };
+        proposal
+            .cost_options()
+            .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+    }
+
+    pub(super) fn kicker_proposal(&self, a: &Announcement, slots: u8) -> Option<Announcement> {
         let mut proposal = a.clone();
-        proposal.item.cast.as_mut().unwrap().kicker = Some(pay);
         let source = proposal
             .item
             .source
             .expect("cost announcement has object source");
+        proposal
+            .item
+            .cast
+            .as_mut()
+            .unwrap()
+            .choose_kicker(slots, source.card.independent_kicker_costs().is_some());
         if source.card.kicked_targets().is_some() {
             proposal.plan = self.target_spec(&proposal.item);
             if !self.cast_definition_targets_available(
@@ -494,12 +554,10 @@ impl Game {
                 source.object,
                 source.card,
             ) {
-                return false;
+                return None;
             }
         }
-        proposal
-            .cost_options()
-            .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+        Some(proposal)
     }
     pub(super) fn with_offspring_cost(mut base: ManaCost, card: Card, pay: bool) -> ManaCost {
         if pay {
@@ -517,7 +575,8 @@ impl Game {
         base
     }
     pub(super) fn offspring_choice_fundable(&self, a: &Announcement, pay: bool) -> bool {
-        if a.source_mana_alternative().is_some()
+        if self.item_has_defiler_offer(&a.item)
+            || a.source_mana_alternative().is_some()
             || a.independent_additional_mana().is_some()
             || a.has_ordered_origin_payment()
             || a.has_ordered_life_cost()
@@ -679,6 +738,9 @@ impl Game {
             (match rule.filter {
                 CastFilter::SourceChosenCreatureType => {
                     matches!(world.entry_value(world.reference(source)), Some(EntryChoiceValue::CreatureType(typ)) if subtypes.has(definition, typ.name()))
+                }
+                CastFilter::SourceChosenCardType => {
+                    matches!(world.entry_value(world.reference(source)), Some(EntryChoiceValue::CardType(kind)) if kind.spell_mask() & kinds != 0)
                 }
                 CastFilter::FirstQualifiedCreature(qualifier) => {
                     self.state.players[actor.index()]

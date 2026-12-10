@@ -1,7 +1,7 @@
 //! Mandatory as-entry values, owned by exact incarnation and shared by search branches.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{ChoiceColor, ChosenModifier, NoncreatureCardType};
+use crate::cards::{ChoiceColor, ChosenModifier};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -12,6 +12,18 @@ pub(super) struct ChoiceRow {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) type Rows = Option<SharedVec<ChoiceRow>>;
+
+impl entries::EntryMove {
+    pub(super) fn set_entry_choice(&mut self, value: EntryChoiceValue) {
+        self.choice = Some(value);
+        if self.intrinsic_entry_card().is_some_and(Card::read_ahead)
+            && let EntryChoiceValue::Number(chapter) = value
+        {
+            self.counters.add(CounterKind::Lore, u64::from(chapter));
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct EntryChoiceView {
@@ -27,6 +39,23 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
         std::mem::size_of::<Vec<ChoiceRow>>() + r.len() * std::mem::size_of::<ChoiceRow>()
     })
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn other_controlled_creatures<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    controller: Player,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    (0..world.game().state.objects.len())
+        .map(move |id| world.reference(id as CardId))
+        .filter(move |&object| {
+            let creature = world.object(object.card);
+            object != source
+                && creature.zone == Zone::Battlefield
+                && creature.controller == controller
+                && world.kinds(object.card) & 1 != 0
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     #[cfg(feature = "test-support")]
@@ -93,9 +122,10 @@ impl Game {
             EntryChoiceKind::CardName | EntryChoiceKind::CardNameAfterOpponentHand => {
                 crate::CardName::all().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
-            EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand => NoncreatureCardType::ALL
-                .into_iter()
-                .any(|kind| emit(EntryChoiceValue::CardType(kind))),
+            kind @ (EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
+            | EntryChoiceKind::NonlandNoncreatureCardType) => kind
+                .card_type_choices()
+                .any(|card_type| emit(EntryChoiceValue::CardType(card_type))),
             EntryChoiceKind::ManaValueParity => [ManaValueParity::Odd, ManaValueParity::Even]
                 .into_iter()
                 .any(|parity| emit(EntryChoiceValue::ManaValueParity(parity))),
@@ -107,6 +137,10 @@ impl Game {
                 .any(|kind| emit(EntryChoiceValue::BasicLandType(kind))),
             EntryChoiceKind::PlaneswalkerType => crate::cards::PlaneswalkerType::all()
                 .any(|kind| emit(EntryChoiceValue::PlaneswalkerType(kind))),
+            EntryChoiceKind::OtherControlledCreature => {
+                other_controlled_creatures(self, movement.before.reference, movement.controller)
+                    .any(|creature| emit(EntryChoiceValue::Object(creature)))
+            }
             kind @ (EntryChoiceKind::CreatureType | EntryChoiceKind::CreatureTypes(_)) => {
                 kind.creature_type_names().unwrap().iter().any(|name| {
                     emit(EntryChoiceValue::CreatureType(
@@ -147,6 +181,12 @@ impl Game {
         let index = self.current_entry_value_index().unwrap();
         let movement = &batch.moves[index];
         assert!(movement.before.card.entry_choice().unwrap().matches(value));
+        if let EntryChoiceValue::Object(chosen) = value {
+            assert!(
+                other_controlled_creatures(self, movement.before.reference, movement.controller)
+                    .any(|candidate| candidate == chosen)
+            );
+        }
         let counter = movement.before.card.chosen_entry_counters();
         let count = if let EntryChoiceValue::CreatureType(typ) = value {
             self.state
@@ -164,7 +204,7 @@ impl Game {
             0
         };
         let batch = self.state.entry_batch.as_mut().unwrap();
-        batch.moves[index].choice = Some(value);
+        batch.moves[index].set_entry_choice(value);
         if let Some(kind) = counter {
             batch.moves[index].counters.add(kind, count);
             if count != 0 && !batch.counter_order.contains(&index) {
@@ -309,9 +349,28 @@ impl<W: CharacteristicWorld + ?Sized> super::characteristic_query::Characteristi
             }
             for group in self.object(source).card.static_ability_groups() {
                 for fragment in group.fragments {
-                    if let crate::cards::StaticAbilityFragment::ChosenModifier(modifier)=*fragment
-                        && self.continuous_fragment_available(source,|f| matches!(f,crate::cards::StaticAbilityFragment::ChosenModifier(m) if *m==modifier)) {
-                        result += modifier_bonus(self,source,target,modifier);
+                    use crate::cards::StaticAbilityFragment::{
+                        ChosenModifier, EntryChosenPermanentBonus,
+                    };
+                    match *fragment {
+                        ChosenModifier(modifier)
+                            if self.continuous_fragment_available(source, |candidate| {
+                                matches!(candidate, ChosenModifier(m) if *m == modifier)
+                            }) =>
+                        {
+                            result += modifier_bonus(self, source, target, modifier);
+                        }
+                        EntryChosenPermanentBonus(stats)
+                            if self.object(target).zone == Zone::Battlefield
+                                && CharacteristicWorld::entry_value(self, row.object)
+                                    == Some(EntryChoiceValue::Object(self.object_ref(target)))
+                                && self.continuous_fragment_available(source, |candidate| {
+                                    std::ptr::eq(candidate, fragment)
+                                }) =>
+                        {
+                            result += stats;
+                        }
+                        _ => {}
                     }
                 }
             }

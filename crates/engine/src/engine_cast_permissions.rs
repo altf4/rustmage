@@ -12,6 +12,7 @@ pub(super) struct OriginAlternative {
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
     pub library_top: Option<LibraryTopCastPermission>,
+    pub graveyard_source: Option<source_permissions::GraveyardSourcePlay>,
     pub origin_discard: bool,
     pub exact_paid_resolution_offer: bool,
     pub limited_free_library_top: bool,
@@ -781,9 +782,11 @@ impl Game {
         if object.zone != Zone::Graveyard || object.owner != actor || !object.is_card() {
             return false;
         }
-        let Some(_) = object.card.self_graveyard_cast_cost() else {
+        if object.card.self_graveyard_cast_cost().is_none()
+            || object.card.self_graveyard_alternative_mana().is_some()
+        {
             return false;
-        };
+        }
         self.permitted_cast_with_origin_rules(
             actor,
             card,
@@ -855,12 +858,22 @@ impl Game {
             linked_exile_paid,
             paid_graveyard,
             library_top,
+            graveyard_source,
             origin_discard,
             exact_paid_resolution_offer,
             limited_free_library_top,
         } = alternative;
-        let source_alternative = method.allows_printed_alternative() && mana_base.is_some();
         let object = &self.state.objects[card as usize];
+        let intrinsic_alternative = if method == CastMethod::GraveyardAdditionalCosts {
+            object.card.self_graveyard_alternative_mana()
+        } else {
+            None
+        };
+        if intrinsic_alternative.is_some() && mana_base.is_some() {
+            return false;
+        }
+        let mana_base = intrinsic_alternative.or(mana_base);
+        let source_alternative = method.allows_printed_alternative() && mana_base.is_some();
         if method == CastMethod::Flashback && !self.self_flashback_available(actor, card) {
             return false;
         }
@@ -964,18 +977,16 @@ impl Game {
         if flash_surcharge && definition.flash_surcharge().is_none() {
             return false;
         }
-        let normal_timing = sorcery
-            || linked_exile_paid.is_some_and(|grant| grant.grants_flash)
-            || definition.is_instant()
-            || definition.info().keywords.contains(Keywords::FLASH)
-            || self.cast_timing_granted_with_types(
-                actor,
-                definition,
-                paid_graveyard.map_or(&[], |permission| permission.additional_types),
-            );
-        if !normal_timing
-            && method != CastMethod::Sneak
-            && !flash_surcharge
+        let timing = self.spell_cast_timing(
+            actor,
+            definition,
+            sorcery,
+            method == CastMethod::Sneak
+                || flash_surcharge
+                || linked_exile_paid.is_some_and(|grant| grant.grants_flash),
+            paid_graveyard.map_or(&[], |permission| permission.additional_types),
+        );
+        if !timing.available()
             && !definition
                 .behold_cast()
                 .is_some_and(|spec| spec.grants_flash)
@@ -1155,8 +1166,11 @@ impl Game {
             return false;
         }
         if scalar_x
+            && timing.maximum_x().is_none()
+            && !definition.has_kicker()
             && !waterbend_x
             && definition.explicit_additional_mana().is_none()
+            && !self.has_defiler_offer(actor, card, definition)
             && !self.cast_requires_target_payment(actor, definition)
             && origin_life_cost.is_none()
             && warp.is_none()
@@ -1164,6 +1178,7 @@ impl Game {
             && linked_exile_paid.is_none()
             && paid_graveyard.is_none()
             && library_top.is_none()
+            && graveyard_source.is_none()
             && !(object.zone == Zone::Library && flash_surcharge)
         {
             return !self
@@ -1171,7 +1186,8 @@ impl Game {
                 .is_empty();
         }
         let mut a = Announcement {
-            behold_required: !normal_timing && method != CastMethod::Sneak && !flash_surcharge,
+            behold_required: !timing.available(),
+            maximum_timing_x: timing.maximum_x(),
             equip_zero_available: false,
             exhaust_reuse_authorized: false,
             activation_cost_route: ActivationCostRoute::Printed,
@@ -1183,6 +1199,7 @@ impl Game {
             limited_cast_permission: linked_exile_paid
                 .map(LimitedCastPermission::LinkedExilePaid)
                 .or_else(|| library_top.map(LimitedCastPermission::LibraryTop))
+                .or_else(|| graveyard_source.map(LimitedCastPermission::GraveyardSource))
                 .map(Box::new),
             origin_counter_cost,
             origin_additional_cost,
@@ -1202,6 +1219,7 @@ impl Game {
             production: None,
             additional: None,
             additional_life: false,
+            defiler_selection: None,
             additional_group_complete: false,
             additional_group: None,
             creature_counter_cost: None,
@@ -1265,8 +1283,9 @@ impl Game {
                 return self.visit_bargain_choices(choice, |_| true);
             }
             if kicker_changes_targets {
-                return self.kicker_choice_fundable(choice, false)
-                    || self.kicker_choice_fundable(choice, true);
+                return definition
+                    .kicker_selections()
+                    .any(|slots| self.kicker_choice_fundable(choice, slots));
             }
             if choice.independent_additional_mana().is_some() {
                 return choice

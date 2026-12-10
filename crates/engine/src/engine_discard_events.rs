@@ -107,6 +107,13 @@ impl Game {
         }
     }
 
+    pub(super) fn any_player_discarded_this_turn(&self) -> bool {
+        self.state
+            .players
+            .iter()
+            .any(|player| player.cards_discarded_this_turn != 0)
+    }
+
     pub(super) fn discard_batch(&mut self, cards: &[CardId], cycled: Option<ObjectRef>) {
         self.discard_batch_caused(cards, cycled, None);
     }
