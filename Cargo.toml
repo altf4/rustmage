@@ -337,6 +337,10 @@ name = "dmu_target_copy_engine"
 path = "tests/dmu_target_copy_engine.rs"
 
 [[test]]
+name = "dmu_target_growth_engine"
+path = "tests/dmu_target_growth_engine.rs"
+
+[[test]]
 name = "dmu_thran_portal_engine"
 path = "tests/dmu_thran_portal_engine.rs"
 

@@ -14596,6 +14596,25 @@ impl Game {
                         }
                     }
                 }
+                Instruction::GrowTargetGroup {
+                    group,
+                    power,
+                    toughness,
+                } => {
+                    let stats = Stats {
+                        power: i128::from(power),
+                        toughness: i128::from(toughness),
+                    };
+                    for &target in &item.targets {
+                        if target.group == group
+                            && let Target::Card(id) = target.target
+                            && self.same_target_object(target)
+                            && self.on_battlefield(id)
+                        {
+                            self.state.objects[id as usize].growth += stats;
+                        }
+                    }
+                }
                 Instruction::GrowEventPowerToughnessDifference => {
                     let event = item
                         .entering_object

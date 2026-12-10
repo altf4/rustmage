@@ -6186,6 +6186,12 @@ pub enum Instruction {
         power: i32,
         toughness: i32,
     },
+    /// Apply a temporary stat bonus only to the surviving exact targets in this group.
+    GrowTargetGroup {
+        group: u16,
+        power: i32,
+        toughness: i32,
+    },
     GrowScaled {
         subject: Subject,
         amount: AmountValue,
