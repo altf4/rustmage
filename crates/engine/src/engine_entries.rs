@@ -2092,7 +2092,17 @@ impl Game {
                     movement.attacking = attacking.then_some(CombatDefender::Player(owner.other()));
                     continue;
                 }
-                if movement.intrinsic_entry_choice().is_some() && movement.choice.is_none() {
+                if let Some(kind) = movement.intrinsic_entry_choice()
+                    && movement.choice.is_none()
+                    && (kind != EntryChoiceKind::OtherControlledCreature
+                        || entry_choices::other_controlled_creatures(
+                            self,
+                            movement.before.reference,
+                            movement.controller,
+                        )
+                        .next()
+                        .is_some())
+                {
                     self.state.pending = Pending::EntryValue { player: owner };
                     return true;
                 }

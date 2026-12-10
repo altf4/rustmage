@@ -457,6 +457,10 @@ pub enum StaticAbilityFragment {
         above: u16,
     },
     ChosenModifier(ChosenModifier),
+    /// Modify the exact permanent chosen by this as-entry ability.
+    EntryChosenPermanentBonus(Stats),
+    /// Grant keywords to the exact permanent chosen by this as-entry ability.
+    EntryChosenPermanentKeywords(Keywords),
     /// Grant keywords to creatures of the source's chosen creature type.
     ChosenTypeKeywords(Keywords),
     /// Sample an earlier-layer quantity for each controlled creature's modifier.

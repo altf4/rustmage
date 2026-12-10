@@ -583,6 +583,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentFaceUpProhibitedOnOwnTurn
                             | crate::cards::StaticAbilityFragment::ChosenModifier(..)
                             | crate::cards::StaticAbilityFragment::ChosenTypeKeywords(..)
+                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentBonus(_)
+                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater

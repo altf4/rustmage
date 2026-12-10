@@ -570,7 +570,8 @@ impl Game {
                     })
                     .unwrap_or(0)
             }
-            AmountValue::TargetPermanentManaValue(group) => item
+            AmountValue::TargetPermanentManaValue(group)
+            | AmountValue::TargetCardManaValue(group) => item
                 .targets
                 .iter()
                 .find_map(|&bound| {
@@ -578,7 +579,8 @@ impl Game {
                         return None;
                     };
                     (bound.group == group
-                        && self.on_battlefield(id)
+                        && (!matches!(value, AmountValue::TargetPermanentManaValue(_))
+                            || self.on_battlefield(id))
                         && self.same_target_object(bound))
                     .then(|| u128::from(self.object_mana_value(id)))
                 })

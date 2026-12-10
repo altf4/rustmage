@@ -33,6 +33,8 @@ pub enum SourceLinkedEffectKind {
     /// original source remains tapped; an untap ends the duration permanently.
     DoubleRecipientTriggersWhileSourceTapped,
     Control,
+    /// The fixed resolving controller retains the recipient only while controlling the source.
+    ControlWhileSourceControlled,
     /// One fixed resolving controller; losing source control ends both effects forever.
     ControlAndCombatLockWhileControlled,
     /// Independent attack and block restriction until the captured controller's next turn.
@@ -60,10 +62,22 @@ impl SourceLinkedEffectKind {
             Self::Treasure | Self::TreasureForIncarnation | Self::ReturnedTreasure
         )
     }
-    fn ends_on_source_control_loss(self) -> bool {
+    pub(super) fn changes_control(self) -> bool {
         matches!(
             self,
-            Self::PreventUntap | Self::PreventPhaseIn | Self::ControlAndCombatLockWhileControlled
+            Self::Control
+                | Self::ControlWhileSourceControlled
+                | Self::ControlAndCombatLockWhileControlled
+        )
+    }
+
+    pub(super) fn ends_on_source_control_loss(self) -> bool {
+        matches!(
+            self,
+            Self::PreventUntap
+                | Self::PreventPhaseIn
+                | Self::ControlWhileSourceControlled
+                | Self::ControlAndCombatLockWhileControlled
         )
     }
 
@@ -120,8 +134,11 @@ pub(super) fn active<W: CharacteristicWorld + ?Sized>(
             && world.reference(row.source.card) == row.source))
         && (row.kind == SourceLinkedEffectKind::PreventDamageBy
             || ((world.object(row.recipient.card).zone == Zone::Battlefield
-                || (row.kind == SourceLinkedEffectKind::PreventPhaseIn
-                    && world.object(row.recipient.card).zone == Zone::PhasedOut))
+                || (matches!(
+                    row.kind,
+                    SourceLinkedEffectKind::PreventPhaseIn
+                        | SourceLinkedEffectKind::ControlWhileSourceControlled
+                ) && world.object(row.recipient.card).zone == Zone::PhasedOut))
                 && world.reference(row.recipient.card) == row.recipient))
         && (!row.kind.ends_on_source_control_loss()
             || world.object(row.source.card).controller == row.controller)
@@ -166,6 +183,14 @@ impl Game {
             return;
         };
         // CR 611.2b: an already-ended duration never starts.
+        if kind == SourceLinkedEffectKind::ControlWhileSourceControlled
+            && item
+                .source_quantity_lki
+                .as_ref()
+                .is_some_and(|facts| facts.source_control_lost == Some(true))
+        {
+            return;
+        }
         if !kind.survives_source_departure()
             && (!self.on_battlefield(source.object.card)
                 || self.object_ref(source.object.card) != source.object
@@ -190,11 +215,7 @@ impl Game {
         if recipients.is_empty() {
             return;
         }
-        if matches!(
-            kind,
-            SourceLinkedEffectKind::Control
-                | SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-        ) {
+        if kind.changes_control() {
             for &recipient in &recipients {
                 self.ensure_control_base(recipient);
             }
@@ -210,11 +231,7 @@ impl Game {
                 timestamp,
             });
         }
-        if matches!(
-            kind,
-            SourceLinkedEffectKind::Control
-                | SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-        ) {
+        if kind.changes_control() {
             self.refresh_controllers();
         } else {
             self.refresh_copy_grant_availability();
@@ -505,6 +522,7 @@ impl Game {
                     row.kind,
                     SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
                         | SourceLinkedEffectKind::PreventPhaseIn
+                        | SourceLinkedEffectKind::ControlWhileSourceControlled
                 ) || !phased.contains(&row.source)
             });
         }

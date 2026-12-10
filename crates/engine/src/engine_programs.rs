@@ -2198,6 +2198,24 @@ impl Game {
                 .unwrap()
                 .refer_objects(source.attached_to);
         }
+        if definition == source.card
+            && let Some(EntryChoiceValue::Object(object)) = source.entry_choice
+            && definition.triggers()[index]
+                .program
+                .contains(&Instruction::SacrificeEntryChosenPermanent)
+        {
+            self.state
+                .pending_triggers
+                .last_mut()
+                .unwrap()
+                .set_event_object(EventObjectView {
+                    object,
+                    facts: EventObjectFacts::EntryChosenPermanent,
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+        }
         true
     }
 
@@ -10259,6 +10277,20 @@ impl Game {
                     }
                 }
                 Instruction::SacrificeSource => self.sacrifice_exact_source(&item),
+                Instruction::SacrificeEntryChosenPermanent => {
+                    if let Some(event) = item.event_object.as_ref()
+                        && matches!(event.facts, EventObjectFacts::EntryChosenPermanent)
+                    {
+                        let object = event.object;
+                        if self.on_battlefield(object.card)
+                            && self.object_ref(object.card) == object
+                            && self.state.objects[object.card as usize].controller
+                                == item.controller
+                        {
+                            self.sacrifice_batch(&[(item.controller, object.card)]);
+                        }
+                    }
+                }
                 Instruction::SacrificeSourceByController => {
                     if let Some(source) = item.source
                         && self.on_battlefield(source.id)
@@ -11239,6 +11271,24 @@ impl Game {
                 Instruction::MoveCountersFromSource { kind, amount } => {
                     self.move_counters_from_source(&item, kind, amount)
                 }
+                Instruction::IfSourceCreatureSubtype { subtype, skip } => {
+                    let matches = item.source.is_some_and(|source| {
+                        if self.on_battlefield(source.id)
+                            && self.object_ref(source.id) == source.object
+                        {
+                            self.is_creature(source.id) && self.has_subtype(source.id, subtype)
+                        } else {
+                            source.facts.kinds & 1 != 0
+                                && source
+                                    .facts
+                                    .granted_subtypes
+                                    .has(source.facts.card, subtype)
+                        }
+                    });
+                    if !matches {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
                 Instruction::IfSourceCanReceiveCounters { skip }
                 | Instruction::IfSubjectCanReceiveCounters { skip, .. } => {
                     let subject = match instruction {
@@ -11936,6 +11986,14 @@ impl Game {
                 Instruction::IfRememberedExileCardKind { kinds, skip } => {
                     if !self.exact_remembered_exile().is_some_and(|object| {
                         ability_world::CharacteristicWorld::kinds(self, object.card) & kinds != 0
+                    }) {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
+                Instruction::IfRememberedExileMatches { filter, skip } => {
+                    let chosen_type = self.source_chosen_creature_type(&item);
+                    if !self.exact_remembered_exile().is_some_and(|object| {
+                        self.library_selection_matches(filter, object.card, chosen_type)
                     }) {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
@@ -15652,6 +15710,12 @@ impl Game {
                     self.resolve_source_linked_effect(
                         &item,
                         SourceLinkedEffectKind::BlockLockUntilCleanup,
+                    );
+                }
+                Instruction::GainControlTargetsWhileSourceControlled => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::ControlWhileSourceControlled,
                     );
                 }
                 Instruction::GainControlTargetsUntilSourceLeaves => {

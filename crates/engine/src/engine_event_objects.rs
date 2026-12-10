@@ -49,6 +49,8 @@ pub enum EventObjectFacts {
     CounterTotal(u128),
     /// Identity only; no private or unused event characteristics are captured.
     Identity,
+    /// The exact permanent selected by the source's as-entry ability.
+    EntryChosenPermanent,
     /// The other physical card from one melded permanent's actual death.
     GraveyardCompanion(ObjectRef),
     DamageActor(DamageSource),
@@ -585,6 +587,7 @@ impl Game {
                 }
                 e.facts = match e.facts {
                     EventObjectFacts::GraveyardCompanion(_)
+                    | EventObjectFacts::EntryChosenPermanent
                     | EventObjectFacts::DeathCounters(_)
                     | EventObjectFacts::DeathBatchPower(_)
                     | EventObjectFacts::DeathCopy(_)
@@ -775,6 +778,7 @@ impl Game {
             attached_equipment: None,
             creature_comparison: Some(CreatureComparisonFacts::from_view(source)),
             explorer: None,
+            source_control_lost: None,
         }));
         p.set_event_object(EventObjectView {
             object: entering.reference,

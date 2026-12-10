@@ -1396,6 +1396,8 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledActivationReduction { .. }
                                         | StaticAbilityFragment::OtherEquipActivationReduction(_)
                                         | StaticAbilityFragment::ControlledCreatureKindBonus { .. }
+                                        | StaticAbilityFragment::EntryChosenPermanentBonus(_)
+                                        | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
@@ -3673,6 +3675,9 @@ impl<'g> FundingState<'g> {
                             generation: r.object.generation,
                         })
                         .is_some()
+                    || self.entry_values().iter().any(|row| {
+                        row.value == EntryChoiceValue::Object(self.reference(r.id))
+                    })
                     || (linked
                         && (self.named_counters.is_some()
                             || !r.object.card.is_basic_land()
@@ -4936,13 +4941,10 @@ impl<'g> FundingState<'g> {
         // for their object's incarnation throughout a mana payment. They do
         // not by themselves cause an opposing source to change controllers.
         if self.roles().is_some_and(|roles| {
-            roles.source_linked_effects.iter().any(|row| {
-                matches!(
-                    row.kind,
-                    SourceLinkedEffectKind::Control
-                        | SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-                )
-            })
+            roles
+                .source_linked_effects
+                .iter()
+                .any(|row| row.kind.changes_control())
         }) || self
             .attachment_sources()
             .iter()

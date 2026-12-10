@@ -580,6 +580,8 @@ pub enum TargetPredicate {
     /// Compare against the exact ability source's live or last-known battlefield power.
     ManaValueLessThanSourcePower,
     ManaValueAtMostSourcePower,
+    /// Strict signed comparison against the source's live or last-known power.
+    PowerLessThanSourcePower,
     /// Compare against the exact source's live or last-known counter count.
     ManaValueLessThanSourceCounter(CounterKind),
     /// Compare with the exact entering or departing object named by the trigger.
@@ -730,6 +732,7 @@ impl TargetPlan {
                 predicate,
                 TargetPredicate::ManaValueLessThanSourcePower
                     | TargetPredicate::ManaValueAtMostSourcePower
+                    | TargetPredicate::PowerLessThanSourcePower
             )
         })
     }
@@ -974,6 +977,7 @@ pub enum EntryChoiceValue {
     CreatureType(CreatureType),
     ManaValueParity(crate::engine::ManaValueParity),
     PlaneswalkerType(PlaneswalkerType),
+    Object(crate::engine::ObjectRef),
 }
 /// A card type other than creature (CR 205.2a), including types that are never cast.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1054,6 +1058,7 @@ pub enum EntryChoiceKind {
     CreatureType,
     CreatureTypes(&'static [&'static str]),
     PlaneswalkerType,
+    OtherControlledCreature,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryChoiceKind {
@@ -1109,6 +1114,7 @@ impl EntryChoiceKind {
                 | (Self::Color, EntryChoiceValue::Color(_))
                 | (Self::BasicLandType, EntryChoiceValue::BasicLandType(_))
                 | (Self::CreatureType, EntryChoiceValue::CreatureType(_))
+                | (Self::OtherControlledCreature, EntryChoiceValue::Object(_))
                 | (
                     Self::PlaneswalkerType,
                     EntryChoiceValue::PlaneswalkerType(_)
@@ -3292,6 +3298,11 @@ pub enum Instruction {
         kinds: u16,
         skip: usize,
     },
+    /// Test the first actual, still-present exiled card using its current characteristics.
+    IfRememberedExileMatches {
+        filter: LibrarySelectionFilter,
+        skip: usize,
+    },
     /// Exile each library's top card and offer free plays of the controller's
     /// own result and the strictly lower mana-value results through cleanup.
     ExileEachTopPlayOwnAndLesserFree,
@@ -4202,6 +4213,8 @@ pub enum Instruction {
     /// Sacrifice the exact source under its current controller (evoke).
     SacrificeSourceByController,
     SacrificeSourceIfNoPlaneswalker,
+    /// Sacrifice the exact permanent chosen by the source's as-entry ability.
+    SacrificeEntryChosenPermanent,
     /// Continue in this resolution only if sacrificing the exact source succeeds.
     SacrificeSourceOrSkip {
         skip: usize,
@@ -5668,6 +5681,11 @@ pub enum Instruction {
     IfSourceCanReceiveCounters {
         skip: usize,
     },
+    /// Test the exact source's current or last-known creature subtype.
+    IfSourceCreatureSubtype {
+        subtype: &'static str,
+        skip: usize,
+    },
     /// Skip unless the subject is one exact permanent that can receive counters.
     IfSubjectCanReceiveCounters {
         subject: Subject,
@@ -6519,6 +6537,8 @@ pub enum Instruction {
     },
     Tap,
     GainControlTargetsUntilSourceLeaves,
+    /// The resolving controller gains control until they cease to control the source.
+    GainControlTargetsWhileSourceControlled,
     /// Take the untargeted event permanent while the exact event Aura remains attached.
     GainControlWhileEventAuraAttached,
     /// Linked control plus combat prohibition, ending irreversibly when source control is lost.
@@ -7135,6 +7155,8 @@ pub enum AmountValue {
     TargetDamagedThisTurn(u16),
     /// Current mana value of the first surviving permanent target in this group.
     TargetPermanentManaValue(u16),
+    /// Current mana value of the exact, surviving card target in this group.
+    TargetCardManaValue(u16),
     /// Successful library-to-graveyard transitions for the surviving target this turn.
     TargetPlayerLibraryToGraveyardThisTurn,
     /// Current creatures controlled by the surviving player in the selected target group.
@@ -7505,6 +7527,7 @@ pub enum StatValue {
         minimum: u16,
     },
     SpellsCastThisTurn,
+    OpponentSpellsCastThisTurn,
     /// Actual nonempty modal choices made by this player during the current turn.
     DilemmasFacedThisTurn,
     /// Committed casts this turn excluding the first, independent of the resolving packet.

@@ -112,6 +112,7 @@ impl Card {
                             | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
                             | StaticAbilityFragment::ChosenCreatureType
                             | StaticAbilityFragment::ChosenTypeKeywords(..)
+                            | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | StaticAbilityFragment::ChosenBasicLandType
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands

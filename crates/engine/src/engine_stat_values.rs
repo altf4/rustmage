@@ -714,6 +714,9 @@ impl Game {
             StatValue::SpellsCastThisTurn => {
                 i128::from(self.state.players[owner.index()].spells_cast_this_turn)
             }
+            StatValue::OpponentSpellsCastThisTurn => {
+                i128::from(self.state.players[owner.other().index()].spells_cast_this_turn)
+            }
             StatValue::DilemmasFacedThisTurn => {
                 i128::from(self.state.players[owner.index()].dilemmas_faced_this_turn)
             }
@@ -1217,6 +1220,7 @@ impl Game {
             | AmountValue::TargetPlayerHandSize
             | AmountValue::TargetPlayerCounterDeficit { .. }
             | AmountValue::TargetPermanentManaValue(_)
+            | AmountValue::TargetCardManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::TargetPlayerCreatureCount

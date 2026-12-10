@@ -103,19 +103,15 @@ pub(super) fn controllers<W: super::ability_world::CharacteristicWorld + ?Sized>
                 .source_linked_effects
                 .iter()
                 .filter(|row| {
-                    matches!(
-                        row.kind,
-                        SourceLinkedEffectKind::Control
-                            | SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-                    ) && present(row.source)
-                        && present(row.recipient)
+                    row.kind.changes_control() && present(row.source) && present(row.recipient)
                 })
                 .map(|row| AppliedControl {
                     object: row.recipient,
                     controller: row.controller,
                     source: None,
-                    source_condition: (row.kind
-                        == SourceLinkedEffectKind::ControlAndCombatLockWhileControlled)
+                    source_condition: row
+                        .kind
+                        .ends_on_source_control_loss()
                         .then_some((row.source, row.controller)),
                     timestamp: row.timestamp,
                 }),
@@ -415,48 +411,37 @@ impl Game {
             }
             self.control_change_triggers(&watch, &losses);
         }
-        let live: Vec<_> = self
-            .state
-            .controls
-            .as_ref()
-            .unwrap()
-            .bases
-            .iter()
-            .filter(|row| {
-                self.on_battlefield(row.object.card)
-                    && self.object_ref(row.object.card) == row.object
-            })
-            .map(|row| row.object)
-            .collect();
+        let objects = &self.state.objects;
+        let present = |reference: ObjectRef| {
+            let object = &objects[reference.card as usize];
+            matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
+                && object.generation == reference.generation
+        };
         let linked: Vec<_> = self
             .state
             .roles
             .as_ref()
             .into_iter()
             .flat_map(|r| &r.source_linked_effects)
-            .filter(|row| {
-                matches!(
-                    row.kind,
-                    SourceLinkedEffectKind::Control
-                        | SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
-                ) && source_linked_effects::active(self, row)
-            })
+            .filter(|row| row.kind.changes_control() && source_linked_effects::active(self, row))
             .map(|row| row.recipient)
             .collect();
-        let objects = &self.state.objects;
         let state = self.state.controls.as_mut().unwrap();
-        state.bases.retain(|row| live.contains(&row.object));
+        state.bases.retain(|row| present(row.object));
         state.effects.retain(|row| {
-            live.contains(&row.object)
+            present(row.object)
                 && row.attachment.is_none_or(|source| {
                     attachment_matches(&objects[source.card as usize], source, row.object)
                 })
         });
+        // A phased object retains its original baseline until it returns.
+        // Its effect may have expired while its controller cache was frozen.
         state.bases.retain(|row| {
-            state
-                .effects
-                .iter()
-                .any(|effect| effect.object == row.object)
+            objects[row.object.card as usize].zone == Zone::PhasedOut
+                || state
+                    .effects
+                    .iter()
+                    .any(|effect| effect.object == row.object)
                 || targets.contains(&row.object)
                 || linked.contains(&row.object)
         });

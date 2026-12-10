@@ -148,6 +148,10 @@ name = "dmu_astor_engine"
 path = "tests/dmu_astor_engine.rs"
 
 [[test]]
+name = "dmu_card_stats_engine"
+path = "tests/dmu_card_stats_engine.rs"
+
+[[test]]
 name = "dmu_damage_sweep_engine"
 path = "tests/dmu_damage_sweep_engine.rs"
 
@@ -204,6 +208,10 @@ name = "dmu_loremaster_engine"
 path = "tests/dmu_loremaster_engine.rs"
 
 [[test]]
+name = "dmu_mana_activations_engine"
+path = "tests/dmu_mana_activations_engine.rs"
+
+[[test]]
 name = "dmu_paragon_engine"
 path = "tests/dmu_paragon_engine.rs"
 
@@ -214,6 +222,14 @@ path = "tests/dmu_phasing_engine.rs"
 [[test]]
 name = "dmu_phyresis_engine"
 path = "tests/dmu_phyresis_engine.rs"
+
+[[test]]
+name = "dmu_pitlord_engine"
+path = "tests/dmu_pitlord_engine.rs"
+
+[[test]]
+name = "dmu_power_control_engine"
+path = "tests/dmu_power_control_engine.rs"
 
 [[test]]
 name = "dmu_read_ahead_engine"

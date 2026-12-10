@@ -40,6 +40,23 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn other_controlled_creatures<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    controller: Player,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    (0..world.game().state.objects.len())
+        .map(move |id| world.reference(id as CardId))
+        .filter(move |&object| {
+            let creature = world.object(object.card);
+            object != source
+                && creature.zone == Zone::Battlefield
+                && creature.controller == controller
+                && world.kinds(object.card) & 1 != 0
+        })
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     #[cfg(feature = "test-support")]
     pub(super) fn entry_value(&self, object: ObjectRef) -> Option<EntryChoiceValue> {
@@ -120,6 +137,10 @@ impl Game {
                 .any(|kind| emit(EntryChoiceValue::BasicLandType(kind))),
             EntryChoiceKind::PlaneswalkerType => crate::cards::PlaneswalkerType::all()
                 .any(|kind| emit(EntryChoiceValue::PlaneswalkerType(kind))),
+            EntryChoiceKind::OtherControlledCreature => {
+                other_controlled_creatures(self, movement.before.reference, movement.controller)
+                    .any(|creature| emit(EntryChoiceValue::Object(creature)))
+            }
             kind @ (EntryChoiceKind::CreatureType | EntryChoiceKind::CreatureTypes(_)) => {
                 kind.creature_type_names().unwrap().iter().any(|name| {
                     emit(EntryChoiceValue::CreatureType(
@@ -160,6 +181,12 @@ impl Game {
         let index = self.current_entry_value_index().unwrap();
         let movement = &batch.moves[index];
         assert!(movement.before.card.entry_choice().unwrap().matches(value));
+        if let EntryChoiceValue::Object(chosen) = value {
+            assert!(
+                other_controlled_creatures(self, movement.before.reference, movement.controller)
+                    .any(|candidate| candidate == chosen)
+            );
+        }
         let counter = movement.before.card.chosen_entry_counters();
         let count = if let EntryChoiceValue::CreatureType(typ) = value {
             self.state
@@ -322,9 +349,28 @@ impl<W: CharacteristicWorld + ?Sized> super::characteristic_query::Characteristi
             }
             for group in self.object(source).card.static_ability_groups() {
                 for fragment in group.fragments {
-                    if let crate::cards::StaticAbilityFragment::ChosenModifier(modifier)=*fragment
-                        && self.continuous_fragment_available(source,|f| matches!(f,crate::cards::StaticAbilityFragment::ChosenModifier(m) if *m==modifier)) {
-                        result += modifier_bonus(self,source,target,modifier);
+                    use crate::cards::StaticAbilityFragment::{
+                        ChosenModifier, EntryChosenPermanentBonus,
+                    };
+                    match *fragment {
+                        ChosenModifier(modifier)
+                            if self.continuous_fragment_available(source, |candidate| {
+                                matches!(candidate, ChosenModifier(m) if *m == modifier)
+                            }) =>
+                        {
+                            result += modifier_bonus(self, source, target, modifier);
+                        }
+                        EntryChosenPermanentBonus(stats)
+                            if self.object(target).zone == Zone::Battlefield
+                                && CharacteristicWorld::entry_value(self, row.object)
+                                    == Some(EntryChoiceValue::Object(self.object_ref(target)))
+                                && self.continuous_fragment_available(source, |candidate| {
+                                    std::ptr::eq(candidate, fragment)
+                                }) =>
+                        {
+                            result += stats;
+                        }
+                        _ => {}
                     }
                 }
             }

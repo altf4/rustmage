@@ -1386,6 +1386,16 @@ impl FundingState<'_> {
                         )
                     }))
                 }
+                crate::cards::EntryChoiceKind::OtherControlledCreature => {
+                    choices.extend(
+                        entry_choices::other_controlled_creatures(
+                            self,
+                            m.before.reference,
+                            m.controller,
+                        )
+                        .map(EntryChoiceValue::Object),
+                    );
+                }
                 crate::cards::EntryChoiceKind::LandCardName => {
                     choices.extend(crate::CardName::lands().map(EntryChoiceValue::CardName));
                 }
@@ -1405,6 +1415,8 @@ impl FundingState<'_> {
                     }
                 }
             }
+            let skip_unavailable =
+                kind == EntryChoiceKind::OtherControlledCreature && choices.is_empty();
             for value in choices {
                 let mut next = moves.clone();
                 let row = &mut next[at];
@@ -1428,7 +1440,9 @@ impl FundingState<'_> {
                     return true;
                 }
             }
-            return false;
+            if !skip_unavailable {
+                return false;
+            }
         }
         if m.life_paid.is_none()
             && let EntryTapped::PayLife(cost) = m.intrinsic_entry_tapped()

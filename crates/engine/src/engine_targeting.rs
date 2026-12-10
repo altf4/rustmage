@@ -1312,6 +1312,7 @@ struct TargetSourceCharacteristics<'a> {
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
     damaged_player: Option<Player>,
+    defending_player: Option<Player>,
     acquired_link_cohort: Option<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1328,6 +1329,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_counters: None,
             event_object: None,
             damaged_player: None,
+            defending_player: None,
             acquired_link_cohort: None,
         }
     }
@@ -1350,6 +1352,12 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
             damaged_player: item.damage_event.map(|event| event.player),
+            defending_player: item
+                .attachment_trigger
+                .as_ref()
+                .map_or(item.event_player, |event| {
+                    Some(event.defender.unwrap_or(item.controller.other()))
+                }),
             acquired_link_cohort: item.linked_activation_cohort(),
         }
     }
@@ -3063,7 +3071,8 @@ impl Game {
                             <= self.state.players[controller.index()].life_gained_this_turn
                     }
                     TargetPredicate::ManaValueLessThanSourcePower
-                    | TargetPredicate::ManaValueAtMostSourcePower => {
+                    | TargetPredicate::ManaValueAtMostSourcePower
+                    | TargetPredicate::PowerLessThanSourcePower => {
                         let power = if lookup(source.card).is_some_and(|object| {
                             object.zone == Zone::Battlefield
                                 && world.reference(source.card) == source
@@ -3074,11 +3083,14 @@ impl Game {
                                 .and_then(|facts| facts.source_quantities)
                                 .and_then(|facts| facts.power)
                         };
-                        let value = i128::from(world.mana_value(id));
-                        if *predicate == TargetPredicate::ManaValueAtMostSourcePower {
-                            value <= power.unwrap_or(0)
-                        } else {
-                            power.is_some_and(|power| value < power)
+                        match *predicate {
+                            TargetPredicate::ManaValueLessThanSourcePower => {
+                                power.is_some_and(|power| i128::from(world.mana_value(id)) < power)
+                            }
+                            TargetPredicate::ManaValueAtMostSourcePower => {
+                                i128::from(world.mana_value(id)) <= power.unwrap_or(0)
+                            }
+                            _ => world.power(id) < power.unwrap_or(0),
                         }
                     }
                     TargetPredicate::ManaValueLessThanSourceCounter(kind) => {
@@ -3327,6 +3339,12 @@ impl Game {
                     }
                     TargetRule::Creature => {
                         obj.zone == Zone::Battlefield && world.kinds(id) & 1 != 0
+                    }
+                    TargetRule::DefendingCreature => {
+                        obj.zone == Zone::Battlefield
+                            && world.kinds(id) & 1 != 0
+                            && qualification.and_then(|facts| facts.defending_player)
+                                == Some(obj.controller)
                     }
                     TargetRule::Any => {
                         obj.zone == Zone::Battlefield
