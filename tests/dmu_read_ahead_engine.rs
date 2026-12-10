@@ -1,10 +1,8 @@
 //! Read Ahead changes initial lore and all chapter crossings on the entry turn.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const SAGA: CardRules = CardRules {
     effect: Effect::Permanent,

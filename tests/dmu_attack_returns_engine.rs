@@ -1,11 +1,9 @@
 //! Exact attacking entries and a delayed sacrifice after the spell leaves.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
-use support::*;
 
 const FROM_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Creature(1, 1),

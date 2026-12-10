@@ -1,10 +1,8 @@
 //! Repeated attack callbacks can damage an exact previously targeted object.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const CALLBACK: CardRules = CardRules {
     effect: Effect::Permanent,

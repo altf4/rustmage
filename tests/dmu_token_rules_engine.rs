@@ -1,9 +1,7 @@
-use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-mod support;
-use support::*;
+use crate::support::*;
 
 const CLUE: Card = Card::from_catalogue_id(5296);
 const KNIGHT: Card = Card::from_catalogue_id(6073);

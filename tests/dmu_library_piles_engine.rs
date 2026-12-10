@@ -1,10 +1,8 @@
 //! Public library piles split by the opponent of a live-domain trigger's controller.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(5, 5),

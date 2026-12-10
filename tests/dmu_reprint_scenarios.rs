@@ -1,9 +1,7 @@
 //! Acceptance scenarios for Dominaria United's shared physical card definitions.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);

@@ -1,11 +1,9 @@
 //! Historical cast counts and exact object characteristics for typed programs.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
-use support::*;
 
 const REDUCTION: CardRules = CardRules {
     effect: Effect::Spell(

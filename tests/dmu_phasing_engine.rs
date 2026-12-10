@@ -1,10 +1,8 @@
 //! Resolution-fixture coverage for cohort phasing and source-bound phase locks.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const CREATURES_AND_WALKERS: u16 = 1 | 64;
 const FIRESTORM: CardRules = CardRules {

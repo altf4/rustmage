@@ -1,10 +1,8 @@
 //! Exact once-per-turn graveyard permission and noncopiable departure ability.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const PLAY: SourcePlayKind = SourcePlayKind::FilteredGraveyardPlay;
 const PROVIDER: CardRules = CardRules {

@@ -1,9 +1,7 @@
 //! Dominaria United card outcomes for the multicolor, artifact, and land lane.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const WHITE: Mana = [1, 0, 0, 0, 0, 0];
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
@@ -860,9 +858,23 @@ fn lagomos_creates_a_temporary_elemental_and_tutors_only_after_five_deaths() {
         game.move_object(bear, Zone::Graveyard);
     }
     let reserved = put(&mut game, player, "Opt", Zone::Library);
+    let mut empty = game.clone();
+    while let Some(card) = empty.top_library_card(player) {
+        empty.move_object(card, Zone::Graveyard);
+    }
+    act(&mut empty, tutor.clone());
+    pay(&mut empty);
+    pass_pair(&mut empty);
+    if empty.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut empty, Action::FinishSearch);
+    }
+    assert!(empty.object_view(source).tapped);
+    assert!(empty.state.players[player.index()].library.is_empty());
+
     act(&mut game, tutor);
     pay(&mut game);
     pass_pair(&mut game);
+    reject(&mut game, Action::FinishSearch);
     act(&mut game, Action::ChooseSearch { card: reserved });
     if game.legal_actions().contains(&Action::FinishSearch) {
         act(&mut game, Action::FinishSearch);

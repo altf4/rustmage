@@ -1,12 +1,10 @@
 //! Intrinsic graveyard-only costs through the normal casting and payment flow.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 use std::num::NonZeroU16;
-use support::*;
 
 const ANY: SacrificeFilter = SacrificeFilter {
     keywords: Keywords::NONE,

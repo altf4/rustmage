@@ -1,9 +1,7 @@
 //! Actual Dominaria United card scenarios for the Blue, Black, and Red lane.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
@@ -1255,8 +1253,20 @@ fn cruelty_of_gix_reveals_a_hand_tutors_privately_and_returns_under_your_control
                 assert_eq!(game.object_view(rival_card).zone, Zone::Graveyard);
             }
             2 => {
+                let mut empty = game.clone();
+                while let Some(card) = empty.top_library_card(player) {
+                    empty.move_object(card, Zone::Graveyard);
+                }
+                pass_pair(&mut empty);
+                if empty.legal_actions().contains(&Action::FinishSearch) {
+                    act(&mut empty, Action::FinishSearch);
+                }
+                assert_eq!(empty.state.players[player.index()].life, 17);
+                assert!(empty.state.players[player.index()].library.is_empty());
+
                 pass_pair(&mut game);
                 assert!(game.observe(opponent).search_choice.is_none());
+                reject(&mut game, Action::FinishSearch);
                 act(&mut game, Action::ChooseSearch { card: tutor });
                 if game.legal_actions().contains(&Action::FinishSearch) {
                     act(&mut game, Action::FinishSearch);

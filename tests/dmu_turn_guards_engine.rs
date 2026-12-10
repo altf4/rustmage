@@ -1,10 +1,8 @@
 //! Turn guards use completed events and the state of the event's participants.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const NON_SKELETON_DIED: ActivationGuard =
     ActivationGuard::ControlledNonSkeletonCreatureDiedThisTurn;

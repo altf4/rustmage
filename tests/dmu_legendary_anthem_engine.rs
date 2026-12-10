@@ -1,7 +1,6 @@
 //! Live legendary creature bonuses in actual and projected worlds.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::{
     ability_world::CharacteristicWorld,
@@ -9,7 +8,6 @@ use rustmage_core::engine::{
     funding::{FundingGoal, FundingState},
 };
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const ANTHEM: CardRules = CardRules {
     effect: Effect::Creature(5, 5),

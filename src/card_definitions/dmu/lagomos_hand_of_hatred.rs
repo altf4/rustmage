@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Search(SearchSpec {
+        program: &[Instruction::SearchRequired(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 1,
             destination: SearchDestination::Hand,

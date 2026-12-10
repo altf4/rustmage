@@ -1,11 +1,9 @@
 //! An acquired dies trigger follows the exact creature spell into play.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
-use support::*;
 
 const GRAVEYARD: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,

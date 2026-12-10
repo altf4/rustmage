@@ -1,10 +1,8 @@
 //! A targeted stat increase can affect one surviving group before a fight.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const TARGETED_FIGHT: CardRules = CardRules {
     effect: Effect::Spell(

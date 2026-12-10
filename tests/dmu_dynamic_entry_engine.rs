@@ -1,11 +1,10 @@
 //! Private looks, sampled deployment limits, live domain, and departure receipts.
-mod support;
 
+use crate::support::*;
 use rustmage::Card;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
-use support::*;
 
 const SOURCE: Card = Card::GrizzlyBears;
 const ATTACKER: CardRules = CardRules {

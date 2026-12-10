@@ -1,10 +1,8 @@
 //! Strict signed target power and exact, irrevocable source-controlled durations.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const STEAL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

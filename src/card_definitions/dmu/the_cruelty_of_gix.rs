@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Search(SearchSpec {
+                Instruction::SearchRequired(SearchSpec {
                     filter: SearchFilter::Any,
                     maximum: 1,
                     destination: SearchDestination::Hand,

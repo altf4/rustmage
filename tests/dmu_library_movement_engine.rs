@@ -1,10 +1,8 @@
 //! Private non-Saga permanent picks from a library or hand.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionSpec {
     look: 7,

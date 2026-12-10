@@ -1,10 +1,8 @@
 //! Variable generic payment can continue the same resolving ability or spell.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const END_STEP: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

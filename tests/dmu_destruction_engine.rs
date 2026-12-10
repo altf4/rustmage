@@ -1,9 +1,7 @@
-use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-mod support;
-use support::*;
+use crate::support::*;
 
 const TOKEN: Card = Card::from_catalogue_id(5414);
 const TOKEN_SWEEP: CardRules = CardRules {

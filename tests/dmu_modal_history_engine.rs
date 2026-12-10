@@ -1,10 +1,8 @@
 //! A phased permanent remembers modes already chosen for this incarnation.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),

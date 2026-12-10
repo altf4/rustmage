@@ -1,9 +1,7 @@
 //! Compiled token recipes.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 #[test]
 fn five_token_recipes_match_their_types_colors_stats_and_keywords() {

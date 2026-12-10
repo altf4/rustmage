@@ -1,10 +1,8 @@
 //! Intrinsic as-though flash applies only to affordable declarations of X.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const DRAW: CardRules = CardRules {
     effect: Effect::Spell(

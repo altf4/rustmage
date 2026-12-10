@@ -1,11 +1,9 @@
 //! Shared attachment, modal, and public reveal recipes for Dominaria United.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const NO_BONUS: EquipmentSpec = EquipmentSpec {
     stats: Stats {

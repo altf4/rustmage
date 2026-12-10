@@ -1,10 +1,8 @@
 //! A resolving rule assigns combat damage using exact recipients' toughness.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

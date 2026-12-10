@@ -1,9 +1,7 @@
-use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-mod support;
-use support::*;
+use crate::support::*;
 
 const REMOVE_SMALL_CREATURE: CardRules = CardRules {
     effect: Effect::Spell(

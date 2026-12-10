@@ -1,11 +1,9 @@
 //! Exact type-preserving animation with live layer-7b base values.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
-use support::*;
 
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(

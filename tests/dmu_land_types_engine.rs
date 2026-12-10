@@ -1,10 +1,8 @@
 //! Chosen basic land types replace only the exact land's land types and printed abilities.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const TYPE_SETTER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),

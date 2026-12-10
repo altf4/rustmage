@@ -1,9 +1,8 @@
 //! Dominaria United white and blue cards through their compiled typed definitions.
-mod support;
 
+use crate::support::*;
 use rustmage::{Card, CardName};
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 fn resolve(game: &mut Game) {
     act(game, Action::Pass);

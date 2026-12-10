@@ -1,10 +1,8 @@
 //! Shared legendary-spell mana restrictions and live legendary-permanent colors.
-mod support;
 
-use rustmage as _;
+use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
 const WHITE: Mana = [1, 0, 0, 0, 0, 0];
