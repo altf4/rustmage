@@ -1869,8 +1869,8 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 #[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
     assert_eq!(std::mem::size_of::<Object>(), 160);
-    // Track the shared footprint as player history and scoped turn rules grow.
-    assert_eq!(std::mem::size_of::<State>(), 5776);
+    // Dominaria United adds 80 bytes of shared cast, resolution, and turn state.
+    assert_eq!(std::mem::size_of::<State>(), 5856);
     if let Ok(path) = std::env::var("RUSTMAGE_TDM_WORLD_LAYOUT") {
         let layout = serde_json::json!({
             "Object":std::mem::size_of::<Object>(),"ObjectView":std::mem::size_of::<ObjectView>(),
