@@ -54,6 +54,7 @@ impl Game {
         let phased = before.iter().collect::<Vec<_>>();
         self.capture_phased_entering_explorers(&phased);
         self.capture_phased_enlist_contributors(&phased);
+        self.capture_phased_copy_recipes(&phased);
         self.capture_source_quantities(&before);
         for source in &before {
             self.capture_waiting_source_types(source);

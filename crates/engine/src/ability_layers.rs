@@ -765,6 +765,11 @@ pub enum StaticAbilityFragment {
     AttachedTurnKeywords(Keywords),
     /// Stable index into the granting definition's immutable trigger array.
     AttachmentTrigger(u16),
+    /// Grant the indexed trigger to the attached permanent while this condition holds.
+    AttachmentConditionalTrigger {
+        condition: StatValue,
+        ability: u16,
+    },
     /// The attached permanent's controller may privately view their library top.
     AttachmentLookAtLibraryTop,
     /// Each matching creature owns the indexed granted trigger template.

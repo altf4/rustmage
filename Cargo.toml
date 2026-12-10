@@ -152,16 +152,40 @@ name = "dmu_astor_engine"
 path = "tests/dmu_astor_engine.rs"
 
 [[test]]
+name = "dmu_attack_returns_engine"
+path = "tests/dmu_attack_returns_engine.rs"
+
+[[test]]
+name = "dmu_battlefield_piles_engine"
+path = "tests/dmu_battlefield_piles_engine.rs"
+
+[[test]]
+name = "dmu_card_composition_engine"
+path = "tests/dmu_card_composition_engine.rs"
+
+[[test]]
 name = "dmu_card_stats_engine"
 path = "tests/dmu_card_stats_engine.rs"
+
+[[test]]
+name = "dmu_cast_receipts_engine"
+path = "tests/dmu_cast_receipts_engine.rs"
 
 [[test]]
 name = "dmu_chaotic_transformation_engine"
 path = "tests/dmu_chaotic_transformation_engine.rs"
 
 [[test]]
+name = "dmu_combat_conditions_engine"
+path = "tests/dmu_combat_conditions_engine.rs"
+
+[[test]]
 name = "dmu_damage_sweep_engine"
 path = "tests/dmu_damage_sweep_engine.rs"
+
+[[test]]
+name = "dmu_danitha_engine"
+path = "tests/dmu_danitha_engine.rs"
 
 [[test]]
 name = "dmu_defiler_engine"
@@ -180,12 +204,20 @@ name = "dmu_domain_counters_engine"
 path = "tests/dmu_domain_counters_engine.rs"
 
 [[test]]
+name = "dmu_dynamic_entry_engine"
+path = "tests/dmu_dynamic_entry_engine.rs"
+
+[[test]]
 name = "dmu_enlist_engine"
 path = "tests/dmu_enlist_engine.rs"
 
 [[test]]
 name = "dmu_graveyard_payments_engine"
 path = "tests/dmu_graveyard_payments_engine.rs"
+
+[[test]]
+name = "dmu_greenwidow_engine"
+path = "tests/dmu_greenwidow_engine.rs"
 
 [[test]]
 name = "dmu_kicked_mana_engine"
@@ -228,6 +260,10 @@ name = "dmu_mana_activations_engine"
 path = "tests/dmu_mana_activations_engine.rs"
 
 [[test]]
+name = "dmu_modal_history_engine"
+path = "tests/dmu_modal_history_engine.rs"
+
+[[test]]
 name = "dmu_paragon_engine"
 path = "tests/dmu_paragon_engine.rs"
 
@@ -252,20 +288,44 @@ name = "dmu_read_ahead_engine"
 path = "tests/dmu_read_ahead_engine.rs"
 
 [[test]]
+name = "dmu_reprint_scenarios"
+path = "tests/dmu_reprint_scenarios.rs"
+
+[[test]]
 name = "dmu_resolution_x_engine"
 path = "tests/dmu_resolution_x_engine.rs"
+
+[[test]]
+name = "dmu_rith_engine"
+path = "tests/dmu_rith_engine.rs"
 
 [[test]]
 name = "dmu_rivaz_engine"
 path = "tests/dmu_rivaz_engine.rs"
 
 [[test]]
+name = "dmu_sacrifice_choices_engine"
+path = "tests/dmu_sacrifice_choices_engine.rs"
+
+[[test]]
 name = "dmu_shared_values_engine"
 path = "tests/dmu_shared_values_engine.rs"
 
 [[test]]
+name = "dmu_silver_scrutiny_engine"
+path = "tests/dmu_silver_scrutiny_engine.rs"
+
+[[test]]
+name = "dmu_soul_of_windgrace_engine"
+path = "tests/dmu_soul_of_windgrace_engine.rs"
+
+[[test]]
 name = "dmu_spell_cost_filters_engine"
 path = "tests/dmu_spell_cost_filters_engine.rs"
+
+[[test]]
+name = "dmu_tap_cohorts_engine"
+path = "tests/dmu_tap_cohorts_engine.rs"
 
 [[test]]
 name = "dmu_target_copy_engine"
@@ -274,6 +334,10 @@ path = "tests/dmu_target_copy_engine.rs"
 [[test]]
 name = "dmu_thran_portal_engine"
 path = "tests/dmu_thran_portal_engine.rs"
+
+[[test]]
+name = "dmu_threats_undetected_engine"
+path = "tests/dmu_threats_undetected_engine.rs"
 
 [[test]]
 name = "dmu_token_rules_engine"

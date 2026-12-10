@@ -562,6 +562,9 @@ impl Game {
             StepGuard::AnyPlayerCombatDamageAtLeast(minimum) => {
                 return self.any_player_combat_damage_at_least(minimum);
             }
+            StepGuard::OpponentPermanentDealtExcessDamageThisTurn => {
+                return self.opponent_permanent_dealt_excess_damage(player);
+            }
             StepGuard::SourceDeclaredAttackThisCombat => {
                 return self.declared_attack_this_combat(source);
             }
@@ -630,6 +633,21 @@ impl Game {
             }
             StepGuard::ControlsGreatestCreaturePower => {
                 return world.controls_greatest_creature_power(player);
+            }
+            StepGuard::ControlsCreatureWithPowerAboveBase => {
+                let query = characteristic_query::CharacteristicQuery::in_world(world);
+                return (0..self.state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    if object.zone != Zone::Battlefield
+                        || object.controller != player
+                        || world.kinds(id) & 1 == 0
+                    {
+                        return false;
+                    }
+                    let (base, current) = query.layered_stats(id);
+                    current.power > base.power
+                });
             }
             StepGuard::OwnSourceAndNamedCreature(partner) => {
                 return meld::owns_source_and_named_partner(

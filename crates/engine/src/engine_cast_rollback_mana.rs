@@ -62,6 +62,7 @@ pub(super) enum ManaDamageStep {
         losses: [i128; 2],
         lifelink_events: usize,
     },
+    ExcessControllers(u8),
     RemoveShield(ObjectRef),
     ConsumePrevention {
         id: u64,
@@ -516,6 +517,9 @@ impl Game {
                     };
                     self.commit_life_gain(gain.player, gain.amount);
                 }
+            }
+            ManaDamageStep::ExcessControllers(controllers) => {
+                self.state.excess_damage_controllers |= controllers;
             }
             ManaDamageStep::RemoveShield(r) => {
                 if !self.retained_damage_recipient_exists(*r)

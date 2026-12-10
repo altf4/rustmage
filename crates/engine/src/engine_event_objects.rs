@@ -435,6 +435,10 @@ fn actor(view: &ObjectView) -> DamageSource {
         keywords: view.keywords,
     }
 }
+fn event_copy_recipe(view: &ObjectView) -> CopyRecipe {
+    view.copy_recipe
+        .unwrap_or_else(|| CopyRecipe::new(view.card))
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn event_fact_packets(&self) -> impl Iterator<Item = &SpellView> {
@@ -454,6 +458,61 @@ impl Game {
                     .map(|f| &f.announcement.item),
             )
     }
+    fn event_fact_packets_mut(&mut self) -> impl Iterator<Item = &mut SpellView> {
+        self.state
+            .stack
+            .iter_mut()
+            .chain(&mut self.state.pending_triggers)
+            .chain(&mut self.state.ordering_triggers)
+            .chain(self.state.resolving.iter_mut().map(|r| &mut r.item))
+            .chain(self.state.announcing.iter_mut().map(|a| &mut a.item))
+            .chain(
+                self.state
+                    .activation_payment
+                    .iter_mut()
+                    .map(|p| &mut p.item),
+            )
+            .chain(
+                self.state
+                    .mana_announcement_stack
+                    .iter_mut()
+                    .flat_map(|s| s.iter_mut())
+                    .map(|f| &mut f.announcement.item),
+            )
+    }
+
+    /// Phasing makes an object unavailable without changing its zone or incarnation.
+    pub(super) fn capture_phased_copy_recipes(&mut self, before: &[&ObjectView]) {
+        let recipes: Vec<_> = before
+            .iter()
+            .filter_map(|view| {
+                let object = view.reference;
+                self.event_fact_packets()
+                    .flat_map(SpellView::with_captured_copies)
+                    .filter_map(|packet| packet.event_object.as_ref())
+                    .any(|event| {
+                        event.object == object
+                            && matches!(event.facts, EventObjectFacts::Copiable(_))
+                    })
+                    .then(|| (object, event_copy_recipe(view)))
+            })
+            .collect();
+        if recipes.is_empty() {
+            return;
+        }
+        for item in self.event_fact_packets_mut() {
+            item.visit_with_captured_copies_mut(|packet| {
+                if let Some(event) = &mut packet.event_object
+                    && let EventObjectFacts::Copiable(saved) = &mut event.facts
+                    && let Some((_, recipe)) =
+                        recipes.iter().find(|(object, _)| *object == event.object)
+                {
+                    *saved = *recipe;
+                }
+            });
+        }
+    }
+
     /// All callers pass intact pre-move views before committing any moves.
     pub(super) fn capture_event_object_facts<'a>(
         &mut self,
@@ -527,7 +586,7 @@ impl Game {
                     v.reference,
                     CreatureComparisonFacts::from_view(v),
                     actor(v),
-                    v.copy_recipe.unwrap_or_else(|| CopyRecipe::new(v.card)),
+                    event_copy_recipe(v),
                     &v.counters,
                     (v.zone == Zone::Battlefield).then(|| self.object_mana_value(v.id)),
                 )
@@ -536,28 +595,7 @@ impl Game {
         if facts.is_empty() && attachments.is_empty() {
             return;
         }
-        for p in self
-            .state
-            .stack
-            .iter_mut()
-            .chain(&mut self.state.pending_triggers)
-            .chain(&mut self.state.ordering_triggers)
-            .chain(self.state.resolving.iter_mut().map(|r| &mut r.item))
-            .chain(self.state.announcing.iter_mut().map(|a| &mut a.item))
-            .chain(
-                self.state
-                    .activation_payment
-                    .iter_mut()
-                    .map(|p| &mut p.item),
-            )
-            .chain(
-                self.state
-                    .mana_announcement_stack
-                    .iter_mut()
-                    .flat_map(|s| s.iter_mut())
-                    .map(|f| &mut f.announcement.item),
-            )
-        {
+        for p in self.event_fact_packets_mut() {
             if let Some(&(_, attached, damage)) = attachments.iter().find(|row| row.0 == p.id) {
                 p.source_attachment = attached;
                 if let (Some(recipient), Some(damage)) = (attached, damage) {

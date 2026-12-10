@@ -977,18 +977,16 @@ impl Game {
         if flash_surcharge && definition.flash_surcharge().is_none() {
             return false;
         }
-        let normal_timing = sorcery
-            || linked_exile_paid.is_some_and(|grant| grant.grants_flash)
-            || definition.is_instant()
-            || definition.info().keywords.contains(Keywords::FLASH)
-            || self.cast_timing_granted_with_types(
-                actor,
-                definition,
-                paid_graveyard.map_or(&[], |permission| permission.additional_types),
-            );
-        if !normal_timing
-            && method != CastMethod::Sneak
-            && !flash_surcharge
+        let timing = self.spell_cast_timing(
+            actor,
+            definition,
+            sorcery,
+            method == CastMethod::Sneak
+                || flash_surcharge
+                || linked_exile_paid.is_some_and(|grant| grant.grants_flash),
+            paid_graveyard.map_or(&[], |permission| permission.additional_types),
+        );
+        if !timing.available()
             && !definition
                 .behold_cast()
                 .is_some_and(|spec| spec.grants_flash)
@@ -1168,6 +1166,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && timing.maximum_x().is_none()
             && !definition.has_kicker()
             && !waterbend_x
             && definition.explicit_additional_mana().is_none()
@@ -1187,7 +1186,8 @@ impl Game {
                 .is_empty();
         }
         let mut a = Announcement {
-            behold_required: !normal_timing && method != CastMethod::Sneak && !flash_surcharge,
+            behold_required: !timing.available(),
+            maximum_timing_x: timing.maximum_x(),
             equip_zero_available: false,
             exhaust_reuse_authorized: false,
             activation_cost_route: ActivationCostRoute::Printed,

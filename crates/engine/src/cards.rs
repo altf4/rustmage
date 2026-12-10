@@ -1721,6 +1721,11 @@ pub enum SearchDestination {
     BattlefieldAndOpponentChosenGraveyard {
         graveyard: u16,
     },
+    /// The searcher's opponent assigns this many revealed cards to the shuffle.
+    /// The remaining found cards go to hand after the shuffle.
+    OpponentChosenShuffleRestHand {
+        shuffle: u16,
+    },
     BattlefieldIfManaValueAtMostElseHand(u64),
     BattlefieldIfLandElseHand,
 }
@@ -1837,6 +1842,8 @@ pub enum EffectChoiceKind {
         filter: SearchFilter,
         counter: CounterKind,
     },
+    /// An optional exact Aura or Equipment in the trigger controller's hand or graveyard.
+    DeployAttachmentToSource,
     /// Count actual moves of another permanent with this effective subtype.
     ReturnToHandCountingOtherSubtype(&'static str),
     /// Count exact chosen permanents that actually move to their owner's hand.
@@ -1920,6 +1927,8 @@ pub enum EffectChoiceKind {
     AmassGoblins(u64),
     EmpowerJace(u64),
     ExileGreatestManaValue,
+    /// Sacrifice one controlled permanent sharing any of these live card types.
+    SacrificeMatchingCardTypes(u16),
     /// Sacrifice one controlled permanent of greatest mana value among matching kinds.
     SacrificeGreatestManaValue,
     ExileGraveyard,
@@ -2332,6 +2341,7 @@ impl EffectChoiceKind {
             Self::ExileCardFromAnyGraveyardRemember
             | Self::ExileNoncreatureNonlandFromGraveyard { .. } => Self::ExileCardFromAnyGraveyard,
             Self::SacrificeAsCost
+            | Self::SacrificeMatchingCardTypes(_)
             | Self::SacrificeSelection
             | Self::SacrificeSelectionForPower
             | Self::SacrificeExceptAttackingAttachment
@@ -3103,6 +3113,8 @@ pub enum Instruction {
     RevealTopMoveIfPermanent,
     /// Publicly reveal the top card and move it to hand if it matches.
     RevealTopMoveIf(LibrarySelectionFilter),
+    /// Publicly reveal the top card. Put a match into hand; otherwise offer to bottom it.
+    RevealTopMoveIfElseMayBottom(LibrarySelectionFilter),
     /// Each player reveals one card per nonland permanent they control. Deploy
     /// the revealed permanents together, then move the remainder to the graveyard.
     RevealEachTopForNonlandPermanents,
@@ -3309,6 +3321,8 @@ pub enum Instruction {
     /// own result and the strictly lower mana-value results through cleanup.
     ExileEachTopPlayOwnAndLesserFree,
     SearchDifferentNames(SearchSpec),
+    /// Privately select cards with pairwise different effective powers.
+    SearchDistinctPowers(SearchSpec),
     /// One search for up to one card in each of two roles; reveal both into hand.
     SearchTwoQualitiesToHand(&'static [SearchFilter; 2]),
     /// Distinct-name search capped by the triggering entry's chosen X.
@@ -3331,6 +3345,8 @@ pub enum Instruction {
     /// Reveal this many of the controller's top cards. Their opponent splits
     /// them between two piles, then the controller chooses the hand pile.
     OpponentPartitionsRevealedLibraryPiles(AmountValue),
+    /// Split the targeted player's permanents into public piles. They sacrifice their chosen pile.
+    PartitionTargetPlayersPermanents,
     KeepOneOfEachPermanentType,
     KeepSharedCreatureTypes,
     RememberOwnSacrifice,
@@ -3460,6 +3476,10 @@ pub enum Instruction {
     },
     /// Copies and spells not cast from a hand take the non-hand branch.
     IfNotCastFromHand {
+        skip: usize,
+    },
+    /// Test whether the resolving spell was actually cast in its caster's own main phase.
+    IfCastDuringYourMainPhase {
         skip: usize,
     },
     IfCastFromNonHand {
@@ -3667,6 +3687,8 @@ pub enum Instruction {
     /// Optionally choose new targets for the exact spell captured by this cast trigger.
     ChangeCastSpellTargets,
     GrantGraveyardCast(GraveyardCastKind),
+    /// Allow this exact targeted card to be cast this turn, redirecting its spell from graveyard to exile.
+    GrantTargetedGraveyardCastWithExileReplacement,
     /// Allow the exact departed source card's Adventure through the controller's next turn.
     GrantDepartedAdventureUntilNextTurn,
     GrantCreatureGraveyardCast,
@@ -3912,6 +3934,11 @@ pub enum Instruction {
         number: u64,
         skip: usize,
     },
+    /// Test this exact paid activation's ordinal among this ability's activations this turn.
+    IfActivationOrdinalAtLeast {
+        minimum: u64,
+        skip: usize,
+    },
     PutPowerExcessCounters {
         filter: CreatureFilter,
     },
@@ -4033,6 +4060,11 @@ pub enum Instruction {
         maximum: u64,
         skip: usize,
     },
+    /// Sample a limit and compare it to the exact surviving target's current mana value.
+    IfTargetManaValueAtMostAmount {
+        maximum: AmountValue,
+        skip: usize,
+    },
     /// Branch on a surviving card target's current kinds before moving it.
     IfTargetCardKinds {
         group: u16,
@@ -4100,6 +4132,11 @@ pub enum Instruction {
     PutHandFiltered {
         filter: SearchFilter,
         skip: usize,
+    },
+    /// Privately deploy up to one qualifying hand permanent within the sampled limit.
+    PutHandFilteredUpTo {
+        filter: SearchFilter,
+        maximum: AmountValue,
     },
     PutHandAndAttachEquipment {
         filter: SearchFilter,
@@ -4209,6 +4246,8 @@ pub enum Instruction {
         amount: AmountValue,
     },
     SacrificeDelayedTokens,
+    /// At the next end step sacrifice the same targets the resolving player still controls.
+    SacrificeTargetsAtNextEndStep,
     /// Create a source-independent delayed ability for this exact source.
     SacrificeSourceAtEndCombat,
     SacrificeSource,
@@ -4893,6 +4932,10 @@ pub enum Instruction {
     ChooseTargetPlayerGraveyardLandReturn {
         tapped: bool,
     },
+    /// The resolving player may put a land from either graveyard under their control.
+    MayChooseAnyGraveyardLandReturn {
+        tapped: bool,
+    },
     /// Each player sacrifices all creatures they control except the exact source.
     /// Remember the physical cards actually put into graveyards this way.
     SacrificeOtherCreaturesRememberGraveyard,
@@ -5199,6 +5242,7 @@ pub enum Instruction {
         filter: SearchFilter,
         counter: CounterKind,
     },
+    MayDeployAttachmentToSource,
     ReturnExiledResultToHands,
     /// Put every still-exiled permanent card from the preceding exact library
     /// exile batch onto the battlefield, leaving nonpermanents in exile.
@@ -5470,6 +5514,15 @@ pub enum Instruction {
     MaySacrificeForManaValue {
         filter: SacrificeFilter,
         skip: usize,
+    },
+    /// Save the complete card-type mask from a paid optional sacrifice, or skip on failure.
+    MaySacrificeRememberCardTypes {
+        filter: SacrificeFilter,
+        skip: usize,
+    },
+    /// Skip the fallback when the opponent sacrifices a permanent sharing a remembered card type.
+    OpponentMaySacrificeMatchingCardType {
+        skip_if_paid: usize,
     },
     /// Choose and link an opposing creature, then change other creatures' stats this turn.
     ChooseOpposingCreatureForDeparture {
@@ -6041,6 +6094,11 @@ pub enum Instruction {
     UntapEventObject,
     TapSource,
     UntapCreatures(CreatureFilter),
+    /// Untap each matching creature with this current color.
+    UntapColoredCreatures {
+        filter: CreatureFilter,
+        color: ChoiceColor,
+    },
     /// Untap every token currently controlled by the resolving player.
     UntapControlledTokens,
     /// Untap every land currently controlled by the resolving player.
@@ -6288,6 +6346,12 @@ pub enum Instruction {
     },
     GrantCreatures {
         filter: CreatureFilter,
+        keywords: Keywords,
+    },
+    /// Grant through cleanup to exact matching creatures with this current color.
+    GrantColoredCreatures {
+        filter: CreatureFilter,
+        color: ChoiceColor,
         keywords: Keywords,
     },
     /// Grant abilities to current matching creatures through cleanup, including
@@ -6546,6 +6610,8 @@ pub enum Instruction {
     ReturnTargetTappedAttacking,
     /// Return the exact source from the graveyard tapped and attacking.
     ReturnSourceTappedAttacking,
+    /// Return the exact graveyard source tapped and attacking with an entry counter.
+    ReturnSourceTappedAttackingWithCounter(CounterKind),
     ReturnTargetAttackingWithCounter(CounterKind),
     Destroy,
     DestroyCounted {
@@ -6895,6 +6961,7 @@ pub enum Instruction {
         discard: u16,
     },
     Discard(PlayerSet, u16),
+    DiscardRememberKinds(PlayerSet, u16),
     /// The controller may discard one matching card. Otherwise they discard the stated number.
     DiscardOneMatchingOr {
         filter: SearchFilter,
@@ -7387,6 +7454,8 @@ pub enum SourceCharacteristicFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
+    /// One if the exact attachment recipient is currently legendary; otherwise zero.
+    AttachedPermanentIsLegendary,
     OtherAttackingCreatureCount,
     /// Another permanent of this creature type entered under this controller.
     OtherSubtypeEnteredThisTurn(&'static str),
@@ -8934,6 +9003,8 @@ pub enum SpellReductionAmount {
 pub enum SelfCastTiming {
     /// Cast as though it had flash while controlling this subtype.
     ControlSubtype(&'static str),
+    /// Cast as though it had flash if the announced X does not exceed this value.
+    AsThoughFlashAtMostX(u32),
     /// Cast as though it had flash while enough cards of this subtype are in your graveyard.
     AsThoughFlashWithGraveyardSubtype { subtype: &'static str, minimum: u16 },
     /// The spell has flash while controlling this subtype.
@@ -9014,6 +9085,8 @@ pub enum StepGuard {
     /// The exact battlefield source has the solved designation.
     SourceSolved,
     AnyPlayerCombatDamageAtLeast(u128),
+    /// A creature or planeswalker an opponent controlled took excess damage this turn.
+    OpponentPermanentDealtExcessDamageThisTurn,
     /// Trigger-time attachment relation; wrap the step event in When.
     AttachedControllerTurn,
     /// The source is attached to an exact creature with positive effective toxic.
@@ -9044,6 +9117,8 @@ pub enum StepGuard {
     OpponentControlsMoreCreatures,
     AnyPlayerControlsNoCreatures,
     ControlsGreatestCreaturePower,
+    /// A creature this player controls has current power above its current base power.
+    ControlsCreatureWithPowerAboveBase,
     OwnSourceAndNamedCreature(Card),
     OwnSourceAndNamedPermanent {
         partner: Card,
@@ -10277,6 +10352,8 @@ pub enum ActivationOrigin {
     Graveyard,
     /// A graveyard ability that puts its exact source below its owner's library as a cost.
     GraveyardBottomLibrary,
+    /// An activated ability of an emblem in its controller's command zone.
+    Emblem,
 }
 /// Starting restrictions, not costs that must still hold during payment.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -12085,6 +12162,12 @@ impl Card {
     }
     pub(crate) fn self_cast_timing(self) -> Option<SelfCastTiming> {
         authored::rules(self).and_then(|r| r.extras.self_cast_timing)
+    }
+    pub(crate) fn as_though_flash_maximum_x(self) -> Option<u32> {
+        match self.self_cast_timing()? {
+            SelfCastTiming::AsThoughFlashAtMostX(maximum) => Some(maximum),
+            _ => None,
+        }
     }
     pub(crate) fn cast_graveyard_minimum(self) -> u8 {
         authored::rules(self).map_or(0, |r| r.extras.cast_graveyard_minimum)

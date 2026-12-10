@@ -667,13 +667,17 @@ impl Game {
         &mut self,
         item: &SpellView,
         matches: impl FnOnce(&Self, RevealedLibraryCard) -> bool,
-    ) {
-        if let Some(reveal) = self.reveal_top_for(item) {
-            let revealed = reveal.revealed;
-            self.state.library_top.get_or_insert_default().reveal = Some(reveal);
-            if matches(self, revealed) {
-                self.move_revealed_top_to_hand(revealed.object.card);
-            }
+    ) -> bool {
+        let Some(reveal) = self.reveal_top_for(item) else {
+            return false;
+        };
+        let revealed = reveal.revealed;
+        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        if matches(self, revealed) {
+            self.move_revealed_top_to_hand(revealed.object.card);
+            false
+        } else {
+            true
         }
     }
 

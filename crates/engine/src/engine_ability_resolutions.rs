@@ -15,6 +15,19 @@ pub struct AbilityResolutionView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) type Rows = Option<SharedVec<AbilityResolutionView>>;
+
+/// Historical order for a committed activation of one exact ability.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ActivationOrdinalView {
+    pub stack_id: u64,
+    pub source: ObjectRef,
+    pub definition: Card,
+    pub ability: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<u64>,
+    pub ordinal: u64,
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(rows: &Rows) -> usize {
     rows.as_ref().map_or(0, |r| {
@@ -24,6 +37,56 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn record_activation_ordinal(&mut self, item: &SpellView) {
+        let (StackKind::ActivatedAbility { ability }, Some(source)) = (item.kind, item.source)
+        else {
+            return;
+        };
+        if item.is_copy
+            || !item.program().is_some_and(|(_, program)| {
+                program.iter().any(|instruction| {
+                    matches!(instruction, Instruction::IfActivationOrdinalAtLeast { .. })
+                })
+            })
+        {
+            return;
+        }
+        let definition = item.trigger_definition();
+        let rows = self
+            .state
+            .activation_ordinals
+            .get_or_insert_with(SharedVec::default);
+        let origin = item.source_ability_origin;
+        let ordinal = rows
+            .iter()
+            .rev()
+            .find(|row| {
+                row.source == source.object
+                    && row.definition == definition
+                    && row.ability == ability
+                    && row.origin == origin
+            })
+            .map_or(0, |row| row.ordinal)
+            .checked_add(1)
+            .capacity("activation ordinal exhausted");
+        rows.push(ActivationOrdinalView {
+            stack_id: item.id,
+            source: source.object,
+            definition,
+            ability,
+            origin,
+            ordinal,
+        });
+    }
+
+    pub(super) fn activation_ordinal(&self, item: &SpellView) -> Option<u64> {
+        let rows = self.state.activation_ordinals.as_ref()?;
+        rows.iter()
+            .rev()
+            .find(|row| row.stack_id == item.id)
+            .map(|row| row.ordinal)
+    }
+
     pub(super) fn record_ability_resolution(&mut self, item: &SpellView) {
         let Some(source) = item.source else {
             return;

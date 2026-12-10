@@ -136,6 +136,8 @@ impl LimitedCastPermission {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Announcement {
     pub behold_required: bool,
+    /// Restriction from the timing permission used to start this cast.
+    pub maximum_timing_x: Option<u32>,
     /// Fixed alternative mana base selected when the cast was announced.
     pub origin_alternative_cost: Option<ManaCost>,
     pub item: SpellView,
@@ -3666,6 +3668,7 @@ impl Game {
                 bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
+                cast_during_casters_main_phase: false,
                 gift: None,
                 physical_card: None,
                 face: CastFace::Normal,
@@ -3796,6 +3799,7 @@ impl Game {
         let (activation_discount, activation_reductions) = self.capture_activation_discounts(&item);
         self.state.announcing = Some(Announcement {
             behold_required: false,
+            maximum_timing_x: None,
             equip_zero_available: false,
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
@@ -3981,6 +3985,7 @@ impl Game {
         let mut announcement =
             self.payment_announcement(item, counters, production, origin_counter_cost);
         configure(&mut announcement);
+        announcement.maximum_timing_x = self.announcement_timing_maximum_x(&announcement);
         if matches!(
             announcement.limited_cast_permission.as_deref(),
             Some(LimitedCastPermission::LinkedExilePaid(grant)) if grant.grants_flash
@@ -4045,6 +4050,7 @@ impl Game {
         let (activation_discount, activation_reductions) = self.capture_activation_discounts(&item);
         Announcement {
             behold_required: self.behold_timing_required(&item),
+            maximum_timing_x: None,
             equip_zero_available: self.item_first_equip_zero_available(&item)
                 && counters == Counters::default(),
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),

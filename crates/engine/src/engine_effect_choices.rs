@@ -686,7 +686,7 @@ impl Game {
                     .is_some_and(|receipts| receipts.binary_search(&object).is_ok());
         }
         if let EffectChoiceKind::LandCards { maximum, .. } = choice.kind.payment_kind() {
-            return self.land_selection_owner(player) == Some(o.owner)
+            return self.land_selection_owner_matches(player, o.owner)
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && self.land_selection_zone(o.zone)
@@ -694,14 +694,34 @@ impl Game {
                 && !choice.selected[player.index()].contains(&object)
                 && choice.selected[player.index()].len() < maximum as usize;
         }
-        if let EffectChoiceKind::DeployFromHandOrGraveyard { filter, .. } = choice.kind {
-            return o.owner == player
-                && o.is_card()
-                && self.object_ref(object.card) == object
-                && matches!(o.zone, Zone::Hand | Zone::Graveyard)
-                && o.card.is_creature()
-                && self.card_search_filter_matches(filter, player, object.card)
-                && choice.selected[player.index()].is_empty();
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployAttachmentToSource
+        ) {
+            if o.owner != player
+                || !o.is_card()
+                || self.object_ref(object.card) != object
+                || !matches!(o.zone, Zone::Hand | Zone::Graveyard)
+                || !choice.selected[player.index()].is_empty()
+            {
+                return false;
+            }
+            if let EffectChoiceKind::DeployFromHandOrGraveyard { filter, .. } = choice.kind {
+                return o.card.is_creature()
+                    && self.card_search_filter_matches(filter, player, object.card);
+            }
+            if self.has_subtype(object.card, "Aura") {
+                return ability_world::aura_can_enchant(
+                    self,
+                    o.card,
+                    player,
+                    o.card.colors(),
+                    || self.granted_subtypes(object.card),
+                    choice.source,
+                );
+            }
+            return self.has_subtype(object.card, "Equipment");
         }
         if let EffectChoiceKind::HandCreatures { maximum } = choice.kind {
             return o.zone == Zone::Hand
@@ -854,6 +874,10 @@ impl Game {
         }
         let f = choice.filter;
         let kinds = self.current_kinds(object.card);
+        if matches!(choice.kind, EffectChoiceKind::SacrificeMatchingCardTypes(mask) if kinds & mask == 0)
+        {
+            return false;
+        }
         if !choice.kind.cost_matches_any(
             o.card,
             kinds,
@@ -1175,6 +1199,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         filter: crate::SearchFilter,
+        maximum: u64,
         skip: usize,
         haste_and_sacrifice: bool,
     ) -> bool {
@@ -1183,7 +1208,7 @@ impl Game {
         let pending = self.start_effect_choice_inner(
             item,
             EffectChoiceKind::HandPermanent {
-                maximum: u64::MAX,
+                maximum,
                 tapped: false,
             },
             PlayerSet::Controller,
@@ -1578,7 +1603,7 @@ impl Game {
         }
     }
 
-    pub(super) fn graveyard_land_return_active(&self) -> bool {
+    pub(super) fn graveyard_land_return_required(&self) -> bool {
         self.state.resolving.as_ref().is_some_and(|resolution| {
             matches!(
                 resolution.program.get(resolution.pc.saturating_sub(1)),
@@ -1592,41 +1617,30 @@ impl Game {
         let resolution = self.state.resolving.as_ref().unwrap();
         match resolution.program.get(resolution.pc.saturating_sub(1)) {
             Some(Instruction::ChooseOwnGraveyardLandReturn { .. })
-            | Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. }) => {
-                zone == Zone::Graveyard
-            }
+            | Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. })
+            | Some(Instruction::MayChooseAnyGraveyardLandReturn { .. }) => zone == Zone::Graveyard,
             Some(Instruction::PutHandLands { .. }) => zone == Zone::Hand,
             _ => matches!(zone, Zone::Hand | Zone::Graveyard),
         }
     }
 
-    fn land_selection_owner(&self, player: Player) -> Option<Player> {
+    fn land_selection_owner_matches(&self, player: Player, owner: Player) -> bool {
         let resolution = self.state.resolving.as_ref().unwrap();
-        if matches!(
-            resolution.program.get(resolution.pc.saturating_sub(1)),
-            Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. })
-        ) {
-            resolution.item.targets.iter().find_map(|bound| {
-                if bound.group == resolution.target_group
-                    && let Target::Player(owner) = bound.target
-                {
-                    Some(owner)
-                } else {
-                    None
-                }
-            })
-        } else {
-            Some(player)
+        match resolution.program.get(resolution.pc.saturating_sub(1)) {
+            Some(Instruction::MayChooseAnyGraveyardLandReturn { .. }) => true,
+            Some(Instruction::ChooseTargetPlayerGraveyardLandReturn { .. }) => {
+                resolution.item.targets.iter().any(|bound| {
+                    bound.group == resolution.target_group && bound.target == Target::Player(owner)
+                })
+            }
+            _ => owner == player,
         }
     }
 
     pub(super) fn start_graveyard_land_return(&mut self, item: &SpellView, tapped: bool) -> bool {
-        let Some(owner) = self.land_selection_owner(item.controller) else {
-            return false;
-        };
         if !self.state.objects.iter().any(|object| {
             object.zone == Zone::Graveyard
-                && object.owner == owner
+                && self.land_selection_owner_matches(item.controller, object.owner)
                 && object.is_card()
                 && object.card.is_land()
         }) {
@@ -1638,7 +1652,7 @@ impl Game {
             PlayerSet::Controller,
             evidence::cost(0).filter,
             1,
-            None,
+            (!self.graveyard_land_return_required()).then_some(0),
         )
     }
 
@@ -1746,7 +1760,7 @@ impl Game {
                     choice.discarded.as_ref().unwrap().contains(reference)
                         && self.current_kinds(reference.card) & 2 != 0
                 } else {
-                    self.land_selection_owner(player) == Some(object.owner)
+                    self.land_selection_owner_matches(player, object.owner)
                         && self.land_selection_zone(object.zone)
                         && object.card.is_land()
                 });
@@ -1760,7 +1774,12 @@ impl Game {
         }
     }
 
-    pub(super) fn return_graveyard_tapped_attacking(&mut self, object: ObjectRef, player: Player) {
+    pub(super) fn return_graveyard_tapped_attacking(
+        &mut self,
+        object: ObjectRef,
+        player: Player,
+        counter: Option<CounterKind>,
+    ) {
         let card = &self.state.objects[object.card as usize];
         if self.object_ref(object.card) != object || card.zone != Zone::Graveyard {
             return;
@@ -1768,6 +1787,7 @@ impl Game {
         let mut movement = self.entry_move(object.card, Zone::Battlefield, true);
         movement.controller = player;
         movement.choose_attacking_defender = true;
+        movement.effect_counter = counter.map(|kind| (kind, 1));
         self.stage_entries(vec![movement], None);
     }
 
@@ -2243,6 +2263,7 @@ impl Game {
                         | EffectChoiceKind::HandPermanent { .. }
                         | EffectChoiceKind::HandLand { .. }
                         | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                        | EffectChoiceKind::DeployAttachmentToSource
                 );
             if let Some(skip_to) = choice.skip_to
                 && !private_choice
@@ -2717,9 +2738,15 @@ impl Game {
             self.stage_hidden_cloaks(player, selected);
             return false;
         }
-        if let EffectChoiceKind::DeployFromHandOrGraveyard { counter, .. } = choice.kind {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployAttachmentToSource
+        ) {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             let object = choice.selected[player.index()][0];
+            let kind = choice.kind;
+            let source = choice.source;
             self.state.resolving.as_mut().unwrap().choice = None;
             let mut entry = self.entry_move(object.card, Zone::Battlefield, false);
             assert_eq!(
@@ -2727,7 +2754,13 @@ impl Game {
                 "selected exact deployment card"
             );
             entry.controller = player;
-            entry.effect_counter = Some((counter, 1));
+            if let EffectChoiceKind::DeployFromHandOrGraveyard { counter, .. } = kind {
+                entry.effect_counter = Some((counter, 1));
+            } else if self.has_subtype(object.card, "Aura") {
+                entry.specified_aura_attachment = Some(source);
+            } else {
+                entry.attach_equipment_to = Some(entries::EquipmentAttachment::AsEnters(source));
+            }
             self.stage_entries(vec![entry], None);
             return false;
         }
@@ -3092,6 +3125,42 @@ impl Game {
                 resolution.pc = choice.skip_to.unwrap();
             }
             return false;
+        }
+        match instruction.copied() {
+            Some(Instruction::MaySacrificeRememberCardTypes { .. }) => {
+                let player = resolution.item.controller;
+                let card_types = choice.selected[player.index()]
+                    .first()
+                    .and_then(|&object| self.paid_sacrifice_card_types(player, object));
+                let resolution = self.state.resolving.as_mut().unwrap();
+                if let Some(card_types) = card_types {
+                    resolution
+                        .facts
+                        .get_or_insert_with(Default::default)
+                        .sacrificed_card_types = Some(card_types);
+                } else {
+                    resolution.pc = choice.skip_to.expect("optional sacrifice");
+                }
+                return false;
+            }
+            Some(Instruction::OpponentMaySacrificeMatchingCardType { skip_if_paid }) => {
+                let player = resolution.item.controller.other();
+                if choice.selected[player.index()]
+                    .first()
+                    .and_then(|&object| self.paid_sacrifice_card_types(player, object))
+                    .is_some()
+                {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let skip_to = resolution
+                        .pc
+                        .checked_add(skip_if_paid)
+                        .expect("program offset");
+                    assert!(skip_to <= resolution.program.len());
+                    resolution.pc = skip_to;
+                }
+                return false;
+            }
+            _ => {}
         }
         // A ward cost is paid as one event: revalidate the complete selection
         // before making any sacrifice, including live restrictions.
@@ -3850,6 +3919,18 @@ impl Game {
         }
     }
 
+    fn paid_sacrifice_card_types(&mut self, player: Player, object: ObjectRef) -> Option<u16> {
+        if self.object_ref(object.card) != object {
+            return None;
+        }
+        // Under CR 118.11–12 a replacement may change or prevent the movement
+        // without undoing a legally chosen and committed resolution cost.
+        self.sacrifice_cost_batch_events(&[(player, object.card)])?
+            .into_iter()
+            .next()
+            .map(|event| event.before.kinds)
+    }
+
     pub(super) fn decline_effect_payment(&mut self) {
         let player = self.semantic_actor().expect("effect choice actor");
         if let Some(draw) = self
@@ -3891,6 +3972,7 @@ impl Game {
                 | EffectChoiceKind::HandCreatureHasteSacrifice { .. }
                 | EffectChoiceKind::HandLand { .. }
                 | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployAttachmentToSource
         ) && let Some(frame) = self
             .state
             .resolving
@@ -4094,6 +4176,7 @@ impl Game {
                 choice.kind.payment_kind(),
                 EffectChoiceKind::LandCards { .. }
                     | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                    | EffectChoiceKind::DeployAttachmentToSource
             );
         let candidates = if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
             self.exiled_type_candidates(actor).collect()
@@ -4110,7 +4193,11 @@ impl Game {
                 .collect()
         };
         Some(EffectChoiceView {
-            kind: choice.kind,
+            kind: match choice.kind {
+                // Existing public candidates show the available sacrifices.
+                EffectChoiceKind::SacrificeMatchingCardTypes(_) => EffectChoiceKind::Sacrifice,
+                kind => kind,
+            },
             amount: choice.amount,
             optional: choice.skip_to.is_some()
                 || choice.kind.any_number_selection()

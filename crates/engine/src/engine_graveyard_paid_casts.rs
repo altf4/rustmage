@@ -9,6 +9,7 @@ pub(super) enum PaidGraveyardGrant {
         repeat_with_forage: bool,
     },
     InstantSorceryAnyGraveyard,
+    ExactCard(ObjectRef),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -26,6 +27,9 @@ pub struct PaidGraveyardCastPermission {
     /// Covers both owners' graveyards. The selected route redirects the spell to exile.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub instant_sorcery_any_graveyard: bool,
+    /// An exact targeted card the player owns. Its spell is redirected to exile.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exact_card: Option<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -36,7 +40,7 @@ impl Announcement {
     ) {
         self.limited_cast_permission =
             Some(Box::new(LimitedCastPermission::PaidGraveyard(permission)));
-        if permission.instant_sorcery_any_graveyard {
+        if permission.instant_sorcery_any_graveyard || permission.exact_card.is_some() {
             self.item
                 .cast
                 .as_mut()
@@ -63,7 +67,9 @@ impl Game {
                 additional_types,
                 repeat_with_forage,
             } => (entry_counter, additional_types, repeat_with_forage),
-            PaidGraveyardGrant::InstantSorceryAnyGraveyard => (None, &[][..], false),
+            PaidGraveyardGrant::InstantSorceryAnyGraveyard | PaidGraveyardGrant::ExactCard(_) => {
+                (None, &[][..], false)
+            }
         };
         assert!(
             additional_types
@@ -87,6 +93,10 @@ impl Game {
                     grant,
                     PaidGraveyardGrant::InstantSorceryAnyGraveyard
                 ),
+                exact_card: match grant {
+                    PaidGraveyardGrant::ExactCard(card) => Some(card),
+                    _ => None,
+                },
             });
     }
 }
@@ -120,7 +130,9 @@ impl Game {
                 row.player == actor
                     && row.turn == self.state.turn
                     && row.id == permission
-                    && if row.instant_sorcery_any_graveyard {
+                    && if let Some(exact) = row.exact_card {
+                        exact == object && card.owner == actor && !definition.is_land()
+                    } else if row.instant_sorcery_any_graveyard {
                         crate::cards::CastFilter::InstantSorcery.matches(definition)
                     } else {
                         card.owner == actor && definition.is_creature()

@@ -1554,6 +1554,7 @@ impl Game {
             | EffectChoiceKind::DrawChosenCreatureToxic
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+            | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
@@ -1654,6 +1655,7 @@ impl Game {
             | EffectChoiceKind::ReturnCombatDamageContributor
             | EffectChoiceKind::OrderTransformations(_)
             | EffectChoiceKind::OrderExiledTypeReplacements
+            | EffectChoiceKind::SacrificeMatchingCardTypes(_)
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)

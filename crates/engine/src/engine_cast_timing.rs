@@ -3,12 +3,34 @@ use super::*;
 use crate::cards::{CastFilter, SelfCastTiming};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum CastTiming {
+    Unavailable,
+    Unrestricted,
+    AtMostX(u32),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl CastTiming {
+    pub(super) fn available(self) -> bool {
+        self != Self::Unavailable
+    }
+    pub(super) fn maximum_x(self) -> Option<u32> {
+        match self {
+            Self::AtMostX(maximum) => Some(maximum),
+            _ => None,
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
     condition: SelfCastTiming,
 ) -> bool {
     match condition {
+        SelfCastTiming::AsThoughFlashAtMostX(_) => false,
         SelfCastTiming::ControlSubtype(subtype)
         | SelfCastTiming::FlashWhileControlSubtype(subtype) => {
             (0..world.game().state.objects.len()).any(|id| {
@@ -50,12 +72,38 @@ impl Game {
         chosen: Card,
         additional_types: &[&str],
     ) -> bool {
-        // CR 601.3d checks conditional flash before beginning the announcement.
-        let own_permission = chosen
-            .self_cast_timing()
-            .is_some_and(|condition| self_cast_timing_applies(self, actor, condition));
+        self.as_though_cast_timing(actor, chosen, additional_types)
+            .available()
+    }
+    pub(super) fn spell_cast_timing(
+        &self,
+        actor: Player,
+        chosen: Card,
+        sorcery: bool,
+        route_grants_flash: bool,
+        additional_types: &[&str],
+    ) -> CastTiming {
+        if sorcery
+            || route_grants_flash
+            || chosen.is_instant()
+            || chosen.info().keywords.contains(Keywords::FLASH)
+        {
+            CastTiming::Unrestricted
+        } else {
+            self.as_though_cast_timing(actor, chosen, additional_types)
+        }
+    }
+    fn as_though_cast_timing(
+        &self,
+        actor: Player,
+        chosen: Card,
+        additional_types: &[&str],
+    ) -> CastTiming {
+        // CR 601.3b permits considering declaration choices before beginning a cast.
+        // Keep an X-dependent permission conditional until the declaration is made.
+        let own_timing = chosen.self_cast_timing();
         let subtypes = subtypes::spell_subtypes(self, actor, chosen, GrantedSubtypes::default());
-        own_permission
+        if own_timing.is_some_and(|condition| self_cast_timing_applies(self, actor, condition))
             || (CastFilter::Sorcery.matches(chosen)
                 && self
                     .player_cast_grants_view(actor.index())
@@ -89,5 +137,36 @@ impl Game {
                         )
                     })
             })
+        {
+            CastTiming::Unrestricted
+        } else if let Some(SelfCastTiming::AsThoughFlashAtMostX(maximum)) = own_timing {
+            CastTiming::AtMostX(maximum)
+        } else {
+            CastTiming::Unavailable
+        }
+    }
+    pub(super) fn announcement_timing_maximum_x(&self, announcement: &Announcement) -> Option<u32> {
+        let item = &announcement.item;
+        let cast = item.cast?;
+        let source = item.source?;
+        source.card.as_though_flash_maximum_x()?;
+        let sorcery = self.state.active == item.controller
+            && matches!(self.state.step, Step::Main1 | Step::Main2)
+            && self.state.stack.is_empty();
+        let independent_timing = self.state.resolving.is_some()
+            || cast.method == CastMethod::Sneak
+            || cast.flash_surcharge
+            || matches!(
+                announcement.limited_cast_permission.as_deref(),
+                Some(LimitedCastPermission::LinkedExilePaid(grant)) if grant.grants_flash
+            );
+        self.spell_cast_timing(
+            item.controller,
+            source.card,
+            sorcery,
+            independent_timing,
+            self.cast_added_creature_types(source.object),
+        )
+        .maximum_x()
     }
 }

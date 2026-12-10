@@ -43,6 +43,7 @@ impl ActivatedAbility {
         match self.origin {
             ActivationOrigin::Battlefield => Zone::Battlefield,
             ActivationOrigin::Hand => Zone::Hand,
+            ActivationOrigin::Emblem => Zone::Command,
             ActivationOrigin::Graveyard | ActivationOrigin::GraveyardBottomLibrary => {
                 Zone::Graveyard
             }
@@ -550,7 +551,8 @@ impl Game {
         sorcery: bool,
     ) -> bool {
         if object.zone != ability.source_zone()
-            || (if object.zone == Zone::Battlefield {
+            || (object.zone == Zone::Command && !object.card.is_emblem())
+            || (if matches!(object.zone, Zone::Battlefield | Zone::Command) {
                 object.controller
             } else {
                 object.owner

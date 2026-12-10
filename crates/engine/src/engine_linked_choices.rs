@@ -20,6 +20,20 @@ impl LibraryPile {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BattlefieldPile {
+    First,
+    Second,
+}
+impl BattlefieldPile {
+    const ALL: [Self; 2] = [Self::First, Self::Second];
+
+    pub(crate) fn index(self) -> usize {
+        self as usize
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Piles {
     controller: Player,
@@ -34,13 +48,14 @@ pub(super) enum PilePartition {
     Hidden,
     Revealed,
     RevealedByOpponent,
+    Battlefield { target: Player },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PileStep {
     Partition,
     RevealOne,
-    ChooseForHand,
+    Choose,
 }
 impl Piles {
     fn splitter(&self) -> Player {
@@ -48,6 +63,14 @@ impl Piles {
             self.controller.other()
         } else {
             self.controller
+        }
+    }
+
+    fn chooser(&self) -> Player {
+        if let PilePartition::Battlefield { target } = self.partition {
+            target
+        } else {
+            self.splitter().other()
         }
     }
 
@@ -81,6 +104,16 @@ pub struct LibraryPilesView {
     /// Only a viewer with look access sees the contents before that choice.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub concealed_piles: Option<[Vec<ObjectView>; 2]>,
+}
+/// The sampled battlefield cohort and its public partition during resolution.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct BattlefieldPilesView {
+    pub controller: Player,
+    pub target: Player,
+    pub choosing: bool,
+    pub remaining: Vec<ObjectRef>,
+    pub piles: [Vec<ObjectRef>; 2],
 }
 impl LibraryPilesView {
     pub(crate) fn counts(&self) -> [usize; 2] {
@@ -275,8 +308,26 @@ impl Game {
             partition,
             step: PileStep::Partition,
         });
-        self.advance_library_piles();
+        self.advance_piles();
         true
+    }
+    pub(super) fn start_battlefield_piles(&mut self, controller: Player, target: Player) {
+        let remaining = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| object.zone == Zone::Battlefield && object.controller == target)
+            .map(|(id, _)| self.object_ref(id as CardId))
+            .collect();
+        self.state.linked_choices.get_or_insert_default().piles = Some(Piles {
+            controller,
+            remaining,
+            separated: Default::default(),
+            partition: PilePartition::Battlefield { target },
+            step: PileStep::Partition,
+        });
+        self.advance_piles();
     }
     pub(super) fn start_exiled_piles(&mut self, player: Player, size: u16) {
         let mut separated = [Vec::new(), Vec::new()];
@@ -300,7 +351,7 @@ impl Game {
         });
         self.state.pending = Pending::LinkedChoice { player };
     }
-    fn advance_library_piles(&mut self) {
+    fn advance_piles(&mut self) {
         let piles = self
             .state
             .linked_choices
@@ -310,17 +361,17 @@ impl Game {
             .as_mut()
             .unwrap();
         if piles.remaining.is_empty() {
-            piles.step = PileStep::ChooseForHand;
+            piles.step = PileStep::Choose;
         }
         self.state.pending = Pending::LinkedChoice {
-            player: if piles.step == PileStep::ChooseForHand {
-                piles.splitter().other()
+            player: if piles.step == PileStep::Choose {
+                piles.chooser()
             } else {
                 piles.splitter()
             },
         };
     }
-    pub(super) fn assign_library_pile(&mut self, object: ObjectRef, pile: LibraryPile) {
+    pub(super) fn assign_linked_pile(&mut self, object: ObjectRef, index: usize) {
         let piles = self
             .state
             .linked_choices
@@ -331,10 +382,10 @@ impl Game {
             .unwrap();
         let at = piles.remaining.iter().position(|&o| o == object).unwrap();
         piles.remaining.remove(at);
-        piles.separated[pile.index()].push(object);
-        self.advance_library_piles();
+        piles.separated[index].push(object);
+        self.advance_piles();
     }
-    pub(super) fn choose_library_pile(&mut self, pile: LibraryPile) {
+    pub(super) fn choose_linked_pile(&mut self, index: usize) {
         let mut piles = self
             .state
             .linked_choices
@@ -343,9 +394,25 @@ impl Game {
             .piles
             .take()
             .unwrap();
+        if let PilePartition::Battlefield { target } = piles.partition {
+            let sacrifices = piles.separated[index]
+                .iter()
+                .filter(|&&object| {
+                    self.on_battlefield(object.card)
+                        && self.object_ref(object.card) == object
+                        && self.state.objects[object.card as usize].controller == target
+                })
+                .map(|object| (target, object.card))
+                .collect::<Vec<_>>();
+            if !sacrifices.is_empty() {
+                self.sacrifice_batch(&sacrifices);
+            }
+            self.run_program();
+            return;
+        }
         if piles.step == PileStep::RevealOne {
             // Existing face-up/face-down choice semantics use index 1 for face up.
-            if pile.index() == 0 {
+            if index == 0 {
                 piles.separated.swap(0, 1);
             }
             for &object in &piles.separated[1] {
@@ -356,7 +423,7 @@ impl Game {
                     Zone::Exile,
                 );
             }
-            piles.step = PileStep::ChooseForHand;
+            piles.step = PileStep::Choose;
             self.state.pending = Pending::LinkedChoice {
                 player: piles.controller.other(),
             };
@@ -379,7 +446,7 @@ impl Game {
             .enumerate()
             .flat_map(|(side, objects)| objects.into_iter().map(move |object| (side, object)))
             .map(|(side, object)| {
-                let destination = if side == pile.index() {
+                let destination = if side == index {
                     Zone::Hand
                 } else {
                     Zone::Graveyard
@@ -399,6 +466,9 @@ impl Game {
     }
     pub(super) fn library_piles_view(&self, viewer: Player) -> Option<LibraryPilesView> {
         let p = self.state.linked_choices.as_ref()?.piles.as_ref()?;
+        if matches!(p.partition, PilePartition::Battlefield { .. }) {
+            return None;
+        }
         let both_revealed = p.both_revealed();
         let sees_all = both_revealed || self.shares_information(viewer, p.controller);
         // A split with a hidden pile is private until both piles have been made.
@@ -409,7 +479,7 @@ impl Game {
             |objects: &[ObjectRef]| objects.iter().map(|o| self.object_view(o.card)).collect();
         Some(LibraryPilesView {
             controller: p.controller,
-            choosing: p.step == PileStep::ChooseForHand,
+            choosing: p.step == PileStep::Choose,
             remaining: if sees_all {
                 views(&p.remaining)
             } else {
@@ -432,6 +502,19 @@ impl Game {
                 .then(|| [p.separated[0].len(), p.separated[1].len()]),
             concealed_piles: (p.step == PileStep::RevealOne && sees_all)
                 .then(|| [views(&p.separated[0]), views(&p.separated[1])]),
+        })
+    }
+    pub(super) fn battlefield_piles_view(&self) -> Option<BattlefieldPilesView> {
+        let piles = self.state.linked_choices.as_ref()?.piles.as_ref()?;
+        let PilePartition::Battlefield { target } = piles.partition else {
+            return None;
+        };
+        Some(BattlefieldPilesView {
+            controller: piles.controller,
+            target,
+            choosing: piles.step == PileStep::Choose,
+            remaining: piles.remaining.clone(),
+            piles: piles.separated.clone(),
         })
     }
     pub(super) fn start_keep_types(&mut self, player: Player) -> bool {
@@ -541,6 +624,18 @@ impl Game {
     pub(super) fn visit_linked_choices(&self, mut emit: impl FnMut(Action) -> bool) -> bool {
         let data = self.state.linked_choices.as_ref().unwrap();
         if let Some(piles) = &data.piles {
+            if matches!(piles.partition, PilePartition::Battlefield { .. }) {
+                if piles.step == PileStep::Choose {
+                    return BattlefieldPile::ALL
+                        .into_iter()
+                        .any(|pile| emit(Action::ChooseBattlefieldPile { pile }));
+                }
+                return piles.remaining.iter().any(|&object| {
+                    BattlefieldPile::ALL
+                        .into_iter()
+                        .any(|pile| emit(Action::AssignBattlefieldPile { object, pile }))
+                });
+            }
             if piles.step != PileStep::Partition {
                 return piles
                     .labels()

@@ -77,6 +77,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::ControlledSubtypeAttackDeclaration(_)
+                        | TriggerCondition::CreaturesAttackDeclared { .. }
                         | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                         | TriggerCondition::ControlledSubtypeAttacks { .. }
                         | TriggerCondition::ControlledSubtypeAttacksAny(_)

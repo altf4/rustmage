@@ -376,3 +376,74 @@ fn token_copy_tracks_original_exact_recipient_and_its_latest_copiable_values() {
         assert!(tokens_of(&branch, Card::HillGiant, controller).is_empty());
     }
 }
+
+#[test]
+fn a_phased_original_target_uses_the_copiable_values_it_had_just_before_phasing() {
+    let enchantment = Card::from_name("Impact Tremors").unwrap();
+    let walker = Card::from_name("Dog Walker").unwrap();
+    let _rules = fixture_rules::activate(&[(enchantment, &DUPLIMANCY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let observer = spawn(&mut game, player, enchantment, Zone::Battlefield);
+    put(&mut game, player, "High Fae Trickster", Zone::Battlefield);
+
+    let physical = put(&mut game, player, "Dog Walker", Zone::Hand);
+    let hidden = announce_hand_disguise(&mut game, physical).card;
+    pay(&mut game);
+    settle(&mut game);
+    let exact = game.object_ref(hidden);
+    assert!(game.is_face_down(exact));
+    assert_eq!(stats(&game, hidden), (2, 2));
+
+    let growth = put(&mut game, player, "Giant Growth", Zone::Hand);
+    cast(&mut game, growth, Some(Target::Card(hidden)));
+    assert_eq!(stack_triggers(&game, observer), 1);
+    choose(
+        &mut game,
+        |action| matches!(action, Action::BeginFaceUp { object, .. } if *object == exact),
+    );
+    choose(&mut game, |action| {
+        matches!(action, Action::PayFaceUp { .. })
+    });
+    assert_eq!(game.object_ref(hidden), exact);
+    assert_eq!(game.object_view(hidden).card, walker);
+    assert_eq!(stats(&game, hidden), (3, 1));
+
+    let city = put(
+        &mut game,
+        player,
+        "The City on the Edge of Forever",
+        Zone::Hand,
+    );
+    cast(&mut game, city, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.on_battlefield(city));
+    assert!(game.on_battlefield(hidden));
+
+    act(&mut game, Action::Pass);
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    let pass = indexed
+        .legal_actions()
+        .iter()
+        .position(|a| *a == Action::Pass)
+        .unwrap();
+    indexed
+        .apply_index(player.other(), indexed.revision(), pass)
+        .unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(hidden).zone, Zone::PhasedOut);
+    assert_eq!(game.object_ref(hidden), exact);
+    indexed.restore(&checkpoint).unwrap();
+    assert!(indexed.on_battlefield(hidden));
+
+    settle(&mut game);
+    let copies = tokens_of(&game, walker, player);
+    assert_eq!(copies.len(), 1);
+    assert_eq!((copies[0].power, copies[0].toughness), (3, 1));
+    assert!(copies[0].keywords.contains(Keywords::VIGILANCE));
+    assert_eq!(game.object_view(hidden).zone, Zone::PhasedOut);
+    assert_eq!(game.object_ref(hidden), exact);
+}

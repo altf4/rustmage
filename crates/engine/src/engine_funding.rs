@@ -2476,14 +2476,15 @@ impl<'g> FundingState<'g> {
         };
         for (resource, entry) in self.resources.iter().enumerate() {
             let object = &entry.object;
-            if !matches!(
+            if !(matches!(
                 object.zone,
                 Zone::Battlefield | Zone::Hand | Zone::Graveyard
-            ) || (if object.zone == Zone::Battlefield {
-                object.controller
-            } else {
-                object.owner
-            }) != goal.actor
+            ) || (object.zone == Zone::Command && object.card.is_emblem()))
+                || (if matches!(object.zone, Zone::Battlefield | Zone::Command) {
+                    object.controller
+                } else {
+                    object.owner
+                }) != goal.actor
             {
                 continue;
             }

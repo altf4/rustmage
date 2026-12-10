@@ -34,6 +34,8 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         }
         Instruction::SelectLibraryTo(effect)
         | Instruction::SelectLibraryToHandRememberCount(effect)
+        | Instruction::SelectLibraryToExileRemember(effect)
+        | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
         | Instruction::SelectLibraryThenMayTransform(effect)
         | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => effect
             .sampled_amounts()
@@ -67,6 +69,8 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::IfAmountAtLeast { value, .. }
         | Instruction::IfAmountParity { value, .. }
         | Instruction::PutLandCards { maximum: value, .. }
+        | Instruction::PutHandFilteredUpTo { maximum: value, .. }
+        | Instruction::IfTargetManaValueAtMostAmount { maximum: value, .. }
         | Instruction::DestroyTargetsAtMostManaValue(value)
         | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
         | Instruction::DamageBattlefieldScaled { amount: value, .. }

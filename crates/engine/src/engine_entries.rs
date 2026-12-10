@@ -52,6 +52,8 @@ pub(super) struct EntryMove {
     pub destination: Zone,
     pub tapped: bool,
     pub attachment: Option<ObjectRef>,
+    /// An effect specified this exact recipient. An Aura may not choose another.
+    pub specified_aura_attachment: Option<ObjectRef>,
     pub player_attachment: Option<Player>,
     /// Owned completion tied to this move's actual successful public result.
     pub role_after: Option<(Card, Player)>,
@@ -255,6 +257,7 @@ impl EntryMove {
     pub(super) fn needs_aura_attachment(&self) -> bool {
         !self.artifact_return
             && !self.enchantment_return
+            && self.specified_aura_attachment.is_none()
             && (self.before.card.aura().is_some() && self.attachment.is_none()
                 || self.before.card.enchants_player() && self.player_attachment.is_none())
     }
@@ -443,6 +446,7 @@ impl EntryMove {
             destination,
             tapped,
             attachment: None,
+            specified_aura_attachment: None,
             player_attachment: None,
             role_after: None,
             suspect_after: false,
@@ -872,10 +876,40 @@ impl Game {
             self.initialize_entry_batch(batch);
         }
     }
+    fn validate_specified_aura_attachment(&self, movement: &mut EntryMove) {
+        let Some(recipient) = movement.specified_aura_attachment else {
+            return;
+        };
+        if movement.destination != Zone::Battlefield || movement.skipped {
+            return;
+        }
+        movement.attachment = None;
+        let preview = self.ghost_entry_preview(&movement.replacement_preview());
+        let entrant = preview.as_ref().unwrap_or(&movement.before);
+        if entrant.kinds & 32 == 0 || !entrant.has_subtype("Aura") {
+            return;
+        }
+        if entrant.kinds & (1 | crate::cards::BATTLE_KIND) == 0
+            && ability_world::aura_can_enchant(
+                self,
+                entrant.card,
+                movement.controller,
+                entrant.colors,
+                || entrant.granted_subtypes,
+                recipient,
+            )
+        {
+            movement.attachment = Some(recipient);
+        } else {
+            movement.reject_aura_entry();
+        }
+    }
+
     fn initialize_entry_batch(&mut self, mut batch: EntryBatch) {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
         for movement in &mut moves {
+            self.validate_specified_aura_attachment(movement);
             movement.prevent_battle_entry_attachment();
             if movement.skipped {
                 continue;
@@ -1278,7 +1312,8 @@ impl Game {
         counters
     }
     pub(super) fn commit_entries(&mut self, mut batch: EntryBatch) {
-        for movement in &batch.moves {
+        for movement in &mut batch.moves {
+            self.validate_specified_aura_attachment(movement);
             if movement.skipped
                 && let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin)
             {

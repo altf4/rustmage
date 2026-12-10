@@ -370,6 +370,23 @@ impl Game {
     ) -> bool {
         filter_matches_in_world(self, filter, actor, id)
     }
+    pub(super) fn colored_creature_group(
+        &self,
+        item: &SpellView,
+        filter: CreatureFilter,
+        color: crate::cards::ChoiceColor,
+    ) -> Vec<CardId> {
+        let source = item.source.expect("creature group has a source").object;
+        let color_mask = 1 << color.index();
+        let query = self.characteristic_query();
+        (0..self.state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| {
+                query.creature_matches(filter, item.controller, source, id)
+                    && CharacteristicWorld::colors(&query, id) & color_mask != 0
+            })
+            .collect()
+    }
     pub(super) fn battlefield_group(
         &self,
         item: &SpellView,

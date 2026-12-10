@@ -76,6 +76,8 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             }
             Instruction::SelectLibraryTo(effect)
             | Instruction::SelectLibraryToHandRememberCount(effect)
+            | Instruction::SelectLibraryToExileRemember(effect)
+            | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
             | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. } => {
                 for value in effect.sampled_amounts() {
@@ -102,6 +104,8 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::IfAmountAtLeast { value, .. }
             | Instruction::IfAmountParity { value, .. }
             | Instruction::PutLandCards { maximum: value, .. }
+            | Instruction::PutHandFilteredUpTo { maximum: value, .. }
+            | Instruction::IfTargetManaValueAtMostAmount { maximum: value, .. }
             | Instruction::DestroyTargetsAtMostManaValue(value)
             | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Instruction::DamageBattlefieldScaled { amount: value, .. }

@@ -167,7 +167,9 @@ impl Game {
             } else {
                 Zone::Battlefield
             };
-            (object.zone == origin_zone
+            // Phasing preserves the permanent's incarnation and prior choices.
+            ((object.zone == origin_zone
+                || (origin_zone == Zone::Battlefield && object.zone == Zone::PhasedOut))
                 && self.object_ref(row.object.card) == row.object
                 && row
                     .origin

@@ -252,7 +252,10 @@ impl Game {
         if object.zone != Zone::Hand && !generic_exile {
             return false;
         }
-        if definition.explicit_additional_mana().is_some() || definition.has_kicker() {
+        if definition.explicit_additional_mana().is_some()
+            || definition.has_kicker()
+            || !sorcery && definition.as_though_flash_maximum_x().is_some()
+        {
             return self.permitted_cast_available(
                 actor,
                 id,

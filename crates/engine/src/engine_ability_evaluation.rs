@@ -424,8 +424,12 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             });
         }
         StaticAbilityFragment::AttachmentTrigger(ability)
+        | StaticAbilityFragment::AttachmentConditionalTrigger { ability, .. }
         | StaticAbilityFragment::AttachmentActivation { ability, .. } => {
-            if !world.attached(source, id) {
+            if !world.attached(source, id)
+                || matches!(*fragment, StaticAbilityFragment::AttachmentConditionalTrigger { condition, .. }
+                    if world.value(condition, source.card) == 0)
+            {
                 return None;
             }
             return Some(LayerSixGrant {
@@ -434,7 +438,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 requires_toxic: false,
                 keywords: Keywords::NONE,
                 abilities: vec![match *fragment {
-                    StaticAbilityFragment::AttachmentTrigger(_) => triggered(ability),
+                    StaticAbilityFragment::AttachmentTrigger(_)
+                    | StaticAbilityFragment::AttachmentConditionalTrigger { .. } => {
+                        triggered(ability)
+                    }
                     _ => activated(ability),
                 }],
                 mana: Vec::new(),
@@ -912,6 +919,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
+                        | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::RemoveAttachedKeywords(_) => true,
                         StaticAbilityFragment::AttachmentEntryTurnKeywords(_) => {
                             world.entered_this_turn(world.reference(id))
@@ -1158,6 +1166,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                         | StaticAbilityFragment::LinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachmentTrigger(..)
+                        | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
                         | StaticAbilityFragment::AttachmentActivation { .. }
                         | StaticAbilityFragment::AttachmentMana(..)

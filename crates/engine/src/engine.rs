@@ -144,7 +144,10 @@ pub use life_gain::{LifeGainReplacement, LifeGainReplacementChoice, LifeGainRepl
 #[doc(hidden)]
 #[path = "engine_zone_replacements.rs"]
 pub mod zone_replacements;
-pub use linked_choices::{KeepTypesView, LibraryPile, LibraryPilesView, LinkedExileView};
+pub use linked_choices::{
+    BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile, LibraryPilesView,
+    LinkedExileView,
+};
 pub use zone_replacements::{
     ZoneReplacementChoiceView, ZoneReplacementKind, ZoneReplacementPickView, ZoneRevealView,
 };
@@ -802,7 +805,7 @@ pub use inherited_activations::InheritedAbilityView;
 #[path = "engine_graveyard_borrowing.rs"]
 pub mod graveyard_borrowing;
 
-pub use ability_resolutions::AbilityResolutionView;
+pub use ability_resolutions::{AbilityResolutionView, ActivationOrdinalView};
 #[doc(hidden)]
 #[path = "engine_programs.rs"]
 pub mod programs;
@@ -911,6 +914,8 @@ macro_rules! define_actions {
 define_actions! {
     AssignLibraryPile { object: ObjectRef, pile: LibraryPile },
     ChooseLibraryPile { pile: LibraryPile },
+    AssignBattlefieldPile { object: ObjectRef, pile: BattlefieldPile },
+    ChooseBattlefieldPile { pile: BattlefieldPile },
     KeepPermanentType { object: ObjectRef },
     ChooseZoneReplacement { effect: ZoneReplacementKind },
     ChooseManaExpiryReplacement { color: ChoiceColor },
@@ -1398,6 +1403,7 @@ define_actions! {
     FinishSearch,
     ChooseSearchBattlefield { card: CardId },
     ChooseSearchGraveyard { card: CardId },
+    ChooseSearchShuffle { object: ObjectRef },
     ChooseSearchDestination { destination: crate::SearchDestination },
     SelectLibrary { card: CardId },
     FinishLibrarySelection,
@@ -1911,6 +1917,8 @@ pub struct CastInfo {
     /// Historical cast fact retained by this packet; copies are never cast.
     #[serde(skip)]
     pub first_spell_cast_this_game: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub cast_during_casters_main_phase: bool,
     /// A non-targeted promise, declared before targets; absent until chosen.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gift: Option<GiftDeclaration>,
@@ -3157,6 +3165,7 @@ pub struct CounterPlacementView {
 struct DamageResults {
     gains: Vec<LifeTriggerView>,
     excess_noncombat_recipients: Vec<ObjectRef>,
+    excess_damage_controllers: u8,
 }
 
 /// The actual results of a damage event on its exact permanent. Damage can
@@ -3673,6 +3682,8 @@ struct State {
     battle_combat_types: Option<SharedVec<(ObjectRef, bool)>>,
     combat_defender_types: Option<SharedVec<(ObjectRef, u16)>>,
     permanent_damage_history: Option<SharedVec<event_counter_core::PermanentDamageRecord>>,
+    /// Seats controlling a creature or planeswalker when it took excess damage.
+    excess_damage_controllers: u8,
     turn_event_history: Option<std::sync::Arc<turn_facts::TurnEventHistory>>,
     tap_history: tap_history::Rows,
     counter_placement_history: counter_placement_history::Rows,
@@ -3716,6 +3727,7 @@ struct State {
     face_changes: faces::Rows,
     room_state: Option<std::sync::Arc<rooms::RoomState>>,
     ability_resolutions: ability_resolutions::Rows,
+    activation_ordinals: Option<SharedVec<ActivationOrdinalView>>,
     attacked_this_turn: SharedVec<ObjectRef>,
     cards_exiled_this_turn: bool,
     void_active_this_turn: bool,
@@ -4291,6 +4303,8 @@ pub struct SearchChoiceView {
     /// Optional distinct WUBRG roles for this private search selection.
     #[serde(skip_serializing_if = "is_zero_u8")]
     pub distinct_colors: u8,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub distinct_powers: bool,
     pub minimum: u64,
     pub maximum: u64,
     pub destination: crate::SearchDestination,
@@ -4321,6 +4335,10 @@ pub struct SearchDistributionView {
     pub graveyard_count: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub graveyard: Option<Vec<CardId>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shuffle_count: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shuffled: Option<Vec<ObjectRef>>,
 }
 
 /// All milled identities and legal recovery candidates are public graveyard facts.
@@ -4550,6 +4568,8 @@ pub struct Observation {
     pub mana_rollback: Option<ManaRollbackView>,
     pub library_piles: Option<LibraryPilesView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub battlefield_piles: Option<BattlefieldPilesView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub hand_choice: Option<HandChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hand_deployment: Option<HandDeploymentView>,
@@ -4773,6 +4793,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub triggered_this_incarnation: Vec<IncarnationTriggerUse>,
     pub ability_resolutions: Vec<AbilityResolutionView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub activation_ordinals: Vec<ActivationOrdinalView>,
     pub role_choices: Vec<RoleGroupView>,
     pub role_timestamps: Vec<RoleTimestampView>,
     pub base_stat_effects: Vec<BaseStatsEffectView>,
@@ -5202,6 +5224,7 @@ impl Game {
                 combat_payment: None,
                 attack_enlist: None,
                 permanent_damage_history: None,
+                excess_damage_controllers: 0,
                 turn_event_history: None,
                 tap_history: None,
                 counter_placement_history: None,
@@ -5231,6 +5254,7 @@ impl Game {
                 face_changes: None,
                 room_state: None,
                 ability_resolutions: None,
+                activation_ordinals: None,
                 attacked_this_turn: Vec::new().into(),
                 cards_exiled_this_turn: false,
                 void_active_this_turn: false,
@@ -6477,7 +6501,7 @@ impl Game {
                     EffectChoiceKind::LandCards { .. }
                         | EffectChoiceKind::UntapLands { .. }
                         | EffectChoiceKind::DiscardedLand { .. }
-                ) && !self.graveyard_land_return_active()
+                ) && !self.graveyard_land_return_required()
                     && emit(Action::FinishLandSelection)
                 {
                     return true;
@@ -6516,6 +6540,7 @@ impl Game {
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                            | EffectChoiceKind::DeployAttachmentToSource
                             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
                             | EffectChoiceKind::RememberPermanents { .. }
                             | EffectChoiceKind::RememberAnyPermanents
@@ -6563,6 +6588,7 @@ impl Game {
                             | EffectChoiceKind::RemoveLoreForSourceCounters(_)
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                            | EffectChoiceKind::DeployAttachmentToSource
                             | EffectChoiceKind::RememberPermanents { .. }
                             | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
@@ -7027,6 +7053,15 @@ impl Game {
                     let authorized_origin = match obj.zone {
                         Zone::Battlefield => obj.controller == actor,
                         Zone::Hand | Zone::Graveyard => obj.owner == actor,
+                        Zone::Command => {
+                            if obj.controller == actor
+                                && obj.card.is_emblem()
+                                && self.visit_activations(card, actor, sorcery, &mut emit)
+                            {
+                                return true;
+                            }
+                            false
+                        }
                         Zone::Library => {
                             self.has_library_spell_face(actor, card)
                                 || self.can_play_static_land(actor, card)
@@ -7520,6 +7555,7 @@ impl Game {
                         return true;
                     }
                     if obj.card.behold_cast().is_some()
+                        || !sorcery && obj.card.as_though_flash_maximum_x().is_some()
                         || obj.card.has_phyrexian_spell_cost()
                         || obj.card.spell_sacrifice_mana_value_x()
                         || obj.card.waterbend_additional().is_some()
@@ -8449,6 +8485,13 @@ impl Game {
                         }
                     }
                 } else if let Some(selected) = &choice.distributed {
+                    if let Some(cohort) = &choice.shuffle_cohort {
+                        return cohort.iter().copied().any(|object| {
+                            self.exact_search_shuffle_card(player.other(), object)
+                                && !selected.contains(&object.card)
+                                && emit(Action::ChooseSearchShuffle { object })
+                        });
+                    }
                     for &card in &choice.selected {
                         let action = match choice.spec.destination {
                             crate::SearchDestination::BattlefieldAndOpponentChosenGraveyard {
@@ -8475,6 +8518,7 @@ impl Game {
                                 && self.card_search_filter_matches(choice.spec.filter, player, card)
                                 && !choice.selected.contains(&card)
                                 && choice.colors_allow(self, card)
+                                && choice.power_allows(self, card)
                                 && choice.qualifies_for_open_role(self, player, card)
                                 && (!choice.different_names
                                     || !choice.selected.iter().any(|&id| {
@@ -8805,8 +8849,14 @@ impl Game {
             Action::ChooseEntryReplacement { source, intrinsic } => {
                 self.choose_entry_tap_effect(source, intrinsic)
             }
-            Action::AssignLibraryPile { object, pile } => self.assign_library_pile(object, pile),
-            Action::ChooseLibraryPile { pile } => self.choose_library_pile(pile),
+            Action::AssignLibraryPile { object, pile } => {
+                self.assign_linked_pile(object, pile.index())
+            }
+            Action::ChooseLibraryPile { pile } => self.choose_linked_pile(pile.index()),
+            Action::AssignBattlefieldPile { object, pile } => {
+                self.assign_linked_pile(object, pile.index())
+            }
+            Action::ChooseBattlefieldPile { pile } => self.choose_linked_pile(pile.index()),
             Action::KeepPermanentType { object } => self.choose_kept_type(object),
             Action::ChooseCreatureType { creature_type } => {
                 self.choose_type_for_tokens(creature_type)
@@ -10743,6 +10793,9 @@ impl Game {
             Action::ChooseSearchBattlefield { card } | Action::ChooseSearchGraveyard { card } => {
                 self.choose_search_distribution(actor, card);
             }
+            Action::ChooseSearchShuffle { object } => {
+                self.choose_search_distribution(actor, object.card);
+            }
             Action::ChooseSearchDestination { destination } => {
                 self.choose_search_destination(actor, destination)
             }
@@ -10932,11 +10985,16 @@ impl Game {
     /// CR 701.24a randomizes cards; a transient noncard keeps its object
     /// position until the next state-based action removes it.
     fn shuffle_library_cards(&mut self, p: Player) {
+        self.shuffle_library_except(p, &[]);
+    }
+
+    fn shuffle_library_except(&mut self, p: Player, held: &[CardId]) {
         self.library_top_changed(p);
         let library = &self.state.players[p.index()].library;
-        if library
-            .iter()
-            .all(|&id| self.state.objects[id as usize].is_card())
+        if held.is_empty()
+            && library
+                .iter()
+                .all(|&id| self.state.objects[id as usize].is_card())
         {
             self.state
                 .rng
@@ -10946,7 +11004,9 @@ impl Game {
         let positions: Vec<_> = library
             .iter()
             .enumerate()
-            .filter_map(|(i, &id)| self.state.objects[id as usize].is_card().then_some(i))
+            .filter_map(|(i, &id)| {
+                (self.state.objects[id as usize].is_card() && !held.contains(&id)).then_some(i)
+            })
             .collect();
         let mut cards: Vec<_> = positions.iter().map(|&i| library[i]).collect();
         self.state.rng.shuffle(&mut cards);
@@ -12839,11 +12899,13 @@ impl Game {
         self.prune_incarnation_trigger_uses();
         self.state.creature_type_casts = None;
         self.state.ability_resolutions = None;
+        self.state.activation_ordinals = None;
         self.state.used_free_hand_permissions = None;
         if let Some(top) = &mut self.state.library_top {
             top.cast_uses.clear();
         }
         self.state.permanent_damage_history = None;
+        self.state.excess_damage_controllers = 0;
         self.state.turn_event_history = None;
         self.state.tap_history = None;
         self.state.counter_placement_history = None;
@@ -13348,6 +13410,7 @@ impl Game {
         DamageResults {
             gains,
             excess_noncombat_recipients: self.excess_noncombat_recipients(events),
+            excess_damage_controllers: self.excess_damage_controllers(events),
         }
     }
 
@@ -13431,6 +13494,12 @@ impl Game {
             self.commit_life_gain(gain.player, gain.amount);
         }
         self.record_combat_and_excess_damage(events);
+        self.state.excess_damage_controllers |= results.excess_damage_controllers;
+        if capture_damage && results.excess_damage_controllers != 0 {
+            self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ExcessControllers(
+                results.excess_damage_controllers,
+            ));
+        }
         self.excess_noncombat_damage_triggers(&results.excess_noncombat_recipients);
         self.creature_damage_events(events);
         self.creature_received_damage_triggers(events);
@@ -13849,6 +13918,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |rows| rows.to_vec()),
             library_piles: self.library_piles_view(viewer),
+            battlefield_piles: self.battlefield_piles_view(),
             mana_rollback: self.mana_rollback_view(viewer),
             cast_costs: self
                 .state
@@ -14681,6 +14751,10 @@ impl Game {
                 .ability_resolutions
                 .as_ref()
                 .map_or_else(Vec::new, |rows| rows.to_vec()),
+            activation_ordinals: s
+                .activation_ordinals
+                .as_ref()
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             role_choices: s
                 .sba_batch
                 .as_ref()
@@ -14973,6 +15047,7 @@ impl Game {
                     .map(|choice| SearchChoiceView {
                         filter: choice.spec.filter,
                         distinct_colors: choice.distinct_colors,
+                        distinct_powers: choice.distinct_powers,
                         minimum: choice.minimum,
                         maximum: choice.spec.maximum,
                         destination: choice.spec.destination,
@@ -15012,6 +15087,34 @@ impl Game {
                 .and_then(|r| r.search.as_ref())
                 .and_then(|choice| {
                     let assigned = choice.distributed.as_ref()?;
+                    if let crate::SearchDestination::OpponentChosenShuffleRestHand { shuffle } =
+                        choice.spec.destination
+                    {
+                        let player = self.semantic_actor()?;
+                        let cohort = choice.shuffle_cohort.as_ref()?;
+                        return Some(SearchDistributionView {
+                            player,
+                            battlefield_count: 0,
+                            candidates: cohort
+                                .iter()
+                                .filter(|&&object| {
+                                    self.exact_search_shuffle_card(player.other(), object)
+                                })
+                                .map(|object| query.object_view(object.card))
+                                .collect(),
+                            battlefield: Vec::new(),
+                            graveyard_count: None,
+                            graveyard: None,
+                            shuffle_count: Some(shuffle),
+                            shuffled: Some(
+                                cohort
+                                    .iter()
+                                    .copied()
+                                    .filter(|object| assigned.contains(&object.card))
+                                    .collect(),
+                            ),
+                        });
+                    }
                     let (battlefield_count, graveyard_count) = match choice.spec.destination {
                         crate::SearchDestination::BattlefieldThenHand { battlefield } => {
                             (battlefield, None)
@@ -15040,6 +15143,8 @@ impl Game {
                         },
                         graveyard_count,
                         graveyard: graveyard_count.map(|_| assigned.clone()),
+                        shuffle_count: None,
+                        shuffled: None,
                     })
                 }),
             connive_choice: s
@@ -15260,6 +15365,10 @@ impl Game {
             })
             + s.pending.owned_bytes()
             + ability_resolutions::owned_bytes(&s.ability_resolutions)
+            + s.activation_ordinals.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<ActivationOrdinalView>>()
+                    + rows.len() * std::mem::size_of::<ActivationOrdinalView>()
+            })
             + copies::owned_bytes(&s.copy_recipes)
             + temporary_copy::owned_bytes(&s.temporary_copies)
             + copy_grant_origins::owned_bytes(&s.copy_grant_origins)
@@ -15537,6 +15646,10 @@ impl Game {
                                     + (choice.selected.len()
                                         + choice.distributed.as_ref().map_or(0, Vec::len))
                                         * std::mem::size_of::<CardId>()
+                                    + choice
+                                        .shuffle_cohort
+                                        .as_deref()
+                                        .map_or(0, std::mem::size_of_val)
                             })
                             .unwrap_or(0)
                         + resolution

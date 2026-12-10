@@ -203,6 +203,9 @@ impl Game {
         };
         let minimum = u64::from(minimum);
         let mut end = self.scalar_x_end(card);
+        if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
+            end = end.min(u64::from(maximum) + 1);
+        }
         if symbols != 0
             && let Some(maximum) = current
                 .and_then(|a| a.limited_cast_permission.as_deref().copied())

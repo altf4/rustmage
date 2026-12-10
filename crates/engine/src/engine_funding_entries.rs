@@ -501,6 +501,11 @@ impl FundingState<'_> {
             StepGuard::OpponentCastSpellWithAnyColorThisTurn(colors) => {
                 self.game.opponent_cast_spell_with_any_color(player, colors)
             }
+            StepGuard::OpponentPermanentDealtExcessDamageThisTurn
+            | StepGuard::ControlsCreatureWithPowerAboveBase => {
+                self.game
+                    .step_guard_in_world(self, guard, player, source, movement.tapped)
+            }
             StepGuard::SourceUnprepared => {
                 let object = ability_world::CharacteristicWorld::object(self, source.card);
                 object.zone == Zone::Battlefield

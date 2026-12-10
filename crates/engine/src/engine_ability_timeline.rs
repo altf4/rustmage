@@ -175,6 +175,7 @@ impl Card {
                             | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
                             | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                             | StaticAbilityFragment::AttachmentTrigger(..)
+                            | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop
                             | StaticAbilityFragment::AttachmentActivation { .. }
                             | StaticAbilityFragment::AttachmentMana(..)
