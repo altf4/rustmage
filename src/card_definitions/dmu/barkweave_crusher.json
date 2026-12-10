@@ -4,7 +4,7 @@
   "oracle_id": "cbac75c6-6006-4025-b893-8828965b5f97",
   "facts_sha256": "eb8d280b6feb362e7666934726e2230be24fcbb1965fbd4ccce65538a506dd55",
   "physical_metadata_sha256": "edc2a7f26196d638a0f6f68c8f8e855bc06d987adbfdf02d135c007014682be6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarkweaveCrusher.java",
   "java_sha256": "bca571248f237efaa2a57ee1ab3ebdfe4e7e4e81b3fa7f51608e09bbadfd9f7a",

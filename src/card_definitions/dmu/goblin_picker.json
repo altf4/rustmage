@@ -4,7 +4,7 @@
   "oracle_id": "efc0aa25-9ac2-4a25-956c-fff39ef536be",
   "facts_sha256": "aaad358a6ff446f7dcd899ca469dd2184e39db8489313c33b773a76e09bbe323",
   "physical_metadata_sha256": "550243f2dad7eb51704743f0538d8f1a67726f6c2c4c816647e3f3687995fbaf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoblinPicker.java",
   "java_sha256": "78ce44ff1a7b92cb76ed340d6ccf2890667d06fa94679a1016b88fbfc500868a",

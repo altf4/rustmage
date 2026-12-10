@@ -4,7 +4,7 @@
   "oracle_id": "4b1f68a2-b606-4c64-bd44-a9714808316d",
   "facts_sha256": "c01bcf400de20da06c279db248eb84f4add5a1697f5473de615e6ff78cb3f063",
   "physical_metadata_sha256": "41b307a4b6beb94f3fe3d80e2eca90d0dd0e249052f2bb69eb7d7ee475acf026",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TangledIslet.java",
   "java_sha256": "97223395996c3864f65cc64ad28db2bae57ac8242dba087d9dbd6ddaa15a0cb6",

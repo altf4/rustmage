@@ -4,7 +4,7 @@
   "oracle_id": "33de01e9-ce5a-42d4-afcb-343cd54a6d80",
   "facts_sha256": "53d1311fe2317dcb9605a7f409c8f3ab11a43988007024824f463800c7f3dd2c",
   "physical_metadata_sha256": "bccf52711307a4e072da39874800e1e2929f9457b88e0022debbad4af2960767",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CavesOfKoilos.java",
   "java_sha256": "0810a5d40ae53729e9919d70dab506572fd7f406d9eb97a787424711a7f2de41",

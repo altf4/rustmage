@@ -4,7 +4,7 @@
   "oracle_id": "6058fab1-9878-42b7-93be-b0a5aa99bd6d",
   "facts_sha256": "aaf1ae6270b31f6442d78c1bc581862f053b8ef2b334f9a2e500492e9093399f",
   "physical_metadata_sha256": "0eb9a425b3ab89fea849160226256397f0807ab180e66cf06666b041172376e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VesuvanDuplimancy.java",
   "java_sha256": "7c87b70d402ada0d64ee55f2ebfe8392f3786fb5c73d2bd1a70311ccd10cdddf",

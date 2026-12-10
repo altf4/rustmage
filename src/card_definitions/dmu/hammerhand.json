@@ -4,7 +4,7 @@
   "oracle_id": "8efa0026-c3f8-44e0-8f55-729f9c30ac93",
   "facts_sha256": "c59410908921ad50bbf123e95fa121256483b23b753d21829fb4a6630b6021f9",
   "physical_metadata_sha256": "4c7634bcada41b12f03ac04a5d79fdb6f79e773fdbfc4e3c4d96304825072188",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/Hammerhand.java",
   "java_sha256": "d21be8ac27e65d39eb07c8ed559f94f9bd1db5bcef05b12990d0d30d1583cd83",

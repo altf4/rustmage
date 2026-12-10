@@ -4,7 +4,7 @@
   "oracle_id": "0c7f9701-c39e-4f14-844a-15f2e3c41ca9",
   "facts_sha256": "8be8b48822b99c774b1e9961a07f26594faa8d4b523807a82bb3c074b5c2b4cf",
   "physical_metadata_sha256": "6fe76b39f973959c46cf0d0e3fdb854889c600acddc8da88829338973d0edd80",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathbloomGardener.java",
   "java_sha256": "7a8918c83219cb5e84ba8578324b4f913ad7c561c7fd9319914e0f4526e7969d",

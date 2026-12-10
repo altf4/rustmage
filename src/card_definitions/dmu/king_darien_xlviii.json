@@ -4,7 +4,7 @@
   "oracle_id": "e923d956-b036-4789-9311-4763a71fcbf8",
   "facts_sha256": "63065ff996ab1c83a924ca365744f1480426544fec8bb2c4e4d98c48fb9ecd0a",
   "physical_metadata_sha256": "0a6a8cd3f3124f6c773dd4fc924adcd4e23cc7c9387c2f760aa27bfbea74f751",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KingDarienXLVIII.java",
   "java_sha256": "454754f6352abbd627ed78c83f1998c7aba77a66aed60d3a6c5a36c62f60fd67",

@@ -4,7 +4,7 @@
   "oracle_id": "862511a3-672f-44fe-8121-a9afe1d1404f",
   "facts_sha256": "36f3ab10b755e2404856b060c7b63c19b5ac022e581bfbcfb16a9957d8c4f8a6",
   "physical_metadata_sha256": "fb19473b6f0bdafba21fa4953df909962fe220725cc51139c2cedce0b2f43ec9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeroicCharge.java",
   "java_sha256": "4e95399a46ab5eaaf068b5a767d78758a537f47ca79992ee1dc4e6879cc4ad9c",

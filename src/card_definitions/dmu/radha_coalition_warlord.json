@@ -4,7 +4,7 @@
   "oracle_id": "fbf0bde7-cb13-402b-b3ab-81c787ce4827",
   "facts_sha256": "d1b665e099cb537393b45bc451938f4582e19a189a1a487bdc3845df4fbd8571",
   "physical_metadata_sha256": "ee0f48491ba43c8250b680a720e111bfdf46c60760068f582ba57e9f1e30190f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RadhaCoalitionWarlord.java",
   "java_sha256": "9b07a6a25c80654f5d11e375f89a330b2641ea26b4a60d6361d638afbd7c1643",

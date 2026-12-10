@@ -4,7 +4,7 @@
   "oracle_id": "898763f8-a333-43f5-9f66-52e2adbe5758",
   "facts_sha256": "f99774ab0032e3c39b09a47e6649debde01eb80fd280a302fe026be4a035be6d",
   "physical_metadata_sha256": "1e83b6f87f2a2c9ed0e488078abe39d262978fc9ec3b234d622187508cd68c35",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MesaCavalier.java",
   "java_sha256": "d7bddd78f460e6f0f44e7ea7680e67c9e69ad11bae9fa07115ea066f41014cf9",

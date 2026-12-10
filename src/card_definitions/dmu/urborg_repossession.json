@@ -4,7 +4,7 @@
   "oracle_id": "0c0eeb01-62e7-4a7f-923d-a7b830e4c83b",
   "facts_sha256": "8b420477ea875345fa56856bae1899fb7abef8a152f0a6ced8866fb03239bf77",
   "physical_metadata_sha256": "3f39e4fcbb3221b97dc03393128ce13b6b797d8aef54bd40370a111c94ac9338",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrborgRepossession.java",
   "java_sha256": "97d5b5bea6c6f3de76246c3a4d7a4fd70514b644ee4bcdfc1c7a548b344bc76c",

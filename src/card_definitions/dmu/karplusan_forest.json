@@ -4,7 +4,7 @@
   "oracle_id": "bd912666-f37f-4767-af6f-9e6d0fcccacf",
   "facts_sha256": "98228559248bfaa0498aa6532086333edb8a7adc31eb49619e92505f545fdfcb",
   "physical_metadata_sha256": "4b6284e6c8c2f893cdd5b58294c41d10475f79b62035d268d48ac14b1351a8ea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarplusanForest.java",
   "java_sha256": "825bb686ed52593792bb7c58ff44b08aa8992cb7401766291ca7437745b0b985",

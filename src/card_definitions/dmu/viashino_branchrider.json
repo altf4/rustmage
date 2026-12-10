@@ -4,7 +4,7 @@
   "oracle_id": "50fcb431-626c-4db5-aa2c-445f3b81e7fa",
   "facts_sha256": "e9af40586ea3c77eea352850037be86589cce48f27c0c1ab95e83ab752e5a5f3",
   "physical_metadata_sha256": "5a02ac0246ddb9f6f9bfa101cce8c344f276181ddecf55bd4c58456379642989",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ViashinoBranchrider.java",
   "java_sha256": "97e3f4723b4e9a22c4a9083998eb97ee0b02249e23692c2c96b5c04c0b6115ba",

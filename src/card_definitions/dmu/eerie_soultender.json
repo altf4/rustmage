@@ -4,7 +4,7 @@
   "oracle_id": "a3e4d14b-818a-4a4b-8462-1de9ad844941",
   "facts_sha256": "5da71b070bb508bbc044519df3c58632cba30e858a49806d86d3c18660206d70",
   "physical_metadata_sha256": "c5640c10dfa7b5d0ece60ecd72342cad8fb2e06b892e40035b8977c3d9f36c7d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EerieSoultender.java",
   "java_sha256": "ea842427f04e42dbe5510a8ce54cf7efe7c330b45fad53ea5a7d95506060130c",

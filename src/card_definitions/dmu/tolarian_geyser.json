@@ -4,7 +4,7 @@
   "oracle_id": "d2240ce8-0bd6-4c4f-a73e-fb0a2af5bfac",
   "facts_sha256": "9255d347cff45c965337d808e7a145b135a2131f901507749e105a9a9e1cffd2",
   "physical_metadata_sha256": "141761702823723993de6f6c8d4efea9e59fd049fcc428056836023dee83f826",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TolarianGeyser.java",
   "java_sha256": "3c6d35b255e37cbea8077c01bc490c36a83a5dfc19c692cc203d20ae8b08c083",

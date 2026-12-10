@@ -4,7 +4,7 @@
   "oracle_id": "1396e7f1-ac91-4778-9f71-493c7a44bd51",
   "facts_sha256": "ff515871ccdd891af23921f9fc0d99becdf5d76586ab205af3914e7212d31a72",
   "physical_metadata_sha256": "766d1ffd9e106eaa9dfb8e1564b2c3e2788c6957cbccb0325db8fd2a108ce059",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattleflySwarm.java",
   "java_sha256": "edd4914e22af751463cbf69a712e6a7a0971dfba1ebd8cddf8d74e513e2d5d35",

@@ -4,7 +4,7 @@
   "oracle_id": "83b9a734-ee92-44c8-bf47-ca69b6d6405e",
   "facts_sha256": "0ea88cd115ad87974adade91036e8343e2f1a96a0895af6942161a126dac5553",
   "physical_metadata_sha256": "5aeec04e0f9d0cbd0cd4bb404cec9897c04de359642cea02ef879d7fe621775b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JhoiraAgelessInnovator.java",
   "java_sha256": "9b849092e42a31bf8d0b5bdaf6b19b5d3d26d11bb99618470747171c34787c3d",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_white_blue.rs",
   "scryfall_reference": {
     "scryfall_id": "dd911900-1f5f-4420-96b8-1e4fe67e59f6",
     "set": "dmu",

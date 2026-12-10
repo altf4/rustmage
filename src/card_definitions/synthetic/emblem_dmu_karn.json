@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1101cba7705c7890f511b5e8e9d163861c1c2ad256a8bdc68c5eabfff15ff876",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/KarnLivingLegacyEmblem.java",
   "java_sha256": "3a5c7be37dcfd468e9485579f632256271c4d97bf2971a3e41f8e0639031435e",
@@ -66,5 +66,5 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_factories.rs"
+  "rules_tests": "tests/dmu_cards_white_blue.rs"
 }

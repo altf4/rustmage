@@ -4,7 +4,7 @@
   "oracle_id": "8a4d505e-b884-4b8b-93d5-495992f3858e",
   "facts_sha256": "087f84869aa709ec372ee13906f11ac1e0c2c9c4888b00feb2740c9ec9536426",
   "physical_metadata_sha256": "667587da07f338982e744aada2df0f7aaa39b6976ad133c6441b360b8850e0be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SengirConnoisseur.java",
   "java_sha256": "d873f92e98a6b0c004fa2ae708f048d3052272aceb49961cd75a181f3e0a4588",

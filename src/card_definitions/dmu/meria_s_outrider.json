@@ -4,7 +4,7 @@
   "oracle_id": "6ae9aa10-38f5-4b10-8b44-1164b85acd7f",
   "facts_sha256": "7e935a83d8b11149468f79637bff09c48075c1f42779ffec36003dea022de566",
   "physical_metadata_sha256": "f42208fe6aa8d6f623679d8eef99624a0aab521ce684f0f212236248b6b037ec",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MeriasOutrider.java",
   "java_sha256": "0c4a0e1393d32e8a9fb6ebd7828a2f118d46a15ec1915d3a8a26e7b14a3d75da",

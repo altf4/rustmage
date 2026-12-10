@@ -4,7 +4,7 @@
   "oracle_id": "6465f93d-e6bf-4a7b-86f3-5a2376f8b127",
   "facts_sha256": "3a116174eb1c6c1917d55ad82711e596f00feda21fd0b0b09990bed52ed5a753",
   "physical_metadata_sha256": "83c7bd646a1f90a48401cc40103906acb699649786c872b611a3b2d6ac6936a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KeldonStrikeTeam.java",
   "java_sha256": "49f9862f88698b430e49be24731eeed4a73ecf4ef1115796a611085d81cb5027",

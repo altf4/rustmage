@@ -4,7 +4,7 @@
   "oracle_id": "23391456-5dfd-4402-88fa-3b08f5e23864",
   "facts_sha256": "2ca343fd4b8c465be252fef3fe19ec89c58bdbaf58c4d1080c7e9ebcedcf1995",
   "physical_metadata_sha256": "06b9e461cc3c2158160f87be90462ad4f86d3c25ceb8cb8a84c68ac5127cf854",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LlanowarGreenwidow.java",
   "java_sha256": "97b520563ebe42299ff35671214eefed736a8e235e327d6814d0fcd11011fd14",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_green.rs",
   "scryfall_reference": {
     "scryfall_id": "81f90e4d-f60f-4175-830f-c2ce04c5a945",
     "set": "dmu",

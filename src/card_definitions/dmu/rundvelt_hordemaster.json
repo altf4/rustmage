@@ -4,7 +4,7 @@
   "oracle_id": "1e080c7d-102c-4d28-bcb9-62b36d400d13",
   "facts_sha256": "38ab45e230f173613897fb5aa1a602143f091ad989226a168637b5a5d3659d76",
   "physical_metadata_sha256": "57befba0bf56bd157e4cda6e2cc8a4c6842c7d2346ad0ee1220d0ddbc0459981",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RundveltHordemaster.java",
   "java_sha256": "9eff0c7b205a55ca17dfe3c1f4ddfd3d11ffc760f622d74a3870f8b9f5ce9a54",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_black_red.rs",
   "scryfall_reference": {
     "scryfall_id": "ffee9dbe-af90-4e19-844d-4df1180f24c4",
     "set": "dmu",

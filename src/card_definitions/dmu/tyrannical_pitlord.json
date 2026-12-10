@@ -4,7 +4,7 @@
   "oracle_id": "776ea0c7-fc5b-44b4-9302-5a3514ff843b",
   "facts_sha256": "f90503bf7a1ebc6b3c9db944570ef11728d77077aa661ced180d0ede2659f4fb",
   "physical_metadata_sha256": "2d7496cf40982c7c3458808019cfb80041d7e8f7dc04b6cb7290fe8002c43e59",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TyrannicalPitlord.java",
   "java_sha256": "16c1647119bd46cc9e5f082defb6cd5b4616467e016a877697d3ea2b4c525883",

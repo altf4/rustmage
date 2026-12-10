@@ -4,7 +4,7 @@
   "oracle_id": "03d2d7dd-54b6-469e-8b1c-c48db8cc0925",
   "facts_sha256": "fb52c8506b56a06a5bc4200fc7edcea350c6df20ba5f37fc1bac24d1444bec70",
   "physical_metadata_sha256": "ab87c4c6f44ebb6c1fe0504a932302478ff1c6c3093423cf97d635e15366aad9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StennParanoidPartisan.java",
   "java_sha256": "8e4405f1751dcc16242f5b78fee2c9a3a6dbeb242734472a05130f189a0b015d",

@@ -4,7 +4,7 @@
   "oracle_id": "ac2668a3-7a26-47b1-9ad4-56e23643de80",
   "facts_sha256": "3c8acd81d99e3ff24f6d4f5ccde3ea1c2ed21c93e66d3147e3ffe32cb4da9e22",
   "physical_metadata_sha256": "f5da0f9d548e6118da93a1d6eec2f484d881d7ab2eb2fb8468adf0760c5f6fbc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TidepoolTurtle.java",
   "java_sha256": "a5ad9538f815432dcfc52714225d70ac062860b73bb18a2f3afedb1b0b5ff060",

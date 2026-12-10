@@ -4,7 +4,7 @@
   "oracle_id": "d6afb1a9-c9ed-4a56-ba7d-700ab71f2e0d",
   "facts_sha256": "d5188e8ea68762c821be7930b97920d017558b54cb982dbb1165f54cd29bb8d0",
   "physical_metadata_sha256": "f1449228e9aa0724db550cfa98707bba3970b13960748e646ba086688e7bb00b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FiresOfVictory.java",
   "java_sha256": "f09511420ea4380f642b55c38834b2f6101b3de2377dcf43752c06f9903afd35",

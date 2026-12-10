@@ -4,7 +4,7 @@
   "oracle_id": "f3b4097f-b84f-4645-81f1-018366e40eeb",
   "facts_sha256": "bac5df55bfb23099cf6837c3ace33b8b53d948c69eff8b8b5bd6d9fc186e69aa",
   "physical_metadata_sha256": "841dc39f36d6650fc7d13db30fd7abc956f4646c3ae0cb551432f8c555b74688",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HexbaneTortoise.java",
   "java_sha256": "c85d7f8b894a1d3029bc3a92a4f84f3d23f2b1e37f1a8e6c177cd765d634bbb5",

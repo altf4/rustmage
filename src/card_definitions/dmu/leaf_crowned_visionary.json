@@ -4,7 +4,7 @@
   "oracle_id": "ef693b9f-11e3-49bf-8387-b8f480b9007a",
   "facts_sha256": "7b0d85cbae1bcd5117fb34c67a04d44a98400ed9afaa9e747d9ba3ab1ee600eb",
   "physical_metadata_sha256": "240ed0f3c14110f598d7d224b8b69f5418512dcd168e5dee2b8559caf8773492",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeafCrownedVisionary.java",
   "java_sha256": "c6f8ae8a15cff2ee7b1ee248fc2dfdbde46caa701f56500ddcc9e7027e57c36b",

@@ -4,7 +4,7 @@
   "oracle_id": "590137df-af61-4e93-b6f1-3a2e438b8037",
   "facts_sha256": "d80344a2a31894142e4263796f9b2fa09a5973d8a402b2889bb48c45f2ee0ca8",
   "physical_metadata_sha256": "4feeaff8f8fd27c6fbae20217e14f412efc375acdc9de8a344609a7550b15c37",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DefilerOfInstinct.java",
   "java_sha256": "ec7d00f81600cb664041dfd532698ee615ec151219eca64f21c0198050adafc9",

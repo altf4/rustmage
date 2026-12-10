@@ -4,7 +4,7 @@
   "oracle_id": "c27b771d-b5ec-459a-a101-f078cb8d0184",
   "facts_sha256": "8661844670add5c5dad72839406c02e979ccfee82d14370dc655fb510a694f5d",
   "physical_metadata_sha256": "ac1c12703693cc51a74fbe476611d7901757b3e5185b31cd945f8263ec1e6e74",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ContaminatedAquifer.java",
   "java_sha256": "48efc8ec74da4d342bcbfced4ded61201dab35231b6fbc81ff1641f5c11c1b99",

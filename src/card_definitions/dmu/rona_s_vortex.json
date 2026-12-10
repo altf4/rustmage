@@ -4,7 +4,7 @@
   "oracle_id": "21989fad-9672-46d4-b7d5-101906e7aed2",
   "facts_sha256": "7057bd9121f76b7b1e37d0abb446c3ef70b91f23325af450d5c20015e893af67",
   "physical_metadata_sha256": "2e2fa7d3e5a29516f0a11acb6740ae3abcdff5299ef6aa87f29423a3096bd39d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RonasVortex.java",
   "java_sha256": "29cd01ffebc233125b28579ab1561ebb0ed7335f963e495884530c768fc12103",

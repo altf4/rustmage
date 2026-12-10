@@ -4,7 +4,7 @@
   "oracle_id": "5f04d4b0-2c75-4f2d-97d5-96220b624b17",
   "facts_sha256": "bca4597743929bfb9b67f1defc8c95f4968aad104614e8d49217c9afd92ec41b",
   "physical_metadata_sha256": "dce49fc8c6637290d3c2d5bc08dd83e63625edd9b0e3d320e9a804b3b173234b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QueenAllenalOfRuadach.java",
   "java_sha256": "906006e8907430f0a819b174e09710abd29ae9aa87edbf20459546c33a8866af",

@@ -4,7 +4,7 @@
   "oracle_id": "dcf28f91-1bf4-48be-a3d0-e061f443fd9e",
   "facts_sha256": "69fbd81df318f635793352cd64ba3b027ce1b114bfdc3deae9e14a3a216aae0a",
   "physical_metadata_sha256": "adbcdce8ba56d3a132a6c6f7467a542946949f0439948e16d6d1df10b5a66ef6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DjinnOfTheFountain.java",
   "java_sha256": "3c846c2283f1b84964631ea50f3418744050921673d74f39162565a414a05b94",

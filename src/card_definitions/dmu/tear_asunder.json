@@ -4,7 +4,7 @@
   "oracle_id": "610af0f7-b5e3-43fb-9d02-7c59bd99034c",
   "facts_sha256": "c8d4db6e85f408a70dafe2a417b3858dc4ac91e1b77c208a9f7eed15f163e0cd",
   "physical_metadata_sha256": "acf0a921ad39e09ab6abc152108e0448f73e6e69b19d7a512152f6204ade9fb7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TearAsunder.java",
   "java_sha256": "26f99f81e80fdd4eb822ffbdd4a4056f4c242081c9fa6e1541e26fa8b0e942eb",

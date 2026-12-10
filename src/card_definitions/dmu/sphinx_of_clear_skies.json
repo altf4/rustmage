@@ -4,7 +4,7 @@
   "oracle_id": "7ee394a2-84de-42e8-834e-6c1030be0aef",
   "facts_sha256": "2141024c05a37630ba8c1c836e2cac7301ec98c2aa9a7f6edfc9e8054954b951",
   "physical_metadata_sha256": "4ee04ecf26e72de27fefc46e770b3256fd29e314816f71fe3db95a6c5405af49",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SphinxOfClearSkies.java",
   "java_sha256": "5fd05e6d855983b6dd6fe3d7a81ff50905a63d20cd25614d27ef4271d39bbb19",

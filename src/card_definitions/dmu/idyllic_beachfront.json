@@ -4,7 +4,7 @@
   "oracle_id": "0aea7e5d-40d7-46c7-a8a6-479cb8061e49",
   "facts_sha256": "e3b4c0416c73f0f38507dfb08515459dce59bd940869387d29617bb939ff26ef",
   "physical_metadata_sha256": "c42b2c5200f5d2b372985915b241c517c3995ad6b90aad365117e9c8a72ae460",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IdyllicBeachfront.java",
   "java_sha256": "b0539a757c9e893d6b750ba462806aa648f784c9d043434e2e30656ad08de8d9",

@@ -4,7 +4,7 @@
   "oracle_id": "eab16fd1-735c-411f-a23a-0b93131c2eb2",
   "facts_sha256": "b69903e596f8aa82c50fd83d3d8c6ae7e5081d0972a3ea6877eb24ee9811f021",
   "physical_metadata_sha256": "d791a74e85a99b56d59aa9ea20b58256708ecc187eac66442ef5c085a4623f75",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VolsheTideturner.java",
   "java_sha256": "888c7f57e271c603c2461ac611c32561a31de7b95668ea5880dfe36362c047d7",

@@ -4,7 +4,7 @@
   "oracle_id": "90d375fa-0487-4990-9a98-260f9ee28d2a",
   "facts_sha256": "657466cd7485918209e40c11b605ff20f6f0cd22d15815d0a8791b0fb4e19113",
   "physical_metadata_sha256": "11b673926b9b64f4ccad9ca726d4f48c3c725dcb331dddf3ea322f183fd364f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LlanowarStalker.java",
   "java_sha256": "bb169999dc1cd042435457aae09087d5c0fadbf74986e763793f0eecf25c3d5c",

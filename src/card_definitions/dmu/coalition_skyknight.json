@@ -4,7 +4,7 @@
   "oracle_id": "dc763f20-73e7-4db7-9e98-6f419b8fba84",
   "facts_sha256": "0a8da4cb46f660c85d4e5f7c57cf1891ca350295ff2ae700c4854bc7ffc2c85c",
   "physical_metadata_sha256": "31ca53469fd2a4325337a2d39ed5b75b513c1f1150d9e6643cad529a8fbac1a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CoalitionSkyknight.java",
   "java_sha256": "f300b72815492c8e4645793b3b5d893127f7b50e2d12ae7fe5f35c9ece4765af",

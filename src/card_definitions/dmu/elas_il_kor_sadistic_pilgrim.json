@@ -4,7 +4,7 @@
   "oracle_id": "a4d33e21-d3fe-4d5b-903c-b75e859d6f7f",
   "facts_sha256": "a440b26016dd0b8fca54cf764767a0398a3453ad25b5212e3fc0807254867355",
   "physical_metadata_sha256": "5470a586407bbb0aa44ca9dffb3db8f53ce9ffba39f4909df7d0f27aaee3d542",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElasIlKorSadisticPilgrim.java",
   "java_sha256": "b58dba9837ff4ea95fc6f00a15161baff9992b49bd329616ea9ffca7d27ed3e4",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_white_blue.rs",
   "scryfall_reference": {
     "scryfall_id": "1c3f0ffe-cf51-4c30-8cd5-9e3c7e92c019",
     "set": "dmu",

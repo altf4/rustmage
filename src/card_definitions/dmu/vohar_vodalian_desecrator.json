@@ -4,7 +4,7 @@
   "oracle_id": "4380df08-7be4-48ca-9783-d644fd2ea27d",
   "facts_sha256": "cbe97de75eae63b456859c84a9408fe9105d81f5ea90a84491c1f3bdb6275670",
   "physical_metadata_sha256": "09abd795cf28969912a4335f21cec2f34c694cf69d865a97b40389ede82e324d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoharVodalianDesecrator.java",
   "java_sha256": "cf0fea07219b53512bb51e660a6a7f89151603c096934869f1226b63119ecf1c",

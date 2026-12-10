@@ -4,7 +4,7 @@
   "oracle_id": "ea55886c-48a1-4339-81fd-03dbaa116c28",
   "facts_sha256": "ed4804bacd7c9c08e956f178558ed2af33c20acd411c15e875995336210ffb39",
   "physical_metadata_sha256": "25bd0facdbb5407e866fd0fbb39945652d9f17a6371457940fb1a4daff8016b3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoltenMonstrosity.java",
   "java_sha256": "310ea7adb9e6bd68465c69d385987b2496afc5af81daf277974ac75e0f427f56",

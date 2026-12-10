@@ -4,7 +4,7 @@
   "oracle_id": "1b30210d-10e9-4703-8967-032063bb4f26",
   "facts_sha256": "67b5ac97a5e417de98a3905369d5db202fb0fb3eb433397fbd84647bc2820d84",
   "physical_metadata_sha256": "77e28b4e7c2cc4b1cc6c0dc4e8c55a3c08ef1c285ee406d5f2b3c5522eeb3bc2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CutDown.java",
   "java_sha256": "18852e2907fb3f285c1204a24286c3db4bbc1dc39cd79c6058e03212f8937877",

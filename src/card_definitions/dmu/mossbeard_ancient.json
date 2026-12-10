@@ -4,7 +4,7 @@
   "oracle_id": "26afc8c1-c23f-4212-a2aa-386c71c4a7f9",
   "facts_sha256": "510f36eaed40d97528e40549f8bac4e40fc7cb97eaa5bbebdc22551123453cad",
   "physical_metadata_sha256": "880d2ab7846db999a4549bc4810d0d139ba54dc7a9bfb4022f0a9d5fe26b6052",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MossbeardAncient.java",
   "java_sha256": "d4d38fdb3a6c25483e7ddc95ab2afa05d1b409d92e1782dc941274e874854f08",

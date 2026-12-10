@@ -4,7 +4,7 @@
   "oracle_id": "14c3692d-16a9-4ef0-98cd-60d15e4aa31f",
   "facts_sha256": "cdd9337bedaa73ef107fcdbc7192059cce9c2fba3983b9cdb87b48277ed74599",
   "physical_metadata_sha256": "f9cc994ad9311f70b6330c5210f82a9abce9bf6728d728e49b4c910161e73637",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BenalishSleeper.java",
   "java_sha256": "a84a3622d1d1f74ad940742d398312ba714a65e2c1480fe167ecece5f23b1028",

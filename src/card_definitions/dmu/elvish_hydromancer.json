@@ -4,7 +4,7 @@
   "oracle_id": "9a708f82-a4a1-47f9-8ff3-65608269eebd",
   "facts_sha256": "0b8c737b62df79769b7c8f772a7c972aa4ff49d28607ff3850fd6f66e64b451a",
   "physical_metadata_sha256": "c19e48561dc9308c885ae4b77c6c357e40ef9d0da1f85419d6cb4ceef86bda45",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElvishHydromancer.java",
   "java_sha256": "3e3451cd558eca4e533700c1da1ab05157c79506f1cb576084db337e6dacfb97",

@@ -4,7 +4,7 @@
   "oracle_id": "68bde9ff-3206-4a9c-9233-4b2387dcd306",
   "facts_sha256": "d3a5d3e3ad337c398d186486e0ae472d85c11d8dab502bae445bbfcc753efa10",
   "physical_metadata_sha256": "18842aa59de16319ae32fd4b2307a7aa6a5040799798d35a07662d8436e4933b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TalasLookout.java",
   "java_sha256": "33562710e45cb74a0a415e7aba87cd344c902c17a55a16fb76380f55cea01e73",

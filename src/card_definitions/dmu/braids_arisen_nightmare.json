@@ -4,7 +4,7 @@
   "oracle_id": "e0445c80-fa53-4c3e-881e-940e9fce7f57",
   "facts_sha256": "fb28c51ed81bdaf5a07d4ed4a8ed037dfbee4e3fad157bb71b5660f319366cd2",
   "physical_metadata_sha256": "b46ee6b29b2cbd2be6965da7389790f41d799962e49026836948e9f2dcb9e43a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BraidsArisenNightmare.java",
   "java_sha256": "227280d5eaaef989933dfeb8f2f92c95229855200dd879cdcf83ad1e9e062538",

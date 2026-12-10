@@ -4,7 +4,7 @@
   "oracle_id": "a5e5a259-5fa7-4b01-93cb-a2b4aaf80927",
   "facts_sha256": "fdf0bdd143ad2ba63f95fdb2e30bdd8cb271274db2fb712f30bad4d11d0d774e",
   "physical_metadata_sha256": "b1500b128ed59152a7027d6ebabeb8520a4f2077ef30fb1a144f9081388171cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunlitMarsh.java",
   "java_sha256": "4657114f1136f5ba56d53b938bb81776543ca379532b267c02c8ddc93b95f569",

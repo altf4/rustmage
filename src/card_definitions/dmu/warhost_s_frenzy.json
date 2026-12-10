@@ -4,7 +4,7 @@
   "oracle_id": "a0218a14-8301-4484-aed5-90334349620e",
   "facts_sha256": "f3250bdba3cfd474a934b7e756fcba24ceb00d307505fe2f619d7c65e4284102",
   "physical_metadata_sha256": "c40edef4e3422321a6f3eda7eed354d691558e4d578c3b8d2890285921693f16",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarhostsFrenzy.java",
   "java_sha256": "c6a8674d37ec84dd80a0947308c39cfd49a3c5d64c5a1e54da80ea3ea03e2ae8",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_black_red.rs",
   "scryfall_reference": {
     "scryfall_id": "a83d571b-ad91-43f5-8498-115cede4867d",
     "set": "dmu",

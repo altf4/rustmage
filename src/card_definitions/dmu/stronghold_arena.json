@@ -4,7 +4,7 @@
   "oracle_id": "7dabd64c-8d0b-4e56-b6be-5651c9e985c5",
   "facts_sha256": "1dfe28ee79f37a05599e9038ab367e8d3b1a15cbe3d15fcee8df65ab46a0a7c9",
   "physical_metadata_sha256": "2e2642be2ccdef4810a856d6b68d871796aca332ce6d891d2fa839704d1e6f2a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StrongholdArena.java",
   "java_sha256": "734a2976df5da810b12916a0e9455506a06603c674dca0355c7af9040bea2e5c",

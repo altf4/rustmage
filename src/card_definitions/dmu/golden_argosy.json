@@ -4,7 +4,7 @@
   "oracle_id": "b636a16d-f5ca-443d-8e6f-a2c240700c36",
   "facts_sha256": "591a4ef4d40fe4730495235743f6bd21b03df3e23bcd25b976deeb33ebb0c67c",
   "physical_metadata_sha256": "deb4d4104d5365c6d7012800347dcb7551d322bd217cff3893ffdc010b672418",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldenArgosy.java",
   "java_sha256": "7f57c20881ed8ab13e0e588f582f7c7e93c1d504751f407a41c6497bee96d29b",

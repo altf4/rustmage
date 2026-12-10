@@ -4,7 +4,7 @@
   "oracle_id": "f0b24d59-b3f4-47e6-befd-40a25ad976e2",
   "facts_sha256": "4587772f4bafe9a3bbc894d5ae330b42b6cb529fcb104f7f35564e6d605cfbdf",
   "physical_metadata_sha256": "73427cc573dd96d107b5ae5f9c61d3f1868bc273d0f24726be206a51f8669e6d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StrengthOfTheCoalition.java",
   "java_sha256": "caaafa150137eca712e5efb8a99f8286f5865336319fefcbc3d2c0285e9d8d6c",

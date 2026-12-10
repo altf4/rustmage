@@ -4,7 +4,7 @@
   "oracle_id": "0d406496-e1c3-4e1c-976c-618d5ad67d0b",
   "facts_sha256": "ca7c855fd8adf829ce76bf9ba49106cb69c736dcc99c1a4f0383637c311f302e",
   "physical_metadata_sha256": "998476e1d5e8eac1c9010347d866e6399a296cde4f08bc832efd608f90e278e5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrzaAssemblesTheTitans.java",
   "java_sha256": "29355cf21ca6a92b6d3905fdb4fae7d86601270607edc33c486b57c1a2d5543c",

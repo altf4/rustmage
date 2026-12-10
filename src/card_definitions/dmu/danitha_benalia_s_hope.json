@@ -4,7 +4,7 @@
   "oracle_id": "43b5dbe9-41f7-4082-944b-ea9d6292c6fd",
   "facts_sha256": "d893b775f820212636a2ebed228ea5eb0e180e2f32818b2d8e6bca9a00d1dfc9",
   "physical_metadata_sha256": "4713f2b269df76374dfc4cb28edc7183226b1652416cbd768a01af9df974a37c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DanithaBenaliasHope.java",
   "java_sha256": "8cd166a409736a5bd0fe4247d995c4f4b94092ad299b254d513bbcaefac3afa5",

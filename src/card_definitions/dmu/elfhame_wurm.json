@@ -4,7 +4,7 @@
   "oracle_id": "9a74a1dd-c36f-4900-b835-fc39dd725bde",
   "facts_sha256": "796f0b3a026d0864b0944cb2ac824a55b77481c49722bdbce5fe46554bba60e2",
   "physical_metadata_sha256": "43920f15b1966e26a5a55f8bdf0f86aee4c63edc848bebe6f9db2a0cef0cc8f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElfhameWurm.java",
   "java_sha256": "3cb4a4c8fdd36258b7cc933afbec1ca102f11e4bcf2c19e8540159ed69334b05",

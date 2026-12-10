@@ -4,7 +4,7 @@
   "oracle_id": "c47ae79c-4e07-47f2-8920-2ab62b471e4f",
   "facts_sha256": "d23c146d60e2e72b065da9a23f3f3570a6416b0313b0f67d1d1c82df011554da",
   "physical_metadata_sha256": "b818c3ae9a63c35826750fdc1ed8b1280e4c5e98f96840d8ed5fbfd678c99718",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunbathingRootwalla.java",
   "java_sha256": "7c331b0f43e3bce83c49b36e6f836b1f79679536e518a76dd6f0717e31d18ae0",

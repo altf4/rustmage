@@ -4,7 +4,7 @@
   "oracle_id": "801e55c7-f8a1-4a90-81cb-3ad7022290ba",
   "facts_sha256": "6623cff1ecac0f0859956fa120de9d6d792778dd45e5ab99ccfde43fb8c6863c",
   "physical_metadata_sha256": "d7f6545bc3d74c6535e61518289da8a6bb5a9451082771c370b9f50579072950",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KnightOfDawnsLight.java",
   "java_sha256": "a16f30e8ae92533721e8fc07ea6dfcc5b4e57178e6677f3fb381915e2f6c12b3",

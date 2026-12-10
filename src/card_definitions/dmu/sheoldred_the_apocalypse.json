@@ -4,7 +4,7 @@
   "oracle_id": "34f34409-326d-4994-a0ea-1a69aa278f03",
   "facts_sha256": "2e4a794cbcf86efda207103bcfe4b4e7c6590f321e6898ab408e138a3b1b0c88",
   "physical_metadata_sha256": "25c12972fb39817c1feb011ae058f768cfec196964d1ac99416efeaf84fbd374",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SheoldredTheApocalypse.java",
   "java_sha256": "c53df670377c8d5ff9a221103bbe458e98fd7f269d0900afc5d7a82dd4f956fe",

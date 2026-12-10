@@ -4,7 +4,7 @@
   "oracle_id": "cf42a7e3-71ee-40b8-a6ca-0368c746e128",
   "facts_sha256": "2a59d953d5a9a4a0e6a01ad766c9d3ee3a74887f0b8ab65f82d22ecf55170f6b",
   "physical_metadata_sha256": "047df4234ab8bd44d4d1a78faacfe0f93c4f972f499b356d9661bfd736b23def",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadowRitePriest.java",
   "java_sha256": "f25844af32e2c962b953a53e86f8f9961223c71232ef7ecc92318bcb0594c3db",

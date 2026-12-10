@@ -4,7 +4,7 @@
   "oracle_id": "dad0b69f-ef33-475b-aebc-3a3ca880feb1",
   "facts_sha256": "cc9da41f0f12b9748b5fc62b14cddbcf582603be4648f909046ab356619ed82d",
   "physical_metadata_sha256": "08b9ea3e6eb8fde164b403710670415ec8812a719fd87e923dfdc3222220ffa9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArtilleryBlast.java",
   "java_sha256": "212ca23d72c4c8cd188939dd7c146d9933510159f85a6601ed145d9688e31b57",

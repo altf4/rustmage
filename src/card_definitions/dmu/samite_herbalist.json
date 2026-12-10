@@ -4,7 +4,7 @@
   "oracle_id": "af753429-c121-4957-b768-8bed43dc06cb",
   "facts_sha256": "23140e604e984050b134db6b983b64fed2209cc956d89554a6cedf9c7ce8272d",
   "physical_metadata_sha256": "f05e1a420a82699d8a801da693237ebb06a6f63f860bc6fb9f44607ac2e0bbcc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SamiteHerbalist.java",
   "java_sha256": "d364d03b9ca24d4a603b900605911121ec7ae6904154d2758b6a2f3d87ba0390",

@@ -4,7 +4,7 @@
   "oracle_id": "525d98d6-b117-44f4-b19c-3dd26e7c9fd4",
   "facts_sha256": "fcb8367b0f9364122aaa02a758bcbb3d3d660ab449ce81838c6f29185fbd0dce",
   "physical_metadata_sha256": "385ada1dbb858f0c6e984933b28602d6bddbb96e39f8f0a277f920d87ffb0ce0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TailSwipe.java",
   "java_sha256": "ffaa485ae4aea26db86d93f8e53ca5ae80cfc6fd4ba2e0587d1d80acf026e8d0",

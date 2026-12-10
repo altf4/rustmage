@@ -4,7 +4,7 @@
   "oracle_id": "fac57730-8fd8-4702-8b35-4ef0ed5fa41a",
   "facts_sha256": "9bcad3d4140f846d6b87a34d21f12aec19c129c2fba774659fa07afd58bab232",
   "physical_metadata_sha256": "5c1a538109e7bc5eca8d51c6b92efb48cd2592ea43afb003ad47fd25ee7333e6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HurlerCyclops.java",
   "java_sha256": "9a60ec96760d2c1533c9a1cb698688c2663b66d46f9010b069858b40ad7983e6",

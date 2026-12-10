@@ -4,7 +4,7 @@
   "oracle_id": "3ad002de-8be3-48d2-a0e0-865538144789",
   "facts_sha256": "9f62ccecf9ba407aca11028130e7a9ab3738dacb03acf56d726f1bb12e951708",
   "physical_metadata_sha256": "72f586b2af78a2cc29bd5f317edaf37255fdebcf09bf4acace5a31f24be4cafe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DefilerOfFlesh.java",
   "java_sha256": "8d4b0a0736106b48d956fe96a7904ad4af383e6a7b25d956018abafd70ac8af3",

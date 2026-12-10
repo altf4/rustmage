@@ -4,7 +4,7 @@
   "oracle_id": "37714eb9-a39d-4534-a2d3-27908c418f8a",
   "facts_sha256": "fd5847db4ac3f3636d016377276cf2196b00a746cbbc74aec49f3a6f7c78bc0b",
   "physical_metadata_sha256": "992e068d9aa57750bb3574de523ae4bf378e75e569087f6f59bb5d5b4894c270",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AjaniSleeperAgent.java",
   "java_sha256": "c301a334b3c2d6a945f368c698fb51c524bc3aba7658875365f42a1c5eb3a1ae",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_white_blue.rs",
   "scryfall_reference": {
     "scryfall_id": "7641f4d9-4614-41c8-87f5-4845bd78e9b3",
     "set": "dmu",

@@ -4,7 +4,7 @@
   "oracle_id": "2a7504b9-220d-412e-9381-b6a8a3750241",
   "facts_sha256": "e98ce96202aa5aa6a53dbf830453cb3ac0f18c8d3c6d2de560ab625d7c6c4243",
   "physical_metadata_sha256": "0e7804b2fbf2ea268776c34f37db69ac43d617e0bef843194cdc4277ccafe54b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NajalTheStormRunner.java",
   "java_sha256": "aed34f124e6586950412124f12fe95b0752112398e6caa8eb7591d6a2e2a6d4a",

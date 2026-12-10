@@ -4,7 +4,7 @@
   "oracle_id": "9c58d241-4d9f-4b46-b8ee-f4587f9acfd6",
   "facts_sha256": "5bea04312347e725ecba6d01f2686c9945d99abfefd6c63402c6c2258ac93fc7",
   "physical_metadata_sha256": "2b2c60d16195b8e3cd742bbd52e6db9243fb801ab517096e98894e1e2fe3fcd0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlazaOfHeroes.java",
   "java_sha256": "539065ae346535aae9b3fc38885a25a5591e726bcda9fdb27887dc1e58ddd173",

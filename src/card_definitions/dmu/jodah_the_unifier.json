@@ -4,7 +4,7 @@
   "oracle_id": "490a8045-e160-4ccf-a05e-658ad2b7ac2d",
   "facts_sha256": "af0faa5646b48070c505f484886c333655a1a90b926327b63a1cd9da0e9e31f0",
   "physical_metadata_sha256": "18120f04d24752ae5fedbdb274e43283be2a70cb1cb3727a0b6a2e2153c41121",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JodahTheUnifier.java",
   "java_sha256": "092f57690005b7bf5319c1231f222d26f4ca8cf309f4846f56e95f4f754c0f1e",

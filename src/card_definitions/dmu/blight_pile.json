@@ -4,7 +4,7 @@
   "oracle_id": "1c0fc9b4-177e-4529-827f-a1e17ff7a752",
   "facts_sha256": "a5852664d8d50f126673a7f1a9e221222b69b23d39b1719eac26aa28eccfb813",
   "physical_metadata_sha256": "5ffd072f0a02cd805fe340c6cfda9bd658b13b4ae3fea5bdec7b74c34be1b548",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlightPile.java",
   "java_sha256": "ddc7ca743a9d2a5dc62e9df639d55641c48be4dc522d8951168c23b931e252ed",

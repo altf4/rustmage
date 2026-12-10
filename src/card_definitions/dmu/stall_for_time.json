@@ -4,7 +4,7 @@
   "oracle_id": "09a400bd-83f1-4fac-a218-64c9f041874f",
   "facts_sha256": "8b6adf846ffc305ecd6bba7914b06525ba04bba6fe0906d48baa33a8d99c623f",
   "physical_metadata_sha256": "a7e7a1f9546b01c9c163b8b46db189834927f3638c2769e383fea36ec1530f7c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StallForTime.java",
   "java_sha256": "77d08a44d08ceed5a07b0ac33df62f625aa0925527e2ea13e51a9726bb8ec4c5",

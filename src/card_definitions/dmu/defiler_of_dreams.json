@@ -4,7 +4,7 @@
   "oracle_id": "9d4ec5e5-5520-45c3-8071-53191811117d",
   "facts_sha256": "6868404f923bcf519c3834fa16c7a5107c3490573004282a4e37a830129bb19e",
   "physical_metadata_sha256": "eac131560ebd5fb48ac79c2c03a1554b13d133108176d97b97d60c7037843d48",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DefilerOfDreams.java",
   "java_sha256": "75f04f4d28c21b414391d370e86469683cde38efbd3d4612e4bede79d43b35f8",

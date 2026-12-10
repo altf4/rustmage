@@ -4,7 +4,7 @@
   "oracle_id": "7d5e734f-3efc-4124-b1d8-4fe3e9d3db28",
   "facts_sha256": "cc09b09cba58ed64f7e981c5acf261fcd74fb0abb6aae7963440aa61e40d8dc2",
   "physical_metadata_sha256": "136e64bfc33a28b5eca2c9d984c7823dde4d1dc62a8ecdfdf010dc1998fe6bae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TatyovaStewardOfTides.java",
   "java_sha256": "537d67805ab92b6087693b8dd7c376cd2604c0a71e28161c882a2cff8c8c1f3c",

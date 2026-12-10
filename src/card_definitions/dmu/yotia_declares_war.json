@@ -4,7 +4,7 @@
   "oracle_id": "4ce785b9-aee0-4ac6-ab20-ee20d0551be4",
   "facts_sha256": "7adbb39b34eef9dfa7dd890a7bc65316aa0837ecf12943a8a1bede44a011b677",
   "physical_metadata_sha256": "ce29a6daf1411f299ebe36f27d2c06b30c7a04e940a80b35e0f997e6e41cd9a0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YotiaDeclaresWar.java",
   "java_sha256": "8ebabfb6d9d4bcdf37b0d4e96fac43eb3c4dd0599c2413c3d89d213d12fcf53c",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_black_red.rs",
   "scryfall_reference": {
     "scryfall_id": "3bd9e99a-ae8c-4323-aa86-b19288c877d4",
     "set": "dmu",

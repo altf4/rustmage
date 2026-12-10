@@ -4,7 +4,7 @@
   "oracle_id": "c3b395b3-fea0-41d9-a3f2-6c90f89d8bdb",
   "facts_sha256": "093b51cbe47ae0192eab782d7ebf66148540fa581b24d6113c75ca209f47c9ff",
   "physical_metadata_sha256": "4bd6878544a1148066e30ceb4f1fe58ae9339c827ce16a51087d26928b4059a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LinebreakerBaloth.java",
   "java_sha256": "e89992e7c93c148c4862b34e8a6af442a59ea08a1d865ae783e1ae920f975f18",

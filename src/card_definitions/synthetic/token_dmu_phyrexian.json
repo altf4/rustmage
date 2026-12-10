@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "982134f97151b81e5f8af11b7cee9c2ae60287b01dfed31a7e134790b91a82aa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/PhyrexianToken.java",
   "java_sha256": "b789f309f5ef3efd25f10ef0ce18ae07f8b2e77ce9d35f04e2d35e328874bd74",

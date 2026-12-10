@@ -4,7 +4,7 @@
   "oracle_id": "6044696a-0f64-474a-840e-8ed4dbd30221",
   "facts_sha256": "876fcef2f78700767518532e5159a1d6f8805fcafdd3db44ee2634e89c8e2847",
   "physical_metadata_sha256": "ad5574886159096e0615fbcda4953d6f2e17ff7ee3d1ca313e8ebefdbe088ed4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NaelAvizoaAeronaut.java",
   "java_sha256": "cf53573a2e771ab90b49325cca61336872e5c5ad010c3837a9869751735337e8",

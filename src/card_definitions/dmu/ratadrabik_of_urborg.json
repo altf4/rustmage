@@ -4,7 +4,7 @@
   "oracle_id": "b3ab43f2-4f2b-4439-9254-0110ce443fdb",
   "facts_sha256": "013092afa5a2e4d9df202fd33174d6c77e7f1296d876f5d2ad52235be0152094",
   "physical_metadata_sha256": "0d32db4cb137a93461907e7f46018d1aae503b704072227635e5beeb8f524603",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RatadrabikOfUrborg.java",
   "java_sha256": "4e88a378a699b7538779fdb31470762b412fc682c7ad6c5dce9fdf4f34ef10e1",

@@ -4,7 +4,7 @@
   "oracle_id": "533d6b9f-a145-44c4-9d16-74fcd9c0ae2f",
   "facts_sha256": "76632c6a2633e8fbea221c8dff2af3981810d71b69e71f5809d567d3a8a22306",
   "physical_metadata_sha256": "27cf6b002061f123da652de1d943a4e59b34be41acbf351b3925af4d69adac6e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattleRageBlessing.java",
   "java_sha256": "8934bd9be9286a5deda3af519c91c6d544dcc9bf034213e763794daf4cfc2aea",

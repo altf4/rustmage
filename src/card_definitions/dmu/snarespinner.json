@@ -4,7 +4,7 @@
   "oracle_id": "0f63de7b-03f2-49ad-b217-88fe9c50d68a",
   "facts_sha256": "bea3fde4e9b7a0fdb4f566cffd57a67828397aece755d33904fcc82f23d4e8e6",
   "physical_metadata_sha256": "781697e8566aca96bc4040e0a63ee9c32b72f472ed2916be08e9c5c555f6da22",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/Snarespinner.java",
   "java_sha256": "bda641895f23385cbf955971d9e9efd0f6330576d81d315fdebc7db42d062703",

@@ -4,7 +4,7 @@
   "oracle_id": "0c936582-d4c0-4da8-bc7e-49da5a433939",
   "facts_sha256": "c46503c537060b979e3e5898e477ad68ac7ce7e0ef1ffc251e9eb31670d3f99a",
   "physical_metadata_sha256": "01f576f5e27e05499b622233807910f774347323ebd8fd10585ea380ad049123",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoneSplinters.java",
   "java_sha256": "2321c99c750fa99ffb4e0e9c7bca04a0006cc1f432c1407f1899cc30794c4dc6",

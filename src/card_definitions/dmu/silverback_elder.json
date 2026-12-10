@@ -4,7 +4,7 @@
   "oracle_id": "b1a0ae56-77aa-43ad-9aa8-dc1ab779e9d9",
   "facts_sha256": "0cf82820c0579d71feb71e8efcfe58d328e60fa20fb0f1ab01823e4558486a81",
   "physical_metadata_sha256": "c7e9b8294a2e01780e692828a83c4e74c535d6c96b31e10caef625b8abcfae15",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverbackElder.java",
   "java_sha256": "c31aa503e25f9e48cc008ba79bb04b5695394e8dbd2dafd8ba4697a6b1ad9ff8",

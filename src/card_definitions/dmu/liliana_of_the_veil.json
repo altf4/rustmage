@@ -4,7 +4,7 @@
   "oracle_id": "0ba134d8-ee7d-48ec-8dc6-57942b8e9261",
   "facts_sha256": "ad42c61aa6fa32bf7f16f5a20c0be8b0d2ed7cc895762b7abf1e6373bb7d926e",
   "physical_metadata_sha256": "fd7889c65cfd721e451aaeb697a75171fa4689d27aadb22474f65fc753f0d0ad",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LilianaOfTheVeil.java",
   "java_sha256": "ed41d91dc63da591603645fb4881c59c5046960e4132dc14c43ac6606027f391",

@@ -4,7 +4,7 @@
   "oracle_id": "40bb7b6b-a75d-4b59-ba45-a5801dcd59a1",
   "facts_sha256": "46f990a04c6f657c6e461090711e667724e82380099915c9cc366d5a69e8b951",
   "physical_metadata_sha256": "5dcab2b02c7e1fd2d8c50e4481ba69ad81adf5e467c5501bc9d2bc222232937e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhoenixChick.java",
   "java_sha256": "98a80363ed432903d28002e0f8a987470e10e47c830378a59f0c39fc75fbb021",

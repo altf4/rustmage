@@ -4,7 +4,7 @@
   "oracle_id": "f89de40f-52d3-44b1-8faa-6ddaa32880d0",
   "facts_sha256": "bf5ec564cb397cf49aaf277c61a403d8f70ef6bfac79317063a20f7ab2202829",
   "physical_metadata_sha256": "20dceea87fa076acca200813c8e533fbdf2e52b61a6bdb9c511800988898cb34",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RithLiberatedPrimeval.java",
   "java_sha256": "fed82f017baf3c62a523078974ab08f9023485c78f5d9ad761d1b4bb0902a017",

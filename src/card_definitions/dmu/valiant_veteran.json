@@ -4,7 +4,7 @@
   "oracle_id": "ba21f18e-ee65-4c10-92c9-b9fb41510eba",
   "facts_sha256": "534b6b5f97154ba6276b9ccb841c4012aaf93a29ec4009417c066a9cb11f9d3c",
   "physical_metadata_sha256": "e2c1d1df9b98076033408a614aff4946f8004fcf26e7d6648a1ec4a67dbd95e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValiantVeteran.java",
   "java_sha256": "f30641fa6b1a95a84ff7117fee3326eceec8e06d0bf7afb3f8c359337df2e24c",

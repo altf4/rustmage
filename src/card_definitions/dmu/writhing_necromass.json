@@ -4,7 +4,7 @@
   "oracle_id": "7f6505a1-ab8b-468b-a5de-33451598b464",
   "facts_sha256": "fa396a04be2388983640bf27c5d1a723572c68649cf2ec8526316ef8a4269b81",
   "physical_metadata_sha256": "39547942de636d5e8b3accc521d9c08a35c7e99afe3caa268ec3e871bf7a3f6b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WrithingNecromass.java",
   "java_sha256": "e466a4d037dd280955719b9d2dc602a5011981682289e1b272534a2e49b2f542",

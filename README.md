@@ -103,15 +103,16 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
+[Dominaria United](data/sets/dmu.json) is complete at 271 of 271 card identities, including five Jumpstart rares.
 [The Brothers’ War](data/sets/bro.json) is complete at 280 of 280 card identities, including three meld results.
 [Phyrexia: All Will Be One](data/sets/one.json) is complete at 271 of 271 card identities.
 [March of the Machine](data/sets/mom.json) is complete at 296 of 296 card identities.
 
-**24 / 68 sets complete · 35%**
+**25 / 68 sets complete · 37%**
 
 `███████░░░░░░░░░░░░░`
 
-**6,017 / 15,079 unique Pioneer-legal cards implemented · 40%**
+**6,265 / 15,079 unique Pioneer-legal cards implemented · 42%**
 
 `████████░░░░░░░░░░░░`
 
@@ -119,12 +120,12 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**24 / 113 sets complete · 21%**
+**25 / 113 sets complete · 22%**
 
 `████░░░░░░░░░░░░░░░░`
 
-**6,025 / 22,711 unique Modern-legal cards implemented · 27%**
+**6,273 / 22,711 unique Modern-legal cards implemented · 28%**
 
-`█████░░░░░░░░░░░░░░░`
+`██████░░░░░░░░░░░░░░`
 
 Tabletop snapshot through **2026-10-15**.

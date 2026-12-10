@@ -4,7 +4,7 @@
   "oracle_id": "aa597788-4149-48b8-9f43-8c0de063eb68",
   "facts_sha256": "2f9bc2058d4b37f8c7c2a111f25fe39d2d86f1969723c9a44997d5cd937509e4",
   "physical_metadata_sha256": "fd1d4911a47b7a96bef47caaa7b344452b1ea1aced9271f7106a9d66b6286a03",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RunicShot.java",
   "java_sha256": "f5019a3e936b429b27b8d1625eee13c17880c47a8aa4a6164e6fb11fcc2b94ce",

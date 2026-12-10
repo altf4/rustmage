@@ -4,7 +4,7 @@
   "oracle_id": "d5ad26cc-2bdb-46b7-b8bf-dd099d5fa09b",
   "facts_sha256": "eb1a68b1a85c69c18bf9e0b748aea1439a22587e3b537edf6fe6f5249b613474",
   "physical_metadata_sha256": "68cd0b9c9566591f2c7ceb32e4778bda6e76e970d0aefba7c82b8e6fb4ae0ffe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AdarkarWastes.java",
   "java_sha256": "1f94cf4eb63c143cf297a6fa465b9df0f6bad1f8febd7a31c2a1e52f6478191d",

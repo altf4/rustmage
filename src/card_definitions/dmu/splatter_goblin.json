@@ -4,7 +4,7 @@
   "oracle_id": "a7cf5b74-123c-4def-a4aa-771ecd3be260",
   "facts_sha256": "9a0fea794529b6f9bb902c936aa80807d0710bb74697691ea3bc628d2612755d",
   "physical_metadata_sha256": "28868918793f64d83ebad34e85119b4a837875d8608a2fc2758ad87ca037b24a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SplatterGoblin.java",
   "java_sha256": "7947e35af16c17bd3976a4ad76543c1bbbfef6a136c003fa507e6da401dc6caa",

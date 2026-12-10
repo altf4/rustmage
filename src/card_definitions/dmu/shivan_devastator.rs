@@ -1,1 +1,10 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(0, 0),
+    keywords: Keywords::FLYING.union(Keywords::HASTE),
+    extras: &CardExtras {
+        x_symbols: 1,
+        x_entry_counters: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

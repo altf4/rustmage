@@ -4,7 +4,7 @@
   "oracle_id": "19918740-f6e3-40cd-9848-3c7a852a6c2a",
   "facts_sha256": "5ced3d44388248dc29681bdf7bae60ca455534d76b5ae8d045f9927db45af439",
   "physical_metadata_sha256": "67d72d3237c1406f380cec9a12f4fa7126c61e73e2521798a99c53ae0d0027c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheRavenMan.java",
   "java_sha256": "d30b92613bd7d9d16fde78513e3e9d30519c899599e31bf5fc38b381a945261b",

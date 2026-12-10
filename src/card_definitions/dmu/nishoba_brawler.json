@@ -4,7 +4,7 @@
   "oracle_id": "c501e577-5137-4dd6-b923-95408b78258a",
   "facts_sha256": "a94e9974890db5017031e86b72f79ced6c3eaeed7017141c171d48d19a37ccb2",
   "physical_metadata_sha256": "3bb5d2cff126a1306ca645177ceb5100a62ffdf4c795634755858531cb958cda",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NishobaBrawler.java",
   "java_sha256": "cd17c3d2369c251d029e102efda78397caa9e989cea190b0fe94d1b2d27b0ca5",

@@ -4,7 +4,7 @@
   "oracle_id": "2f541bf9-1e5b-4d16-8558-a5cfce7e93ad",
   "facts_sha256": "17277088f724bab96d4556d83bc96d36a92551ed466ca52216d6e325475ff20e",
   "physical_metadata_sha256": "c4a57cf3fccb99462a8be1b62d4cf8c99f9202832d60163c152199e2f0282bad",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HurloonBattleHymn.java",
   "java_sha256": "bcc85a5882364e979371da240f42954f9d1d8888c88f0da78783d03e84799c94",

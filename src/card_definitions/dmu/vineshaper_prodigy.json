@@ -4,7 +4,7 @@
   "oracle_id": "c41172c6-5133-48ed-bde0-3168b5371c18",
   "facts_sha256": "f9e1e58b0d013befa17ba094a1ca69229a5533c30d281a588bcf4a80a91e3390",
   "physical_metadata_sha256": "385b40e99259ba31d4319cf7a68af8d3e3059120575e38410575454e27d95da1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VineshaperProdigy.java",
   "java_sha256": "ce130e7b892ff571e41ae56e30a621ce38a7534e3b75e99a96c18b44e1233807",

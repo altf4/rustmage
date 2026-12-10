@@ -4,7 +4,7 @@
   "oracle_id": "6f554418-9ee6-4a03-b81e-f93d5c70873e",
   "facts_sha256": "442e5274d1c568386585ed993182f58a21a6e180fa2f94e50cf2c6e09f40479e",
   "physical_metadata_sha256": "9d4427c1ca497f4a437d39dfc315e59c6eabff9f1ecb9fce3225a57519def9c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CitizensArrest.java",
   "java_sha256": "62ff1028c61badc7c1b535d376b5f70f91c9588ff617edf38b9554b973ad803e",

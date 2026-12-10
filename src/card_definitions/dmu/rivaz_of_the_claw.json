@@ -4,7 +4,7 @@
   "oracle_id": "ecff46b9-fcc9-4895-8b6f-c697fd15d01a",
   "facts_sha256": "61f6fb21ca1323ab53fd914d8bdf857890b99346a35f7cb7351b82501c5df65a",
   "physical_metadata_sha256": "6d4882b4e41e9aab7f8990ea64a6167bb820a96331f5b0c296568f110910c6df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RivazOfTheClaw.java",
   "java_sha256": "ecf8b3ffe1b623f8ecd0dda20db93120ffd3870557ef3653546b6299ca297eaa",

@@ -4,7 +4,7 @@
   "oracle_id": "c0239ff1-6ae6-431a-806e-7321d8272a1d",
   "facts_sha256": "8abaf14d43741980233106767cef6170e5b30fc632f58bb2b2d0effb96b516f0",
   "physical_metadata_sha256": "2594b3ac3d61a1a3e4742d83a8c97b879feeb0d0cb0547bf3f4e67ce79b95d34",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/ImpedeMomentum.java",
   "java_sha256": "3cadd88dc21f8ff90284347f52e0db4d368b8d3cb916d422ce3de4c194a3ef73",

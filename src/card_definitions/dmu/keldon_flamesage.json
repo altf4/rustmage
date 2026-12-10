@@ -4,7 +4,7 @@
   "oracle_id": "0efedec3-b57c-4395-ad72-19d79560c99f",
   "facts_sha256": "6e3a151b1583aa03bcf26c153b7d3d095e7f043e12158b3eafd1095b09a48fed",
   "physical_metadata_sha256": "f0fd4486948d3229023f112c1e0366585bd47e57cd5035513149954b946b5095",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KeldonFlamesage.java",
   "java_sha256": "15dedac2f8f11ba66365fc399e0e9a0442383a1cb59c56bd135c7fb8d1ebf51e",

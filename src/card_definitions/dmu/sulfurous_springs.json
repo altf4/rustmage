@@ -4,7 +4,7 @@
   "oracle_id": "f5c38c01-4a40-469f-91a0-7479daf4e8e7",
   "facts_sha256": "4816f86c02ae67912be67b10bf4ccc04e0bfebd4463ac52d9026b628fa3e0843",
   "physical_metadata_sha256": "3d89f30a390a7e935431f62373b15a5fbd7ee055c965f383d42ec5345c2b320c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SulfurousSprings.java",
   "java_sha256": "66c077963c6d6302891b6495e6632f7f87ff8f6b5b547653a69d9bf55ca80cde",

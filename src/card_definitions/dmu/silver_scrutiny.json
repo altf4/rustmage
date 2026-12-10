@@ -4,7 +4,7 @@
   "oracle_id": "2b0b4fc1-9ad6-4259-a0a2-9a14484c246e",
   "facts_sha256": "895c4bdf0c292e447d9e4eb6db1ea7e885e1ec02860ec323636c0099cb385330",
   "physical_metadata_sha256": "e729868f8e700c283999b25072b68019e0a762c99dd00933cc6abcfa49370078",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverScrutiny.java",
   "java_sha256": "b13f6aa951197bd4db2f1673fa4c8e60c5a48087d0adb85066d8758e0306aa8d",

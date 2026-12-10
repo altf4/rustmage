@@ -4,7 +4,7 @@
   "oracle_id": "12c98c1e-7e02-473d-b494-ad8a0731fe82",
   "facts_sha256": "bca0a9980964d0498a69fa8988ccb2362f8f13109c2e0e586c1a26de3cac3974",
   "physical_metadata_sha256": "d26b81e24b248b43dd0ffc3173bc408105619af6101c86e356f8e158033c7e2c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LagomosHandOfHatred.java",
   "java_sha256": "5b434a6a6e2459eea95e4e12746b2fc516e5146db0c42e2455082dd42462b030",

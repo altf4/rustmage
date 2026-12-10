@@ -4,7 +4,7 @@
   "oracle_id": "b3e9917e-1bcf-4e8e-9550-7f5897dcb433",
   "facts_sha256": "95f57dbc32d37742c7a3b7a7bdc0ee7275b4778c955d7b21874e7fddf5ac4358",
   "physical_metadata_sha256": "4eb914c156ffa03198b78a67da33d00ad26de56eb29eabcc53aae106c1f2cd7c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YavimayaSojourner.java",
   "java_sha256": "1391a1e8a0d9d475a178fe70adeec0cc71eb547331fde5d256628aaef12deef1",

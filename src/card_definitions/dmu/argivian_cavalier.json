@@ -4,7 +4,7 @@
   "oracle_id": "c45090bd-a589-45a0-8388-025b8e0b3487",
   "facts_sha256": "894d26072ccda1e9a73af73cc22fa170fd801299efe4240034623c4dd748515f",
   "physical_metadata_sha256": "2866b1b177319635740035a4305f48e7eb4215b6a66d080092f8093a871f3a00",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArgivianCavalier.java",
   "java_sha256": "7abab4e1101a29d57d6123e3efc9a824ca4389e59dd662c715caa8658ebfdf9d",

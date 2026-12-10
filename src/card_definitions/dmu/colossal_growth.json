@@ -4,7 +4,7 @@
   "oracle_id": "0611beb7-a38d-4fbf-af9b-ee2a5b9a2896",
   "facts_sha256": "0ae6068e968f2b969df5b6b5b6a9ed8a114be4fed8505a11f4d751ad00aca5e3",
   "physical_metadata_sha256": "b9a74731a95243ab90b906ec2975bd629799a6f3b8b67bad2535ba11451008fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ColossalGrowth.java",
   "java_sha256": "3f318a7dd91dc2ae0361ec29fcbff427cb63e25523db47bcf6c12a531d0a4b1c",

@@ -4,7 +4,7 @@
   "oracle_id": "ecd8d7f4-7b11-4097-afc0-ef3c81edd90c",
   "facts_sha256": "69ccc6d50cb6d945b9a3328f049be63fc7c4e7701c683e3cc1b9fba23a6917e3",
   "physical_metadata_sha256": "3444fda8e653f0bf72e8768a1c81212f9617391c7319c614806f27be1e5a0bc2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SerraParagon.java",
   "java_sha256": "0b357a36787e702a3f191bcfaa3b8476e450fb2571e296680daf733f66136f14",

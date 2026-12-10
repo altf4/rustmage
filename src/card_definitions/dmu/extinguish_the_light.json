@@ -4,7 +4,7 @@
   "oracle_id": "6dbef43d-40d3-4894-86a5-d31a5026604e",
   "facts_sha256": "93fb886fc6a01ca0cbd76f0a463aae6bbd19c794b7d67a7bb7125c82db837e3c",
   "physical_metadata_sha256": "b0a7fd282c7b97ba392c03b68f10d6da3d6fef8c97d60d3656378ddd1b9a4efc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExtinguishTheLight.java",
   "java_sha256": "82ae28f2156c440ef7a8f01eab816855d43d90e43ffb26fcc4e6a5aa7c15a826",

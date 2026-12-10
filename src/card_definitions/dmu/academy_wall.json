@@ -4,7 +4,7 @@
   "oracle_id": "0cd77ee1-408c-4c51-ac87-24f4fc50083d",
   "facts_sha256": "2ebb1e34ad3711cbe1e5714a76434d983808891701caa528694b4720cc36fec3",
   "physical_metadata_sha256": "45db156d34e167996a5e646dae8f306f05ef14759ae9b69bc269f531c85d48a4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AcademyWall.java",
   "java_sha256": "9326fad79a081bb1295bd71998d7f8ddfa042fcaf75bfe134ddc5ffc0bf2d25a",

@@ -4,7 +4,7 @@
   "oracle_id": "d777e428-cc50-40b1-a241-41576d2575d1",
   "facts_sha256": "49fd4ea228e743125b560c534f8194b80f91d5f2286bbe01b2c9a1c90893d054",
   "physical_metadata_sha256": "33077b23d1dcca00713db2610f2380d955cdd74c31a6a0d488f8038a65685c4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuirionBeastcaller.java",
   "java_sha256": "50e1894e592b5912cb272030bf9e7f99fa272afd409f18e290f97bf84638e973",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_green.rs",
   "scryfall_reference": {
     "scryfall_id": "2a501319-59a7-45d4-a6ca-666276095f87",
     "set": "dmu",

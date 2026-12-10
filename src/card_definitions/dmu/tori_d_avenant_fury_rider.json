@@ -4,7 +4,7 @@
   "oracle_id": "6d51ebd1-ceb9-42c0-8c1e-34dbbbc7bf8a",
   "facts_sha256": "cd5a58ae46c7538900c451ecd6996afd057d0d96e22c6e1796ab9a8c6a002f80",
   "physical_metadata_sha256": "486e29da31f134c62571a63333be64a83a0523baaa7cfe18d58381fc37656d03",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ToriDAvenantFuryRider.java",
   "java_sha256": "6d074976e3262c92c8ce52f6848071a029c958b9b02ac73cb1c54155c7e5af4f",

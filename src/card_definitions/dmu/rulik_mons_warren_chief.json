@@ -4,7 +4,7 @@
   "oracle_id": "741dc9c3-1998-4f4c-9c07-6f34fea2bae4",
   "facts_sha256": "9bb781ba3c329acc36e3e4190567734addcf83e258c61aa1e64897620eb86c8b",
   "physical_metadata_sha256": "09fc004e15261e9c24ac3b5f263d3eb9c80a248f4323fbc1fe16123386924f69",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RulikMonsWarrenChief.java",
   "java_sha256": "6b459a7334c804b6443740e5ae6af9677dd408af4839e70b37957c6d18f07266",

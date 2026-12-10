@@ -4,7 +4,7 @@
   "oracle_id": "815ae30f-f455-4795-96eb-4bcc41d415e8",
   "facts_sha256": "c676668616e61568ab3ed2c09c9805979e6cdbdc06d74a0dd730142f39f55aaf",
   "physical_metadata_sha256": "273122c39593a7bb54ecbb46cd85ef72251a2c050ecde3e0c98dac6d6d3e80a5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KnightOfDusksShadow.java",
   "java_sha256": "5dc2b9d384b9e6decc5e9d10a968a27e4285b50b242f4d204fc3961e1c75f28d",

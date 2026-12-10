@@ -4,7 +4,7 @@
   "oracle_id": "3bd066d3-5b07-4986-9e6c-39d1ae6212ff",
   "facts_sha256": "860db2399776bb206291a0562a7bab942218aed7307d5d5b1a2fb718d42c7bbd",
   "physical_metadata_sha256": "e4593e09f5a77cffbda0842da47b669250eab9f23af556b46decd8a9dd62b26d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PixieIllusionist.java",
   "java_sha256": "e8438cc0b7947de36f62b61d6bb6dfa76a14b3150c18fff3eca3494958ced178",

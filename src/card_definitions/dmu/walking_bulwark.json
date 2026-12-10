@@ -4,7 +4,7 @@
   "oracle_id": "8ad0d89b-beef-40f7-8ce8-65589e3970be",
   "facts_sha256": "61fc852104adb33ec39a44dbb2754b0597cfc841915bba7eaca0b3826d0a9c4a",
   "physical_metadata_sha256": "e3561e60c8d90120d299503702698e8a2385e34ea434db90745c5d0dd3e9a1c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WalkingBulwark.java",
   "java_sha256": "9469a784bbdde18d0bb52d56ac64321c84b4b454de424748b99f18410b60cba7",

@@ -1,0 +1,511 @@
+{
+  "decks": [
+    {
+      "id": "defenders",
+      "name": "Azorius Defenders",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 11
+        },
+        {
+          "name": "Idyllic Beachfront",
+          "oracle_id": "0aea7e5d-40d7-46c7-a8a6-479cb8061e49",
+          "count": 4
+        },
+        {
+          "name": "Shield-Wall Sentinel",
+          "oracle_id": "4976f08c-6f8e-42e4-9584-f04793518ddb",
+          "count": 4
+        },
+        {
+          "name": "Wingmantle Chaplain",
+          "oracle_id": "99e24041-910e-4ae2-a55b-b938d752eeff",
+          "count": 4
+        },
+        {
+          "name": "Coral Colony",
+          "oracle_id": "5e186931-992b-491c-bffc-6877a613d5c3",
+          "count": 4
+        },
+        {
+          "name": "Academy Wall",
+          "oracle_id": "0cd77ee1-408c-4c51-ac87-24f4fc50083d",
+          "count": 4
+        },
+        {
+          "name": "Clockwork Drawbridge",
+          "oracle_id": "e49eb21c-2a0d-4fd0-9f69-1bff6e94f9e7",
+          "count": 4
+        },
+        {
+          "name": "The Phasing of Zhalfir",
+          "oracle_id": "6b92a5f4-a241-48c8-9aec-c8e9d5b01fa5",
+          "count": 4
+        },
+        {
+          "name": "Founding the Third Path",
+          "oracle_id": "0eff910a-712d-4652-8b3b-9eddf63eb891",
+          "count": 4
+        },
+        {
+          "name": "Impulse",
+          "oracle_id": "f6bd2902-7f8b-419e-bbc7-bcab0c1b7e01",
+          "count": 4
+        },
+        {
+          "name": "Essence Scatter",
+          "oracle_id": "46665089-aa3d-44c3-964d-6638dfbb5782",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "enlist",
+      "name": "Boros Enlist",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 11
+        },
+        {
+          "name": "Sacred Peaks",
+          "oracle_id": "fb69bc57-f05a-41c2-9b7b-9a9761ef0cd3",
+          "count": 4
+        },
+        {
+          "name": "Phoenix Chick",
+          "oracle_id": "40bb7b6b-a75d-4b59-ba45-a5801dcd59a1",
+          "count": 4
+        },
+        {
+          "name": "Shield-Wall Sentinel",
+          "oracle_id": "4976f08c-6f8e-42e4-9584-f04793518ddb",
+          "count": 4
+        },
+        {
+          "name": "Guardian of New Benalia",
+          "oracle_id": "33747a34-79cc-446f-8718-b499bd497687",
+          "count": 4
+        },
+        {
+          "name": "Coalition Warbrute",
+          "oracle_id": "84d67d87-2696-4c2f-9f10-29d5832bfbb6",
+          "count": 4
+        },
+        {
+          "name": "Balduvian Berserker",
+          "oracle_id": "3a7b1d1c-1724-4208-943b-650a5d773653",
+          "count": 4
+        },
+        {
+          "name": "Yavimaya Steelcrusher",
+          "oracle_id": "ad181ee7-756f-4002-9009-023ea6172991",
+          "count": 4
+        },
+        {
+          "name": "Keldon Strike Team",
+          "oracle_id": "6465f93d-e6bf-4a7b-86f3-5a2376f8b127",
+          "count": 4
+        },
+        {
+          "name": "Lightning Strike",
+          "oracle_id": "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb",
+          "count": 4
+        },
+        {
+          "name": "Tori D'Avenant, Fury Rider",
+          "oracle_id": "6d51ebd1-ceb9-42c0-8c1e-34dbbbc7bf8a",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "name": "Domain Ramp",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 3
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 2
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 2
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 1
+        },
+        {
+          "name": "Radiant Grove",
+          "oracle_id": "32c91719-f3dd-4cc7-9e32-7d5ccf18f07c",
+          "count": 2
+        },
+        {
+          "name": "Haunted Mire",
+          "oracle_id": "b0b58a03-462c-4964-97c7-42bc777ec23e",
+          "count": 2
+        },
+        {
+          "name": "Wooded Ridgeline",
+          "oracle_id": "c2ca3e20-23ca-4d2a-88a1-5e98ff884abb",
+          "count": 2
+        },
+        {
+          "name": "Tangled Islet",
+          "oracle_id": "4b1f68a2-b606-4c64-bd44-a9714808316d",
+          "count": 2
+        },
+        {
+          "name": "Floriferous Vinewall",
+          "oracle_id": "26685121-ab1f-4366-840b-c5a80508cde6",
+          "count": 4
+        },
+        {
+          "name": "Herd Migration",
+          "oracle_id": "dfdc0eab-309b-4441-a94c-930c6dde4c48",
+          "count": 4
+        },
+        {
+          "name": "Nishoba Brawler",
+          "oracle_id": "c501e577-5137-4dd6-b923-95408b78258a",
+          "count": 4
+        },
+        {
+          "name": "The Weatherseed Treaty",
+          "oracle_id": "7d723a6f-854f-43df-9401-a4eb0c0f639f",
+          "count": 4
+        },
+        {
+          "name": "Slimefoot's Survey",
+          "oracle_id": "8ace9425-fcdd-45b0-abf0-1a7d601de25e",
+          "count": 3
+        },
+        {
+          "name": "Llanowar Greenwidow",
+          "oracle_id": "23391456-5dfd-4402-88fa-3b08f5e23864",
+          "count": 4
+        },
+        {
+          "name": "Gaea's Might",
+          "oracle_id": "73b26f12-78eb-4d01-9dd6-ee643c7a80a8",
+          "count": 4
+        },
+        {
+          "name": "Scout the Wilderness",
+          "oracle_id": "422aca0b-8e8f-4774-9a20-6f7a1cae967e",
+          "count": 4
+        },
+        {
+          "name": "Meria's Outrider",
+          "oracle_id": "6ae9aa10-38f5-4b10-8b44-1164b85acd7f",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "sacrifice",
+      "name": "Orzhov Sacrifice",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 11
+        },
+        {
+          "name": "Caves of Koilos",
+          "oracle_id": "33de01e9-ce5a-42d4-afcb-343cd54a6d80",
+          "count": 4
+        },
+        {
+          "name": "Cult Conscript",
+          "oracle_id": "e5762815-5fc3-4ae7-abee-69f27c5e4e90",
+          "count": 4
+        },
+        {
+          "name": "Elas il-Kor, Sadistic Pilgrim",
+          "oracle_id": "a4d33e21-d3fe-4d5b-903c-b75e859d6f7f",
+          "count": 4
+        },
+        {
+          "name": "Gibbering Barricade",
+          "oracle_id": "c6106021-08ae-49c8-b32c-fdc7397522e7",
+          "count": 4
+        },
+        {
+          "name": "Braids, Arisen Nightmare",
+          "oracle_id": "e0445c80-fa53-4c3e-881e-940e9fce7f57",
+          "count": 4
+        },
+        {
+          "name": "Braids's Frightful Return",
+          "oracle_id": "4567a42a-aa1c-4ca2-b5e2-b09acac3f276",
+          "count": 4
+        },
+        {
+          "name": "Ratadrabik of Urborg",
+          "oracle_id": "b3ab43f2-4f2b-4439-9254-0110ce443fdb",
+          "count": 4
+        },
+        {
+          "name": "Destroy Evil",
+          "oracle_id": "b75e667a-1ceb-445a-acf4-ae1fd2dae9e7",
+          "count": 4
+        },
+        {
+          "name": "Cut Down",
+          "oracle_id": "1b30210d-10e9-4703-8967-032063bb4f26",
+          "count": 4
+        },
+        {
+          "name": "Resolute Reinforcements",
+          "oracle_id": "eaaed253-9b11-47e2-8624-0340ab2207f6",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "legends",
+      "name": "Temur Legends and Powerstones",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 8
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 5
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 5
+        },
+        {
+          "name": "Tangled Islet",
+          "oracle_id": "4b1f68a2-b606-4c64-bd44-a9714808316d",
+          "count": 2
+        },
+        {
+          "name": "Shivan Reef",
+          "oracle_id": "0fe16212-66c3-4e45-a641-7391e9b2e304",
+          "count": 2
+        },
+        {
+          "name": "Karplusan Forest",
+          "oracle_id": "bd912666-f37f-4767-af6f-9e6d0fcccacf",
+          "count": 2
+        },
+        {
+          "name": "Llanowar Loamspeaker",
+          "oracle_id": "08377424-619e-48ae-bc3c-fb199cd77cf9",
+          "count": 4
+        },
+        {
+          "name": "Ivy, Gleeful Spellthief",
+          "oracle_id": "55ad6a6b-1c44-4397-86ae-dd9221892b22",
+          "count": 4
+        },
+        {
+          "name": "Relic of Legends",
+          "oracle_id": "4d9554de-c005-41ab-a941-39328ebff9de",
+          "count": 4
+        },
+        {
+          "name": "Pixie Illusionist",
+          "oracle_id": "3bd066d3-5b07-4986-9e6c-39d1ae6212ff",
+          "count": 4
+        },
+        {
+          "name": "Rulik Mons, Warren Chief",
+          "oracle_id": "741dc9c3-1998-4f4c-9c07-6f34fea2bae4",
+          "count": 4
+        },
+        {
+          "name": "Karn, Living Legacy",
+          "oracle_id": "09ab1278-811f-4b97-bd34-7493d6e081e9",
+          "count": 4
+        },
+        {
+          "name": "Twinferno",
+          "oracle_id": "93989dd7-2d3e-46e2-8e92-8d0479796087",
+          "count": 4
+        },
+        {
+          "name": "Temporal Firestorm",
+          "oracle_id": "a0f25ffa-0e53-4e38-8001-d595fd2c2045",
+          "count": 4
+        },
+        {
+          "name": "Tail Swipe",
+          "oracle_id": "525d98d6-b117-44f4-b19c-3dd26e7c9fd4",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "defenders",
+      "p1": "enlist",
+      "runs": [
+        {
+          "seed": 2026120911,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120911,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120911,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120911,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "domain",
+      "p1": "sacrifice",
+      "runs": [
+        {
+          "seed": 2026120912,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120912,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120912,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120912,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "legends",
+      "p1": "defenders",
+      "runs": [
+        {
+          "seed": 2026120913,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120913,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120913,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120913,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "enlist",
+      "p1": "domain",
+      "runs": [
+        {
+          "seed": 2026120914,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120914,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120914,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120914,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "sacrifice",
+      "p1": "legends",
+      "runs": [
+        {
+          "seed": 2026120915,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120915,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026120915,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026120915,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

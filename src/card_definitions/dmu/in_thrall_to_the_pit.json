@@ -4,7 +4,7 @@
   "oracle_id": "5bf1c26b-12eb-4be7-b9d6-f8ad75a778aa",
   "facts_sha256": "23f6de9e643449894778dd04e4edb8009cf189dc484c1932c28f5d27415c1725",
   "physical_metadata_sha256": "46ca78326b89d3ae1329829777224043a942b042d41cad22de31d6808ad34ef9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InThrallToThePit.java",
   "java_sha256": "732a3ba47637392f39773c2cf6cc1cf85bc9136eed134a6e2ab559c27a1ef3b2",

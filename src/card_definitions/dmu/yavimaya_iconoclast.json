@@ -4,7 +4,7 @@
   "oracle_id": "9900c771-ab81-415e-90a7-123c1bacfa83",
   "facts_sha256": "3e29a3eb8703d2f745548586d195e99a0cdf1d7cb05783089978c9f732189b11",
   "physical_metadata_sha256": "959ef2da23b605c0ef5c3361a2dbdf5bb2649d40a8bc8a6513ed12eff7872b4b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YavimayaIconoclast.java",
   "java_sha256": "fe186a65cecd3ee12e1d1c0a44a9499d230c91eb193f37b54aaec2ff3dad098b",

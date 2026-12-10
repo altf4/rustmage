@@ -4,7 +4,7 @@
   "oracle_id": "250f804f-b5d5-414c-bb25-476d1fe1f85a",
   "facts_sha256": "074bb640c5f7f5cb86f6edc3a375ed031f1692b9abc4e6476255a4e1eafe4fb5",
   "physical_metadata_sha256": "30ba508d94950d6be9f4705a3fb2710c775e2a6b2cb3a3e4df7e763595e59684",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JayasFirenado.java",
   "java_sha256": "6bb9727e98a0ea420496cfd257cd4240bdc792cc9bf256b2ecd7c89c74344ac6",

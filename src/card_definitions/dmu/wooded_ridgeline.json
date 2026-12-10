@@ -4,7 +4,7 @@
   "oracle_id": "c2ca3e20-23ca-4d2a-88a1-5e98ff884abb",
   "facts_sha256": "4a9d3d6ae6b400a7e22676f46d9561a16d2cabb46b166cfa44727a0f6b24ec0f",
   "physical_metadata_sha256": "a38f3e302b8e8ad34ef0aac14ece5d680860d5a6423f1bc6cc015a2240a1adcf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WoodedRidgeline.java",
   "java_sha256": "fb356859904703a735cb4448d983817cbf14282f3093ed24dd7cc86a6db3f446",

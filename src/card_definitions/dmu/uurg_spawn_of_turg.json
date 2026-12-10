@@ -4,7 +4,7 @@
   "oracle_id": "0191a93a-f304-4c20-9af4-7cdea82c07cf",
   "facts_sha256": "d01f61f3ead354accdfb4732f836352a9c5e6c9cf3dfb4e8d0d3c50dda572a21",
   "physical_metadata_sha256": "344f14da8b02df2189de95895dc1f7b37e639223de66ba96a68ffa550283ca3a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UurgSpawnOfTurg.java",
   "java_sha256": "803cd01fef59294fcccc19a7fbbbc18d219b8bb474303097d2bdf1f68ff5854a",

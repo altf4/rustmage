@@ -4,7 +4,7 @@
   "oracle_id": "9b87b4cd-4fb9-4bb3-b4c0-de1fcc6f44a2",
   "facts_sha256": "134fdf50649c24698d289ea0b6f6be8b478ab6200a05ea999a147172dbb29101",
   "physical_metadata_sha256": "c6be414dc15fc4001be473c140403e0aaf70d6c2c1cd1d5796a579858c010457",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoveSongOfNightAndDay.java",
   "java_sha256": "7c30dffa669ffd536c8164d1576d92d7df2fc30992a482dc884a48d4920b5673",

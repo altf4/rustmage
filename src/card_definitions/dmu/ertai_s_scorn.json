@@ -4,7 +4,7 @@
   "oracle_id": "76e6c0e7-593a-4b4a-9eb6-a912f9c3f26f",
   "facts_sha256": "ba07c21ba537a34074722bbe6d7457f3e3dc6c16ee323fdf15f9de8a972217d7",
   "physical_metadata_sha256": "f9b5b5af234b5a830c98e64b94c6d8844adde39c94c3b26119e73522d564567d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ErtaisScorn.java",
   "java_sha256": "1c92f0d017254316ade71cab2356744bf32ee0f58dd7f681e031cc06a397a323",

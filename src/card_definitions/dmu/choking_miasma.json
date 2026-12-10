@@ -4,7 +4,7 @@
   "oracle_id": "158aaeab-1646-4160-9615-bc8747620a03",
   "facts_sha256": "691d1b77c7f9289f5f4adc116b8e75b716a692915c8aaaf60d8d8c435a313b19",
   "physical_metadata_sha256": "18c731628ab198ea0ad25740fcd95f5595a5471c86ba1de2d93a5123fb7441c4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChokingMiasma.java",
   "java_sha256": "91270338823f206ead6d6050de5065dff4bbb5d918cc5ac4d866c7d680e5a647",

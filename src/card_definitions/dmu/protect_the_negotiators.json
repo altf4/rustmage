@@ -4,7 +4,7 @@
   "oracle_id": "7ccd666a-0d56-4fe3-b16b-d035bf2ad420",
   "facts_sha256": "81e925d03ccbf04bf3e3fbeef78117abd9cc3b20af3d54cd0a47a23e785b1ef6",
   "physical_metadata_sha256": "d096b219685a1d2b968f492f1b112659642846e90d1f47e8e8f0bce9dae6f167",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProtectTheNegotiators.java",
   "java_sha256": "08290de8a76f85fef67520fdd58fb5970e0ac1369eb842fc9c512b8889081aaf",

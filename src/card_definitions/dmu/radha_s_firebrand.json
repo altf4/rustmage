@@ -4,7 +4,7 @@
   "oracle_id": "0d6d5509-41e5-4099-98a0-18ae7531df7d",
   "facts_sha256": "9663f36ddff97a093be69be5c389061afe782eb588ac9cd679edd1315c90aa62",
   "physical_metadata_sha256": "e6f28ef99b90f8884b7ee8d6e3950eb96b62d68f76ffb2aa672180c61d471880",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RadhasFirebrand.java",
   "java_sha256": "39e69e092842a5aadc023957daea2be67de4283b97cb2a4735b41388067302b8",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_black_red.rs",
   "scryfall_reference": {
     "scryfall_id": "ae8a90c4-4a79-49e7-9fab-076b35d28adb",
     "set": "dmu",

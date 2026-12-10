@@ -4,7 +4,7 @@
   "oracle_id": "a0f25ffa-0e53-4e38-8001-d595fd2c2045",
   "facts_sha256": "c9c8cfcc1f12c0ad284c8238a3dc1ba269f310c1e16bd3d3df4b5df6c812907c",
   "physical_metadata_sha256": "be41c6832591031cf3a21c5795b93af5050ebd0afd2ddd54511bcaac3adc7a76",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TemporalFirestorm.java",
   "java_sha256": "8f4437b84472a5934027f3fac2ab5b7e07ad15bec98f57b406f1b178e8e9239f",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_black_red.rs",
   "scryfall_reference": {
     "scryfall_id": "9d690340-75f1-4733-bde5-2d60fd02f060",
     "set": "dmu",

@@ -4,7 +4,7 @@
   "oracle_id": "26685121-ab1f-4366-840b-c5a80508cde6",
   "facts_sha256": "346163f57f48d76fc0af8a5d6c27f92ffb9d3ee4ebfa0c3031f8afb732d62dc1",
   "physical_metadata_sha256": "76ff0962a123f42280d6e6e3efde57a92a61486bbc9c6d4970db0d1d81b8693a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FloriferousVinewall.java",
   "java_sha256": "2837d685c86415f85850623d64d94d7a2a2bf05e1bdcd84a024815bad2db9947",

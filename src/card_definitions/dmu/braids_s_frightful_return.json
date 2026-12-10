@@ -4,7 +4,7 @@
   "oracle_id": "4567a42a-aa1c-4ca2-b5e2-b09acac3f276",
   "facts_sha256": "de6b2a82e82414eb9e9e11692e7043670eb2d50d96da33385303d989682f4a7e",
   "physical_metadata_sha256": "0848f5d89efaa8fe730f1c955271dc3c71dc857006b071c7d7eb1f2f2d77fd5f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BraidssFrightfulReturn.java",
   "java_sha256": "a10c4bb0e65d6bfb7a4c70b9f1f25a49ac4986c38983f2af8d26e9302508c214",

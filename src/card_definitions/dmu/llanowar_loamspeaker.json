@@ -4,7 +4,7 @@
   "oracle_id": "08377424-619e-48ae-bc3c-fb199cd77cf9",
   "facts_sha256": "880fc25d1a2605b9badbe5691808bd14e4e1ef1bc697440511161a07208f03a2",
   "physical_metadata_sha256": "405403d381869e1ee435bc9531b66eb69cd582b15e9de02c4ae36ec915de7bf2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LlanowarLoamspeaker.java",
   "java_sha256": "16525a4d1349dfcd2b0c009456c04d1086e20bc0739280660bee88bd02e6166c",

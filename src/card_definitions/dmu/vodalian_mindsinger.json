@@ -4,7 +4,7 @@
   "oracle_id": "3823afcf-6b15-46a9-ba49-3a9a39f8114e",
   "facts_sha256": "cddfe87f8dab3bb57998f30ac3e588e2555860c35b160f100a6734b02ed618b8",
   "physical_metadata_sha256": "373ea237db1ea17b00183e0681d84751dd0a476254e787a19fed798dc3bc8f50",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VodalianMindsinger.java",
   "java_sha256": "1a00598ba2082c03aca83193744f59ed3a87467afcdf17c1487619b153f60c56",

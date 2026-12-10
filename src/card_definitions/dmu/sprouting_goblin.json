@@ -4,7 +4,7 @@
   "oracle_id": "b0871e12-b156-4fa6-b01c-acaae222b3a5",
   "facts_sha256": "55d4074029b111aea137c2aba7d4211854301c027867aca46b06781463031123",
   "physical_metadata_sha256": "44b58c83776bd740cb092b6f01171f44977ee1b249e597fc0d4c2b01054d4ef9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SproutingGoblin.java",
   "java_sha256": "2d53386f1d4a3f0f004c4c135cf38f0f26dd9a11e444a1a8c38e48f811b20502",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_black_red.rs",
   "scryfall_reference": {
     "scryfall_id": "602f5370-d096-4765-b612-16bcec3aafa7",
     "set": "dmu",

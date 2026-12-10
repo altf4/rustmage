@@ -4,7 +4,7 @@
   "oracle_id": "4efcdefc-e49d-4bce-8581-69037bb48c0a",
   "facts_sha256": "4880a915ee390ef0fe86a9b376fbc170da94c43ad54db7e9c08b46e269420b27",
   "physical_metadata_sha256": "7504dbb32b4a02ec4ef06237d0cc4a8b00d4c6d5bac5fb00ef7690c5872f8269",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SolKanarTheTainted.java",
   "java_sha256": "5f5eb885b5256333c23456f808d0ef199e9a68762078fcaa2e05ca245bff128b",

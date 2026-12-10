@@ -4,7 +4,7 @@
   "oracle_id": "5914d4d5-51b8-49c2-9459-bf5579df4990",
   "facts_sha256": "187649b8336fea25f0b5a841891286440c2ed18541d55736219e6645f3a90959",
   "physical_metadata_sha256": "5f4698290e6a6169ea0de1786513af9fbaf3989c9fd59ba1c80f889293649900",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JuniperOrderRootweaver.java",
   "java_sha256": "fe10a8ca5f237ef86880def942cfbffb9726f84a62b26276154551918555b492",

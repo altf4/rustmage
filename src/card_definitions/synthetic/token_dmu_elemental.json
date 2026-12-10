@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "12eee58a76a3d1faeede99db611144a8427cf10859b6b54862d40884becdeea7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/Elemental21TrampleHasteToken.java",
   "java_sha256": "f4911cad92bba5ff031377bf78cefd93b31f935b9775465a6b107139e80374e2",

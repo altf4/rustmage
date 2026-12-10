@@ -4,7 +4,7 @@
   "oracle_id": "ba8883fc-db24-4c3d-ae36-05085089c9cc",
   "facts_sha256": "9bddcbf27cab30daf44c28459658fd832da701446cc031f3ecf5589444b4797f",
   "physical_metadata_sha256": "b91fe1cf2a6269f93b3576b764db52fcf61fd4802b657aa82a659f01952b2112",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElectrostaticInfantry.java",
   "java_sha256": "a26e8d41ebc84d17f7fd15a7d4d20b10b3cfd7a8221dff7b1fc0076139bc2d01",

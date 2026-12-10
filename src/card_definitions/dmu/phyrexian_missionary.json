@@ -4,7 +4,7 @@
   "oracle_id": "be04f54f-59fa-4f0a-b8b5-790d568932b6",
   "facts_sha256": "80e1a86ed7da4411b6deb8d414639832ce60da0d325c9a031d66f867ca3004a2",
   "physical_metadata_sha256": "a0f7b903221f027093f68704d1bb1043091c750e5c0dd0cc81519112f7f932f5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianMissionary.java",
   "java_sha256": "b5cd2d17a06523930a945e88d88ddfdb4138b72352b5a430c6224d836190d5c3",

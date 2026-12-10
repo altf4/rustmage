@@ -4,7 +4,7 @@
   "oracle_id": "e3b67368-1dd6-419b-a95d-7131b1dba23f",
   "facts_sha256": "7183fcb7b382e5a1487b4c853ee53b0ed4bcd0839529942d607c9a4a07ff40ca",
   "physical_metadata_sha256": "43d3e06910e03c89cabd45496c654acbb079922750984a824d708ecd165044e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GeothermalBog.java",
   "java_sha256": "24992fa3c6aaa658b87cc8530df40f23ee29cade616a59c1e782ad78db1b886e",

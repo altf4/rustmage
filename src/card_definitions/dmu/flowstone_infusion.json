@@ -4,7 +4,7 @@
   "oracle_id": "6c75b92a-4fc1-4f26-95be-1b92f462c111",
   "facts_sha256": "cedbf8f781b91523b1346fcd885b10e3f7af5d80bb7325ee2489505bc6bb6a48",
   "physical_metadata_sha256": "87bcec16244e8c88767dee46d82d6248a4cf67adfa2e6baf6acb8700d6b7a0ea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlowstoneInfusion.java",
   "java_sha256": "3f928c5a50fda0e78bf98e5cc2ba1452c98f010e976f08986b3ed3e5f214fb0e",

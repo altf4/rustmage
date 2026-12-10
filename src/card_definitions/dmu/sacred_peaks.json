@@ -4,7 +4,7 @@
   "oracle_id": "fb69bc57-f05a-41c2-9b7b-9a9761ef0cd3",
   "facts_sha256": "1921be1edf3f3ccc98b3474d7f7300d72bf01e22ae4fb3ef8acbdab346bd71dc",
   "physical_metadata_sha256": "7f1c55a6ade3cd5123c2c852c23cb3f297c677dde11e8ba3d96314595d15b36b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SacredPeaks.java",
   "java_sha256": "4f8670a73460b2aa47e05cb66352c4c9ea2b742794b18bb28855c9204a1f7cf9",

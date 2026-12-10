@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "b4847d8040fda32445780551401661eb722290bd68cfdfe96c19b3b013c42518",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/BlackBirdToken.java",
   "java_sha256": "73149c1665b7b0b55bc4cbe509be495399992904db41ea1b4136a7397146abdd",

@@ -4,7 +4,7 @@
   "oracle_id": "41f3acbf-6092-435f-a5af-4d80dd6e1aef",
   "facts_sha256": "5030b340836e92327816d2b7c1c36635bdb71b3d7de8b59636960acbb7c3ca22",
   "physical_metadata_sha256": "438df143471f28b74da2a48b041bdc10dabc6035b0482b7271945b92325d99af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RaffWeatherlightStalwart.java",
   "java_sha256": "1163ff0a23d3a5a8eadf674b44d9084d508fc36947c1786ed27d315a8578eb4d",

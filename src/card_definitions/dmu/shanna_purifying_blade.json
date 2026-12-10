@@ -4,7 +4,7 @@
   "oracle_id": "7677c7ce-1db3-41f5-8f86-e68718ea2d11",
   "facts_sha256": "518731175a28c35cbc3b6da64ffa00d989be334285374e4e22495f7785d7099e",
   "physical_metadata_sha256": "fb41e055c9754038a74df270ee96760d6109bffef82a016052ae54202764cb54",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShannaPurifyingBlade.java",
   "java_sha256": "86902df7784444a252b575d4bfb842e74a33b08a986decedceccc8075da6c1e9",

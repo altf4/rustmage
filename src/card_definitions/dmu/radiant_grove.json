@@ -4,7 +4,7 @@
   "oracle_id": "32c91719-f3dd-4cc7-9e32-7d5ccf18f07c",
   "facts_sha256": "785395cbd3ac404e44194f7de114168655cfa934b0e7eb5a756781c1e47f254d",
   "physical_metadata_sha256": "6830c87727cefa46ecfce5b279a5e4bce7be88da2976af07ad3d818ed3577564",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RadiantGrove.java",
   "java_sha256": "ed18acd109f38a29381c9b8438b244bd43a06bbce272db7f7e017f2dc9b8ac4f",

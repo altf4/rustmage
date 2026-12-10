@@ -4,7 +4,7 @@
   "oracle_id": "12367806-5924-485c-814a-5b67dd79235e",
   "facts_sha256": "de9ebf686b150314dd0594b1b747332174e783798bbca251f86ac0239d01514e",
   "physical_metadata_sha256": "8c49068b72294c1b33c7bb7ea9a55c8a8f94db66b86c26b81adadaeaef5e5aa8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EvolvedSleeper.java",
   "java_sha256": "cc94ed404b64a9510b5d81a811ae104a93fff0268f5dd01add8faf7b8f60a09b",

@@ -4,7 +4,7 @@
   "oracle_id": "0166996d-941f-49fe-bf4f-64b6fd4b69e9",
   "facts_sha256": "fc23e288c0f9df13f0c25a4b6e3d38158f3f6dda349990fff480f41776e191a3",
   "physical_metadata_sha256": "f437c1ec5bcc7f857e78308c9dbd733b8cf05b95b0eb72fe2ac7eb8fcf202e9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RagefireHellkite.java",
   "java_sha256": "8eff7da17df692b20af3df110a79607951af7bd11bf55394e0ebb2c968807046",

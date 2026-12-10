@@ -4,7 +4,7 @@
   "oracle_id": "2d91cf05-fc39-4d76-8c95-62738b57e0a0",
   "facts_sha256": "5888a26fc5ca6f73166d3a4bb3495b10bbd00a73d98fb9fb5af043b3cbf0f8f8",
   "physical_metadata_sha256": "ff1a5fc038299accd723abfc15162e39c2e42fc57c49d6026a6f8884f6a015e2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GriffinProtector.java",
   "java_sha256": "e58fed9a7abd5dea0900645ffd356e6b0bc5e00bcff06662069d0b648f581c06",

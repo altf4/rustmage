@@ -4,7 +4,7 @@
   "oracle_id": "5e186931-992b-491c-bffc-6877a613d5c3",
   "facts_sha256": "c398a534b4ae2e7400a7c352377db29378f7435c26d2baf3c2f9b034ea538764",
   "physical_metadata_sha256": "a0bc70f5602378e70e13186f37e8dd0547384d82900c8a4d3d2c5fc150310919",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CoralColony.java",
   "java_sha256": "9049c71ea7d1a8b77623f99edf37fff9ffc27e729bce606ac71db8cd2d72c9b2",

@@ -4,7 +4,7 @@
   "oracle_id": "2d73a3bd-f052-4f48-9a72-12db03e27249",
   "facts_sha256": "a657b70d60256a07b55c1b177bd68f1223bba7c4a9d0495af11aee49fa51d32c",
   "physical_metadata_sha256": "1421d83665b0eac6f9bd14da61d00c464fe32dc72f8bebd75f428f0ffc35a96d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoulOfWindgrace.java",
   "java_sha256": "11797d3240fa9711efd83f2d95ea3b2946f06a122aa978a86edbfc2d0b1a72d6",

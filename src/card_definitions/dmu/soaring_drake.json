@@ -4,7 +4,7 @@
   "oracle_id": "6bc14f1e-1df8-4e72-b05a-a848faa3b080",
   "facts_sha256": "b610a394da8cdbb493ced491415a46d7d16fd2d7246cfe19301e130665d91a1b",
   "physical_metadata_sha256": "80f09c462733f507487d725bd987894762f00aa921c8dc0ba3c9d8db3824d43a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoaringDrake.java",
   "java_sha256": "0f0cbf82ad709e50812506938be168d3af30b01f896a2eb81cacc204bebc5306",

@@ -4,7 +4,7 @@
   "oracle_id": "52e92296-7af9-4e68-8045-40b6d6b73910",
   "facts_sha256": "9f463d2e64d02d2c7eae1640dbbf2b8b1eca970133c5743f440e24d9bd8d1b5a",
   "physical_metadata_sha256": "a7addef34d8c964c6bc2a139e980e1452c702fd08eb7ce4173035297d7abe63d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RonaSheoldredsFaithful.java",
   "java_sha256": "0bfe74f54d3f4964565c55db73961bac0b471a9a76aef37c2c743471b5938a28",

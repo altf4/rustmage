@@ -4,7 +4,7 @@
   "oracle_id": "81a9da9d-c422-4293-b210-d89222633b4c",
   "facts_sha256": "d0061129a8a91e3dbc30d8dcbf559a40de310da24c2897641523bed5bd8e1c67",
   "physical_metadata_sha256": "ca5cbb90696b7a53414bae0adf41fa88e8823e7033ea788ece3d45bdd0aecd20",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VodaSeaScavenger.java",
   "java_sha256": "abf4c9315526da7c27ef142b7a71aacfd33acd9c9ff1ced236b34959fd2df2de",

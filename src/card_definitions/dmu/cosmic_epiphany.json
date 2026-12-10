@@ -4,7 +4,7 @@
   "oracle_id": "fad32e19-2eda-46b7-8d3c-b95a7dbeabc2",
   "facts_sha256": "0aede6d1aa0eeae9b513fafbf9c75713e2bb6f7e9ecc08db8b80882003c736e2",
   "physical_metadata_sha256": "f1b46033232f1fdae71eb61908e6db359ebdb5ece835ac9a43ae8b1a53bceaff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CosmicEpiphany.java",
   "java_sha256": "bf3f7bf3f5b4c32a7130d8265d76b8b6693007790ca60e4ce767dd45d234a61d",

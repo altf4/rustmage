@@ -4,7 +4,7 @@
   "oracle_id": "1ca8d2cb-58ba-476b-a4f2-1bf273a54cf3",
   "facts_sha256": "008472fa7298d2782e22d7d0c7de232f5d2a0a4a431bb030295a80ed9af99575",
   "physical_metadata_sha256": "2620eeeba5b50d3141de000a0dc40fb04c28f5c33ad30e7cd4d9e7e3afe5c72d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArgivianPhalanx.java",
   "java_sha256": "eb2e0692e1e19388500327cd4ca63c44b4bf3dad22cb400c3fa4372b963f5959",

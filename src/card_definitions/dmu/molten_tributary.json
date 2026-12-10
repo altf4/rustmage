@@ -4,7 +4,7 @@
   "oracle_id": "58c592ed-20fc-481b-909b-2315567e5f20",
   "facts_sha256": "a50eda03cf8817b9d20c022786cac53c946ea499b2499079a860c4a504bd24d3",
   "physical_metadata_sha256": "a0d05d566dd30ee2d833d2011b7979023347c372963b4786f025e84edfc514bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoltenTributary.java",
   "java_sha256": "071ce883aa2011bae3ee6508b916e2460971da160e9b06ef08436f2631d059eb",

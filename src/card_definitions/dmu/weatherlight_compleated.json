@@ -4,7 +4,7 @@
   "oracle_id": "060a7d77-61a8-4964-8fb6-35bd9a999517",
   "facts_sha256": "cc260b540f44bb69b53140e9440fc29da79f48cf308ffcf6d95e6fc35327649a",
   "physical_metadata_sha256": "1597705f3fd56174aab315391ebebc892bc69243cb223ea3841a5ee21042b931",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeatherlightCompleated.java",
   "java_sha256": "4b193b7532412297a7514b768f898c5b20f7eb1cbd64215182cb6d1bff4ce25c",

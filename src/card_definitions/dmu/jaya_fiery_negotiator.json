@@ -4,7 +4,7 @@
   "oracle_id": "2458aa66-5b20-4811-a4a4-8375ad0a6498",
   "facts_sha256": "00d11962cd654799b14c690e58f6739d5c1195f064777b79295f6fbb34de908f",
   "physical_metadata_sha256": "4778940bcbab50ca3b3386bfec4204e7491d7d403f614cd86f5e12176160715e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JayaFieryNegotiator.java",
   "java_sha256": "60d2ace2410fb8f78a8c3ad0e1fc3a26263b4157d2df07624b5d6827e8013541",

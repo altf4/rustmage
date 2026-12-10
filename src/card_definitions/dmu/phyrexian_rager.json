@@ -4,7 +4,7 @@
   "oracle_id": "e409c9be-0c9a-43c3-adb4-8c47afc1d551",
   "facts_sha256": "abaaf4d6c379c749eabab068ffcf3fc0d54d69c45482abbd2594cd006721f303",
   "physical_metadata_sha256": "2e8a250e7f273949a5f86ea143be2cd80125e109d87baa51ff6bbd6ed464e4a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianRager.java",
   "java_sha256": "6b734fec62b096ee452c657a50fd1bec88dfec125f0dd0236d3a7c7266e55a64",

@@ -4,7 +4,7 @@
   "oracle_id": "df587772-516f-4ae8-aefe-e6fc63f8b365",
   "facts_sha256": "b8022978db29d5191968f09b2807fc42b2c7fc0f3bf4646dce5c19830da9e532",
   "physical_metadata_sha256": "61fb4bbce0ce72574c92713507b048ce9a1c40e7ea51428ea6225b7023e0d9ee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SheoldredsRestoration.java",
   "java_sha256": "1c9885c3ee8fbdf40a081b0c279df515567b32aad38599d5cb49571e076b0ecc",

@@ -4,7 +4,7 @@
   "oracle_id": "1402c792-6e2f-4a85-8a0c-8db3c8ce5f1f",
   "facts_sha256": "7f42cad22ddcd22852ff83d760967146ab17e155f9ec571cf7d3c90f2d6c3e69",
   "physical_metadata_sha256": "e31e578261834a2cf0fa1a0f83415cbfc8cf61f633989a50c4d9a21bb6cccfc9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZarOjanenScionOfEfrava.java",
   "java_sha256": "4b84170e97b1bb489de065f99711d859482b867006ab4800f2c4d663bee70ad4",

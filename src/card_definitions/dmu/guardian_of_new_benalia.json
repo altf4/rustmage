@@ -4,7 +4,7 @@
   "oracle_id": "33747a34-79cc-446f-8718-b499bd497687",
   "facts_sha256": "206f31c9171a00f9412a9c50aa316088741f3d5e8961c85adb48fb7a00151d8c",
   "physical_metadata_sha256": "8b11fcca926081ea5d91290dd59164a02d9a2629ae0c461d9b0af4eff2bb368a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GuardianOfNewBenalia.java",
   "java_sha256": "3bc3b75d81e53b28e2de1dc865e10390ec66762e7fa7960cab9e2475a8b7dd45",

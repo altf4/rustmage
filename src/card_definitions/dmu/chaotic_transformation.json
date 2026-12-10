@@ -4,7 +4,7 @@
   "oracle_id": "a754458d-55b5-44c2-98de-8bf26b82c1b1",
   "facts_sha256": "72830985c6a68406893ed9af3c69a907ab889a971867a54be35272fa5a387411",
   "physical_metadata_sha256": "16ff6c8cdf26819095697b93fbdc2a9f3a2f89c5bedce5c66ce119123533a16f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChaoticTransformation.java",
   "java_sha256": "10ea3950b4a4e26c3680b6f89158c24b50c4a45ff0f47968330d6a5f27f882e7",

@@ -4,7 +4,7 @@
   "oracle_id": "84d67d87-2696-4c2f-9f10-29d5832bfbb6",
   "facts_sha256": "3db3b0d73e6b4f471674eb7fd659190b12b69e4157c00615ec26eaf269d4c486",
   "physical_metadata_sha256": "643b3dce6399d0c8ce8a7c9b9decfe4a8af0e065e83cae9fc7ad9b4af77dbbd1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CoalitionWarbrute.java",
   "java_sha256": "ca061bfbcb322c45614f5950fcd571535832cfc9618d76435b95f87998ffe5b8",

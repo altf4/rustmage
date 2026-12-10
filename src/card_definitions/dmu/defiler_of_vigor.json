@@ -4,7 +4,7 @@
   "oracle_id": "0a1dc797-7531-4494-afe6-add6ac3f74c0",
   "facts_sha256": "3a1a343f73b93f11577255db5d2f932b2557e2ed508f9d676d8f94362339a97b",
   "physical_metadata_sha256": "3e2b6da4fa8320693eb6f0e1e559c1f5772b3e5ac2a9c6cd0f555e1f5afda86a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DefilerOfVigor.java",
   "java_sha256": "66b9d6a4eacdce849205093e61a3df18176581c1f30be07468e8114f275d1e4a",

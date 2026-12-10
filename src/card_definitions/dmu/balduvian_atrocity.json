@@ -4,7 +4,7 @@
   "oracle_id": "0dcd13ab-37f9-4d66-8227-1e72d920f297",
   "facts_sha256": "c43c3dab4ee3e69dd10268422152b7b791b428d3baf00d01692fcee0d53c65aa",
   "physical_metadata_sha256": "d472f3a83b41044a5f676fa6c0a15efc579d925e4ff1e162b69e759a4e6508ee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BalduvianAtrocity.java",
   "java_sha256": "c60285971284b003328085c3111865b663c840291b70648b31a1ce446a6f4811",

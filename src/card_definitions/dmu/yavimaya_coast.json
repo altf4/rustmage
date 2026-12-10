@@ -4,7 +4,7 @@
   "oracle_id": "40b36bc6-c185-4bda-99e7-0118953c2c97",
   "facts_sha256": "fdcc39296ebab9ced7378ee81be5d613a23e8fbfffb1071f13719a55130c9ac6",
   "physical_metadata_sha256": "7b4476854f9b5a778e1b9147ed5d2ee7e283d62497fd4e40a4b8cd32fc9d29c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YavimayaCoast.java",
   "java_sha256": "2f6a8aba94246823a6f4a2d1cd1e0ee7420ecc53c20f1371b5eaab713af21933",

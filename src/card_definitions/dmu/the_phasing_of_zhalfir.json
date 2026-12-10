@@ -4,7 +4,7 @@
   "oracle_id": "6b92a5f4-a241-48c8-9aec-c8e9d5b01fa5",
   "facts_sha256": "824a3a13e74245549573dd6b9eb48516f16dddfe7ae482f4e7ebfdf594ecda0b",
   "physical_metadata_sha256": "0ef500f16621080a7af24e61f189b9f96b03af253d4b8443a31e75d7a8e73995",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThePhasingOfZhalfir.java",
   "java_sha256": "3ffe90fa66a328763cb8632585b8e57c412e171bea32c72374422d88a7665f23",

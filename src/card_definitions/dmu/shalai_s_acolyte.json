@@ -4,7 +4,7 @@
   "oracle_id": "53ec394a-5aaa-4d83-82ec-f00e99902c0d",
   "facts_sha256": "5bde60494b8cc21ca2912b446d3b4568239c5dc9bb6a63a44e18c008b66c1eac",
   "physical_metadata_sha256": "4de4da88245db0a9099852f65e63e017b4393cb3fbc8f6b5dd73b7fbe20edecf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShalaisAcolyte.java",
   "java_sha256": "82395cb97b9e84a70d83f4c246b13b8fd0a59834e638afa3cbad24789edd07df",

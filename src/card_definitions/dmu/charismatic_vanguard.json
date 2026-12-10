@@ -4,7 +4,7 @@
   "oracle_id": "f1861fac-e0e5-4b96-b6e4-6b6573bd02d1",
   "facts_sha256": "13e4c5954509f9afafc870d4dd22545fc06725c1b9fe045ec6a9eacafc14899e",
   "physical_metadata_sha256": "bc9b380c50d53e3c3176421e59d4e22d7c0fdb682934fe3d0f1f7fdc2a4bc36b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CharismaticVanguard.java",
   "java_sha256": "371e43eb5413335d6acc5f42bf4e8f426ae471e754dbb584cfe942f14d91393f",

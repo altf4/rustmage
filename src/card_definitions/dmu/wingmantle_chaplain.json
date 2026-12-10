@@ -4,7 +4,7 @@
   "oracle_id": "99e24041-910e-4ae2-a55b-b938d752eeff",
   "facts_sha256": "93944721f37ffec0b234d8fede928297e64cf942c8b7bf8847f3d7dcfb4dd2cd",
   "physical_metadata_sha256": "a71de6cd69c9a6a1b8d11cf5957c2a3e5135ce1b69de5f0e8dfa3f29014d51a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WingmantleChaplain.java",
   "java_sha256": "c7143c0c94208bb3279b8be0cda8e5103bd9ec2272042ed02c3c8ed0e86841cb",

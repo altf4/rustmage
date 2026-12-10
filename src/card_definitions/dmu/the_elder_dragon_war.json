@@ -4,7 +4,7 @@
   "oracle_id": "4945f03b-ff99-4923-b62d-3cdb60275ef1",
   "facts_sha256": "125c2fef1ef485ec0a7ef45a1a21d5677d4bb9c1120d7d51ec4726877890bcb5",
   "physical_metadata_sha256": "c4cc08a90e424ef82cc116472a2e3d698cf73ef6972c54495d78474d4bdee4f6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheElderDragonWar.java",
   "java_sha256": "114d2045c2f74d665a4c754081a0cb04eb6ea7a718ed3778b3a5af67ba796597",

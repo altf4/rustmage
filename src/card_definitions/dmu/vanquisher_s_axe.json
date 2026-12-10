@@ -4,7 +4,7 @@
   "oracle_id": "fbdd3ba9-d799-476b-87bc-a689d8e3cff9",
   "facts_sha256": "31ed52fe2e5c2e3674b0113da9c8d4e50ce729649859b7163526dc65e939c422",
   "physical_metadata_sha256": "f7a7b05a33bf67c55288c2bc0cf0857a067fd762e2253a032a794109029b8897",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VanquishersAxe.java",
   "java_sha256": "ce105633f1332d2926e2a24d11d4065d94b919945d226acd39595bd7106ba942",

@@ -4,7 +4,7 @@
   "oracle_id": "705a1985-ed39-4a4b-812e-a677170b596e",
   "facts_sha256": "e6121fc6f9464e52fb56011534f77bd41f5f943ade82f4f63b3d915b70f34b71",
   "physical_metadata_sha256": "30f26745b590256df07346c8bd2cf294798c4ea8348861e3d5c646734f4d6c58",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonWhelp.java",
   "java_sha256": "5cd6f93cb00ca7e012d57937c31f26f946f04e525096fa4f6a394ee7203ebc55",

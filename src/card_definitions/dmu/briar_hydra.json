@@ -4,7 +4,7 @@
   "oracle_id": "caaedd67-e074-47c4-a956-da88a01f8996",
   "facts_sha256": "9c270a3ddb2f5b46b45e6014e1665fce0bff375e7cd2cd83cf795563f461bfca",
   "physical_metadata_sha256": "dd6408755a781b83ab183e737e189e6b159b88ece8b22645db70411419af19af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BriarHydra.java",
   "java_sha256": "4b5859662f43d90dd1bacb35e9dbb108dd5644c757884140b71d05238f325fb9",

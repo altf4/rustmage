@@ -4,7 +4,7 @@
   "oracle_id": "9c99ce14-5059-47a9-b874-637b39473062",
   "facts_sha256": "8860f1091bbf9100e05c867e6baf53bf570258e7d2234384411336db92a27983",
   "physical_metadata_sha256": "8459085fdc411edf5fa25e5ddd185fb4106d1975cfff72dca1bf4649f907d99b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianVivisector.java",
   "java_sha256": "07424edb2bdba17f77fdd23e150e7ea8b324f768efc3bd4f020b84b21b4d4a2c",

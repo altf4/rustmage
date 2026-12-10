@@ -4,7 +4,7 @@
   "oracle_id": "0c3c3bcc-d485-4a01-92fe-8bf29c0fc926",
   "facts_sha256": "d5965a141303e57e574d131f9f326f55bd4f87580ed4b00b23e450b6abf739ff",
   "physical_metadata_sha256": "42bb79f85252bd28355a9db74f91f89721d4089fa18402c08c54ea3e422c4e8f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/Meteorite.java",
   "java_sha256": "85a1fb2f6b0cd05bb71346b0c6a304dfa9e92a041fddfae6ba276c98957e63cb",

@@ -4,7 +4,7 @@
   "oracle_id": "44036bb5-f300-40bd-9180-6b246315d886",
   "facts_sha256": "16e83e8a29ce3ffd100b84c261d3a04a3dbb3cec0d748e83d9e4622634e54262",
   "physical_metadata_sha256": "fb5a298bff6885d8f6b4b5f7043160ca707fac89d3b531ae2dbf33e4d93eeef9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HaughtyDjinn.java",
   "java_sha256": "b9496fe9ca92b239817c57fb0c482996707ca7b8f7967fe652b6895d98a8ad60",

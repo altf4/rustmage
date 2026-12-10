@@ -4,7 +4,7 @@
   "oracle_id": "f72558f5-ac5c-4efa-b01b-439bc0bbf18d",
   "facts_sha256": "bfb39a0be2b90c0229c09faa22e4c2b6d1eb8843ed68fe50b732215efe65f101",
   "physical_metadata_sha256": "1295a315ef14ec93d76cb62fe7a13653c3d059f13b61363ec5ef9881e3103e3f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NemataPrimevalWarden.java",
   "java_sha256": "313c5f8280a5643637d41f76c559c066e73cf3f3e1c72cf1f6e195314aa5de9a",

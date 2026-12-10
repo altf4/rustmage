@@ -4,7 +4,7 @@
   "oracle_id": "620f3851-493d-496e-880a-4a9dee074e79",
   "facts_sha256": "dbbe0745bcfe5bf656876125d2a0359504628a63ba6cb8705196594153a530e9",
   "physical_metadata_sha256": "43c969ad3c9653c5749217ecaebda411439804d6a1cebe68e7f7dc315bc33d75",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadowProphecy.java",
   "java_sha256": "8f838e7d3795213f9ed5be03e23f902ae095f0de2eca27e934b534db366882ec",

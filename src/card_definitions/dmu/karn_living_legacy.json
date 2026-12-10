@@ -4,7 +4,7 @@
   "oracle_id": "09ab1278-811f-4b97-bd34-7493d6e081e9",
   "facts_sha256": "9da682a0e3b102fb43ccf83cce9eedef86855b937f82273ed29d133a588ed86d",
   "physical_metadata_sha256": "f03e9be5edd1faefe3156deef8133075e27aa386633f281dc8c423fe76bd2f76",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarnLivingLegacy.java",
   "java_sha256": "ef67696e877d38e129eaa4ff6355a2c98bc453b45ef173f810c2f80fd619cd8d",

@@ -4,7 +4,7 @@
   "oracle_id": "b92f2a4c-36dc-40a6-a874-7405fc97fb7a",
   "facts_sha256": "c5acb26702da34955563348ca31f7d27274c30a463bf7728a2f1a9fa2637514a",
   "physical_metadata_sha256": "d9e8425430eab4935b107faa5a0bea9c53fa9403ee3c25bbb5bde88c975ea1b9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MonstrousWarLeech.java",
   "java_sha256": "1b0fe43703c0f9a89ef850a544679114784d085eafb59ddb58f87a03745dd73c",

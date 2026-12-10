@@ -4,7 +4,7 @@
   "oracle_id": "4e4a21a8-9332-4aeb-8519-949feb211294",
   "facts_sha256": "0464ab631f67e4e827cecabc6157ca20b2d90e81adc0c0a3857962802d2bc82d",
   "physical_metadata_sha256": "a8c2e4799bb97ea6fada784bf09045baec93a9617070c868bea94df6b6fd0646",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrostfistStrider.java",
   "java_sha256": "ccf0312bdc2015dca71495ebbc5ac1c71304e908e87b10f5811fa39dc0f2d022",

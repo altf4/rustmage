@@ -4,7 +4,7 @@
   "oracle_id": "022e97af-2a3a-4e13-9b6b-d34fcc8cf168",
   "facts_sha256": "56c4e9a6c2f8376fddf90f4cb1c0a400c30c7367649ff9fe350fc4d7b3693ad8",
   "physical_metadata_sha256": "4f883a69276ef3b6620e77abb16ef16cb3a156fc28757228796cef3755f7b99a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchangelOfWrath.java",
   "java_sha256": "ea4d0fdd53b42d386404a60423ff64f5d13f879d4e957271521defffb49ab9ce",

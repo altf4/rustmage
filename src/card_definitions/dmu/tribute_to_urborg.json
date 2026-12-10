@@ -4,7 +4,7 @@
   "oracle_id": "8355d44d-cf03-4b19-b2dc-0ca3450dbf5c",
   "facts_sha256": "980d12d77ca6539f45093670bf7e25ce305d4abcd302bc4967f8658f31110f10",
   "physical_metadata_sha256": "71ddb6453f9f6bf7c35673373a8cb23ed66f382ef0d248c2b4ff2a8e36fb36d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TributeToUrborg.java",
   "java_sha256": "33081675804caf611c9e20176638fba5818dc5d851fcdfaabe35f786ca5e1c48",

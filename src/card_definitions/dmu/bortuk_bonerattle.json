@@ -4,7 +4,7 @@
   "oracle_id": "d965e8c2-34b1-42eb-9647-59951d9fc06b",
   "facts_sha256": "9c9395e89078ce44b745420683fdb35bb8638d94daa4285bfc28062857bcfc2a",
   "physical_metadata_sha256": "b1596b6fbb92d421ab390dfbaee917cf6853bbe14a6b10bb3a243d0b66207c7f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BortukBonerattle.java",
   "java_sha256": "48a2f5c3482d9ccabe3a621eca549d26162395e446be86ad69ce0e288d670926",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_white_blue.rs",
   "scryfall_reference": {
     "scryfall_id": "9a25855f-abfc-482d-a36b-088b023a7df6",
     "set": "dmu",

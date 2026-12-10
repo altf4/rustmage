@@ -4,7 +4,7 @@
   "oracle_id": "c13955b8-bad3-4f79-ad9f-11e214a1cab2",
   "facts_sha256": "520ea07e4f09df3a1a0a97b76bce451cd90e8c0ae2d81717785be3bd8c589204",
   "physical_metadata_sha256": "315c3a56182d85c6433dde1e5353064be82321a395c21015169171389e92638e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SmashToDust.java",
   "java_sha256": "f907a3ae879b8c0cd0cfde68e5f9470b986a80289ea21292b5bdb85c651564dc",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_black_red.rs",
   "scryfall_reference": {
     "scryfall_id": "747881c7-3788-4dd6-b78d-b2a5ded20e14",
     "set": "dmu",

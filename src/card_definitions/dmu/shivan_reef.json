@@ -4,7 +4,7 @@
   "oracle_id": "0fe16212-66c3-4e45-a641-7391e9b2e304",
   "facts_sha256": "478d7bcaeb0f2aa79fb614c2bfa220f177d5b528028cdff869c33349975518ce",
   "physical_metadata_sha256": "2b3d512f666f8ea462a1e2eb6f1ef28aa641eddb178acae47326ece40962f5d2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShivanReef.java",
   "java_sha256": "dfa58e56b9341b8f3a7bf3979ea8c184e80fa1eaa54b064667e407b59c3c1f63",

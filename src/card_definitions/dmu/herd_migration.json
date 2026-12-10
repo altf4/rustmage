@@ -4,7 +4,7 @@
   "oracle_id": "dfdc0eab-309b-4441-a94c-930c6dde4c48",
   "facts_sha256": "51d18cc2151c80411abaa23dcc28de02d02f72161d5c4565f73e7ad5e9b1f84a",
   "physical_metadata_sha256": "e1ec2a685c689f09a19414536ed837f2a9f2d61d1c0e45177cb3cd2fa1b13722",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HerdMigration.java",
   "java_sha256": "945940cd3c4694912e7de6440e3af31bd2245011c15c90fd58f5ed964261c8a4",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_green.rs",
   "scryfall_reference": {
     "scryfall_id": "b0244a1f-e696-4223-9c14-22c2ca3cb738",
     "set": "dmu",

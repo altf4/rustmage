@@ -4,7 +4,7 @@
   "oracle_id": "3a7b1d1c-1724-4208-943b-650a5d773653",
   "facts_sha256": "c9e52669537e76475fec2e528a11049db4c468e12622217603a9bbf8acc69880",
   "physical_metadata_sha256": "9ecfac20449de4184d49529c46222024f59af1bc85ac20d3f028259a8a470c6c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BalduvianBerserker.java",
   "java_sha256": "ae7cfefb0c9eff86cacd3fdb3096f406898efcea648f1365efd3e26530965664",

@@ -4,7 +4,7 @@
   "oracle_id": "7d540860-ae94-4773-a526-aaffca3eb057",
   "facts_sha256": "4d981849e2dfaf926a85e5368e35ffebfbb7d6ea50900541f1fb5b61178e3f02",
   "physical_metadata_sha256": "59d12f0f3b2269b67e3ff8980b09439fb56543edd2c4f59daf8760e9c8ba179d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AcademyLoremaster.java",
   "java_sha256": "421f8274079e4964d34a9b2acc91ad7f3f7ba70c42f4209aa9ca2e7e8df2689f",

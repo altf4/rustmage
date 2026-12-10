@@ -4,7 +4,7 @@
   "oracle_id": "4fb0ff70-eba1-4485-b68d-444eb512a2a7",
   "facts_sha256": "302cdbbf33b193ac128686ed70656eb9b3f1405316ccd786a2a4b3f36eb3163e",
   "physical_metadata_sha256": "47c87058a1a087b02c0006f067a6136e0821ef5a1e2df06f61225fc12b489709",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FuriousBellow.java",
   "java_sha256": "d23062a522e717cd7d06bf18655b0a3d9804ea154dbf7f0473a29c9b9043a9ab",

@@ -4,7 +4,7 @@
   "oracle_id": "73b26f12-78eb-4d01-9dd6-ee643c7a80a8",
   "facts_sha256": "95b818e3a93f27490d1ec73e5ccfcfaab4318d9cb00dbe9a2282b7d0d9cd1c61",
   "physical_metadata_sha256": "053eae6b224bfdb8c935fc166fa5419873be8a27c207fe84d40aa7f2b84fbd40",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GaeasMight.java",
   "java_sha256": "8f278d52f80b624c1dd4f8c84f1556a73b5872067026477b002806daf4f4f75b",

@@ -4,7 +4,7 @@
   "oracle_id": "46418fe4-065c-4dfa-b796-eee02c14f351",
   "facts_sha256": "35da4f2cf0154416a1cea3701f59f4cc794bf40adfa0870a32e4d1c362383a72",
   "physical_metadata_sha256": "97e4e239efc3cd45901d96701aa0dc71e9efd656aa3399f46bae681e2619228a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CaptainsCall.java",
   "java_sha256": "8c6000819af941148c62fbc3b7a0f4062e07e75e0ddedad601f5cfa05bc4b862",

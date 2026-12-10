@@ -4,7 +4,7 @@
   "oracle_id": "24aaadda-ef1c-44eb-9b01-4847bf454cd5",
   "facts_sha256": "3cb69fb39e098626539744586bdae04dc37303761de5ef709d301bcf62487a55",
   "physical_metadata_sha256": "7c6d4570f83719a3e094035062851841df5bff5ca3ffb7d1065ff665bb4870aa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MeriaScholarOfAntiquity.java",
   "java_sha256": "c7eb8b823e529363a9a23047fa0b362c35ff0348f37bd4dfbe8ab56b54ca7988",

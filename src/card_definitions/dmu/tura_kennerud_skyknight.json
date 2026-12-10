@@ -4,7 +4,7 @@
   "oracle_id": "4cb3a303-9ded-46d5-90e7-1cc1c65a75da",
   "facts_sha256": "b2f0c263cd30afe095ef66719cd0406f391de6d7cae244a4b40171c072f704b5",
   "physical_metadata_sha256": "6e17f1064b1827c7dd5f6eccd79e5ae4cefd393aa5bb87a4088dc4fdd77fd61b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TuraKennerudSkyknight.java",
   "java_sha256": "a7c8873b0b64fb279871266a65e6d557dd6bbdca08fe131b715f143b21855770",

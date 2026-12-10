@@ -4,7 +4,7 @@
   "oracle_id": "6d8e464c-9df1-46b1-88e6-dcc7fe7b7caa",
   "facts_sha256": "54bb1543e3fe54461c689d6a7b2ddfabb3051e5e9a4c402e84a9173bf86619ea",
   "physical_metadata_sha256": "c21d0f7f0866e20e0ed8dd4784ba42f93bbbe16d276ba6aabba21dc8ea157f1a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BogBadger.java",
   "java_sha256": "4e0ea5c4880d467685b97dfc1c1d7c5b58c21ac509feceba94ee4f30c511df62",

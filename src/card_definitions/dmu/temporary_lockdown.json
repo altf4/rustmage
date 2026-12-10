@@ -4,7 +4,7 @@
   "oracle_id": "b21c99b3-b975-4428-9c9a-326ded2fa8dc",
   "facts_sha256": "2affe8a4077380bf9075f937dc8ac1e6517b9cd11fb4577ec8a688cea816a552",
   "physical_metadata_sha256": "3f8b42205b160e49e97e26ea41fcba3716703a37e4de53eb365c2e6fe8eeb9b2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TemporaryLockdown.java",
   "java_sha256": "79d2ca4131e3d07599ebfc2ab57c029d09b457d5ce479bb8bd0492511ab5bd4e",

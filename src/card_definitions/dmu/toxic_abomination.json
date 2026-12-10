@@ -4,7 +4,7 @@
   "oracle_id": "6358ee1c-3577-4196-bae4-29a3c160a66a",
   "facts_sha256": "f2b5d0b7cba1dc57aa13114b243ec10d6d57a175636dd653a8ec47ee8e40231d",
   "physical_metadata_sha256": "aa3052970e42eb5923da5843b9162177c8405507ee790367cea929c2774c7793",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ToxicAbomination.java",
   "java_sha256": "d1442167496818e6e4df87c4b3c3d4fc9a1d1977f07f84eda882d3ac106b87f9",

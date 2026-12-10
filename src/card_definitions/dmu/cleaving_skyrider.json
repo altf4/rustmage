@@ -4,7 +4,7 @@
   "oracle_id": "eb1ab332-5549-4ff4-8afa-b385a236fb9b",
   "facts_sha256": "1cf320bb26be8f87625b4846c12b660fc75e6164d9aa0b434b267793e01beb9b",
   "physical_metadata_sha256": "0b17674d4ec90ce5b42045ba6f557a1b40b37ffb94758ebf63cc2fb77935ec0a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CleavingSkyrider.java",
   "java_sha256": "4856e244bf6f3f0047f8e0f5dad0386bba3c3545e0e21f691b00f3795899d202",

@@ -4,7 +4,7 @@
   "oracle_id": "4d9554de-c005-41ab-a941-39328ebff9de",
   "facts_sha256": "58aad879e14337efd4427af6ea2bd31b787b1bd75f422980bce76781c8601fb2",
   "physical_metadata_sha256": "3b80dec4131681f30ab1e3b6dd99fab0b7ec06b6f31da2c94d4171ec8f9bbafe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RelicOfLegends.java",
   "java_sha256": "c08fa3149c84a6b883b2296479c5689b0a20e8afc05bdb101061c0d41abb4c58",

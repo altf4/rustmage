@@ -4,7 +4,7 @@
   "oracle_id": "f707dfb5-dfa9-471b-ac29-5435c30069cc",
   "facts_sha256": "196f8b6010166544e2e1e974c148b9f4a88ee103a0707844becfcb6aea1da4bd",
   "physical_metadata_sha256": "e18b98cb06b6c3f55e5d5ce5f31ec37605d38244e7206f497d96d3f83e2ad820",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HerosHeirloom.java",
   "java_sha256": "dc9e165e41906d298a14776455b0c824353a59092b35076695921287eed0a66b",

@@ -4,7 +4,7 @@
   "oracle_id": "fec77e0a-433e-4d32-9260-e26a37f6ad23",
   "facts_sha256": "668233155002625e4efc9d0dc4f67a0b598b3bbdee26e37bc4955b37a51879ab",
   "physical_metadata_sha256": "209c38284a06b4978a21361a9c92888a87b4e519a9c6968ba5b9f34473e2623a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TimelessLotus.java",
   "java_sha256": "f5f2bc8acd513b5a584215d7e7d25bdeb5136f83172d9b043b5854a7a421ec3f",

@@ -4,7 +4,7 @@
   "oracle_id": "fb220f46-f8b8-4804-baa4-e7d50b4871f7",
   "facts_sha256": "ad822b3ddce4061ea91a3595ef0f6df76c76e67389296f182d1b938be6360c8c",
   "physical_metadata_sha256": "3b94a95dbb082d5affe2637c0778b5c3fa66cfe80863c3ccf0d8fba5686e70f6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AetherChanneler.java",
   "java_sha256": "cfff82d36c68b946ca54de03faf14ae1d0a90746ab2ad36eb32eaf8fd0c6f545",

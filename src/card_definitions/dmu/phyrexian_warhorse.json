@@ -4,7 +4,7 @@
   "oracle_id": "05075332-6856-4147-a22d-3a5bd1e96b7b",
   "facts_sha256": "8215491cb7a39821050d4c04e6769cbac984d7d4f992028a12dccc7a953ae2dc",
   "physical_metadata_sha256": "41dfe6d117edda1e2931d4711e42325789d2aa49243df809de910c0ba82fa5fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhyrexianWarhorse.java",
   "java_sha256": "8d2c7399ece4131ba5c647ea232dd12103e961129e5ff412e94debe2f0e8fbc3",

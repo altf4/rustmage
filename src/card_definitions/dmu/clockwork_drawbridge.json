@@ -4,7 +4,7 @@
   "oracle_id": "e49eb21c-2a0d-4fd0-9f69-1bff6e94f9e7",
   "facts_sha256": "f7872d0163a2d95458a2d8a11feb39db7ff96884f9db82d286d61f7f3bcf86d3",
   "physical_metadata_sha256": "b94ea7b44f8c783dec8f174ea559da0ea3c2c4e27b7c484a6de8d441cc03474f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClockworkDrawbridge.java",
   "java_sha256": "464d2ed5254db5421fbe972d8cb1d14e3fa85646fb9e31a656f85119ee9608c4",

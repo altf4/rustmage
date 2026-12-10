@@ -4,7 +4,7 @@
   "oracle_id": "e5762815-5fc3-4ae7-abee-69f27c5e4e90",
   "facts_sha256": "a3fee4de3b0d7e4683666e93f68a8d9d56c5dccdf78999f99ec8646522fa0a02",
   "physical_metadata_sha256": "684e0f5a776da320957ffcfc5f4150e62c30fafe69900aadd29af8a20a6ce9bf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CultConscript.java",
   "java_sha256": "c68c6852e2c0615bb8935368fc2e22776d20fd69fd02347246b4b733362b9513",

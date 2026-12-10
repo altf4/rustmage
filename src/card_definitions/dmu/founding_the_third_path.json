@@ -4,7 +4,7 @@
   "oracle_id": "0eff910a-712d-4652-8b3b-9eddf63eb891",
   "facts_sha256": "50f655a4d9620bc288624f897b904680882ed964cb53f8ca067d783a6cc0d07e",
   "physical_metadata_sha256": "6809abbd6a4d0dfdd9d89d7049d553a6c3bb6427139345c589a690a8f942ceae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FoundingTheThirdPath.java",
   "java_sha256": "a12333b63f897a2ce51ead90d08ad8c61b07819b3efa2c825f3d5944d339a5c9",

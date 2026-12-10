@@ -4,7 +4,7 @@
   "oracle_id": "a965898b-9c68-46cb-82a5-a1e11397f68f",
   "facts_sha256": "35661f82937becae5f78f2a5227cf4238e5b5e6b27200dbab9fb5b8e6508c491",
   "physical_metadata_sha256": "b5659f97366d584c38bf503a5ef40d8ec89b3f881475e4189b5fd5831d83359f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GhituAmplifier.java",
   "java_sha256": "5c8688862050aca673993329ef2b67397db6a08b84dd8df377173e1d7178b4e0",

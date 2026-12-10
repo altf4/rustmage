@@ -4,7 +4,7 @@
   "oracle_id": "b75e667a-1ceb-445a-acf4-ae1fd2dae9e7",
   "facts_sha256": "3edff9960ddd82955426a7246baca4bb1f0da11c99bb45be8f1416f6533e9515",
   "physical_metadata_sha256": "2bec5374c8b406b547b9efc574fefa4acc379699b690e0cbed7a207cd02c89e1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DestroyEvil.java",
   "java_sha256": "424d54b3485848ccda76c1ff95eca147b81b75d359c3d607a81e8f6a352090ec",

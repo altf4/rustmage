@@ -4,7 +4,7 @@
   "oracle_id": "3d038f7c-95fa-4b71-8f74-b9b4dd45cde0",
   "facts_sha256": "5850f220a269e22e05e0461618beb61e6cf2807dc1e1c210e910a8a01736490d",
   "physical_metadata_sha256": "6f769f3372e73313f43db88db0d59a4581eff979c588f79b3131753e3757d7a5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ErtaiResurrected.java",
   "java_sha256": "dcc59f4ba90525e7f9ef5ed9d1be3eb4fdc511853df1bb1d065497f424e318b1",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/dominaria-united-release-notes-2022-08-26",
-  "rules_tests": "tests/dmu_cards_red_green.rs",
+  "rules_tests": "tests/dmu_cards_white_blue.rs",
   "scryfall_reference": {
     "scryfall_id": "7f7e780e-fbc5-4dc0-b5c7-efcb8645c7c6",
     "set": "dmu",

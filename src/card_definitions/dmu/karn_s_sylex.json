@@ -4,7 +4,7 @@
   "oracle_id": "c5e817f9-a003-45b5-8e16-1746e6096166",
   "facts_sha256": "abcfa2f3d84940e7e2446631413b74816eb969bb08dbcf44d4199f31f4d74ecb",
   "physical_metadata_sha256": "d129f10df7d197b7f184a9787329ea985a60a9e25b39822a431c0f937ee91af9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarnsSylex.java",
   "java_sha256": "e63adc0d3bbacc4e5aaa0decd894be1e839f1b668d9d577d7396a4dc55c30cca",

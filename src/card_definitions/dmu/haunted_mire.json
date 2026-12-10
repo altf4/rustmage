@@ -4,7 +4,7 @@
   "oracle_id": "b0b58a03-462c-4964-97c7-42bc777ec23e",
   "facts_sha256": "cac5a17813ff90873a55af493c0af4ca3ddb27b76560ebcf37ec2515bfbc16d3",
   "physical_metadata_sha256": "2ff5865458b7f66b7638f0adfb20d5dcd53205ca3be088d19ab68ad40fe55242",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HauntedMire.java",
   "java_sha256": "662da49436db1f86b10df21e58f49d5ce6480f7bf889466022fdb9953b4eee5c",

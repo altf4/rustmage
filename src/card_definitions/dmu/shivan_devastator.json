@@ -4,7 +4,7 @@
   "oracle_id": "b7daa74c-6142-4107-9355-be98af6ccf13",
   "facts_sha256": "715f24c508de0dd9e7e94c6469cf7bd3e5614e40c912726827e4f8180f5db646",
   "physical_metadata_sha256": "243ad32e1ed9ad14ba89712e67803eed27e408ada04dd59d3c351b4844292838",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShivanDevastator.java",
   "java_sha256": "65df1c09264b1964c1e6bec739cee66df922deaedb353f0f3cb8fd9a37d5fc91",

@@ -4,7 +4,7 @@
   "oracle_id": "49f0b317-6b06-482e-ab64-e02713e6c7e8",
   "facts_sha256": "29712b928e7ecd98f402c1fead903a57f023f02345e9d26fe8d2f9e56be47116",
   "physical_metadata_sha256": "a96f218208d88290693b1970e68c1abe3f26ba442c51834d03cd276272780e01",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattlewingMystic.java",
   "java_sha256": "6d30353fabd23e1a1b3a29b90128c3b5ab04fa00170a521f483c0e701b5e8687",

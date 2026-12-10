@@ -4,7 +4,7 @@
   "oracle_id": "422aca0b-8e8f-4774-9a20-6f7a1cae967e",
   "facts_sha256": "8bc8c1d9c1d3bd1b09c8fbe2bb24deffacfdf83c944c84bec06a2d9c2b954d68",
   "physical_metadata_sha256": "2a8e3b3f82014180209b0f5e00f600617f5c1050e62452223764de0a5f8bbcb8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScoutTheWilderness.java",
   "java_sha256": "295fc6fd00ba8a0eebcf401b7b2222e25dd49b295a4dddba898d7b68a12a3efe",

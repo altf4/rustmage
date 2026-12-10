@@ -4,7 +4,7 @@
   "oracle_id": "2b5c62af-af5f-4beb-9688-19604ca46918",
   "facts_sha256": "f70f8b89d233d13bf04de6f865545e9feeae94e89c4042fb8d40109ef5479725",
   "physical_metadata_sha256": "9a2b4c2a49b2c59f8d823dd46ac1118ba80739af78cb7d07894aeeaa30d49855",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheCrueltyOfGix.java",
   "java_sha256": "010fb4fb6af8fe2c4f265204bfe359d2f6c3a406ec980623cfae996a8c5e05ef",

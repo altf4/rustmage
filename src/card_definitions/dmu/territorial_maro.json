@@ -4,7 +4,7 @@
   "oracle_id": "478eeed5-8170-4fb3-8ec2-bcebc0265622",
   "facts_sha256": "44f00f3e0bb9d6187631c5fcc75f5bf8ab92ae683a7c63ccd0fcf3f8325ff727",
   "physical_metadata_sha256": "da3260e53c10cea8d1d050918be5d774a431fd482c1450568c21ca25ed4d3684",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TerritorialMaro.java",
   "java_sha256": "88f8ec9f6e0910239de9a3b2cb41b76bb612b2aa9bf70f81b613404ade08e10d",

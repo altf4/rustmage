@@ -4,7 +4,7 @@
   "oracle_id": "cfc5dc9c-6f26-460b-a624-3681b8584eb3",
   "facts_sha256": "2b71e341647e9fddb966a9161499ff62d608bab59ad9236ac3a745127c779cb1",
   "physical_metadata_sha256": "551ba140d78ce4b5b0bcd563f8ea97df04f30fc0989db187977bdfa4eaedcd18",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZurEternalSchemer.java",
   "java_sha256": "c824a2059c480ca1784f0d63742c69d81222aa567e4b3b2b66bed7d862cc5e36",
