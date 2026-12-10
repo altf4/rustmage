@@ -40,11 +40,16 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
-    pub(super) fn return_targets_with_haste_and_delayed_sacrifice(&mut self, item: &SpellView) {
+    pub(super) fn return_targets_with_haste_and_delayed_sacrifice(
+        &mut self,
+        item: &SpellView,
+        permanent_haste: bool,
+    ) {
         let mut moves = self.target_entry_moves(item, Zone::Graveyard, false);
         if let Some(source) = item.source {
             for movement in &mut moves {
                 movement.keywords_after = Some((source.object, Keywords::HASTE));
+                movement.keywords_after_permanent = permanent_haste;
             }
         }
         self.stage_entries_with_delayed_sacrifice(moves, item);

@@ -11874,8 +11874,10 @@ impl Game {
                 Instruction::ReturnGraveyardWithDelayedSacrifice(filter) => {
                     self.return_graveyard_with_delayed_sacrifice(&item, filter);
                 }
-                Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice => {
-                    self.return_targets_with_haste_and_delayed_sacrifice(&item);
+                Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
+                    permanent_haste,
+                } => {
+                    self.return_targets_with_haste_and_delayed_sacrifice(&item, permanent_haste);
                 }
                 Instruction::ReturnGraveyardEquipmentAttachedToSource => {
                     self.return_equipment_targets_attached_to_source(&item);

@@ -516,6 +516,38 @@ fn atrocity_and_soultender_use_their_exact_graveyard_cards() {
 }
 
 #[test]
+fn atrocitys_haste_survives_cleanup_if_ertai_counters_the_delayed_sacrifice() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let atrocity = put(&mut game, player, "Balduvian Atrocity", Zone::Hand);
+    let ertai = put(&mut game, player, "Ertai Resurrected", Zone::Hand);
+    let bear = put(&mut game, player, "Bear Cub", Zone::Graveyard);
+    cast_kicker(&mut game, atrocity, true, None);
+    pass_pair(&mut game);
+    choose_target(&mut game, Target::Card(bear));
+    settle(&mut game);
+
+    let returned = game.object_ref(bear);
+    end_step(&mut game);
+    let sacrifice = game.state.stack.last().unwrap().id;
+    game.state.players[player.index()].mana = [0, 1, 1, 0, 0, 2];
+    cast(&mut game, ertai, None);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    choose_target(&mut game, Target::Stack(sacrifice));
+    settle(&mut game);
+    game.finish_cleanup();
+    assert_eq!(game.object_ref(bear), returned);
+    assert!(game.on_battlefield(bear));
+    assert!(game.keywords(bear).contains(Keywords::HASTE));
+
+    game.move_object(bear, Zone::Exile);
+    game.move_object(bear, Zone::Battlefield);
+    assert_ne!(game.object_ref(bear), returned);
+    assert!(!game.keywords(bear).contains(Keywords::HASTE));
+}
+
+#[test]
 fn blight_pile_recounts_defenders_and_conscript_needs_an_actual_death() {
     let player = Player::P0;
     let mut game = scenario(player);

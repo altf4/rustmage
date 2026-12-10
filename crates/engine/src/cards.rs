@@ -5857,7 +5857,9 @@ pub enum Instruction {
         own_end_step: bool,
     },
     ReturnGraveyardWithDelayedSacrifice(SearchFilter),
-    ReturnGraveyardTargetsWithHasteAndDelayedSacrifice,
+    ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
+        permanent_haste: bool,
+    },
     ReturnGraveyardEquipmentAttachedToSource,
     AnimatePermanentGroup {
         filters: &'static [BattlefieldFilter],

@@ -13,7 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 0,
             max_mana: 3,
         })),
-        program: &[Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice],
+        program: &[
+            Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
+                permanent_haste: true,
+            },
+        ],
     }],
     extras: &CardExtras {
         kicker_cost: Some(ManaCost {
