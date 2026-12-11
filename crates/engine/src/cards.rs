@@ -1651,6 +1651,8 @@ pub enum SearchFilter {
     BasicLand,
     Land,
     Creature,
+    /// A creature card with precisely this many colors.
+    CreatureColorCount(u8),
     Legendary,
     Artifact,
     Enchantment,
@@ -1693,6 +1695,9 @@ impl SearchFilter {
             Self::BasicLand => kinds() & 2 != 0 && card.is_basic_land(),
             Self::Land => kinds() & 2 != 0,
             Self::Creature => kinds() & 1 != 0,
+            Self::CreatureColorCount(count) => {
+                kinds() & 1 != 0 && card.colors().count_ones() == u32::from(count)
+            }
             Self::Legendary => card.is_legendary(),
             Self::Artifact => kinds() & 16 != 0,
             Self::Enchantment => kinds() & 32 != 0,
@@ -1710,6 +1715,8 @@ pub enum SearchDestination {
     BeheldCreatureType,
     /// Face-up exile linked to this exact source incarnation, without an automatic return.
     LinkedExile,
+    /// Face-up exile without a linked ability or automatic permission.
+    Exile,
     /// Exile the found cards and allow their controller to cast them free this turn.
     ExileFreeThisTurn,
     /// Exile the found cards face down with private look access for the searcher.
@@ -5582,6 +5589,7 @@ pub enum Instruction {
     OpponentMaySacrificeMatchingCardType {
         skip_if_paid: usize,
     },
+    OpponentsSacrificeMatchingPaidCardTypes,
     /// Choose and link an opposing creature, then change other creatures' stats this turn.
     ChooseOpposingCreatureForDeparture {
         other_power: i32,
@@ -5864,6 +5872,8 @@ pub enum Instruction {
     },
     /// Search up to the damage actually dealt to the source in this trigger event.
     SearchDamageReceived(SearchSpec),
+    /// Qualify the creature search by the colors of the single sacrificed cost object plus one.
+    SearchCreatureWithMoreColorsThanSacrificed(SearchSpec),
     /// Choose hidden hand/library search zones, then find up to one card.
     SearchHandAndOrLibrary(SearchFilter),
     /// Choose one or more of your graveyard, hand, and library for one battlefield result.
@@ -5875,6 +5885,8 @@ pub enum Instruction {
     CaptureSearchResult,
     /// May immediately cast one spell from the exact exiled search result.
     CastExiledSearchResultFreeUpTo(u64),
+    /// May immediately cast the exact exiled search result by paying its costs.
+    CastExiledSearchResultPaid,
     /// Permit ordinary plays of the exact face-down search result while it stays exiled.
     GrantFaceDownSearchResultPlay,
     /// Put the exact search result into its owner's hand if still exiled.

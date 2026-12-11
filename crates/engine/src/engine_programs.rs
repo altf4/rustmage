@@ -9912,6 +9912,23 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::OpponentsSacrificeMatchingPaidCardTypes => {
+                    if let Some((kinds, _)) = item
+                        .paid_additional_cost
+                        .as_ref()
+                        .and_then(|paid| paid.sacrificed_characteristics)
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::SacrificeMatchingCardTypes(kinds),
+                            PlayerSet::Opponent,
+                            evidence::cost(0).filter,
+                            1,
+                            None,
+                        )
+                    {
+                        return;
+                    }
+                }
                 Instruction::MaySacrificeAnyNumber(filter)
                 | Instruction::MaySacrificeAnyNumberForPower(filter) => {
                     let resolution = self.state.resolving.as_mut().unwrap();
@@ -11638,6 +11655,7 @@ impl Game {
                 | Instruction::SearchCreaturesUpToChosenX(spec)
                 | Instruction::SearchScaled { spec, .. }
                 | Instruction::SearchDamageReceived(spec)
+                | Instruction::SearchCreatureWithMoreColorsThanSacrificed(spec)
                 | Instruction::SearchTargetController(spec)
                 | Instruction::SearchTargetControllerWithEntryCounters { spec, .. }
                 | Instruction::SearchWithEntryCounters { spec, .. }
@@ -11677,6 +11695,21 @@ impl Game {
                             item.damage_received.as_ref().expect("damage event").amount,
                         )
                         .unwrap_or(u64::MAX);
+                    }
+                    if matches!(
+                        instruction,
+                        Instruction::SearchCreatureWithMoreColorsThanSacrificed(_)
+                    ) {
+                        let Some((_, colors)) = item
+                            .paid_additional_cost
+                            .as_ref()
+                            .and_then(|paid| paid.sacrificed_characteristics)
+                        else {
+                            continue;
+                        };
+                        spec.filter = crate::SearchFilter::CreatureColorCount(
+                            u8::try_from(colors.count_ones() + 1).expect("color count"),
+                        );
                     }
                     if matches!(instruction, Instruction::SearchDifferentNamesChosenX(_)) {
                         spec.maximum = u64::from(item.x.unwrap_or(0));
@@ -11942,6 +11975,17 @@ impl Game {
                 }
                 Instruction::CastExiledSearchResultFreeUpTo(maximum) => {
                     if self.offer_exiled_search_result_free_cast(item.controller, maximum) {
+                        return;
+                    }
+                }
+                Instruction::CastExiledSearchResultPaid => {
+                    if let Some(object) = self.exiled_search_result() {
+                        self.offer_cards_paid_cast(
+                            item.controller,
+                            Zone::Exile,
+                            vec![object],
+                            Some(1),
+                        );
                         return;
                     }
                 }

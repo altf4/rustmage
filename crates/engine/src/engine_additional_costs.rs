@@ -1793,6 +1793,8 @@ impl Game {
                                 | Instruction::IfSacrificedSuspected { .. }
                                 | Instruction::IfSacrificedKlingon { .. }
                                 | Instruction::IfSacrificedLegendary { .. }
+                                | Instruction::OpponentsSacrificeMatchingPaidCardTypes
+                                | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_)
                         )
                     })
                 }) {

@@ -151,6 +151,7 @@ impl Game {
             sacrificed_suspected: false,
             sacrificed_klingon: false,
             sacrificed_legendary: false,
+            sacrificed_characteristics: None,
             discarded_kinds: events
                 .iter()
                 .filter_map(|event| self.discarded_card_kinds(event))

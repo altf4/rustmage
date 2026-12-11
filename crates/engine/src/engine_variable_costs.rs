@@ -25,6 +25,9 @@ pub struct PaidAdditionalCostView {
     pub sacrificed_klingon: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub sacrificed_legendary: bool,
+    /// Effective card types and colors just before a single sacrifice cost was paid.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sacrificed_characteristics: Option<(u16, u8)>,
     /// Union of effective card types of actual discards with defined characteristics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discarded_kinds: Option<u16>,
@@ -213,6 +216,7 @@ impl Game {
                         sacrificed_suspected: false,
                         sacrificed_klingon: false,
                         sacrificed_legendary: false,
+                        sacrificed_characteristics: None,
                         discarded_kinds: None,
                     };
                     self.stage_atomic_zone_cost(plans, checkpoint);
@@ -233,6 +237,7 @@ impl Game {
                         sacrificed_suspected: false,
                         sacrificed_klingon: false,
                         sacrificed_legendary: false,
+                        sacrificed_characteristics: None,
                         discarded_kinds: None,
                     };
                     self.finish_zone_events(&events, &[]);

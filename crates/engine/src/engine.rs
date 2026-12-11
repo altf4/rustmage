@@ -11409,6 +11409,10 @@ impl Game {
             sacrificed_legendary: events
                 .iter()
                 .any(|event| event.sacrificed_by.is_some() && event.before.is_legendary()),
+            sacrificed_characteristics: match events.as_slice() {
+                [event] => Some((event.before.kinds, event.before.colors)),
+                _ => None,
+            },
             sacrificed_klingon: events.iter().any(|event| {
                 event.sacrificed_by.is_some()
                     && event.before.is_creature()
