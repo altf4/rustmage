@@ -537,7 +537,7 @@ impl TargetRule {
 
 /// Exact color cardinality, independent of which colors are present.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub enum ColorCount {
     Exactly(u8),
     OtherThan(u8),
@@ -1137,6 +1137,8 @@ pub struct ChosenModifier {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ManaRestriction {
     SpellManaValueAtLeast(u64),
+    /// Only spells whose selected face has the specified number of colors.
+    SpellColorCount(ColorCount),
     /// Cast a spell of this mana value or a spell with X in its actual mana cost.
     SpellManaValueAtLeastOrX(u64),
     /// A creature spell with this mana value or X in its selected face's mana cost.
@@ -3305,6 +3307,8 @@ pub enum Instruction {
     /// Allow paid plays of the remembered exiles through cleanup, with a free
     /// alternative for spell faces of the given subtype.
     GrantExiledResultPlayWithFreeSubtype(&'static str),
+    /// Only cast matching spell faces of the exact remembered exiles this turn.
+    GrantExiledResultSpellColorCount(ColorCount),
     /// Allow ordinary plays of the preceding exact exile results through cleanup.
     GrantExiledResultFlexiblePlay,
     /// Allow casting the preceding exact exile results until the end of your next turn.

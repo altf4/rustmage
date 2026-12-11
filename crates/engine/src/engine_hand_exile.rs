@@ -60,6 +60,23 @@ impl Game {
         }
     }
 
+    pub(super) fn grant_remembered_exile_spell_color_count(
+        &mut self,
+        player: Player,
+        count: crate::cards::ColorCount,
+    ) {
+        let objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        let expiry = ExilePlayExpiry::Turn(self.state.turn);
+        for object in objects {
+            if let Some(permission) =
+                self.grant_exile_play_permission_with_expiry(player, object, None, expiry)
+            {
+                permission.cast_only = true;
+                permission.spell_color_count = Some(count);
+            }
+        }
+    }
+
     pub(super) fn discarded_play_object(&self, item: &SpellView) -> Option<ObjectRef> {
         let reference = item.reflexive_subject.as_ref()?.object;
         let object = self.state.objects.get(reference.card as usize)?;

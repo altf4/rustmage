@@ -36,6 +36,9 @@ pub struct ExilePlayPermission {
     pub waterbend: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub requires_subtype: Option<&'static str>,
+    /// Restrict only this permission by the colors of the selected spell face.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_color_count: Option<crate::cards::ColorCount>,
     /// A distinct play permission: charge this generic fee for spells, or
     /// put a land played via this permission onto the battlefield tapped.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -146,12 +149,55 @@ impl Game {
                 && !p.without_paying_mana_cost
                 && !p.airbend
                 && !p.waterbend
+                && p.spell_color_count.is_none()
                 && p.player == player
                 && p.object == object
                 && p.expiry.active(self.state.turn)
                 && self.exile_permission_guard(p)
         })
     }
+    /// A filtered permission grants only the selected face even when the
+    /// physical card has other faces with different colors.
+    pub(super) fn can_cast_exiled_face(
+        &self,
+        player: Player,
+        card: CardId,
+        face: CastFace,
+        definition: Card,
+    ) -> bool {
+        let ordinary = if face == CastFace::Normal {
+            self.can_play_exiled(player, card)
+        } else {
+            self.can_cast_exiled_card(player, card)
+        };
+        ordinary
+            || (!definition.is_land()
+                && self.has_color_filtered_exile_permission(player, card, Some(definition)))
+    }
+
+    pub(super) fn has_color_filtered_exile_permission(
+        &self,
+        player: Player,
+        card: CardId,
+        definition: Option<Card>,
+    ) -> bool {
+        let object = self.object_ref(card);
+        let permissions = &self.state.exile_permissions;
+        let start = permissions.partition_point(|row| row.object.card < card);
+        permissions[start..]
+            .iter()
+            .take_while(|row| row.object.card == card)
+            .any(|permission| {
+                permission.player == player
+                    && permission.object == object
+                    && permission.expiry.active(self.state.turn)
+                    && permission.spell_color_count.is_some_and(|count| {
+                        definition.is_none_or(|definition| count.matches(definition.colors()))
+                    })
+                    && self.exile_permission_guard(permission)
+            })
+    }
+
     pub(super) fn can_play_exiled_land(&self, player: Player, card: CardId) -> bool {
         self.can_play_exiled_land_independently(player, card)
             || self.linked_exile_play(player, card).is_some()
@@ -604,6 +650,7 @@ impl Game {
                 airbend: false,
                 waterbend: false,
                 requires_subtype: None,
+                spell_color_count: None,
                 play_surcharge: None,
             },
         );
@@ -1433,6 +1480,7 @@ impl Game {
                 airbend: false,
                 waterbend: false,
                 requires_subtype: None,
+                spell_color_count: None,
                 play_surcharge: None,
             },
         );
@@ -1617,6 +1665,7 @@ impl Game {
                     airbend: false,
                     waterbend: false,
                     requires_subtype: Some(subtype),
+                    spell_color_count: None,
                     play_surcharge: None,
                 },
             );
@@ -1849,6 +1898,7 @@ impl Game {
                 airbend: true,
                 waterbend: false,
                 requires_subtype: None,
+                spell_color_count: None,
                 play_surcharge: None,
             },
         );

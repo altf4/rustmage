@@ -140,7 +140,12 @@ impl Game {
         let allowed = match o.zone {
             Zone::Hand => o.owner == actor && o.is_card(),
             Zone::Graveyard => self.has_graveyard_cast_face(actor, id, CastFace::Back),
-            Zone::Exile => self.can_play_exiled(actor, id),
+            Zone::Exile => {
+                self.can_play_exiled(actor, id)
+                    || o.card.back_face().is_some_and(|definition| {
+                        self.can_cast_exiled_face(actor, id, CastFace::Back, definition)
+                    })
+            }
             Zone::Library => o
                 .card
                 .back_face()

@@ -369,7 +369,10 @@ impl Game {
         let object = &self.state.objects[card as usize];
         match object.zone {
             Zone::Hand => object.owner == actor,
-            Zone::Exile => self.can_play_exiled(actor, card),
+            Zone::Exile => {
+                self.can_play_exiled(actor, card)
+                    || self.can_cast_exiled_face(actor, card, face, definition)
+            }
             Zone::Graveyard => self.has_graveyard_cast_face(actor, card, face),
             Zone::Library => self.can_cast_library_face(actor, card, definition),
             _ => false,

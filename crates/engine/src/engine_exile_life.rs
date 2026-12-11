@@ -114,6 +114,7 @@ impl Game {
                         airbend: false,
                         waterbend: false,
                         requires_subtype: None,
+                        spell_color_count: None,
                         play_surcharge: None,
                     },
                 );

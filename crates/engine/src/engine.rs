@@ -7097,6 +7097,7 @@ impl Game {
                         Zone::Exile => {
                             plotted = sorcery && self.has_plotted_permission(actor, card);
                             self.can_play_exiled(actor, card)
+                                || self.has_color_filtered_exile_permission(actor, card, None)
                                 || self.has_exile_life_permission(actor, card)
                                 || self.has_exile_free_permission(actor, card)
                                 || self.has_airbend_permission(actor, card)
@@ -7533,7 +7534,7 @@ impl Game {
                         continue;
                     }
                     let exile = obj.zone == Zone::Exile
-                        && (self.can_play_exiled(actor, card)
+                        && (self.can_cast_exiled_face(actor, card, CastFace::Normal, obj.card)
                             || (obj.card.is_land() && self.can_play_exiled_land(actor, card)));
                     let library = self.can_cast_library_top(actor, card)
                         || (obj.zone == Zone::Library && self.can_play_static_land(actor, card));

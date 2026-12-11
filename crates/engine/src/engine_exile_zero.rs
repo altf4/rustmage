@@ -120,12 +120,11 @@ impl Game {
         if providers.is_empty() {
             return false;
         }
-        CastFace::choices(self.state.objects[card as usize].card).any(|face| {
-            let permitted = if face == CastFace::Normal {
-                self.can_play_exiled(player, card)
-            } else {
-                self.can_cast_exiled_card(player, card)
-            };
+        let physical = self.state.objects[card as usize].card;
+        CastFace::choices(physical).any(|face| {
+            let permitted = face.definition(physical).is_some_and(|definition| {
+                self.can_cast_exiled_face(player, card, face, definition)
+            });
             permitted
                 && self.visit_exile_zero_face(
                     player,

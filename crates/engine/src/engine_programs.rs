@@ -8390,6 +8390,9 @@ impl Game {
                 Instruction::GrantExiledResultPlayWithFreeSubtype(subtype) => {
                     self.grant_exiled_result_play(item.controller, false, Some(subtype));
                 }
+                Instruction::GrantExiledResultSpellColorCount(count) => {
+                    self.grant_remembered_exile_spell_color_count(item.controller, count);
+                }
                 Instruction::GrantExiledResultFlexiblePlay
                 | Instruction::GrantExiledResultFlexibleCast => {
                     self.grant_exiled_result_flexible_play(

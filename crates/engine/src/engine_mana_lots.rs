@@ -9,8 +9,8 @@ pub(super) fn is_zero(amount: &u64) -> bool {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 const CREATURE_KIND: u16 = 1;
 use crate::cards::{
-    ChoiceColor, CreatureType, ManaQuality, ManaRestriction, ManaRetention, ManaSpellBonus,
-    StaticAbilityFragment,
+    ChoiceColor, ColorCount, CreatureType, ManaQuality, ManaRestriction, ManaRetention,
+    ManaSpellBonus, StaticAbilityFragment,
 };
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -51,6 +51,7 @@ pub enum ManaRestrictionView {
     AbilityActivation,
     TurnFaceUp,
     FaceDownSpellOrTurnCreatureFaceUp,
+    SpellColorCount(ColorCount),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -205,6 +206,9 @@ impl Quality {
     ) -> Self {
         Self {
             restriction: match quality.restriction {
+                ManaRestriction::SpellColorCount(count) => {
+                    ManaRestrictionView::SpellColorCount(count)
+                }
                 ManaRestriction::SpellManaValueAtLeast(minimum) => {
                     ManaRestrictionView::SpellManaValueAtLeast(minimum)
                 }
@@ -336,6 +340,9 @@ impl Quality {
     }
     pub(super) fn eligible(self, purpose: Purpose) -> bool {
         match self.restriction {
+            ManaRestrictionView::SpellColorCount(count) => {
+                matches!(purpose, Purpose::Spell(facts) if count.matches(facts.card.colors()))
+            }
             ManaRestrictionView::SpellManaValueAtLeast(minimum) => {
                 matches!(purpose, Purpose::Spell(source) if source.mana_value >= minimum)
             }
