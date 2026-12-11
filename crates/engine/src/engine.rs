@@ -1210,6 +1210,13 @@ define_actions! {
         flash_surcharge: bool,
         origin: PaidCastOrigin,
     },
+    AnnounceCastWithTreasureAlternative {
+        object: ObjectRef,
+        face: CastFace,
+        cost: ManaCost,
+        flash_surcharge: bool,
+        origin: PaidCastOrigin,
+    },
     AnnounceCastWithEvidenceAlternative {
         object: ObjectRef,
         provider: ObjectRef,
@@ -1920,6 +1927,9 @@ impl CastFace {
 pub struct CastInfo {
     /// Captured permission to spend mana of any type on this particular spell.
     pub spend_any_mana: bool,
+    /// The chosen alternative requires every mana unit to come from a Treasure.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub treasure_mana_only: bool,
     /// Exact spell replacement: only a stack-to-graveyard move becomes exile.
     pub exile_on_graveyard: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -9053,6 +9063,20 @@ impl Game {
                     provider,
                     threshold,
                 },
+                flash_surcharge,
+                origin,
+            ),
+            Action::AnnounceCastWithTreasureAlternative {
+                object,
+                face,
+                cost,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                object.card,
+                face,
+                PaidCastAlternative::Treasure(cost),
                 flash_surcharge,
                 origin,
             ),

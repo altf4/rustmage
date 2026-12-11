@@ -797,6 +797,7 @@ impl Game {
             cast.exile_on_graveyard = false;
             cast.bottom_on_graveyard = false;
             cast.spend_any_mana = false;
+            cast.treasure_mana_only = false;
         }
         copy.copy_event = None;
         copy.mana_copy_sources = None;

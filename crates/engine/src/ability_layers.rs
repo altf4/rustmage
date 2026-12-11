@@ -105,6 +105,8 @@ pub enum StaticAbilityFragment {
     ExileCastForZeroOncePerTurn,
     /// Optional fixed mana base for spells the controller can already cast.
     SpellAlternativeManaCost(ManaCost),
+    /// This spell may be cast for this cost using only mana produced by Treasures.
+    SelfTreasureManaAlternative(ManaCost),
     /// You may collect evidence for the specified amount instead of paying a spell's mana cost.
     SpellAlternativeEvidenceCost(u64),
     /// During your main phase, owned instant and sorcery cards in your graveyard

@@ -8,6 +8,7 @@ pub(super) struct OriginAlternative {
     pub granted_warp: Option<ManaCost>,
     pub exile_play_surcharge: u32,
     pub mana_base: Option<ManaCost>,
+    pub treasure_mana_only: bool,
     pub evidence_threshold: Option<u64>,
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
@@ -857,6 +858,7 @@ impl Game {
             granted_warp,
             exile_play_surcharge,
             mana_base,
+            treasure_mana_only,
             evidence_threshold,
             linked_exile_paid,
             paid_graveyard,
@@ -1014,6 +1016,7 @@ impl Game {
             self.set_cast_face(&mut item, face);
         }
         item.cast.as_mut().unwrap().method = method;
+        item.cast.as_mut().unwrap().treasure_mana_only = treasure_mana_only;
         if method == CastMethod::Sneak {
             Self::configure_sneak(&mut item);
         }

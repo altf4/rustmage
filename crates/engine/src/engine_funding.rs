@@ -2908,6 +2908,7 @@ impl<'g> FundingState<'g> {
                             cast_from_hand: false,
                             cast_from_exile: false,
                             spend_any_mana: false,
+                            treasure_mana_only: false,
                             linked_mana_source: None,
                             activation_object: Some(self.reference(entry.id)),
                             activation_slot: borrowed.map(|row| row.slot),

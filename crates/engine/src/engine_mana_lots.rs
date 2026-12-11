@@ -339,6 +339,9 @@ impl Quality {
             && identity(self.copy_source) == identity(other.copy_source)
     }
     pub(super) fn eligible(self, purpose: Purpose) -> bool {
+        if purpose.treasure_only() && !self.treasure_source {
+            return false;
+        }
         match self.restriction {
             ManaRestrictionView::SpellColorCount(count) => {
                 matches!(purpose, Purpose::Spell(facts) if count.matches(facts.card.colors()))
@@ -481,6 +484,10 @@ pub(super) enum Purpose {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Purpose {
+    pub(super) fn treasure_only(self) -> bool {
+        matches!(self, Self::Spell(source) if source.treasure_mana_only)
+    }
+
     pub(super) fn face_up<W: ability_world::CharacteristicWorld + ?Sized>(
         world: &W,
         object: ObjectRef,
@@ -527,6 +534,7 @@ pub(super) struct Source {
     pub cast_from_hand: bool,
     pub cast_from_exile: bool,
     pub spend_any_mana: bool,
+    pub treasure_mana_only: bool,
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
     /// The live rules object for an activation's spending permissions.
     pub activation_object: Option<ObjectRef>,
@@ -560,6 +568,7 @@ impl Source {
             cast_from_hand: false,
             cast_from_exile: false,
             spend_any_mana: false,
+            treasure_mana_only: false,
             linked_mana_source: None,
             activation_object: Some(world.reference(id)),
             activation_slot: None,
@@ -582,6 +591,7 @@ impl Source {
             cast_from_hand: false,
             cast_from_exile: false,
             spend_any_mana: false,
+            treasure_mana_only: false,
             linked_mana_source: None,
             activation_object: None,
             activation_slot: None,
@@ -604,6 +614,7 @@ impl From<DamageFacts> for Source {
             cast_from_hand: false,
             cast_from_exile: false,
             spend_any_mana: false,
+            treasure_mana_only: false,
             linked_mana_source: None,
             activation_object: None,
             activation_slot: None,
@@ -951,6 +962,15 @@ pub(super) fn add_lot(lots: &mut Vec<Lot>, quality: Quality, amounts: [u128; 6])
 /// unit is the residual of the total pool after subtracting all explicit lots.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn available(pool: [u128; 6], lots: &[Lot], purpose: Purpose) -> [u128; 6] {
+    if purpose.treasure_only() {
+        let mut result = [0; 6];
+        for lot in lots.iter().filter(|lot| lot.quality.eligible(purpose)) {
+            for (amount, available) in result.iter_mut().zip(lot.amounts) {
+                *amount += available;
+            }
+        }
+        return result;
+    }
     let mut result = pool;
     for lot in lots {
         if !lot.quality.eligible(purpose) {
@@ -994,6 +1014,14 @@ pub(super) fn ordinary(pool: [u128; 6], lots: &[Lot]) -> [u128; 6] {
         }
     }
     result
+}
+
+fn payable_ordinary(pool: [u128; 6], lots: &[Lot], purpose: Purpose) -> [u128; 6] {
+    if purpose.treasure_only() {
+        [0; 6]
+    } else {
+        ordinary(pool, lots)
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1048,7 +1076,11 @@ impl Game {
     pub(super) fn available_mana(&self, actor: Player, purpose: Purpose) -> Mana {
         let pool = self.state.players[actor.index()].mana;
         if self.state.mana_lots.is_none() {
-            return pool;
+            return if purpose.treasure_only() {
+                [0; 6]
+            } else {
+                pool
+            };
         }
         let purpose = purpose.with_live_characteristics(self, actor);
         available(pool.map(u128::from), self.mana_lots(actor), purpose)
@@ -1711,6 +1743,7 @@ impl Game {
             });
             source.cast_from_exile = item.cast.is_some_and(|c| c.origin == Zone::Exile);
             source.spend_any_mana = item.cast.is_some_and(|c| c.spend_any_mana);
+            source.treasure_mana_only = item.cast.is_some_and(|c| c.treasure_mana_only);
             source.linked_mana_source =
                 self.threshold_linked_source(item.source.expect("object-backed packet").id);
             Purpose::Spell(source)
@@ -1755,6 +1788,7 @@ impl Game {
         }) {
             source.mana_value = a.item.mana_value();
             source.kicked = a.item.cast.is_some_and(|cast| cast.kicker_count() != 0);
+            source.treasure_mana_only = a.item.cast.is_some_and(|cast| cast.treasure_mana_only);
             source.subtypes = a
                 .item
                 .source
@@ -1830,6 +1864,7 @@ impl Game {
             return SpendOutcome::default();
         }
         if self.mana_lots(actor).is_empty() {
+            assert!(!purpose.treasure_only(), "validated Treasure payment");
             self.spend_ordinary_mana(actor, payment);
             if matches!(purpose, Purpose::Spell(_)) {
                 self.record_expend(actor, payment);
@@ -1839,7 +1874,7 @@ impl Game {
         let pool = self.state.players[actor.index()].mana.map(u128::from);
         let purpose = purpose.with_live_characteristics(self, actor);
         let lots = self.state.mana_lots.as_ref().unwrap().pools[actor.index()].clone();
-        let ordinary = ordinary(pool, &lots);
+        let ordinary = payable_ordinary(pool, &lots, purpose);
         let available = available(pool, &lots, purpose);
         assert!(
             payment
@@ -1857,7 +1892,7 @@ impl Game {
             let (groups, group_by_lot) = self.spending_lots(&lots, distinguish_creature_mana);
             let mut fungible = ordinary;
             for (lot, group) in lots.iter().zip(&group_by_lot) {
-                if group.is_none() {
+                if group.is_none() && lot.quality.eligible(purpose) {
                     for (amount, available) in fungible.iter_mut().zip(lot.amounts) {
                         *amount += available;
                     }
@@ -2138,7 +2173,9 @@ pub(super) fn visit_allocations(
     mut emit: impl FnMut(Vec<[u64; 6]>),
 ) {
     if lots.is_empty() {
-        emit(Vec::new());
+        if !purpose.treasure_only() || payment == [0; 6] {
+            emit(Vec::new());
+        }
         return;
     }
     if available(pool, lots, purpose)
@@ -2182,7 +2219,7 @@ pub(super) fn visit_allocations(
     let (groups, group_by_lot) =
         group_lots(lots, game.distinguishes_creature_mana(lots), |_| false);
     let grouped: Vec<_> = groups.into_iter().map(|group| group.lot).collect();
-    let unattributed = ordinary(pool, lots);
+    let unattributed = payable_ordinary(pool, lots, purpose);
     let mut lift = |grouped_spend: Vec<[u64; 6]>| {
         let mut remaining = payment.map(u128::from);
         let spent = grouped_spend
@@ -2207,7 +2244,7 @@ pub(super) fn visit_allocations(
     };
     walk(
         &grouped,
-        ordinary(pool, &grouped),
+        payable_ordinary(pool, &grouped, purpose),
         purpose,
         &mut payment.map(u128::from),
         &mut vec![[0; 6]; grouped.len()],

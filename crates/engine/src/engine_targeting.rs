@@ -3788,6 +3788,7 @@ impl Game {
                 face: CastFace::Normal,
                 payment,
                 treasure_mana_spent: false,
+                treasure_mana_only: false,
                 controlled_subtype_at_cast: false,
                 origin,
                 stash_origin: self.foreign_stash(actor, card),

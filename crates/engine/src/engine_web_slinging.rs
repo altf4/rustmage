@@ -82,6 +82,7 @@ pub type WebSlingingOrigin = PaidCastOrigin;
 pub(super) enum PaidCastAlternative {
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
+    Treasure(ManaCost),
     Source { provider: ObjectRef, cost: ManaCost },
     Evidence { provider: ObjectRef, threshold: u64 },
 }
@@ -90,7 +91,10 @@ pub(super) enum PaidCastAlternative {
 impl PaidCastAlternative {
     fn mana_base(self) -> ManaCost {
         match self {
-            Self::WebSlinging(cost) | Self::BeamMeUp(cost) | Self::Source { cost, .. } => cost,
+            Self::WebSlinging(cost)
+            | Self::BeamMeUp(cost)
+            | Self::Treasure(cost)
+            | Self::Source { cost, .. } => cost,
             Self::Evidence { .. } => ManaCost::ZERO,
         }
     }
@@ -104,6 +108,8 @@ impl PaidCastAlternative {
 
     pub(super) fn configure_announcement(self, announcement: &mut Announcement) {
         announcement.origin_alternative_cost = Some(self.mana_base());
+        announcement.item.cast.as_mut().unwrap().treasure_mana_only =
+            matches!(self, Self::Treasure(_));
         if let Some(threshold) = self.evidence_threshold() {
             announcement.add_origin_evidence_cost(threshold);
         }
@@ -116,7 +122,7 @@ impl PaidCastAlternative {
                 PaidCastOrigin::BeamMeUpGranted(provider) => CastMethod::BeamMeUpGranted(provider),
                 _ => CastMethod::BeamMeUp,
             },
-            Self::Source { .. } | Self::Evidence { .. } => match origin {
+            Self::Source { .. } | Self::Evidence { .. } | Self::Treasure(_) => match origin {
                 PaidCastOrigin::LinkedExileCounters { .. } => CastMethod::LinkedExileCounterCost,
                 PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
                 PaidCastOrigin::GraveyardCounters => CastMethod::GraveyardCounterCost,
@@ -474,7 +480,20 @@ impl Game {
         } else {
             Vec::new()
         };
-        if beam.is_none() && !granted_beam && web.is_empty() && cast_alternatives.is_empty() {
+        let treasure = definition
+            .static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::SelfTreasureManaAlternative(cost) => Some(cost),
+                _ => None,
+            });
+        if beam.is_none()
+            && !granted_beam
+            && web.is_empty()
+            && treasure.is_none()
+            && cast_alternatives.is_empty()
+        {
             return false;
         }
         let Some(terms) = self.paid_cast_terms(actor, card, face, origin) else {
@@ -496,6 +515,7 @@ impl Game {
         } else {
             web.into_iter()
                 .map(PaidCastAlternative::WebSlinging)
+                .chain(treasure.map(PaidCastAlternative::Treasure))
                 .chain(cast_alternatives.iter().copied())
                 .collect()
         };
@@ -522,6 +542,7 @@ impl Game {
                     false,
                     cast_permissions::OriginAlternative {
                         mana_base: Some(cost),
+                        treasure_mana_only: matches!(choice, PaidCastAlternative::Treasure(_)),
                         evidence_threshold: choice.evidence_threshold(),
                         exact_paid_resolution_offer: terms.alternative.exact_paid_resolution_offer
                             && method != CastMethod::WebSlinging,
@@ -566,6 +587,15 @@ impl Game {
                         flash_surcharge,
                         origin,
                     },
+                    PaidCastAlternative::Treasure(_) => {
+                        Action::AnnounceCastWithTreasureAlternative {
+                            object: self.object_ref(card),
+                            face,
+                            cost,
+                            flash_surcharge,
+                            origin,
+                        }
+                    }
                 }) {
                     return true;
                 }
