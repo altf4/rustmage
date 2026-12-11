@@ -1,0 +1,252 @@
+use crate::support::*;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::*;
+use rustmage_core::engine::*;
+
+const MANA: ManaCost = ManaCost {
+    colored: [0, 0, 1, 0, 0, 0],
+    generic: 0,
+};
+const BLITZ_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[
+        StaticAbilityFragment::SourceConditionalKeywords {
+            condition: StatValue::SourceBlitzed,
+            keywords: Keywords::HASTE,
+        },
+        StaticAbilityFragment::SourceConditionalDeathTrigger {
+            condition: StatValue::SourceBlitzed,
+            ability: 0,
+        },
+    ],
+}];
+const BLITZ: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    static_groups: BLITZ_GROUPS,
+    extras: &CardExtras {
+        blitz: Some(&BlitzSpec::fixed(MANA)),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const BLITZ_FROM_GRAVEYARD: CardRules = CardRules {
+    extras: &CardExtras {
+        blitz: Some(&BlitzSpec {
+            life: 2,
+            from_graveyard: true,
+            ..BlitzSpec::fixed(MANA)
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..BLITZ
+};
+const COUNTER_ABILITY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::TriggeredAbility {
+            relation: -1,
+        })),
+        &[Instruction::Counter],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn blitz(game: &mut Game, card: CardId) {
+    let object = game.object_ref(card);
+    act(game, Action::AnnounceBlitz { object });
+    pay(game);
+}
+
+fn advance_to_end_step_trigger(game: &mut Game) -> u64 {
+    for _ in 0..36 {
+        if let Some(item) = game.state.stack.last()
+            && item.kind == StackKind::DelayedSacrifice
+        {
+            assert_eq!(game.state.step, Step::End);
+            return item.id;
+        }
+        choose(game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    panic!("no Blitz sacrifice trigger at {:?}", game.state.step);
+}
+
+fn choose_cost(game: &mut Game, wanted: CastCostClause) {
+    let transaction = game
+        .state
+        .announcing
+        .as_ref()
+        .unwrap()
+        .cast_costs
+        .as_ref()
+        .unwrap();
+    let index = transaction
+        .clauses
+        .iter()
+        .position(|row| !row.paid && row.clause == wanted)
+        .expect("requested unpaid cost clause");
+    act(
+        game,
+        Action::ChooseCastCost {
+            clause: index.try_into().unwrap(),
+        },
+    );
+}
+
+#[test]
+fn blitz_uses_alternative_mana_and_draws_after_an_independent_end_step_sacrifice() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLITZ)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = spawn(&mut game, player, Card::GrizzlyBears, Zone::Hand);
+    let grave_copy = spawn(&mut game, player, Card::GrizzlyBears, Zone::Graveyard);
+    let grave_object = game.object_ref(grave_copy);
+    reject(
+        &mut game,
+        Action::AnnounceBlitz {
+            object: grave_object,
+        },
+    );
+
+    let mut normal = game.clone();
+    cast(&mut normal, creature, None);
+    settle(&mut normal);
+    assert!(!normal.keywords(creature).contains(Keywords::HASTE));
+    assert!(normal.observe(player).delayed_sacrifices.is_empty());
+
+    game.state.players[player.index()].mana = MANA.colored;
+    blitz(&mut game, creature);
+    let stack = game.state.stack.last().unwrap();
+    assert_eq!(stack.cast.unwrap().method, CastMethod::Blitz);
+    assert_eq!(stack.cast.unwrap().payment, MANA.colored);
+    assert_eq!(stack.mana_value(), 2);
+    settle(&mut game);
+    let entrant = game.object_ref(creature);
+    assert!(game.keywords(creature).contains(Keywords::HASTE));
+    assert_eq!(game.observe(player).delayed_sacrifices[0].tokens, [entrant]);
+
+    advance_to_end_step_trigger(&mut game);
+    assert_eq!(game.object_ref(creature), entrant);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn blitz_graveyard_origin_and_life_payment_are_owned_by_the_cast_transaction() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLITZ_FROM_GRAVEYARD)]);
+    let player = Player::P1;
+    let mut parent = scenario(player);
+    let creature = spawn(&mut parent, player, Card::GrizzlyBears, Zone::Graveyard);
+    let object = parent.object_ref(creature);
+    let announce = Action::AnnounceBlitz { object };
+    parent.state.players[player.index()].life = 1;
+    parent.state.players[player.index()].mana = MANA.colored;
+    reject(&mut parent, announce.clone());
+
+    parent.state.players[player.index()].life = 3;
+    act(&mut parent, announce);
+    act(&mut parent, Action::BeginOrderedCosts);
+    let payment = parent
+        .legal_actions()
+        .iter()
+        .enumerate()
+        .find_map(|(index, action)| {
+            let Action::ChooseCastCost { clause } = action else {
+                return None;
+            };
+            let transaction = parent.state.announcing.as_ref()?.cast_costs.as_ref()?;
+            (transaction.clauses[usize::from(*clause)].clause == CastCostClause::Life(2))
+                .then(|| (index, action.clone()))
+        })
+        .expect("ordered life cost is legal");
+    assert!(parent.observe(player.other()).cast_costs.is_none());
+    let revision = parent.revision();
+    let snapshot = parent.snapshot();
+    let mut raw = parent.clone();
+    let mut indexed = parent.clone();
+    drop(parent);
+    assert_eq!(
+        raw.apply(player.other(), payment.1.clone()),
+        Err(Error::WrongActor)
+    );
+    assert_eq!(raw.snapshot(), snapshot);
+    act(&mut raw, payment.1.clone());
+    indexed.apply_index(player, revision, payment.0).unwrap();
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+
+    for child in [&mut raw, &mut indexed] {
+        choose_cost(child, CastCostClause::Mana);
+        pay(child);
+        let cast = child.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(cast.method, CastMethod::Blitz);
+        assert_eq!(cast.origin, Zone::Graveyard);
+        assert_eq!(child.state.players[player.index()].life, 1);
+        settle(child);
+        assert!(child.keywords(creature).contains(Keywords::HASTE));
+    }
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    let mut restored = scenario(player);
+    restored.restore(&snapshot).unwrap();
+    act(&mut restored, payment.1);
+    choose_cost(&mut restored, CastCostClause::Mana);
+    pay(&mut restored);
+    settle(&mut restored);
+    assert_eq!(raw.snapshot(), restored.snapshot());
+}
+
+#[test]
+fn countered_blitz_spell_never_schedules_and_countered_sacrifice_keeps_the_death_ability() {
+    let counter_ability = Card::from_name("Think Twice").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &BLITZ),
+        (counter_ability, &COUNTER_ABILITY),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let creature = spawn(&mut game, player, Card::GrizzlyBears, Zone::Hand);
+    let cancel = put(&mut game, opponent, "Cancel", Zone::Hand);
+    let stifle = spawn(&mut game, opponent, counter_ability, Zone::Hand);
+    let murder = put(&mut game, opponent, "Murder", Zone::Hand);
+    blitz(&mut game, creature);
+
+    let mut countered = game.clone();
+    act(&mut countered, Action::Pass);
+    cast(&mut countered, cancel, Some(Target::Spell(creature)));
+    settle(&mut countered);
+    assert_eq!(countered.object_view(creature).zone, Zone::Graveyard);
+    assert!(countered.observe(player).delayed_sacrifices.is_empty());
+    assert_eq!(
+        countered.state.players[player.index()].cards_drawn_this_turn,
+        0
+    );
+
+    settle(&mut game);
+    let delayed = advance_to_end_step_trigger(&mut game);
+    if game.actor() != Some(opponent) {
+        act(&mut game, Action::Pass);
+    }
+    game.state.players[opponent.index()].mana = [8; 6];
+    cast(&mut game, stifle, Some(Target::Stack(delayed)));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+    assert!(game.keywords(creature).contains(Keywords::HASTE));
+    if game.actor() != Some(opponent) {
+        act(&mut game, Action::Pass);
+    }
+    cast(&mut game, murder, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}

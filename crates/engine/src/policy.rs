@@ -430,6 +430,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceFlashSurcharge { .. }
             | Action::AnnounceGraveyardFlashSurcharge { .. }
             | Action::AnnounceWarp { .. }
+            | Action::AnnounceBlitz { .. }
             | Action::AnnounceGrantedWarp { .. }
             | Action::AnnounceDisguise { .. }
             | Action::AnnounceLinkedAlternative { .. }

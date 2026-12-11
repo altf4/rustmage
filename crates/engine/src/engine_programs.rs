@@ -4578,7 +4578,7 @@ impl Game {
                                 || matches!(c.gift, Some(GiftDeclaration::Promised { .. }))
                                 || matches!(
                                     c.method,
-                                    CastMethod::Warp | CastMethod::Sneak | CastMethod::Disguise
+                                    CastMethod::Warp | CastMethod::Sneak | CastMethod::Disguise | CastMethod::Blitz
                                 )
                                 || source.card.entry_counter_rules().iter().any(|r| {
                                     matches!(
@@ -4638,7 +4638,13 @@ impl Game {
                             movement.x = item.x.unwrap_or(0);
                             movement.evidence_collected =
                                 item.cast.is_some_and(|c| c.evidence == Some(true));
-                            self.stage_entries(vec![movement], None);
+                            movement.blitz_paid =
+                                item.cast.is_some_and(|cast| cast.method == CastMethod::Blitz);
+                            if movement.blitz_paid {
+                                self.stage_entries_with_delayed_sacrifice(vec![movement], &item);
+                            } else {
+                                self.stage_entries(vec![movement], None);
+                            }
                         } else {
                             let mut event = self.move_object_raw(source.id, Zone::Battlefield);
                             event.cast_event = item.actual_cast_event().map(Box::new);

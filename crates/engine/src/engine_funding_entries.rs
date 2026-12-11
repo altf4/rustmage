@@ -1935,6 +1935,7 @@ impl FundingState<'_> {
             o.cast_for_warp = m.destination == Zone::Battlefield
                 && m.warp_controller.is_some()
                 && m.cast_origin.is_some();
+            o.cast_for_blitz = m.destination == Zone::Battlefield && m.blitz_paid;
             o.cast_for_impending = m.destination == Zone::Battlefield && m.cast_for_impending;
             o.gained_keywords = Keywords::NONE;
             o.growth = Stats::default();

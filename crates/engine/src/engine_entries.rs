@@ -113,6 +113,7 @@ pub(super) struct EntryMove {
     /// Explicit origin of an actual spell cast; absent for reanimation/put effects.
     pub cast_origin: Option<Zone>,
     pub warp_controller: Option<Player>,
+    pub blitz_paid: bool,
     pub kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
@@ -488,6 +489,7 @@ impl EntryMove {
             cast_added_creature_types: &[],
             cast_origin: None,
             warp_controller: None,
+            blitz_paid: false,
             kicker_count: 0,
             bargained: false,
             x: 0,
@@ -1743,6 +1745,9 @@ impl Game {
                 if movement.reveal_hand && event.destination == Zone::Hand {
                     self.state.known_hand.push(event.after);
                 }
+            }
+            if movement.blitz_paid && event.moved && event.destination == Zone::Battlefield {
+                self.state.objects[event.after.card as usize].cast_for_blitz = true;
             }
             if let Some(controller) = movement.warp_controller
                 && event.moved

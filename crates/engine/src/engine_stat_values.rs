@@ -625,6 +625,15 @@ impl Game {
                     && object.zone == Zone::Battlefield
                     && kinds(id, object) & 1 == 0
             })),
+            StatValue::SourceBlitzed => {
+                let object = world.object(source.card);
+                i128::from(
+                    world.reference(source.card) == source
+                        && object.zone == Zone::Battlefield
+                        && object.cast_for_blitz
+                        && world.definition(source.card) == object.card,
+                )
+            }
             StatValue::SourceUntapped => i128::from(objects().any(|(id, object)| {
                 id == source.card
                     && object.generation == source.generation

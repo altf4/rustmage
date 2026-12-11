@@ -1174,6 +1174,7 @@ impl FundingState<'_> {
         object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;
         object.cast_for_warp = false;
+        object.cast_for_blitz = false;
         object.cast_for_impending = false;
         object.class_level = 1;
         resource.attacking = false;

@@ -278,6 +278,7 @@ impl Announcement {
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_) => self.origin_alternative_cost,
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
             CastMethod::Warp => Some(self.warp_spec().mana),
+            CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
                 generic: 2,
@@ -690,12 +691,13 @@ impl Announcement {
                     matches!(
                         cast.method,
                         CastMethod::WebSlinging
+                            | CastMethod::Blitz
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
                     )
                 }) =>
             {
-                std::iter::once(self.fixed_alternative_cost().expect("selected return cost"))
+                std::iter::once(self.fixed_alternative_cost().expect("selected alternative cost"))
                     .chain([].iter().copied())
             }
             StackKind::Spell

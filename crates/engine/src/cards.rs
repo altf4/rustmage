@@ -2613,6 +2613,26 @@ impl ManaCost {
     };
 }
 
+/// The fixed alternative mana cost, additional life and origin permission for Blitz.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BlitzSpec {
+    pub mana: ManaCost,
+    pub life: u32,
+    pub from_graveyard: bool,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl BlitzSpec {
+    pub const fn fixed(mana: ManaCost) -> Self {
+        Self {
+            mana,
+            life: 0,
+            from_graveyard: false,
+        }
+    }
+}
+
 /// The declared alternative cost and authorized origins of a printed warp ability.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -7574,6 +7594,8 @@ pub enum StatValue {
     SourceNoncreature,
     /// Exact battlefield source is untapped in the actual or projected world.
     SourceUntapped,
+    /// The current incarnation resolves from a spell whose printed Blitz cost was selected.
+    SourceBlitzed,
     /// Creatures attacking this player, excluding attacks on their permanents.
     CreaturesAttackingYou,
     AttackingCreatures,

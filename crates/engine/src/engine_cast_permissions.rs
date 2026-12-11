@@ -1073,6 +1073,7 @@ impl Game {
                     | CastMethod::Harmonize
                     | CastMethod::Mayhem
                     | CastMethod::WebSlinging
+                    | CastMethod::Blitz
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
                     | CastMethod::Madness
@@ -1107,6 +1108,7 @@ impl Game {
                             | CastMethod::Madness
                             | CastMethod::Sneak
                             | CastMethod::WebSlinging
+                            | CastMethod::Blitz
                             | CastMethod::BeamMeUp
                     )
             },

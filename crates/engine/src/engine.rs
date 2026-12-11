@@ -339,6 +339,9 @@ pub mod plot;
 #[path = "engine_tiered.rs"]
 pub mod tiered;
 #[doc(hidden)]
+#[path = "engine_blitz.rs"]
+mod blitz;
+#[doc(hidden)]
 #[path = "engine_warp.rs"]
 pub mod warp;
 pub use cast_payments::{CastPaymentEvent, ManaPaymentDomain};
@@ -1223,6 +1226,7 @@ define_actions! {
     AnnounceFlashSurcharge { card: CardId },
     AnnounceGraveyardFlashSurcharge { card: CardId },
     AnnounceWarp { card: CardId },
+    AnnounceBlitz { object: ObjectRef },
     AnnounceGrantedWarp {
         card: CardId,
         face: CastFace,
@@ -1554,6 +1558,7 @@ struct Object {
     // The exact stack incarnation is exiled if it would move anywhere else.
     flashback: bool,
     cast_for_warp: bool,
+    cast_for_blitz: bool,
     cast_for_impending: bool,
     damage: i128,
     damaged_this_turn: bool,
@@ -1798,6 +1803,7 @@ pub enum CastMethod {
     BeamMeUpGranted(ObjectRef),
     LibraryLife,
     Madness,
+    Blitz,
 }
 impl CastMethod {
     fn is_flashback(self) -> bool {
@@ -5164,6 +5170,7 @@ impl Game {
                     summoning_sick: false,
                     flashback: false,
                     cast_for_warp: false,
+                    cast_for_blitz: false,
                     cast_for_impending: false,
                     damage: 0,
                     damaged_this_turn: false,
@@ -7194,7 +7201,9 @@ impl Game {
                     if plotted && self.visit_plotted_casts(actor, card, &mut emit) {
                         return true;
                     }
-                    if self.visit_warp_casts(actor, card, sorcery, &warp_grants, &mut emit) {
+                    if self.visit_warp_casts(actor, card, sorcery, &warp_grants, &mut emit)
+                        || self.visit_blitz_cast(actor, card, sorcery, &mut emit)
+                    {
                         return true;
                     }
                     if !casting_prohibited
@@ -9714,6 +9723,7 @@ impl Game {
             } => {
                 self.start_linked_alternative(actor, object, source, method);
             }
+            Action::AnnounceBlitz { object } => self.start_blitz_cast(actor, object.card),
             Action::AnnounceWarp { card } => {
                 self.start_warp_cast(actor, card, CastFace::Normal, false, None);
             }
@@ -12510,6 +12520,7 @@ impl Game {
         };
         obj.flashback = false;
         obj.cast_for_warp = false;
+        obj.cast_for_blitz = false;
         obj.cast_for_impending = false;
         obj.generation = generation;
         obj.tapped = tapped;

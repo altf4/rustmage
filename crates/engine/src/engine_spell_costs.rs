@@ -313,11 +313,12 @@ impl Game {
                 matches!(
                     cast.method,
                     CastMethod::Airbend
+                        | CastMethod::Blitz
                         | CastMethod::Foretell
                         | CastMethod::GrantedFixedFlashback(_)
                 )
             }) {
-                return a.fixed_alternative_cost().expect("exile cast cost");
+                return a.fixed_alternative_cost().expect("selected alternative cost");
             }
             if a.item.cast.is_some_and(|c| {
                 matches!(
