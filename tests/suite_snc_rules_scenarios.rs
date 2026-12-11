@@ -1,5 +1,7 @@
 mod support;
 
+#[path = "snc_activation_receipts_engine.rs"]
+mod activation_receipts;
 #[path = "snc_engine/additional_cost.rs"]
 mod additional_cost;
 #[path = "snc_attack_aura_engine.rs"]
@@ -24,6 +26,8 @@ mod counter_distribution;
 mod damage;
 #[path = "snc_draw_engine.rs"]
 mod draw;
+#[path = "snc_engine/draw_exile.rs"]
+mod draw_exile;
 #[path = "snc_entry_engine.rs"]
 mod entries;
 #[path = "snc_envoy_engine.rs"]
@@ -54,3 +58,9 @@ mod rules_qualifiers;
 mod sacrifice_search;
 #[path = "snc_engine/same_controller.rs"]
 mod same_controller;
+#[path = "snc_soul_engine.rs"]
+mod soul;
+#[path = "snc_engine/temporary_stats.rs"]
+mod temporary_stats;
+#[path = "snc_engine/untap_cost.rs"]
+mod untap_cost;

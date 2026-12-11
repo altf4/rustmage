@@ -1733,7 +1733,8 @@ impl Game {
             | EffectChoiceKind::PayLife(_)
             | EffectChoiceKind::SacrificeAttachedEquipment
             | EffectChoiceKind::SacrificeAttachedPermanent
-            | EffectChoiceKind::ReturnTappedCreature => unreachable!(),
+            | EffectChoiceKind::ReturnTappedCreature
+            | EffectChoiceKind::UntapCreatures(_) => unreachable!(),
             EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileControlled
             | EffectChoiceKind::ExileFromHand => {
