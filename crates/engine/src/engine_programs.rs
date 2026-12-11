@@ -65,7 +65,7 @@ pub(super) struct ResolutionFacts {
     pub targets: Vec<TargetCardFacts>,
     pub damage: Option<RememberedDamage>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
-    pub destroyed_creature_counts: [u64; 2],
+    pub remembered_controller_counts: [u64; 2],
     pub sacrificed_card_types: Option<u16>,
     pub remembered_counter_distribution:
         Option<super::color_sequences::RememberedCounterDistribution>,
@@ -8220,8 +8220,12 @@ impl Game {
                 Instruction::DestroyCreaturesRememberControllers => {
                     self.destroy_creatures_recording_controllers();
                 }
-                Instruction::CreateTokensForDestroyedCreatures(token) => {
-                    self.create_tokens_for_destroyed_creatures(token);
+                Instruction::DestroyTargetsRememberControllers => {
+                    self.destroy_targets_remember_controllers(&item);
+                }
+                Instruction::CreateTokensForDestroyedCreatures(token)
+                | Instruction::CreateTokensForRememberedControllers(token) => {
+                    self.create_tokens_for_remembered_controllers(token);
                 }
                 Instruction::DestroyCreaturesWithoutKinds(excluded) => {
                     self.destroy_creatures_without_kinds(excluded);

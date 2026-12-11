@@ -4991,6 +4991,10 @@ pub enum Instruction {
     DestroyCreaturesRememberControllers,
     /// Give each player one token per recorded destruction of a creature they controlled.
     CreateTokensForDestroyedCreatures(Card),
+    /// Record each legal target by its current controller, then destroy them simultaneously.
+    DestroyTargetsRememberControllers,
+    /// Give each player one token per permanent previously recorded for them.
+    CreateTokensForRememberedControllers(Card),
     /// Destroy one simultaneous creature group excluding any of these live type bits.
     DestroyCreaturesWithoutKinds(u16),
     /// Destroy one simultaneous creature group with the indicated live legendary status.
