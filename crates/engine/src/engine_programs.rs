@@ -2013,11 +2013,14 @@ impl Game {
             .as_ref()
             .filter(|event| event.granted)
             .map(|event| event.grantor);
+        let opening = definition.triggers()[index].program.first();
+        let optional_use_controller = Self::optional_use_controller(opening, source.controller);
         if matches!(
-            definition.triggers()[index].program.first(),
+            opening,
             Some(
                 Instruction::IfOptionalAbilityUnused { .. }
                     | Instruction::MayOncePerTurn { .. }
+                    | Instruction::MayOncePerAbilityEachTurn { .. }
                     | Instruction::MayCopyOncePerTurn { .. }
                     | Instruction::MayCopyNonlegendaryPermanentOncePerTurn { .. }
                     | Instruction::LookLibraryTopMayCastFreeOncePerTurn
@@ -2028,7 +2031,8 @@ impl Game {
             origin: ability_origin,
             acquired_link_cohort,
             grantor,
-            controller: Some(source.controller),
+            controller: optional_use_controller,
+            per_ability_optional: optional_use_controller.is_none(),
         }) {
             return false;
         }
@@ -2044,6 +2048,7 @@ impl Game {
                     acquired_link_cohort,
                     grantor,
                     controller: None,
+                    per_ability_optional: false,
                 };
                 if self.state.triggered_this_turn.contains(&used) {
                     return false;
@@ -13503,6 +13508,7 @@ impl Game {
                 }
                 Instruction::IfOptionalAbilityUnused { skip }
                 | Instruction::MayOncePerTurn { skip }
+                | Instruction::MayOncePerAbilityEachTurn { skip }
                 | Instruction::MayCopyOncePerTurn { skip } => {
                     let skip_to = resolution.pc.checked_add(skip).expect("program offset");
                     assert!(skip_to <= resolution.program.len());

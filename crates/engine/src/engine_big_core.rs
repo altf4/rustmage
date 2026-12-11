@@ -3,10 +3,22 @@ use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn optional_use_controller(
+        opening: Option<&Instruction>,
+        controller: Player,
+    ) -> Option<Player> {
+        (!matches!(opening, Some(Instruction::MayOncePerAbilityEachTurn { .. })))
+            .then_some(controller)
+    }
+
     fn optional_use_key(item: &SpellView) -> TriggerUse {
         let StackKind::TriggeredAbility { ability } = item.kind else {
             panic!("optional once-per-turn use requires a triggered ability")
         };
+        let controller = Self::optional_use_controller(
+            item.triggered_ability().program.first(),
+            item.controller,
+        );
         TriggerUse {
             source: item.source.expect("triggered ability has source").object,
             ability,
@@ -17,7 +29,8 @@ impl Game {
                 .as_deref()
                 .filter(|grant| grant.granted)
                 .map(|grant| grant.grantor),
-            controller: Some(item.controller),
+            controller,
+            per_ability_optional: controller.is_none(),
         }
     }
     pub(super) fn optional_ability_used(&self, item: &SpellView) -> bool {

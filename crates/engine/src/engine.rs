@@ -4433,9 +4433,12 @@ pub struct TriggerUse {
     /// Separate static grantors give the recipient independent instances.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grantor: Option<ObjectRef>,
-    /// "Do this only once each turn" is tracked per resolving controller.
+    /// The resolving player for a player-specific optional use.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub controller: Option<Player>,
+    /// A resolution choice consumed for the ability regardless of its controller.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub per_ability_optional: bool,
 }
 
 /// The trigger limit consumed by one ability on an exact source incarnation.
