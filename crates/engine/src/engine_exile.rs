@@ -1036,6 +1036,31 @@ impl Game {
         self.finish_zone_events(&events, &[]);
         events
     }
+    pub(super) fn exile_until_source_leaves_remember_prior(&mut self, item: &SpellView) {
+        let source = item
+            .source
+            .expect("source-linked exile has a source")
+            .object;
+        let prior = self
+            .state
+            .exile_links
+            .iter()
+            .filter(|link| {
+                link.source == source
+                    && link.ability_origin == item.source_ability_origin
+                    && link.return_zone == Zone::Battlefield
+            })
+            .map(|link| link.exiled)
+            .collect();
+        let exiled_creature = self.exile_until_source_leaves(item).iter().any(|event| {
+            event.moved
+                && event.destination == Zone::Exile
+                && event.before.zone == Zone::Battlefield
+                && event.before.kinds & 1 != 0
+        });
+        self.state.resolving.as_mut().unwrap().milled =
+            if exiled_creature { prior } else { Vec::new() };
+    }
     /// A non-target hand choice and an ordinary bound target share the same exact
     /// movement/link transaction. Only an actual arrival in exile creates a link.
     #[cfg(feature = "test-support")]

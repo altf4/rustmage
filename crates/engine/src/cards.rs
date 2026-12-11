@@ -6564,6 +6564,9 @@ pub enum Instruction {
     ExileUntilSourceLeavesWithReturnTrigger {
         ability: u16,
     },
+    /// On successful creature exile, remember the exact prior battlefield
+    /// exiles linked to this source ability for a subsequent return.
+    ExileUntilSourceLeavesRememberPrior,
     /// Save the number of creatures exiled this way with last-known power at most this value.
     ExileUntilSourceLeavesRememberPowerAtMost(i32),
     /// Exile the exact graveyard incarnation captured by this source's death trigger.
