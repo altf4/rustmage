@@ -3343,6 +3343,7 @@ pub enum Instruction {
         subject: Subject,
         choices: &'static [Keywords],
     },
+    ChooseGrantKeywordsToSourceAndTargets(&'static [Keywords]),
     ChooseSourceCounterKind(&'static [CounterKind]),
     /// Add one chosen counter and all fixed counters to the surviving target in one event.
     ChooseTargetCounterKindToPut(&'static CounterPlacementChoice),
@@ -5603,6 +5604,11 @@ pub enum Instruction {
     /// Discard one card, then queue this template only for an actual nonland discard.
     DiscardOneNonlandReflexive(u16),
     TargetStatsUntilNextTurn {
+        power: i32,
+        toughness: i32,
+    },
+    TargetStatsScaledUntilNextTurn {
+        amount: AmountValue,
         power: i32,
         toughness: i32,
     },

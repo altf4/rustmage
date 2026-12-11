@@ -284,8 +284,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .filter(|effect| effect.recipient == self.reference(id))
             {
                 stats += Stats {
-                    power: i128::from(effect.power),
-                    toughness: i128::from(effect.toughness),
+                    power: effect.power,
+                    toughness: effect.toughness,
                 };
             }
         }

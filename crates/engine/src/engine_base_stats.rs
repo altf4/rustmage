@@ -20,8 +20,8 @@ pub struct BaseStatsEffectView {
 pub struct UntilNextTurnStatsView {
     pub recipient: ObjectRef,
     pub controller: Player,
-    pub power: i32,
-    pub toughness: i32,
+    pub power: i128,
+    pub toughness: i128,
 }
 /// Sparse facts only for exact entering subjects read by resolved expressions.
 /// Departure updates use the frozen pre-transition view, including simultaneous moves.
@@ -36,8 +36,8 @@ impl Game {
     pub(super) fn target_stats_until_next_turn(
         &mut self,
         item: &SpellView,
-        power: i32,
-        toughness: i32,
+        power: i128,
+        toughness: i128,
     ) {
         let recipients = self
             .keyword_subjects(item, Subject::Targets)
@@ -60,14 +60,19 @@ impl Game {
             .filter(|&id| self.creature_matches(filter, item.controller, source, id))
             .map(|id| self.object_ref(id))
             .collect();
-        self.record_stats_until_next_turn(recipients, item.controller, power, toughness);
+        self.record_stats_until_next_turn(
+            recipients,
+            item.controller,
+            i128::from(power),
+            i128::from(toughness),
+        );
     }
     fn record_stats_until_next_turn(
         &mut self,
         recipients: Vec<ObjectRef>,
         controller: Player,
-        power: i32,
-        toughness: i32,
+        power: i128,
+        toughness: i128,
     ) {
         if recipients.is_empty() {
             return;

@@ -9743,12 +9743,27 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::ChooseGrantKeywords { subject, choices } => {
-                    let recipients: Vec<_> = self
+                Instruction::ChooseGrantKeywords { choices, .. }
+                | Instruction::ChooseGrantKeywordsToSourceAndTargets(choices) => {
+                    let subject = match instruction {
+                        Instruction::ChooseGrantKeywords { subject, .. } => subject,
+                        _ => Subject::Targets,
+                    };
+                    let mut recipients: Vec<_> = self
                         .keyword_subjects(&item, subject)
                         .into_iter()
                         .map(|id| self.object_ref(id))
                         .collect();
+                    if matches!(
+                        instruction,
+                        Instruction::ChooseGrantKeywordsToSourceAndTargets(_)
+                    ) && let Some(id) = self.exact_source_in_zone(&item, TargetZone::Battlefield)
+                    {
+                        let source = self.object_ref(id);
+                        if !recipients.contains(&source) {
+                            recipients.push(source);
+                        }
+                    }
                     if !recipients.is_empty() {
                         assert!(!choices.is_empty() && u16::try_from(choices.len()).is_ok());
                         self.state.pending = Pending::KeywordChoice {
@@ -9831,7 +9846,28 @@ impl Game {
                     }
                 }
                 Instruction::TargetStatsUntilNextTurn { power, toughness } => {
-                    self.target_stats_until_next_turn(&item, power, toughness);
+                    self.target_stats_until_next_turn(
+                        &item,
+                        i128::from(power),
+                        i128::from(toughness),
+                    );
+                }
+                Instruction::TargetStatsScaledUntilNextTurn {
+                    amount,
+                    power,
+                    toughness,
+                } => {
+                    let value = i128::try_from(self.item_amount(amount, &item))
+                        .capacity("temporary stat amount exhausted");
+                    self.target_stats_until_next_turn(
+                        &item,
+                        value
+                            .checked_mul(i128::from(power))
+                            .capacity("temporary power exhausted"),
+                        value
+                            .checked_mul(i128::from(toughness))
+                            .capacity("temporary toughness exhausted"),
+                    );
                 }
                 Instruction::CreatureStatsUntilNextTurn {
                     filter,
