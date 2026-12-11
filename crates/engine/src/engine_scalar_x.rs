@@ -904,6 +904,13 @@ impl Game {
                     .expect("damage-received amount requires its frozen packet")
                     .amount
             }
+            AmountValue::DamagedPlayerStat(value) => {
+                item.source
+                    .zip(item.damage_event)
+                    .map_or(0, |(source, event)| {
+                        self.stat_value(value, source.object, event.player).max(0) as u128
+                    })
+            }
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(

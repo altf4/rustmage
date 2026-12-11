@@ -7533,6 +7533,8 @@ pub enum AmountValue {
     /// The number of permanents the controller actually untapped in the triggering step.
     UntapStepCount,
     DamageReceivedAmount,
+    /// Evaluate a live statistic for the player in this exact damage event.
+    DamagedPlayerStat(StatValue),
     /// Total actual damage to the exact source incarnation during the current turn.
     SourceDamageReceivedThisTurn,
     /// Total mana value of the cards still exiled by this Craft.

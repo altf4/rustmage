@@ -1355,7 +1355,8 @@ impl Game {
             | AmountValue::SacrificeEventManaValue
             | AmountValue::DeathEventCounterTotal
             | AmountValue::DeathEventToughness
-            | AmountValue::DamageReceivedAmount => 0, // Off-stack expressions have no cast parameter.
+            | AmountValue::DamageReceivedAmount
+            | AmountValue::DamagedPlayerStat(_) => 0, // Off-stack expressions have no event packet.
             AmountValue::Stat(value) => self.stat_value(value, source, owner).max(0) as u128,
             AmountValue::CardsDiscardedThisTurn => {
                 u128::from(self.state.players[owner.index()].cards_discarded_this_turn)
