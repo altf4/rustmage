@@ -2065,6 +2065,10 @@ pub enum EffectChoiceKind {
     BottomHandRememberCount,
     RemoveCreatureCounters(u16),
     RemoveCreatureCounter(CounterKind),
+    /// A resolving effect can take one counter of any kind from this group.
+    RemoveOnePermanentCounter {
+        bearer_kinds: u16,
+    },
     /// Remove exactly this many counters of one kind from controlled permanents
     /// matching any bit in the live bearer-kind mask (zero means any kind).
     RemovePermanentCounters {
@@ -2366,6 +2370,14 @@ impl EffectChoiceKind {
         match self {
             Self::DiscardOrLife(_) => Some(Self::Discard),
             Self::SacrificeDiscardOrLife(_) => Some(Self::SacrificeOrDiscard { nonland: false }),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn resolution_counter_kinds(self) -> Option<u16> {
+        match self {
+            Self::RemoveCreatureCounters(1) => Some(1),
+            Self::RemoveOnePermanentCounter { bearer_kinds } => Some(bearer_kinds),
             _ => None,
         }
     }
@@ -3178,6 +3190,12 @@ pub enum Instruction {
     },
     /// Mandatory untargeted resolution payment, then draw only if paid.
     RemoveCreatureCounterThenDraw,
+    /// Optionally pay one counter of any kind from a controlled permanent.
+    /// Declining or having no eligible counter skips the unpaid branch.
+    MayRemoveCounterFromControlledPermanent {
+        bearer_kinds: u16,
+        skip: usize,
+    },
     /// One simultaneous creation event, with all original recipes frozen first.
     CopyControlledNontokenCreaturesNonlegendary,
     /// Simultaneously copy each other controlled nonland permanent.

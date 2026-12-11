@@ -6515,8 +6515,9 @@ impl Game {
                         .exiled_type_candidates(player)
                         .any(|object| emit(Action::ChooseEffectObject { object }));
                 }
-                if choice.kind == EffectChoiceKind::RemoveCreatureCounters(1) {
-                    return self.visit_resolution_counter_payments(player, &mut emit);
+                if let Some(bearer_kinds) = choice.kind.resolution_counter_kinds() {
+                    return choice.skip_to.is_some() && emit(Action::DeclineEffectPayment)
+                        || self.visit_resolution_counter_payments(player, bearer_kinds, &mut emit);
                 }
                 if matches!(
                     choice.kind,
@@ -8831,7 +8832,7 @@ impl Game {
                 counter: kind,
             } => {
                 if matches!(self.state.pending, Pending::EffectChoice { .. }) {
-                    self.pay_resolution_creature_counter(object, kind);
+                    self.pay_resolution_counter(object, kind);
                 } else {
                     self.choose_distributed_counter_cost(object, kind);
                 }

@@ -8454,7 +8454,8 @@ impl Game {
                 }
                 Instruction::GrantRememberedExileSpellAllowance
                 | Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep => {
-                    let play = instruction == Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep;
+                    let play = instruction
+                        == Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep;
                     self.grant_remembered_exile_allowance(&item, play);
                 }
                 Instruction::GrantExiledResultCastUntilEndOfNextTurn => {
@@ -10989,7 +10990,20 @@ impl Game {
                 | Instruction::TapCreaturesForActivationMana
                 | Instruction::ExertCost => (),
                 Instruction::RemoveCreatureCounterThenDraw => {
-                    if self.start_resolution_counter_payment(&item) {
+                    if self.start_resolution_counter_payment(
+                        &item,
+                        EffectChoiceKind::RemoveCreatureCounters(1),
+                        None,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::MayRemoveCounterFromControlledPermanent { bearer_kinds, skip } => {
+                    if self.start_resolution_counter_payment(
+                        &item,
+                        EffectChoiceKind::RemoveOnePermanentCounter { bearer_kinds },
+                        Some(skip),
+                    ) {
                         return;
                     }
                 }
