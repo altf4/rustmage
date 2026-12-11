@@ -127,6 +127,7 @@ impl Game {
                             StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
@@ -205,6 +206,18 @@ impl Game {
                         (
                             index,
                             Action::AnnounceArtifactFood {
+                                source,
+                                grantor,
+                                ability: index,
+                            },
+                        )
+                    }
+                    StaticAbilityFragment::ControlledLandActivation(index)
+                        if giver.controller == actor && kinds & 2 != 0 =>
+                    {
+                        (
+                            index,
+                            Action::AnnounceLandGrant {
                                 source,
                                 grantor,
                                 ability: index,

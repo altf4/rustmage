@@ -1419,6 +1419,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledArtifactActivation(_)
+                                        | StaticAbilityFragment::ControlledLandActivation(_)
                                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
                                         | StaticAbilityFragment::ControlledCreatureActivation(_)
                                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }

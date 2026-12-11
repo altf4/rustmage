@@ -1041,6 +1041,7 @@ define_actions! {
     AnnounceArtifactFood { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceGraveyardGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceCreatureGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
+    AnnounceLandGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceSubtypeGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceRetainedCopyAbility { source: ObjectRef },
     AnnounceEmbalm { source:ObjectRef, acquisition:u64 },
@@ -8815,6 +8816,11 @@ impl Game {
                 ability,
             }
             | Action::AnnounceCreatureGrant {
+                source,
+                grantor,
+                ability,
+            }
+            | Action::AnnounceLandGrant {
                 source,
                 grantor,
                 ability,

@@ -11576,6 +11576,7 @@ impl Card {
                         | F::ControlledArtifactFood(ability)
                         | F::OtherCreaturesFood(ability)
                         | F::ControlledArtifactActivation(ability)
+                        | F::ControlledLandActivation(ability)
                         | F::GraveyardArtifactActivation(ability)
                         | F::ControlledCreatureActivation(ability)
                         | F::ControlledSubtypeActivation { ability, .. }

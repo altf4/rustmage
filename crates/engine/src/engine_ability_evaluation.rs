@@ -527,6 +527,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         StaticAbilityFragment::ControlledPlaneswalkerActivation(ability)
         | StaticAbilityFragment::ControlledArtifactFood(ability)
         | StaticAbilityFragment::ControlledArtifactActivation(ability)
+        | StaticAbilityFragment::ControlledLandActivation(ability)
         | StaticAbilityFragment::GraveyardArtifactActivation(ability)
         | StaticAbilityFragment::ControlledCreatureActivation(ability)
         | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
@@ -540,6 +541,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             let kinds = match fragment {
                 StaticAbilityFragment::ControlledPlaneswalkerActivation(_) => 64,
+                StaticAbilityFragment::ControlledLandActivation(_) => 2,
                 StaticAbilityFragment::ControlledCreatureActivation(_) => 1,
                 StaticAbilityFragment::ControlledNontokenCreatureActivation(_) => {
                     if target.is_token() {
@@ -887,6 +889,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::OtherCreaturesFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
@@ -1199,6 +1202,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledArtifactFood(_)
                         | StaticAbilityFragment::OtherCreaturesFood(_)
                         | StaticAbilityFragment::ControlledArtifactActivation(_)
+                        | StaticAbilityFragment::ControlledLandActivation(_)
                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
                         | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }

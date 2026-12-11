@@ -491,6 +491,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_)
                             | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_)
                             | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | crate::cards::StaticAbilityFragment::ControlledLandActivation(_)
                             | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }

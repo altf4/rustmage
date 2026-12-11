@@ -874,6 +874,8 @@ pub enum StaticAbilityFragment {
     OtherCreaturesFood(u16),
     /// In layer six grant this indexed activation to controlled artifacts.
     ControlledArtifactActivation(u16),
+    /// In layer six, grant this indexed nonmana activation to controlled lands.
+    ControlledLandActivation(u16),
     /// The provider's controller owns the artifact card in their graveyard.
     GraveyardArtifactActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.

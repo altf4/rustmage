@@ -244,6 +244,7 @@ impl CardRules {
                         );
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(ability)
+                    | StaticAbilityFragment::ControlledLandActivation(ability)
                     | StaticAbilityFragment::ControlledSubtypeActivation { ability, .. }
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
