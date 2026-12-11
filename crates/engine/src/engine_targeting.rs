@@ -4442,7 +4442,15 @@ impl Game {
                         self.consume_paid_graveyard_permission(&announcement.item, permission);
                     }
                     LimitedCastPermission::GraveyardSource(play) => {
-                        self.use_source_play(play.source, SourcePlayKind::FilteredGraveyardPlay);
+                        self.use_source_play(play.source, play.kind);
+                        if play.kind == SourcePlayKind::GraveyardCastSacrificeCreature {
+                            announcement
+                                .item
+                                .cast
+                                .as_mut()
+                                .expect("graveyard cast")
+                                .exile_on_graveyard = true;
+                        }
                         self.grant_graveyard_source_play_trigger(
                             announcement.item.source.expect("graveyard spell").object,
                             announcement.item.controller,

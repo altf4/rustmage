@@ -42,6 +42,7 @@ impl Card {
                         | StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
                         | StaticAbilityFragment::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
                         | StaticAbilityFragment::PlayFromGraveyardOnceEachOwnTurn { .. }
+                        | StaticAbilityFragment::CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(_)
                         | StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(_)
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash

@@ -1265,6 +1265,8 @@ impl Game {
             || origin_additional_cost.is_some()
             || life.is_some() && warp.is_none()
             || origin_discard
+            || graveyard_source
+                .is_some_and(|play| play.kind == SourcePlayKind::GraveyardCastSacrificeCreature)
         {
             a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }

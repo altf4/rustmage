@@ -366,6 +366,10 @@ pub enum StaticAbilityFragment {
         lands: bool,
         granted_trigger: Option<u16>,
     },
+    /// Cast one matching spell from your graveyard on each of your turns.
+    /// Sacrificing a creature is an additional cost, and the spell is exiled
+    /// if it would enter the graveyard.
+    CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(CastFilter),
     /// Eligible nonland faces in your graveyard have Mayhem for their mana cost.
     GrantManaCostMayhem,
     /// Matching instant and sorcery faces in your graveyard have jump-start.

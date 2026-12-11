@@ -6728,8 +6728,8 @@ impl Game {
                 }
             }
             Pending::AdditionalCost { .. } => {
-                if s.announcing.as_ref().unwrap().paying_origin_discard() {
-                    return self.visit_origin_discard_cost(&mut emit);
+                if let Some(clause) = s.announcing.as_ref().unwrap().ordered_origin_object_cost() {
+                    return self.visit_origin_object_cost(clause, &mut emit);
                 }
                 if self.variable_cost_selection_complete()
                     && emit(Action::FinishAdditionalCostGroup)
@@ -8641,7 +8641,7 @@ impl Game {
         if let Action::AnnounceSourceGraveyard {
             source, play_kind, ..
         } = &action
-            && *play_kind != SourcePlayKind::FilteredGraveyardPlay
+            && !play_kind.consumed_on_cast_commit()
         {
             self.use_source_play(*source, *play_kind);
         }
@@ -8861,17 +8861,19 @@ impl Game {
             {
                 self.choose_resolution_cost_object(object)
             }
-            Action::ChooseAdditionalCost { object }
-                if self
+            Action::ChooseAdditionalCost { object } => {
+                if let Some(clause) = self
                     .state
                     .announcing
                     .as_ref()
                     .unwrap()
-                    .paying_origin_discard() =>
-            {
-                self.pay_origin_discard_clause(object)
+                    .ordered_origin_object_cost()
+                {
+                    self.pay_origin_object_clause(object, clause);
+                } else {
+                    self.choose_additional_cost(object);
+                }
             }
-            Action::ChooseAdditionalCost { object } => self.choose_additional_cost(object),
             Action::FinishAdditionalCostGroup => self.finish_additional_cost_group(),
             Action::FinishCraftMaterials => self.finish_craft_materials(),
             Action::ChooseAdditionalLife => self.choose_additional_life(),
@@ -9629,8 +9631,7 @@ impl Game {
                 face,
                 flash_surcharge,
             } => {
-                let graveyard_source = (play_kind == SourcePlayKind::FilteredGraveyardPlay)
-                    .then(|| self.graveyard_source_play(source));
+                let graveyard_source = self.deferred_graveyard_source_play(source, play_kind);
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
                 item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;

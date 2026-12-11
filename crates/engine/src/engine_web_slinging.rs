@@ -386,9 +386,8 @@ impl Game {
                 if kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
                     terms.entry_counter = Some(CounterKind::Finality);
                 }
-                if kind == SourcePlayKind::FilteredGraveyardPlay {
-                    terms.alternative.graveyard_source = Some(self.graveyard_source_play(source));
-                }
+                terms.alternative.graveyard_source =
+                    self.deferred_graveyard_source_play(source, kind);
             }
             PaidCastOrigin::GraveyardAdditional => terms.additional = Some(physical),
             PaidCastOrigin::GraveyardCounters => terms.counters = physical.graveyard_counter_cost(),
@@ -621,7 +620,7 @@ impl Game {
         {
             if outside {
                 assert_eq!(card, self.commit_outside_source_play());
-            } else if kind != SourcePlayKind::FilteredGraveyardPlay {
+            } else if !kind.consumed_on_cast_commit() {
                 self.use_source_play(source, kind);
             }
         }
