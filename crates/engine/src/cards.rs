@@ -5539,6 +5539,8 @@ pub enum Instruction {
     SelectMilled(MilledSelectionSpec),
     SelectTargetPlayerMilled(MilledSelectionSpec),
     AttachSource,
+    /// Equip a planeswalker as though the resolving recipient were a creature.
+    EquipPlaneswalker,
     /// The equip ability may replace its printed cost with discarding a card.
     EquipDiscardAlternative,
     /// Attach the source to the announced creature, or skip the conditional instructions.
@@ -10852,7 +10854,10 @@ impl ActivatedAbility {
     pub(crate) fn is_equip(&self) -> bool {
         self.equip_discard_alternative()
             || self.origin == ActivationOrigin::Battlefield
-                && self.program == [Instruction::AttachSource]
+                && matches!(
+                    self.program,
+                    [Instruction::AttachSource | Instruction::EquipPlaneswalker]
+                )
     }
     pub(crate) fn exerts(&self) -> bool {
         let exerts = self

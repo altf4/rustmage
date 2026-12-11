@@ -82,7 +82,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::ReturnToBattlefield
                 | Instruction::ReturnToBattlefieldWithRole { .. }
                 | Instruction::ReturnToBattlefieldTapped
-                | Instruction::AttachSource => Some(true),
+                | Instruction::AttachSource
+                | Instruction::EquipPlaneswalker => Some(true),
                 Instruction::Draw(PlayerSet::Targeted, _)
                 | Instruction::DrawScaled(PlayerSet::Targeted, _)
                 | Instruction::GainLife(PlayerSet::Targeted, _) => Some(true),
@@ -141,7 +142,13 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             && let Some(object) = observation.objects.iter().find(|o| o.id == *card)
             && object.card.activations()[*ability as usize]
                 .program
-                .contains(&Instruction::AttachSource)
+                .iter()
+                .any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::AttachSource | Instruction::EquipPlaneswalker
+                    )
+                })
             && object.used_abilities & (1u64 << ability) != 0
         {
             return -10;

@@ -1078,6 +1078,8 @@ pub enum PermanentForm {
     FoodArtifact,
     /// Add creature type without removing other card or creature types.
     AddCreature,
+    /// Add creature and remove planeswalker without changing other types.
+    CreatureWithoutPlaneswalker,
     /// Add creature subtypes without changing card types or colors.
     AddCreatureSubtypes,
     /// Add the given card types and the named creature subtypes.

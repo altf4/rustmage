@@ -121,6 +121,22 @@ impl Game {
         self.attach_equipment_with_event(source, target, true)
     }
 
+    pub(super) fn equip_planeswalker(&mut self, source: ObjectRef, target: ObjectRef) -> bool {
+        if !self.on_battlefield(source.card)
+            || !can_attach_with_target_kinds(
+                self,
+                source,
+                target,
+                self.state.objects[source.card as usize].controller,
+                64,
+            )
+        {
+            return false;
+        }
+        self.commit_equipment_attachment(source, target, true);
+        true
+    }
+
     /// Entry event dispatch reports attachments already present on their entrants.
     pub(super) fn attach_equipment_with_event(
         &mut self,
@@ -131,6 +147,16 @@ impl Game {
         if !self.equipment_can_attach(source, target) {
             return false;
         }
+        self.commit_equipment_attachment(source, target, emit_event);
+        true
+    }
+
+    fn commit_equipment_attachment(
+        &mut self,
+        source: ObjectRef,
+        target: ObjectRef,
+        emit_event: bool,
+    ) {
         if self.state.objects[source.card as usize].attached_to != Some(target) {
             self.forget_control_attachment(source);
             self.forget_attachment_origin(source);
@@ -145,7 +171,6 @@ impl Game {
                 self.self_attachment_triggers(source, target);
             }
         }
-        true
     }
 
     pub(super) fn queue_attachment_trigger(
@@ -400,13 +425,23 @@ pub(super) fn can_attach_as<W: ability_world::CharacteristicWorld + ?Sized>(
     target: ObjectRef,
     controller: Player,
 ) -> bool {
+    can_attach_with_target_kinds(world, source, target, controller, 1)
+}
+
+fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    target: ObjectRef,
+    controller: Player,
+    target_kinds: u16,
+) -> bool {
     source != target
         && world.reference(source.card) == source
         && world.is_equipment(source.card)
         && world.kinds(source.card) & (1 | crate::cards::BATTLE_KIND) == 0
         && world.object(target.card).zone == Zone::Battlefield
         && world.reference(target.card) == target
-        && world.kinds(target.card) & 1 != 0
+        && world.kinds(target.card) & target_kinds != 0
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(target.card)
             .protects_from_controller(

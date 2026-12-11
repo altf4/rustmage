@@ -9687,14 +9687,14 @@ impl Game {
                         self.move_object(target, Zone::Exile);
                     }
                 }
-                Instruction::AttachSource => {
+                Instruction::AttachSource | Instruction::EquipPlaneswalker => {
                     if let Some(target) = item.targets.iter().find_map(|bound| bound.object) {
-                        self.attach_equipment(
-                            item.source
-                                .expect("instruction requires an object source")
-                                .object,
-                            target,
-                        );
+                        let source = item.source.expect("equip ability source").object;
+                        if matches!(instruction, Instruction::EquipPlaneswalker) {
+                            self.equip_planeswalker(source, target);
+                        } else {
+                            self.attach_equipment(source, target);
+                        }
                     }
                 }
                 Instruction::MayAttachSource { recipient, skip } => {
