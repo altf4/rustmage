@@ -336,6 +336,9 @@ pub enum StaticAbilityFragment {
     CastCreatureFromLibraryTop,
     /// An ordinary cast from the current top, using the chosen spell face.
     CastFromLibraryTop(CastFilter),
+    /// Cast from the top of the library by also removing a counter from a
+    /// controlled creature. Each qualifying spell can use this permission.
+    CastFromLibraryTopByRemovingCreatureCounter,
     /// Each controller may use this exact ability for one library-top spell per turn.
     CastInstantSorceryFromLibraryTopOnceEachTurn,
     /// One matching spell from the top during each of this source controller's turns.

@@ -219,7 +219,7 @@ impl Announcement {
             self.add_cast_cost_clause(CastCostClause::Mana);
             self.add_cast_cost_clause(CastCostClause::OriginSacrificeCreature(None));
         }
-        if let Some(amount) = self.linked_origin_counter_cost() {
+        if let Some(amount) = self.ordered_origin_counter_cost() {
             self.add_cast_cost_clause(CastCostClause::Mana);
             self.add_cast_cost_clause(CastCostClause::OriginCounters(amount));
         }

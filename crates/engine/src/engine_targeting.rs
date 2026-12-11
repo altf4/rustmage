@@ -210,7 +210,13 @@ impl Announcement {
         }
     }
 
-    pub(super) fn linked_origin_counter_cost(&self) -> Option<u16> {
+    pub(super) fn ordered_origin_counter_cost(&self) -> Option<u16> {
+        if let Some(amount) = self
+            .library_top_cast_permission()
+            .and_then(LibraryTopCastPermission::counter_cost)
+        {
+            return Some(amount);
+        }
         self.item
             .cast
             .filter(|c| {
@@ -222,7 +228,7 @@ impl Announcement {
             .and(self.origin_counter_cost)
     }
     pub(super) fn graveyard_origin_counter_cost(&self) -> Option<u16> {
-        if self.linked_origin_counter_cost().is_some() {
+        if self.ordered_origin_counter_cost().is_some() {
             return None;
         }
         self.origin_counter_cost.or_else(|| {

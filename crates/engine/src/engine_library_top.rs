@@ -2,7 +2,7 @@
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
 
-/// One exact static ability supplying a once-per-turn library-top cast.
+/// One exact static ability supplying an independent library-top cast.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LibraryTopCastPermission {
@@ -11,6 +11,17 @@ pub struct LibraryTopCastPermission {
     pub ability: u16,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copy_origin: Option<u64>,
+}
+
+impl LibraryTopCastPermission {
+    pub(super) fn counter_cost(self) -> Option<u16> {
+        self.definition
+            .static_ability_groups()
+            .get(usize::from(self.ability))?
+            .fragments
+            .contains(&StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter)
+            .then_some(1)
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -146,6 +157,7 @@ impl Game {
                         fragment,
                         StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
                             | StaticAbilityFragment::CastFromLibraryTopOnceEachOwnTurn(_)
+                            | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
                             | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(_)
                     )
                 }) || !entry_modes::group_enabled(self, source, group)
@@ -173,6 +185,7 @@ impl Game {
                 }
                 for (face, definition, disguised) in faces() {
                     if !group.fragments.iter().any(|fragment| match *fragment {
+                        StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter => true,
                         StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn => {
                             CastFilter::InstantSorcery.matches(definition)
                         }
@@ -257,11 +270,13 @@ impl Game {
         player: Player,
         permission: LibraryTopCastPermission,
     ) {
-        self.state
-            .library_top
-            .get_or_insert_default()
-            .cast_uses
-            .push(LibraryTopCastUse { player, permission });
+        if permission.counter_cost().is_none() {
+            self.state
+                .library_top
+                .get_or_insert_default()
+                .cast_uses
+                .push(LibraryTopCastUse { player, permission });
+        }
     }
 
     pub(super) fn attached_library_top_permission(&self, player: Player) -> bool {

@@ -6278,7 +6278,7 @@ impl Game {
         if a.item
             .cast
             .is_some_and(|cast| cast.method == CastMethod::Free)
-            || a.linked_origin_counter_cost().is_some()
+            || a.ordered_origin_counter_cost().is_some()
         {
             // Source-linked counter payments supplement all other costs. The
             // complete ordered context reserves them during initial preflight.
@@ -7393,7 +7393,7 @@ impl Game {
             || announcement.self_graveyard_cast_cost().is_some()
             || announcement.has_ordered_life_cost()
             || announcement.has_ordered_origin_payment()
-            || announcement.linked_origin_counter_cost().is_some()
+            || announcement.ordered_origin_counter_cost().is_some()
             || announcement
                 .additional_cost()
                 .is_some_and(|s| s.kind.additional_life_payment().is_some()))
