@@ -5052,6 +5052,10 @@ pub enum Instruction {
         subject: Subject,
         amount: u16,
     },
+    ConniveScaled {
+        subject: Subject,
+        amount: AmountValue,
+    },
     CounterUnlessPayScaled {
         amount: AmountValue,
         exile: bool,
@@ -6132,6 +6136,7 @@ pub enum Instruction {
         tapped: bool,
     },
     UntapSource,
+    RemoveFromCombat(Subject),
     /// Untap the exact non-targeted object captured by an event packet.
     UntapEventObject,
     TapSource,
@@ -7713,6 +7718,8 @@ pub enum StatValue {
     },
     /// Whether the controller's current life is at most half their starting life.
     ControllerLifeAtMostHalfStarting,
+    /// The amount by which this controller's life is below their starting total.
+    ControllerLifeBelowStarting,
     /// Boolean presence, rather than number of distinct colors.
     HasColor {
         filter: CountFilter,
@@ -9066,6 +9073,8 @@ pub enum SelfCastTiming {
     AsThoughFlashWithGraveyardSubtype { subtype: &'static str, minimum: u16 },
     /// The spell has flash while controlling this subtype.
     FlashWhileControlSubtype(&'static str),
+    /// This spell has flash while its caster has enough distinct graveyard mana values.
+    FlashWithGraveyardManaValues(u16),
     /// This spell has flash while its controller has committed a crime this turn.
     FlashAfterCrime,
 }

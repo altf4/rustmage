@@ -8346,6 +8346,10 @@ impl Game {
                     }
                 }
                 Instruction::Connive { subject, amount } => {
+                    self.start_connive(&item, subject, u32::from(amount))
+                }
+                Instruction::ConniveScaled { subject, amount } => {
+                    let amount = u32::try_from(self.item_amount(amount, &item)).unwrap_or(u32::MAX);
                     self.start_connive(&item, subject, amount)
                 }
                 Instruction::GrantGraveyardCast(kind) => self.grant_graveyard_cast(&item, kind),
@@ -14269,6 +14273,11 @@ impl Game {
                         .map(|object| object.card)
                     {
                         self.untap_objects(&[id], untap_rules::UntapCause::Effect);
+                    }
+                }
+                Instruction::RemoveFromCombat(subject) => {
+                    for id in self.keyword_subjects(&item, subject) {
+                        self.remove_from_combat(id, self.object_ref(id));
                     }
                 }
                 Instruction::UntapSource | Instruction::TapSource => {

@@ -795,6 +795,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // The ability that grants this spell flash functions on the stack (CR 113.6e).
         if let Some(
             condition @ (crate::cards::SelfCastTiming::FlashAfterCrime
+            | crate::cards::SelfCastTiming::FlashWithGraveyardManaValues(_)
             | crate::cards::SelfCastTiming::FlashWhileControlSubtype(_)),
         ) = definition.self_cast_timing()
             && super::cast_timing::self_cast_timing_applies(self.world, controller, condition)

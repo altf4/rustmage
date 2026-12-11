@@ -62,6 +62,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 Instruction::DoubleCounters => Some(true),
                 Instruction::GrantKeywords { .. } => Some(true),
                 Instruction::Connive { .. }
+                | Instruction::ConniveScaled { .. }
                 | Instruction::CreateCopyToken { .. }
                 | Instruction::CreateTappedCopyToken { .. }
                 | Instruction::CreateCopyTokensScaled { .. }

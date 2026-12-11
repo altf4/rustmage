@@ -86,3 +86,28 @@ fn granted_nonmana_activation_uses_the_land_and_survives_grantor_departure() {
     let stale_grant = action(&game, other_land);
     reject(&mut game, stale_grant);
 }
+
+#[test]
+fn in_place_copy_acquires_and_loses_the_land_grant() {
+    let definition = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &GRANT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let land = put(&mut game, player, "Forest", Zone::Battlefield);
+    let copier = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let grantor = game.object_ref(copier);
+    let activate = Action::AnnounceLandGrant {
+        source: game.object_ref(land),
+        grantor,
+        ability: 0,
+    };
+    reject(&mut game, activate.clone());
+    game.apply_temporary_copy(
+        grantor,
+        CopyRecipe::new(definition),
+        CopyDeadline::EndOfTurn,
+    );
+    assert!(game.legal_actions().contains(&activate));
+    game.finish_cleanup();
+    reject(&mut game, activate);
+}
