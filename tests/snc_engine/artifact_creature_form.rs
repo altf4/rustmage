@@ -31,7 +31,7 @@ const ANGEL_FORM: CardRules = CardRules {
 };
 
 fn angel_form(game: &mut Game, player: Player, target: CardId) {
-    let spell = spawn(game, player, Card::Opt, Zone::Hand);
+    let spell = spawn(game, player, Card::from_name("Opt").unwrap(), Zone::Hand);
     cast(game, spell, Some(Target::Card(target)));
 }
 
@@ -50,7 +50,7 @@ fn add_artifact(game: &mut Game, id: CardId) {
 
 #[test]
 fn retaining_artifact_land_types_keeps_the_basic_land_subtype_and_mana() {
-    let _rules = fixture_rules::activate(&[(Card::Opt, &ANGEL_FORM)]);
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &ANGEL_FORM)]);
     let player = Player::P0;
     let mut game = scenario(player);
     let forest = put(&mut game, player, "Forest", Zone::Battlefield);
@@ -82,7 +82,7 @@ fn retaining_artifact_land_types_keeps_the_basic_land_subtype_and_mana() {
 
 #[test]
 fn equipment_detaches_and_printed_creature_abilities_survive_angel_form() {
-    let _rules = fixture_rules::activate(&[(Card::Opt, &ANGEL_FORM)]);
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &ANGEL_FORM)]);
     let player = Player::P0;
     let mut game = scenario(player);
     let hawk = put(&mut game, player, "Healer's Hawk", Zone::Battlefield);

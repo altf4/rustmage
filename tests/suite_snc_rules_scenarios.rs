@@ -4,10 +4,12 @@ mod support;
 mod activation_receipts;
 #[path = "snc_engine/additional_cost.rs"]
 mod additional_cost;
-#[path = "snc_attack_aura_engine.rs"]
-mod attack_aura;
+#[path = "snc_engine/artifact_creature_form.rs"]
+mod artifact_creature_form;
 #[path = "snc_engine/attachment_sacrifice.rs"]
 mod attachment_sacrifice;
+#[path = "snc_attack_aura_engine.rs"]
+mod attack_aura;
 #[path = "snc_engine/blitz.rs"]
 mod blitz;
 #[path = "snc_engine/cast_characteristics.rs"]
@@ -22,6 +24,8 @@ mod color_slots;
 mod combat_exit;
 #[path = "snc_engine/connive.rs"]
 mod connive;
+#[path = "snc_engine/copied_token_death.rs"]
+mod copied_token_death;
 #[path = "snc_engine/counter_distribution.rs"]
 mod counter_distribution;
 #[path = "snc_engine/damage.rs"]
@@ -34,6 +38,8 @@ mod draw_exile;
 mod entries;
 #[path = "snc_envoy_engine.rs"]
 mod envoy;
+#[path = "snc_engine/exile_cohort.rs"]
+mod exile_cohort;
 #[path = "snc_engine/exile_cost_damage.rs"]
 mod exile_cost_damage;
 #[path = "snc_falco_engine.rs"]
@@ -44,6 +50,8 @@ mod jinnie;
 mod lagrella;
 #[path = "snc_engine/land_activations.rs"]
 mod land_activations;
+#[path = "snc_engine/linked_cast_copies.rs"]
+mod linked_cast_copies;
 #[path = "snc_engine/linked_mana.rs"]
 mod linked_mana;
 #[path = "snc_maestros_engine.rs"]
@@ -64,5 +72,7 @@ mod same_controller;
 mod soul;
 #[path = "snc_engine/temporary_stats.rs"]
 mod temporary_stats;
+#[path = "snc_treasure_alternative_engine.rs"]
+mod treasure_alternative;
 #[path = "snc_engine/untap_cost.rs"]
 mod untap_cost;
