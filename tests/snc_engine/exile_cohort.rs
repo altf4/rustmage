@@ -96,15 +96,26 @@ fn a_land_and_a_creature_spell_share_one_exact_play_permission() {
         reject(&mut game, spell.clone());
         game.restore(&saved).unwrap();
 
-        act(&mut game, spell.clone());
+        let mut aborted = game.clone();
+        let linker = put(&mut aborted, player, "Banishing Light", Zone::Battlefield);
+        let returned = put(&mut aborted, player.other(), "Bear Cub", Zone::Exile);
+        aborted.state.exile_links.push(ExileLink {
+            source: aborted.object_ref(linker),
+            exiled: aborted.object_ref(returned),
+            return_zone: Zone::Battlefield,
+            ability_origin: None,
+        });
+        act(&mut aborted, spell.clone());
         assert_eq!(
-            game.observe(player).announcing_exile_allowance,
+            aborted.observe(player).announcing_exile_allowance,
             Some(grant.id)
         );
-        game.finish_cast_rollback(false);
-        assert_eq!(game.object_view(creature).zone, Zone::Exile);
-        assert!(game.legal_actions().contains(&spell));
-        assert!(game.legal_actions().contains(&land_play));
+        assert!(aborted.state.cast_rollback.is_some());
+        assert!(aborted.state.stack.is_empty());
+        aborted.finish_cast_rollback(false);
+        assert_eq!(aborted.object_view(creature).zone, Zone::Exile);
+        assert!(aborted.legal_actions().contains(&spell));
+        assert!(aborted.legal_actions().contains(&land_play));
 
         act(&mut game, spell);
         pay(&mut game);
