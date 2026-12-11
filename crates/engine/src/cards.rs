@@ -827,6 +827,8 @@ pub enum PlayerSet {
     Each,
     /// Each player who controls a permanent with any of the specified effective card types.
     ControllingAnyKind(u16),
+    /// Each player who currently controls a creature with two or more colors.
+    ControllingMulticoloredCreature,
     /// Each player tied for the greatest number of currently controlled creatures.
     MostCreatures,
     /// Each player whose own persistent speed is strictly below this threshold.
@@ -7588,6 +7590,8 @@ pub enum StatValue {
     ControlledPermanentsWithCounter(CounterKind),
     /// Total counters of this kind on the controller's lands.
     ControlledLandCounters(CounterKind),
+    /// Total individual counters of all kinds on the controller’s creatures.
+    ControlledCreatureCounterTotal,
     /// Union of positive counter kinds among current controlled creatures.
     DistinctCreatureCounterKinds,
     ControlledCreatureDiedThisTurn,

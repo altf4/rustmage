@@ -76,6 +76,23 @@ impl Game {
         })
     }
 
+    fn attached_solo_attack_is_unblockable(&self, attacker: CardId) -> bool {
+        if !matches!(self.state.attackers.as_slice(), [only] if only.card == attacker) {
+            return false;
+        }
+        let attached = self.object_ref(attacker);
+        let rule = |fragment: &StaticAbilityFragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
+            )
+        };
+        self.state.attachment_sources.iter().copied().any(|source| {
+            let attachment = &self.state.objects[source as usize];
+            attachment.attached_to == Some(attached) && self.active_rule_fragment(source, rule)
+        })
+    }
+
     pub(super) fn can_be_blocker(&self, id: CardId) -> bool {
         self.state.objects.get(id as usize).is_some_and(|b| {
             b.zone == Zone::Battlefield
@@ -134,6 +151,7 @@ impl Game {
             || self.controlled_creature_block_forbidden(attacker, blocker)
             || self.blocker_subtype_excluded(attacker, blocker)
             || self.live_static_forbids_block(blocker, attacker)
+            || self.attached_solo_attack_is_unblockable(attacker)
             || self.blocker_power_forbidden(attacker, blocker)
             || self.blocker_color_forbidden(attacker, blocker)
             || keywords.contains(Keywords::CANT_BE_BLOCKED)

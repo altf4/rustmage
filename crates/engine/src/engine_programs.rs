@@ -4915,7 +4915,11 @@ impl Game {
                 ]
             }
             PlayerSet::Each => [Some(self.state.active), Some(self.state.active.other())],
-            PlayerSet::ControllingAnyKind(kinds) => {
+            PlayerSet::ControllingAnyKind(_) | PlayerSet::ControllingMulticoloredCreature => {
+                let (kinds, multicolored) = match set {
+                    PlayerSet::ControllingAnyKind(kinds) => (kinds, false),
+                    _ => (1, true),
+                };
                 let mut eligible = [false; 2];
                 let query = self.characteristic_query();
                 for (index, object) in self.state.objects.iter().enumerate() {
@@ -4924,6 +4928,10 @@ impl Game {
                         && ability_world::CharacteristicWorld::kinds(&query, index as CardId)
                             & kinds
                             != 0
+                        && (!multicolored
+                            || ability_world::CharacteristicWorld::colors(&query, index as CardId)
+                                .count_ones()
+                                >= 2)
                     {
                         eligible[object.controller.index()] = true;
                     }

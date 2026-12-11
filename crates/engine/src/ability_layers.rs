@@ -765,6 +765,8 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
+    /// The attached creature cannot be blocked while it is the only attacker.
+    AttachedCreatureUnblockableWhileAttackingAlone,
     AttachmentRule(Keywords),
     /// Choose the grant by the attachment controller's turn.
     AttachmentTurnChoiceKeywords {

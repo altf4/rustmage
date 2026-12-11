@@ -270,6 +270,17 @@ impl Game {
                 })
                 .map(|(id, _)| i128::from(counter_count(id, kind)))
                 .sum(),
+            StatValue::ControlledCreatureCounterTotal => objects()
+                .filter(|&(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && kinds(id, object) & 1 != 0
+                })
+                .map(|(id, _)| {
+                    i128::try_from(world.counter_amounts(id).total())
+                        .capacity("creature counter total exhausted")
+                })
+                .sum(),
             StatValue::DistinctCreatureCounterKinds => {
                 // No allocation or source-owned counter copy, including sparse kinds.
                 let mut present = [false; CounterKind::ALL.len()];
