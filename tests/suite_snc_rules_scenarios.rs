@@ -18,6 +18,8 @@ mod damage;
 mod draw;
 #[path = "snc_entry_engine.rs"]
 mod entries;
+#[path = "snc_envoy_engine.rs"]
+mod envoy;
 #[path = "snc_falco_engine.rs"]
 mod falco;
 #[path = "snc_engine/land_activations.rs"]
@@ -28,5 +30,7 @@ mod linked_mana;
 mod maestros;
 #[path = "snc_meeting_engine.rs"]
 mod meeting;
+#[path = "snc_engine/paid_sacrifice.rs"]
+mod paid_sacrifice;
 #[path = "snc_engine/sacrifice_search.rs"]
 mod sacrifice_search;
