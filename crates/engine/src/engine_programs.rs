@@ -11761,7 +11761,10 @@ impl Game {
                     }
                 }
                 Instruction::SearchSacrificedManaValue { kinds, increment } => {
-                    let Some(value) = item.sacrificed_mana_value.as_deref().copied() else {
+                    let paid_mana_value = resolution
+                        .sacrificed_mana_value
+                        .or_else(|| item.sacrificed_mana_value.as_deref().copied());
+                    let Some(value) = paid_mana_value else {
                         continue;
                     };
                     let value = value

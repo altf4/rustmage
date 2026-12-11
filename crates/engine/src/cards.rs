@@ -5835,7 +5835,8 @@ pub enum Instruction {
     SearchRequiredLibraryAndOrGraveyardToHand(SearchFilter),
     /// Search any of three independently opened sources for a single revealed card.
     SearchLibraryGraveyardOrOutsideToHand(SearchFilter),
-    /// Qualified battlefield search using the frozen mana value of a paid sacrifice.
+    /// Search for an exact mana value using a sacrifice paid during this resolution
+    /// or when the resolving spell or ability was announced.
     SearchSacrificedManaValue {
         kinds: u16,
         increment: u16,
