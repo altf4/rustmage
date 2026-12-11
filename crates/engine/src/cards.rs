@@ -10022,6 +10022,13 @@ pub enum TriggerCondition {
         filter: CastFilter,
         ordinal: Option<u64>,
     },
+    /// Compare the cast mana value to the source's counter total plus this offset
+    /// when the spell is cast and again when the triggered ability resolves.
+    SpellCastMatchingSourceCounters {
+        relation: CastRelation,
+        kind: CounterKind,
+        offset: u64,
+    },
     SelfEnters,
     Backup,
     /// Trigger only if this exact permanent entered the battlefield untapped.
@@ -10292,17 +10299,35 @@ impl TriggerCondition {
     }
 
     pub(crate) fn requires_mana_spent_below_value(self) -> bool {
-        self.has_cast_condition(|condition| matches!(condition, Self::ManaSpentBelowValue(_)))
+        self.find_cast_condition(|condition| matches!(condition, Self::ManaSpentBelowValue(_)))
+            .is_some()
     }
     pub(crate) fn requires_mana_spent_above_source_power(self) -> bool {
-        self.has_cast_condition(|condition| matches!(condition, Self::ManaSpentAboveSourcePower(_)))
+        self.find_cast_condition(|condition| {
+            matches!(condition, Self::ManaSpentAboveSourcePower(_))
+        })
+        .is_some()
     }
     pub(crate) fn requires_treasure_mana(self) -> bool {
-        self.has_cast_condition(|condition| matches!(condition, Self::TreasureManaSpent(_)))
+        self.find_cast_condition(|condition| matches!(condition, Self::TreasureManaSpent(_)))
+            .is_some()
     }
-    fn has_cast_condition(self, test: fn(Self) -> bool) -> bool {
-        test(self)
-            || match self {
+    pub(crate) fn cast_mana_value_source_counter(self) -> Option<(CounterKind, u64)> {
+        let Self::SpellCastMatchingSourceCounters { kind, offset, .. } =
+            self.find_cast_condition(|condition| {
+                matches!(condition, Self::SpellCastMatchingSourceCounters { .. })
+            })?
+        else {
+            unreachable!("matching cast-counter condition")
+        };
+        Some((kind, offset))
+    }
+
+    fn find_cast_condition(self, test: fn(Self) -> bool) -> Option<Self> {
+        if test(self) {
+            Some(self)
+        } else {
+            match self {
                 Self::InZone { event, .. }
                 | Self::Granted(event)
                 | Self::OncePerTurn(event)
@@ -10318,9 +10343,10 @@ impl TriggerCondition {
                 | Self::ManaSpent { event, .. }
                 | Self::CreatureManaSpent { event, .. }
                 | Self::When { event, .. }
-                | Self::InterveningIf { event, .. } => event.has_cast_condition(test),
-                _ => false,
+                | Self::InterveningIf { event, .. } => event.find_cast_condition(test),
+                _ => None,
             }
+        }
     }
     pub(crate) fn creature_mana_spent_minimum(self) -> Option<std::num::NonZeroU64> {
         match self {
@@ -10476,6 +10502,11 @@ impl TriggerCondition {
     pub(crate) fn event(self) -> Self {
         match self {
             Self::SelfDiesWithCounters => Self::SelfDies,
+            Self::SpellCastMatchingSourceCounters { relation, .. } => Self::SpellCast {
+                relation,
+                filter: CastFilter::Any,
+                ordinal: None,
+            },
             Self::InZone { event, .. }
             | Self::Granted(event)
             | Self::OncePerTurn(event)

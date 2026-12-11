@@ -1224,6 +1224,7 @@ impl Game {
                     | TriggerCondition::OncePerIncarnation(_)
                     | TriggerCondition::DuringOpponentsTurn(_)
                     | TriggerCondition::When { .. }
+                    | TriggerCondition::SpellCastMatchingSourceCounters { .. }
                     | TriggerCondition::InterveningIf { .. } => {
                         unreachable!("unwrapped event")
                     }
@@ -2172,7 +2173,7 @@ impl Game {
                 // An intervening-if may read a counter even when its program
                 // does not. Track that kind on the ordinary trigger packet so
                 // a departure freezes the exact source's last known value.
-                if let TriggerCondition::InterveningIf {
+                let guard_counter = if let TriggerCondition::InterveningIf {
                     guard:
                         StepGuard::Expression {
                             value: StatValue::SourceCounters(kind),
@@ -2181,6 +2182,14 @@ impl Game {
                     ..
                 } = condition.without_incarnation_limit()
                 {
+                    Some(kind)
+                } else {
+                    None
+                };
+                let cast_counter = condition
+                    .cast_mana_value_source_counter()
+                    .map(|(kind, _)| kind);
+                for kind in guard_counter.into_iter().chain(cast_counter) {
                     let rows = facts.get_or_insert_with(Default::default);
                     if !rows.iter().any(|row| row.kind == kind) {
                         rows.push(card_quantities::SourceCounterQuantityView {
@@ -2968,6 +2977,7 @@ impl Game {
                         source.reference,
                         cast_event.as_ref(),
                         None,
+                        None,
                     )
                     && (!ability.condition.requires_opponents_turn()
                         || self.state.active != source.controller)
@@ -3064,6 +3074,7 @@ impl Game {
                             || ability.condition.requires_mana_spent_below_value()
                             || ability.condition.requires_treasure_mana()
                             || ability.condition.creature_mana_spent_minimum().is_some()
+                            || ability.condition.cast_mana_value_source_counter().is_some()
                             || cast_symbol_quantities::selected(ability.program)
                             || ability.program.iter().any(|instruction| {
                                 matches!(
@@ -4411,6 +4422,7 @@ impl Game {
                 item.source_quantity_lki
                     .as_ref()
                     .and_then(|facts| facts.power),
+                item.source_counter_lki.as_deref().map(Vec::as_slice),
             ) || !self.trigger_item_guards_hold(
                 &item,
                 item.trigger_definition().triggers()[ability as usize].condition,
