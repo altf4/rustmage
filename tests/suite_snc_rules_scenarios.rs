@@ -12,10 +12,14 @@ mod cast_characteristics;
 mod casualty;
 #[path = "snc_engine/cohorts.rs"]
 mod cohorts;
+#[path = "snc_engine/color_slots.rs"]
+mod color_slots;
 #[path = "snc_engine/combat_exit.rs"]
 mod combat_exit;
 #[path = "snc_engine/connive.rs"]
 mod connive;
+#[path = "snc_engine/counter_distribution.rs"]
+mod counter_distribution;
 #[path = "snc_engine/damage.rs"]
 mod damage;
 #[path = "snc_draw_engine.rs"]
@@ -24,10 +28,14 @@ mod draw;
 mod entries;
 #[path = "snc_envoy_engine.rs"]
 mod envoy;
+#[path = "snc_engine/exile_cost_damage.rs"]
+mod exile_cost_damage;
 #[path = "snc_falco_engine.rs"]
 mod falco;
 #[path = "snc_jinnie_engine.rs"]
 mod jinnie;
+#[path = "snc_lagrella_engine.rs"]
+mod lagrella;
 #[path = "snc_engine/land_activations.rs"]
 mod land_activations;
 #[path = "snc_engine/linked_mana.rs"]
@@ -38,7 +46,11 @@ mod maestros;
 mod meeting;
 #[path = "snc_engine/paid_sacrifice.rs"]
 mod paid_sacrifice;
+#[path = "snc_engine/rolling_exile.rs"]
+mod rolling_exile;
 #[path = "snc_engine/rules_qualifiers.rs"]
 mod rules_qualifiers;
 #[path = "snc_engine/sacrifice_search.rs"]
 mod sacrifice_search;
+#[path = "snc_engine/same_controller.rs"]
+mod same_controller;
