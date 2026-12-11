@@ -8364,6 +8364,9 @@ impl Game {
                 Instruction::DamageCreaturesExceptControlledTokens(amount) => {
                     self.damage_creatures_except_controlled_tokens(&item, amount);
                 }
+                Instruction::DamageNontokenCreatures(amount) => {
+                    self.damage_nontoken_creatures(&item, amount);
+                }
                 Instruction::DamageCreaturesByOutlaw { outlaw, amount } => {
                     self.damage_creatures_by_outlaw(&item, outlaw, amount);
                 }

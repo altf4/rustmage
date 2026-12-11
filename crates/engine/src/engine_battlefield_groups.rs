@@ -734,6 +734,10 @@ impl Game {
         });
     }
 
+    pub(super) fn damage_nontoken_creatures(&mut self, item: &SpellView, amount: i32) {
+        self.damage_creatures_matching(item, amount, |_, _, object| !object.is_token());
+    }
+
     pub(super) fn damage_creatures_by_outlaw(
         &mut self,
         item: &SpellView,

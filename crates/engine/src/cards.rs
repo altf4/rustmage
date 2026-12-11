@@ -5132,6 +5132,8 @@ pub enum Instruction {
     },
     /// One damage batch to all creatures except the controller’s tokens.
     DamageCreaturesExceptControlledTokens(i32),
+    /// Deal damage to every nontoken creature simultaneously.
+    DamageNontokenCreatures(i32),
     DamageCreaturesByOutlaw {
         outlaw: bool,
         amount: i32,
