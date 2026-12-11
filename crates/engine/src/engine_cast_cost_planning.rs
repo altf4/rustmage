@@ -504,6 +504,7 @@ impl FundingState<'_> {
                 && CharacteristicWorld::kinds(self, resource.id) & 1 != 0
                 && (object.tapped
                     || resource.id == c.source.card && c.source_tap_reserved
+                    || CharacteristicWorld::intrinsic_mana_color(self, resource.id).is_some()
                     || object.card.activations().iter().any(Self::only_tap_mana)
                     || !CharacteristicWorld::granted_mana(self, resource.id).is_empty())
         });
