@@ -1598,6 +1598,9 @@ impl Game {
                     TriggerCondition::OtherSubtypeEntersYou(subtype) => {
                         yours && !same && entered.has_subtype(subtype)
                     }
+                    TriggerCondition::SelfOrOtherSubtypeEntersYou(subtype) => {
+                        same || yours && entered.has_subtype(subtype)
+                    }
                     TriggerCondition::SubtypeEntersYou(subtype) => {
                         yours && entered.has_subtype(subtype)
                     }
@@ -12376,6 +12379,9 @@ impl Game {
                     for player in self.program_players(players, &item) {
                         self.replace_next_draw_with_top_exile_play(player, source);
                     }
+                }
+                Instruction::ExileEachTopWithCollectionCounter => {
+                    self.exile_each_top_with_collection_counter(item.controller);
                 }
                 Instruction::ExileTopLibrary { players, amount }
                 | Instruction::ExileTopLibraryRemember { players, amount } => {

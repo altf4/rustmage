@@ -11,6 +11,7 @@ pub enum SourcePlayKind {
     GraveyardAuraOrEquipment,
     FilteredGraveyardPlay,
     GraveyardCastSacrificeCreature,
+    CollectedExile,
 }
 
 impl SourcePlayKind {
@@ -32,6 +33,9 @@ impl SourcePlayKind {
             ) | (
                 Self::GraveyardCastSacrificeCreature,
                 StaticAbilityFragment::CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(_)
+            ) | (
+                Self::CollectedExile,
+                StaticAbilityFragment::PlayCollectedExileOnceEachTurn
             )
         )
     }
@@ -39,7 +43,9 @@ impl SourcePlayKind {
     pub(super) fn consumed_on_cast_commit(self) -> bool {
         matches!(
             self,
-            Self::FilteredGraveyardPlay | Self::GraveyardCastSacrificeCreature
+            Self::FilteredGraveyardPlay
+                | Self::GraveyardCastSacrificeCreature
+                | Self::CollectedExile
         )
     }
 
@@ -54,8 +60,13 @@ impl SourcePlayKind {
             Self::GraveyardAuraOrEquipment => {
                 definition.has_subtype("Aura") || definition.has_subtype("Equipment")
             }
+            Self::CollectedExile => true,
             Self::FilteredGraveyardPlay | Self::GraveyardCastSacrificeCreature => false,
         }
+    }
+
+    fn player_scope(self, player: Player) -> Option<Player> {
+        (self == Self::CollectedExile).then_some(player)
     }
 }
 
@@ -65,6 +76,8 @@ pub struct SourcePlayUse {
     pub source: ObjectRef,
     pub kind: SourcePlayKind,
     pub turn: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub player: Option<Player>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -196,11 +209,15 @@ impl Game {
         source: ObjectRef,
         kind: SourcePlayKind,
     ) -> bool {
-        if self.state.active != actor
+        let player = kind.player_scope(actor);
+        if player.is_none() && self.state.active != actor
             || self.object_ref(source.card) != source
             || self.state.source_play_uses.as_ref().is_some_and(|uses| {
                 uses.iter().any(|row| {
-                    row.source == source && row.kind == kind && row.turn == self.state.turn
+                    row.source == source
+                        && row.kind == kind
+                        && row.player == player
+                        && row.turn == self.state.turn
                 })
             })
         {
@@ -259,16 +276,27 @@ impl Game {
         sources
     }
 
-    pub(super) fn use_source_play(&mut self, source: ObjectRef, kind: SourcePlayKind) {
+    pub(super) fn use_source_play(
+        &mut self,
+        actor: Player,
+        source: ObjectRef,
+        kind: SourcePlayKind,
+    ) {
         let turn = self.state.turn;
+        let player = kind.player_scope(actor);
         let uses = self.state.source_play_uses.get_or_insert_default();
         uses.retain(|row| row.turn == turn);
         assert!(
             !uses
                 .iter()
-                .any(|row| row.source == source && row.kind == kind)
+                .any(|row| row.source == source && row.kind == kind && row.player == player)
         );
-        uses.push(SourcePlayUse { source, kind, turn });
+        uses.push(SourcePlayUse {
+            source,
+            kind,
+            turn,
+            player,
+        });
     }
 
     fn filtered_graveyard_play(
@@ -674,7 +702,11 @@ impl Game {
             false,
         );
         assert_eq!(self.state.objects[offer.object.card as usize].card, card);
-        self.use_source_play(offer.source, SourcePlayKind::GraveyardOrOutsidePermanent);
+        self.use_source_play(
+            offer.player,
+            offer.source,
+            SourcePlayKind::GraveyardOrOutsidePermanent,
+        );
         self.state.pending = Pending::Priority;
         offer.object.card
     }

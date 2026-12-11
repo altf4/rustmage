@@ -3414,6 +3414,7 @@ pub enum Instruction {
     },
     /// Each affected player's next draw this turn exiles their top card with play permission.
     ReplaceNextDrawWithTopExilePlay(PlayerSet),
+    ExileEachTopWithCollectionCounter,
     /// Exile that many cards from each indicated player's library, with no play permission.
     ExileTopLibrary {
         players: PlayerSet,
@@ -8495,11 +8496,12 @@ pub enum CounterKind {
     Rejection,
     Oil,
     Phyresis,
+    Collection,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 65] = [
+    pub const ALL: [Self; 66] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -8565,6 +8567,7 @@ impl CounterKind {
         Self::Rejection,
         Self::Oil,
         Self::Phyresis,
+        Self::Collection,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -8633,6 +8636,7 @@ impl CounterKind {
                 | Self::Rejection
                 | Self::Oil
                 | Self::Phyresis
+                | Self::Collection
         )
     }
 }
@@ -10261,6 +10265,7 @@ pub enum TriggerCondition {
         other: bool,
     },
     OtherSubtypeEntersYou(&'static str),
+    SelfOrOtherSubtypeEntersYou(&'static str),
     SubtypeEntersYou(&'static str),
     /// The entrant must match, and the intervening threshold excludes its exact incarnation.
     SubtypeEntersYouWithOthers {

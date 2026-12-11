@@ -524,6 +524,65 @@ impl Game {
         self.exile_batch_play_until_next_end_step(&cards, controller);
     }
 
+    pub(super) fn exile_each_top_with_collection_counter(&mut self, controller: Player) {
+        let cards = [self.state.active, self.state.active.other()]
+            .into_iter()
+            .filter_map(|player| self.top_library_card(player))
+            .collect::<Vec<_>>();
+        let events = self.move_objects_raw(&cards, Zone::Exile);
+        for event in &events {
+            if event.moved && event.destination == Zone::Exile && event.was_card {
+                self.add_counter(event.after.card, CounterKind::Collection, 1);
+                self.state
+                    .linked_choices
+                    .get_or_insert_default()
+                    .collected_exiles
+                    .push(linked_choices::CollectedExile {
+                        object: event.after,
+                        player: controller,
+                    });
+            }
+        }
+        self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn player_collected_exile(&self, player: Player, object: ObjectRef) -> bool {
+        self.state.linked_choices.as_ref().is_some_and(|state| {
+            state
+                .collected_exiles
+                .iter()
+                .any(|row| row.player == player && row.object == object)
+                && self.is_exact_face_up_exile_card(object)
+                && self.counter_count(object.card, CounterKind::Collection) != 0
+        })
+    }
+
+    pub(super) fn visit_collected_exile_lands(
+        &self,
+        actor: Player,
+        card: CardId,
+        sorcery: bool,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        if !sorcery || !self.state.objects[card as usize].card.is_land() {
+            return false;
+        }
+        let object = self.object_ref(card);
+        if !self.player_collected_exile(actor, object)
+            || self.state.land_played
+                && self
+                    .continuous_land_plays(actor)
+                    .checked_add(self.state.players[actor.index()].extra_land_plays_granted)
+                    .capacity("land allowance exhausted")
+                    <= self.state.continuous_land_plays_used
+        {
+            return false;
+        }
+        self.source_play_sources(actor, SourcePlayKind::CollectedExile)
+            .into_iter()
+            .any(|source| emit(Action::PlayCollectedExileLand { object, source }))
+    }
+
     pub(super) fn exile_top_play_until_source_exiles_another(&mut self, item: &SpellView) {
         let player = item.controller;
         let (Some(source), Some(card)) = (item.source, self.top_library_card(player)) else {

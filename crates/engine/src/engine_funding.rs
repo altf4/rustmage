@@ -2909,6 +2909,7 @@ impl<'g> FundingState<'g> {
                             cast_from_exile: false,
                             spend_any_mana: false,
                             treasure_mana_only: false,
+                            color_payment_source: None,
                             linked_mana_source: None,
                             activation_object: Some(self.reference(entry.id)),
                             activation_slot: borrowed.map(|row| row.slot),
@@ -4431,7 +4432,7 @@ impl<'g> FundingState<'g> {
             || !self.game.state.tap_sources.is_empty()
             || self.tap_mana_effects_upper(true) != ([0; 6], 1)
             || matches!(purpose, mana_lots::Purpose::Spell(spell)
-                if spell.spend_any_mana || spell.linked_mana_source.is_some())
+                if spell.spend_any_mana || spell.color_payment_source.is_some() || spell.linked_mana_source.is_some())
             // Resolved ability removal follows a fixed incarnation. The
             // tap-only routes below cannot end it or create a new recipient.
             || self.roles().is_some_and(|r| {
@@ -4749,7 +4750,8 @@ impl<'g> FundingState<'g> {
             || state.self_granted_abilities.is_some()
             || !state.tap_sources.is_empty()
             || self.tap_mana_effects_upper(false) != ([0; 6], 1)
-            || matches!(self.purpose, mana_lots::Purpose::Spell(spell) if spell.spend_any_mana || spell.linked_mana_source.is_some())
+            || matches!(self.purpose, mana_lots::Purpose::Spell(spell)
+                if spell.spend_any_mana || spell.color_payment_source.is_some() || spell.linked_mana_source.is_some())
             || self.roles().is_some_and(|roles| {
                 !roles.source_linked_effects.is_empty() || !roles.basic_land_types.is_empty()
             })
@@ -5004,6 +5006,7 @@ impl<'g> FundingState<'g> {
         // color bound conservative; the exact leaf uses the overlay.
         if let mana_lots::Purpose::Spell(spell) = self.purpose
             && (spell.spend_any_mana
+                || spell.color_payment_source.is_some()
                 || spell.linked_mana_source.is_some()
                 || self.static_sources().iter().any(|&id| {
                     self.game.state.objects[id as usize]
@@ -6349,7 +6352,8 @@ impl Game {
             || a.has_ordered_origin_payment()
             || matches!(
                 a.limited_cast_permission.as_deref(),
-                Some(LimitedCastPermission::LinkedExilePaid(grant)) if grant.spend_any_mana
+                Some(LimitedCastPermission::LinkedExilePaid(grant))
+                    if grant.spend_any_mana || grant.usage == Some(linked_source_casts::LinkedExilePaidUse::Collection)
             )
             || a.item.cast.is_some_and(|cast| {
                 cast.method.is_mayhem()

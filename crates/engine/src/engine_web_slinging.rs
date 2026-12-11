@@ -650,7 +650,7 @@ impl Game {
             if outside {
                 assert_eq!(card, self.commit_outside_source_play());
             } else if !kind.consumed_on_cast_commit() {
-                self.use_source_play(source, kind);
+                self.use_source_play(actor, source, kind);
             }
         }
         let mut item = self.cast_item(actor, card, [0; 6]);

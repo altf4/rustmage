@@ -3776,6 +3776,7 @@ impl Game {
             acquired_trigger_definition: None,
             attachment_trigger: None,
             cast: Some(CastInfo {
+                color_payment_source: None,
                 spend_any_mana: self.exile_cast_modifiers(actor, card).0
                     || self.resolution_offer_spends_any_mana(actor, card),
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).1,
@@ -4581,7 +4582,7 @@ impl Game {
                         self.consume_paid_graveyard_permission(&announcement.item, permission);
                     }
                     LimitedCastPermission::GraveyardSource(play) => {
-                        self.use_source_play(play.source, play.kind);
+                        self.use_source_play(announcement.item.controller, play.source, play.kind);
                         if play.kind == SourcePlayKind::GraveyardCastSacrificeCreature {
                             announcement
                                 .item
@@ -4597,8 +4598,15 @@ impl Game {
                         );
                     }
                     LimitedCastPermission::LinkedExilePaid(permission) => {
-                        if let Some(allowance) = permission.allowance {
-                            self.use_exile_allowance(allowance, announcement.item.controller);
+                        let player = announcement.item.controller;
+                        match permission.usage {
+                            Some(linked_source_casts::LinkedExilePaidUse::Allowance(allowance)) => {
+                                self.use_exile_allowance(allowance, player);
+                            }
+                            Some(linked_source_casts::LinkedExilePaidUse::Collection) => {
+                                self.use_source_play(player, permission.source, SourcePlayKind::CollectedExile);
+                            }
+                            None => {}
                         }
                         if let Some(kind) = permission.entry_counter {
                             let spell = announcement.item.source.expect("paid spell").object;

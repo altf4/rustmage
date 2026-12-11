@@ -1145,6 +1145,7 @@ define_actions! {
     AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
     PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
+    PlayCollectedExileLand { object: ObjectRef, source: ObjectRef },
     AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedExileCounterCost { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     FinishGraveyardSymbolCost,
@@ -1930,6 +1931,9 @@ pub struct CastInfo {
     /// The chosen alternative requires every mana unit to come from a Treasure.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_mana_only: bool,
+    /// Exact provider of the color-only spending permission for this spell.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color_payment_source: Option<ObjectRef>,
     /// Exact spell replacement: only a stack-to-graveyard move becomes exile.
     pub exile_on_graveyard: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -4799,6 +4803,8 @@ pub struct Observation {
     pub embalm_abilities: Option<Vec<EmbalmAbilityView>>,
     pub graveyard_type_uses: Vec<GraveyardTypeUse>,
     pub source_play_uses: Vec<SourcePlayUse>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub collected_exiles: Vec<linked_choices::CollectedExile>,
     pub exiled_copy_grants: Vec<ExiledCopyGrant>,
     pub resolution_free_casts: Option<ResolutionFreeCasts>,
     /// Exact public exile cards that have gained suspend, including cards with no time counters.
@@ -7046,7 +7052,9 @@ impl Game {
                         return true;
                     }
                     if obj.zone == Zone::Exile {
-                        if self.visit_exile_allowance_lands(actor, card, sorcery, &mut emit) {
+                        if self.visit_exile_allowance_lands(actor, card, sorcery, &mut emit)
+                            || self.visit_collected_exile_lands(actor, card, sorcery, &mut emit)
+                        {
                             return true;
                         }
                         if !nonhand_casting_prohibited
@@ -8697,7 +8705,7 @@ impl Game {
         } = &action
             && !play_kind.consumed_on_cast_commit()
         {
-            self.use_source_play(*source, *play_kind);
+            self.use_source_play(actor, *source, *play_kind);
         }
         if let Action::PlayGraveyardPermanent {
             permission,
@@ -9148,11 +9156,15 @@ impl Game {
             | Action::PlaySelectedOutsideLand
             | Action::PlayTaxedExileLand { .. }
             | Action::PlayExileAllowanceLand { .. }
+            | Action::PlayCollectedExileLand { .. }
             | Action::PlayGraveyardPermanent {
                 permanent_type: PermanentType::Land,
                 ..
             } => {
-                let batch_allowance = matches!(action, Action::PlayExileAllowanceLand { .. });
+                let explicit_exile_permission = matches!(
+                    action,
+                    Action::PlayExileAllowanceLand { .. } | Action::PlayCollectedExileLand { .. }
+                );
                 let (card, tapped) = match action {
                     Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
                         (card, false)
@@ -9162,7 +9174,7 @@ impl Game {
                         source,
                         play_kind,
                     } => {
-                        self.use_source_play(source, play_kind);
+                        self.use_source_play(actor, source, play_kind);
                         if play_kind == SourcePlayKind::FilteredGraveyardPlay {
                             let play = self.graveyard_source_play(source);
                             self.grant_graveyard_source_play_trigger(
@@ -9179,9 +9191,13 @@ impl Game {
                         self.use_exile_allowance(allowance, actor);
                         (object.card, false)
                     }
+                    Action::PlayCollectedExileLand { object, source } => {
+                        self.use_source_play(actor, source, SourcePlayKind::CollectedExile);
+                        (object.card, false)
+                    }
                     _ => unreachable!("land play action"),
                 };
-                if !tapped && !batch_allowance {
+                if !tapped && !explicit_exile_permission {
                     self.commit_linked_exile_land(actor, card);
                 }
                 if let Some(free) = self.state.resolution_free_casts.as_mut() {
@@ -14825,6 +14841,10 @@ impl Game {
                 .source_play_uses
                 .as_ref()
                 .map_or_else(Vec::new, |rows| rows.iter().copied().collect()),
+            collected_exiles: s
+                .linked_choices
+                .as_ref()
+                .map_or_else(Vec::new, |state| state.collected_exiles.clone()),
             exiled_copy_grants: s.exiled_copy_grants.as_ref().map_or_else(Vec::new, |rows| {
                 rows.iter()
                     .copied()
@@ -15030,7 +15050,10 @@ impl Game {
             announcing_exile_allowance: s.announcing.as_ref().and_then(|announcement| {
                 match announcement.limited_cast_permission.as_deref() {
                     Some(LimitedCastPermission::LinkedExilePaid(permission)) => {
-                        permission.allowance
+                        match permission.usage {
+                            Some(linked_source_casts::LinkedExilePaidUse::Allowance(id)) => Some(id),
+                            _ => None,
+                        }
                     }
                     _ => None,
                 }

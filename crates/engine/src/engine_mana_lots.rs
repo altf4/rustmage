@@ -535,6 +535,7 @@ pub(super) struct Source {
     pub cast_from_exile: bool,
     pub spend_any_mana: bool,
     pub treasure_mana_only: bool,
+    pub color_payment_source: Option<ObjectRef>,
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
     /// The live rules object for an activation's spending permissions.
     pub activation_object: Option<ObjectRef>,
@@ -569,6 +570,7 @@ impl Source {
             cast_from_exile: false,
             spend_any_mana: false,
             treasure_mana_only: false,
+            color_payment_source: None,
             linked_mana_source: None,
             activation_object: Some(world.reference(id)),
             activation_slot: None,
@@ -592,6 +594,7 @@ impl Source {
             cast_from_exile: false,
             spend_any_mana: false,
             treasure_mana_only: false,
+            color_payment_source: None,
             linked_mana_source: None,
             activation_object: None,
             activation_slot: None,
@@ -615,6 +618,7 @@ impl From<DamageFacts> for Source {
             cast_from_exile: false,
             spend_any_mana: false,
             treasure_mana_only: false,
+            color_payment_source: None,
             linked_mana_source: None,
             activation_object: None,
             activation_slot: None,
@@ -1744,6 +1748,7 @@ impl Game {
             source.cast_from_exile = item.cast.is_some_and(|c| c.origin == Zone::Exile);
             source.spend_any_mana = item.cast.is_some_and(|c| c.spend_any_mana);
             source.treasure_mana_only = item.cast.is_some_and(|c| c.treasure_mana_only);
+            source.color_payment_source = item.cast.and_then(|c| c.color_payment_source);
             source.linked_mana_source =
                 self.threshold_linked_source(item.source.expect("object-backed packet").id);
             Purpose::Spell(source)
@@ -1836,6 +1841,12 @@ impl Game {
                     == card
                     && a.item.cast.is_some_and(|c| c.spend_any_mana)
             });
+        source.color_payment_source = self
+            .state
+            .announcing
+            .as_ref()
+            .filter(|a| a.item.source.is_some_and(|source| source.id == card))
+            .and_then(|a| a.item.cast.and_then(|cast| cast.color_payment_source));
         source.linked_mana_source = self.threshold_linked_source(card);
         source.foreign_stash = self.foreign_stash(actor, card)
             || self.state.announcing.as_ref().is_some_and(|a| {

@@ -1,7 +1,7 @@
 //! One committed play from an exact cohort exiled by a single resolution.
 use super::*;
 use crate::cards::CastFilter;
-use linked_source_casts::LinkedExilePaidCast;
+use linked_source_casts::{LinkedExilePaidCast, LinkedExilePaidUse};
 
 /// A source-independent right to commit one eligible spell or land from this exile batch.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -94,7 +94,7 @@ impl Game {
             entry_counter: None,
             grants_flash: false,
             spend_any_mana: false,
-            allowance: Some(grant.id),
+            usage: Some(LinkedExilePaidUse::Allowance(grant.id)),
         })
     }
 

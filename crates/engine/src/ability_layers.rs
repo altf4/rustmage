@@ -135,6 +135,8 @@ pub enum StaticAbilityFragment {
     },
     /// Cast linked cards on your turn as though they had flash, spending mana of any type.
     LinkedExilePaidCastOnOwnTurnWithFlash,
+    /// Play an eligible card exiled by one of your abilities once each turn.
+    PlayCollectedExileOnceEachTurn,
     /// Use live toughness rather than power when paying Crew or Saddle costs.
     CrewSaddleWithToughness,
     /// A layer-six activated-ability template granted to this source at max speed.

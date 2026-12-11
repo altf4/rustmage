@@ -161,6 +161,13 @@ pub(super) struct NullCastLink {
     pub exiled: ObjectRef,
     pub ability_origin: Option<u64>,
 }
+/// The player whose ability exiled this exact collection card.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct CollectedExile {
+    pub object: ObjectRef,
+    pub player: Player,
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct HiddenExile {
@@ -190,6 +197,7 @@ pub(super) struct ChoiceState {
     pub exile_zero_uses: Option<Box<exile_zero::ExileZeroUses>>,
     pub graveyard_paid_permissions: Vec<PaidGraveyardCastPermission>,
     pub paid_exile_allowances: Vec<PaidExileAllowance>,
+    pub collected_exiles: Vec<CollectedExile>,
     pub linked_exile_mode: Option<linked_exile_effects::LinkedExileMode>,
     pub linked_exile_selected: Option<ObjectRef>,
     pub legendary_search: Option<Box<legendary_split_search::LegendarySplitSearch>>,
@@ -233,6 +241,7 @@ impl ChoiceState {
             + self.graveyard_paid_permissions.len()
                 * std::mem::size_of::<PaidGraveyardCastPermission>()
             + std::mem::size_of_val(self.paid_exile_allowances.as_slice())
+            + std::mem::size_of_val(self.collected_exiles.as_slice())
             + self
                 .paid_exile_allowances
                 .iter()
@@ -941,6 +950,10 @@ impl Game {
             return;
         };
         let objects = &self.state.objects;
+        data.collected_exiles.retain(|collected| {
+            let o = &objects[collected.object.card as usize];
+            o.zone == Zone::Exile && o.generation == collected.object.generation
+        });
         data.hidden.retain(|exiled, _| {
             let o = &objects[exiled.card as usize];
             o.zone == Zone::Exile && o.generation == exiled.generation
