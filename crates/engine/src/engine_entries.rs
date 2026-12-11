@@ -178,6 +178,11 @@ struct EntryCleanupPacket {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum EntryCompletion {
     Cleanup(Box<EntryCleanupPacket>),
+    #[allow(
+        clippy::box_collection,
+        reason = "Only linked returns carry these packets"
+    )]
+    LinkedExileReturns(Box<Vec<DelayedTargetTriggerView>>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
     ExiledTypeReplacements,
@@ -514,6 +519,9 @@ impl EntryBatch {
                 Some(EntryCompletion::Cleanup(packet)) => {
                     std::mem::size_of::<EntryCleanupPacket>() + packet.item.owned_bytes()
                 }
+                Some(EntryCompletion::LinkedExileReturns(rows)) => {
+                    delayed_target_events::owned_bytes(rows)
+                }
                 _ => 0,
             }
             + self.discard_context.as_ref().map_or(0, |c| c.owned_bytes())
@@ -720,6 +728,15 @@ impl Game {
     }
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
+    }
+    pub(super) fn stage_linked_exile_returns(
+        &mut self,
+        moves: Vec<EntryMove>,
+        triggers: Vec<DelayedTargetTriggerView>,
+    ) {
+        let completion =
+            (!triggers.is_empty()).then(|| EntryCompletion::LinkedExileReturns(Box::new(triggers)));
+        self.stage_entries_inner(moves, None, None, None, None, completion);
     }
     pub(super) fn stage_exile_for_type_replacements(&mut self, moves: Vec<EntryMove>) {
         self.stage_entries_inner(
@@ -1982,6 +1999,9 @@ impl Game {
                     );
                 }
             }
+        }
+        if let Some(EntryCompletion::LinkedExileReturns(rows)) = batch.completion {
+            self.queue_linked_exile_return_triggers(*rows, &events);
         }
         for (equipment, recipient) in equipment_on_entry {
             self.attach_equipment_with_event(equipment, recipient, false);

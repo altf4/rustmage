@@ -1787,6 +1787,8 @@ pub enum DelayedTargetEvent {
     DiesOnce,
     /// An exact battlefield incarnation leaves, with no turn deadline.
     LeavesBattlefieldOnce,
+    /// This exact card returns through its source's until-leaves exile effect.
+    LinkedExileReturnUnderController,
     /// Exact watched permanent enters a graveyard under this packet's controller.
     GraveyardUnderControllerOnce,
     CombatDamageToPlayer,
@@ -6558,6 +6560,10 @@ pub enum Instruction {
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
     ExileUntilSourceLeaves,
+    /// Dispatch a delayed trigger when a linked card returns under your control.
+    ExileUntilSourceLeavesWithReturnTrigger {
+        ability: u16,
+    },
     /// Save the number of creatures exiled this way with last-known power at most this value.
     ExileUntilSourceLeavesRememberPowerAtMost(i32),
     /// Exile the exact graveyard incarnation captured by this source's death trigger.

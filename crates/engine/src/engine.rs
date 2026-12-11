@@ -15470,7 +15470,9 @@ impl Game {
                 .as_ref()
                 .map_or(0, |history| history.owned_bytes())
             + declared_attack_history::owned_bytes(&s.declared_attack_history)
-            + delayed_target_events::owned_bytes(&s.delayed_target_events)
+            + s.delayed_target_events
+                .as_ref()
+                .map_or(0, |rows| delayed_target_events::owned_bytes(rows))
             + s.delayed_artifact_copies.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<SpellView>>()
                     + rows

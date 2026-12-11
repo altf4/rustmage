@@ -13555,6 +13555,9 @@ impl Game {
                             Some(count.try_into().capacity("exiled creature count exhausted"));
                     }
                 }
+                Instruction::ExileUntilSourceLeavesWithReturnTrigger { ability } => {
+                    self.exile_until_source_leaves_with_return_trigger(&item, ability);
+                }
                 Instruction::ExileBattlefieldUntilSourceLeaves { filters } => {
                     self.exile_battlefield_until_source_leaves(&item, filters)
                 }

@@ -999,6 +999,22 @@ impl Game {
     }
 
     pub(super) fn exile_until_source_leaves(&mut self, item: &SpellView) -> Vec<ZoneChange> {
+        self.exile_targets_until_source_leaves(item, None)
+    }
+
+    pub(super) fn exile_until_source_leaves_with_return_trigger(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+    ) {
+        self.exile_targets_until_source_leaves(item, Some(ability));
+    }
+
+    fn exile_targets_until_source_leaves(
+        &mut self,
+        item: &SpellView,
+        return_ability: Option<u16>,
+    ) -> Vec<ZoneChange> {
         let Some(source) = item.source else {
             return Vec::new();
         };
@@ -1009,11 +1025,16 @@ impl Game {
             .filter(|&b| self.same_target_object(b))
             .filter_map(|b| b.object)
             .collect::<Vec<_>>();
-        self.exile_objects_until_source_leaves_origin(
-            source.object,
-            &objects,
-            item.source_ability_origin,
-        )
+        let Some(events) =
+            self.link_exiled_objects(source.object, &objects, item.source_ability_origin)
+        else {
+            return Vec::new();
+        };
+        if let Some(ability) = return_ability {
+            self.watch_linked_exile_returns(item, ability, &events);
+        }
+        self.finish_zone_events(&events, &[]);
+        events
     }
     /// A non-target hand choice and an ordinary bound target share the same exact
     /// movement/link transaction. Only an actual arrival in exile creates a link.
@@ -1035,8 +1056,21 @@ impl Game {
         objects: &[ObjectRef],
         ability_origin: Option<u64>,
     ) -> Vec<ZoneChange> {
-        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+        let Some(events) = self.link_exiled_objects(source, objects, ability_origin) else {
             return Vec::new();
+        };
+        self.finish_zone_events(&events, &[]);
+        events
+    }
+
+    fn link_exiled_objects(
+        &mut self,
+        source: ObjectRef,
+        objects: &[ObjectRef],
+        ability_origin: Option<u64>,
+    ) -> Option<Vec<ZoneChange>> {
+        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+            return None;
         }
         let ids: Vec<_> = objects
             .iter()
@@ -1056,8 +1090,7 @@ impl Game {
                     }));
             }
         }
-        self.finish_zone_events(&events, &[]);
-        events
+        Some(events)
     }
 
     pub(super) fn linked_exile_to_graveyard_tokens(&mut self, item: &SpellView, token: Card) {
@@ -1325,6 +1358,7 @@ impl Game {
             }
         }
         self.prune_linked_exiles();
+        self.discard_linked_exile_return_watches(events);
         self.bind_first_public_source_moves(events);
         if self.state.exile_links.is_empty()
             || !events
@@ -1347,17 +1381,18 @@ impl Game {
             } else {
                 self.state.exile_links.swap_remove(index);
                 if valid && !self.state.objects[link.exiled.card as usize].is_token() {
-                    returning.push((link.exiled.card, link.return_zone));
+                    returning.push(link);
                 }
             }
         }
         // All effects created by the same departure batch return simultaneously.
         // They use no stack and offer no intervening choice or priority.
         let moves = returning
-            .into_iter()
-            .map(|(id, destination)| self.entry_move(id, destination, false))
+            .iter()
+            .map(|link| self.entry_move(link.exiled.card, link.return_zone, false))
             .collect();
-        self.stage_entries(moves, None);
+        let triggers = self.take_linked_exile_return_triggers(&returning);
+        self.stage_linked_exile_returns(moves, triggers);
     }
 }
 
