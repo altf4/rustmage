@@ -15948,6 +15948,12 @@ impl Game {
                         SourceLinkedEffectKind::ControlAndCombatLockWhileControlled,
                     );
                 }
+                Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::CombatLockWhileSourceControlled,
+                    );
+                }
                 Instruction::PreventTargetAttackAndBlockUntilNextTurn => {
                     self.resolve_source_linked_effect(
                         &item,

@@ -2717,12 +2717,9 @@ impl Game {
                     .expect("pending entry-copy choice");
                 if let Some(object) = object {
                     let movement = &mut batch.moves[index];
-                    let choice = entry_copies::chosen_blueprint(
-                        &world,
-                        movement.before.card,
-                        *object,
-                        || entry_copies::blueprint_in_world(&world, object.card),
-                    );
+                    let choice = entry_copies::chosen_blueprint(&world, movement, *object, || {
+                        entry_copies::blueprint_in_world(&world, object.card)
+                    });
                     entry_copies::apply_choice(movement, *object, choice);
                 } else {
                     batch.moves[index]
@@ -3651,10 +3648,9 @@ impl FundingState<'_> {
             .filter(|&id| entry_copies::candidate(self, movement, &moves, id))
             .map(|id| {
                 let object = self.reference(id);
-                let choice =
-                    entry_copies::chosen_blueprint(self, movement.before.card, object, || {
-                        entry_copies::blueprint_in_world(self, id)
-                    });
+                let choice = entry_copies::chosen_blueprint(self, movement, object, || {
+                    entry_copies::blueprint_in_world(self, id)
+                });
                 (object, choice)
             })
             .collect::<Vec<_>>();

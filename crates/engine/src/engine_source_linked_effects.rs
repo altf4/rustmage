@@ -41,6 +41,8 @@ pub enum SourceLinkedEffectKind {
     ControlWhileSourceControlled,
     /// One fixed resolving controller; losing source control ends both effects forever.
     ControlAndCombatLockWhileControlled,
+    /// The recipient cannot attack or block while the caster controls the exact source.
+    CombatLockWhileSourceControlled,
     /// Independent attack and block restriction until the captured controller's next turn.
     CombatLockUntilNextTurn,
     /// The exact recipient cannot block until cleanup, independent of the source.
@@ -103,6 +105,7 @@ impl SourceLinkedEffectKind {
                 | Self::PreventPhaseIn
                 | Self::ControlWhileSourceControlled
                 | Self::ControlAndCombatLockWhileControlled
+                | Self::CombatLockWhileSourceControlled
         )
     }
 
@@ -209,7 +212,7 @@ impl Game {
             return;
         };
         // CR 611.2b: an already-ended duration never starts.
-        if kind == SourceLinkedEffectKind::ControlWhileSourceControlled
+        if kind.ends_on_source_control_loss()
             && item
                 .source_quantity_lki
                 .as_ref()
@@ -228,16 +231,20 @@ impl Game {
         {
             return;
         }
-        let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
-            .into_iter()
-            .filter(|&id| {
-                self.on_battlefield(id)
-                    && (kind != SourceLinkedEffectKind::BlankLandWhileBlighted
-                        || self.counter_count(id, CounterKind::Blight) != 0)
-            })
-            .map(|id| self.object_ref(id))
-            .collect();
+        let recipients: Vec<_> = if kind == SourceLinkedEffectKind::CombatLockWhileSourceControlled
+        {
+            self.captured_entry_result().into_iter().collect()
+        } else {
+            self.keyword_subjects(item, Subject::Targets)
+                .into_iter()
+                .filter(|&id| {
+                    self.on_battlefield(id)
+                        && (kind != SourceLinkedEffectKind::BlankLandWhileBlighted
+                            || self.counter_count(id, CounterKind::Blight) != 0)
+                })
+                .map(|id| self.object_ref(id))
+                .collect()
+        };
         if recipients.is_empty() {
             return;
         }
@@ -553,6 +560,7 @@ impl Game {
                     SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
                         | SourceLinkedEffectKind::PreventPhaseIn
                         | SourceLinkedEffectKind::ControlWhileSourceControlled
+                        | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                 ) || !phased.contains(&row.source)
             });
         }

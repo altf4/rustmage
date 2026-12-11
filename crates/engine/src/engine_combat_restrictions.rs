@@ -989,6 +989,7 @@ impl Game {
                 (matches!(
                     row.kind,
                     SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
+                        | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
                 ) || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))
                     && row.recipient == self.object_ref(id)

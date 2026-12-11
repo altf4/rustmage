@@ -1194,7 +1194,7 @@ impl Game {
     fn add_entry_copy_counters(movement: &mut EntryMove) {
         if let Some(preparation) = &movement.copy_preparation {
             for kind in CounterKind::ALL {
-                let amount = preparation.copied_counters.get(kind);
+                let amount = preparation.entry_counters.get(kind);
                 if amount != 0 {
                     movement.counters.add(kind, amount);
                 }

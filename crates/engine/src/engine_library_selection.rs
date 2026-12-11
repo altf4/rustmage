@@ -158,6 +158,9 @@ impl Game {
             LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
             LibrarySelectionFilter::HasX => c.x_symbols() > 0,
             LibrarySelectionFilter::Any => true,
+            LibrarySelectionFilter::Permanent => {
+                self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
+            }
             LibrarySelectionFilter::NonlandPermanent => {
                 crate::cards::CastFilter::Permanent.matches(c)
             }
@@ -1372,13 +1375,18 @@ impl Game {
         if matches!(
             f.destination,
             LibraryPickDestination::Battlefield
+                | LibraryPickDestination::BattlefieldWithCounters(_)
                 | LibraryPickDestination::BattlefieldTapped
                 | LibraryPickDestination::BattlefieldTappedAttacking
         ) && !ids.is_empty()
         {
             f.entering = true;
-            let tapped = f.destination != LibraryPickDestination::Battlefield;
             let attacking = f.destination == LibraryPickDestination::BattlefieldTappedAttacking;
+            let tapped = attacking || f.destination == LibraryPickDestination::BattlefieldTapped;
+            let counters = match f.destination {
+                LibraryPickDestination::BattlefieldWithCounters(counters) => counters,
+                _ => &[],
+            };
             let resolution = self.state.resolving.as_mut().unwrap();
             let public_origin = matches!(
                 f.completion,
@@ -1401,6 +1409,7 @@ impl Game {
                     movement.choose_attacking_defender = attacking;
                     movement.controller = owner;
                     movement.keywords_after = keywords_after;
+                    movement.effect_counters = counters;
                     movement.public_origin = public_origin;
                     movement.reveal_hand = public_origin;
                     movement
@@ -1473,6 +1482,7 @@ impl Game {
             && (matches!(
                 f.destination,
                 LibraryPickDestination::Battlefield
+                    | LibraryPickDestination::BattlefieldWithCounters(_)
                     | LibraryPickDestination::BattlefieldTapped
                     | LibraryPickDestination::BattlefieldTappedAttacking
             ) || f.completion == LibrarySelectionCompletion::RememberExile)
@@ -1821,7 +1831,8 @@ impl Game {
                 }
                 LibraryPickDestination::Hand => "hand",
                 LibraryPickDestination::Graveyard => "graveyard",
-                LibraryPickDestination::Battlefield => "battlefield",
+                LibraryPickDestination::Battlefield
+                | LibraryPickDestination::BattlefieldWithCounters(_) => "battlefield",
                 LibraryPickDestination::BattlefieldTapped => "battlefield_tapped",
                 LibraryPickDestination::Cloak => "cloak",
                 LibraryPickDestination::BattlefieldTappedAttacking => {

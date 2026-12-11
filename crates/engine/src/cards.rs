@@ -1469,6 +1469,8 @@ pub enum LibrarySelectionFilter {
     DoubleFaced,
     HasX,
     Any,
+    /// Any permanent card, including lands.
+    Permanent,
     /// A permanent spell card; lands are handled by a separate subtype clause.
     NonlandPermanent,
     ManaValueAtMost(u64),
@@ -1551,6 +1553,8 @@ pub enum LibraryPickDestination {
     },
     BattlefieldTapped,
     BattlefieldTappedAttacking,
+    /// The selected permanents receive these counters as they enter.
+    BattlefieldWithCounters(&'static [(CounterKind, u64)]),
     Cloak,
     LandsTappedRestHand,
     Graveyard,
@@ -2849,6 +2853,9 @@ pub enum EntryCopySource {
     /// Copy a battlefield blueprint and also freeze that donor's current
     /// counters as additional, noncopiable counters for the entrant.
     BattlefieldWithCounters,
+    /// Copy a battlefield blueprint and add one noncopiable entry counter if
+    /// the entrant and the chosen permanent have the same controller.
+    BattlefieldWithControlledCounter(CounterKind),
     /// Filter the live battlefield blueprint by the entrant's actual cast
     /// payment. An uncast entrant or spell copy has zero mana spent.
     BattlefieldAtMostManaSpent,
@@ -6659,6 +6666,9 @@ pub enum Instruction {
     GainControlAndPreventCombatWhileSourceControlled,
     /// Exact target restriction that ends as the resolving controller's next turn starts.
     PreventTargetAttackAndBlockUntilNextTurn,
+    /// The captured entry cannot attack or block while you continuously control
+    /// the exact source of this effect.
+    PreventEntryResultAttackAndBlockWhileSourceControlled,
     /// Exact target creatures cannot block through this turn’s cleanup.
     PreventTargetsBlockingThisTurn,
     RemoveTargetAbilitiesUntilSourceLeaves,
