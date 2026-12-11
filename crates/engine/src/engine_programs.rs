@@ -10950,6 +10950,9 @@ impl Game {
                 } => {
                     self.require_subject_combat(&item, subject, requirement, duration);
                 }
+                Instruction::RequireTargetsAttackNextControllerCombat => {
+                    self.require_targets_attack_next_combat(&item);
+                }
                 Instruction::RequireAllAttacksUntilNextTurn => {
                     self.require_all_attacks_until_next_turn(item.controller);
                 }

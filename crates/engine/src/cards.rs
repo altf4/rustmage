@@ -4620,6 +4620,8 @@ pub enum Instruction {
         requirement: CombatRequirement,
         duration: CombatRequirementDuration,
     },
+    /// Each exact target must attack in its controller's next combat if able.
+    RequireTargetsAttackNextControllerCombat,
     /// The exact targets must attack a player if able until your next turn.
     RequireTargetsAttackPlayerUntilNextTurn,
     /// The exact targets cannot be blocked by creatures with this power or greater this turn.

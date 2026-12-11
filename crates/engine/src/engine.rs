@@ -4657,6 +4657,8 @@ pub struct Observation {
     pub sneak_entries: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_this_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub must_attack_next_combat: Vec<ObjectRef>,
     /// Resolving-controller counts, expiring at each controller's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_all_attack_until_next_turn: Option<[usize; 2]>,
@@ -14391,6 +14393,14 @@ impl Game {
             must_attack_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .must_attack_this_combat
+                    .iter()
+                    .copied()
+                    .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+                    .collect()
+            }),
+            must_attack_next_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .must_attack_next_combat
                     .iter()
                     .copied()
                     .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)

@@ -49,6 +49,7 @@ pub(super) struct CombatRulesState {
     pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: Vec<ObjectRef>,
+    pub must_attack_next_combat: Vec<ObjectRef>,
     pub require_all_attack_until_next_turn: [usize; 2],
     /// Protected player seats, indexed by the attacking player.
     pub player_attack_prohibitions: [u8; 2],
@@ -108,7 +109,9 @@ impl CombatRulesState {
                         .map(|row| std::mem::size_of::<SpellView>() + row.owned_bytes())
                         .sum::<usize>()
             })
-            + (self.must_be_blocked.len() + self.must_attack_this_combat.len())
+            + (self.must_be_blocked.len()
+                + self.must_attack_this_combat.len()
+                + self.must_attack_next_combat.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.creature_requirements.len() * std::mem::size_of::<CombatRequirementRow>()
             + self.blocker_power_limits.len() * std::mem::size_of::<BlockerPowerLimitView>()

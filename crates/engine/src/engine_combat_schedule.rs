@@ -39,13 +39,57 @@ impl Game {
             }
             true
         });
-        if continuing != [0; 2] || !rules.turn_callbacks.is_empty() {
+        if continuing != [0; 2]
+            || !rules.turn_callbacks.is_empty()
+            || !rules.must_attack_next_combat.is_empty()
+        {
             let turn_callbacks = std::mem::take(&mut rules.turn_callbacks);
+            let must_attack_next_combat = std::mem::take(&mut rules.must_attack_next_combat);
             *rules = Default::default();
             rules.require_all_attack_until_next_turn = continuing;
             rules.turn_callbacks = turn_callbacks;
+            rules.must_attack_next_combat = must_attack_next_combat;
             self.state.combat_rules = Some(rules);
         }
+    }
+
+    pub(super) fn require_targets_attack_next_combat(&mut self, item: &SpellView) {
+        let mut recipients: Vec<_> = item
+            .targets
+            .iter()
+            .filter(|&&bound| self.same_target_object(bound))
+            .filter_map(|bound| bound.object)
+            .filter(|object| self.on_battlefield(object.card))
+            .collect();
+        if recipients.is_empty() {
+            return;
+        }
+        recipients.sort_unstable_by_key(|object| object.card);
+        recipients.dedup();
+        self.state
+            .combat_rules
+            .get_or_insert_with(Default::default)
+            .must_attack_next_combat
+            .extend(recipients);
+    }
+
+    pub(super) fn begin_combat_attack_requirements(&mut self) {
+        let Some(rules) = &mut self.state.combat_rules else {
+            return;
+        };
+        let active = self.state.active;
+        let objects = &self.state.objects;
+        rules.must_attack_next_combat.retain(|&reference| {
+            let object = &objects[reference.card as usize];
+            if object.generation != reference.generation || object.zone != Zone::Battlefield {
+                return false;
+            }
+            if object.controller == active {
+                rules.must_attack_this_combat.push(reference);
+                return false;
+            }
+            true
+        });
     }
 
     pub(super) fn require_all_attacks_until_next_turn(&mut self, controller: Player) {

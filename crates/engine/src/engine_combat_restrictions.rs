@@ -433,9 +433,14 @@ impl Game {
         let this_combat = self.state.combat_rules.as_ref().map_or(0, |rules| {
             let [p0, p1] = rules.require_all_attack_until_next_turn;
             p0.saturating_add(p1)
-                .saturating_add(usize::from(
-                    rules.must_attack_this_combat.contains(&recipient),
-                ))
+                .saturating_add(
+                    rules
+                        .must_attack_this_combat
+                        .iter()
+                        .filter(|&&object| object == recipient)
+                        .take(LIMIT)
+                        .count(),
+                )
                 .saturating_add(
                     rules
                         .creature_requirements

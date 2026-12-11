@@ -92,6 +92,7 @@ impl Game {
         self.state.step = step;
         if step == Step::BeginCombat {
             self.begin_player_control_combat();
+            self.begin_combat_attack_requirements();
         }
         if step == Step::End {
             self.expire_next_end_step_copies();
