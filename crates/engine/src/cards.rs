@@ -1953,6 +1953,7 @@ pub enum EffectChoiceKind {
     ExileGreatestManaValue,
     /// Sacrifice one controlled permanent sharing any of these live card types.
     SacrificeMatchingCardTypes(u16),
+    RememberedEntrantCounter(CounterKind),
     /// Sacrifice one controlled permanent of greatest mana value among matching kinds.
     SacrificeGreatestManaValue,
     ExileGraveyard,
@@ -3335,6 +3336,8 @@ pub enum Instruction {
     ChooseSourceCounterKind(&'static [CounterKind]),
     /// Add one chosen counter and all fixed counters to the surviving target in one event.
     ChooseTargetCounterKindToPut(&'static CounterPlacementChoice),
+    /// Assign one counter of each kind among your creatures to the exact remembered entrants.
+    DistributeCreatureCounterKindsToRememberedEntrants,
     /// Choose one kind already on an exact surviving permanent target, then add one.
     ChooseTargetExistingCounterKindToPut,
     /// Set the source's color and grant it hexproof from the chosen color this turn.

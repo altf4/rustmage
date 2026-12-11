@@ -6610,6 +6610,7 @@ impl Game {
                             | EffectChoiceKind::DrawChosenCreatureToxic
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
+                            | EffectChoiceKind::RememberedEntrantCounter(_)
                             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
                             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
@@ -15624,6 +15625,10 @@ impl Game {
                         + resolution.facts.as_deref().map_or(0, |facts| {
                             std::mem::size_of_val(facts)
                                 + std::mem::size_of_val(facts.targets.as_slice())
+                                + facts.remembered_counter_distribution.as_ref().map_or(
+                                    0,
+                                    color_sequences::RememberedCounterDistribution::owned_bytes,
+                                )
                                 + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
                                     std::mem::size_of::<Vec<ObjectRef>>()
                                         + std::mem::size_of_val(rows.as_slice())

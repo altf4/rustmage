@@ -1566,6 +1566,7 @@ impl Game {
             | EffectChoiceKind::ColorCounter { .. }
             | EffectChoiceKind::CounterDistribution { .. }
             | EffectChoiceKind::CountersOnTarget { .. }
+            | EffectChoiceKind::RememberedEntrantCounter(_)
             | EffectChoiceKind::RemoveLoreForSourceCounters(_)
             | EffectChoiceKind::EquipmentRecipient
             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
@@ -1690,6 +1691,26 @@ impl Game {
             EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileControlled
             | EffectChoiceKind::ExileFromHand => {
+                if spec.kind == EffectChoiceKind::ExileGraveyard
+                    && a.item.program().is_some_and(|(_, program)| {
+                        program.iter().any(|instruction| match instruction {
+                            Instruction::DamageBattlefieldScaled { amount, .. } => {
+                                amount.any_leaf(|leaf| leaf == AmountValue::ChosenCostCreaturePower)
+                            }
+                            _ => false,
+                        })
+                    })
+                {
+                    a.item.set_event_object(EventObjectView {
+                        object,
+                        facts: EventObjectFacts::ChosenCostCreaturePower(
+                            self.stats(object.card).power,
+                        ),
+                        semantic_objects: None,
+                        conniver_creature: None,
+                        subtype_lki: None,
+                    });
+                }
                 let event = self.move_object_as_exile_cost(object.card, a.item.controller);
                 if spec.kind == EffectChoiceKind::ExileControlledForLinkedReturn
                     && event.was_card

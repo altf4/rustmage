@@ -127,3 +127,126 @@ impl Game {
         }
     }
 }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct RememberedCounterDistribution {
+    remaining: Vec<CounterKind>,
+    chosen: Vec<(ObjectRef, Counters)>,
+}
+
+impl RememberedCounterDistribution {
+    pub(super) fn owned_bytes(&self) -> usize {
+        std::mem::size_of_val(self.remaining.as_slice())
+            + std::mem::size_of_val(self.chosen.as_slice())
+            + self
+                .chosen
+                .iter()
+                .map(|(_, counters)| counters.owned_bytes())
+                .sum::<usize>()
+    }
+}
+
+impl Game {
+    pub(super) fn start_remembered_counter_distribution(&mut self, player: Player) {
+        if self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .remembered_objects
+            .is_none()
+        {
+            return;
+        }
+
+        let mut present = [false; CounterKind::ALL.len()];
+        for (id, object) in self.state.objects.iter().enumerate() {
+            let id = id as CardId;
+            if object.zone == Zone::Battlefield
+                && object.controller == player
+                && self.is_creature(id)
+            {
+                let counters = self.counter_amounts(id);
+                for (index, kind) in CounterKind::ALL.into_iter().enumerate() {
+                    present[index] |= counters.get(kind) != 0;
+                }
+            }
+        }
+        let remaining = CounterKind::ALL
+            .into_iter()
+            .zip(present)
+            .rev()
+            .filter_map(|(kind, present)| present.then_some(kind))
+            .collect();
+
+        let facts = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .facts
+            .get_or_insert_with(Default::default);
+        facts.remembered_counter_distribution = Some(RememberedCounterDistribution {
+            remaining,
+            chosen: Vec::new(),
+        });
+    }
+
+    pub(super) fn record_remembered_counter_recipient(
+        &mut self,
+        kind: CounterKind,
+        recipient: ObjectRef,
+    ) {
+        let choices = &mut self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .facts
+            .as_mut()
+            .unwrap()
+            .remembered_counter_distribution
+            .as_mut()
+            .unwrap()
+            .chosen;
+        if let Some((_, counters)) = choices.iter_mut().find(|(object, _)| *object == recipient) {
+            counters.add(kind, 1);
+        } else {
+            choices.push((recipient, Counters::of(kind, 1)));
+        }
+    }
+
+    pub(super) fn advance_remembered_counter_distribution(&mut self) -> bool {
+        loop {
+            let Some(resolution) = self.state.resolving.as_mut() else {
+                return false;
+            };
+            let Some(facts) = resolution.facts.as_mut() else {
+                return false;
+            };
+            let Some(distribution) = facts.remembered_counter_distribution.as_mut() else {
+                return false;
+            };
+            if let Some(kind) = distribution.remaining.pop() {
+                let item = resolution.item.clone();
+                if self.start_effect_choice(
+                    &item,
+                    EffectChoiceKind::RememberedEntrantCounter(kind),
+                    PlayerSet::Controller,
+                    evidence::cost(0).filter,
+                    1,
+                    None,
+                ) {
+                    return true;
+                }
+                continue;
+            }
+            let choices = facts.remembered_counter_distribution.take().unwrap().chosen;
+            if choices.is_empty() {
+                return false;
+            }
+            self.effect_counters(choices, replacements::ResumeMode::Program);
+            return self.advance_replacements(false);
+        }
+    }
+}

@@ -67,6 +67,8 @@ pub(super) struct ResolutionFacts {
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub destroyed_creature_counts: [u64; 2],
     pub sacrificed_card_types: Option<u16>,
+    pub remembered_counter_distribution:
+        Option<super::color_sequences::RememberedCounterDistribution>,
     /// X paid by a variable mana payment within this program.
     pub resolution_x: Option<u32>,
 }
@@ -5098,6 +5100,9 @@ impl Game {
                 return;
             }
             if self.advance_color_counter_sequence() {
+                return;
+            }
+            if self.advance_remembered_counter_distribution() {
                 return;
             }
             if self.advance_proliferate() {
@@ -13047,6 +13052,9 @@ impl Game {
                         tapped,
                         replacements::TokenCompletion::RememberEntrants,
                     );
+                }
+                Instruction::DistributeCreatureCounterKindsToRememberedEntrants => {
+                    self.start_remembered_counter_distribution(item.controller);
                 }
                 Instruction::DestroyCreaturesExceptRemembered
                 | Instruction::DestroyPermanentsExceptRemembered => {

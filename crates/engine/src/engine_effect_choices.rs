@@ -393,6 +393,17 @@ impl Game {
             return self.object_ref(object.card) == object
                 && self.battlefield_filter_matches(filter, player, object.card);
         }
+        if matches!(choice.kind, EffectChoiceKind::RememberedEntrantCounter(_)) {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.state.resolving.as_ref().is_some_and(|resolution| {
+                    resolution.item.controller == player
+                        && resolution
+                            .remembered_objects
+                            .as_ref()
+                            .is_some_and(|objects| objects.contains(&object))
+                });
+        }
         if let EffectChoiceKind::CountersOnTarget { group, .. }
         | EffectChoiceKind::DamageAmongTargetGroup { group, .. } = choice.kind
         {
@@ -3256,6 +3267,12 @@ impl Game {
                 .map(|group| (group[0], Counters::of(kind, group.len() as u64)))
                 .collect();
             self.effect_counters(changes, replacements::ResumeMode::Program);
+            return false;
+        }
+        if let EffectChoiceKind::RememberedEntrantCounter(kind) = choice.kind {
+            if let Some(&recipient) = choice.selected.iter().flatten().next() {
+                self.record_remembered_counter_recipient(kind, recipient);
+            }
             return false;
         }
         if let EffectChoiceKind::DamageAmongTargetGroup { amount, .. } = choice.kind {
