@@ -612,6 +612,8 @@ pub enum TargetPredicate {
     /// May also target a player. Compare against the Aura's current or last attachment.
     OtherThanAuraAttachment,
     Blocking,
+    /// The target creature is blocking this exact attacking ability source.
+    BlockingSource,
     Nontoken,
     Permanent,
     /// A live Equipment is attached to this exact battlefield object.

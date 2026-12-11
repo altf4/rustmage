@@ -3259,6 +3259,17 @@ impl Game {
                         }
                     }
                     TargetPredicate::Blocking => self.state.blocking.contains(&id),
+                    TargetPredicate::BlockingSource => {
+                        self.state.blocks.contains(&(id, source.card))
+                            && world.reference(id) == self.object_ref(id)
+                            && world.reference(source.card) == source
+                            && object.zone == Zone::Battlefield
+                            && world.object(source.card).zone == Zone::Battlefield
+                            && world.kinds(source.card) & 1 != 0
+                            && object.controller == self.state.objects[id as usize].controller
+                            && world.object(source.card).controller
+                                == self.state.objects[source.card as usize].controller
+                    }
                     TargetPredicate::Nontoken => !object.is_token(),
                     TargetPredicate::NoAbilities => !self.object_has_rules_abilities(id),
                     TargetPredicate::Suspected => world.suspected(id),
