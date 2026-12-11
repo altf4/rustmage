@@ -4437,7 +4437,7 @@ impl Game {
             .copied()
             .filter(|bound| !self.resolution_target_relations_hold(&item, *bound, spec, true))
             .collect();
-        // Keep type slots paired with their targets when some targets go illegal.
+        // Keep explicit slots paired with their targets when some targets go illegal.
         let type_bindings = item.target_type_slots.as_ref().map(|slots| {
             item.targets
                 .iter()

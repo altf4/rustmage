@@ -367,6 +367,8 @@ pub enum TargetGroupConstraint {
     DistinctNames,
     /// Each distinct target must fit a distinct card-type slot.
     DistinctCardTypeSlots,
+    /// Each distinct target must fit a distinct color slot.
+    DistinctColorSlots,
     /// Pair shares at least one current card type, not a subtype or supertype.
     SharedCardType,
     /// Two cards or permanents in the same zone that share a creature subtype.

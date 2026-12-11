@@ -1865,7 +1865,10 @@ impl Game {
             }
             return total <= u128::from(maximum);
         }
-        if let TargetGroupConstraint::DistinctCardTypeSlots = constraint {
+        if matches!(
+            constraint,
+            TargetGroupConstraint::DistinctCardTypeSlots | TargetGroupConstraint::DistinctColorSlots
+        ) {
             let Target::Card(id) = target else {
                 return false;
             };
@@ -1888,9 +1891,9 @@ impl Game {
                 {
                     return false;
                 }
-                masks.push(self.current_kinds(other));
+                masks.push(self.target_slot_mask(rule, Target::Card(other)).unwrap());
             }
-            masks.push(self.current_kinds(id));
+            masks.push(self.target_slot_mask(rule, target).unwrap());
             return card_type_assignment::distinct_type_assignment(&masks);
         }
         if let TargetGroupConstraint::OtherThanGroup(first) = constraint {
@@ -1906,7 +1909,8 @@ impl Game {
         };
         match constraint {
             TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::TotalManaValueAtMost(_)
-                | TargetGroupConstraint::DistinctCardTypeSlots => unreachable!(),
+                | TargetGroupConstraint::DistinctCardTypeSlots
+                | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
             TargetGroupConstraint::ControllerOfPlayerGroup(first_group) => object.zone == Zone::Battlefield
                 && chosen.iter().find(|b| b.group == first_group).is_some_and(|b| matches!(b.target, Target::Player(player) if object.controller == player)),
@@ -1946,6 +1950,68 @@ impl Game {
                         || self.state.objects[other as usize].controller == object.controller)
                 }),
         }
+    }
+
+    pub(super) fn bind_announced_target(&mut self, target: Target, slot: Option<u16>) {
+        let mut bound = self.bind_target(target);
+        let item = self.state.announcing.as_ref().unwrap().item.clone();
+        self.target_becomes_bound(&item, bound);
+        let announcement = self.state.announcing.as_mut().unwrap();
+        bound.group = announcement.group;
+        if let Some(slot) = slot {
+            let selected = announcement.item.targets.len();
+            announcement
+                .item
+                .target_type_slots
+                .get_or_insert_with(|| Box::new(vec![0; selected]))
+                .push(slot);
+        } else if let Some(slots) = &mut announcement.item.target_type_slots {
+            slots.push(0);
+        }
+        announcement.item.targets.push(bound);
+        if announcement
+            .item
+            .targets
+            .iter()
+            .filter(|bound| bound.group == announcement.group)
+            .count()
+            == announcement.spec.max
+        {
+            self.finish_target_group();
+        }
+    }
+
+    pub(super) fn target_slot_mask(&self, rule: TargetRule, target: Target) -> Option<u16> {
+        let Target::Card(id) = target else {
+            return None;
+        };
+        match rule {
+            TargetRule::Grouped {
+                constraint: TargetGroupConstraint::DistinctCardTypeSlots,
+                ..
+            } => Some(self.current_kinds(id)),
+            TargetRule::Grouped {
+                constraint: TargetGroupConstraint::DistinctColorSlots,
+                ..
+            } => Some(u16::from(self.colors(id))),
+            _ => None,
+        }
+    }
+
+    pub(super) fn target_fits_assigned_slot(
+        &self,
+        item: &SpellView,
+        index: usize,
+        rule: TargetRule,
+        target: Target,
+    ) -> Option<bool> {
+        let mask = self.target_slot_mask(rule, target)?;
+        Some(
+            item.target_type_slots
+                .as_ref()
+                .and_then(|slots| slots.get(index))
+                .is_some_and(|&slot| mask & slot != 0),
+        )
     }
 
     fn target_creature_types(&self, id: CardId) -> subtypes::CreatureTypeSet {
@@ -2089,27 +2155,20 @@ impl Game {
             return self.same_target_object(bound)
                 && self.target_group_compatible(rule, bound.group, &item.targets, bound.target);
         }
-        if plan.group(bound.group).is_some_and(|g| {
-            matches!(
-                g.rule,
+        if let Some(group) = plan.group(bound.group)
+            && matches!(
+                group.rule,
                 TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::DistinctCardTypeSlots,
+                    constraint: TargetGroupConstraint::DistinctCardTypeSlots | TargetGroupConstraint::DistinctColorSlots,
                     ..
                 }
             )
-        }) {
+        {
             let Some(index) = item.targets.iter().position(|target| *target == bound) else {
                 return false;
             };
-            let Some(slot) = item
-                .target_type_slots
-                .as_ref()
-                .and_then(|slots| slots.get(index))
-            else {
-                return false;
-            };
-            return matches!(bound.target, Target::Card(id)
-                if self.same_target_object(bound) && self.current_kinds(id) & *slot != 0);
+            return self.same_target_object(bound)
+                && self.target_fits_assigned_slot(item, index, group.rule, bound.target) == Some(true);
         }
         if plan.group(bound.group).is_some_and(|g| {
             matches!(
@@ -3027,11 +3086,18 @@ impl Game {
                 {
                     return false;
                 }
+                if constraint == TargetGroupConstraint::DistinctColorSlots
+                    && !matches!(target, Target::Card(id)
+                        if lookup(id).is_some_and(|o| o.is_card()) && world.colors(id) != 0)
+                {
+                    return false;
+                }
                 let zone = match constraint {
                     TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::DistinctNames
                     | TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
-                    | TargetGroupConstraint::DistinctCardTypeSlots => Some(Zone::Graveyard),
+                    | TargetGroupConstraint::DistinctCardTypeSlots
+                    | TargetGroupConstraint::DistinctColorSlots => Some(Zone::Graveyard),
                     TargetGroupConstraint::DifferentControllers
                     | TargetGroupConstraint::SameController
                     | TargetGroupConstraint::SharedCardType

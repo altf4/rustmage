@@ -695,7 +695,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     })
                 })
                 .unwrap_or(0),
-            Action::ChooseTarget { target } | Action::ChooseTargetCardType { target, .. } => {
+            Action::ChooseTarget { target }
+            | Action::ChooseTargetCardType { target, .. }
+            | Action::ChooseTargetColor { target, .. } => {
                 let item = observation.announcing.as_ref().unwrap();
                 if item.kind == StackKind::Spell
                     && let Some(source) = item.source

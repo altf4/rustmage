@@ -1354,6 +1354,7 @@ define_actions! {
     },
     // Select one target and its chosen distinct card-type bit.
     ChooseTargetCardType { target: Target, type_mask: u16 },
+    ChooseTargetColor { target: Target, color: ChoiceColor },
     FinishTargets,
     Attack {
         card: CardId,
@@ -2185,7 +2186,7 @@ pub struct SpellView {
     #[serde(skip)]
     #[allow(clippy::box_collection)]
     pub(crate) target_types_lki: Option<Box<Vec<(ObjectRef, TargetTypeLki)>>>,
-    /// Public type-slot choices retained by copied and retargeted abilities.
+    /// Public card-type or color slots retained through copying and retargeting.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub target_type_slots: Option<Box<Vec<u16>>>,
@@ -8372,16 +8373,9 @@ impl Game {
                         &announcement.item,
                         announcement.spec.rule,
                         |target| {
-                            if matches!(
-                                announcement.spec.rule,
-                                TargetRule::Grouped {
-                                    constraint: TargetGroupConstraint::DistinctCardTypeSlots,
-                                    ..
-                                }
-                            ) {
-                                let Target::Card(id) = target else {
-                                    return false;
-                                };
+                            if let Some(mask) =
+                                self.target_slot_mask(announcement.spec.rule, target)
+                            {
                                 if announcement.item.targets.iter().any(|bound| {
                                     bound.group == announcement.group && bound.target == target
                                 }) {
@@ -8392,7 +8386,11 @@ impl Game {
                                     .target_type_slots
                                     .as_ref()
                                     .map_or(0, |slots| {
-                                        slots.iter().fold(0u16, |mask, kind| mask | *kind)
+                                        slots
+                                            .iter()
+                                            .zip(&announcement.item.targets)
+                                            .filter(|(_, bound)| bound.group == announcement.group)
+                                            .fold(0u16, |mask, (slot, _)| mask | *slot)
                                     });
                                 if !self.announcement_target_fundable(
                                     announcement,
@@ -8404,14 +8402,27 @@ impl Game {
                                 ) {
                                     return false;
                                 }
-                                let mut available = self.current_kinds(id) & !used;
+                                let color_slots = matches!(
+                                    announcement.spec.rule,
+                                    TargetRule::Grouped {
+                                        constraint: TargetGroupConstraint::DistinctColorSlots,
+                                        ..
+                                    }
+                                );
+                                let mut available = mask & !used;
                                 while available != 0 {
-                                    let kind = 1u16 << available.trailing_zeros();
-                                    available &= !kind;
-                                    if emit(Action::ChooseTargetCardType {
-                                        target,
-                                        type_mask: kind,
-                                    }) {
+                                    let index = available.trailing_zeros();
+                                    let slot = 1u16 << index;
+                                    available &= !slot;
+                                    let action = if color_slots {
+                                        Action::ChooseTargetColor {
+                                            target,
+                                            color: ChoiceColor::ALL[index as usize],
+                                        }
+                                    } else {
+                                        Action::ChooseTargetCardType { target, type_mask: slot }
+                                    };
+                                    if emit(action) {
                                         return true;
                                     }
                                 }
@@ -10399,46 +10410,12 @@ impl Game {
             Action::SetStackTarget { index, target } => self.set_stack_target(index, target),
             Action::RestoreStackTarget { index } => self.restore_stack_target(index),
             Action::ChooseTargetCardType { target, type_mask } => {
-                let mut bound = self.bind_target(target);
-                let item = self.state.announcing.as_ref().unwrap().item.clone();
-                self.target_becomes_bound(&item, bound);
-                let announcement = self.state.announcing.as_mut().unwrap();
-                bound.group = announcement.group;
-                announcement
-                    .item
-                    .target_type_slots
-                    .get_or_insert_default()
-                    .push(type_mask);
-                announcement.item.targets.push(bound);
-                if announcement
-                    .item
-                    .targets
-                    .iter()
-                    .filter(|bound| bound.group == announcement.group)
-                    .count()
-                    == announcement.spec.max
-                {
-                    self.finish_target_group();
-                }
+                self.bind_announced_target(target, Some(type_mask));
             }
-            Action::ChooseTarget { target } => {
-                let mut bound = self.bind_target(target);
-                let item = self.state.announcing.as_ref().unwrap().item.clone();
-                self.target_becomes_bound(&item, bound);
-                let announcement = self.state.announcing.as_mut().unwrap();
-                bound.group = announcement.group;
-                announcement.item.targets.push(bound);
-                if announcement
-                    .item
-                    .targets
-                    .iter()
-                    .filter(|bound| bound.group == announcement.group)
-                    .count()
-                    == announcement.spec.max
-                {
-                    self.finish_target_group();
-                }
+            Action::ChooseTargetColor { target, color } => {
+                self.bind_announced_target(target, Some(1 << color.index()));
             }
+            Action::ChooseTarget { target } => self.bind_announced_target(target, None),
             Action::FinishTargets => self.finish_target_group(),
             Action::Attack { card } => self.state.selected_attackers.push(Attacker {
                 card,
