@@ -8224,6 +8224,8 @@ pub enum ReplacementSpec {
     AddToken(Card),
     /// Replace every positive token group in one creation event with this recipe.
     ReplaceTokens(Card),
+    /// The affected player may replace the whole creation event with one recipe.
+    MayReplaceTokensWithOneOf(&'static [Card]),
     ReplaceArtifactTokens(Card),
     AddArtifactToken(Card),
     /// Add one token when at least one creature token would be created in this event.
@@ -8231,6 +8233,13 @@ pub enum ReplacementSpec {
 }
 
 impl ReplacementSpec {
+    pub(crate) fn optional_token_replacement(self) -> bool {
+        matches!(
+            self,
+            Self::FirstTokensCopyAttached | Self::MayReplaceTokensWithOneOf(_)
+        )
+    }
+
     pub(crate) fn replaces_permanent_counters(self) -> bool {
         matches!(
             self,

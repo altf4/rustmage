@@ -10619,6 +10619,11 @@ impl Game {
                 }
                 self.run_program();
             }
+            Action::ChooseToken { token }
+                if matches!(self.state.pending, Pending::Replacement { .. }) =>
+            {
+                self.choose_optional_token_replacement(true, Some(token));
+            }
             Action::ChooseToken { token } => {
                 self.create_tokens(actor, token, 1, false);
                 self.run_program();
@@ -10903,7 +10908,7 @@ impl Game {
             Action::ChooseOptional { accept }
                 if matches!(self.state.pending, Pending::Replacement { .. }) =>
             {
-                self.choose_optional_token_replacement(accept);
+                self.choose_optional_token_replacement(accept, None);
             }
             Action::ChooseOptional { accept: false }
                 if matches!(self.state.pending, Pending::LinkedExile { .. }) =>
