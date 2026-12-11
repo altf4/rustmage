@@ -376,7 +376,10 @@ impl Game {
     fn attached_controller_attack_requirements(&self, actor: Player) -> usize {
         use crate::cards::StaticAbilityFragment;
         let requires_attack = |fragment: &StaticAbilityFragment| {
-            *fragment == StaticAbilityFragment::RequireAttacksAgainstAttachedController
+            matches!(
+                fragment,
+                StaticAbilityFragment::RequireAttacksAgainstAttachedController
+            )
         };
         self.state
             .attachment_sources

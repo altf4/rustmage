@@ -1,5 +1,6 @@
 //! Typed immutable programs and owned, snapshot-safe execution continuations.
 use super::*;
+use crate::cards::CapturedSpellModification;
 use crate::cards::{
     CastFilter, CastTarget, CreatureCastQualifier, SearchFilter, StaticAbilityFragment,
     TriggerLimit, TurnCallbackEvent,
@@ -4579,7 +4580,10 @@ impl Game {
                                 || matches!(c.gift, Some(GiftDeclaration::Promised { .. }))
                                 || matches!(
                                     c.method,
-                                    CastMethod::Warp | CastMethod::Sneak | CastMethod::Disguise | CastMethod::Blitz
+                                    CastMethod::Warp
+                                        | CastMethod::Sneak
+                                        | CastMethod::Disguise
+                                        | CastMethod::Blitz
                                 )
                                 || source.card.entry_counter_rules().iter().any(|r| {
                                     matches!(
@@ -4639,8 +4643,9 @@ impl Game {
                             movement.x = item.x.unwrap_or(0);
                             movement.evidence_collected =
                                 item.cast.is_some_and(|c| c.evidence == Some(true));
-                            movement.blitz_paid =
-                                item.cast.is_some_and(|cast| cast.method == CastMethod::Blitz);
+                            movement.blitz_paid = item
+                                .cast
+                                .is_some_and(|cast| cast.method == CastMethod::Blitz);
                             if movement.blitz_paid {
                                 self.stage_entries_with_delayed_sacrifice(vec![movement], &item);
                             } else {
@@ -5809,10 +5814,9 @@ impl Game {
                     }
                 }
                 Instruction::CopyCasualtySpell => {
-                    let modification = item.x.map_or(
-                        CapturedSpellModification::None,
-                        |x| CapturedSpellModification::NonlegendaryWithStartingLoyalty(u64::from(x)),
-                    );
+                    let modification = item.x.map_or(CapturedSpellModification::None, |x| {
+                        CapturedSpellModification::NonlegendaryWithStartingLoyalty(u64::from(x))
+                    });
                     if self.copy_captured_spell_modified(&item, true, modification) {
                         return;
                     }

@@ -51,7 +51,7 @@ fn flash_uses_distinct_graveyard_mana_values_and_is_a_stack_characteristic() {
         "Opt",
         "Grizzly Bears",
         "Bear Cub",
-        "Centaur Courser",
+        "Inspiring Overseer",
     ] {
         put(&mut game, player, card, Zone::Graveyard);
     }
