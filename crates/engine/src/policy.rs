@@ -668,6 +668,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::Mulligan => -100,
             Action::PlayLand { .. }
             | Action::PlayTaxedExileLand { .. }
+            | Action::PlayExileAllowanceLand { .. }
             | Action::PlayGraveyardPermanent {
                 permanent_type: crate::PermanentType::Land,
                 ..

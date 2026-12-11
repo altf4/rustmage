@@ -1144,6 +1144,7 @@ define_actions! {
     AnnounceLinkedFree { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
+    PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
     AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedExileCounterCost { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     FinishGraveyardSymbolCost,
@@ -7029,6 +7030,9 @@ impl Game {
                         return true;
                     }
                     if obj.zone == Zone::Exile {
+                        if self.visit_exile_allowance_lands(actor, card, sorcery, &mut emit) {
+                            return true;
+                        }
                         if !nonhand_casting_prohibited
                             && self.visit_foretold_casts(actor, card, sorcery, &mut emit)
                         {
@@ -9113,10 +9117,12 @@ impl Game {
             | Action::PlaySourceGraveyardLand { .. }
             | Action::PlaySelectedOutsideLand
             | Action::PlayTaxedExileLand { .. }
+            | Action::PlayExileAllowanceLand { .. }
             | Action::PlayGraveyardPermanent {
                 permanent_type: PermanentType::Land,
                 ..
             } => {
+                let batch_allowance = matches!(action, Action::PlayExileAllowanceLand { .. });
                 let (card, tapped) = match action {
                     Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
                         (card, false)
@@ -9139,9 +9145,13 @@ impl Game {
                     }
                     Action::PlaySelectedOutsideLand => (self.commit_outside_source_play(), false),
                     Action::PlayTaxedExileLand { object } => (object.card, true),
+                    Action::PlayExileAllowanceLand { object, allowance } => {
+                        self.use_exile_allowance(allowance, actor);
+                        (object.card, false)
+                    }
                     _ => unreachable!("land play action"),
                 };
-                if !tapped {
+                if !tapped && !batch_allowance {
                     self.commit_linked_exile_land(actor, card);
                 }
                 if let Some(free) = self.state.resolution_free_casts.as_mut() {

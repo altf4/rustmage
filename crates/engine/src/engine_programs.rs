@@ -8452,8 +8452,10 @@ impl Game {
                         instruction == Instruction::GrantExiledResultFlexibleCast,
                     );
                 }
-                Instruction::GrantRememberedExileSpellAllowance => {
-                    self.grant_remembered_exile_spell_allowance(&item);
+                Instruction::GrantRememberedExileSpellAllowance
+                | Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep => {
+                    let play = instruction == Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep;
+                    self.grant_remembered_exile_allowance(&item, play);
                 }
                 Instruction::GrantExiledResultCastUntilEndOfNextTurn => {
                     self.grant_remembered_exile_permission(

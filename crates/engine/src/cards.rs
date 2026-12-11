@@ -3375,6 +3375,8 @@ pub enum Instruction {
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
     /// exiles through the end of the controller's next turn.
     GrantRememberedExileSpellAllowance,
+    /// Allow one ordinary play from the remembered exile batch until your next end step.
+    GrantRememberedExilePlayAllowanceUntilNextEndStep,
     /// Allow playing the preceding exact exile results with any type of mana until
     /// your next end step begins.
     GrantExiledResultFlexiblePlayUntilNextEndStep,

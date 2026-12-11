@@ -142,6 +142,7 @@ impl Game {
             self.queue_delayed_sacrifices(true);
         }
         if step == Step::End {
+            self.expire_exile_allowances_at_end_step();
             self.state
                 .exile_permissions
                 .retain(|row| row.expiry != ExilePlayExpiry::StartOfNextEndStep(self.state.active));
