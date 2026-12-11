@@ -2749,6 +2749,14 @@ pub type ManaCostOptions = std::iter::Chain<
     std::iter::Copied<std::slice::Iter<'static, ManaCost>>,
 >;
 
+/// Counter options and fixed amounts for a single simultaneous placement.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CounterPlacementChoice {
+    pub options: &'static [CounterKind],
+    pub fixed: &'static [(CounterKind, u64)],
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CounterSubject {
@@ -3278,6 +3286,8 @@ pub enum Instruction {
         choices: &'static [Keywords],
     },
     ChooseSourceCounterKind(&'static [CounterKind]),
+    /// Add one chosen counter and all fixed counters to the surviving target in one event.
+    ChooseTargetCounterKindToPut(&'static CounterPlacementChoice),
     /// Choose one kind already on an exact surviving permanent target, then add one.
     ChooseTargetExistingCounterKindToPut,
     /// Set the source's color and grant it hexproof from the chosen color this turn.

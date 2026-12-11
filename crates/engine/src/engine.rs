@@ -963,6 +963,7 @@ define_actions! {
     ChooseToken { token: Card },
     ChooseKeyword { index: u16 },
     ChooseSourceCounterKind { counter: CounterKind },
+    ChooseTargetCounterKindToPut { counter: CounterKind },
     ChooseTargetExistingCounterKindToPut { counter: CounterKind },
     ChooseResolutionColor { color: crate::cards::ChoiceColor },
     ChooseBasicLandType { land_type: crate::cards::BasicLandType },
@@ -3581,6 +3582,11 @@ enum Pending {
         source: ObjectRef,
         choices: &'static [CounterKind],
     },
+    TargetCounterKindToPut {
+        player: Player,
+        target: ObjectRef,
+        choice: &'static crate::cards::CounterPlacementChoice,
+    },
     TargetExistingCounterKindToPut {
         player: Player,
         target: ObjectRef,
@@ -5496,6 +5502,7 @@ impl Game {
             | Pending::TokenChoice { player, .. }
             | Pending::KeywordChoice { player, .. }
             | Pending::SourceCounterKind { player, .. }
+            | Pending::TargetCounterKindToPut { player, .. }
             | Pending::TargetExistingCounterKindToPut { player, .. }
             | Pending::ResolutionColor { player }
             | Pending::ResolutionBasicLandType { player }
@@ -6417,6 +6424,15 @@ impl Game {
                 for &counter in choices {
                     if emit(Action::ChooseSourceCounterKind { counter }) {
                         return true;
+                    }
+                }
+            }
+            Pending::TargetCounterKindToPut { target, choice, .. } => {
+                if self.object_ref(target.card) == target && self.on_battlefield(target.card) {
+                    for &counter in choice.options {
+                        if emit(Action::ChooseTargetCounterKindToPut { counter }) {
+                            return true;
+                        }
                     }
                 }
             }
@@ -10555,6 +10571,18 @@ impl Game {
                 );
                 self.run_program();
             }
+            Action::ChooseTargetCounterKindToPut { counter } => {
+                let Pending::TargetCounterKindToPut { target, choice, .. } = self.state.pending
+                else {
+                    unreachable!()
+                };
+                let mut counters = Counters::of(counter, 1);
+                for &(kind, amount) in choice.fixed {
+                    counters.add(kind, amount);
+                }
+                self.effect_counters(vec![(target, counters)], replacements::ResumeMode::Program);
+                self.run_program();
+            }
             Action::ChooseTargetExistingCounterKindToPut { counter } => {
                 let Pending::TargetExistingCounterKindToPut { target, .. } = self.state.pending
                 else {
@@ -14493,6 +14521,7 @@ impl Game {
                 Pending::TokenChoice { .. } => "token_choice",
                 Pending::KeywordChoice { .. } => "keyword_choice",
                 Pending::SourceCounterKind { .. } => "source_counter_kind",
+                Pending::TargetCounterKindToPut { .. } => "target_counter_kind_to_put",
                 Pending::TargetExistingCounterKindToPut { .. } => {
                     "target_existing_counter_kind_to_put"
                 }

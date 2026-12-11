@@ -9716,6 +9716,27 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::ChooseTargetCounterKindToPut(choice) => {
+                    let group = self.state.resolving.as_ref().unwrap().target_group;
+                    if let Some(target) = item.targets.iter().find_map(|&bound| {
+                        let object = bound.object?;
+                        (bound.group == group
+                            && self.same_target_object(bound)
+                            && self.on_battlefield(object.card))
+                        .then_some(object)
+                    }) {
+                        assert!(
+                            !choice.options.is_empty(),
+                            "counter kind choice must have options"
+                        );
+                        self.state.pending = Pending::TargetCounterKindToPut {
+                            player: item.controller,
+                            target,
+                            choice,
+                        };
+                        return;
+                    }
+                }
                 Instruction::ChooseTargetExistingCounterKindToPut => {
                     if let Some(target) = item.targets.iter().find_map(|&bound| {
                         let object = bound.object?;

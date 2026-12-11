@@ -278,3 +278,91 @@ fn returned_creature_keeps_its_controller_and_exact_combat_lock_expires() {
     assert!(!game.combat_restricted(recipient, true));
     assert!(!game.combat_restricted(recipient, false));
 }
+
+const MIXED_COUNTERS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Creature,
+            min: 0,
+            max: 1,
+        }),
+        &[Instruction::ChooseTargetCounterKindToPut(
+            &CounterPlacementChoice {
+                options: &[
+                    CounterKind::Flying,
+                    CounterKind::FirstStrike,
+                    CounterKind::Lifelink,
+                    CounterKind::Vigilance,
+                ],
+                fixed: &[(CounterKind::PlusOne, 1)],
+            },
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+
+const COUNT_PLACEMENTS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::CountersPlacedOnRecipientByYou,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_chosen_counter_and_fixed_counter_are_placed_as_one_event() {
+    let _fixture = fixture_rules::activate(&[
+        (card("Opt"), &MIXED_COUNTERS),
+        (card("Doubling Season"), &COUNT_PLACEMENTS),
+    ]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Opt", Zone::Hand);
+    put(&mut game, player, "Doubling Season", Zone::Battlefield);
+    let target = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let start_life = game.state.players[player.index()].life;
+    let mut no_target = game.clone();
+    cast(&mut no_target, spell, None);
+    settle(&mut no_target);
+    assert_eq!(no_target.state.players[player.index()].life, start_life);
+
+    cast(&mut game, spell, Some(Target::Card(target)));
+    let mut stale_target = game.clone();
+    stale_target.move_object(target, Zone::Exile);
+    stale_target.move_object(target, Zone::Battlefield);
+    settle(&mut stale_target);
+    assert_eq!(stale_target.counter_count(target, CounterKind::PlusOne), 0);
+    assert_eq!(stale_target.state.players[player.index()].life, start_life);
+
+    pass_pair(&mut game);
+    assert_eq!(game.counter_count(target, CounterKind::PlusOne), 0);
+    assert_eq!(game.legal_actions().len(), 4);
+    reject(
+        &mut game,
+        Action::ChooseTargetCounterKindToPut {
+            counter: CounterKind::Shield,
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTargetCounterKindToPut {
+            counter: CounterKind::Vigilance,
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(target, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(target, CounterKind::Vigilance), 1);
+    assert!(
+        game.object_view(target)
+            .keywords
+            .contains(Keywords::VIGILANCE)
+    );
+    assert_eq!(game.state.players[player.index()].life, start_life + 1);
+}
