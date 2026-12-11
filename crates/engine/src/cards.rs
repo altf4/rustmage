@@ -2444,6 +2444,15 @@ impl SacrificeFilter {
     }
 }
 
+/// A spell's own casualty instance and its optional copy exceptions.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CasualtySpec {
+    Fixed(u16),
+    /// Declare a power threshold X. The copy is nonlegendary and has starting loyalty X.
+    VariableNonlegendaryLoyalty,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct AdditionalCost {
@@ -2931,6 +2940,7 @@ pub enum CapturedSpellModification {
     AddType(PermanentType),
     OriginalAndCopies(Keywords),
     Nonlegendary,
+    NonlegendaryWithStartingLoyalty(u64),
     PermanentHaste,
 }
 
@@ -3722,6 +3732,7 @@ pub enum Instruction {
         maximum_casts: u16,
     },
     CopyStormSpell,
+    CopyCasualtySpell,
     ChangeSingleStackTarget,
     /// Copy the exact triggered ability captured by an observer.
     CopyRelatedTriggeredAbility,

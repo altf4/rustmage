@@ -820,7 +820,7 @@ impl FundingState<'_> {
         let Some(card) = m.intrinsic_entry_card() else {
             return m.abilityless_entry_counters();
         };
-        let mut counters = card.enters_counters();
+        let mut counters = Game::copiable_entry_counters(&m.before);
         if m.battle_protector.is_none() {
             counters.remove(CounterKind::Defense, card.printed_defense());
         }

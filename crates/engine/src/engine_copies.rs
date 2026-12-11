@@ -13,6 +13,9 @@ pub struct CopyRecipe {
     pub exceptions: CopyExceptions,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub overrides: Option<CopyOverrides>,
+    /// Copiable starting loyalty, independent of the original's current counters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub starting_loyalty: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) color_override: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -267,6 +270,7 @@ impl CopyRecipe {
             sampled_size: None,
             exceptions: CopyExceptions::NONE,
             overrides: None,
+            starting_loyalty: None,
             color_override: None,
             replacement_subtype: None,
             faces: None,

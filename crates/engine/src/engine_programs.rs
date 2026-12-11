@@ -5808,6 +5808,15 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::CopyCasualtySpell => {
+                    let modification = item.x.map_or(
+                        CapturedSpellModification::None,
+                        |x| CapturedSpellModification::NonlegendaryWithStartingLoyalty(u64::from(x)),
+                    );
+                    if self.copy_captured_spell_modified(&item, true, modification) {
+                        return;
+                    }
+                }
                 Instruction::CopyCastSpell { .. }
                 | Instruction::CopyCastSpellChosenX
                 | Instruction::CopyStormSpell => {

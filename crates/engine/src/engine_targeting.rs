@@ -2394,7 +2394,7 @@ impl Game {
             } else {
                 Pending::ActivationCost { player }
             };
-        } else if a.needs_sacrifice_discount_count() {
+        } else if a.needs_sacrifice_discount_count() || a.needs_casualty_x() {
             self.state.pending = Pending::X { player };
         } else if a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none() {
             self.state.pending = Pending::ForageMethod { player };

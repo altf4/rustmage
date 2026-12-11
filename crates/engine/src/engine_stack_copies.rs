@@ -1105,7 +1105,9 @@ impl Game {
         let mut copy = self.allocate_spell_copy(&template, item.controller);
         let copy_source = copy.source.expect("allocated spell copy has a source");
         let keywords = match modification {
-            CapturedSpellModification::Nonlegendary | CapturedSpellModification::AddType(_) => {
+            CapturedSpellModification::Nonlegendary
+            | CapturedSpellModification::NonlegendaryWithStartingLoyalty(_)
+            | CapturedSpellModification::AddType(_) => {
                 debug_assert_eq!(event.amount, 1);
                 let mut recipe = copy
                     .source_copy_recipe
@@ -1121,6 +1123,11 @@ impl Game {
                     let mut overrides = recipe.overrides.unwrap_or(CopyOverrides::NONE);
                     overrides.legendary = Some(false);
                     recipe.overrides = Some(overrides);
+                    if let CapturedSpellModification::NonlegendaryWithStartingLoyalty(loyalty) =
+                        modification
+                    {
+                        recipe.starting_loyalty = Some(loyalty);
+                    }
                 }
                 self.set_copy_recipe(copy_source.object, recipe);
                 copy.source_copy_recipe = Some(Box::new(recipe));

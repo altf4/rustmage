@@ -1220,6 +1220,14 @@ impl Game {
                             .any(|spec| spec.replaces_permanent_counters())
                     }))
     }
+    pub(super) fn copiable_entry_counters(before: &ObjectView) -> Counters {
+        let mut counters = before.card.enters_counters();
+        if let Some(loyalty) = before.copy_recipe.and_then(|recipe| recipe.starting_loyalty) {
+            counters.loyalty = loyalty;
+        }
+        counters
+    }
+
     pub(super) fn pre_entry_counters(&self, before: &ObjectView, destination: Zone) -> Counters {
         self.pre_entry_counters_with_payment(before, destination, None)
     }
@@ -1235,7 +1243,7 @@ impl Game {
         let payment = movement.and_then(|movement| movement.cast_payment);
         let controller = movement.map_or(before.controller, |movement| movement.controller);
         let x = movement.map_or(0, |movement| movement.x);
-        let mut counters = before.card.enters_counters();
+        let mut counters = Self::copiable_entry_counters(before);
         if let Some((kind, maximum)) = before.card.x_complement_entry_counters() {
             counters.add(kind, u64::from(maximum.saturating_sub(x)));
         }

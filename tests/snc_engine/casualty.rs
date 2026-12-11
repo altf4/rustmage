@@ -9,7 +9,7 @@ const PRINTED_CASUALTY: CardRules = CardRules {
         &[Instruction::Damage(1)],
     ),
     extras: &CardExtras {
-        casualty: Some(2),
+        casualty: Some(CasualtySpec::Fixed(2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -166,4 +166,134 @@ fn printed_and_granted_casualty_have_independent_power_thresholds() {
         assert_eq!(game.object_view(payer).zone, Zone::Graveyard);
     }
     assert_eq!(casualty_triggers(&game, player), 2);
+}
+
+const VARIABLE_CASUALTY: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        casualty: Some(CasualtySpec::VariableNonlegendaryLoyalty),
+        starting_loyalty: 4,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const COPY_PERMANENT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 64,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn variable_casualty_has_its_own_x_and_starting_loyalty_is_copiable() {
+    let definition = Card::from_name("Ajani, Caller of the Pride").unwrap();
+    let copy_spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (definition, &VARIABLE_CASUALTY),
+        (copy_spell, &COPY_PERMANENT),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, definition, Zone::Hand);
+    let later_copy = spawn(&mut game, player, copy_spell, Zone::Hand);
+    let payer = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let small = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+
+    act(&mut game, Action::AnnounceCast { card: source });
+    let mut ordinary = game.clone();
+    act(&mut ordinary, Action::ChooseCasualty { pay: false });
+    assert!(ordinary.x_choice().is_none());
+    pay(&mut ordinary);
+    settle(&mut ordinary);
+    assert_eq!(ordinary.counter_count(source, CounterKind::Loyalty), 4);
+
+    act(&mut game, Action::ChooseCasualty { pay: true });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 0,
+            maximum: 3,
+        }]
+    );
+    assert!(game.observe(player.other()).x_choice.is_none());
+    reject(&mut game, Action::ChooseX { value: 4 });
+    let mut zero = game.clone();
+    act(&mut zero, Action::ChooseX { value: 0 });
+    pay(&mut zero);
+    choose_casualty_cost(&mut zero, 0);
+    let object = zero.object_ref(small);
+    act(&mut zero, Action::PayCasualty { object });
+    act(&mut zero, Action::Pass);
+    act(&mut zero, Action::Pass);
+    let copy = zero.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(
+        copy.source_copy_recipe.as_ref().unwrap().starting_loyalty,
+        Some(0)
+    );
+    settle(&mut zero);
+    assert!(!zero.observe(player).objects.iter().any(|object| {
+        object.card == definition && object.is_token() && object.zone == Zone::Battlefield
+    }));
+
+    act(&mut game, Action::ChooseX { value: 2 });
+    let declared = game.observe(player);
+    assert_eq!(declared.casualty_declarations[0].x, Some(2));
+    assert_eq!(declared.announcing.unwrap().x, None);
+    pay(&mut game);
+    choose_casualty_cost(&mut game, 0);
+    let too_small = game.object_ref(small);
+    reject(&mut game, Action::PayCasualty { object: too_small });
+    let valid = game.object_ref(payer);
+    act(&mut game, Action::PayCasualty { object: valid });
+    assert_eq!(casualty_triggers(&game, player), 1);
+    let original = game.state.stack.iter().find(|item| {
+        item.kind == StackKind::Spell && item.source.is_some_and(|spell| spell.id == source)
+    });
+    assert_eq!(original.unwrap().mana_value(), 3);
+    assert_eq!(original.unwrap().x, None);
+    settle(&mut game);
+    assert!(game.object_view(source).is_legendary());
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 4);
+    let casualty_token = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|object| object.card == definition && object.is_token())
+        .unwrap();
+    assert!(!casualty_token.is_legendary());
+    assert_eq!(casualty_token.counters.loyalty, 2);
+    assert_eq!(
+        casualty_token.copy_recipe.unwrap().starting_loyalty,
+        Some(2)
+    );
+
+    game.pay_counters(casualty_token.id, &Counters::of(CounterKind::Loyalty, 1));
+    cast(&mut game, later_copy, Some(Target::Card(casualty_token.id)));
+    settle(&mut game);
+    let mut loyalties = game
+        .observe(player)
+        .objects
+        .iter()
+        .filter(|object| object.card == definition && object.is_token())
+        .map(|object| {
+            assert!(!object.is_legendary());
+            object.counters.loyalty
+        })
+        .collect::<Vec<_>>();
+    loyalties.sort_unstable();
+    assert_eq!(loyalties, [1, 2]);
 }

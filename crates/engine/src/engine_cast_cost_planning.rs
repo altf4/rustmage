@@ -1474,7 +1474,7 @@ impl FundingState<'_> {
                             || o.zone != Zone::Battlefield
                             || o.controller != c.actor
                             || CharacteristicWorld::kinds(self, resource.id) & 1 == 0
-                            || self.power(resource.id) < i128::from(row.grant.minimum)
+                            || self.power(resource.id) < row.minimum_power()
                         {
                             continue;
                         }
@@ -2891,6 +2891,16 @@ impl Game {
             .unwrap();
         row.pay = pay;
         row.declared = true;
+        self.casualty_declaration_fundable(a)
+    }
+
+    pub(super) fn casualty_x_fundable(&self, value: u32) -> bool {
+        let mut a = self.state.announcing.as_ref().unwrap().clone();
+        a.choose_casualty_x(value);
+        self.casualty_declaration_fundable(a)
+    }
+
+    fn casualty_declaration_fundable(&self, mut a: Announcement) -> bool {
         a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         if a.cast_costs.is_none() {
             a.cast_costs = Some(Box::default());

@@ -2917,7 +2917,10 @@ impl SpellView {
                     };
                     (plan, program)
                 }),
-            StackKind::CasualtyCopy | StackKind::ConspireCopy => Some((
+            StackKind::CasualtyCopy => {
+                Some((TargetPlan::NONE, &[Instruction::CopyCasualtySpell]))
+            }
+            StackKind::ConspireCopy => Some((
                 TargetPlan::NONE,
                 &[Instruction::CopyCastSpell {
                     prior_spells: false,
@@ -10301,6 +10304,20 @@ impl Game {
                     .as_mut()
                     .unwrap()
                     .declare_sacrifice_discount_count(value);
+                self.continue_announcement_choices(false);
+            }
+            Action::ChooseX { value }
+                if self
+                    .state
+                    .announcing
+                    .as_ref()
+                    .is_some_and(Announcement::needs_casualty_x) =>
+            {
+                self.state
+                    .announcing
+                    .as_mut()
+                    .unwrap()
+                    .choose_casualty_x(value);
                 self.continue_announcement_choices(false);
             }
             Action::ChooseX { value } => {

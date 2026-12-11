@@ -4,7 +4,7 @@
 )]
 //! Optional casualty declarations, exact sacrificed costs and independent on-cast packets.
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{CasualtySpec, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -16,6 +16,8 @@ pub struct CasualtyGrant {
     pub group: u16,
     pub fragment: u16,
     pub minimum: u16,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub variable: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -25,6 +27,8 @@ pub struct CasualtyDeclaration {
     pub pay: bool,
     pub sacrifice: Option<ObjectRef>,
     pub paid: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub x: Option<u32>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn bytes(rows: &Option<Box<Vec<CasualtyDeclaration>>>) -> usize {
@@ -34,7 +38,7 @@ pub(super) fn bytes(rows: &Option<Box<Vec<CasualtyDeclaration>>>) -> usize {
     })
 }
 impl Card {
-    fn printed_casualty(self) -> Option<u16> {
+    fn printed_casualty(self) -> Option<CasualtySpec> {
         crate::cards::authored::rules(self)?.extras.casualty
     }
 }
@@ -48,7 +52,36 @@ impl CasualtyDeclaration {
             pay: false,
             sacrifice: None,
             paid: false,
+            x: None,
         }
+    }
+
+    pub(super) fn minimum_power(&self) -> i128 {
+        self.x
+            .map_or_else(|| i128::from(self.grant.minimum), i128::from)
+    }
+
+    fn needs_x(&self) -> bool {
+        self.grant.variable && self.declared && self.pay && self.x.is_none()
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Announcement {
+    pub(super) fn needs_casualty_x(&self) -> bool {
+        self.casualty
+            .as_deref()
+            .is_some_and(|rows| rows.iter().any(CasualtyDeclaration::needs_x))
+    }
+
+    pub(super) fn choose_casualty_x(&mut self, x: u32) {
+        self.casualty
+            .as_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|row| row.needs_x())
+            .expect("undeclared casualty X")
+            .x = Some(x);
     }
 }
 
@@ -61,7 +94,11 @@ impl Game {
         spell: ObjectRef,
     ) -> Vec<CasualtyDeclaration> {
         let mut rows = Vec::new();
-        if let Some(minimum) = card.printed_casualty() {
+        if let Some(spec) = card.printed_casualty() {
+            let (minimum, variable) = match spec {
+                CasualtySpec::Fixed(minimum) => (minimum, false),
+                CasualtySpec::VariableNonlegendaryLoyalty => (0, true),
+            };
             rows.push(CasualtyDeclaration::new(CasualtyGrant {
                 source: spell,
                 definition: card,
@@ -69,6 +106,7 @@ impl Game {
                 group: 0,
                 fragment: 0,
                 minimum,
+                variable,
             }));
         }
         if !self.has_granted_casualty(player, card) {
@@ -95,6 +133,7 @@ impl Game {
                             group: u16::try_from(group).expect("static group index"),
                             fragment: u16::try_from(fragment).expect("static fragment index"),
                             minimum,
+                            variable: false,
                         }));
                     }
                 }
@@ -181,6 +220,7 @@ impl Game {
             let mut trigger = a.item.clone();
             trigger.id = self.next_stack_id();
             trigger.kind = StackKind::CasualtyCopy;
+            trigger.x = row.x;
             trigger.mode = None;
             trigger.targets.clear();
             trigger.target_type_slots = None;

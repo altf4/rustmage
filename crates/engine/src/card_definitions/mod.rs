@@ -610,8 +610,8 @@ pub struct CardExtras {
     pub flashback_condition: Option<StatValue>,
     pub flashback_cost_alternatives: &'static [ManaCost],
     pub flashback_additional: Option<AdditionalCost>,
-    /// Power threshold for this spell's own printed casualty ability.
-    pub casualty: Option<u16>,
+    /// This spell's own printed casualty ability.
+    pub casualty: Option<CasualtySpec>,
     pub target_cost_reduction: Option<&'static TargetSpellReduction>,
     pub target_cost_increase: Option<&'static TargetSpellIncrease>,
     /// Generic mana this spell costs in addition during a turn other than its caster's.

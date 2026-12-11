@@ -395,6 +395,34 @@ impl Game {
             maximum: low as u32,
         }]
     }
+    fn casualty_x_intervals(&self) -> Vec<XInterval> {
+        if !self.casualty_x_fundable(0) {
+            return Vec::new();
+        }
+        // Higher X only restricts the eligible payer set. Finding a tight bracket
+        // first keeps ordinary low-power declarations cheap.
+        let (mut low, mut high) = (0u32, 1u32);
+        while self.casualty_x_fundable(high) {
+            low = high;
+            if high == u32::MAX {
+                break;
+            }
+            high = high.saturating_mul(2);
+        }
+        while low < high {
+            let mid = low + (high - low).div_ceil(2);
+            if self.casualty_x_fundable(mid) {
+                low = mid;
+            } else {
+                high = mid - 1;
+            }
+        }
+        vec![XInterval {
+            minimum: 0,
+            maximum: low,
+        }]
+    }
+
     pub(super) fn visit_x_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
         self.x_choice().is_some_and(|domain| {
             domain.intervals.into_iter().any(|range| {
@@ -460,7 +488,9 @@ impl Game {
             return None;
         }
         let a = self.state.announcing.as_ref()?;
-        let intervals = if a.needs_sacrifice_discount_count() {
+        let intervals = if a.needs_casualty_x() {
+            self.casualty_x_intervals()
+        } else if a.needs_sacrifice_discount_count() {
             self.sacrifice_discount_intervals(a)
         } else if a.blight_x_cost() {
             self.blight_x_intervals(a)
