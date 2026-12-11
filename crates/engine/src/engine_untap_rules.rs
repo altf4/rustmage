@@ -28,22 +28,62 @@ impl UntapStepChoice {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn prevent_next_controller_untap(&mut self, item: &SpellView, subject: Subject) {
+        for id in self.keyword_subjects(item, subject) {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let recipient = self.object_ref(id);
+            let locks = &mut self
+                .state
+                .roles
+                .get_or_insert_with(Default::default)
+                .next_controller_untap_locks;
+            // Repeated effects all apply to the same next step.
+            if let Err(index) = locks.binary_search(&recipient) {
+                locks
+                    .try_reserve(1)
+                    .capacity("untap restriction capacity exhausted");
+                locks.insert(index, recipient);
+            }
+        }
+    }
+
+    pub(super) fn forget_next_controller_untap_lock(&mut self, recipient: ObjectRef) {
+        if let Some(roles) = &mut self.state.roles
+            && let Ok(index) = roles.next_controller_untap_locks.binary_search(&recipient)
+        {
+            roles.next_controller_untap_locks.remove(index);
+        }
+    }
+
+    fn expire_next_controller_untap_locks(&mut self, player: Player) {
+        if let Some(roles) = &mut self.state.roles {
+            roles.next_controller_untap_locks.retain(|recipient| {
+                let object = &self.state.objects[recipient.card as usize];
+                object.generation == recipient.generation && object.controller != player
+            });
+        }
+    }
+
     fn has_untap_rules(&self) -> bool {
         if self.state.exertions.is_some() {
             return true;
         }
         if self.state.roles.as_ref().is_some_and(|state| {
-            state.source_linked_effects.iter().any(|row| {
-                matches!(
-                    row.kind,
-                    SourceLinkedEffectKind::PreventActivationsUntilUntapped
-                        | SourceLinkedEffectKind::PreventUntap
-                        | SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
-                )
-            }) || state
-                .animations
-                .iter()
-                .any(|row| row.while_source_tapped.is_some())
+            !state.next_controller_untap_locks.is_empty()
+                || state.source_linked_effects.iter().any(|row| {
+                    matches!(
+                        row.kind,
+                        SourceLinkedEffectKind::PreventActivationsUntilUntapped
+                            | SourceLinkedEffectKind::PreventUntap
+                            | SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
+                    )
+                })
+                || state
+                    .animations
+                    .iter()
+                    .any(|row| row.while_source_tapped.is_some())
         }) {
             return true;
         }
@@ -93,7 +133,9 @@ impl Game {
     ) -> bool {
         let recipient = world.reference(id);
         if world.roles().is_some_and(|state| {
-            state.source_linked_effects.iter().any(|row| {
+            (matches!(cause, UntapCause::ControllerStep(player) if player == world.object(id).controller)
+                && state.next_controller_untap_locks.binary_search(&recipient).is_ok())
+                || state.source_linked_effects.iter().any(|row| {
                 row.recipient == recipient
                     && row.kind == SourceLinkedEffectKind::PreventUntap
                     && source_linked_effects::active(world, row)
@@ -356,6 +398,9 @@ impl Game {
         // CR701.43: all overlapping exertions for this player's next actual
         // untap expire together, even if another player now controls a recipient.
         self.expire_exertions(active);
+        // These duration effects follow the current controller and end even
+        // when the recipient was untapped or phased out during this step.
+        self.expire_next_controller_untap_locks(active);
         self.queue_untap_step_triggers(active, count);
     }
 

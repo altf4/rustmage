@@ -4820,6 +4820,9 @@ pub struct Observation {
     /// Public exact permanents that will skip the indicated player's next untap.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exertions: Option<Vec<ExertionView>>,
+    /// Exact permanents that will skip their current controller's next untap.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub next_controller_untap_locks: Vec<ObjectRef>,
     pub warped_cards: Vec<WarpedCard>,
     pub delayed_warp_exiles: Vec<DelayedWarpExileView>,
     pub plot_payment: Option<PlotPaymentView>,
@@ -12368,6 +12371,7 @@ impl Game {
             self.capture_stat_subject_departure(&before);
             self.forget_vehicle_animation(before.reference);
             self.forget_exertions(before.reference);
+            self.forget_next_controller_untap_lock(before.reference);
         }
         self.forget_adventure(before.reference);
         let generation = before
@@ -14876,6 +14880,9 @@ impl Game {
                 .exertions
                 .as_ref()
                 .map(|rows| rows.iter().copied().collect()),
+            next_controller_untap_locks: s.roles.as_ref().map_or_else(Vec::new, |roles| {
+                roles.next_controller_untap_locks.clone()
+            }),
             crewed_vehicles: s.crew.as_ref().map_or_else(Vec::new, |c| c.history.clone()),
             warped_cards: s.warp.as_ref().map_or_else(Vec::new, |w| w.cards.clone()),
             delayed_warp_exiles: s

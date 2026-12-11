@@ -6843,6 +6843,8 @@ pub enum Instruction {
     DamageEachPlayerPerNonbasicLand,
     PreventTargetDamageUntilSourceLeaves,
     PreventTargetUntapWhileSourceControlled,
+    /// These exact permanents skip the next actual untap of their controllers.
+    PreventNextControllerUntap(Subject),
     /// The target's triggered abilities trigger one more time until this exact
     /// source first untaps or leaves the battlefield.
     DoubleTargetTriggersWhileSourceTapped,
