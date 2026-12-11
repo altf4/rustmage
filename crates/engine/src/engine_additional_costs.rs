@@ -1,5 +1,6 @@
 //! Owned mandatory spell and activation costs, chosen after targets and paid before cast completion.
 use super::*;
+use untap_rules::UntapCause;
 
 pub(super) fn chosen_cost_creature_matches<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -325,7 +326,8 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
-            | EffectChoiceKind::TapPermanents(_) => o.controller == actor,
+            | EffectChoiceKind::TapPermanents(_)
+            | EffectChoiceKind::UntapCreatures(_) => o.controller == actor,
             _ => false,
         };
         if !controls_cost_object
@@ -370,7 +372,8 @@ impl Game {
             world.name(object.card),
             || world.legendary(object.card),
             || world.suspected(object.card),
-        )
+        ) && (!matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
+            || Self::continuous_untap_allowed(world, object.card, UntapCause::Effect))
     }
     #[allow(
         clippy::too_many_arguments,
@@ -440,7 +443,8 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
-            | EffectChoiceKind::TapPermanents(_) => Zone::Battlefield,
+            | EffectChoiceKind::TapPermanents(_)
+            | EffectChoiceKind::UntapCreatures(_) => Zone::Battlefield,
             _ => return false,
         };
         if let EffectChoiceKind::DiscardNamed(required) = spec.kind.payment_kind()
@@ -473,7 +477,11 @@ impl Game {
         {
             return false;
         }
-        if spec.kind == EffectChoiceKind::ReturnTappedCreature && (!o.tapped || kinds & 1 == 0) {
+        if matches!(
+            spec.kind,
+            EffectChoiceKind::ReturnTappedCreature | EffectChoiceKind::UntapCreatures(_)
+        ) && (!o.tapped || kinds & 1 == 0)
+        {
             return false;
         }
         if matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_)) && o.tapped {
@@ -842,8 +850,10 @@ impl Game {
         if matches!(spec.kind.payment_kind(), EffectChoiceKind::BlightCost(_)) {
             return self.preview_blight_activation(goal, spec);
         }
-        if spec.kind == EffectChoiceKind::ReturnTappedCreature
-            || spec.kind.additional_life_payment().is_some()
+        if matches!(
+            spec.kind,
+            EffectChoiceKind::ReturnTappedCreature | EffectChoiceKind::UntapCreatures(_)
+        ) || spec.kind.additional_life_payment().is_some()
         {
             return self.preview_ordered_activation_cost(goal, spec, false);
         }
@@ -941,6 +951,20 @@ impl Game {
         let Some(spec) = a.additional_cost() else {
             return false;
         };
+        if matches!(spec.kind, EffectChoiceKind::UntapCreatures(_)) {
+            // Mana and the source tap are committed. Every distinct eligible
+            // object extends this group, with no further resource decisions.
+            return a
+                .additional_group
+                .as_ref()
+                .is_none_or(|group| !group.contains(&object))
+                && self.additional_candidate(
+                    spec,
+                    a.item.controller,
+                    a.item.source.expect("activation source").object,
+                    object,
+                );
+        }
         if spec.kind.variable_cost_minimum().is_some() {
             return self.variable_cost_candidate_available(a, spec, object);
         }
@@ -1105,6 +1129,28 @@ impl Game {
     }
     pub(super) fn choose_additional_cost(&mut self, object: ObjectRef) {
         let a = self.state.announcing.as_mut().unwrap();
+        if let Some(AdditionalCost {
+            kind: EffectChoiceKind::UntapCreatures(amount),
+            ..
+        }) = a.additional_cost()
+        {
+            let group = a.additional_group.get_or_insert_default();
+            group.push(object);
+            if group.len() == usize::from(amount.get()) {
+                let mut a = self.state.announcing.take().unwrap();
+                let ids: Vec<_> = a
+                    .additional_group
+                    .as_deref()
+                    .unwrap()
+                    .iter()
+                    .map(|object| object.card)
+                    .collect();
+                self.untap_objects(&ids, UntapCause::Effect);
+                a.additional_paid = true;
+                self.finish_paid_announcement(a);
+            }
+            return;
+        }
         if a.additional_cost()
             .is_some_and(|spec| spec.kind.variable_cost_minimum().is_some())
         {

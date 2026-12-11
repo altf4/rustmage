@@ -1589,7 +1589,11 @@ impl<'g> FundingState<'g> {
             && !a.additional_paid
             && a.additional_cost().is_some_and(|s| {
                 evidence::threshold(s).is_some()
-                    || matches!(s.kind, EffectChoiceKind::ExileGraveyardSymbols { .. })
+                    || matches!(
+                        s.kind,
+                        EffectChoiceKind::ExileGraveyardSymbols { .. }
+                            | EffectChoiceKind::UntapCreatures(_)
+                    )
                     || s.kind.counter_requirement(None).is_some()
             })
         {

@@ -4318,7 +4318,11 @@ impl Game {
                 return;
             }
             let announcement = self.state.announcing.as_ref().unwrap();
-            self.state.pending = if announcement.cast_costs.is_some() {
+            self.state.pending = if announcement.cast_costs.is_some()
+                || announcement
+                    .additional_cost()
+                    .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::UntapCreatures(_)))
+            {
                 Pending::PayCosts {
                     player: announcement.item.controller,
                 }
@@ -4379,6 +4383,9 @@ impl Game {
             && matches!(announcement.item.kind, StackKind::ActivatedAbility { .. })
             && !announcement.additional_paid
         {
+            let choose_untaps = announcement
+                .additional_cost()
+                .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::UntapCreatures(_)));
             if announcement.additional_cost().is_some_and(|spec| {
                 let spec = announcement.additional.map_or(spec, |object| {
                     spec.in_zone(self.state.objects[object.card as usize].zone)
@@ -4390,6 +4397,7 @@ impl Game {
                         | EffectChoiceKind::SacrificeDifferentNames(_)
                         | EffectChoiceKind::SacrificePermanents(_)
                         | EffectChoiceKind::ReturnToHand
+                        | EffectChoiceKind::UntapCreatures(_)
                 ) || forage::is_forage_cost(spec)
                     || evidence::threshold(spec).is_some()
             }) && let Some(payment) = announcement.payment.take()
@@ -4409,6 +4417,10 @@ impl Game {
                     route,
                     activations::ActivationPaymentCompletion::Announcement,
                 );
+                return;
+            }
+            if choose_untaps {
+                self.open_activation_untap_cost(announcement);
                 return;
             }
             self.pay_additional_cost(&mut announcement);
@@ -4481,11 +4493,25 @@ impl Game {
             .take()
             .expect("suspended activation announcement");
         announcement.item = item;
+        if announcement
+            .additional_cost()
+            .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::UntapCreatures(_)))
+        {
+            self.open_activation_untap_cost(announcement);
+            return;
+        }
         if announcement.cast_costs.is_none() && !announcement.additional_paid {
             self.pay_additional_cost(&mut announcement);
             announcement.additional_paid = true;
         }
         self.finish_paid_announcement(announcement);
+    }
+
+    fn open_activation_untap_cost(&mut self, announcement: Announcement) {
+        self.state.pending = Pending::AdditionalCost {
+            player: announcement.item.controller,
+        };
+        self.state.announcing = Some(announcement);
     }
 
     pub(super) fn finish_paid_announcement(&mut self, mut announcement: Announcement) {

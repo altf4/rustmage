@@ -2033,6 +2033,8 @@ pub enum EffectChoiceKind {
     },
     /// Choose distinct untapped permanents as a non-targeting activation cost.
     TapPermanents(u32),
+    /// Choose distinct tapped creatures after mana and source tap costs.
+    UntapCreatures(std::num::NonZeroU16),
     /// Choose any number of untapped permanents to tap in one resolution event.
     TapAnyUntappedPermanents,
     /// Declare X, then choose exactly X distinct untapped permanents to tap.

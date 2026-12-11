@@ -346,7 +346,9 @@ impl FundingState<'_> {
         {
             return false;
         }
-        if self.unchanging_behold_witness_deficit(c, spec) {
+        if self.unchanging_behold_witness_deficit(c, spec)
+            || self.stable_untap_witness_deficit(c, spec)
+        {
             return true;
         }
         // These clauses can consume resources, tap, add counters, or move a
@@ -432,6 +434,7 @@ impl FundingState<'_> {
                 battlefield.saturating_add(self.game.state.exile_links.len()) >= n as usize
             }
             EffectChoiceKind::TapPermanents(n) => battlefield >= n as usize,
+            EffectChoiceKind::UntapCreatures(n) => battlefield >= usize::from(n.get()),
             EffectChoiceKind::ExileGraveyard => potential_graveyard > 0,
             EffectChoiceKind::ExileGraveyardCards(n)
             | EffectChoiceKind::ExileGraveyardRange { minimum: n } => {
@@ -484,6 +487,39 @@ impl FundingState<'_> {
         if candidates.take(required).count() >= required {
             return false;
         }
+        self.cost_witnesses_stable(c)
+    }
+
+    fn stable_untap_witness_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
+        let EffectChoiceKind::UntapCreatures(amount) = spec.kind else {
+            return false;
+        };
+        let amount = usize::from(amount.get());
+        // The stable subset can only tap the paying source, existing printed
+        // mana sources, or recipients of an existing tap-for-mana grant.
+        let potential = self.resources.iter().filter(|resource| {
+            let object = &resource.object;
+            object.zone == Zone::Battlefield
+                && object.controller == c.actor
+                && CharacteristicWorld::kinds(self, resource.id) & 1 != 0
+                && (object.tapped
+                    || resource.id == c.source.card && c.source_tap_reserved
+                    || object.card.activations().iter().any(Self::only_tap_mana)
+                    || !CharacteristicWorld::granted_mana(self, resource.id).is_empty())
+        });
+        potential.take(amount).count() < amount
+            && c.clauses.iter().filter(|row| !row.paid).all(|row| {
+                matches!(
+                    row.clause,
+                    CastCostClause::Mana | CastCostClause::Additional
+                )
+            })
+            && self.cost_witnesses_stable(c)
+    }
+
+    /// In this narrow mana-only world, payments cannot change the inventory
+    /// of controlled permanents, their types or their available mana routes.
+    fn cost_witnesses_stable(&self, c: &CostContext) -> bool {
         let state = &self.game.state;
         if self.continuation.is_some()
             || self.entry_projection.is_some()
@@ -620,9 +656,6 @@ impl FundingState<'_> {
                 return false;
             }
         }
-        // Behold does not require an untapped witness. Taps and AddMana cannot
-        // introduce another matching hand/battlefield object in this class;
-        // no unknown type, control, entry or departure provider was admitted.
         true
     }
     pub(super) fn set_cost_context(&mut self, a: Option<&Announcement>) {
@@ -2084,6 +2117,44 @@ impl FundingState<'_> {
         let Some(mut spec) = c.additional else {
             return true;
         };
+        if let EffectChoiceKind::UntapCreatures(amount) = spec.kind {
+            // This activation cost is chosen last, after mana and the printed
+            // source tap. Its entries are independent since all untap together.
+            if !remaining.is_empty() {
+                return false;
+            }
+            let source_tapped = c.source_tap_reserved.then(|| {
+                let mut next = self.clone();
+                if let Some(source) = next.resources.iter_mut().find(|resource| {
+                    resource.id == c.source.card
+                        && resource.object.generation == c.source.generation
+                }) {
+                    source.object.tapped = true;
+                }
+                next
+            });
+            let world = source_tapped.as_ref().unwrap_or(self);
+            let amount = usize::from(amount.get());
+            return world
+                .resources
+                .iter()
+                .filter(|resource| {
+                    resource.object.zone == Zone::Battlefield
+                        && resource.object.controller == c.actor
+                        && resource.object.tapped
+                        && self.game.additional_candidate_in_world(
+                            world,
+                            spec,
+                            c.actor,
+                            c.source,
+                            world.reference(resource.id),
+                            true,
+                        )
+                })
+                .take(amount)
+                .count()
+                == amount;
+        }
         if spec.kind == EffectChoiceKind::DiscardHand {
             // Whole-hand costs select no individual resource and remain payable
             // after any legal mana children. Project their actual current group
