@@ -3825,6 +3825,10 @@ pub enum Instruction {
     ExileRandomGraveyardPlayThisTurn,
     /// Exile up to this many random own graveyard cards together and remember the actual exiles.
     ExileRandomGraveyardRemember(u16),
+    /// Uniformly exile one qualifying graveyard card linked to this exact source.
+    ExileRandomGraveyardCardLinked(SearchFilter),
+    /// Copy each exact linked exile card and offer any number of the copies as free casts.
+    CopyLinkedExileCardsCastFree,
     /// Choose and copy one remembered exile, then offer the copy as a free cast now.
     CopyRememberedExileCastFree {
         excluded_kinds: u16,

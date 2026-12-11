@@ -1,5 +1,6 @@
 //! Face-up exile and the paired one-shot returns of CR610.3.
 use super::*;
+use crate::SearchFilter;
 /// Independent paid play permission for one exact face-up exile incarnation.
 /// The deadline is inclusive through priority in that turn, and expires during
 /// cleanup alongside other until-end-of-turn effects (CR514.2).
@@ -462,6 +463,17 @@ impl Game {
             .flat_map(ZoneChange::objects_after)
             .collect();
         self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn exile_random_graveyard_card_linked(
+        &mut self,
+        item: &SpellView,
+        filter: SearchFilter,
+    ) {
+        let cards = self.random_graveyard_cards(item.controller, 1, |card| filter.matches(card));
+        if !cards.is_empty() {
+            self.exile_objects_linked(item, &cards);
+        }
     }
 
     pub(super) fn exile_top_play_from(

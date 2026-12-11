@@ -1098,6 +1098,36 @@ impl Game {
         )
     }
 
+    pub(super) fn copy_linked_exile_cards_cast_free(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let linked = self.linked_exile_for_cohort(
+            source.object,
+            item.source_ability_origin,
+            item.linked_activation_cohort(),
+        );
+        let mut remaining = Vec::new();
+        for object in linked {
+            if self.is_exact_face_up_exile_card(object) {
+                let recipe = self.copiable_recipe(object);
+                let copy = self.allocate_card_copy(recipe.definition, item.controller);
+                self.set_copy_recipe(copy, recipe);
+                remaining.push(copy);
+            }
+        }
+        if remaining.is_empty() {
+            return false;
+        }
+        self.offer_exact_free_casts(item.controller, remaining, Zone::Exile, None, false);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .casts_remaining = None;
+        true
+    }
+
     pub(super) fn offer_remembered_exile_copy(
         &mut self,
         controller: Player,

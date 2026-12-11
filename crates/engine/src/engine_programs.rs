@@ -8573,6 +8573,14 @@ impl Game {
                 Instruction::ExileRandomGraveyardRemember(amount) => {
                     self.exile_random_graveyard_remember(item.controller, amount);
                 }
+                Instruction::ExileRandomGraveyardCardLinked(filter) => {
+                    self.exile_random_graveyard_card_linked(&item, filter);
+                }
+                Instruction::CopyLinkedExileCardsCastFree => {
+                    if self.copy_linked_exile_cards_cast_free(&item) {
+                        return;
+                    }
+                }
                 Instruction::CopyRememberedExileCastFree { excluded_kinds } => {
                     if self.choose_remembered_exile_to_copy(&item, excluded_kinds) {
                         return;
