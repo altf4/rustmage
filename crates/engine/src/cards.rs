@@ -9406,6 +9406,8 @@ pub enum StepGuard {
     GainedOrLostLife,
     GainedAndLostLife,
     SourceTapped,
+    /// Read current or last-known tapped status for the ability's exact source.
+    SourceUntapped,
     /// The exact permanent's impending cost was paid and it has a time counter.
     ImpendingHasTimeCounters,
     Expression {

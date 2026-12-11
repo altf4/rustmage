@@ -807,13 +807,19 @@ impl Game {
                     && object.cast_for_impending
                     && world.counter_count(source.card, CounterKind::Time) != 0;
             }
-            StepGuard::SourceTapped => {
-                return if self.on_battlefield(source.card) && self.object_ref(source.card) == source
+            StepGuard::SourceTapped | StepGuard::SourceUntapped => {
+                let object = world.object(source.card);
+                let tapped = if matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
+                    && world.reference(source.card) == source
                 {
-                    self.state.objects[source.card as usize].tapped
+                    // Phasing preserves the exact object's tapped status.
+                    object.tapped
                 } else {
+                    // CR 113.7a: an ability uses last-known information about
+                    // its exact source after that object leaves the battlefield.
                     source_tapped
                 };
+                return tapped == matches!(guard, StepGuard::SourceTapped);
             }
             StepGuard::Threshold {
                 value,
