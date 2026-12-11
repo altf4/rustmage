@@ -2122,6 +2122,7 @@ impl Game {
             }),
             mana_copy_sources: None,
             mana_provenance: None,
+            activation_mana_payment: Default::default(),
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,
@@ -2273,6 +2274,7 @@ impl Game {
         // cost executor temporarily owns a local packet. Keep those facts and
         // copy back only the fields that payment itself owns.
         slot.loyalty_counters_paid = item.loyalty_counters_paid;
+        slot.activation_mana_payment = item.activation_mana_payment;
         slot.source_counter_payment = item.source_counter_payment;
         slot.mana_tap_bonus = item.mana_tap_bonus;
         slot.source_move = item.source_move;
@@ -6080,6 +6082,13 @@ impl Game {
                         .map(u64::from)
                         .sum::<u64>();
                     if !minimum.is_none_or(|v| amount >= v) || !maximum.is_none_or(|v| amount <= v)
+                    {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
+                Instruction::IfActivationManaSpent { condition, skip } => {
+                    if !matches!(item.kind, StackKind::ActivatedAbility { .. })
+                        || !item.activation_mana_payment.satisfies(condition)
                     {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }

@@ -2227,6 +2227,8 @@ pub struct SpellView {
     pub mana_copy_sources: Option<Box<Vec<(ManaCopySource, u64)>>>,
     #[serde(skip)]
     mana_provenance: Option<Box<mana_lots::SpellManaProvenance>>,
+    #[serde(skip)]
+    activation_mana_payment: activations::ActivationManaPayment,
     pub is_copy: bool,
     /// Defender of the unblocked attacker returned for a hand activation.
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -548,6 +548,14 @@ pub enum ColorCount {
     OtherThan(u8),
 }
 
+/// A condition on the actual mana spent to activate a resolving ability.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ActivationManaCondition {
+    Treasure,
+    Colors(ColorCount),
+}
+
 /// A characteristic of a surviving battlefield target checked during resolution.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -4140,6 +4148,10 @@ pub enum Instruction {
     IfManaSpent {
         minimum: Option<u64>,
         maximum: Option<u64>,
+        skip: usize,
+    },
+    IfActivationManaSpent {
+        condition: ActivationManaCondition,
         skip: usize,
     },
     /// Branch on the poison count of a surviving target's current controller.

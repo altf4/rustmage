@@ -1032,6 +1032,7 @@ impl Game {
         }
         copy.controller = controller;
         copy.is_copy = true;
+        copy.activation_mana_payment = Default::default();
         copy
     }
 
