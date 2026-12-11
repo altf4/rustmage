@@ -73,8 +73,9 @@ fn an_uncast_spell_filter_accepts_the_stack_copy_but_not_its_original() {
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     act(&mut game, Action::FinishStackTargets);
-    let copy = game.state.stack.last().unwrap().source.unwrap().id;
-    assert_ne!(copy, shock);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    let copied_spell = Target::Stack(copy.id);
     act(&mut game, activation);
     reject(
         &mut game,
@@ -85,7 +86,7 @@ fn an_uncast_spell_filter_accepts_the_stack_copy_but_not_its_original() {
     act(
         &mut game,
         Action::ChooseTarget {
-            target: Target::Spell(copy),
+            target: copied_spell,
         },
     );
 }
