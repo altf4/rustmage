@@ -158,7 +158,10 @@ impl Game {
         self.stage_entries_with_cleanup(
             moves,
             item,
-            entries::EntryCleanup::Token(temporary_tokens::TokenCleanup::OwnEndStepSacrifice),
+            entries::EntryCleanup::Token {
+                cleanup: temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
+                death_trigger: None,
+            },
         );
     }
 

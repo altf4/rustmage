@@ -7,6 +7,7 @@ pub(super) struct TokenInstructions {
     pub item: SpellView,
     pub keywords: Keywords,
     pub permanent_keywords: bool,
+    pub death_trigger: Option<u16>,
     pub attack: TokenAttack,
     pub cleanup: TokenCleanup,
     pub post_entry_counters_from_source: Option<CounterKind>,

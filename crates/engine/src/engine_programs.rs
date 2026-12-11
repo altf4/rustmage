@@ -10164,6 +10164,7 @@ impl Game {
                                 item: item.clone(),
                                 keywords: Keywords::HASTE,
                                 permanent_keywords: false,
+                                death_trigger: None,
                                 post_entry_counters_from_source: None,
                                 attack: temporary_tokens::TokenAttack::None,
                                 cleanup: temporary_tokens::TokenCleanup::NextEndStepDestroy,
@@ -10187,6 +10188,7 @@ impl Game {
                                 item: item.clone(),
                                 keywords: Keywords::NONE,
                                 permanent_keywords: false,
+                                death_trigger: None,
                                 post_entry_counters_from_source: None,
                                 attack: if attacking
                                     && self.attacking_return_combat(item.controller)
@@ -10225,6 +10227,7 @@ impl Game {
                                 item: item.clone(),
                                 keywords,
                                 permanent_keywords: false,
+                                death_trigger: None,
                                 post_entry_counters_from_source: None,
                                 attack: temporary_tokens::TokenAttack::None,
                                 cleanup,
@@ -10258,6 +10261,7 @@ impl Game {
                                     item: item.clone(),
                                     keywords: Keywords::NONE,
                                     permanent_keywords: false,
+                                    death_trigger: None,
                                     post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
                                     cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
@@ -10280,6 +10284,7 @@ impl Game {
                                     item: item.clone(),
                                     keywords,
                                     permanent_keywords: false,
+                                    death_trigger: None,
                                     post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
                                     cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
@@ -10307,8 +10312,20 @@ impl Game {
                 Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
                     amount,
                     keywords,
+                }
+                | Instruction::CreateTargetCopiesWithDeathTriggerAndDelayedSacrifice {
+                    amount,
+                    keywords,
+                    ..
                 } => {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
+                        let death_trigger = match instruction {
+                            Instruction::CreateTargetCopiesWithDeathTriggerAndDelayedSacrifice {
+                                death_trigger,
+                                ..
+                            } => Some(death_trigger),
+                            _ => None,
+                        };
                         self.stage_copy_creation_inner(
                             item.controller,
                             recipe,
@@ -10318,6 +10335,7 @@ impl Game {
                                     item: item.clone(),
                                     keywords,
                                     permanent_keywords: true,
+                                    death_trigger,
                                     post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
                                     cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
@@ -10507,6 +10525,7 @@ impl Game {
                                     item: item.clone(),
                                     keywords: Keywords::NONE,
                                     permanent_keywords: false,
+                                    death_trigger: None,
                                     post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
                                     cleanup: temporary_tokens::TokenCleanup::NextEndStepExile {
@@ -12877,6 +12896,7 @@ impl Game {
                                 item: item.clone(),
                                 keywords: Keywords::NONE,
                                 permanent_keywords: false,
+                                death_trigger: None,
                                 attack: temporary_tokens::TokenAttack::None,
                                 cleanup,
                                 post_entry_counters_from_source: None,

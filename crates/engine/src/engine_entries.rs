@@ -163,8 +163,13 @@ pub(super) struct AtomicCostCheckpoint {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum EntryCleanup {
-    Token(temporary_tokens::TokenCleanup),
-    ReturnToHandAtNextEndStep { ability: u16 },
+    Token {
+        cleanup: temporary_tokens::TokenCleanup,
+        death_trigger: Option<u16>,
+    },
+    ReturnToHandAtNextEndStep {
+        ability: u16,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -801,7 +806,10 @@ impl Game {
         self.stage_entries_with_cleanup(
             moves,
             item,
-            EntryCleanup::Token(temporary_tokens::TokenCleanup::NextEndStepSacrifice),
+            EntryCleanup::Token {
+                cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                death_trigger: None,
+            },
         );
     }
     pub(super) fn stage_entries_with_cleanup(
@@ -1991,12 +1999,33 @@ impl Game {
                     recipients,
                     None,
                 ),
-                EntryCleanup::Token(cleanup) => {
-                    self.register_delayed_token_cleanup(
-                        &packet.item,
-                        recipients.collect(),
-                        cleanup,
-                    );
+                EntryCleanup::Token {
+                    cleanup,
+                    death_trigger,
+                } => {
+                    let recipients: Vec<_> = recipients.collect();
+                    if let Some(ability) = death_trigger
+                        && !recipients.is_empty()
+                    {
+                        assert_eq!(
+                            packet.item.trigger_definition().triggers()[usize::from(ability)]
+                                .condition
+                                .event(),
+                            TriggerCondition::SelfDies,
+                        );
+                        // Only actual entrants gain this layer-six ability.
+                        // All of them receive it before state-based actions.
+                        let timestamp = self.next_role_timestamp();
+                        for &recipient in &recipients {
+                            self.grant_permanent_triggers(
+                                &packet.item,
+                                recipient,
+                                &[ability],
+                                timestamp,
+                            );
+                        }
+                    }
+                    self.register_delayed_token_cleanup(&packet.item, recipients, cleanup);
                 }
             }
         }

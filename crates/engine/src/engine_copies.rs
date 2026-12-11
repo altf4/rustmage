@@ -553,7 +553,10 @@ impl Game {
                 self.stage_entries_with_cleanup(
                     moves,
                     &context.item,
-                    entries::EntryCleanup::Token(context.cleanup),
+                    entries::EntryCleanup::Token {
+                        cleanup: context.cleanup,
+                        death_trigger: context.death_trigger,
+                    },
                 );
             } else if let Some(item) = temporary {
                 self.stage_temporary_copy_entries(moves, item);

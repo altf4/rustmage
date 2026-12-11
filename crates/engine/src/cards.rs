@@ -3926,6 +3926,13 @@ pub enum Instruction {
         amount: u16,
         keywords: Keywords,
     },
+    /// Copy the target, then grant a separate death ability and keywords to
+    /// the resulting tokens. The next end step sacrifices that exact cohort.
+    CreateTargetCopiesWithDeathTriggerAndDelayedSacrifice {
+        amount: u16,
+        keywords: Keywords,
+        death_trigger: u16,
+    },
     /// Copy the target, grant haste, offer each resulting Saga extra lore,
     /// then sacrifice the exact tokens at the controller's next end step.
     CreateHastyCopyWithSagaLore {
