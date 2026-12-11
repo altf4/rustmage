@@ -631,7 +631,9 @@ impl Game {
                     world.reference(source.card) == source
                         && object.zone == Zone::Battlefield
                         && object.cast_for_blitz
-                        && world.definition(source.card) == object.card,
+                        // A copy acquires a distinct Blitz instance (CR 702.152b),
+                        // even if it copied its own original definition.
+                        && world.ability_origin(source.card).is_none(),
                 )
             }
             StatValue::SourceUntapped => i128::from(objects().any(|(id, object)| {

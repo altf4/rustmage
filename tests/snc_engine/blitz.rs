@@ -250,3 +250,76 @@ fn countered_blitz_spell_never_schedules_and_countered_sacrifice_keeps_the_death
     assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
 }
+
+#[test]
+fn blitz_abilities_survive_restoring_the_original_text_but_are_not_acquired_by_copying() {
+    let other = Card::from_name("Bear Cub").unwrap();
+    let original = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(original, &BLITZ), (other, &BLITZ_FROM_GRAVEYARD)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = spawn(&mut game, player, original, Zone::Hand);
+    let anchor = put(&mut game, player, "Forest", Zone::Battlefield);
+    blitz(&mut game, creature);
+    settle(&mut game);
+    let entrant = game.object_ref(creature);
+    let anchor_ref = game.object_ref(anchor);
+    assert!(game.keywords(creature).contains(Keywords::HASTE));
+
+    for definition in [Card::from_name("Llanowar Elves").unwrap(), other, original] {
+        let mut copied = game.clone();
+        copied.apply_temporary_copy(
+            entrant,
+            CopyRecipe::new(definition),
+            CopyDeadline::WhileSource { source: anchor_ref },
+        );
+        assert_eq!(copied.object_view(creature).card, definition);
+        assert!(!copied.keywords(creature).contains(Keywords::HASTE));
+        advance_to_end_step_trigger(&mut copied);
+        settle(&mut copied);
+        assert_eq!(copied.object_view(creature).zone, Zone::Graveyard);
+        assert_eq!(
+            copied.state.players[player.index()].cards_drawn_this_turn,
+            0
+        );
+    }
+
+    game.apply_temporary_copy(
+        entrant,
+        CopyRecipe::new(other),
+        CopyDeadline::WhileSource { source: anchor_ref },
+    );
+    game.move_object(anchor, Zone::Graveyard);
+    assert_eq!(game.object_ref(creature), entrant);
+    assert_eq!(game.object_view(creature).card, original);
+    assert!(game.keywords(creature).contains(Keywords::HASTE));
+    advance_to_end_step_trigger(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn a_normal_graveyard_permission_allows_blitz_without_the_cards_own_permission() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLITZ)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = spawn(&mut game, player, Card::GrizzlyBears, Zone::Graveyard);
+    let object = game.object_ref(creature);
+    let blitz_action = Action::AnnounceBlitz { object };
+    reject(&mut game, blitz_action.clone());
+
+    let mut limited = game.clone();
+    limited.grant_graveyard_permission(player, object, GraveyardCastKind::Flashback);
+    reject(&mut limited, blitz_action.clone());
+
+    game.grant_graveyard_permission(player, object, GraveyardCastKind::Cast);
+    game.state.players[player.index()].mana = MANA.colored;
+    act(&mut game, blitz_action);
+    pay(&mut game);
+    let cast = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(cast.method, CastMethod::Blitz);
+    assert_eq!(cast.origin, Zone::Graveyard);
+    settle(&mut game);
+    assert!(game.keywords(creature).contains(Keywords::HASTE));
+}

@@ -1,6 +1,6 @@
 //! Printed Blitz pays an alternative mana cost and can additionally cost life.
 use super::*;
-use crate::cards::BlitzSpec;
+use crate::cards::{BlitzSpec, GraveyardCastKind};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Card {
@@ -31,7 +31,11 @@ impl Game {
         };
         let authorized = match object.zone {
             Zone::Hand => object.owner == actor,
-            Zone::Graveyard => object.owner == actor && spec.from_graveyard,
+            Zone::Graveyard => {
+                object.owner == actor
+                    && (spec.from_graveyard
+                        || self.has_graveyard_cast(actor, card, GraveyardCastKind::Cast))
+            }
             Zone::Exile => self.can_cast_exiled_independently(actor, card),
             Zone::Library => self.can_cast_library_top(actor, card),
             _ => false,
