@@ -10,6 +10,8 @@ mod artifact_creature_form;
 mod attachment_sacrifice;
 #[path = "snc_attack_aura_engine.rs"]
 mod attack_aura;
+#[path = "snc_attack_cohorts_engine.rs"]
+mod attack_cohorts;
 #[path = "snc_engine/blitz.rs"]
 mod blitz;
 #[path = "snc_engine/cast_characteristics.rs"]
@@ -18,6 +20,8 @@ mod cast_characteristics;
 mod casualty;
 #[path = "snc_engine/cohorts.rs"]
 mod cohorts;
+#[path = "snc_engine/collection.rs"]
+mod collection;
 #[path = "snc_engine/color_slots.rs"]
 mod color_slots;
 #[path = "snc_engine/combat_exit.rs"]
@@ -38,6 +42,10 @@ mod draw_exile;
 mod entries;
 #[path = "snc_envoy_engine.rs"]
 mod envoy;
+#[path = "snc_engine/equipment_count.rs"]
+mod equipment_count;
+#[path = "snc_engine/equipment_hooks.rs"]
+mod equipment_hooks;
 #[path = "snc_engine/exile_cohort.rs"]
 mod exile_cohort;
 #[path = "snc_engine/exile_cost_damage.rs"]
@@ -56,6 +64,8 @@ mod land_activations;
 mod linked_cast_copies;
 #[path = "snc_engine/linked_mana.rs"]
 mod linked_mana;
+#[path = "snc_engine/loyalty_equipment.rs"]
+mod loyalty_equipment;
 #[path = "snc_maestros_engine.rs"]
 mod maestros;
 #[path = "snc_meeting_engine.rs"]
@@ -66,10 +76,14 @@ mod next_combat;
 mod nontoken_damage;
 #[path = "snc_obscura_engine.rs"]
 mod obscura;
+#[path = "snc_engine/optional_ability_limit.rs"]
+mod optional_ability_limit;
 #[path = "snc_engine/optional_counter_payment.rs"]
 mod optional_counter_payment;
 #[path = "snc_engine/paid_sacrifice.rs"]
 mod paid_sacrifice;
+#[path = "snc_engine/permanent_counter_batch.rs"]
+mod permanent_counter_batch;
 #[path = "snc_engine/rolling_exile.rs"]
 mod rolling_exile;
 #[path = "snc_engine/rules_qualifiers.rs"]

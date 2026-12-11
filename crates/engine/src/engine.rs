@@ -324,6 +324,9 @@ pub use enlist::EnlistChoiceView;
 #[path = "engine_bending.rs"]
 pub mod bending;
 #[doc(hidden)]
+#[path = "engine_blitz.rs"]
+mod blitz;
+#[doc(hidden)]
 #[path = "engine_cast_payments.rs"]
 pub mod cast_payments;
 #[doc(hidden)]
@@ -338,9 +341,6 @@ pub mod plot;
 #[doc(hidden)]
 #[path = "engine_tiered.rs"]
 pub mod tiered;
-#[doc(hidden)]
-#[path = "engine_blitz.rs"]
-mod blitz;
 #[doc(hidden)]
 #[path = "engine_warp.rs"]
 pub mod warp;
@@ -2937,9 +2937,7 @@ impl SpellView {
                     };
                     (plan, program)
                 }),
-            StackKind::CasualtyCopy => {
-                Some((TargetPlan::NONE, &[Instruction::CopyCasualtySpell]))
-            }
+            StackKind::CasualtyCopy => Some((TargetPlan::NONE, &[Instruction::CopyCasualtySpell])),
             StackKind::ConspireCopy => Some((
                 TargetPlan::NONE,
                 &[Instruction::CopyCastSpell {
@@ -8424,17 +8422,16 @@ impl Game {
                                 }) {
                                     return false;
                                 }
-                                let used = announcement
-                                    .item
-                                    .target_type_slots
-                                    .as_ref()
-                                    .map_or(0, |slots| {
+                                let used = announcement.item.target_type_slots.as_ref().map_or(
+                                    0,
+                                    |slots| {
                                         slots
                                             .iter()
                                             .zip(&announcement.item.targets)
                                             .filter(|(_, bound)| bound.group == announcement.group)
                                             .fold(0u16, |mask, (slot, _)| mask | *slot)
-                                    });
+                                    },
+                                );
                                 if !self.announcement_target_fundable(
                                     announcement,
                                     None,
@@ -8463,7 +8460,10 @@ impl Game {
                                             color: ChoiceColor::ALL[index as usize],
                                         }
                                     } else {
-                                        Action::ChooseTargetCardType { target, type_mask: slot }
+                                        Action::ChooseTargetCardType {
+                                            target,
+                                            type_mask: slot,
+                                        }
                                     };
                                     if emit(action) {
                                         return true;
@@ -15051,7 +15051,9 @@ impl Game {
                 match announcement.limited_cast_permission.as_deref() {
                     Some(LimitedCastPermission::LinkedExilePaid(permission)) => {
                         match permission.usage {
-                            Some(linked_source_casts::LinkedExilePaidUse::Allowance(id)) => Some(id),
+                            Some(linked_source_casts::LinkedExilePaidUse::Allowance(id)) => {
+                                Some(id)
+                            }
                             _ => None,
                         }
                     }
