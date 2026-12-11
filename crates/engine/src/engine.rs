@@ -13617,6 +13617,7 @@ impl Game {
                         amount: event.amount.unsigned_abs(),
                     },
                     hit.was_creature,
+                    !event.combat,
                 );
             }
             _ => unreachable!("damage recipient and result disagree"),

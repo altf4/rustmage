@@ -7296,6 +7296,8 @@ pub enum AmountValue {
     },
     /// Whether a surviving permanent target in this group was dealt damage this turn.
     TargetDamagedThisTurn(u16),
+    /// Whether an exact surviving target was dealt positive noncombat damage this turn.
+    TargetNoncombatDamagedThisTurn(u16),
     /// Current mana value of the first surviving permanent target in this group.
     TargetPermanentManaValue(u16),
     /// Current mana value of the exact, surviving card target in this group.
@@ -8123,6 +8125,8 @@ pub enum ReplacementSpec {
     PreventSelfDamageWithCounters,
     /// Prevent damage from a controlled source to an opponent. Each opponent mills that many cards.
     PreventControlledOpponentDamageAndMill,
+    /// Prevent damage dealt to this permanent's controller and mill the sampled amount times the factor.
+    PreventControllerDamageAndMill { factor: u16 },
     Counters {
         filter: ReplacementFilter,
         kind: Option<CounterKind>,

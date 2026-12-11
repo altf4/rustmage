@@ -1240,6 +1240,7 @@ impl Game {
             | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetCardManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
+            | AmountValue::TargetNoncombatDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::TargetPlayerCreatureCount
             | AmountValue::TargetPlayersCreatureCount

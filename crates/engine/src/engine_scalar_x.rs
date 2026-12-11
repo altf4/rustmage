@@ -598,6 +598,16 @@ impl Game {
                         )
                 }))
             }
+            AmountValue::TargetNoncombatDamagedThisTurn(group) => {
+                u128::from(item.targets.iter().any(|&bound| {
+                    bound.group == group
+                        && self.same_target_object(bound)
+                        && bound.object.is_some_and(|object| {
+                            self.on_battlefield(object.card)
+                                && self.took_noncombat_damage_this_turn(object)
+                        })
+                }))
+            }
             AmountValue::DelayedExiledCardCount => self.count_delayed_exiled_cards(item) as u128,
             AmountValue::TargetPlayerCreatureCount | AmountValue::TargetPlayersCreatureCount => {
                 let mut chosen = 0u8;

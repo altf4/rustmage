@@ -22,6 +22,7 @@ pub(super) struct PermanentDamageRecord {
     pub(super) view: PermanentDamageHistoryView,
     /// The existing dealt-damage-to-a-creature predicate checks the type at the event.
     pub(super) was_creature: bool,
+    noncombat: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -128,6 +129,16 @@ impl Game {
             }
             _ => None,
         }
+    }
+
+    pub(super) fn took_noncombat_damage_this_turn(&self, object: ObjectRef) -> bool {
+        self.state
+            .permanent_damage_history
+            .as_ref()
+            .is_some_and(|rows| {
+                rows.iter()
+                    .any(|row| row.view.recipient == object && row.noncombat)
+            })
     }
 
     pub(super) fn damage_received_this_turn(&self, object: ObjectRef) -> u128 {
@@ -411,6 +422,7 @@ impl Game {
         &mut self,
         view: PermanentDamageHistoryView,
         was_creature: bool,
+        noncombat: bool,
     ) {
         let rows = self
             .state
@@ -427,8 +439,13 @@ impl Game {
                 .checked_add(view.amount)
                 .capacity("permanent damage amount exhausted");
             row.was_creature |= was_creature;
+            row.noncombat |= noncombat;
         } else {
-            rows.push(PermanentDamageRecord { view, was_creature });
+            rows.push(PermanentDamageRecord {
+                view,
+                was_creature,
+                noncombat,
+            });
         }
     }
 

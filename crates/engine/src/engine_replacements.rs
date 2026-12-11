@@ -1929,6 +1929,9 @@ impl Game {
                         event.source.controller == object.controller
                             && event.target == Target::Player(object.controller.other())
                     }
+                    ReplacementSpec::PreventControllerDamageAndMill { .. } => {
+                        event.target == Target::Player(object.controller)
+                    }
                     _ => false,
                 };
                 if applies {
@@ -2240,14 +2243,23 @@ impl Game {
                     event.amount = 0;
                 }
             }
-            ReplacementSpec::PreventControlledOpponentDamageAndMill => {
-                let Target::Player(opponent) = event.target else {
-                    unreachable!("opponent damage prevention requires a player recipient");
+            spec @ (ReplacementSpec::PreventControlledOpponentDamageAndMill
+            | ReplacementSpec::PreventControllerDamageAndMill { .. }) => {
+                let Target::Player(recipient) = event.target else {
+                    unreachable!("damage prevention with milling requires a player recipient");
+                };
+                let factor = match spec {
+                    ReplacementSpec::PreventControllerDamageAndMill { factor } => factor,
+                    _ => 1,
                 };
                 // CR 615.5, 615.12: use the amount at this choice and mill
                 // after damage even when the prevention cannot reduce it.
-                let amount = u128::try_from(event.amount).expect("positive damage");
-                batch.damage_mills.push((opponent, amount));
+                let amount = event
+                    .amount
+                    .unsigned_abs()
+                    .checked_mul(u128::from(factor))
+                    .capacity("damage prevention mill quantity exhausted");
+                batch.damage_mills.push((recipient, amount));
                 if self.damage_prevention_allowed(event) {
                     event.amount = 0;
                 }
