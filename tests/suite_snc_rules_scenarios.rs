@@ -6,6 +6,8 @@ mod activation_receipts;
 mod additional_cost;
 #[path = "snc_attack_aura_engine.rs"]
 mod attack_aura;
+#[path = "snc_engine/attachment_sacrifice.rs"]
+mod attachment_sacrifice;
 #[path = "snc_engine/blitz.rs"]
 mod blitz;
 #[path = "snc_engine/cast_characteristics.rs"]
