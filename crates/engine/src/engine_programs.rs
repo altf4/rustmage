@@ -10785,6 +10785,9 @@ impl Game {
                 Instruction::DamageCannotBePreventedThisTurn => {
                     self.state.damage_prevention_prohibited = true;
                 }
+                Instruction::PlayersCannotGainLifeThisTurn => {
+                    self.state.life_gain_prohibited = true;
+                }
                 Instruction::AdditionalCombat | Instruction::AdditionalLandCreatureCombat => {
                     self.add_combat(instruction == Instruction::AdditionalLandCreatureCombat);
                 }

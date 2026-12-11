@@ -458,6 +458,8 @@ pub enum TargetRule {
     Spell,
     /// Any spell controlled by the choosing player, regardless of its card types.
     YourSpell,
+    /// A spell on the stack under your control that was never cast.
+    YourUncastSpell,
     SingleTargetStackObject,
     /// Any activated or triggered ability on the stack.
     Ability,
@@ -582,6 +584,7 @@ pub enum TargetPredicate {
     ManaValueAtMostSourcePower,
     /// Strict signed comparison against the source's live or last-known power.
     PowerLessThanSourcePower,
+    PowerAtMostSourcePower,
     /// Compare against the exact source's live or last-known counter count.
     ManaValueLessThanSourceCounter(CounterKind),
     /// Compare with the exact entering or departing object named by the trigger.
@@ -733,6 +736,7 @@ impl TargetPlan {
                 TargetPredicate::ManaValueLessThanSourcePower
                     | TargetPredicate::ManaValueAtMostSourcePower
                     | TargetPredicate::PowerLessThanSourcePower
+                    | TargetPredicate::PowerAtMostSourcePower
             )
         })
     }
@@ -4450,6 +4454,7 @@ pub enum Instruction {
         next_turn: bool,
     },
     DamageCannotBePreventedThisTurn,
+    PlayersCannotGainLifeThisTurn,
     LoseHalfLife(PlayerSet),
     /// Lose half of each selected player's nonnegative life total, rounded up.
     LoseHalfLifeRoundedUp(PlayerSet),
@@ -7395,6 +7400,7 @@ pub enum AmountValue {
     /// Resolution-time derived quantity, floored at zero if no positive toughness exists.
     GreatestCreatureToughness,
     GreatestCreaturePower(CreatureFilter),
+    GreatestCreaturePowerOrToughness(CreatureFilter),
     /// Greatest effective power in a live permanent set, with a floor.
     GreatestPermanentPower {
         filter: BattlefieldFilter,

@@ -1204,12 +1204,20 @@ impl Game {
                     .map(|id| query.stats(id).power)
                     .fold(i128::from(minimum), i128::max) as u128
             }
-            AmountValue::GreatestCreaturePower(filter) => {
+            AmountValue::GreatestCreaturePower(filter)
+            | AmountValue::GreatestCreaturePowerOrToughness(filter) => {
                 let query = self.characteristic_query();
                 (0..self.state.objects.len())
                     .map(|id| id as CardId)
                     .filter(|&id| query.creature_matches(filter, owner, source, id))
-                    .map(|id| query.stats(id).power)
+                    .map(|id| {
+                        let stats = query.stats(id);
+                        if matches!(value, AmountValue::GreatestCreaturePowerOrToughness(_)) {
+                            stats.power.max(stats.toughness)
+                        } else {
+                            stats.power
+                        }
+                    })
                     .max()
                     .unwrap_or(0)
                     .max(0) as u128

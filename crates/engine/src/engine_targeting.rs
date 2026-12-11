@@ -3082,7 +3082,8 @@ impl Game {
                     }
                     TargetPredicate::ManaValueLessThanSourcePower
                     | TargetPredicate::ManaValueAtMostSourcePower
-                    | TargetPredicate::PowerLessThanSourcePower => {
+                    | TargetPredicate::PowerLessThanSourcePower
+                    | TargetPredicate::PowerAtMostSourcePower => {
                         let power = if lookup(source.card).is_some_and(|object| {
                             object.zone == Zone::Battlefield
                                 && world.reference(source.card) == source
@@ -3099,6 +3100,9 @@ impl Game {
                             }
                             TargetPredicate::ManaValueAtMostSourcePower => {
                                 i128::from(world.mana_value(id)) <= power.unwrap_or(0)
+                            }
+                            TargetPredicate::PowerAtMostSourcePower => {
+                                power.is_some_and(|power| world.power(id) <= power)
                             }
                             _ => world.power(id) < power.unwrap_or(0),
                         }

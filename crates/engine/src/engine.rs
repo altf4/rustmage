@@ -3663,6 +3663,7 @@ struct State {
     noncreature_casting_prohibited: bool,
     player_casting_prohibited: [bool; 2],
     damage_prevention_prohibited: bool,
+    life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
     temporary_abilities: Option<Box<Vec<TemporaryAbilityView>>>,
     #[allow(clippy::box_collection)]
@@ -4656,6 +4657,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibit_opponent_nonhand_casts: Option<[bool; 2]>,
     pub damage_prevention_prohibited: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub life_gain_prohibited: bool,
     pub death_exile_replacements: Vec<ExileDeathReplacementView>,
     /// Which players' opponents have their creature deaths exiled until cleanup.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5231,6 +5234,7 @@ impl Game {
                 noncreature_casting_prohibited: false,
                 player_casting_prohibited: [false; 2],
                 damage_prevention_prohibited: false,
+                life_gain_prohibited: false,
                 replacements: None,
                 objects: objects.into(),
                 named_counters: None,
@@ -13211,6 +13215,7 @@ impl Game {
         self.state.noncreature_casting_prohibited = false;
         self.state.player_casting_prohibited = [false; 2];
         self.state.damage_prevention_prohibited = false;
+        self.state.life_gain_prohibited = false;
         self.expire_source_prevention();
         if let Some(state) = &mut self.state.manifest {
             state.temporary_opposing_look = [false; 2];
@@ -14072,6 +14077,7 @@ impl Game {
                     .then_some(roles.prohibit_opponent_nonhand_casts)
             }),
             damage_prevention_prohibited: self.damage_prevention_prohibited(false),
+            life_gain_prohibited: s.life_gain_prohibited,
             replacement_choice: self.replacement_choice(viewer),
             zone_replacement_choice: self.zone_choice_view(viewer),
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),

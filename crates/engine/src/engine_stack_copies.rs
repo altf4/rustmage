@@ -190,6 +190,9 @@ impl Game {
             }
             TargetRule::Spell => item.kind == StackKind::Spell,
             TargetRule::YourSpell => item.kind == StackKind::Spell && item.controller == controller,
+            TargetRule::YourUncastSpell => {
+                item.kind == StackKind::Spell && item.controller == controller && item.is_copy
+            }
             TargetRule::YourSpellKinds { kinds } => {
                 item.kind == StackKind::Spell
                     && item.controller == controller
