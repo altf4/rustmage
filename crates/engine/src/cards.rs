@@ -4538,6 +4538,12 @@ pub enum Instruction {
     ChooseHalf {
         kind: EffectChoiceKind,
     },
+    /// The selected players sacrifice or discard half the matching objects, rounded down.
+    ChooseHalfRoundedDown {
+        players: PlayerSet,
+        kind: EffectChoiceKind,
+        filter: SacrificeFilter,
+    },
     /// The selected players sacrifice or discard half the matching objects, rounded up.
     ChooseHalfRoundedUp {
         players: PlayerSet,
