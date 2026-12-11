@@ -5154,6 +5154,8 @@ pub enum Instruction {
     ReturnSourceToHand(TargetZone),
     /// Return the exact battlefield permanent that granted this attached ability.
     ReturnAttachmentGrantorToHand,
+    /// The exact attachment's controller sacrifices it. Exposes that controller to the program.
+    SacrificeAttachmentGrantor,
     ReturnSourceFromFirstPublicZoneToHand,
     /// Stop a targeted permanent’s activated abilities until its next actual untap.
     PreventTargetActivationsWhileTapped,

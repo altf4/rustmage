@@ -7752,6 +7752,15 @@ impl Game {
                         self.move_object(grant.grantor.card, Zone::Hand);
                     }
                 }
+                Instruction::SacrificeAttachmentGrantor => {
+                    if let Some(grant) = &item.attachment_trigger
+                        && self.on_battlefield(grant.grantor.card)
+                        && self.object_ref(grant.grantor.card) == grant.grantor
+                    {
+                        let controller = self.state.objects[grant.grantor.card as usize].controller;
+                        self.sacrifice_batch(&[(controller, grant.grantor.card)]);
+                    }
+                }
                 Instruction::PutSourceOnLibraryTop { origin } => {
                     let zone = match origin {
                         TargetZone::Battlefield => Zone::Battlefield,
