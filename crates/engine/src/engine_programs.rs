@@ -1367,6 +1367,7 @@ impl Game {
                     | TriggerCondition::SelfTargeted { .. }
                     | TriggerCondition::FirstTargetedByController
                     | TriggerCondition::CardDrawn { .. }
+                    | TriggerCondition::FirstCardDrawnInOwnDrawStep
                     | TriggerCondition::CaseSolved(_)
                     | TriggerCondition::LibrarySearched { .. }
                     | TriggerCondition::SpellCastUsingSourceMana(_)
@@ -13554,6 +13555,17 @@ impl Game {
                     };
                     for player in self.program_players(set, &item) {
                         self.draw_many(player, amount);
+                    }
+                }
+                Instruction::LookAtLibraryTops(set) => {
+                    for owner in self.program_players(set, &item) {
+                        if let Some(top) = self.top_library_card(owner) {
+                            self.remember_private_library_top(
+                                owner,
+                                item.controller,
+                                self.object_ref(top),
+                            );
+                        }
                     }
                 }
                 Instruction::DrawToHandSize { players, size } => {

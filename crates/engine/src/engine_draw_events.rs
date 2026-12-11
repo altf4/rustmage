@@ -89,7 +89,10 @@ impl Game {
     }
 
     pub(super) fn card_drawn(&mut self, player: Player, object: ObjectRef) {
-        if self.state.step == Step::Draw && self.state.active == player {
+        let first_in_own_draw_step = self.state.step == Step::Draw
+            && self.state.active == player
+            && !self.state.players[player.index()].drew_in_own_draw_step;
+        if first_in_own_draw_step {
             self.state.players[player.index()].drew_in_own_draw_step = true;
         }
         let count = &mut self.state.players[player.index()].cards_drawn_this_turn;
@@ -101,18 +104,21 @@ impl Game {
         let sources = self.indexed_trigger_sources(&self.state.draw_sources);
         for (source, grant) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                let TriggerCondition::CardDrawn { relation, ordinal } = ability.condition.event()
-                else {
-                    continue;
-                };
-                if ordinal.is_none_or(|n| n == event.ordinal)
-                    && match relation {
-                        CastRelation::You => source.controller == player,
-                        CastRelation::Opponent => source.controller != player,
-                        CastRelation::Any => true,
+                let applies = match ability.condition.event() {
+                    TriggerCondition::CardDrawn { relation, ordinal } => {
+                        ordinal.is_none_or(|n| n == event.ordinal)
+                            && match relation {
+                                CastRelation::You => source.controller == player,
+                                CastRelation::Opponent => source.controller != player,
+                                CastRelation::Any => true,
+                            }
                     }
-                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
-                {
+                    TriggerCondition::FirstCardDrawnInOwnDrawStep => {
+                        first_in_own_draw_step && source.controller == player
+                    }
+                    _ => false,
+                };
+                if applies && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
                     let packet = self.state.pending_triggers.last_mut().unwrap();
                     packet.draw_event = Some(event);
                     packet.refer_objects([object]);

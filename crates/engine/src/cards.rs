@@ -5242,6 +5242,8 @@ pub enum Instruction {
     CastHandFreeSharingCastType,
     /// Privately look at the current top and offer its free cast once this turn.
     LookLibraryTopMayCastFreeOncePerTurn,
+    /// Privately remember the exact top card of each selected library for the controller.
+    LookAtLibraryTops(PlayerSet),
     /// Privately offer one immediate free permanent spell from hand up to this mana value.
     CastHandPermanentFreeUpTo(AmountValue),
     /// The cast face must have this permanent type.
@@ -9585,6 +9587,8 @@ pub enum TriggerCondition {
         relation: CastRelation,
         ordinal: Option<u64>,
     },
+    /// The controller’s first actual draw in each of their draw steps.
+    FirstCardDrawnInOwnDrawStep,
     /// The controller completed a discovery, even if no card qualified.
     DiscoveredYou,
     /// The related player caused an exact battlefield permanent to become solved.

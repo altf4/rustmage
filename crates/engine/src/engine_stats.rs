@@ -45,6 +45,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::CardDrawn { .. }
+                        | TriggerCondition::FirstCardDrawnInOwnDrawStep
                 )
         }) {
             self.state.draw_sources.push(id);
@@ -272,6 +273,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::CardDrawn { .. }
+                        | TriggerCondition::FirstCardDrawnInOwnDrawStep
                         | TriggerCondition::LibrarySearched { .. }
                         | TriggerCondition::DiscoveredYou
                 )
