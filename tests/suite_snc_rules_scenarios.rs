@@ -44,6 +44,8 @@ mod exile_cohort;
 mod exile_cost_damage;
 #[path = "snc_falco_engine.rs"]
 mod falco;
+#[path = "snc_engine/floor_half.rs"]
+mod floor_half;
 #[path = "snc_jinnie_engine.rs"]
 mod jinnie;
 #[path = "snc_lagrella_engine.rs"]
@@ -58,6 +60,14 @@ mod linked_mana;
 mod maestros;
 #[path = "snc_meeting_engine.rs"]
 mod meeting;
+#[path = "snc_engine/next_combat.rs"]
+mod next_combat;
+#[path = "snc_nontoken_damage_engine.rs"]
+mod nontoken_damage;
+#[path = "snc_obscura_engine.rs"]
+mod obscura;
+#[path = "snc_engine/optional_counter_payment.rs"]
+mod optional_counter_payment;
 #[path = "snc_engine/paid_sacrifice.rs"]
 mod paid_sacrifice;
 #[path = "snc_engine/rolling_exile.rs"]
