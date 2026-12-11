@@ -343,7 +343,23 @@ fn a_chosen_counter_and_fixed_counter_are_placed_as_one_event() {
 
     pass_pair(&mut game);
     assert_eq!(game.counter_count(target, CounterKind::PlusOne), 0);
-    assert_eq!(game.legal_actions().len(), 4);
+    let choices: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseTargetCounterKindToPut { counter } => Some(counter),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        choices,
+        [
+            CounterKind::Flying,
+            CounterKind::FirstStrike,
+            CounterKind::Lifelink,
+            CounterKind::Vigilance,
+        ]
+    );
     reject(
         &mut game,
         Action::ChooseTargetCounterKindToPut {
