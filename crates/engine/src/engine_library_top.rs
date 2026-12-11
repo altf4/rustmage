@@ -19,7 +19,13 @@ impl LibraryTopCastPermission {
             .static_ability_groups()
             .get(usize::from(self.ability))?
             .fragments
-            .contains(&StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter)
+            .iter()
+            .any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
+                )
+            })
             .then_some(1)
     }
 }

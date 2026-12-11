@@ -39,7 +39,7 @@ fn search_uses_exact_mana_value_of_creature_sacrificed_during_resolution() {
     let mut game = scenario(player);
     let source = put(&mut game, player, "Hill Giant", Zone::Hand);
     let donor = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
-    let found = put(&mut game, player, "Centaur Courser", Zone::Library);
+    let found = put(&mut game, player, "Inspiring Overseer", Zone::Library);
     let too_small = put(&mut game, player, "Grizzly Bears", Zone::Library);
     let wrong_type = put(&mut game, player, "Divination", Zone::Library);
 
