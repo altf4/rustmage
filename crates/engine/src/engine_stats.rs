@@ -482,6 +482,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited
+                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentActivationsProhibited
                             | crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
                             | crate::cards::StaticAbilityFragment::PlotCostReduction(_)
                             | crate::cards::StaticAbilityFragment::RoomUnlockReduction(_)

@@ -189,6 +189,8 @@ pub enum StaticAbilityFragment {
     OpponentActivatedPermanentKindsProhibited(u16),
     /// The exact attached permanent's activated abilities cannot be activated.
     AttachedActivationsProhibited,
+    /// Prohibit activating abilities of the exact permanent selected as this enters.
+    EntryChosenPermanentActivationsProhibited,
     /// The exact attached permanent can still activate mana abilities.
     AttachedNonmanaActivationsProhibited,
     /// The exact attached permanent cannot be turned face up.
@@ -240,6 +242,8 @@ pub enum StaticAbilityFragment {
     InheritControlledCreatureActivations,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
     InheritOpposingCreatureActivationsWithAnyColor,
+    /// Gain the chosen exact permanent's nonloyalty activations, with flexible colors.
+    InheritChosenPermanentNonloyaltyActivationsWithAnyColor,
     /// Controlled creatures with this counter gain activated abilities from linked exiled creatures.
     GrantLinkedExileCreatureActivationsWithCounter(CounterKind),
     /// This creature can attack despite defender after its controller scries or surveils.

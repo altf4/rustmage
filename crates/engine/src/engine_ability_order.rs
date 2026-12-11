@@ -119,10 +119,11 @@ pub(super) struct LayerSixGrant {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug)]
 pub(super) enum LayerSixAction {
-    InheritCreatureActivations {
+    InheritActivations {
         line: u16,
         donors: Vec<CardId>,
         spend_any_color: bool,
+        exclude_loyalty: bool,
     },
     Remove,
     RemoveKeywordsAndGrant {
@@ -320,10 +321,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         for (i, effect) in effects.iter().enumerate() {
             if !pending[i]
                 || (effect.started_earlier
-                    && !matches!(
-                        effect.action,
-                        LayerSixAction::InheritCreatureActivations { .. }
-                    )
+                    && !matches!(effect.action, LayerSixAction::InheritActivations { .. })
                     && !effect.grants().iter().any(|grant| grant.requires_toxic))
             {
                 continue;
@@ -360,10 +358,18 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                         _ => false,
                     };
                 let donor_dependency = match &effect.action {
-                    LayerSixAction::InheritCreatureActivations {
-                        donors: observed, ..
+                    LayerSixAction::InheritActivations {
+                        donors: observed,
+                        exclude_loyalty,
+                        ..
                     } => observed.iter().any(|&donor| {
-                        donors.effect_changes_abilities(world, other, donor, &objects)
+                        donors.effect_changes_abilities(
+                            world,
+                            other,
+                            donor,
+                            &objects,
+                            *exclude_loyalty,
+                        )
                     }),
                     _ => false,
                 };
@@ -384,17 +390,18 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         let effect = &effects[next];
         pending[next] = false;
         started[next] = true;
-        if let LayerSixAction::InheritCreatureActivations {
+        if let LayerSixAction::InheritActivations {
             line,
             donors: sources,
             spend_any_color,
+            exclude_loyalty,
         } = &effect.action
         {
             donors.inherit(
                 world,
                 effect.provider.expect("inheriting source"),
                 sources,
-                (*line, *spend_any_color),
+                (*line, *spend_any_color, *exclude_loyalty),
                 &mut objects,
                 &mut inherited_slots,
             );
@@ -497,7 +504,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 | LayerSixAction::RemoveAndGrant(_)
                 | LayerSixAction::RemovePrintedAndGrant(_)
                 | LayerSixAction::RemoveKeywordsAndGrant { .. }
-                | LayerSixAction::InheritCreatureActivations { .. }
+                | LayerSixAction::InheritActivations { .. }
                 | LayerSixAction::SelfGrantedMana { .. }
                 | LayerSixAction::SelfGrantedKeywords { .. } => unreachable!(),
                 LayerSixAction::RemoveSubtypeMana => {

@@ -1200,6 +1200,9 @@ pub(super) trait CharacteristicWorld {
                             provider.attached_to == Some(self.reference(id))
                                 && self.attached(self.reference(source), id)
                         }
+                        crate::cards::StaticAbilityFragment::EntryChosenPermanentActivationsProhibited => {
+                            self.entry_value(self.reference(source)) == Some(EntryChoiceValue::Object(self.reference(id)))
+                        }
                         _ => false,
                     };
                         prohibited

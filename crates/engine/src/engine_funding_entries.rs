@@ -1401,6 +1401,13 @@ impl FundingState<'_> {
                         .map(EntryChoiceValue::Object),
                     );
                 }
+                crate::cards::EntryChoiceKind::OptionalNonlandPermanent => {
+                    choices.push(EntryChoiceValue::Declined);
+                    choices.extend(
+                        entry_choices::nonland_permanents(self, m.before.reference)
+                            .map(EntryChoiceValue::Object),
+                    );
+                }
                 crate::cards::EntryChoiceKind::LandCardName => {
                     choices.extend(crate::CardName::lands().map(EntryChoiceValue::CardName));
                 }
@@ -2036,7 +2043,9 @@ impl FundingState<'_> {
         for m in &moves {
             if !m.skipped
                 && m.destination == Zone::Battlefield
-                && let Some(value) = m.choice
+                && let Some(value) = m
+                    .choice
+                    .filter(|value| *value != EntryChoiceValue::Declined)
             {
                 let source = next.reference(m.before.id);
                 let origin = next.ability_origin(source.card);

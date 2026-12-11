@@ -997,6 +997,7 @@ pub enum EntryChoiceValue {
     ManaValueParity(crate::engine::ManaValueParity),
     PlaneswalkerType(PlaneswalkerType),
     Object(crate::engine::ObjectRef),
+    Declined,
 }
 /// A card type other than creature (CR 205.2a), including types that are never cast.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1078,6 +1079,7 @@ pub enum EntryChoiceKind {
     CreatureTypes(&'static [&'static str]),
     PlaneswalkerType,
     OtherControlledCreature,
+    OptionalNonlandPermanent,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryChoiceKind {
@@ -1134,6 +1136,10 @@ impl EntryChoiceKind {
                 | (Self::BasicLandType, EntryChoiceValue::BasicLandType(_))
                 | (Self::CreatureType, EntryChoiceValue::CreatureType(_))
                 | (Self::OtherControlledCreature, EntryChoiceValue::Object(_))
+                | (
+                    Self::OptionalNonlandPermanent,
+                    EntryChoiceValue::Object(_) | EntryChoiceValue::Declined
+                )
                 | (
                     Self::PlaneswalkerType,
                     EntryChoiceValue::PlaneswalkerType(_)
@@ -11885,6 +11891,7 @@ impl Card {
                     fragment,
                     StaticAbilityFragment::InheritControlledCreatureActivations
                         | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
+                        | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
                 )
             })
         })

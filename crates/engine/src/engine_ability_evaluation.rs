@@ -1220,28 +1220,36 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 )
             });
             let removes_keywords = removed_keywords != Keywords::NONE;
-            let inheritance = include_inheritance
+            let inheritance = (include_inheritance && enabled)
                 .then(|| {
                     origin.fragments.iter().find_map(|fragment| match fragment {
-                        StaticAbilityFragment::InheritControlledCreatureActivations => Some(false),
+                        StaticAbilityFragment::InheritControlledCreatureActivations => {
+                            Some((inherited_activations::donors(world, id, false), false, false))
+                        }
                         StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor => {
-                            Some(true)
+                            Some((inherited_activations::donors(world, id, true), true, false))
+                        }
+                        StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor => {
+                            let Some(EntryChoiceValue::Object(donor)) = world.entry_value(source) else { return None };
+                            (world.object(donor.card).zone == Zone::Battlefield && world.reference(donor.card) == donor)
+                                .then(|| (vec![donor.card], true, true))
                         }
                         _ => None,
                     })
                 })
                 .flatten();
-            let inherited = if enabled && let Some(opposing) = inheritance {
+            let inherited = if let Some((donors, spend_any_color, exclude_loyalty)) = inheritance {
                 let index = effects.len();
                 effects.push(LayerSixEffect {
                     provider: Some(id),
                     started_earlier: origin.first_layer < AbilityLayer::Ability,
                     timestamp: timestamp(world, source),
                     recipients: vec![id],
-                    action: LayerSixAction::InheritCreatureActivations {
+                    action: LayerSixAction::InheritActivations {
                         line: origin.line,
-                        donors: inherited_activations::donors(world, id, opposing),
-                        spend_any_color: opposing,
+                        donors,
+                        spend_any_color,
+                        exclude_loyalty,
                     },
                 });
                 Some(index)

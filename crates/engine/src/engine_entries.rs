@@ -2218,14 +2218,23 @@ impl Game {
                 }
                 if let Some(kind) = movement.intrinsic_entry_choice()
                     && movement.choice.is_none()
-                    && (kind != EntryChoiceKind::OtherControlledCreature
-                        || entry_choices::other_controlled_creatures(
-                            self,
-                            movement.before.reference,
-                            movement.controller,
-                        )
-                        .next()
-                        .is_some())
+                    && match kind {
+                        EntryChoiceKind::OtherControlledCreature => {
+                            entry_choices::other_controlled_creatures(
+                                self,
+                                movement.before.reference,
+                                movement.controller,
+                            )
+                            .next()
+                            .is_some()
+                        }
+                        EntryChoiceKind::OptionalNonlandPermanent => {
+                            entry_choices::nonland_permanents(self, movement.before.reference)
+                                .next()
+                                .is_some()
+                        }
+                        _ => true,
+                    }
                 {
                     self.state.pending = Pending::EntryValue { player: owner };
                     return true;

@@ -12711,7 +12711,8 @@ impl Game {
             self.install_entry_copy(self.object_ref(id), physical_card, recipe);
         }
         if destination == Zone::Battlefield
-            && let Some(value) = entering_choice
+            && let Some(value) =
+                entering_choice.filter(|value| *value != EntryChoiceValue::Declined)
         {
             self.set_entry_value(self.object_ref(id), value);
         }

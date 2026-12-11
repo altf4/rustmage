@@ -1,4 +1,4 @@
-//! Mandatory as-entry values, owned by exact incarnation and shared by search branches.
+//! As-entry choices, owned by exact incarnation and shared by search branches.
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{ChoiceColor, ChosenModifier};
@@ -53,6 +53,20 @@ pub(super) fn other_controlled_creatures<W: CharacteristicWorld + ?Sized>(
                 && creature.zone == Zone::Battlefield
                 && creature.controller == controller
                 && world.kinds(object.card) & 1 != 0
+        })
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn nonland_permanents<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+) -> impl Iterator<Item = ObjectRef> + '_ {
+    (0..world.game().state.objects.len())
+        .map(move |id| world.reference(id as CardId))
+        .filter(move |&object| {
+            object != source
+                && world.object(object.card).zone == Zone::Battlefield
+                && world.kinds(object.card) & 2 == 0
         })
 }
 
@@ -141,6 +155,11 @@ impl Game {
                 other_controlled_creatures(self, movement.before.reference, movement.controller)
                     .any(|creature| emit(EntryChoiceValue::Object(creature)))
             }
+            EntryChoiceKind::OptionalNonlandPermanent => {
+                emit(EntryChoiceValue::Declined)
+                    || nonland_permanents(self, movement.before.reference)
+                        .any(|object| emit(EntryChoiceValue::Object(object)))
+            }
             kind @ (EntryChoiceKind::CreatureType | EntryChoiceKind::CreatureTypes(_)) => {
                 kind.creature_type_names().unwrap().iter().any(|name| {
                     emit(EntryChoiceValue::CreatureType(
@@ -180,12 +199,18 @@ impl Game {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let index = self.current_entry_value_index().unwrap();
         let movement = &batch.moves[index];
-        assert!(movement.before.card.entry_choice().unwrap().matches(value));
+        let kind = movement.before.card.entry_choice().unwrap();
+        assert!(kind.matches(value));
         if let EntryChoiceValue::Object(chosen) = value {
-            assert!(
-                other_controlled_creatures(self, movement.before.reference, movement.controller)
-                    .any(|candidate| candidate == chosen)
-            );
+            assert!(match kind {
+                EntryChoiceKind::OtherControlledCreature =>
+                    other_controlled_creatures(self, movement.before.reference, movement.controller)
+                        .any(|candidate| candidate == chosen),
+                EntryChoiceKind::OptionalNonlandPermanent =>
+                    nonland_permanents(self, movement.before.reference)
+                        .any(|object| object == chosen),
+                _ => unreachable!("object entry choice"),
+            });
         }
         let counter = movement.before.card.chosen_entry_counters();
         let count = if let EntryChoiceValue::CreatureType(typ) = value {
