@@ -6123,6 +6123,10 @@ pub enum Instruction {
     },
     /// Grant target land colorless mana until the paid exiled source is cast.
     GrantLandManaUntilSourceCast,
+    /// Grant the targeted land a tap ability for one mana of any listed color.
+    GrantLandManaChoiceUntilSourceCast {
+        colors: u8,
+    },
     UntapPlayerCreatures(PlayerSet),
     /// Controlled creatures other than exact objects in the selected target group.
     PutOtherControlledCreatureCounters {

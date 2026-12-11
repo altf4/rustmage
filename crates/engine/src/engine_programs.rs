@@ -14083,9 +14083,16 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
-                Instruction::GrantLandManaUntilSourceCast => {
-                    self.grant_land_mana_until_paid_source_cast(&item)
-                }
+                Instruction::GrantLandManaUntilSourceCast => self
+                    .grant_land_mana_until_paid_source_cast(
+                        &item,
+                        SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast,
+                    ),
+                Instruction::GrantLandManaChoiceUntilSourceCast { colors } => self
+                    .grant_land_mana_until_paid_source_cast(
+                        &item,
+                        SourceLinkedEffectKind::GrantManaChoiceUntilSourceCast { colors },
+                    ),
                 Instruction::TapPermanentGroup(filters) => {
                     let recipients = self.battlefield_group(&item, filters);
                     self.tap_objects_as(item.controller, &recipients);

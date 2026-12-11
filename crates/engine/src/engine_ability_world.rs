@@ -1944,12 +1944,9 @@ pub(super) trait CharacteristicWorld {
         if self.has_ability_removal()
             || self.roles().is_some_and(|roles| {
                 roles.source_linked_effects.iter().any(|row| {
-                    matches!(
-                        row.kind,
-                        SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
-                            | SourceLinkedEffectKind::LandUntilControllerNextTurn
-                            | SourceLinkedEffectKind::ReturnedTreasure
-                    ) && source_linked_effects::active(self, row)
+                    (row.kind.land_tap_production().is_some()
+                        || row.kind == SourceLinkedEffectKind::ReturnedTreasure)
+                        && source_linked_effects::active(self, row)
                 })
             })
         {

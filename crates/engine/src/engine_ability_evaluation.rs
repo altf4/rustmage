@@ -1390,6 +1390,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     }])
                 }
                 SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
+                | SourceLinkedEffectKind::GrantManaChoiceUntilSourceCast { .. }
                 | SourceLinkedEffectKind::LandUntilControllerNextTurn => {
                     LayerSixAction::GrantEach(vec![LayerSixGrant {
                         recipient: row.recipient.card,
@@ -1399,13 +1400,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         abilities: Vec::new(),
                         mana: vec![GrantedManaAbility {
                             source: row.source,
-                            production: ManaProduction::Fixed(
-                                if row.kind == SourceLinkedEffectKind::LandUntilControllerNextTurn {
-                                    [0, 1, 0, 0, 0, 0]
-                                } else {
-                                    [0, 0, 0, 0, 0, 2]
-                                },
-                            ),
+                            production: row.kind.land_tap_production().expect("land mana grant"),
                             sacrifice: false,
                             subtype_derived: false,
                             origin: Some(ManaGrantOrigin::Resolved(row.timestamp)),

@@ -4029,6 +4029,16 @@ impl<'g> FundingState<'g> {
         (bonus, multiplier)
     }
 
+    fn potential_linked_land_mana(&self, id: CardId) -> impl Iterator<Item = ManaProduction> + '_ {
+        let recipient = self.reference(id);
+        // A currently suppressed grant may become usable during funding.
+        self.roles()
+            .into_iter()
+            .flat_map(|roles| &roles.source_linked_effects)
+            .filter(move |row| row.recipient == recipient)
+            .filter_map(|row| row.kind.land_tap_production())
+    }
+
     /// For closed funding paths, bound each source's alternative tap outputs once.
     /// Keep non-tap net gains and conservative grants additive before colors.
     /// Ignore guards, sickness, reservations and shared costs here, since those
@@ -4049,32 +4059,15 @@ impl<'g> FundingState<'g> {
             // Intrinsic and printed tap abilities compete for this exact
             // source's single tap. Other grants below remain overestimates.
             let mut tap_upper = 0;
-            // Source-linked grants are independent of the exiled source's
-            // current abilities. Count every retained row, even if presently
-            // blanked, so this bound cannot prune a later restored grant.
             if !object.tapped {
-                let grants = self
-                    .roles()
-                    .into_iter()
-                    .flat_map(|roles| &roles.source_linked_effects)
-                    .filter(|row| {
-                        row.kind == SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
-                            && row.recipient == self.reference(resource.id)
-                    })
-                    .count();
-                total = total.saturating_add(scale_tap((grants as u128).saturating_mul(2)));
-                let blue = self
-                    .roles()
-                    .into_iter()
-                    .flat_map(|roles| &roles.source_linked_effects)
-                    .filter(|row| {
-                        row.kind == SourceLinkedEffectKind::LandUntilControllerNextTurn
-                            && row.recipient == self.reference(resource.id)
-                    })
-                    .count();
-                total = total.saturating_add(scale_tap(blue as u128));
-            }
-            if !object.tapped {
+                for production in self.potential_linked_land_mana(resource.id) {
+                    let mut maximum = 0;
+                    production.visit(|mana| {
+                        maximum = maximum.max(mana.into_iter().map(u128::from).sum());
+                        false
+                    });
+                    total = total.saturating_add(scale_tap(maximum));
+                }
                 // Overcount all possible tap sources; subtype may change during funding.
                 total = total.saturating_add(tap_bonus);
                 tap_upper =
@@ -4204,32 +4197,6 @@ impl<'g> FundingState<'g> {
                 continue;
             }
             if !object.tapped {
-                let grants = self
-                    .roles()
-                    .into_iter()
-                    .flat_map(|roles| &roles.source_linked_effects)
-                    .filter(|row| {
-                        row.kind == SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
-                            && row.recipient == self.reference(resource.id)
-                    })
-                    .count();
-                upper[5] = upper[5].saturating_add(
-                    (grants as u128)
-                        .saturating_mul(2)
-                        .saturating_mul(tap_factor),
-                );
-                let blue = self
-                    .roles()
-                    .into_iter()
-                    .flat_map(|roles| &roles.source_linked_effects)
-                    .filter(|row| {
-                        row.kind == SourceLinkedEffectKind::LandUntilControllerNextTurn
-                            && row.recipient == self.reference(resource.id)
-                    })
-                    .count();
-                upper[1] = upper[1].saturating_add((blue as u128).saturating_mul(tap_factor));
-            }
-            if !object.tapped {
                 for (total, amount) in upper.iter_mut().zip(tap_bonus) {
                     *total = total.saturating_add(amount);
                 }
@@ -4245,6 +4212,9 @@ impl<'g> FundingState<'g> {
                 });
             };
             if !object.tapped {
+                for production in self.potential_linked_land_mana(resource.id) {
+                    add(production, tap_factor);
+                }
                 if let Some(color) = object.card.mana_color() {
                     let mut mana = [0; 6];
                     mana[color] = 1;

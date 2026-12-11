@@ -1505,6 +1505,7 @@ impl Game {
                 matches!(
                     instruction,
                     Instruction::GrantLandManaUntilSourceCast
+                        | Instruction::GrantLandManaChoiceUntilSourceCast { .. }
                         | Instruction::ReturnCraftedSourceTransformed
                 )
             }) {
