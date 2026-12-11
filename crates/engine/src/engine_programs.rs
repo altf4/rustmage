@@ -1473,6 +1473,8 @@ impl Game {
                     | TriggerCondition::AttackPlayer(_)
                     | TriggerCondition::AttackPlayerExcludingSubtype(_)
                     | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
+                    | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
+                    | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::SelfAttacks
                     | TriggerCondition::EnlistBonus
                     | TriggerCondition::SelfEnlists
@@ -3740,12 +3742,27 @@ impl Game {
                         }
                     }
                 }
-                if let TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(keyword) =
+                if let TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(maximum) =
                     condition
                 {
+                    self.small_creature_defender_group_triggers(&source, index, declared, maximum);
+                }
+                if matches!(
+                    condition,
+                    TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
+                        | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
+                ) {
                     let matching: Vec<_> = declared
                         .iter()
-                        .filter(|attack| self.keywords(attack.card).contains(keyword))
+                        .filter(|attack| match condition {
+                            TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(
+                                keyword,
+                            ) => self.keywords(attack.card).contains(keyword),
+                            TriggerCondition::ControlledCounteredCreaturesAttackDeclaration => {
+                                self.counter_amounts(attack.card).has_any()
+                            }
+                            _ => unreachable!(),
+                        })
                         .map(|attack| self.object_ref(attack.card))
                         .collect();
                     if !matching.is_empty() && self.queue_attack_trigger(&source, index) {
@@ -3836,6 +3853,44 @@ impl Game {
                             .refer_objects(objects);
                     }
                 }
+            }
+        }
+    }
+
+    fn small_creature_defender_group_triggers(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        declared: &[AttackDeclaration],
+        maximum: i32,
+    ) {
+        let mut groups = Vec::<(CombatDefender, Vec<ObjectRef>)>::new();
+        for attack in declared {
+            let Some(defender @ (CombatDefender::Player(_) | CombatDefender::Planeswalker(_))) =
+                attack.defender
+            else {
+                continue;
+            };
+            if self.stats(attack.card).power > i128::from(maximum) {
+                continue;
+            }
+            let attacker = self.object_ref(attack.card);
+            if let Some((_, objects)) = groups
+                .iter_mut()
+                .find(|(existing, _)| *existing == defender)
+            {
+                objects.push(attacker);
+            } else {
+                groups.push((defender, vec![attacker]));
+            }
+        }
+        for (_, objects) in groups {
+            if self.queue_attack_trigger(source, index) {
+                self.state
+                    .pending_triggers
+                    .last_mut()
+                    .unwrap()
+                    .refer_objects(objects);
             }
         }
     }

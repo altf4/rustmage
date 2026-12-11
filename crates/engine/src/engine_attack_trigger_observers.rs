@@ -32,7 +32,11 @@ impl SpellView {
     pub(super) fn declared_attacker_count(&self) -> u128 {
         if matches!(
             self.trigger_event(),
-            Some(TriggerCondition::CreaturesAttackDeclared { .. })
+            Some(
+                TriggerCondition::CreaturesAttackDeclared { .. }
+                    | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
+                    | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
+            )
         ) {
             // The general declaration path records its exact qualifying
             // objects as an event cohort, including those that later leave.
@@ -121,6 +125,8 @@ impl Game {
             | TriggerCondition::AttackPlayer(_)
             | TriggerCondition::AttackPlayerExcludingSubtype(_)
             | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
+            | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
+            | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
             | TriggerCondition::FirstAttackWithTotalPowerAtLeast(_)
             | TriggerCondition::PlayerAttacksWithAtLeast(_)
             | TriggerCondition::CrewedVehicleAttacks => item.names_declared_attacker(source),

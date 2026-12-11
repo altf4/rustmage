@@ -10203,6 +10203,10 @@ pub enum TriggerCondition {
     /// One trigger for each player attacked by one or more creatures without this subtype.
     AttackPlayerExcludingSubtype(&'static str),
     AttackPlayerWithPowerAtLeast(i32),
+    /// One event per player or planeswalker attacked by any declared creature at or below this power.
+    AttackPlayerOrPlaneswalkerWithPowerAtMost(i32),
+    /// One event for the controller's declaration if any of its creatures had a counter.
+    ControlledCounteredCreaturesAttackDeclaration,
     GrantedAttacks,
     AttachedAttacks,
     AttachedAttacksOrBlocks,
