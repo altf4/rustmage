@@ -15748,6 +15748,9 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
+                Instruction::PutControlledPermanentCounterBatch(clauses) => {
+                    self.put_controlled_permanent_counter_batch(item.controller, clauses);
+                }
                 Instruction::PutCreatureGroupCounters {
                     filters,
                     kind,

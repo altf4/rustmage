@@ -6871,6 +6871,8 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u32,
     },
+    /// Place all matching clauses' counters in one simultaneous event.
+    PutControlledPermanentCounterBatch(&'static [(ControlledPermanentFilter, CounterKind, u32)]),
     /// Apply one simultaneous counter event to the union of live creature clauses.
     PutCreatureGroupCounters {
         filters: &'static [CreatureFilter],
@@ -7800,6 +7802,8 @@ pub enum StatValue {
     DistinctControlledCreatureTypesExcept(&'static str),
     SourceEquipmentCount,
     SourceAuraOrEquipmentCount,
+    /// Number of Equipment attached to the creature this Equipment equips.
+    EquippedCreatureEquipmentCount,
     LegendaryCreaturesYouControl,
     MulticoloredPermanentsYouControl,
     /// Live battlefield permanents owned by this player and controlled by the opponent.

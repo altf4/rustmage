@@ -441,6 +441,36 @@ impl Game {
                     })
                     .count() as i128
             }
+            StatValue::EquippedCreatureEquipmentCount => {
+                let Some((id, equipment)) = objects().find(|(id, object)| {
+                    *id == source.card
+                        && object.generation == source.generation
+                        && object.zone == Zone::Battlefield
+                }) else {
+                    return 0;
+                };
+                let Some(recipient) = equipment.attached_to.filter(|_| {
+                    kinds(id, equipment) & 16 != 0 && subtypes(id).has(equipment.card, "Equipment")
+                }) else {
+                    return 0;
+                };
+                if !objects().any(|(id, object)| {
+                    id == recipient.card
+                        && object.generation == recipient.generation
+                        && object.zone == Zone::Battlefield
+                        && kinds(id, object) & 1 != 0
+                }) {
+                    return 0;
+                }
+                objects()
+                    .filter(|(id, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.attached_to == Some(recipient)
+                            && kinds(*id, object) & 16 != 0
+                            && subtypes(*id).has(object.card, "Equipment")
+                    })
+                    .count() as i128
+            }
             StatValue::ControllerDomain => {
                 let mut mask = 0u8;
                 for (id, object) in objects() {
