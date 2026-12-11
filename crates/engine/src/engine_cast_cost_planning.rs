@@ -413,6 +413,9 @@ impl FundingState<'_> {
                 hand >= kind.discard_group_size().unwrap()
             }
             EffectChoiceKind::DiscardOrLife(life) => hand > 0 || self.life >= i128::from(life),
+            EffectChoiceKind::SacrificeDiscardOrLife(life) => {
+                battlefield > 0 || hand > 0 || self.life >= i128::from(life)
+            }
             EffectChoiceKind::Behold
             | EffectChoiceKind::BeholdMany(_)
             | EffectChoiceKind::BeholdAndExile
@@ -2110,10 +2113,13 @@ impl FundingState<'_> {
                     return true;
                 }
             }
-            if c.additional_life || matches!(spec.kind, EffectChoiceKind::PayLife(_)) {
+            if c.additional_life {
                 return false;
             }
-            spec.kind = EffectChoiceKind::Discard;
+            let Some(kind) = spec.kind.alternative_object_payment() else {
+                return false;
+            };
+            spec.kind = kind;
         }
         if let EffectChoiceKind::BlightCost(amount) = spec.kind.payment_kind() {
             return self.resources.iter().any(|resource| {

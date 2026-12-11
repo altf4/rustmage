@@ -172,7 +172,7 @@ impl Game {
         }
         a.additional.map(|r| {
             let spec = a.additional_cost().unwrap();
-            let spec = if matches!(spec.kind, EffectChoiceKind::DiscardOrLife(_)) {
+            let spec = if spec.kind.alternative_object_payment().is_some() {
                 spec.in_zone(self.state.objects[r.card as usize].zone)
             } else {
                 spec

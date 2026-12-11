@@ -1093,7 +1093,7 @@ impl Game {
         if amount > 0 && self.state.players[a.item.controller.index()].life < i128::from(amount) {
             return false;
         }
-        self.discard_or_life_route_fundable(a)
+        self.additional_life_route_fundable(a)
     }
     pub(super) fn choose_additional_life(&mut self) {
         let a = self.state.announcing.as_mut().unwrap();
@@ -1681,6 +1681,7 @@ impl Game {
             | EffectChoiceKind::ExileCraftMaterials(_)
             | EffectChoiceKind::ExilePermanentsForTargetManaValue { .. }
             | EffectChoiceKind::DiscardOrLife(_)
+            | EffectChoiceKind::SacrificeDiscardOrLife(_)
             | EffectChoiceKind::PayLife(_)
             | EffectChoiceKind::SacrificeAttachedEquipment
             | EffectChoiceKind::SacrificeAttachedPermanent

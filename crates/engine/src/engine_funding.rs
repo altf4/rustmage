@@ -6996,7 +6996,7 @@ impl Game {
             generic,
         })
     }
-    pub(super) fn discard_or_life_route_fundable(&self, announcement: &Announcement) -> bool {
+    pub(super) fn additional_life_route_fundable(&self, announcement: &Announcement) -> bool {
         let mut proposal = announcement.clone();
         proposal.additional_life = true;
         if proposal.cast_costs.as_ref().is_some_and(|c| c.mana_closed) {

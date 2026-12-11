@@ -2191,6 +2191,8 @@ pub enum EffectChoiceKind {
     DiscardHand,
     /// Choose one card to discard or pay the specified life.
     DiscardOrLife(u32),
+    /// Sacrifice a permanent matching the cost filter, discard any card, or pay life.
+    SacrificeDiscardOrLife(u32),
     PayLife(u32),
     DiscardNamed(&'static str),
     /// Discard a legendary card sharing a name with a controlled legendary permanent.
@@ -2331,7 +2333,17 @@ impl EffectChoiceKind {
     }
     pub(crate) fn additional_life_payment(self) -> Option<u32> {
         match self {
-            Self::DiscardOrLife(amount) | Self::PayLife(amount) => Some(amount),
+            Self::DiscardOrLife(amount)
+            | Self::SacrificeDiscardOrLife(amount)
+            | Self::PayLife(amount) => Some(amount),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn alternative_object_payment(self) -> Option<Self> {
+        match self {
+            Self::DiscardOrLife(_) => Some(Self::Discard),
+            Self::SacrificeDiscardOrLife(_) => Some(Self::SacrificeOrDiscard { nonland: false }),
             _ => None,
         }
     }
@@ -2488,7 +2500,9 @@ impl AdditionalCost {
         if matches!(self.kind, EffectChoiceKind::DiscardOrLife(_)) && zone == Zone::Hand {
             self.kind = EffectChoiceKind::Discard;
         }
-        if let EffectChoiceKind::SacrificeOrDiscard { nonland } = self.kind {
+        if let EffectChoiceKind::SacrificeOrDiscard { nonland } =
+            self.kind.alternative_object_payment().unwrap_or(self.kind)
+        {
             match zone {
                 Zone::Hand => {
                     self.kind = EffectChoiceKind::Discard;
