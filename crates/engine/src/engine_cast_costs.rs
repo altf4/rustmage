@@ -105,7 +105,7 @@ impl Announcement {
 
     pub(super) fn ordered_origin_object_cost(&self) -> Option<CastCostClause> {
         self.cast_costs
-            .as_ref()
+            .as_deref()
             .and_then(CastCostTransaction::active_clause)
             .filter(|clause| {
                 matches!(
