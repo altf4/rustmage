@@ -361,13 +361,50 @@ impl Game {
         self.attack_requirement_count::<1>(id) != 0 || self.player_attack_requirement_count(id) != 0
     }
 
-    pub(super) fn has_player_attack_requirements(&self) -> bool {
-        self.state.roles.as_ref().is_some_and(|roles| {
-            roles.source_linked_effects.iter().any(|row| {
-                row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
-                    && source_linked_effects::active(self, row)
+    pub(super) fn has_player_attack_requirements(&self, actor: Player) -> bool {
+        self.attached_controller_attack_requirements(actor) != 0
+            || self.state.roles.as_ref().is_some_and(|roles| {
+                roles.source_linked_effects.iter().any(|row| {
+                    row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                        && source_linked_effects::active(self, row)
+                })
             })
-        })
+    }
+
+    /// Only the opposing player can be attacked in a two-player game. Count
+    /// each live attachment as its own requirement for that defender.
+    fn attached_controller_attack_requirements(&self, actor: Player) -> usize {
+        use crate::cards::StaticAbilityFragment;
+        let requires_attack = |fragment: &StaticAbilityFragment| {
+            *fragment == StaticAbilityFragment::RequireAttacksAgainstAttachedController
+        };
+        self.state
+            .attachment_sources
+            .iter()
+            .copied()
+            .filter(|&source| {
+                let provider = &self.state.objects[source as usize];
+                let Some(recipient) = provider.attached_to else {
+                    return false;
+                };
+                provider.zone == Zone::Battlefield
+                    && self.on_battlefield(recipient.card)
+                    && self.object_ref(recipient.card) == recipient
+                    && self.state.objects[recipient.card as usize].controller == actor.other()
+                    && self
+                        .copy_recipe(self.object_ref(source))
+                        .map_or(provider.card, |copy| copy.definition)
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(requires_attack))
+                    && self.continuous_fragment_available(source, requires_attack)
+            })
+            .count()
+    }
+
+    fn player_attack_preference(&self, actor: Player) -> usize {
+        self.global_attack_requirements()[actor.index()]
+            + self.attached_controller_attack_requirements(actor)
     }
 
     fn player_attack_requirement_count(&self, id: CardId) -> usize {
@@ -633,7 +670,7 @@ impl Game {
         !matches!(attacks, [sole] if self.attack_requires_company(sole.card))
     }
     fn attack_requirement_score(&self, actor: Player, attacks: &[Attacker]) -> usize {
-        let player_preference = self.global_attack_requirements()[actor.index()];
+        let player_preference = self.player_attack_preference(actor);
         attacks
             .iter()
             .map(|attack| {
@@ -659,7 +696,8 @@ impl Game {
     ) -> Option<usize> {
         let fixed = if extending { chosen } else { &[] };
         let global = self.global_attack_requirements();
-        let require_all = global != [0; 2] || company || self.has_player_attack_requirements();
+        let player_preference = self.player_attack_preference(actor);
+        let require_all = global != [0; 2] || company || self.has_player_attack_requirements(actor);
         let all_controlled = require_all
             .then_some(&self.state.objects)
             .into_iter()
@@ -674,7 +712,7 @@ impl Game {
             .filter_map(|id| {
                 let count = self.attack_requirement_count::<{ usize::MAX }>(id);
                 let player_count = self.player_attack_requirement_count(id);
-                ((count > 0 || player_count > 0 || company)
+                ((count > 0 || player_count > 0 || player_preference > 0 || company)
                     && !fixed.iter().any(|attack| attack.card == id)
                     && self.can_declare_attacker(actor, id))
                 .then_some((id, count, player_count))
@@ -722,7 +760,7 @@ impl Game {
             if player_free {
                 // In a two-player game, only creatures of the effect's
                 // controller can attack another player besides that controller.
-                let score = requirements + player_requirements + global[actor.index()];
+                let score = requirements + player_requirements + player_preference;
                 free += score;
                 free_count += 1;
                 if allowed_alone {
@@ -803,7 +841,7 @@ impl Game {
             // its first restricted attacker. Most choices need no matching.
             if self.attack_declaration_has_company(&chosen)
                 && self.global_attack_requirements() == [0; 2]
-                && !self.has_player_attack_requirements()
+                && !self.has_player_attack_requirements(actor)
                 && self.attack_requirement_sources().all(|id| {
                     self.state.objects[id as usize].controller != actor
                         || !self.attacks_each_combat(id)
@@ -857,8 +895,9 @@ impl Game {
         {
             return self.attackers_fundable(actor, chosen);
         }
+        let player_preference = self.player_attack_preference(actor);
         for (index, &card) in candidates.iter().enumerate() {
-            if has_company && !self.attacks_each_combat(card) {
+            if has_company && player_preference == 0 && !self.attacks_each_combat(card) {
                 continue;
             }
             for &(defender, limited) in defenders {
@@ -930,7 +969,7 @@ impl Game {
         let company = self.has_combat_company_rule(actor);
         if !company
             && global == [0; 2]
-            && !self.has_player_attack_requirements()
+            && !self.has_player_attack_requirements(actor)
             && !self.has_planeswalker_attack_limit_provider()
         {
             let taxes = std::cell::OnceCell::new();

@@ -248,6 +248,8 @@ pub enum StaticAbilityFragment {
     ControlledAttackWithoutDefender,
     /// This source cannot be attacked while attached to a creature.
     AttachedCreaturePreventsSourceAttack,
+    /// Creatures attack the attached creature’s controller each combat if able.
+    RequireAttacksAgainstAttachedController,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
     /// Controlled attackers may assign their combat damage as though unblocked.

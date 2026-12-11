@@ -454,6 +454,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AdditionalTriggers { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
+                            | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
                             | crate::cards::StaticAbilityFragment::AttackControllerTax { .. }
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)

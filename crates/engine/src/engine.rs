@@ -7947,15 +7947,15 @@ impl Game {
                 }
                 if !s.selected_attackers.is_empty()
                     && (self.global_attack_requirements() != [0; 2]
-                        || self.has_player_attack_requirements()
+                        || self.has_player_attack_requirements(actor)
                         || self.has_attack_tax_provider()
                         || self.has_planeswalker_attack_limit_provider())
                     && emit(Action::CancelAttackDeclaration)
                 {
                     return true;
                 }
-                let check_completion =
-                    self.has_combat_company_rule(actor) || self.has_player_attack_requirements();
+                let check_completion = self.has_combat_company_rule(actor)
+                    || self.has_player_attack_requirements(actor);
                 let can_add = |card, defender| {
                     self.can_attack_defender(card, defender)
                         && (!check_completion
