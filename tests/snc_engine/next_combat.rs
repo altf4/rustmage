@@ -13,7 +13,7 @@ const SPELL: CardRules = CardRules {
 
 fn resolve_requirement(game: &mut Game, caster: Player, creature: CardId) {
     let spell = put(game, caster, "Opt", Zone::Hand);
-    cast(game, spell, Some(Target::Creature(creature)));
+    cast(game, spell, Some(Target::Card(creature)));
     settle(game);
 }
 
