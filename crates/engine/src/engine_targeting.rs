@@ -1761,6 +1761,13 @@ impl Game {
                         ..
                     }
                 );
+                let same_controller = matches!(
+                    spec.rule,
+                    TargetRule::Grouped {
+                        constraint: TargetGroupConstraint::SameController,
+                        ..
+                    }
+                );
                 let bucket = if matches!(
                     spec.rule,
                     TargetRule::Grouped {
@@ -1774,7 +1781,7 @@ impl Game {
                         return false;
                     };
                     let object = world.object(id);
-                    if distinct {
+                    if distinct || same_controller {
                         object.controller.index()
                     } else {
                         object.owner.index()
@@ -1931,6 +1938,13 @@ impl Game {
             TargetGroupConstraint::DifferentControllers => object.zone == Zone::Battlefield && chosen.iter().filter(|b| b.group == group).all(|b| {
                 matches!(b.target, Target::Card(other) if self.state.objects.get(other as usize).is_some_and(|o| o.controller != object.controller))
             }),
+            TargetGroupConstraint::SameController => self.on_battlefield(id)
+                && chosen.iter().filter(|b| b.group == group).all(|b| {
+                    // Only the surviving exact incarnations still form a group.
+                    matches!(b.target, Target::Card(other) if !self.same_target_object(*b)
+                        || !self.on_battlefield(other)
+                        || self.state.objects[other as usize].controller == object.controller)
+                }),
         }
     }
 
@@ -2011,13 +2025,15 @@ impl Game {
         }
     }
 
-    pub(super) fn shared_type_target_completion(&self, a: &Announcement, target: Target) -> bool {
+    pub(super) fn paired_target_completion(&self, a: &Announcement, target: Target) -> bool {
         let TargetRule::Grouped { constraint, .. } = a.spec.rule else {
             return true;
         };
         if !matches!(
             constraint,
-            TargetGroupConstraint::SharedCardType | TargetGroupConstraint::SharedCreatureType
+            TargetGroupConstraint::SharedCardType
+                | TargetGroupConstraint::SharedCreatureType
+                | TargetGroupConstraint::SameController
         ) || a.spec.min < 2
             || a.item.targets.iter().any(|bound| bound.group == a.group)
         {
@@ -2026,13 +2042,31 @@ impl Game {
         let Target::Card(id) = target else {
             return false;
         };
+        let mut remaining = if constraint == TargetGroupConstraint::SameController {
+            a.spec.min - 1
+        } else {
+            1
+        };
         self.visit_item_targets(&a.item, a.spec.rule, |other| {
-            matches!(other, Target::Card(other_id) if other_id != id &&
-            if constraint == TargetGroupConstraint::SharedCreatureType {
-                self.share_creature_type(id, other_id)
-            } else {
-                self.current_kinds(other_id) & self.current_kinds(id) != 0
-            })
+            let Target::Card(other_id) = other else {
+                return false;
+            };
+            if other_id == id {
+                return false;
+            }
+            let compatible = match constraint {
+                TargetGroupConstraint::SharedCreatureType => self.share_creature_type(id, other_id),
+                TargetGroupConstraint::SharedCardType => {
+                    self.current_kinds(other_id) & self.current_kinds(id) != 0
+                }
+                TargetGroupConstraint::SameController => {
+                    self.state.objects[id as usize].controller
+                        == self.state.objects[other_id as usize].controller
+                }
+                _ => unreachable!("paired target constraint"),
+            };
+            remaining -= u16::from(compatible);
+            remaining == 0
         })
     }
 
@@ -2046,7 +2080,7 @@ impl Game {
         if let Some(TargetSpec {
             rule:
                 rule @ TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::DistinctNames,
+                    constraint: TargetGroupConstraint::DistinctNames | TargetGroupConstraint::SameController,
                     ..
                 },
             ..
@@ -2999,6 +3033,7 @@ impl Game {
                     | TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
                     | TargetGroupConstraint::DistinctCardTypeSlots => Some(Zone::Graveyard),
                     TargetGroupConstraint::DifferentControllers
+                    | TargetGroupConstraint::SameController
                     | TargetGroupConstraint::SharedCardType
                     | TargetGroupConstraint::ControllerOfPlayerGroup(_)
                     | TargetGroupConstraint::AttachedToGroup(_) => Some(Zone::Battlefield),

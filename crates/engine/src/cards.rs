@@ -378,6 +378,7 @@ pub enum TargetGroupConstraint {
     /// Attached to the exact object selected in another target group.
     AttachedToGroup(u16),
     DifferentControllers,
+    SameController,
     OtherThanGroup(u16),
     TotalManaValueAtMost(u64),
     /// Bind the sole target group's combined mana-value budget to the packet's X.
@@ -2181,6 +2182,8 @@ pub enum EffectChoiceKind {
         group: u16,
         amount: i32,
     },
+    /// Choose which surviving exact target of this group to sacrifice.
+    SacrificeAmongTargetGroup(u16),
     Discard,
     /// Discard exactly this many distinct cards as one additional cost.
     DiscardCards(std::num::NonZeroU16),
@@ -2375,6 +2378,7 @@ impl EffectChoiceKind {
             | Self::ExileNoncreatureNonlandFromGraveyard { .. } => Self::ExileCardFromAnyGraveyard,
             Self::SacrificeAsCost
             | Self::SacrificeMatchingCardTypes(_)
+            | Self::SacrificeAmongTargetGroup(_)
             | Self::SacrificeSelection
             | Self::SacrificeSelectionForPower
             | Self::SacrificeExceptAttackingAttachment

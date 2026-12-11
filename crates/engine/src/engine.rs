@@ -8422,7 +8422,7 @@ impl Game {
                                 announcement.group,
                                 &announcement.item.targets,
                                 target,
-                            ) && self.shared_type_target_completion(announcement, target)
+                            ) && self.paired_target_completion(announcement, target)
                                 && !announcement.item.targets.iter().any(|bound| {
                                     bound.group == announcement.group && bound.target == target
                                 })

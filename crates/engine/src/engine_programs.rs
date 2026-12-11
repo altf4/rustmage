@@ -4731,6 +4731,10 @@ impl Game {
                         players: PlayerSet::TargetController,
                         ..
                     }
+                    | Instruction::ChooseObjects {
+                        players: PlayerSet::TargetController,
+                        ..
+                    }
                     | Instruction::DrawTargetControllerIfNotAttacking
                     | Instruction::ManifestDreadForTargetController
                     | Instruction::DrawIfTargetLegendaryKind(_)

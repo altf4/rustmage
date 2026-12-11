@@ -1667,6 +1667,7 @@ impl Game {
             | EffectChoiceKind::ReturnGraveyardToHandOrSubtype { .. }
             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
             | EffectChoiceKind::DamageAmongTargetGroup { .. }
+            | EffectChoiceKind::SacrificeAmongTargetGroup(_)
             | EffectChoiceKind::ReturnUpToGraveyardToHand { .. }
             | EffectChoiceKind::ReturnManifestGraveyardToHand
             | EffectChoiceKind::LandCards { .. }

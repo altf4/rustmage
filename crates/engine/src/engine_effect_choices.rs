@@ -415,6 +415,19 @@ impl Game {
                             && bound.object == Some(object)
                     });
         }
+        if let EffectChoiceKind::SacrificeAmongTargetGroup(group) = choice.kind
+            && !self
+                .state
+                .resolving
+                .as_ref()
+                .unwrap()
+                .item
+                .targets
+                .iter()
+                .any(|bound| bound.group == group && bound.object == Some(object))
+        {
+            return false;
+        }
         if choice.kind == EffectChoiceKind::ReturnCraftedCreatureAttacking {
             return choice.selected[player.index()].is_empty()
                 && self.crafted_exiled_creature(choice.source, object);
