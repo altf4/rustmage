@@ -248,6 +248,8 @@ impl Game {
                         | Action::ChooseResolvedDamageReplacement { .. }
                         | Action::ChooseResolvedCounterReplacement { .. }
                         | Action::ChooseDrawReplacement { .. }
+                        | Action::ChooseDrawExileReplacement { .. }
+                        | Action::ChooseSkipEmptyDrawReplacement { .. }
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
                         | Action::ChooseMeldOrder { .. }

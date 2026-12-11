@@ -22,6 +22,10 @@ pub struct DrawReplacementView {
     pub player: Player,
     pub additional_sources: Vec<ObjectRef>,
     pub doubling_sources: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exile_sources: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub skip_empty_sources: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,6 +33,8 @@ struct DrawOrder {
     request: DrawRequest,
     additional: Vec<ObjectRef>,
     doublers: Vec<ObjectRef>,
+    exilers: Vec<ObjectRef>,
+    skip_empty: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -54,6 +60,12 @@ struct Protection {
     source: ObjectRef,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct DrawExileReplacement {
+    player: Player,
+    source: ObjectRef,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct MiracleState {
     choice: Option<RevealChoice>,
@@ -62,6 +74,7 @@ pub(super) struct MiracleState {
     draws: VecDeque<DrawRequest>,
     life_loss_after_draw: Option<(Player, i128)>,
     protection: Vec<Protection>,
+    exile_replacements: Vec<DrawExileReplacement>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
@@ -76,9 +89,14 @@ pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
                 })
                 .sum::<usize>()
             + s.draw_order.as_ref().map_or(0, |r| {
-                (r.additional.len() + r.doublers.len() + r.request.excluded_doublers.len())
+                (r.additional.len()
+                    + r.doublers.len()
+                    + r.exilers.len()
+                    + r.skip_empty.len()
+                    + r.request.excluded_doublers.len())
                     * std::mem::size_of::<ObjectRef>()
             })
+            + s.exile_replacements.len() * std::mem::size_of::<DrawExileReplacement>()
             + s.protection
                 .iter()
                 .map(|r| {
@@ -90,6 +108,57 @@ pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn replace_next_draw_with_top_exile_play(
+        &mut self,
+        player: Player,
+        source: ObjectRef,
+    ) {
+        self.state
+            .miracle
+            .get_or_insert_default()
+            .exile_replacements
+            .push(DrawExileReplacement { player, source });
+    }
+    pub(super) fn expire_draw_exile_replacements(&mut self) {
+        if let Some(state) = &mut self.state.miracle {
+            state.exile_replacements = Vec::new();
+            if **state == MiracleState::default() {
+                self.state.miracle = None;
+            }
+        }
+    }
+    fn draw_exile_replacements(&self, player: Player) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.state
+            .miracle
+            .iter()
+            .flat_map(|state| &state.exile_replacements)
+            .filter(move |effect| effect.player == player)
+            .map(|effect| effect.source)
+    }
+    fn draw_exile_sources(&self, player: Player) -> Vec<ObjectRef> {
+        let mut sources = Vec::new();
+        for source in self.draw_exile_replacements(player) {
+            if !sources.contains(&source) {
+                sources.push(source);
+            }
+        }
+        sources
+    }
+    fn replace_draw_by_exiling(&mut self, player: Player, source: ObjectRef) {
+        let effects = &mut self.state.miracle.as_mut().unwrap().exile_replacements;
+        let index = effects
+            .iter()
+            .position(|effect| effect.player == player && effect.source == source)
+            .expect("offered draw replacement");
+        effects.remove(index);
+        self.exile_top_play_from(player, player, 1, false);
+    }
+    fn offer_draw_order(&mut self, order: DrawOrder) {
+        self.state.pending = Pending::MiracleReveal {
+            player: order.request.player,
+        };
+        self.state.miracle.get_or_insert_default().draw_order = Some(order);
+    }
     pub(super) fn miracle_choice_pending(&self) -> bool {
         self.state
             .miracle
@@ -221,29 +290,37 @@ impl Game {
         if self.draws_prohibited() {
             return;
         }
-        // Every supported draw modifier changes only the count. When every
-        // draw will be skipped, the replacement orders have identical results.
-        if self.top_library_card(player).is_none() && self.skips_empty_library_draws(player) {
+        let exile_count = self.draw_exile_replacements(player).count() as u128;
+        // A skip can retain a one-shot replacement, even with an empty library.
+        if exile_count == 0
+            && self.top_library_card(player).is_none()
+            && self.skips_empty_library_draws(player)
+        {
             return;
         }
         if !request.replaced && !request.batch_checked && request.amount > 0 {
             let additional = self.quantum_draw_sources(player);
-            let doublers = if request.amount == 1 && !additional.is_empty() {
-                self.doubled_draw_sources(player).collect::<Vec<_>>()
-            } else {
-                Vec::new()
-            };
             // CR121.2a/616.1g: a multi-draw instruction is modified before its
             // individual draws. For a single draw, the affected player can
             // choose which overlapping replacement changes the event first.
-            if request.amount == 1 && !additional.is_empty() && !doublers.is_empty() {
-                self.state.miracle.get_or_insert_default().draw_order = Some(DrawOrder {
-                    request,
-                    additional,
-                    doublers,
-                });
-                self.state.pending = Pending::MiracleReveal { player };
-                return;
+            if request.amount == 1 && !additional.is_empty() {
+                let doublers = self.doubled_draw_sources(player).collect::<Vec<_>>();
+                let exilers = self.draw_exile_sources(player);
+                let skip_empty = if !exilers.is_empty() && self.top_library_card(player).is_none() {
+                    self.skip_empty_draw_sources(player).collect()
+                } else {
+                    Vec::new()
+                };
+                if !doublers.is_empty() || !exilers.is_empty() {
+                    self.offer_draw_order(DrawOrder {
+                        request,
+                        additional,
+                        doublers,
+                        exilers,
+                        skip_empty,
+                    });
+                    return;
+                }
             }
             request.amount = request
                 .amount
@@ -253,8 +330,50 @@ impl Game {
         }
         let attempts = request
             .amount
-            .min(self.library_card_count(player) as u128 + 1);
+            .min(self.library_card_count(player) as u128 + exile_count + 1);
         for index in 0..attempts {
+            let exilers = self.draw_exile_sources(player);
+            if let Some(&source) = exilers.first() {
+                let doublers = if request.replaced {
+                    Vec::new()
+                } else {
+                    self.doubled_draw_sources(player)
+                        .filter(|source| !request.excluded_doublers.contains(source))
+                        .collect()
+                };
+                let skip_empty = if self.top_library_card(player).is_none() {
+                    self.skip_empty_draw_sources(player).collect()
+                } else {
+                    Vec::new()
+                };
+                if exilers.len() == 1 && doublers.is_empty() && skip_empty.is_empty() {
+                    self.replace_draw_by_exiling(player, source);
+                    continue;
+                }
+                let remaining = attempts - index - 1;
+                if remaining > 0 {
+                    self.state
+                        .miracle
+                        .as_mut()
+                        .unwrap()
+                        .draws
+                        .push_front(DrawRequest {
+                            amount: remaining,
+                            ..request.clone()
+                        });
+                }
+                self.offer_draw_order(DrawOrder {
+                    request: DrawRequest {
+                        amount: 1,
+                        ..request
+                    },
+                    additional: Vec::new(),
+                    doublers,
+                    exilers,
+                    skip_empty,
+                });
+                return;
+            }
             let count = if request.replaced {
                 1
             } else {
@@ -328,7 +447,31 @@ impl Game {
             player: order.request.player,
             additional_sources: order.additional.clone(),
             doubling_sources: order.doublers.clone(),
+            exile_sources: order.exilers.clone(),
+            skip_empty_sources: order.skip_empty.clone(),
         })
+    }
+    pub(super) fn choose_draw_exile_replacement(&mut self, source: ObjectRef) {
+        let order = self
+            .state
+            .miracle
+            .as_mut()
+            .unwrap()
+            .draw_order
+            .take()
+            .unwrap();
+        self.replace_draw_by_exiling(order.request.player, source);
+        self.finish_pending_draws();
+    }
+    pub(super) fn choose_skip_empty_draw_replacement(&mut self) {
+        self.state
+            .miracle
+            .as_mut()
+            .unwrap()
+            .draw_order
+            .take()
+            .unwrap();
+        self.finish_pending_draws();
     }
     pub(super) fn choose_draw_replacement(&mut self, source: ObjectRef) {
         let order = self
@@ -407,11 +550,16 @@ impl Game {
                 return;
             }
         }
-        let state = self.state.miracle.take().unwrap();
-        if let Some((player, amount)) = state.life_loss_after_draw {
+        let state = self.state.miracle.as_mut().unwrap();
+        let life_loss = state.life_loss_after_draw.take();
+        let protection = std::mem::take(&mut state.protection);
+        if state.exile_replacements.is_empty() {
+            self.state.miracle = None;
+        }
+        if let Some((player, amount)) = life_loss {
             self.lose_life(player, amount);
         }
-        for row in state.protection {
+        for row in protection {
             self.grant_keyword_effects(&row.objects, row.source, Keywords::INDESTRUCTIBLE);
         }
         if self.state.resolving.is_some() {

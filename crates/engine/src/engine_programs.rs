@@ -12289,6 +12289,12 @@ impl Game {
                         self.exile_top_play(player, count, next_turn);
                     }
                 }
+                Instruction::ReplaceNextDrawWithTopExilePlay(players) => {
+                    let source = item.source.expect("draw replacement source").object;
+                    for player in self.program_players(players, &item) {
+                        self.replace_next_draw_with_top_exile_play(player, source);
+                    }
+                }
                 Instruction::ExileTopLibrary { players, amount }
                 | Instruction::ExileTopLibraryRemember { players, amount } => {
                     let count = self.item_amount(amount, &item);

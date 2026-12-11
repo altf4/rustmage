@@ -77,15 +77,26 @@ impl Game {
     }
 
     pub(super) fn skips_empty_library_draws(&self, player: Player) -> bool {
-        self.state.static_sources.iter().any(|&id| {
-            self.state.objects[id as usize].controller == player
-                && self.active_rule_fragment(id, |fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws
-                    )
-                })
-        })
+        self.skip_empty_draw_sources(player).next().is_some()
+    }
+    pub(super) fn skip_empty_draw_sources(
+        &self,
+        player: Player,
+    ) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.state
+            .static_sources
+            .iter()
+            .copied()
+            .filter(move |&id| {
+                self.state.objects[id as usize].controller == player
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws
+                        )
+                    })
+            })
+            .map(|id| self.object_ref(id))
     }
 
     pub(super) fn card_drawn(&mut self, player: Player, object: ObjectRef) {

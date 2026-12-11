@@ -937,6 +937,8 @@ define_actions! {
     ChooseResolvedDamageReplacement { effect: u64 },
     ChooseResolvedCounterReplacement { effect: u64 },
     ChooseDrawReplacement { source: ObjectRef },
+    ChooseDrawExileReplacement { source: ObjectRef },
+    ChooseSkipEmptyDrawReplacement { source: ObjectRef },
     ChooseSelfCounterReplacement { effect: u16 },
     ChooseDamagePrevention { source: ObjectRef, prevention: DamagePreventionKind },
     ChooseDamageEvent { index: u32 },
@@ -6891,6 +6893,16 @@ impl Game {
                             return true;
                         }
                     }
+                    for source in order.exile_sources {
+                        if emit(Action::ChooseDrawExileReplacement { source }) {
+                            return true;
+                        }
+                    }
+                    for source in order.skip_empty_sources {
+                        if emit(Action::ChooseSkipEmptyDrawReplacement { source }) {
+                            return true;
+                        }
+                    }
                     return false;
                 }
                 if self
@@ -8741,6 +8753,12 @@ impl Game {
             }
             Action::ChooseMeldOrder { first } => self.choose_meld_order(first),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
+            Action::ChooseDrawExileReplacement { source } => {
+                self.choose_draw_exile_replacement(source);
+            }
+            Action::ChooseSkipEmptyDrawReplacement { .. } => {
+                self.choose_skip_empty_draw_replacement();
+            }
             Action::ChooseReplacement { source, ability } => {
                 if matches!(self.state.pending, Pending::LifeGainReplacement { .. }) {
                     self.choose_life_gain_replacement(source, ability);
@@ -13196,6 +13214,7 @@ impl Game {
         self.state.player_casting_prohibited = [false; 2];
         self.state.damage_prevention_prohibited = false;
         self.state.life_gain_prohibited = false;
+        self.expire_draw_exile_replacements();
         self.expire_source_prevention();
         if let Some(state) = &mut self.state.manifest {
             state.temporary_opposing_look = [false; 2];

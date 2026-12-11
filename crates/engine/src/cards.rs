@@ -3392,6 +3392,8 @@ pub enum Instruction {
         amount: AmountValue,
         next_turn: bool,
     },
+    /// Each affected player's next draw this turn exiles their top card with play permission.
+    ReplaceNextDrawWithTopExilePlay(PlayerSet),
     /// Exile that many cards from each indicated player's library, with no play permission.
     ExileTopLibrary {
         players: PlayerSet,
