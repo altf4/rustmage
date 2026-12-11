@@ -3035,7 +3035,7 @@ impl Game {
         let grants = current
             .and_then(|a| a.casualty.as_deref())
             .cloned()
-            .unwrap_or_else(|| self.casualty_grants(goal.actor, spell.card));
+            .unwrap_or_else(|| self.casualty_grants(goal.actor, spell.card, source));
         if !ordered_additional
             && grants.is_empty()
             && extra.is_empty()
