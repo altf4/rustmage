@@ -9111,6 +9111,7 @@ impl Game {
                 if let Some(free) = self.state.resolution_free_casts.as_mut() {
                     free.remaining.retain(|reference| reference.card != card);
                     self.reveal_hideaway_object(self.object_ref(card));
+                    self.finish_committed_library_top_play();
                 }
                 if self.state.objects[card as usize].zone == Zone::Library {
                     self.remember_library_top(actor, self.object_ref(card));

@@ -8942,6 +8942,12 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::LookLibraryTopPlayFreeElseHand(maximum) => {
+                    let maximum = self.item_amount(maximum, &item);
+                    if self.look_library_top_play_free_else_hand(item.controller, maximum) {
+                        return;
+                    }
+                }
                 Instruction::CastFilteredHandFree(_) => {
                     self.offer_hand_free_cast(item.controller, u128::MAX, None, false);
                     return;

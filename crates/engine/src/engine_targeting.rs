@@ -4480,7 +4480,9 @@ impl Game {
         }
         if announcement.trigger {
             self.continue_trigger_order();
-        } else if self.finish_committed_remembered_exile_copy() {
+        } else if self.finish_committed_remembered_exile_copy()
+            || self.finish_committed_library_top_play()
+        {
             self.run_program();
         } else {
             self.state.pending =

@@ -928,7 +928,11 @@ impl Game {
             return;
         };
         if offer.uncast_to_hand {
-            self.move_exact_exiles_to_hand(&offer.remaining);
+            if offer.origin == Zone::Library {
+                self.finish_private_library_cast_to_hand(offer.player, &offer.remaining);
+            } else {
+                self.move_exact_exiles_to_hand(&offer.remaining);
+            }
         } else if self.resolution_cast_alternative_method() == CastMethod::Madness {
             for object in offer.remaining {
                 if self.object_ref(object.card) == object
@@ -1857,11 +1861,15 @@ impl Game {
                             ..Default::default()
                         },
                     )
-                    && emit(if free.origin == Zone::Hand {
-                        Action::CastFreeDuringResolution { object, face }
-                    } else {
-                        Action::CastExiledDuringResolution { object, face }
-                    })
+                    && emit(
+                        if free.origin == Zone::Hand
+                            || (free.origin == Zone::Library && free.uncast_to_hand)
+                        {
+                            Action::CastFreeDuringResolution { object, face }
+                        } else {
+                            Action::CastExiledDuringResolution { object, face }
+                        },
+                    )
                 {
                     return true;
                 }
