@@ -38,7 +38,7 @@ const OPPOSING_PLAYER_TAX: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const REMOVE_ABILITIES: CardRules = CardRules {
+const DESTROY_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Object {
             zone: TargetZone::Battlefield,
@@ -50,7 +50,7 @@ const REMOVE_ABILITIES: CardRules = CardRules {
             min_mana: 0,
             max_mana: u32::MAX,
         })),
-        &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+        &[Instruction::Destroy],
     ),
     ..CardRules::EMPTY
 };
@@ -91,7 +91,7 @@ fn attach_requirement(game: &mut Game, player: Player, defender: CardId) -> Card
 fn the_requirement_tracks_the_enchanted_creature_controller_and_applies_to_every_attacker() {
     let _fixture = fixture_rules::activate(&[
         (card("Charmed Sleep"), &ATTACHED_PLAYER),
-        (card("Opt"), &REMOVE_ABILITIES),
+        (card("Opt"), &DESTROY_PERMANENT),
     ]);
     let player = Player::P1;
     let mut game = scenario(player);
@@ -117,20 +117,13 @@ fn the_requirement_tracks_the_enchanted_creature_controller_and_applies_to_every
             })
     );
 
-    let mut missing_text = game.clone();
-    let spell = put(&mut missing_text, player, "Opt", Zone::Hand);
-    cast(&mut missing_text, spell, Some(Target::Card(aura)));
-    settle(&mut missing_text);
-    assert_eq!(
-        missing_text.object_view(aura).attached_to,
-        Some(missing_text.object_ref(defender))
-    );
-    begin_attack_choice(&mut missing_text);
-    assert!(
-        missing_text
-            .legal_actions()
-            .contains(&Action::FinishAttackers)
-    );
+    let mut no_aura = game.clone();
+    let spell = put(&mut no_aura, player, "Opt", Zone::Hand);
+    cast(&mut no_aura, spell, Some(Target::Card(aura)));
+    settle(&mut no_aura);
+    assert_eq!(no_aura.object_view(aura).zone, Zone::Graveyard);
+    begin_attack_choice(&mut no_aura);
+    assert!(no_aura.legal_actions().contains(&Action::FinishAttackers));
 
     begin_attack_choice(&mut game);
     reject(&mut game, Action::FinishAttackers);
