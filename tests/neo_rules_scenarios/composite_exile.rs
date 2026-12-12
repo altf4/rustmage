@@ -114,7 +114,6 @@ fn a_created_token_watches_the_paid_exile_group_and_returns_surviving_cards_to_t
     for id in [source, artifact, other_vehicle, fourth, foreign] {
         assert_eq!(game.object_view(id).zone, Zone::Exile);
     }
-    // Each resulting token watches the same exact exile objects, including with a doubler.
     let mut doubled = game.clone();
     put(&mut doubled, player, "Doubling Season", Zone::Battlefield);
     settle(&mut doubled);
@@ -122,17 +121,53 @@ fn a_created_token_watches_the_paid_exile_group_and_returns_surviving_cards_to_t
         .filter(|&id| doubled.on_battlefield(id) && doubled.state.objects[id as usize].is_token())
         .collect::<Vec<_>>();
     assert_eq!(tokens.len(), 2);
-    for (i, token) in tokens.into_iter().enumerate() {
-        let removal = put(&mut doubled, player, "Murder", Zone::Hand);
-        cast(&mut doubled, removal, Some(Target::Card(token)));
-        settle(&mut doubled);
+    let watches = doubled.state.delayed_target_events.as_ref().unwrap();
+    assert_eq!(watches.len(), 1);
+
+    let mut simultaneous = doubled.clone();
+    let sweeper = put(&mut simultaneous, player, "Day of Judgment", Zone::Hand);
+    cast(&mut simultaneous, sweeper, None);
+    act(&mut simultaneous, Action::Pass);
+    act(&mut simultaneous, Action::Pass);
+    assert!(tokens.iter().all(|&id| !simultaneous.on_battlefield(id)));
+    assert_eq!(simultaneous.state.stack.len(), 1);
+    assert!(simultaneous.state.delayed_target_events.is_none());
+    settle(&mut simultaneous);
+    for id in [artifact, fourth, other_vehicle, foreign] {
+        assert!(simultaneous.on_battlefield(id) && simultaneous.object_view(id).tapped);
+    }
+
+    for first in 0..2 {
+        let mut sequential = doubled.clone();
+        let removal = put(&mut sequential, player, "Murder", Zone::Hand);
+        cast(&mut sequential, removal, Some(Target::Card(tokens[first])));
+        act(&mut sequential, Action::Pass);
+        act(&mut sequential, Action::Pass);
+        let trigger = sequential.state.stack.last().unwrap().id;
+        assert!(sequential.state.delayed_target_events.is_none());
+        let saved = sequential.snapshot();
+        let mut resolves = sequential.clone();
+        settle(&mut resolves);
         for id in [artifact, fourth, other_vehicle, foreign] {
-            if i == 0 {
-                assert!(doubled.on_battlefield(id) && doubled.object_view(id).tapped);
-                doubled.move_object(id, Zone::Exile);
-            } else {
-                assert_eq!(doubled.object_view(id).zone, Zone::Exile);
-            }
+            assert!(resolves.on_battlefield(id) && resolves.object_view(id).tapped);
+        }
+        resolves.restore(&saved).unwrap();
+        assert_eq!(resolves.state.stack.last().unwrap().id, trigger);
+
+        let counter = put(&mut sequential, player, "Counterspell", Zone::Hand);
+        cast(&mut sequential, counter, Some(Target::Stack(trigger)));
+        settle(&mut sequential);
+        let removal = put(&mut sequential, player, "Murder", Zone::Hand);
+        cast(
+            &mut sequential,
+            removal,
+            Some(Target::Card(tokens[1 - first])),
+        );
+        act(&mut sequential, Action::Pass);
+        act(&mut sequential, Action::Pass);
+        assert!(sequential.state.stack.is_empty() && sequential.state.pending_triggers.is_empty());
+        for id in [source, artifact, fourth, other_vehicle, foreign] {
+            assert_eq!(sequential.object_view(id).zone, Zone::Exile);
         }
     }
     let mut countered = game.clone();

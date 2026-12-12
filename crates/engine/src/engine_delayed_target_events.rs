@@ -12,6 +12,19 @@ pub struct DelayedTargetTriggerView {
     pub expires_turn: Option<u32>,
     pub packet: SpellView,
 }
+impl DelayedTargetTriggerView {
+    fn watches_departure(&self, subject: ObjectRef) -> bool {
+        self.subject == subject
+            || self.event == DelayedTargetEvent::FirstRememberedEntrantLeaves
+                && self
+                    .packet
+                    .event_object
+                    .as_ref()
+                    .and_then(|event| event.semantic_objects.as_deref())
+                    .is_some_and(|others| others.contains(&DamageSourceRef::Object(subject)))
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn delay_target_event(
@@ -42,36 +55,44 @@ impl Game {
                 .push(DelayedTargetTriggerView {
                     subject,
                     event,
-                    expires_turn: (event != DelayedTargetEvent::LeavesBattlefieldOnce)
-                        .then_some(self.state.turn),
+                    expires_turn: (!matches!(
+                        event,
+                        DelayedTargetEvent::LeavesBattlefieldOnce
+                            | DelayedTargetEvent::FirstRememberedEntrantLeaves
+                    ))
+                    .then_some(self.state.turn),
                     packet,
                 });
         }
     }
     pub(super) fn delay_entrants_leaving(&mut self, item: &SpellView, ability: u16) {
-        let event = DelayedTargetEvent::LeavesBattlefieldOnce;
+        let event = DelayedTargetEvent::FirstRememberedEntrantLeaves;
         Self::check_delayed_target_template(item, event, ability);
-        let entrants = self
+        let Some(entrants) = self
             .state
             .resolving
             .as_ref()
             .unwrap()
             .remembered_objects
-            .clone();
-        for &subject in entrants.iter().flat_map(|objects| objects.iter()) {
-            let mut packet = self.delayed_target_packet(item, ability);
-            packet.set_reflexive_action_objects(item.reflexive_action_objects());
-            packet.refer_objects([subject]);
-            self.state
-                .delayed_target_events
-                .get_or_insert_default()
-                .push(DelayedTargetTriggerView {
-                    subject,
-                    event,
-                    expires_turn: None,
-                    packet,
-                });
-        }
+            .clone()
+        else {
+            return;
+        };
+        let Some(&subject) = entrants.first() else {
+            return;
+        };
+        let mut packet = self.delayed_target_packet(item, ability);
+        packet.set_reflexive_action_objects(item.reflexive_action_objects());
+        packet.refer_objects(entrants.iter().copied());
+        self.state
+            .delayed_target_events
+            .get_or_insert_default()
+            .push(DelayedTargetTriggerView {
+                subject,
+                event,
+                expires_turn: None,
+                packet,
+            });
     }
 
     pub(super) fn return_paid_exiled_permanents(&mut self, item: &SpellView) {
@@ -285,7 +306,10 @@ impl Game {
             .state
             .delayed_target_events
             .as_ref()
-            .is_some_and(|rows| rows.iter().any(|row| row.subject == event.before.reference))
+            .is_some_and(|rows| {
+                rows.iter()
+                    .any(|row| row.watches_departure(event.before.reference))
+            })
         {
             return;
         }
@@ -298,12 +322,13 @@ impl Game {
             if row.expires_turn.is_some_and(|turn| turn != self.state.turn) {
                 continue;
             }
-            if row.subject != event.before.reference {
+            if !row.watches_departure(event.before.reference) {
                 retained.push(row);
                 continue;
             }
             let matches = match row.event {
-                DelayedTargetEvent::LeavesBattlefieldOnce => true,
+                DelayedTargetEvent::LeavesBattlefieldOnce
+                | DelayedTargetEvent::FirstRememberedEntrantLeaves => true,
                 DelayedTargetEvent::DiesOnce => dies,
                 DelayedTargetEvent::GraveyardUnderControllerOnce => {
                     event.destination == Zone::Graveyard

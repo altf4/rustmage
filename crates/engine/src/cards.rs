@@ -1844,6 +1844,8 @@ pub enum DelayedTargetEvent {
     DiesOnce,
     /// An exact battlefield incarnation leaves, with no turn deadline.
     LeavesBattlefieldOnce,
+    /// One delayed ability, consumed when any exact entrant leaves for the first time.
+    FirstRememberedEntrantLeaves,
     /// This exact card returns through its source's until-leaves exile effect.
     LinkedExileReturnUnderController,
     /// Exact watched permanent enters a graveyard under this packet's controller.
@@ -3611,7 +3613,7 @@ pub enum Instruction {
     /// Return every exact still-exiled permanent card under its owner's control.
     /// Return the exact other cards exiled as this activation's cost, tapped to their owners.
     ReturnPaidExiledPermanentsTapped,
-    /// Create a delayed leaves-the-battlefield trigger for each remembered entrant.
+    /// Create one delayed trigger watching the first departure among all remembered entrants.
     DelayRememberedEntrantsLeaving {
         ability: u16,
     },
