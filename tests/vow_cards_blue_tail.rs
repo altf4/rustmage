@@ -126,7 +126,12 @@ fn the_wizard_observes_the_first_noncreature_spell_and_the_drake_only_its_contro
 #[test]
 fn syphon_counters_a_creature_or_planeswalker_and_makes_blood_only_if_it_resolves() {
     let p = Player::P0;
-    for name in ["Hill Giant", "Ajani, Caller of the Pride", "Divination"] {
+    for name in [
+        "Hill Giant",
+        "Ajani, Caller of the Pride",
+        "Koma, World-Eater",
+        "Divination",
+    ] {
         let mut g = scenario(p);
         let target = play(&mut g, p, name, None);
         let spell = put(&mut g, p, "Syphon Essence", Zone::Hand);
@@ -136,13 +141,20 @@ fn syphon_counters_a_creature_or_planeswalker_and_makes_blood_only_if_it_resolve
         }
         cast(&mut g, spell, Some(Target::Spell(target)));
         let mut fizzled = g.clone();
-        let packet = fizzled.state.stack[0].id;
-        fizzled.state.stack.retain(|s| s.id != packet);
-        fizzled.move_object(target, Zone::Graveyard);
-        settle(&mut fizzled);
-        assert_eq!(on_board(&fizzled, p, "@token/blood"), 0);
+        if name != "Koma, World-Eater" {
+            play(&mut fizzled, p, "Cancel", Some(Target::Spell(target)));
+            settle(&mut fizzled);
+            assert_eq!(on_board(&fizzled, p, "@token/blood"), 0);
+        }
         settle(&mut g);
-        assert_eq!(g.object_view(target).zone, Zone::Graveyard);
+        assert_eq!(
+            g.object_view(target).zone,
+            if name == "Koma, World-Eater" {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
         assert_eq!(on_board(&g, p, "@token/blood"), 1);
     }
 }
