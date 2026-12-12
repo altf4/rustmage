@@ -4,7 +4,7 @@
   "oracle_id": "67a025eb-6e65-435c-becb-b51085175292",
   "facts_sha256": "c2bf11a4fa40f701b593da5c2bdc79ec8894a7c1a905e98bd548f9d8a2bb9595",
   "physical_metadata_sha256": "9f3b94c08bc00f60935cd10839b1de4a5e10a040dac661a4856e89482dbc72b0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LanternBearer.java",
   "java_sha256": "89f4c1784c85f8252e36ce32e440d45895583a046c0078f2511e18d87d11e0cc",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spirits::disturb_pays_each_printed_cost_and_applies_the_exact_aura",
   "scryfall_reference": {
     "scryfall_id": "a4d3652a-6774-4b16-aa8b-cb11d72ec7aa",
     "set": "vow",

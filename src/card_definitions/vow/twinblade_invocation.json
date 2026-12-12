@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "89fd52a5168e9c3a96ef1f567426f07ba0904945363a7e76fb9fe11d352662c7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TwinbladeGeist.java",
   "java_sha256": "41903932d7c863da980be51c0ebc71ea609089d4656798250210e3603c6ed621",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spirits::disturb_pays_each_printed_cost_and_applies_the_exact_aura",
   "scryfall_reference": {
     "scryfall_id": "f1deb24b-3d8f-4251-a901-85eeb891f26f",
     "set": "vow",

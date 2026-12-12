@@ -4,7 +4,7 @@
   "oracle_id": "ee049bf3-b31c-4dcc-996f-bb076848432b",
   "facts_sha256": "6316ec4f0b3996aea68e512c6ae58a9f4b8f8395ecabaeeb97fa105622e7f695",
   "physical_metadata_sha256": "7dd90ad8ada1bcdf1c70614a95608572fa578e640484a54ae860594a4d63ff22",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KindlyAncestor.java",
   "java_sha256": "04590f35886820606b3e3ed4afe12829eed72fdd298f2407e4ba5f67256c0617",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spirits::disturb_pays_each_printed_cost_and_applies_the_exact_aura",
   "scryfall_reference": {
     "scryfall_id": "25193485-7f41-4b05-9a69-4c112679f97c",
     "set": "vow",

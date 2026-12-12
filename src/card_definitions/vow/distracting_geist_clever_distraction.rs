@@ -1,1 +1,17 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    extras: &CardExtras {
+        transforming_double_face: true,
+        disturb_cost: Some(ManaCost {
+            generic: 4,
+            colored: [1, 0, 0, 0, 0, 0],
+        }),
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: one(TargetRule::DefendingCreature),
+        program: &[Instruction::Tap],
+    }],
+    ..CardRules::EMPTY
+};

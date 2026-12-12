@@ -4,7 +4,7 @@
   "oracle_id": "389bcb9f-4e66-4704-9968-a1c1574ec2c8",
   "facts_sha256": "018ed8463dec145ea44bc8b048a58d8faeb9b524804219968a887a4ca5440b0d",
   "physical_metadata_sha256": "398db04733c53b8065a7a8d9bf13ca459d3d73d27f647fcb83c8445d7bc1f851",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrogskolInfantry.java",
   "java_sha256": "147b29bdbe9ce29bd612d03a2047077b269c577040121af36fc4a24d898f0c98",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spirits::disturb_pays_each_printed_cost_and_applies_the_exact_aura",
   "scryfall_reference": {
     "scryfall_id": "f88e269e-ff3d-4775-8520-5b7a6dddf23d",
     "set": "vow",

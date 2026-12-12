@@ -4,7 +4,7 @@
   "oracle_id": "4d0a0027-53b3-45a1-8736-f0ac86b19342",
   "facts_sha256": "800ef323af28649b7957274d7d0b1ff9130a727e13572ffa51fdcfe75bc868c1",
   "physical_metadata_sha256": "131a9fe3fcc95db8d3a37bd0dada9e1d40b739376e756ad92a193780f1f45707",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MischievousCatgeist.java",
   "java_sha256": "3e58ab57c7cd84aed56c94914b17fb3bef20b107cae5b09dfd73c85f76ad6934",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spirits::attack_and_damage_abilities_belong_to_the_enchanted_creature",
   "scryfall_reference": {
     "scryfall_id": "a3ff628a-ef8e-45c4-84e7-a33ec28f025a",
     "set": "vow",

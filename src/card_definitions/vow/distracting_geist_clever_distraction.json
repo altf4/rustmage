@@ -4,7 +4,7 @@
   "oracle_id": "2fcd5779-7234-49e3-b3c5-ebc07db74462",
   "facts_sha256": "360d2877389cd4e20fe26d6ca1ec453a1ab1c7fe9ce9da7d1b8c613b4853aa12",
   "physical_metadata_sha256": "7f5518a0467bec535ac88a1cc7dbd4b654462d41d00a4804aa60e11269672498",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DistractingGeist.java",
   "java_sha256": "811e2784b34692513bd200e9c1d789a99ad23c48665f24e73a1e6517ceff9b5f",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spirits::attack_and_damage_abilities_belong_to_the_enchanted_creature",
   "scryfall_reference": {
     "scryfall_id": "a7fc0939-6286-44de-a727-c83bfd3fa752",
     "set": "vow",
