@@ -1273,7 +1273,7 @@ impl Game {
             self.reveal_chosen_creature_type_for_payment(item);
         }
         if !self.start_activation_payment(item, payment, counter_payment, route, definition) {
-            self.pay_attachment_departure_cost(item);
+            self.pay_attachment_departure_cost(item, definition);
             return None;
         }
         self.pay_activation_loyalty(item, definition);
@@ -1569,12 +1569,30 @@ impl Game {
         } else if cost.sacrifice {
             self.sacrifice_batch(&[(item.controller, source.id)]);
         }
-        self.pay_attachment_departure_cost(item);
+        self.pay_attachment_departure_cost(item, definition);
     }
 
-    fn pay_attachment_departure_cost(&mut self, item: &SpellView) {
+    fn pay_attachment_departure_cost(
+        &mut self,
+        item: &mut SpellView,
+        definition: &ActivatedAbility,
+    ) {
         if let Some(grantor) = item.attached_activation_sacrifice_cost() {
             assert_eq!(self.object_ref(grantor.card), grantor);
+            if definition.program.iter().any(|instruction| {
+                matches!(
+                    instruction,
+                    Instruction::EventObjectDamageTargets(_) | Instruction::EventObjectPowerDamage
+                )
+            }) {
+                item.set_event_object(EventObjectView {
+                    object: grantor,
+                    facts: EventObjectFacts::DamageActor(self.damage_source(grantor.card)),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+            }
             assert!(self.sacrifice_cost_batch_atomic(&[(item.controller, grantor.card)]));
         } else if let Some(grantor) = item.attached_activation_exile_cost() {
             assert_eq!(self.object_ref(grantor.card), grantor);

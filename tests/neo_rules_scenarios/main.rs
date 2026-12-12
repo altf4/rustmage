@@ -3,6 +3,7 @@ mod support;
 
 mod attached_protection;
 mod crew;
+mod damage_from_grantor;
 mod hand_graveyard_casts;
 mod library_and_vehicle;
 mod limited_plays;
