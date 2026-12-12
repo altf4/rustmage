@@ -4196,12 +4196,9 @@ impl<'g> FundingState<'g> {
                     {
                         for group in provider.card.static_ability_groups() {
                             for fragment in group.fragments {
-                                if let crate::cards::StaticAbilityFragment::AttachmentMana(
-                                    production,
-                                ) | crate::cards::StaticAbilityFragment::AttachmentSacrificeMana(production) = fragment
-                                {
+                                if let Some(production) = fragment.attachment_mana() {
                                     let mut maximum = 0;
-                                    self.production_upper(*production).visit(|mana| {
+                                    self.production_upper(production).visit(|mana| {
                                         maximum =
                                             maximum.max(mana.into_iter().map(u128::from).sum());
                                         false
@@ -4364,11 +4361,7 @@ impl<'g> FundingState<'g> {
                     }
                     for group in provider.card.static_ability_groups() {
                         for fragment in group.fragments {
-                            if let crate::cards::StaticAbilityFragment::AttachmentMana(production)
-                            | crate::cards::StaticAbilityFragment::AttachmentSacrificeMana(
-                                production,
-                            ) = *fragment
-                            {
+                            if let Some(production) = fragment.attachment_mana() {
                                 add(production, tap_factor);
                             }
                         }
@@ -4617,7 +4610,8 @@ impl<'g> FundingState<'g> {
                             | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                             | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
                             | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                            | StaticAbilityFragment::AttachmentMana(_) => false,
+                            | StaticAbilityFragment::AttachmentMana(_)
+                            | StaticAbilityFragment::AttachmentCreatureMana(_) => false,
                             _ => true,
                         }
                     })
@@ -4861,6 +4855,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::AttachmentMana(_)
+                                        | StaticAbilityFragment::AttachmentCreatureMana(_)
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)
                                         | StaticAbilityFragment::LandMana { .. }
                                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }

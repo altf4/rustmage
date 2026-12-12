@@ -872,6 +872,8 @@ pub enum StaticAbilityFragment {
     },
     /// Grants an independent tap mana ability to the attached permanent.
     AttachmentMana(ManaProduction),
+    /// The attached permanent has this tap ability only while it is a creature.
+    AttachmentCreatureMana(ManaProduction),
     AttachmentSacrificeMana(ManaProduction),
     LandMana {
         recipients: LandManaRecipients,
@@ -1074,6 +1076,17 @@ pub enum StaticAbilityFragment {
     /// Controlled creatures enter tapped and attacking while you control an attacker.
     ControlledCreatureEntryTappedAttacking,
     StaticCastRestriction(u16, u8),
+}
+
+impl StaticAbilityFragment {
+    pub(crate) fn attachment_mana(self) -> Option<ManaProduction> {
+        match self {
+            Self::AttachmentMana(production)
+            | Self::AttachmentCreatureMana(production)
+            | Self::AttachmentSacrificeMana(production) => Some(production),
+            _ => None,
+        }
+    }
 }
 
 /// An immutable named creature subtype or the exact source’s as-entry choice.

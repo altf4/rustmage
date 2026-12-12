@@ -183,6 +183,7 @@ impl Card {
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop
                             | StaticAbilityFragment::AttachmentActivation { .. }
                             | StaticAbilityFragment::AttachmentMana(..)
+                            | StaticAbilityFragment::AttachmentCreatureMana(..)
                             | StaticAbilityFragment::AttachmentSacrificeMana(..)
                             | StaticAbilityFragment::LandMana { .. }
                             | StaticAbilityFragment::ControlledPermanentTapMana { .. }

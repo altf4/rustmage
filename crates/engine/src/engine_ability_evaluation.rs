@@ -221,8 +221,11 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
         }
         StaticAbilityFragment::AttachmentMana(production)
+        | StaticAbilityFragment::AttachmentCreatureMana(production)
         | StaticAbilityFragment::AttachmentSacrificeMana(production) => {
             if !world.attachment_link(source, world.reference(id))
+                || matches!(fragment, StaticAbilityFragment::AttachmentCreatureMana(_))
+                    && world.kinds(id) & 1 == 0
                 || world.kinds(source.card) & 1 != 0
             {
                 return None;
@@ -1188,6 +1191,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
                         | StaticAbilityFragment::AttachmentActivation { .. }
                         | StaticAbilityFragment::AttachmentMana(..)
+                        | StaticAbilityFragment::AttachmentCreatureMana(..)
                         | StaticAbilityFragment::AttachmentSacrificeMana(..)
                         | StaticAbilityFragment::LandMana { .. }
                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }

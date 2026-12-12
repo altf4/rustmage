@@ -2091,10 +2091,9 @@ pub(super) trait CharacteristicWorld {
             }
             for group in self.object(source).card.static_ability_groups() {
                 for fragment in group.fragments {
-                    if let crate::cards::StaticAbilityFragment::AttachmentMana(production)
-                    | crate::cards::StaticAbilityFragment::AttachmentSacrificeMana(
-                        production,
-                    ) = *fragment
+                    if let Some(production) = fragment.attachment_mana()
+                        && (!matches!(fragment, StaticAbilityFragment::AttachmentCreatureMana(_))
+                            || self.kinds(id) & 1 != 0)
                     {
                         result.push(ability_order::GrantedManaAbility {
                             source: reference,
