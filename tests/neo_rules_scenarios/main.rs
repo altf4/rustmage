@@ -21,6 +21,7 @@ mod composite_exile;
 mod control_and_defender;
 mod controlled_exile_search;
 mod counter_adjustments;
+mod counter_target;
 mod crew;
 mod damage_death_exile;
 mod damage_from_grantor;

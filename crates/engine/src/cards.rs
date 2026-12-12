@@ -653,6 +653,7 @@ pub enum TargetPredicate {
     Damaged,
     DealtDamage,
     HasCounter(CounterKind),
+    WithoutCounter(CounterKind),
     NoCounters,
     PowerAtLeast(i32),
     PowerAtMost(i32),
