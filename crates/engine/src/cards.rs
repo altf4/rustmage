@@ -3434,6 +3434,7 @@ pub enum Instruction {
     ChooseTargetCounterKindToPut(&'static CounterPlacementChoice),
     /// Assign one counter of each kind among your creatures to the exact remembered entrants.
     DistributeCreatureCounterKindsToRememberedEntrants,
+    ChooseCounterKindForEachRememberedEntrant(&'static [CounterKind]),
     /// Choose one kind already on an exact surviving permanent target, then add one.
     ChooseTargetExistingCounterKindToPut,
     /// Choose separately for each kind already on the target whether to add or remove one.

@@ -13401,6 +13401,9 @@ impl Game {
                         replacements::TokenCompletion::RememberEntrants,
                     );
                 }
+                Instruction::ChooseCounterKindForEachRememberedEntrant(kinds) => {
+                    self.choose_counter_kinds_for_entrants(kinds);
+                }
                 Instruction::DistributeCreatureCounterKindsToRememberedEntrants => {
                     self.start_remembered_counter_distribution(item.controller);
                 }

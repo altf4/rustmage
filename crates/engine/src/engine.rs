@@ -966,6 +966,7 @@ define_actions! {
     ChooseKeyword { index: u16 },
     ChooseSourceCounterKind { counter: CounterKind },
     ChooseTargetCounterKindToPut { counter: CounterKind },
+    ChooseEntrantCounterKind { object: ObjectRef, counter: CounterKind },
     ChooseTargetExistingCounterKindToPut { counter: CounterKind },
     AdjustTargetCounter { target: ObjectRef, counter: CounterKind, add: bool },
     ChooseResolutionColor { color: crate::cards::ChoiceColor },
@@ -3626,6 +3627,11 @@ enum Pending {
         target: ObjectRef,
         choices: Box<live_counters::CounterAdjustments>,
     },
+    EntrantCounterKind {
+        player: Player,
+        object: ObjectRef,
+        kinds: &'static [CounterKind],
+    },
     TargetExistingCounterKindToPut {
         player: Player,
         target: ObjectRef,
@@ -5582,6 +5588,7 @@ impl Game {
             | Pending::KeywordChoice { player, .. }
             | Pending::SourceCounterKind { player, .. }
             | Pending::TargetCounterKindToPut { player, .. }
+            | Pending::EntrantCounterKind { player, .. }
             | Pending::TargetExistingCounterKindToPut { player, .. }
             | Pending::AdjustTargetCounters { player, .. }
             | Pending::ResolutionColor { player }
@@ -6536,6 +6543,13 @@ impl Game {
                             add: true,
                         })
                     {
+                        return true;
+                    }
+                }
+            }
+            Pending::EntrantCounterKind { object, kinds, .. } => {
+                for &counter in kinds {
+                    if emit(Action::ChooseEntrantCounterKind { object, counter }) {
                         return true;
                     }
                 }
@@ -10772,6 +10786,10 @@ impl Game {
             } => {
                 self.choose_target_counter_adjustment(target, counter, add);
             }
+            Action::ChooseEntrantCounterKind { object, counter } => {
+                self.record_remembered_counter_recipient(counter, object);
+                self.run_program();
+            }
             Action::ChooseTargetExistingCounterKindToPut { counter } => {
                 let Pending::TargetExistingCounterKindToPut { target, .. } = self.state.pending
                 else {
@@ -14753,6 +14771,7 @@ impl Game {
                 Pending::SourceCounterKind { .. } => "source_counter_kind",
                 Pending::AdjustTargetCounters { .. } => "adjust_target_counters",
                 Pending::TargetCounterKindToPut { .. } => "target_counter_kind_to_put",
+                Pending::EntrantCounterKind { .. } => "entrant_counter_kind",
                 Pending::TargetExistingCounterKindToPut { .. } => {
                     "target_existing_counter_kind_to_put"
                 }
