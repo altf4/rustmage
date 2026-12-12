@@ -61,8 +61,16 @@ fn creature_token_removal_changes_decayed_and_base_size_and_retains_counter_modi
     let p = Player::P0;
     let mut g = scenario(p);
     let printed = Card::from_name("Rot-Curse Rakshasa").unwrap();
-    let friendly = g.create_token_batch_capture(p, printed, 1, false, None, true)[0].card;
-    let enemy = g.create_token_batch_capture(p.other(), printed, 1, false, None, true)[0].card;
+    let group = [TokenGroupView {
+        token: printed,
+        amount: 1,
+        tapped: false,
+    }];
+    let recipe = [Some(CopyRecipe::new(printed))];
+    let friendly = g.create_copy_groups_inner(p, &group, &recipe, None)[0].card;
+    assert!(!g.advance_entries());
+    let enemy = g.create_copy_groups_inner(p.other(), &group, &recipe, None)[0].card;
+    assert!(!g.advance_entries());
     let nontoken = spawn(&mut g, p, printed, Zone::Battlefield);
     let source = spawn(&mut g, p, provider, Zone::Battlefield);
     g.add_counter(friendly, CounterKind::PlusOne, 1);
