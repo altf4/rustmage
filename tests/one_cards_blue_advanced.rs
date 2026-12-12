@@ -207,7 +207,9 @@ fn gauntlet_grants_loyalty_to_the_planeswalker_and_copies_an_existing_counter() 
         extra.observe(player).turn_schedule.unwrap().pending,
         vec![ExtraTurnView {
             player,
-            power_up_prohibited: false
+            power_up_prohibited: false,
+            damage_prevention_prohibited: false,
+            end_trigger: None,
         }]
     );
 
