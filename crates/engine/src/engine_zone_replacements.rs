@@ -904,7 +904,7 @@ impl Game {
             shuffle_self: own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf),
             exile_spell: self.turn_exiles_graveyard_card(object)
                 || (before.zone == Zone::Stack && self.stack_graveyard_exile(before.reference))
-                || (creature_departure
+                || (before.zone == Zone::Battlefield
                     && own_available
                     && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath))
                 || exile_from_providers

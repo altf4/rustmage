@@ -388,3 +388,11 @@ fn seasons_modes_create_separate_graveyard_events_and_do_not_move_the_same_card_
         );
     }
 }
+
+#[path = "../support/vraska_self_death.rs"]
+mod vraska_self_death;
+
+#[test]
+fn gloomshrieker_exiles_itself_as_vraskas_noncreature_treasure() {
+    vraska_self_death::check("Gloomshrieker", "Tamiyo's Compleation");
+}

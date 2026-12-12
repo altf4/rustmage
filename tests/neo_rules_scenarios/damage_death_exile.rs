@@ -162,3 +162,11 @@ fn same_source_damage_keeps_both_controllers_and_prevented_damage_records_neithe
     kill(&mut game, player, target);
     assert_eq!(game.object_view(target).zone, Zone::Exile);
 }
+
+#[path = "../support/vraska_self_death.rs"]
+mod vraska_self_death;
+
+#[test]
+fn wildwood_escort_exiles_itself_as_vraskas_noncreature_treasure() {
+    vraska_self_death::check("Wildwood Escort", "Witness Protection");
+}

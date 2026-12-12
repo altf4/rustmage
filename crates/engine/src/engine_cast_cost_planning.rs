@@ -973,7 +973,6 @@ impl FundingState<'_> {
                     && (o.zone != Zone::Battlefield || self.printed_abilities_available(r.card));
                 let exile_self = own == Some(ZoneReplacementRule::ExileSelfCreatureDeath)
                     && o.zone == Zone::Battlefield
-                    && kinds & 1 != 0
                     && self.printed_abilities_available(r.card);
                 let exile = self.static_sources().iter().any(|&id| {
                     let p = self.object(id);
