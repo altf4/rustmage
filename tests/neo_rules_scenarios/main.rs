@@ -3,6 +3,7 @@ mod support;
 
 mod activation_target_ceiling;
 mod artifact_activations;
+mod artifact_counts;
 mod artifact_effects;
 mod attached_greatest_power;
 mod attached_library;

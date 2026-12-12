@@ -282,7 +282,7 @@ impl EntryProjection {
                     matches!(
                         f,
                         F::AttachedCharacteristics(_)
-                        | F::AttachedCreatureBase(..)
+                            | F::AttachedCreatureBase(..)
                             | F::LoyaltyPlaneswalkerCreature
                             | F::AttachedChosenColor
                             | F::ControlledArtifactFood(_)

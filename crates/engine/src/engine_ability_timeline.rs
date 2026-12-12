@@ -249,7 +249,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::AttachedCharacteristics(..)
-                        | StaticAbilityFragment::AttachedCreatureBase(..)
+                            | StaticAbilityFragment::AttachedCreatureBase(..)
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::AttachedChosenColor
                             | StaticAbilityFragment::ControlledArtifactFood(_)
