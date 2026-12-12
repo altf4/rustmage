@@ -6,6 +6,7 @@ mod combat_and_lands;
 mod copy_triggers;
 mod death_permissions;
 mod dice;
+mod die_outcomes;
 mod dungeons;
 mod payment_combat;
 mod spellbook;
