@@ -1155,6 +1155,8 @@ define_actions! {
     AnnounceExileAllowanceBlitz { object: ObjectRef, allowance: u64 },
     PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
     PlayCollectedExileLand { object: ObjectRef, source: ObjectRef },
+    PlayLinkedFreeLand { object: ObjectRef, source: ObjectRef, face: CastFace },
+    AttemptHiddenLinkedPlay { source: ObjectRef, marker: u64 },
     AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedExileCounterCost { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     FinishGraveyardSymbolCost,
@@ -3639,6 +3641,7 @@ enum Pending {
         player: Player,
     },
     SacrificeNumber { player: Player, minimum: u16, maximum: u16 },
+    RevealedLinkedPlay { player: Player, source: ObjectRef, object: ObjectRef },
     PowerThreshold {
         player: Player,
         minimum: u16,
@@ -5675,6 +5678,7 @@ impl Game {
             | Pending::ResolutionPermanentType { player }
             | Pending::PowerThreshold { player, .. }
             | Pending::SacrificeNumber { player, .. }
+            | Pending::RevealedLinkedPlay { player, .. }
             | Pending::Proliferate { player }
             | Pending::EffectChoice { player }
             | Pending::HandDefender { player }
@@ -6539,6 +6543,11 @@ impl Game {
                     return true;
                 }
             }
+            Pending::RevealedLinkedPlay { player, source, object } => {
+                if self.visit_revealed_linked_play(player, source, object, &mut emit) {
+                    return true;
+                }
+            }
             Pending::SacrificeNumber { minimum, maximum, .. } => {
                 if (minimum..=maximum).any(|value| emit(Action::ChooseSacrificeNumber { value })) {
                     return true;
@@ -7127,6 +7136,9 @@ impl Game {
                 let sorcery = actor == s.active
                     && matches!(s.step, Step::Main1 | Step::Main2)
                     && s.stack.is_empty();
+                if self.visit_once_linked_plays(actor, &mut emit) {
+                    return true;
+                }
                 if sorcery && self.visit_library_top_plots(actor, &mut emit) {
                     return true;
                 }
@@ -9357,7 +9369,11 @@ impl Game {
             } => {
                 self.start_taxed_exile_cast(actor, object, face, method, flash_surcharge, surcharge)
             }
+            Action::AttemptHiddenLinkedPlay { source, marker } => {
+                self.attempt_hidden_linked_play(actor, source, marker);
+            }
             Action::PlayLand { .. }
+            | Action::PlayLinkedFreeLand { .. }
             | Action::PlaySourceGraveyardLand { .. }
             | Action::PlaySelectedOutsideLand
             | Action::PlayTaxedExileLand { .. }
@@ -9369,8 +9385,9 @@ impl Game {
             } => {
                 let explicit_exile_permission = matches!(
                     action,
-                    Action::PlayExileAllowanceLand { .. } | Action::PlayCollectedExileLand { .. }
+                    Action::PlayExileAllowanceLand { .. } | Action::PlayCollectedExileLand { .. } | Action::PlayLinkedFreeLand { .. }
                 );
+                let land_face = if let Action::PlayLinkedFreeLand { face, .. } = action { Some(face) } else { None };
                 let (card, tapped) = match action {
                     Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
                         (card, false)
@@ -9395,6 +9412,10 @@ impl Game {
                     Action::PlayTaxedExileLand { object } => (object.card, true),
                     Action::PlayExileAllowanceLand { object, allowance } => {
                         self.use_exile_allowance(allowance, actor);
+                        (object.card, false)
+                    }
+                    Action::PlayLinkedFreeLand { object, source, .. } => {
+                        self.commit_once_linked_land(actor, source, object);
                         (object.card, false)
                     }
                     Action::PlayCollectedExileLand { object, source } => {
@@ -9442,6 +9463,9 @@ impl Game {
                 movement.controller = actor;
                 movement.public_origin = movement.before.zone == Zone::Library;
                 movement.played_land = true;
+                if land_face == Some(CastFace::Back) {
+                    movement.project_printed_face(self.state.objects[card as usize].card.back_face().unwrap());
+                }
                 self.stage_entries(vec![movement], None);
                 if self.state.land_played {
                     if self.state.players[actor.index()].extra_land_plays_remaining > 0 {
@@ -14968,6 +14992,7 @@ impl Game {
                 Pending::ResolutionBasicLandType { .. } => "resolution_basic_land_type",
                 Pending::ResolutionPermanentType { .. } => "resolution_permanent_type",
                 Pending::SacrificeNumber { .. } => "sacrifice_number",
+                Pending::RevealedLinkedPlay { .. } => "revealed_linked_play",
                 Pending::PowerThreshold { .. } => "power_threshold",
                 Pending::Proliferate { .. } => "proliferate",
                 Pending::EffectChoice { .. } => "effect_choice",

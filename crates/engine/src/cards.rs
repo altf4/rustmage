@@ -2210,6 +2210,7 @@ pub enum EffectChoiceKind {
     /// Exile a chosen card from hand and link the actual exile object to the
     /// resolving source for a later ability of that same permanent.
     ExileFromHandLinked,
+    ExileFromHandLinkedFaceDownLook,
     /// Exile a card from the choosing player's hand with an independent play
     /// permission that adds generic mana to spells and taps land entries.
     ExileFromHandWithPlaySurcharge(std::num::NonZeroU32),
@@ -2537,7 +2538,7 @@ impl EffectChoiceKind {
         match self {
             Self::BlightXCost => Self::BlightCost(0),
             Self::ExileFromHandWithPlaySurcharge(_) => Self::ExileFromHand,
-            Self::ExileFromHandLinked => Self::ExileFromHand,
+            Self::ExileFromHandLinked | Self::ExileFromHandLinkedFaceDownLook => Self::ExileFromHand,
             Self::DiscardOneMatchingOr { .. } => Self::Discard,
             Self::BottomHandRememberCount => Self::BottomHand,
             Self::ExileSourceAndNamed { amount, .. } => Self::ExileGraveyardCards(amount),
@@ -3705,6 +3706,7 @@ pub enum Instruction {
     ExileLibraryBottomForScryLinked,
     /// The same exact linked cohort, with no player granted look or play access.
     ExileControllerLibraryTopLinkedFaceDown(u16),
+    ExileControllerLibraryTopLinkedFaceDownLook(u16),
     GrantLinkedExilePlay,
     /// Permit the exact exiled target to be cast for free this turn, replacing
     /// that spell's move to a graveyard with a move to its owner's library bottom.

@@ -112,6 +112,172 @@ impl Game {
         })
     }
 
+    pub(super) fn visit_once_linked_plays(
+        &self,
+        player: Player,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        if player != self.state.active {
+            return false;
+        }
+        let Some(links) = self.state.linked_choices.as_ref() else {
+            return false;
+        };
+        for link in &links.links {
+            let source = link.source;
+            let object = link.exiled;
+            if link.acquired_link_cohort.is_some()
+                || self.state.objects[object.card as usize].zone != Zone::Exile
+                || self.object_ref(object.card) != object
+                || !self
+                    .live_linked_source(player, source)
+                    .is_some_and(|(_, origin)| origin == link.ability_origin)
+                || !self.active_rule_fragment(source.card, |f| {
+                    matches!(f, StaticAbilityFragment::PlayLinkedExileFreeOnceOnOwnTurn)
+                })
+                || links.free_cast_uses.iter().any(|used| {
+                    used.source == source
+                        && used.ability_origin == link.ability_origin
+                        && used.player == player
+                        && used.turn == self.state.turn
+                })
+            {
+                continue;
+            }
+            if self.can_view_hideaway(player, object) {
+                if self.visit_revealed_linked_play(player, source, object, emit) {
+                    return true;
+                }
+            } else if let Some(marker) = self.face_down_exile_marker(object)
+                && emit(Action::AttemptHiddenLinkedPlay { source, marker })
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub(super) fn visit_revealed_linked_play(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        object: ObjectRef,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        if self.exiled_face_down(object) {
+            // CR 406.3a evaluates the proposed spell after turning the card face up.
+            let mut proposal = self.clone();
+            proposal.reveal_hideaway_object(object);
+            return proposal.visit_revealed_linked_play(player, source, object, emit);
+        }
+        let sorcery = player == self.state.active
+            && matches!(self.state.step, Step::Main1 | Step::Main2)
+            && self.state.stack.is_empty();
+        let card = object.card;
+        let physical = self.state.objects[card as usize].card;
+        for face in CastFace::choices(physical) {
+            let Some(definition) = face.definition(physical) else {
+                continue;
+            };
+            if definition.is_land() {
+                if sorcery
+                    && (face == CastFace::Normal
+                        || face == CastFace::Back && !physical.transforming_double_face())
+                    && (!self.state.land_played
+                        || self
+                            .continuous_land_plays(player)
+                            .checked_add(
+                                self.state.players[player.index()].extra_land_plays_granted,
+                            )
+                            .capacity("land allowance exhausted")
+                            > self.state.continuous_land_plays_used)
+                    && emit(Action::PlayLinkedFreeLand {
+                        object,
+                        source,
+                        face,
+                    })
+                {
+                    return true;
+                }
+                continue;
+            }
+            if self.casting_prohibited_for(player) || self.nonhand_cast_prohibited(player) {
+                continue;
+            }
+            for flash_surcharge in [false, true] {
+                if self.permitted_exile_free_cast_available(
+                    player,
+                    card,
+                    face,
+                    sorcery,
+                    flash_surcharge,
+                ) && emit(Action::AnnounceLinkedFree {
+                    card,
+                    source,
+                    face,
+                    flash_surcharge,
+                }) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    pub(super) fn attempt_hidden_linked_play(
+        &mut self,
+        player: Player,
+        source: ObjectRef,
+        marker: u64,
+    ) {
+        // Each hand/upkeep instruction exiles a single card in its own publicly
+        // distinguishable pile (CR 406.4). Before commitment only its opaque marker is offered.
+        let object = self
+            .state
+            .linked_choices
+            .as_ref()
+            .unwrap()
+            .links
+            .iter()
+            .find(|link| {
+                link.source == source && self.face_down_exile_marker(link.exiled) == Some(marker)
+            })
+            .unwrap()
+            .exiled;
+        if self.visit_revealed_linked_play(player, source, object, &mut |_| true) {
+            self.reveal_hideaway_object(object);
+            self.state.pending = Pending::RevealedLinkedPlay {
+                player,
+                source,
+                object,
+            };
+        } else {
+            // An impossible proposal is reversed. Both players saw the card.
+            self.remember_face_down_exile(object, 0b11, None);
+        }
+    }
+
+    pub(super) fn commit_once_linked_land(
+        &mut self,
+        player: Player,
+        source: ObjectRef,
+        object: ObjectRef,
+    ) {
+        let usage = LinkedFreeCastUseView {
+            source,
+            ability_origin: self.copy_ability_origin(source),
+            player,
+            turn: self.state.turn,
+        };
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .free_cast_uses
+            .push(usage);
+        self.reveal_hideaway_object(object);
+        self.state.pending = Pending::Priority;
+    }
+
     fn linked_free_cast_limit(
         &self,
         player: Player,
@@ -635,6 +801,7 @@ impl Game {
             player,
             turn: self.state.turn,
         };
+        self.reveal_hideaway_object(self.object_ref(card));
         let mut item = self.cast_item(player, card, [0; 6]);
         self.set_cast_face(&mut item, face);
         Self::configure_exile_free_cast(&mut item, flash_surcharge);

@@ -199,22 +199,22 @@ impl Game {
     }
 
     pub(super) fn exile_objects_linked(&mut self, item: &SpellView, ids: &[CardId]) {
-        let events = self.move_objects_raw(ids, Zone::Exile);
-        self.remember_linked_exile_events(item, &events);
-        self.finish_zone_events(&events, &[]);
+        self.exile_objects_linked_with_visibility(item, ids, None);
     }
-    pub(super) fn exile_controller_library_top_linked(
+
+    pub(super) fn exile_objects_linked_with_visibility(
         &mut self,
         item: &SpellView,
-        amount: u16,
-        face_down: bool,
+        ids: &[CardId],
+        face_down_viewers: Option<u8>,
     ) {
-        let ids = exile::top_library_cards(self, item.controller, u128::from(amount));
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        if face_down {
+        let events = self.move_objects_raw(ids, Zone::Exile);
+        if let Some(viewers) = face_down_viewers {
             for event in &events {
                 if event.was_card && event.moved && event.destination == Zone::Exile {
-                    self.remember_face_down_exile(event.after, 0, None);
+                    for object in event.objects_after() {
+                        self.remember_face_down_exile(object, viewers, None);
+                    }
                 }
             }
         }

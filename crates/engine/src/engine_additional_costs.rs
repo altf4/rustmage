@@ -1843,6 +1843,7 @@ impl Game {
             | EffectChoiceKind::HandCreatureAttacking { .. }
             | EffectChoiceKind::HandCreatureHasteSacrifice { .. }
             | EffectChoiceKind::ExileFromHandLinked
+            | EffectChoiceKind::ExileFromHandLinkedFaceDownLook
             | EffectChoiceKind::ExileFromHandWithPlaySurcharge(_)
             | EffectChoiceKind::HandCreatureAndLand
             | EffectChoiceKind::HandPermanent { .. }

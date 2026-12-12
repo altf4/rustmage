@@ -97,6 +97,8 @@ pub enum StaticAbilityFragment {
     PlayLinkedExileOnOwnTurnForLife,
     /// Play cards exiled with this source during its controller's turn.
     PlayLinkedExileOnOwnTurn,
+    /// One play among all cards exiled with this source on each of its controller’s turns.
+    PlayLinkedExileFreeOnceOnOwnTurn,
     /// Instants and sorceries without this subtype gain printed-cost flashback.
     OwnTurnGraveyardFlashbackExceptSubtype(&'static str),
     OwnTurnGraveyardSubtypeFlashback {

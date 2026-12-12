@@ -5870,12 +5870,15 @@ impl Game {
                     self.exile_targets_linked_remember_greatest_mana_value(&item);
                 }
                 Instruction::ExileControllerLibraryTopLinked(amount)
-                | Instruction::ExileControllerLibraryTopLinkedFaceDown(amount) => {
-                    let face_down = matches!(
-                        instruction,
-                        Instruction::ExileControllerLibraryTopLinkedFaceDown(_)
-                    );
-                    self.exile_controller_library_top_linked(&item, amount, face_down);
+                | Instruction::ExileControllerLibraryTopLinkedFaceDown(amount)
+                | Instruction::ExileControllerLibraryTopLinkedFaceDownLook(amount) => {
+                    let viewers = match instruction {
+                        Instruction::ExileControllerLibraryTopLinkedFaceDown(_) => Some(0),
+                        Instruction::ExileControllerLibraryTopLinkedFaceDownLook(_) => Some(1 << item.controller.index()),
+                        _ => None,
+                    };
+                    let ids = exile::top_library_cards(self, item.controller, u128::from(amount));
+                    self.exile_objects_linked_with_visibility(&item, &ids, viewers);
                 }
                 Instruction::GrantLinkedExilePlay => self.grant_linked_exile_play(&item),
                 Instruction::GrantExiledTargetFreeCastWithBottomReplacement => {

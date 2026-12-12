@@ -783,6 +783,9 @@ impl Game {
         markers.sort_unstable_by_key(|row| row.marker);
         markers
     }
+    pub(super) fn face_down_exile_marker(&self, object: ObjectRef) -> Option<u64> {
+        Some(self.state.linked_choices.as_ref()?.hidden.get(&object)?.public_marker)
+    }
     pub(super) fn exiled_face_down(&self, object: ObjectRef) -> bool {
         self.state
             .linked_choices

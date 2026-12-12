@@ -3161,12 +3161,13 @@ impl Game {
             EffectChoiceKind::ExileControlledLinked
                 | EffectChoiceKind::ExileGraveyardLinked
                 | EffectChoiceKind::ExileFromHandLinked
+                | EffectChoiceKind::ExileFromHandLinkedFaceDownLook
         ) {
             let item = self.state.resolving.as_ref().unwrap().item.clone();
             let origin = match choice.kind {
                 EffectChoiceKind::ExileControlledLinked => Zone::Battlefield,
                 EffectChoiceKind::ExileGraveyardLinked => Zone::Graveyard,
-                EffectChoiceKind::ExileFromHandLinked => Zone::Hand,
+                EffectChoiceKind::ExileFromHandLinked | EffectChoiceKind::ExileFromHandLinkedFaceDownLook => Zone::Hand,
                 _ => unreachable!(),
             };
             let ids = choice
@@ -3179,7 +3180,9 @@ impl Game {
                 })
                 .map(|object| object.card)
                 .collect::<Vec<_>>();
-            self.exile_objects_linked(&item, &ids);
+            let viewers = (choice.kind == EffectChoiceKind::ExileFromHandLinkedFaceDownLook)
+                .then_some(1 << item.controller.index());
+            self.exile_objects_linked_with_visibility(&item, &ids, viewers);
             return false;
         }
         if let EffectChoiceKind::LinkedCreature {
