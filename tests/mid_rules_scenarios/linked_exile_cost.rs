@@ -44,6 +44,28 @@ const RULES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+fn choose_clause(g: &mut Game, clause: CastCostClause) {
+    let payment = g
+        .state
+        .announcing
+        .as_ref()
+        .unwrap()
+        .cast_costs
+        .as_ref()
+        .unwrap();
+    let index = payment
+        .clauses
+        .iter()
+        .position(|entry| !entry.paid && entry.clause == clause)
+        .unwrap();
+    act(
+        g,
+        Action::ChooseCastCost {
+            clause: index as u16,
+        },
+    );
+}
+
 #[test]
 fn exact_positive_x_links_only_the_creatures_exiled_by_the_activation() {
     let _r = fixture_rules::activate(&[(Card::HillGiant, &RULES)]);
@@ -65,6 +87,9 @@ fn exact_positive_x_links_only_the_creatures_exiled_by_the_activation() {
     reject(&mut g, Action::ChooseX { value: 0 });
     reject(&mut g, Action::ChooseX { value: 3 });
     act(&mut g, Action::ChooseX { value: 2 });
+    let before = g.snapshot();
+    act(&mut g, Action::BeginOrderedCosts);
+    choose_clause(&mut g, CastCostClause::Additional);
     let select = |g: &Game, id| Action::ChooseAdditionalCost {
         object: g.object_ref(id),
     };
@@ -82,7 +107,7 @@ fn exact_positive_x_links_only_the_creatures_exiled_by_the_activation() {
     assert_eq!(g.object_view(first).zone, Zone::Graveyard);
     let pick = select(&g, second);
     act(&mut g, pick);
-    let before = g.snapshot();
+    choose_clause(&mut g, CastCostClause::Mana);
     let index = g
         .legal_actions()
         .iter()
