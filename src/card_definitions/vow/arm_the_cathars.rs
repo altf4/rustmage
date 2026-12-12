@@ -15,6 +15,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::VIGILANCE,
             },
+            Instruction::SelectGroup(1),
+            Instruction::GrantKeywords {
+                subject: Subject::Targets,
+                keywords: Keywords::VIGILANCE,
+            },
+            Instruction::SelectGroup(2),
+            Instruction::GrantKeywords {
+                subject: Subject::Targets,
+                keywords: Keywords::VIGILANCE,
+            },
             Instruction::GrowTargetGroup {
                 group: 0,
                 power: 3,

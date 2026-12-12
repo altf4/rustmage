@@ -1,5 +1,4 @@
 use super::*;
-use rustmage_core::engine::ability_world::CharacteristicWorld;
 fn resolve_to_choice(g: &mut Game, p: Player, spell: Card) {
     let s = spawn(g, p, spell, Zone::Hand);
     if g.actor() != Some(p) {
