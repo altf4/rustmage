@@ -22,7 +22,7 @@ const CALL: CardRules = CardRules {
                 min_mana: 0,
                 max_mana: u32::MAX,
             },
-            predicate: &TargetPredicate::Kinds(1 | 2 | 16 | 32 | 64 | 256),
+            predicate: &TargetPredicate::Permanent,
         })),
         program: &[
             Instruction::MaySacrificeMatchingTargetCardType { skip: 3 },
