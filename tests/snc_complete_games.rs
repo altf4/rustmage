@@ -1,0 +1,250 @@
+//! Constructed games using the pinned Streets of New Capenna pool.
+use rustmage::*;
+use serde_json::{Value, json};
+use std::collections::BTreeSet;
+
+#[path = "support/complete_games.rs"]
+mod complete_games;
+use complete_games::*;
+
+const CASUALTY: &str = "Resolved a casualty spell copy";
+const CONNIVE: &str = "Discarded a nonland card and placed a connive counter";
+const BLITZ: &str = "Sacrificed a blitzed creature";
+const SHIELD: &str = "A shield counter protected its permanent";
+const ALLIANCE: &str = "Resolved an alliance trigger with its payoff";
+const TREASURE: &str = "Spent a Treasure to produce mana";
+const HIDEAWAY: &str = "Cast a card linked to Fight Rigging from exile";
+
+#[derive(Default)]
+struct SncMechanics {
+    blitzed: BTreeSet<CardId>,
+    hideaway_cast: Option<ObjectRef>,
+    receipts: Vec<Value>,
+}
+
+impl SncMechanics {
+    fn note(&mut self, coverage: &mut Coverage, event: &'static str, details: Value) {
+        coverage.note(event);
+        self.receipts
+            .push(json!({ "event": event, "details": details }));
+    }
+}
+
+fn battlefield(view: &Observation, reference: ObjectRef) -> Option<&ObjectView> {
+    view.objects
+        .iter()
+        .find(|object| object.reference == reference && object.zone == Zone::Battlefield)
+}
+
+impl Mechanics for SncMechanics {
+    fn preferred_action(&self, view: &Observation, actions: &[Action]) -> Option<usize> {
+        if view
+            .announcing
+            .as_ref()
+            .and_then(SpellView::source_identity)
+            .is_some_and(|(_, card)| card.name() == "Fight Rigging")
+            && let Some((index, _)) = actions
+                .iter()
+                .enumerate()
+                .filter_map(|(index, action)| {
+                    let Action::ChooseTarget {
+                        target: Target::Card(card),
+                    } = action
+                    else {
+                        return None;
+                    };
+                    view.objects
+                        .iter()
+                        .find(|object| object.id == *card)
+                        .map(|object| (index, object.power))
+                })
+                .max_by_key(|(_, power)| *power)
+        {
+            return Some(index);
+        }
+        if view.connive_choice.is_some() {
+            return actions.iter().position(|action| {
+                matches!(action, Action::Discard { card } if view.objects.iter().any(|object| {
+                    object.id == *card && object.zone == Zone::Hand && object.kinds & 2 == 0
+                }))
+            });
+        }
+        actions.iter().position(|action| {
+            matches!(
+                action,
+                Action::AnnounceBlitz { .. }
+                    | Action::ChooseCasualty { pay: true }
+                    | Action::CastExiledDuringResolution { .. }
+            )
+        })
+    }
+
+    fn record(
+        &mut self,
+        coverage: &mut Coverage,
+        before: &Observation,
+        after: &Observation,
+        action: &Action,
+    ) {
+        if let Action::CastExiledDuringResolution { object, .. } = action
+            && before.linked_exile.iter().any(|link| {
+                link.exiled == *object
+                    && battlefield(before, link.source)
+                        .is_some_and(|provider| provider.name == "Fight Rigging")
+            })
+        {
+            self.hideaway_cast = Some(*object);
+        }
+        for spell in &after.stack {
+            if spell.kind != StackKind::Spell || before.stack.iter().any(|old| old.id == spell.id) {
+                continue;
+            }
+            let Some((object, card)) = spell.source_identity() else {
+                continue;
+            };
+            if spell.is_copy
+                && before
+                    .stack
+                    .iter()
+                    .any(|old| old.kind == StackKind::CasualtyCopy)
+            {
+                self.note(
+                    coverage,
+                    CASUALTY,
+                    json!({"spell": spell.id, "card": card.name()}),
+                );
+            }
+            if let Some(cast) = spell.cast {
+                if cast.method == CastMethod::Blitz {
+                    self.blitzed.insert(object.card);
+                }
+                if cast.origin == Zone::Exile
+                    && let Some(link) = self.hideaway_cast.filter(|link| link.card == object.card)
+                {
+                    self.hideaway_cast = None;
+                    self.note(coverage, HIDEAWAY, json!({"spell": spell.id, "link": link}));
+                }
+            }
+        }
+
+        if let Action::Discard { card } = action
+            && before
+                .objects
+                .iter()
+                .any(|object| object.id == *card && object.kinds & 2 == 0)
+            && let Some(creature) = before
+                .connive_choice
+                .as_ref()
+                .and_then(|choice| choice.current)
+            && let (Some(prior), Some(current)) = (
+                battlefield(before, creature.object),
+                battlefield(after, creature.object),
+            )
+            && current.counters.plus_one > prior.counters.plus_one
+        {
+            self.note(
+                coverage,
+                CONNIVE,
+                json!({"creature": creature.object, "discard": card}),
+            );
+        }
+
+        if let Some(item) = before.stack.last()
+            && let Some((source, definition)) = item.source_identity()
+            && matches!(definition.name(), "Attended Socialite" | "Celebrity Fencer")
+            && matches!(item.kind, StackKind::TriggeredAbility { .. })
+            && !after.stack.iter().any(|spell| spell.id == item.id)
+            && let (Some(prior), Some(current)) =
+                (battlefield(before, source), battlefield(after, source))
+            && current.power > prior.power
+        {
+            self.note(
+                coverage,
+                ALLIANCE,
+                json!({"source": source, "trigger": item.id}),
+            );
+        }
+
+        for prior in before
+            .objects
+            .iter()
+            .filter(|object| object.zone == Zone::Battlefield)
+        {
+            let current = battlefield(after, prior.reference);
+            if current.is_some_and(|current| {
+                current.counters.get(CounterKind::Shield) < prior.counters.get(CounterKind::Shield)
+            }) {
+                self.note(coverage, SHIELD, json!({"permanent": prior.reference}));
+            }
+            if current.is_some() {
+                continue;
+            }
+            if before.step == Step::End
+                && self.blitzed.contains(&prior.id)
+                && before.stack.last().is_some_and(|item| {
+                    item.kind == StackKind::DelayedSacrifice
+                        && item
+                            .delayed_sacrifice
+                            .as_ref()
+                            .is_some_and(|effect| effect.tokens.contains(&prior.reference))
+                })
+                && after
+                    .objects
+                    .iter()
+                    .any(|object| object.id == prior.id && object.zone == Zone::Graveyard)
+                && after.stack.iter().any(|item| {
+                    matches!(item.kind, StackKind::TriggeredAbility { .. })
+                        && item
+                            .source_identity()
+                            .is_some_and(|(source, _)| source == prior.reference)
+                })
+            {
+                self.note(coverage, BLITZ, json!({"creature": prior.reference}));
+            }
+            if prior.is_token()
+                && prior.has_subtype("Treasure")
+                && after
+                    .mana_lots
+                    .iter()
+                    .any(|lot| lot.treasure_source && lot.producer == Some(prior.reference))
+            {
+                self.note(coverage, TREASURE, json!({"treasure": prior.reference}));
+            }
+        }
+    }
+
+    fn receipts(&self) -> Option<&[Value]> {
+        Some(&self.receipts)
+    }
+}
+
+#[test]
+fn streets_of_new_capenna_games_exercise_all_five_colors_and_the_set_mechanics() {
+    let set = members(include_str!("../data/sets/snc.json"), 266);
+    let workload: Workload =
+        serde_json::from_str(include_str!("../data/decks/snc-set-only.json")).unwrap();
+    let mut coverage = WorkloadCoverage::default();
+    for pair in 0..workload.pairings.len() {
+        run_pair::<SncMechanics>("snc", &workload, &set, pair, &mut coverage);
+    }
+    assert_eq!(coverage.games, 20);
+    assert_eq!(coverage.cast_colors, 31);
+    assert!(coverage.private_branches > 0);
+    for event in [
+        CASUALTY, CONNIVE, BLITZ, SHIELD, ALLIANCE, TREASURE, HIDEAWAY,
+    ] {
+        assert!(
+            coverage.events.contains_key(event),
+            "SNC games did not exercise {event}"
+        );
+    }
+}
+
+#[test]
+fn the_whole_set_resolves_to_its_supported_physical_identities() {
+    for (name, oracle_id) in members(include_str!("../data/sets/snc.json"), 266) {
+        let card = Card::from_name(&name).unwrap();
+        assert_eq!(card.info().oracle_id, Some(oracle_id.as_str()));
+        assert!(card.is_supported(), "gated {name}");
+    }
+}
