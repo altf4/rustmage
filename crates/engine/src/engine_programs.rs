@@ -5858,6 +5858,7 @@ impl Game {
                     | Instruction::CreateCopyTokenForPlayer { .. }
                     | Instruction::BecomeCopy(..)
                     | Instruction::CopyTargetOntoSourceUntilEnd(_)
+                    | Instruction::CopyTargetGroupsForIncarnation { .. }
                     | Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary { .. }
                     | Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { .. }
                     | Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { .. }

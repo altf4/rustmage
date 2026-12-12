@@ -111,9 +111,8 @@ impl Game {
             .iter()
             .copied()
             .filter(|&id| {
-                self.on_battlefield(id)
-                    && self.state.objects[id as usize].controller == player
-                    && self.continuous_fragment_available(id, matches)
+                self.state.objects[id as usize].controller == player
+                    && self.active_rule_fragment(id, matches)
             })
             .count()
     }

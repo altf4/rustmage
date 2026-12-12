@@ -290,6 +290,12 @@ fn late_venture_restriction_counts_actual_ventures_per_player_per_turn() {
             target: Target::Card(source),
         },
     );
+    assert_eq!(g.state.pending, Pending::Priority);
+    assert_eq!(
+        g.state.stack.len(),
+        1,
+        "the venture limiter does not double rooms"
+    );
     pass_pair(&mut g);
     assert!(g.object_view(source).tapped);
     assert_eq!(history(&g, p.other()).completed, vec![(ONE_ROOM, 1)]);
@@ -501,6 +507,12 @@ mod room_effects {
             .map(|_| spawn(&mut game, p, Card::GoblinPiker, Zone::Library))
             .collect();
         enter_chamber(&mut game, p);
+        assert_eq!(game.state.pending, Pending::Priority);
+        assert_eq!(
+            game.state.stack.len(),
+            1,
+            "a draw doubler does not double rooms"
+        );
         let before = game.snapshot();
         pass_pair(&mut game);
         assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 6);
