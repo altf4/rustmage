@@ -225,19 +225,41 @@ impl Game {
             })
     }
 
+    fn copy_target_in_group(&self, item: &SpellView, group: u16) -> Option<ObjectRef> {
+        item.targets.iter().find_map(|bound| {
+            (bound.group == group && self.same_target_object(*bound))
+                .then_some(bound.object)
+                .flatten()
+        })
+    }
+    pub(super) fn copy_target_groups_for_incarnation(
+        &mut self,
+        item: &SpellView,
+        recipient_group: u16,
+        blueprint_group: u16,
+    ) {
+        let Some(recipient) = self.copy_target_in_group(item, recipient_group) else {
+            return;
+        };
+        let Some(blueprint) = self.copy_target_in_group(item, blueprint_group) else {
+            return;
+        };
+        if self.on_battlefield(blueprint.card) {
+            self.apply_temporary_copy(
+                recipient,
+                self.copiable_recipe(blueprint),
+                CopyDeadline::Permanent,
+            );
+        }
+    }
+
     pub(super) fn resolve_in_place_copy(
         &mut self,
         item: &SpellView,
         spec: crate::cards::InPlaceCopySpec,
         exceptions: CopyExceptions,
     ) {
-        let selected = |group| {
-            item.targets.iter().find_map(|bound| {
-                (bound.group == group && self.same_target_object(*bound))
-                    .then_some(bound.object)
-                    .flatten()
-            })
-        };
+        let selected = |group| self.copy_target_in_group(item, group);
         let Some(recipient) = spec
             .recipient_group
             .map_or(item.source.map(|source| source.object), selected)

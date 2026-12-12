@@ -4422,6 +4422,12 @@ pub enum Instruction {
     CopyTargetOntoSourceUntilEnd(&'static CopyExceptions),
     /// The source copies its target for the lifetime of that exact permanent.
     CopyTargetForSourceIncarnation,
+    /// The recipient becomes a copy of the other surviving battlefield target
+    /// for its battlefield incarnation.
+    CopyTargetGroupsForIncarnation {
+        recipient: u16,
+        blueprint: u16,
+    },
     /// Copy a frozen cast spell's copiable values until cleanup without entering.
     CopyTargetsFromCastSpell,
     /// Copy the chosen permanent's copiable values onto this exact source until cleanup.

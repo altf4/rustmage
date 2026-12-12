@@ -11440,6 +11440,12 @@ impl Game {
                         },
                         *exceptions,
                     ),
+                Instruction::CopyTargetGroupsForIncarnation {
+                    recipient,
+                    blueprint,
+                } => {
+                    self.copy_target_groups_for_incarnation(&item, recipient, blueprint);
+                }
                 Instruction::CopyTargetForSourceIncarnation => {
                     if let (Some(source), Some(recipe)) = (
                         item.source,

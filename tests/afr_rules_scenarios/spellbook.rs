@@ -282,3 +282,109 @@ fn prevented_exile_can_copy_the_original_from_its_public_zone_but_adds_no_link()
             .is_empty()
     );
 }
+
+const PERMANENT: TargetRule = TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 1 | 16,
+    relation: -1,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+};
+const POLYMORPH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(PERMANENT),
+            TargetSpec::one(TargetRule::Grouped {
+                base: &PERMANENT,
+                constraint: TargetGroupConstraint::OtherThanGroup(0),
+            }),
+        ]),
+        &[Instruction::CopyTargetGroupsForIncarnation {
+            recipient: 0,
+            blueprint: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn lasting_target_copy_snapshots_copiable_values_detaches_equipment_and_preserves_counters() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &POLYMORPH)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let equipment = put(&mut g, p, "Basilisk Collar", Zone::Battlefield);
+    let bearer = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let blueprint = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let model = put(&mut g, p.other(), "Shivan Dragon", Zone::Battlefield);
+    let copied = put(&mut g, p, "Divination", Zone::Hand);
+    // First make the blueprint a copy; this is the recipe the Equipment will acquire.
+    announce(
+        &mut g,
+        copied,
+        &[Target::Card(blueprint), Target::Card(model)],
+    );
+    settle(&mut g);
+    assert_eq!(g.object_view(blueprint).name, "Shivan Dragon");
+    assert!(g.attach_equipment(g.object_ref(equipment), g.object_ref(bearer)));
+    g.set_counters(equipment, Counters::of(CounterKind::PlusOne, 2));
+    g.set_counters(blueprint, Counters::of(CounterKind::PlusOne, 3));
+    let spell = put(&mut g, p, "Divination", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(equipment),
+        },
+    );
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(equipment),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(blueprint),
+        },
+    );
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    pay(&mut g);
+    let on_stack = g.snapshot();
+    let mut stale = g.clone();
+    stale.move_object(blueprint, Zone::Graveyard);
+    stale.move_object(blueprint, Zone::Battlefield);
+    settle(&mut stale);
+    assert_eq!(stale.object_view(equipment).name, "Basilisk Collar");
+    assert_eq!(
+        stale.state.objects[equipment as usize].attached_to,
+        Some(stale.object_ref(bearer))
+    );
+    stale.restore(&on_stack).unwrap();
+    stale.move_object(equipment, Zone::Hand);
+    stale.move_object(equipment, Zone::Battlefield);
+    settle(&mut stale);
+    assert_eq!(stale.object_view(equipment).name, "Basilisk Collar");
+
+    settle(&mut g);
+    assert_eq!(g.object_view(equipment).name, "Shivan Dragon");
+    assert!(g.state.objects[equipment as usize].attached_to.is_none());
+    assert_eq!(stats(&g, equipment), (7, 7));
+    assert_eq!(stats(&g, blueprint), (8, 8));
+    let object = g.object_ref(equipment);
+    g.move_object(blueprint, Zone::Hand);
+    g.finish_cleanup();
+    g.finish_cleanup();
+    assert_eq!(g.object_view(equipment).name, "Shivan Dragon");
+    assert_eq!(g.object_ref(equipment), object);
+    let check = g.snapshot();
+    g.move_object(equipment, Zone::Hand);
+    assert_eq!(g.object_view(equipment).name, "Basilisk Collar");
+    g.restore(&check).unwrap();
+    assert_eq!(g.object_view(equipment).name, "Shivan Dragon");
+}
