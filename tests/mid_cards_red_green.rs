@@ -98,7 +98,8 @@ fn painter_and_howler_pump_on_the_casters_spells_and_the_alchemist_untaps() {
         settle(&mut g);
         assert_eq!(g.state.players[p.other().index()].life, 18);
         g.finish_cleanup();
-        assert_eq!(stats(&g, painter), if night { (3, 4) } else { (2, 3) });
+        assert_eq!(g.observe(p).day_night, Some(DayNight::Day));
+        assert_eq!(stats(&g, painter), (2, 3));
     }
 }
 

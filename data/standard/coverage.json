@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "d225d992f6e219296e9f005428b39c5e89d41c38b4889657e234a35ac0c706d0",
+  "catalogue_version": "09b2ec7adb281d5613adcbff57cd4467f2dd0aee7e16dc40e2ddfe438cf65e10",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7457,
+  "implemented_total": 7476,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -59546,16 +59546,16 @@
     {
       "name": "Triskaidekaphile",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/triskaidekaphile.rs",
       "set": "mid"
     },
     {
       "name": "Unblinking Observer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/unblinking_observer.rs",
       "set": "mid"
     },
@@ -59626,16 +59626,16 @@
     {
       "name": "Covert Cutpurse // Covetous Geist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/covert_cutpurse_covetous_geist.rs",
       "set": "mid"
     },
     {
       "name": "Crawl from the Cellar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/crawl_from_the_cellar.rs",
       "set": "mid"
     },
@@ -59658,8 +59658,8 @@
     {
       "name": "Diregraf Horde",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/diregraf_horde.rs",
       "set": "mid"
     },
@@ -59682,32 +59682,32 @@
     {
       "name": "Foul Play",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/foul_play.rs",
       "set": "mid"
     },
     {
       "name": "Ghoulish Procession",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/ghoulish_procession.rs",
       "set": "mid"
     },
     {
       "name": "Gisa, Glorious Resurrector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/gisa_glorious_resurrector.rs",
       "set": "mid"
     },
     {
       "name": "Graveyard Trespasser // Graveyard Glutton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/graveyard_trespasser_graveyard_glutton.rs",
       "set": "mid"
     },
@@ -59754,8 +59754,8 @@
     {
       "name": "Lord of the Forsaken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/lord_of_the_forsaken.rs",
       "set": "mid"
     },
@@ -59778,16 +59778,16 @@
     {
       "name": "Morbid Opportunist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/morbid_opportunist.rs",
       "set": "mid"
     },
     {
       "name": "Morkrut Behemoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/morkrut_behemoth.rs",
       "set": "mid"
     },
@@ -59802,8 +59802,8 @@
     {
       "name": "No Way Out",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/no_way_out.rs",
       "set": "mid"
     },
@@ -59826,8 +59826,8 @@
     {
       "name": "Rotten Reunion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/rotten_reunion.rs",
       "set": "mid"
     },
@@ -59858,8 +59858,8 @@
     {
       "name": "Tainted Adversary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/tainted_adversary.rs",
       "set": "mid"
     },
@@ -59874,8 +59874,8 @@
     {
       "name": "Abandon the Post",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/abandon_the_post.rs",
       "set": "mid"
     },
@@ -59890,8 +59890,8 @@
     {
       "name": "Bloodthirsty Adversary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/bloodthirsty_adversary.rs",
       "set": "mid"
     },
@@ -59938,8 +59938,8 @@
     {
       "name": "Electric Revelation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/electric_revelation.rs",
       "set": "mid"
     },
@@ -60122,8 +60122,8 @@
     {
       "name": "Seize the Storm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/seize_the_storm.rs",
       "set": "mid"
     },
