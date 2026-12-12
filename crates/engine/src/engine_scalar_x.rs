@@ -127,6 +127,8 @@ impl Game {
             return None;
         }
         let base = Self::with_additional_target_mana(base, card, targets.len())?;
+        let (per_target_increase, per_target_reduction) =
+            self.per_target_adjustments(actor, targets, None);
         let extra = (u64::from(payment_symbols) * u64::from(x))
             .checked_add(self.target_spell_increase(actor, id, card, targets))?;
         let mana_value = card.fixed_mana_value() + u64::from(card.x_symbols()) * u64::from(x);
@@ -152,7 +154,14 @@ impl Game {
                 |r| r.discount,
             );
         self.spell_total_with_reductions(
-            actor, id, base, card, mana_value, extra, discount, reduction,
+            actor,
+            id,
+            base,
+            card,
+            mana_value,
+            extra.checked_add(per_target_increase)?,
+            discount,
+            reduction.saturating_add(per_target_reduction),
         )
     }
     pub(super) fn scalar_x_intervals(&self, actor: Player, id: CardId) -> Vec<XInterval> {

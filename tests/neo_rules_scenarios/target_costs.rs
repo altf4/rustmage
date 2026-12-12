@@ -1,0 +1,181 @@
+//! Distinct targets determine a spell's locked generic price after declarations.
+use crate::support::*;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::{cards::*, engine::*};
+
+const GROUPS: &[StaticAbilityGroup] = &[
+    StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SpellCostPerTarget {
+            caster: CastRelation::You,
+            change: -1,
+        }],
+    },
+    StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SpellCostPerTarget {
+            caster: CastRelation::Opponent,
+            change: 1,
+        }],
+    },
+];
+const PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    static_groups: GROUPS,
+    extras: &CardExtras {
+        static_ability_groups: GROUPS,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const TWO_CLAUSES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[CREATURE, CREATURE]),
+        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    ),
+    ..CardRules::EMPTY
+};
+const OPTIONAL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Creature,
+            min: 0,
+            max: usize::MAX,
+        }),
+        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    ),
+    ..CardRules::EMPTY
+};
+const SCALAR: CardRules = CardRules {
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..OPTIONAL
+};
+const COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: true,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+fn target(id: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(id),
+    }
+}
+
+#[test]
+fn distinct_targets_across_clauses_control_legality_and_the_locked_price() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GoblinPiker, &PROVIDER),
+        (Card::Divination, &TWO_CLAUSES),
+    ]);
+    for owns_provider in [true, false] {
+        let p = Player::P1;
+        let mut game = scenario(p);
+        let provider = put(
+            &mut game,
+            if owns_provider { p } else { p.other() },
+            "Goblin Piker",
+            Zone::Battlefield,
+        );
+        let second = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let spell = put(&mut game, p, "Divination", Zone::Hand); // {2}{U}
+        game.state.players[p.index()].mana = [0, 1, 0, 0, 0, if owns_provider { 0 } else { 3 }];
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut game, target(provider));
+        if owns_provider {
+            reject(&mut game, target(provider)); // One unique target still costs {1}{U}.
+            act(&mut game, target(second));
+        } else {
+            reject(&mut game, target(second)); // Two unique targets would cost {4}{U}.
+            act(&mut game, target(provider));
+        }
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+        settle(&mut game);
+        assert_eq!(game.state.players[p.index()].life, 21);
+    }
+}
+
+#[test]
+fn optional_targets_change_scalar_x_affordability_before_and_after_choice() {
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &PROVIDER), (Card::Shock, &SCALAR)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let a = put(&mut game, p, "Goblin Piker", Zone::Battlefield);
+    let b = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, p, "Shock", Zone::Hand); // {X}{R}
+    game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::ChooseX { value: 3 });
+    let mut zero = game.clone();
+    act(&mut zero, Action::ChooseX { value: 0 });
+    act(&mut zero, Action::FinishTargets);
+    pay(&mut zero);
+    act(&mut game, Action::ChooseX { value: 2 });
+    reject(&mut game, Action::FinishTargets);
+    act(&mut game, target(a));
+    reject(&mut game, Action::FinishTargets);
+    act(&mut game, target(b));
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().x, Some(2));
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+}
+
+#[test]
+fn copied_spells_can_change_targets_without_paying_a_new_price() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GoblinPiker, &PROVIDER),
+        (Card::Divination, &TWO_CLAUSES),
+        (Card::Shock, &COPY),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let provider = put(&mut game, p.other(), "Goblin Piker", Zone::Battlefield);
+    let other = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let spell = put(&mut game, p, "Divination", Zone::Hand);
+    let copy = put(&mut game, p, "Shock", Zone::Hand);
+    game.state.players[p.index()].mana = [0, 1, 0, 1, 0, 4];
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, target(provider));
+    act(&mut game, target(provider));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: [0, 1, 0, 0, 0, 3],
+        },
+    );
+    assert_eq!(game.state.players[p.index()].mana.iter().sum::<u32>(), 2);
+    cast(&mut game, copy, Some(Target::Spell(spell)));
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 1,
+            target: Target::Card(other),
+        },
+    );
+    act(&mut game, Action::FinishStackTargets);
+    assert!(game.state.stack.last().unwrap().is_copy);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 22);
+}

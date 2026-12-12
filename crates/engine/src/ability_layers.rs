@@ -303,6 +303,11 @@ pub enum StaticAbilityFragment {
     },
     /// Each opponent spell targeting this permanent costs an additional life payment.
     OpponentSpellsTargetingSourceLifeCost(u32),
+    /// Signed change in the spell's generic cost for every distinct target chosen.
+    SpellCostPerTarget {
+        caster: CastRelation,
+        change: i32,
+    },
     /// Increase both players' spell costs for the type chosen as this source entered.
     ChosenCardTypeSpellTax(u32),
     /// Generic cost per creature declared attacking this source's controller.

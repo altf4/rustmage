@@ -602,6 +602,7 @@ impl FundingState<'_> {
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
                                 | SpellCastLimitExceptCreatureType { .. }
+                                | SpellCostPerTarget { .. }
                                 | ChosenCardTypeSpellTax(_)
                                 | AdditionalTriggers { .. }
                                 | AttachedChosenColor
