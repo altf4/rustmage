@@ -79,6 +79,10 @@ fn created_token_occurrences_see_the_whole_batch_recheck_the_threshold_and_exclu
     let mut root = scenario(p);
     spawn(&mut root, p, observer, Zone::Battlefield);
     spawn(&mut root, p.other(), observer, Zone::Battlefield);
+    let creature = spawn(&mut root, p, Card::GrizzlyBears, Zone::Hand);
+    root.move_object(creature, Zone::Battlefield);
+    order(&mut root);
+    assert!(root.state.stack.is_empty());
     let prior = [0; 3].map(|_| spawn(&mut root, p, BLOOD, Zone::Battlefield));
     root.create_tokens(p, BLOOD, 1, false);
     root.advance_replacements(false);

@@ -1257,7 +1257,6 @@ impl Game {
             for (index, ability) in source.trigger_templates() {
                 let matched = match ability.condition.event() {
                     TriggerCondition::SelfDiesWithCounters
-                    | TriggerCondition::YouCreateTokenWithSubtype(_)
                     | TriggerCondition::InZone { .. }
                     | TriggerCondition::ManaSpentAboveSourcePower(_)
                     | TriggerCondition::ManaSpentBelowValue(_)
@@ -1381,6 +1380,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureTargetedByBackup
                     | TriggerCondition::ControlledCreatureTargetedBySpell
                     | TriggerCondition::CommittedCrime
+                    | TriggerCondition::YouCreateTokenWithSubtype(_)
                     | TriggerCondition::TokensEnterYou
                     | TriggerCondition::FilteredEntersBatchYou { .. }
                     | TriggerCondition::TokensEnterOpponent
