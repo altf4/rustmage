@@ -8779,11 +8779,18 @@ pub enum CounterKind {
     Phyresis,
     Collection,
     Hatching,
+    Judgment,
+    Invitation,
+    Omen,
+    Slime,
+    Bloodline,
+    Croak,
+    Suspect,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 67] = [
+    pub const ALL: [Self; 74] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -8851,6 +8858,13 @@ impl CounterKind {
         Self::Phyresis,
         Self::Collection,
         Self::Hatching,
+        Self::Judgment,
+        Self::Invitation,
+        Self::Omen,
+        Self::Slime,
+        Self::Bloodline,
+        Self::Croak,
+        Self::Suspect,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -8921,6 +8935,13 @@ impl CounterKind {
                 | Self::Phyresis
                 | Self::Collection
                 | Self::Hatching
+                | Self::Judgment
+                | Self::Invitation
+                | Self::Omen
+                | Self::Slime
+                | Self::Bloodline
+                | Self::Croak
+                | Self::Suspect
         )
     }
 }
