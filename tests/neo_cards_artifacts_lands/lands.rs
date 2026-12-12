@@ -141,6 +141,7 @@ fn otawara_bounces_an_opposing_artifact_land_and_eiganjo_requires_combat() {
     pair(&mut g);
     act(&mut g, Action::Attack { card: attack });
     act(&mut g, Action::FinishAttackers);
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 2];
     channel(&mut g, eiganjo, Some(attack));
     settle(&mut g);
     assert_eq!(g.object_view(attack).zone, Zone::Graveyard);
@@ -205,7 +206,7 @@ fn roadside_draws_independently_and_takenuma_mills_before_mandatory_recovery() {
             .contains(&Action::ChooseOptional { accept: false })
     );
     let object = g.object_ref(guy);
-    act(&mut g, Action::ChooseEffectObject { object });
+    act(&mut g, Action::SelectGraveyardReturn { object });
     settle(&mut g);
     assert_eq!(g.object_view(guy).zone, Zone::Hand);
 }

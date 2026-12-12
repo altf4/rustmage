@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ChooseObjects {
-                kind: EffectChoiceKind::SacrificeAsCost,
+                kind: EffectChoiceKind::Sacrifice,
                 players: PlayerSet::Controller,
                 amount: 1,
                 optional_skip: Some(2),

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "050da51ba2e1fd61bacdd5c648bcbd0757e71c9f9aaed5bbf983c62a59e2fa19",
+  "catalogue_version": "e3f9a3ce2b21f3c92e57abada3cc0f96fa70d5e9669c4e08594c7f60cb1dff04",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7083,
+  "implemented_total": 7090,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -55394,8 +55394,8 @@
     {
       "name": "Short Circuit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/short_circuit.rs",
       "set": "neo"
     },
@@ -55482,8 +55482,8 @@
     {
       "name": "Clawing Torment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/clawing_torment.rs",
       "set": "neo"
     },
@@ -55522,8 +55522,8 @@
     {
       "name": "Enormous Energy Blade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/enormous_energy_blade.rs",
       "set": "neo"
     },
@@ -55754,8 +55754,8 @@
     {
       "name": "Twisted Embrace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/twisted_embrace.rs",
       "set": "neo"
     },
@@ -55802,8 +55802,8 @@
     {
       "name": "Akki War Paint",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/akki_war_paint.rs",
       "set": "neo"
     },
@@ -55890,8 +55890,8 @@
     {
       "name": "Gift of Wrath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/gift_of_wrath.rs",
       "set": "neo"
     },
@@ -56442,8 +56442,8 @@
     {
       "name": "Weaver of Harmony",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/weaver_of_harmony.rs",
       "set": "neo"
     },

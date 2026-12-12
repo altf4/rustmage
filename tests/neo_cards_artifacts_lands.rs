@@ -227,3 +227,41 @@ fn permanent_counts_control_power_costs_and_untapped_hexproof() {
     g.tap_objects_as(p, &[sky]);
     assert!(!g.keywords(sky).contains(Keywords::HEXPROOF));
 }
+
+#[test]
+fn soulrippers_attack_can_decline_or_sacrifice_another_creature_for_the_printed_bonus() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let vehicle = put(&mut g, p, "Mukotai Soulripper", Zone::Battlefield);
+    let pilot = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let foe = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    act(&mut g, activation(vehicle, 0));
+    let object = g.object_ref(pilot);
+    act(&mut g, Action::ChooseCrewer { object });
+    act(&mut g, Action::FinishCrew);
+    settle(&mut g);
+    g.begin_step(Step::BeginCombat);
+    pair(&mut g);
+    act(&mut g, Action::Attack { card: vehicle });
+    act(&mut g, Action::FinishAttackers);
+    pair(&mut g);
+    for id in [vehicle, foe] {
+        let object = g.object_ref(id);
+        reject(&mut g, Action::Sacrifice { object });
+    }
+    let mut skipped = g.clone();
+    act(&mut skipped, Action::DeclineEffectPayment);
+    settle(&mut skipped);
+    assert!(skipped.on_battlefield(pilot));
+    assert!(!skipped.keywords(vehicle).contains(Keywords::MENACE));
+    assert_eq!(skipped.counter_count(vehicle, CounterKind::PlusOne), 0);
+    let object = g.object_ref(pilot);
+    act(&mut g, Action::Sacrifice { object });
+    settle(&mut g);
+    assert_eq!(g.object_view(pilot).zone, Zone::Graveyard);
+    assert_eq!(stats(&g, vehicle), (5, 4));
+    assert!(g.keywords(vehicle).contains(Keywords::MENACE));
+    g.finish_cleanup();
+    assert!(!g.keywords(vehicle).contains(Keywords::MENACE));
+    assert_eq!(g.counter_count(vehicle, CounterKind::PlusOne), 1);
+}
