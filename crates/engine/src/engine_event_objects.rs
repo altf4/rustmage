@@ -49,6 +49,8 @@ pub enum EventObjectFacts {
     CounterTotal(u128),
     /// Identity only; no private or unused event characteristics are captured.
     Identity,
+    /// Exact physical cards that reached a graveyard in this discard event.
+    DiscardGraveyardArrivals(Vec<ObjectRef>),
     /// The exact permanent selected by the source's as-entry ability.
     EntryChosenPermanent,
     /// The other physical card from one melded permanent's actual death.
@@ -194,16 +196,21 @@ impl EventObjectView {
     }
 
     pub(super) fn graveyard_objects(&self) -> impl Iterator<Item = ObjectRef> {
-        let (object, companion) = match &self.facts {
-            EventObjectFacts::GraveyardCompanion(object) => (self.object, Some(*object)),
-            EventObjectFacts::DeathCopy(facts) => (self.object, facts.companion),
+        let (object, companion, arrivals): (_, _, &[_]) = match &self.facts {
+            EventObjectFacts::DiscardGraveyardArrivals(arrivals) => (None, None, arrivals),
+            EventObjectFacts::GraveyardCompanion(object) => (Some(self.object), Some(*object), &[]),
+            EventObjectFacts::DeathCopy(facts) => (Some(self.object), facts.companion, &[]),
             EventObjectFacts::DepartureQuantities(facts) => (
-                facts.arrival.unwrap_or(self.object),
+                Some(facts.arrival.unwrap_or(self.object)),
                 facts.graveyard_companion,
+                &[],
             ),
-            _ => (self.object, None),
+            _ => (Some(self.object), None, &[]),
         };
-        std::iter::once(object).chain(companion)
+        object
+            .into_iter()
+            .chain(companion)
+            .chain(arrivals.iter().copied())
     }
 
     pub(super) fn target_mana_value<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -240,6 +247,9 @@ impl EventObjectView {
                 }
                 EventObjectFacts::AttachedEquipment(equipment) => {
                     equipment.len() * std::mem::size_of::<ObjectRef>()
+                }
+                EventObjectFacts::DiscardGraveyardArrivals(arrivals) => {
+                    arrivals.len() * std::mem::size_of::<ObjectRef>()
                 }
                 EventObjectFacts::DeathCopy(_) => std::mem::size_of::<DeathCopyFacts>(),
                 _ => 0,
