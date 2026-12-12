@@ -326,6 +326,7 @@ impl Game {
             | Action::AnnounceLinkedAlternative { object, .. }
             | Action::CastExiledDuringResolution { object, .. }
             | Action::CastFreeDuringResolution { object, .. }
+            | Action::AnnounceBlitz { object }
             | Action::AnnounceTaxedExile { object, .. }
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }

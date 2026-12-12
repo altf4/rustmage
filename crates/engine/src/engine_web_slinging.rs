@@ -1,6 +1,6 @@
 //! Alternative costs for independently authorized paid casting routes.
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{BlitzSpec, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) const RETURN_COST: AdditionalCost = AdditionalCost {
@@ -80,6 +80,7 @@ pub type WebSlingingOrigin = PaidCastOrigin;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum PaidCastAlternative {
+    Blitz(BlitzSpec),
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
     Treasure(ManaCost),
@@ -91,6 +92,7 @@ pub(super) enum PaidCastAlternative {
 impl PaidCastAlternative {
     fn mana_base(self) -> ManaCost {
         match self {
+            Self::Blitz(spec) => spec.mana,
             Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
             | Self::Treasure(cost)
@@ -107,6 +109,12 @@ impl PaidCastAlternative {
     }
 
     pub(super) fn configure_announcement(self, announcement: &mut Announcement) {
+        if let Self::Blitz(spec) = self {
+            if spec.life != 0 {
+                announcement.add_origin_life_cost(spec.life);
+            }
+            return;
+        }
         announcement.origin_alternative_cost = Some(self.mana_base());
         announcement.item.cast.as_mut().unwrap().treasure_mana_only =
             matches!(self, Self::Treasure(_));
@@ -117,6 +125,7 @@ impl PaidCastAlternative {
 
     fn method(self, origin: PaidCastOrigin) -> CastMethod {
         match self {
+            Self::Blitz(_) => CastMethod::Blitz,
             Self::WebSlinging(_) => CastMethod::WebSlinging,
             Self::BeamMeUp(_) => match origin {
                 PaidCastOrigin::BeamMeUpGranted(provider) => CastMethod::BeamMeUpGranted(provider),
@@ -468,6 +477,15 @@ impl Game {
         else {
             return false;
         };
+        let blitz = (origin == PaidCastOrigin::PaidResolution
+            && face == CastFace::Normal
+            && self.state.resolution_free_casts.as_ref().is_some_and(|offer| {
+                offer.paid.is_some()
+                    && offer.alternative_cost.is_none()
+                    && !offer.discard_instead_of_mana
+            }))
+        .then(|| definition.blitz_spec())
+        .flatten();
         let beam = (origin == PaidCastOrigin::BeamMeUp)
             .then(|| definition.beam_me_up_cost())
             .flatten();
@@ -491,6 +509,7 @@ impl Game {
         if beam.is_none()
             && !granted_beam
             && web.is_empty()
+            && blitz.is_none()
             && treasure.is_none()
             && cast_alternatives.is_empty()
         {
@@ -515,6 +534,7 @@ impl Game {
         } else {
             web.into_iter()
                 .map(PaidCastAlternative::WebSlinging)
+                .chain(blitz.map(PaidCastAlternative::Blitz))
                 .chain(treasure.map(PaidCastAlternative::Treasure))
                 .chain(cast_alternatives.iter().copied())
                 .collect()
@@ -522,6 +542,10 @@ impl Game {
         for choice in choices {
             let method = choice.method(origin);
             let cost = choice.mana_base();
+            let life = match choice {
+                PaidCastAlternative::Blitz(spec) => (spec.life != 0).then_some(spec.life),
+                _ => terms.life,
+            };
             for flash_surcharge in [false, true] {
                 if flash_surcharge
                     && (origin == PaidCastOrigin::PaidResolution
@@ -538,10 +562,10 @@ impl Game {
                     flash_surcharge,
                     terms.counters,
                     terms.additional,
-                    terms.life,
+                    life,
                     false,
                     cast_permissions::OriginAlternative {
-                        mana_base: Some(cost),
+                        mana_base: (method != CastMethod::Blitz).then_some(cost),
                         treasure_mana_only: matches!(choice, PaidCastAlternative::Treasure(_)),
                         evidence_threshold: choice.evidence_threshold(),
                         exact_paid_resolution_offer: terms.alternative.exact_paid_resolution_offer
@@ -549,6 +573,9 @@ impl Game {
                         ..terms.alternative
                     },
                 ) && emit(match choice {
+                    PaidCastAlternative::Blitz(_) => Action::AnnounceBlitz {
+                        object: self.object_ref(card),
+                    },
                     PaidCastAlternative::WebSlinging(_) => Action::AnnounceWebSlinging {
                         card,
                         face,

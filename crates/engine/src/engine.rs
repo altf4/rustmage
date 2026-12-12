@@ -9861,7 +9861,24 @@ impl Game {
             } => {
                 self.start_linked_alternative(actor, object, source, method);
             }
-            Action::AnnounceBlitz { object } => self.start_blitz_cast(actor, object.card, None),
+            Action::AnnounceBlitz { object } => {
+                if matches!(self.state.pending, Pending::ResolutionCasts { .. }) {
+                    let spec = self.state.objects[object.card as usize]
+                        .card
+                        .blitz_spec()
+                        .expect("approved paid resolution Blitz");
+                    self.start_paid_cast_alternative(
+                        actor,
+                        object.card,
+                        CastFace::Normal,
+                        PaidCastAlternative::Blitz(spec),
+                        false,
+                        PaidCastOrigin::PaidResolution,
+                    );
+                } else {
+                    self.start_blitz_cast(actor, object.card, None);
+                }
+            }
             Action::AnnounceWarp { card } => {
                 self.start_warp_cast(actor, card, CastFace::Normal, false, None);
             }
