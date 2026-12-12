@@ -1,6 +1,5 @@
 use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
-const TEMPORARY: Keywords = Keywords::HASTE.union(Keywords::MENACE);
 #[test]
 fn x_and_x_minus_one_create_independent_replacement_aware_batches() {
     for player in [Player::P0, Player::P1] {
