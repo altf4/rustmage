@@ -2,7 +2,7 @@
   "files": {
     ".cargo/config.toml": "15eb9c942b20a13e850e6f6636617364cd8cec07e24f3cb3a792b5d56cb4aaba",
     "Cargo.lock": "311c7876a2ea5d3b5578af3da99ad619539fb4edc796bbbada89731e4021831f",
-    "Cargo.toml": "cb7590a6e2d0b7d4b79e992ab1869b852fbbf8c84aaf9b8545803ad074caf9b4",
+    "Cargo.toml": "a6cf897b82c3a91ef5ab468f5df10b7e30c9d15007bdf863d075f8f361e9fc30",
     "crates/cards/afr/Cargo.toml": "29618d050404d0ad8ad4057a8d0b8dcbfe61e48c98cee8355ffa1402c8f4df6e",
     "crates/cards/afr/src/lib.rs": "8e3080768f09c94563ff66b738abe44c5754293070dd99b8c400640d08a87234",
     "crates/cards/big/Cargo.toml": "659f2cbe21b6b628893289456a3ad89076921ff71e623040f13b13152d9f3718",

@@ -267,7 +267,7 @@ path = "tests/snc_complete_games.rs"
 
 [[test]]
 name = "snc_rules_scenarios"
-path = "tests/suite_snc_rules_scenarios.rs"
+path = "tests/snc_rules_scenarios/main.rs"
 
 [[test]]
 name = "tdm_card_scenarios"
