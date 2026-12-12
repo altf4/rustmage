@@ -4,7 +4,7 @@
   "oracle_id": "426569c7-d868-4af1-bc83-5b5200532d17",
   "facts_sha256": "0b2beb69a14a97f26549c1ccbdd10b53246ca120f6e10f66dfb6a19e7e68c547",
   "physical_metadata_sha256": "043bb6b30957473b33714075873f39923c638d0946df49131b09e75e5e9b734f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SearchlightCompanion.java",
   "java_sha256": "260581744bffdce176b296ee01f2454d239fb4ef58d3ffe63f04666335cf5cbe",

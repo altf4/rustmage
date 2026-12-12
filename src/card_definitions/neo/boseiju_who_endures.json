@@ -4,7 +4,7 @@
   "oracle_id": "bf1341dd-41a3-49f6-87ec-63170dde4324",
   "facts_sha256": "887ae681fb3bc3cf93394293a32443d0440aaa8d1f44ae902454933b726f9b56",
   "physical_metadata_sha256": "ab7949f3249665c4db93a815bc9c6236a077f143c2e8e42a0b1dd6aaead02a36",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoseijuWhoEndures.java",
   "java_sha256": "fd96e1869c946d60b515633b76499161b9468c79b46f421f46794bc41795b074",

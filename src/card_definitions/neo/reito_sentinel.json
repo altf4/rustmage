@@ -4,7 +4,7 @@
   "oracle_id": "e574bfdb-505b-4d61-a376-6d26f03cd9b1",
   "facts_sha256": "a1e6e4f56c7bc2b1959a1e77b9717860740f2e2aa7583a6934e974832bcbba4e",
   "physical_metadata_sha256": "323034795449662e25569d2f29e3854646c3e194ba00ce9719ee3916833f25d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReitoSentinel.java",
   "java_sha256": "58e70f6dee9b4e4fdeec030f152969d13e1479dfbf1c7df81e39ffc0e2dc42b0",

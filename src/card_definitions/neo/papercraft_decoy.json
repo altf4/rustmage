@@ -4,7 +4,7 @@
   "oracle_id": "b0494c34-f142-441f-b7f8-e981416f0bad",
   "facts_sha256": "5ad49275f120e71f82d79db4d1263cf92eca6fe35b4f60169a02049dc41f8e05",
   "physical_metadata_sha256": "d4438896b0d1ea8a6a3106ccca046e52db39b6d1a0f99708ce67d9a76f014eb3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PapercraftDecoy.java",
   "java_sha256": "d6356a49de7ebaee6aa8db95154f4bb3c8d1cd796be76621af7d8355cab91f22",

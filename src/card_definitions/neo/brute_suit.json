@@ -4,7 +4,7 @@
   "oracle_id": "bc64e396-7fa1-4a4e-a528-352737714a9c",
   "facts_sha256": "ded4fb1fa71714efa869f65e5ddb1456e5c93ae3505f4e57b5badc99f7e70bc1",
   "physical_metadata_sha256": "93773e94f599c98a52fe937a57ee8c6bd4de4e800e424688c6d0574ce95105c4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BruteSuit.java",
   "java_sha256": "14ec746173c393f9a89448ef07e7ce22d14200a6f6a853f587f8ac07028ce3b0",

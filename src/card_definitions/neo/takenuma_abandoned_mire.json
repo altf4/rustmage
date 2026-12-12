@@ -4,7 +4,7 @@
   "oracle_id": "ac2dd694-d2f1-4025-8400-12332bdc882a",
   "facts_sha256": "8be634fda56c65033898718647ccbd89987278ba114ae9a03b5f92881b1b8a4a",
   "physical_metadata_sha256": "ef7d751508b9bc2a4f08946435fa6891be85803edca8a11157128d6d165e23fb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TakenumaAbandonedMire.java",
   "java_sha256": "7375d8dc7865d512ccf1194280f27b89908748b51045dee11bcc9948530d7f2e",

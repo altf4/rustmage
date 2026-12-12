@@ -4,7 +4,7 @@
   "oracle_id": "c5ee72d5-3a9e-4fe5-8802-3286ee612055",
   "facts_sha256": "e46fea1c8dcfeb6a47416f21078c81d5775299bbdfda84bdd87267f80cf188ea",
   "physical_metadata_sha256": "e79d3970327ec40c9a3ae8a5fd9e2bebdc90cbc511fb828737472648a0931cff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SokenzanCrucibleOfDefiance.java",
   "java_sha256": "85ad12c2ccd3935db2d06ec894d945c9fb415a82926d21e8f184e70c1343def4",

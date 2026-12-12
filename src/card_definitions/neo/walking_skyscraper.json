@@ -4,7 +4,7 @@
   "oracle_id": "90c763b9-6173-46ff-b31c-7dcafc774170",
   "facts_sha256": "51ca1bab99d7ea06f1ea1537b3ad6aefa39d61065be6cb53762b98845b617fe4",
   "physical_metadata_sha256": "c389e25e68a3d36e9597b6f3f1e9f24b591942495d930f57e314df32aa63afae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WalkingSkyscraper.java",
   "java_sha256": "f2535cd1c95aeb1651088e0a87468bf29984fe3798a776cd3bfaa1a0e33f5774",

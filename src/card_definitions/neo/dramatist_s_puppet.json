@@ -4,7 +4,7 @@
   "oracle_id": "e3473ed5-f2b2-4a41-aed9-ee37caa9d7be",
   "facts_sha256": "5bcb7fc27719de2ec1c848b0ce8d7a5ec6656e53bc4d9d605f073baa13b2d539",
   "physical_metadata_sha256": "d30e47ec5a074ba9c2d6e7f31d8f3243b88638058d3777188055abe4bf5bcd3d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DramatistsPuppet.java",
   "java_sha256": "7bbb408e301a8559f89e022ac808adec99523977a96f06b67ee51e9bd5de20e2",

@@ -4,7 +4,7 @@
   "oracle_id": "fa5aefaf-432f-41d0-8e54-0e8b7bc7ba98",
   "facts_sha256": "4b647a7b645821eca2e97a98f7debbfaf8dff6c29187c096f407835a2b0755dc",
   "physical_metadata_sha256": "ee7e951144c5d10eacfd47ad0818b4da4eb6690ea44727d992b8ddcaef20fb74",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NinjasKunai.java",
   "java_sha256": "53928fea2424c9f06391013610e4e73e8ce2d74d849271151b56b80c4c317851",

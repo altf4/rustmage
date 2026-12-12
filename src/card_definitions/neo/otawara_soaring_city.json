@@ -4,7 +4,7 @@
   "oracle_id": "e9b6a394-691c-425a-9307-76d8edc7375e",
   "facts_sha256": "6eec27504b528a20c1caf097120af0fbd77f9ac8ca2cdd18ef5f78512f4d1526",
   "physical_metadata_sha256": "5ab45ca0cf7e6b9bedd95593e3d624f5cffb729cd5eb4175e7bfff889f5a4d5f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OtawaraSoaringCity.java",
   "java_sha256": "1b8e766d1e379a930d22cce6ed7298d6b3ff7090a563fdbf1da746ca139af191",

@@ -4,7 +4,7 @@
   "oracle_id": "9bf2f0d9-57fb-4e44-90a5-260d735076a0",
   "facts_sha256": "454084c41d6df0e10da1d5ceeeaf3e51aa3adff6f272df1d111eaf670d47a892",
   "physical_metadata_sha256": "7ba074bd465ff1d71f1e632ef8ef5cf7f7dfd84af569c819f2528cf9bc42d574",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HighSpeedHoverbike.java",
   "java_sha256": "469b1f7b01fc81f0ac0dbf0faaad785a3485feab7b008bd92f79d44792688e7f",

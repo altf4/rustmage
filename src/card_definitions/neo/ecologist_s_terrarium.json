@@ -4,7 +4,7 @@
   "oracle_id": "04b33a43-57f1-46e9-b2c2-1dd3f8a4935c",
   "facts_sha256": "269d3537a1177ddf73165bd23d048f3b672307df0e6e557080d788b4a3fdfa6a",
   "physical_metadata_sha256": "20836e577de4908ee3261ba5005626c83922826343c06b14e72289e4daacceee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EcologistsTerrarium.java",
   "java_sha256": "8a36487a13e462984aaa774466cfac7a824011327b2d22300ecde54ecb4a26ff",

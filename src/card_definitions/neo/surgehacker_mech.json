@@ -4,7 +4,7 @@
   "oracle_id": "bf9421d2-54e2-44d8-8b39-2e41192a6517",
   "facts_sha256": "ee0ab883d3132e9b3afdee4987384b99ac432a5309ad20f441a8bbbed4e79eb7",
   "physical_metadata_sha256": "dc20dfea027334c71889a62f97ee0bc50fe1c0548562d97deea1438e11c43b57",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SurgehackerMech.java",
   "java_sha256": "62c4db29a2a561064b00b7864572ba2bbb486b0ce84ce3ee3aa2b4532ca8e1ca",

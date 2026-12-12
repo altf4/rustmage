@@ -4,7 +4,7 @@
   "oracle_id": "b6f8cc3b-b8f1-4b1a-8768-eddcb0631d80",
   "facts_sha256": "33f313efdc8958c60d2b1cacce2d89e3d5392e9e9644912d13667f85ecc09c8b",
   "physical_metadata_sha256": "dae8eaa82f7241c178a49c5c800ff68086ed08528b46d50ad68ed099521f8f1d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EaterOfVirtue.java",
   "java_sha256": "ddca477c9cc2f25e7bf707a7a93d733afcf833e38e9823a3040a139f38303090",

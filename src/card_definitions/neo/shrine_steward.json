@@ -4,7 +4,7 @@
   "oracle_id": "993a91fa-84ed-4688-9884-e03cbad6c791",
   "facts_sha256": "4d138091d1c0565eac27c5640407465e6a62a84c011a077f8a0afe92d8b52913",
   "physical_metadata_sha256": "61fae798b178528222b49558a0691b63777d07ab05100a696cadd145f25cadb1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShrineSteward.java",
   "java_sha256": "85feece610bcab892caff389d610f116e6613e3693b7c815cc7a7459930599da",

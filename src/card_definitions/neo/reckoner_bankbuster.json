@@ -4,7 +4,7 @@
   "oracle_id": "b6be94dc-7162-4887-b959-3bda709724eb",
   "facts_sha256": "16f63e64afdf2f445e668b50366c8d5865444c9b39b8ce477659e914d51306c2",
   "physical_metadata_sha256": "6256307051048c3ab9b8f8a9b22d1400528e0e68803a1ef982b38b3372ec9d6c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReckonerBankbuster.java",
   "java_sha256": "3d05302099e13a2b160546e16b52fa347f67551f2b1deb04ebb11ecb698b34bc",

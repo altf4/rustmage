@@ -4,7 +4,7 @@
   "oracle_id": "2fb13687-0518-4ba0-a5ae-dd609464b026",
   "facts_sha256": "54056a658475e799ad749777c49db5382179f6ff2e16b6172f38774d4a310980",
   "physical_metadata_sha256": "bd0e02b2a0ca3453382ab82da4a46d7ded012a6fab198b2adc5bfb68aa4b92f6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoadsideReliquary.java",
   "java_sha256": "14d664e4685f14b98cf226097b642f8cfd80e8776f9c69f031715aaaa17304d6",

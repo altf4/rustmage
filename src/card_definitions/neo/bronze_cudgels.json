@@ -4,7 +4,7 @@
   "oracle_id": "82ebd4fa-9db1-4723-8305-8b8a9ce958e2",
   "facts_sha256": "0c4826990077991427cc8ebbb0bb08bfefe6dcfcc64afd7e23ee5560183b27aa",
   "physical_metadata_sha256": "ca29016776e6256df043e03da04a4851a11dc35d2bd6807d74b3d370bf9fa427",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BronzeCudgels.java",
   "java_sha256": "c561582ea97176e5eeaef5afa23cf7da5ac6285e1e866d62d267ef1ae8cc410b",

@@ -4,7 +4,7 @@
   "oracle_id": "3bed1944-58dc-4679-9aee-7be4d94fb55c",
   "facts_sha256": "718c42f65c029de4ed55d808b2ad389b1ec1bf0c234af582a92fa3cfb2de2dd1",
   "physical_metadata_sha256": "e74d9baa48eb09adc68ed476980f0a9ed4306a732e2f831cb9da26dad3cb2344",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MirrorBox.java",
   "java_sha256": "7d68b59dd11ac67e5badfdfadbf24f4cfd982348b82f00edf85711dedf43a49f",

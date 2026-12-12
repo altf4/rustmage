@@ -4,7 +4,7 @@
   "oracle_id": "cd0c8db0-67ee-483b-8298-455cce35fef7",
   "facts_sha256": "6a466280781f9a3b50cd62ab5331b88c449d6a023472a570bcf56ef981c0c370",
   "physical_metadata_sha256": "671d885cd490fefafe3ec7c17c25203e15e5fa36bb05285835cef8531755aa1a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IronApprentice.java",
   "java_sha256": "471176052c1d76f8618b42fbd81b6f210e764356e7d0417f51246af53e70b67d",

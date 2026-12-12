@@ -4,7 +4,7 @@
   "oracle_id": "9cef3013-6a84-4edd-9a47-e842df2200e3",
   "facts_sha256": "13a03807dabe1ee3133ac32886642ff012b11dde248f8fda7e495b2a38a33f4d",
   "physical_metadata_sha256": "72cf5a26685d9d5ac64e55bf9d2deaadec9601b4a57fb02fe8ae3acc4d1763cc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThundersteelColossus.java",
   "java_sha256": "fefbc56be40373c5322c5104ef501dd61f0b8afa243a6f13365106ed1a10cb69",

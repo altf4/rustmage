@@ -4,7 +4,7 @@
   "oracle_id": "abc04775-171d-41f3-83ea-4b4eb72723d5",
   "facts_sha256": "6dc53fbf5bedb2b223a30713e1df20d122a47238b753b7c972c58f796e7ac2e7",
   "physical_metadata_sha256": "c94a7f345e266384aa99f7fcae836844b6c9c4d161d22ec87ddcf584354e46d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MechHangar.java",
   "java_sha256": "f3f4090cf52421612c6f987944e5a40484d50f88ad37f68d9c9f9d0421811359",
