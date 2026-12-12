@@ -6473,6 +6473,14 @@ pub enum Instruction {
     /// Deal a live amount of damage to the exact event object without targeting.
     DamageToEventObjectScaled(AmountValue),
     DamagePlayersScaled(PlayerSet, AmountValue),
+    /// Each specified player creates a batch using the same sampled amount, less the stated offset.
+    CreateTokensForScaled {
+        players: PlayerSet,
+        token: Card,
+        amount: AmountValue,
+        subtract: u16,
+        tapped: bool,
+    },
     CreateTokensFor {
         players: PlayerSet,
         token: Card,

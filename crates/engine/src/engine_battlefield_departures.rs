@@ -392,6 +392,10 @@ impl Game {
                         amount: AmountValue::DepartureCounterCount(_),
                         ..
                     }
+                    | Instruction::CreateTokensForScaled {
+                        amount: AmountValue::DepartureCounterCount(_),
+                        ..
+                    }
                     | Instruction::CreateTokensWithSourceDeparture {
                         amount: AmountValue::DepartureCounterCount(_),
                         ..

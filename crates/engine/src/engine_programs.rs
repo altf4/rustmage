@@ -3139,6 +3139,10 @@ impl Game {
                                             players: PlayerSet::CastingPlayer,
                                             ..
                                         }
+                                        | Instruction::CreateTokensForScaled {
+                                            players: PlayerSet::CastingPlayer,
+                                            ..
+                                        }
                                         | Instruction::PutCountersScaled {
                                             amount: AmountValue::SpellColors
                                                 | AmountValue::CastSpellManaValue,
@@ -4883,6 +4887,10 @@ impl Game {
                         ..
                     }
                     | Instruction::CreateTokensFor {
+                        players: PlayerSet::TargetController,
+                        ..
+                    }
+                    | Instruction::CreateTokensForScaled {
                         players: PlayerSet::TargetController,
                         ..
                     }
@@ -13817,18 +13825,33 @@ impl Game {
                 Instruction::CreateTokensFor {
                     players,
                     token,
-                    amount,
                     tapped,
+                    ..
+                }
+                | Instruction::CreateTokensForScaled {
+                    players,
+                    token,
+                    tapped,
+                    ..
                 } => {
+                    let amount = match instruction {
+                        Instruction::CreateTokensFor { amount, .. } => u128::from(amount),
+                        Instruction::CreateTokensForScaled {
+                            amount, subtract, ..
+                        } => self
+                            .item_amount(amount, &item)
+                            .saturating_sub(u128::from(subtract)),
+                        _ => unreachable!(),
+                    };
                     let players: Vec<_> = self.program_players(players, &item).collect();
                     if let [player] = players.as_slice() {
-                        self.create_tokens(*player, token, u128::from(amount), tapped);
+                        self.create_tokens(*player, token, amount, tapped);
                     } else {
                         self.stage_simultaneous_token_creation(
                             &players,
                             TokenGroupView {
                                 token,
-                                amount: u128::from(amount),
+                                amount,
                                 tapped,
                             },
                             None,

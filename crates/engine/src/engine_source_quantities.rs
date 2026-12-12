@@ -169,6 +169,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::GrowCreaturesScaled { amount: value, .. }
             | Instruction::GrowPermanentGroupScaled { amount: value, .. }
             | Instruction::CreateTokensScaled { amount: value, .. }
+            | Instruction::CreateTokensForScaled { amount: value, .. }
             | Instruction::CreateTokensRepeated { amount: value, .. }
             | Instruction::CreateTokensAttackingScaled { amount: value, .. }
             | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }
