@@ -6816,6 +6816,11 @@ pub enum Instruction {
     ExileUntilNonlandCastByDiscarding,
     MarkCastDreamExile,
     CastOwnedDreamCard,
+    /// Exile successive top cards until their actual total mana value reaches the minimum.
+    ExileUntilTotalManaValue {
+        players: PlayerSet,
+        minimum: u16,
+    },
     ExileUntilManaValueFreeCast {
         players: PlayerSet,
         minimum: u16,

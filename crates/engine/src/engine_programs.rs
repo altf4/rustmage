@@ -13655,9 +13655,13 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::ExileUntilManaValueFreeCast { players, minimum } => {
+                Instruction::ExileUntilTotalManaValue { players, minimum }
+                | Instruction::ExileUntilManaValueFreeCast { players, minimum } => {
+                    let permission =
+                        matches!(instruction, Instruction::ExileUntilManaValueFreeCast { .. })
+                            .then_some(item.controller);
                     for owner in self.program_players(players, &item) {
-                        self.exile_until_mana_value_free_cast(owner, item.controller, minimum);
+                        self.exile_until_total_mana_value(owner, minimum, permission);
                     }
                 }
                 Instruction::ExileTopChoosePlayScaled { amount, next_turn } => {

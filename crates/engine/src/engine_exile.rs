@@ -324,29 +324,27 @@ impl Game {
         row.spend_any_mana = true;
         row.expiry = ExilePlayExpiry::WhileExiled;
     }
-    pub(super) fn exile_until_mana_value_free_cast(
+    pub(super) fn exile_until_total_mana_value(
         &mut self,
         owner: Player,
-        player: Player,
         minimum: u16,
+        free_cast_for: Option<Player>,
     ) {
-        let ids = top_library_cards(self, owner, u128::MAX);
-        let mut total = 0u128;
-        for id in ids {
-            if total >= u128::from(minimum) {
+        let mut needed = u64::from(minimum);
+        while needed > 0 {
+            let Some(id) = self.top_library_card(owner) else {
+                break;
+            };
+            let event = self.move_object(id, Zone::Exile);
+            if !event.moved {
+                // The same card is still on top. The instruction cannot reach another card.
                 break;
             }
-            if self.state.objects[id as usize].zone != Zone::Library {
-                continue;
-            }
-            let event = self.move_object(id, Zone::Exile);
-            if event.moved && event.destination == Zone::Exile {
-                total = total
-                    .checked_add(u128::from(ability_world::CharacteristicWorld::mana_value(
-                        self, id,
-                    )))
-                    .capacity("exiled mana value exhausted");
-                self.grant_exile_free_permission_until_end(player, event.after);
+            if event.destination == Zone::Exile {
+                needed = needed.saturating_sub(self.object_mana_value(event.after.card));
+                if let Some(player) = free_cast_for {
+                    self.grant_exile_free_permission_until_end(player, event.after);
+                }
             }
         }
     }

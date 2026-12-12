@@ -706,3 +706,122 @@ fn attack_offer_is_optional_and_only_an_exact_own_graveyard_spell_can_be_copied(
         3
     );
 }
+
+const LAUGHTER: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExileUntilTotalManaValue {
+            players: PlayerSet::Opponent,
+            minimum: 20,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+#[test]
+fn exile_stops_at_the_first_actual_total_including_zero_values_and_publicly_exposing_only_the_prefix()
+ {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &LAUGHTER)]);
+    for (p, last) in [(Player::P0, "Exsanguinate"), (Player::P1, "Hill Giant")] {
+        let mut g = scenario(p);
+        let opponent = p.other();
+        let own_before = g.state.players[p.index()].library.clone();
+        let underneath = put(&mut g, opponent, "Grizzly Bears", Zone::Library);
+        let threshold = put(&mut g, opponent, last, Zone::Library);
+        let mut hits = vec![threshold];
+        for name in [
+            "Shivan Dragon",
+            "Forest",
+            "Shivan Dragon",
+            "Shivan Dragon",
+            "Forest",
+        ] {
+            hits.push(put(&mut g, opponent, name, Zone::Library));
+        }
+        let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        cast(&mut g, spell, None);
+        act(&mut g, Action::Pass);
+        let saved = g.snapshot();
+        let pass = g
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        let mut indexed = g.clone();
+        let actor = g.actor().unwrap();
+        indexed
+            .apply_index(actor, indexed.revision(), pass)
+            .unwrap();
+        act(&mut g, Action::Pass);
+        assert_eq!(g.snapshot(), indexed.snapshot());
+        assert_eq!(g.top_library_card(opponent), Some(underneath));
+        assert_eq!(g.state.players[p.index()].library, own_before);
+        assert_eq!(
+            g.object_mana_value(threshold),
+            if last == "Exsanguinate" { 2 } else { 4 }
+        );
+        for viewer in [p, opponent] {
+            let view = g.observe(viewer);
+            for &id in &hits {
+                assert!(
+                    view.objects
+                        .iter()
+                        .any(|o| o.id == id && o.zone == Zone::Exile)
+                );
+            }
+            assert!(!view.objects.iter().any(|o| o.id == underneath));
+        }
+        assert!(!g.state.players[opponent.index()].attempted_empty_draw);
+        indexed.restore(&saved).unwrap();
+        assert!(
+            hits.iter()
+                .all(|&id| indexed.object_view(id).zone == Zone::Library)
+        );
+    }
+}
+#[test]
+fn short_library_and_prevented_or_redirected_exile_count_only_actual_exiles() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &LAUGHTER)]);
+    let p = Player::P0;
+    let opponent = p.other();
+    let mut root = scenario(p);
+    let below = put(&mut root, opponent, "Forest", Zone::Library);
+    let stuck = put(&mut root, opponent, "Shivan Dragon", Zone::Library);
+    let first = put(&mut root, opponent, "Shivan Dragon", Zone::Library);
+    let spell = spawn(&mut root, p, Card::Divination, Zone::Hand);
+    cast(&mut root, spell, None);
+    let mut short = root.clone();
+    settle(&mut short);
+    assert!(short.top_library_card(opponent).is_none());
+    assert!(short.outcome().is_none());
+    assert!(!short.state.players[opponent.index()].attempted_empty_draw);
+    struct Clear;
+    impl Drop for Clear {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(None));
+            zone_replacements::TEST_REDIRECT_EXILE_TO_BATTLEFIELD.with(|cell| cell.set(None));
+        }
+    }
+    let _clear = Clear;
+    let mut stopped = root.clone();
+    zone_replacements::TEST_PREVENT_ZONE_MOVE
+        .with(|cell| cell.set(Some(stopped.object_ref(stuck))));
+    settle(&mut stopped);
+    assert_eq!(stopped.object_view(first).zone, Zone::Exile);
+    assert_eq!(stopped.object_view(stuck).zone, Zone::Library);
+    assert_eq!(stopped.object_view(below).zone, Zone::Library);
+    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(None));
+    // With the redirected six-mana top card, only three subsequent six-mana
+    // cards have reached exile: the two-mana card underneath is also required.
+    let bottom = put(&mut root, opponent, "Grizzly Bears", Zone::Library);
+    let fallback = put(&mut root, opponent, "Goblin Piker", Zone::Library);
+    for _ in 0..3 {
+        put(&mut root, opponent, "Shivan Dragon", Zone::Library);
+    }
+    let redirected = put(&mut root, opponent, "Shivan Dragon", Zone::Library);
+    zone_replacements::TEST_REDIRECT_EXILE_TO_BATTLEFIELD
+        .with(|cell| cell.set(Some(root.object_ref(redirected))));
+    settle(&mut root);
+    assert_eq!(root.object_view(redirected).zone, Zone::Battlefield);
+    assert_eq!(root.object_view(fallback).zone, Zone::Exile);
+    assert_eq!(root.top_library_card(opponent), Some(bottom));
+}
