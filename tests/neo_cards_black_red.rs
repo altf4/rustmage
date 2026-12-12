@@ -137,3 +137,6 @@ fn reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants() {
         assert_eq!(stats(&g, host), (2, 2), "{name}");
     }
 }
+
+#[path = "neo_cards_black_red/ninjas.rs"]
+mod ninjas;

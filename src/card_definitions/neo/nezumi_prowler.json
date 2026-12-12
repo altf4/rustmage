@@ -4,7 +4,7 @@
   "oracle_id": "a93b5956-c11e-434e-bed5-94af9de55382",
   "facts_sha256": "341429a7501ea1ed2401f40ad30a13a66c1d47b3b8a0fcc361e5a14e6cf816ab",
   "physical_metadata_sha256": "9b7930d32039fd8c0c472293622322e3b5b3836ea6e0d2f648ef4e44c38c0171",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NezumiProwler.java",
   "java_sha256": "29b20ba0d4d4234538d3ad8abf7ba61ba1478fca1cde53b72382078dcb03bda5",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/ninjas.rs::each_ninja_returns_the_unblocked_attacker_and_charges_its_own_cost",
   "scryfall_reference": {
     "scryfall_id": "ca911e9a-bd04-4531-a81e-3485e9cbe89e",
     "set": "neo",

@@ -4,7 +4,7 @@
   "oracle_id": "d04b6c2c-50fc-464d-9991-230efec70d2b",
   "facts_sha256": "c02b1a3bb4a2ddf21834dc9cd295384825bfd74a66c1f222c56f69e69cfbb142",
   "physical_metadata_sha256": "20aa6a5fc49afbeb3851256b51b2e14a99968217381f2c256fbd68210f1c3535",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NashiMoonSagesScion.java",
   "java_sha256": "98843841a7883964998c84d429bc0ef719dfe36b34df3801c91cb34aecd76f33",
@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/ninjas.rs::each_ninja_returns_the_unblocked_attacker_and_charges_its_own_cost",
   "scryfall_reference": {
     "scryfall_id": "2893b070-a610-4273-beb2-7609a2da0499",
     "set": "neo",

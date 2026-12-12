@@ -4,7 +4,7 @@
   "oracle_id": "5c22447b-7a7f-4a27-8d3b-1bb664ea94c3",
   "facts_sha256": "b3297be3056e844334da8889a33860fe6abad82248761a07911dcdbf6bd2a8f6",
   "physical_metadata_sha256": "3c0608af2cbb256e5488ec7b8b0d337f71ef3f43f0d7b95a7d84053e4f0c5b60",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BitingPalmNinja.java",
   "java_sha256": "94c02d7573ba3dddc00947e3e55dc1f8ed50c693fe01f0fda369c655f6e85880",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/ninjas.rs::each_ninja_returns_the_unblocked_attacker_and_charges_its_own_cost",
   "scryfall_reference": {
     "scryfall_id": "3017df51-67ae-4c3d-8210-086f83bc2040",
     "set": "neo",
