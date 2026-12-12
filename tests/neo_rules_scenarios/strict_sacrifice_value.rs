@@ -39,7 +39,10 @@ const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::ManaValueLessThanSacrificeX(&ARTIFACT)),
+        targets: one(TargetRule::ManaValueLessThanX {
+            base: &ARTIFACT,
+            x: None,
+        }),
         program: &[
             Instruction::ActivationNonmanaX,
             Instruction::CaptureEntryResult,

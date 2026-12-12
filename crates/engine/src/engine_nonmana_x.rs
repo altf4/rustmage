@@ -138,12 +138,17 @@ impl Game {
         if definition.counted_object_x_cost() {
             return self.activation_x_intervals(a);
         }
+        if definition.cost.additional.is_some_and(|additional| {
+            matches!(
+                additional.kind,
+                EffectChoiceKind::SacrificeManaValue { value: None }
+            )
+        }) {
+            return self.sacrifice_value_x_intervals(a);
+        }
         let Some((TargetPlan::Single(spec), _)) = a.item.program() else {
             return Vec::new();
         };
-        if matches!(spec.rule, TargetRule::ManaValueLessThanSacrificeX(_)) {
-            return self.sacrifice_value_x_intervals(a);
-        }
         let TargetRule::ManaValueExactly { base, amount, .. } = spec.rule else {
             return Vec::new();
         };
