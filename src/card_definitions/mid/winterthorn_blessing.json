@@ -4,7 +4,7 @@
   "oracle_id": "4b4bdbdc-3934-471b-9027-31277e7765ab",
   "facts_sha256": "c61a1b2166b8aa7cbcd75b3d636ac127f2eb91e10063cd3bf2fbcfb4b3d06fb7",
   "physical_metadata_sha256": "c31e7502dbb3f8d50826f87594590fbe6f2a64e94346e899ded73b69b01a8447",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WinterthornBlessing.java",
   "java_sha256": "1c8aa95ba3fe3ad09f498f047ece087d6635e036cb582f3fb6264e29080c95ea",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::winterthorn_allows_each_target_independently_and_skips_only_the_next_untap",
   "scryfall_reference": {
     "scryfall_id": "f1e9edd3-151d-4bf6-b491-03db9db32234",
     "set": "mid",

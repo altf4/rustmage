@@ -4,7 +4,7 @@
   "oracle_id": "373395b2-f04b-46c9-b9f4-4f6815b71009",
   "facts_sha256": "87bfeebbcbd4da052608a9d04a784de0d8184805a55066dc56e2edc38f9ef803",
   "physical_metadata_sha256": "e57827c75e32c572eabcff9d1083ecfd122f73f58c0a5ef16cb90e11404617b3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoonsilverKey.java",
   "java_sha256": "26466590b6e9b9cbce558e4db1a6f4bd80e17a8c4a55d6235058a6b95b7c0323",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::moonsilver_key_privately_finds_a_mana_artifact_or_basic_land_and_shuffles",
   "scryfall_reference": {
     "scryfall_id": "87778e37-af92-402e-b037-5fbd6112b682",
     "set": "mid",

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "09b2ec7adb281d5613adcbff57cd4467f2dd0aee7e16dc40e2ddfe438cf65e10",
+  "catalogue_version": "a95381abef474b9afc6c685570a703097f51f11399c1ddec68241dfbfad84049",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7476,
+  "implemented_total": 7542,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -58922,8 +58922,8 @@
     {
       "name": "Ambitious Farmhand // Seasoned Cathar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/ambitious_farmhand_seasoned_cathar.rs",
       "set": "mid"
     },
@@ -58946,16 +58946,16 @@
     {
       "name": "Blessed Defiance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/blessed_defiance.rs",
       "set": "mid"
     },
     {
       "name": "Borrowed Time",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/borrowed_time.rs",
       "set": "mid"
     },
@@ -58970,24 +58970,24 @@
     {
       "name": "Candlegrove Witch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/candlegrove_witch.rs",
       "set": "mid"
     },
     {
       "name": "Candletrap",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/candletrap.rs",
       "set": "mid"
     },
     {
       "name": "Cathar's Call",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/cathar_s_call.rs",
       "set": "mid"
     },
@@ -59026,8 +59026,8 @@
     {
       "name": "Duelcraft Trainer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/duelcraft_trainer.rs",
       "set": "mid"
     },
@@ -59050,8 +59050,8 @@
     {
       "name": "Flare of Faith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/flare_of_faith.rs",
       "set": "mid"
     },
@@ -59082,8 +59082,8 @@
     {
       "name": "Hedgewitch's Mask",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/hedgewitch_s_mask.rs",
       "set": "mid"
     },
@@ -59106,8 +59106,8 @@
     {
       "name": "Loyal Gryff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/loyal_gryff.rs",
       "set": "mid"
     },
@@ -59138,16 +59138,16 @@
     {
       "name": "Ritual Guardian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/ritual_guardian.rs",
       "set": "mid"
     },
     {
       "name": "Ritual of Hope",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/ritual_of_hope.rs",
       "set": "mid"
     },
@@ -59194,8 +59194,8 @@
     {
       "name": "Sungold Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/sungold_sentinel.rs",
       "set": "mid"
     },
@@ -59354,8 +59354,8 @@
     {
       "name": "Grafted Identity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/grafted_identity.rs",
       "set": "mid"
     },
@@ -59378,8 +59378,8 @@
     {
       "name": "Locked in the Cemetery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/locked_in_the_cemetery.rs",
       "set": "mid"
     },
@@ -59610,8 +59610,8 @@
     {
       "name": "Bloodline Culling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/bloodline_culling.rs",
       "set": "mid"
     },
@@ -59818,8 +59818,8 @@
     {
       "name": "Olivia's Midnight Ambush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/olivia_s_midnight_ambush.rs",
       "set": "mid"
     },
@@ -59906,32 +59906,32 @@
     {
       "name": "Burn Down the House",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/burn_down_the_house.rs",
       "set": "mid"
     },
     {
       "name": "Burn the Accursed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/burn_the_accursed.rs",
       "set": "mid"
     },
     {
       "name": "Cathartic Pyre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/cathartic_pyre.rs",
       "set": "mid"
     },
     {
       "name": "Curse of Shaken Faith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/curse_of_shaken_faith.rs",
       "set": "mid"
     },
@@ -59954,16 +59954,16 @@
     {
       "name": "Falkenrath Pit Fighter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/falkenrath_pit_fighter.rs",
       "set": "mid"
     },
     {
       "name": "Famished Foragers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/famished_foragers.rs",
       "set": "mid"
     },
@@ -60026,32 +60026,32 @@
     {
       "name": "Light Up the Night",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/light_up_the_night.rs",
       "set": "mid"
     },
     {
       "name": "Lunar Frenzy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/lunar_frenzy.rs",
       "set": "mid"
     },
     {
       "name": "Moonrager's Slash",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/moonrager_s_slash.rs",
       "set": "mid"
     },
     {
       "name": "Moonveil Regent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/moonveil_regent.rs",
       "set": "mid"
     },
@@ -60066,8 +60066,8 @@
     {
       "name": "Neonate's Rush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/neonate_s_rush.rs",
       "set": "mid"
     },
@@ -60082,32 +60082,32 @@
     {
       "name": "Pack's Betrayal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/pack_s_betrayal.rs",
       "set": "mid"
     },
     {
       "name": "Play with Fire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/play_with_fire.rs",
       "set": "mid"
     },
     {
       "name": "Purifying Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/purifying_dragon.rs",
       "set": "mid"
     },
     {
       "name": "Raze the Effigy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/raze_the_effigy.rs",
       "set": "mid"
     },
@@ -60266,24 +60266,24 @@
     {
       "name": "Consuming Blob",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/consuming_blob.rs",
       "set": "mid"
     },
     {
       "name": "Contortionist Troupe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/contortionist_troupe.rs",
       "set": "mid"
     },
     {
       "name": "Dawnhart Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/dawnhart_mentor.rs",
       "set": "mid"
     },
@@ -60298,8 +60298,8 @@
     {
       "name": "Deathbonnet Sprout // Deathbonnet Hulk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/deathbonnet_sprout_deathbonnet_hulk.rs",
       "set": "mid"
     },
@@ -60330,32 +60330,32 @@
     {
       "name": "Eccentric Farmer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/eccentric_farmer.rs",
       "set": "mid"
     },
     {
       "name": "Harvesttide Sentry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/harvesttide_sentry.rs",
       "set": "mid"
     },
     {
       "name": "Hound Tamer // Untamed Pup",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/hound_tamer_untamed_pup.rs",
       "set": "mid"
     },
     {
       "name": "Howl of the Hunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/howl_of_the_hunt.rs",
       "set": "mid"
     },
@@ -60370,8 +60370,8 @@
     {
       "name": "Outland Liberator // Frenzied Trapbreaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/outland_liberator_frenzied_trapbreaker.rs",
       "set": "mid"
     },
@@ -60402,8 +60402,8 @@
     {
       "name": "Primal Adversary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/primal_adversary.rs",
       "set": "mid"
     },
@@ -60426,8 +60426,8 @@
     {
       "name": "Saryth, the Viper's Fang",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/saryth_the_viper_s_fang.rs",
       "set": "mid"
     },
@@ -60474,8 +60474,8 @@
     {
       "name": "Tovolar's Huntmaster // Tovolar's Packleader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/tovolar_s_huntmaster_tovolar_s_packleader.rs",
       "set": "mid"
     },
@@ -60490,16 +60490,16 @@
     {
       "name": "Unnatural Growth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/unnatural_growth.rs",
       "set": "mid"
     },
     {
       "name": "Willow Geist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/willow_geist.rs",
       "set": "mid"
     },
@@ -60538,8 +60538,8 @@
     {
       "name": "Bladestitched Skaab",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/bladestitched_skaab.rs",
       "set": "mid"
     },
@@ -60570,8 +60570,8 @@
     {
       "name": "Dawnhart Wardens",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/dawnhart_wardens.rs",
       "set": "mid"
     },
@@ -60626,8 +60626,8 @@
     {
       "name": "Florian, Voldaren Scion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/florian_voldaren_scion.rs",
       "set": "mid"
     },
@@ -60650,8 +60650,8 @@
     {
       "name": "Grizzly Ghoul",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/grizzly_ghoul.rs",
       "set": "mid"
     },
@@ -60722,8 +60722,8 @@
     {
       "name": "Rem Karolus, Stalwart Slayer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/rem_karolus_stalwart_slayer.rs",
       "set": "mid"
     },
@@ -60786,16 +60786,16 @@
     {
       "name": "Storm Skreelix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/storm_skreelix.rs",
       "set": "mid"
     },
     {
       "name": "Sunrise Cavalier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/sunrise_cavalier.rs",
       "set": "mid"
     },
@@ -60826,8 +60826,8 @@
     {
       "name": "Vadrik, Astral Archmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/vadrik_astral_archmage.rs",
       "set": "mid"
     },
@@ -60842,96 +60842,96 @@
     {
       "name": "Wake to Slaughter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/wake_to_slaughter.rs",
       "set": "mid"
     },
     {
       "name": "Winterthorn Blessing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/winterthorn_blessing.rs",
       "set": "mid"
     },
     {
       "name": "The Celestus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/the_celestus.rs",
       "set": "mid"
     },
     {
       "name": "Crossroads Candleguide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/crossroads_candleguide.rs",
       "set": "mid"
     },
     {
       "name": "Jack-o'-Lantern",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/jack_o_lantern.rs",
       "set": "mid"
     },
     {
       "name": "Moonsilver Key",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/moonsilver_key.rs",
       "set": "mid"
     },
     {
       "name": "Mystic Skull // Mystic Monstrosity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/mystic_skull_mystic_monstrosity.rs",
       "set": "mid"
     },
     {
       "name": "Pithing Needle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/pithing_needle.rs",
       "set": "mid"
     },
     {
       "name": "Silver Bolt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/silver_bolt.rs",
       "set": "mid"
     },
     {
       "name": "Stuffed Bear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/stuffed_bear.rs",
       "set": "mid"
     },
     {
       "name": "Field of Ruin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/field_of_ruin.rs",
       "set": "mid"
     },
     {
       "name": "Hostile Hostel // Creeping Inn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/hostile_hostel_creeping_inn.rs",
       "set": "mid"
     }

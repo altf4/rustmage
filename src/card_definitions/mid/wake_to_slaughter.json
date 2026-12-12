@@ -4,7 +4,7 @@
   "oracle_id": "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc",
   "facts_sha256": "956d97dc4378c26075ddbd6796c803daf281beeb034c76619edcfdd54db82838",
   "physical_metadata_sha256": "4549d8be2f111ae09886ce55a2ab0dcb3dab7a81c5b18dfe2119c6b0bc49a69e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WakeToSlaughter.java",
   "java_sha256": "a2469e6966f532c05a82054932aaa839ab37201b8fcd741990ad7780a36ded03",
@@ -151,7 +151,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::wake_to_slaughter_returns_the_opponents_pick_and_exiles_only_the_other_incarnation",
   "scryfall_reference": {
     "scryfall_id": "7f02a544-716c-4f09-8ae9-dbfe7ef136d7",
     "set": "mid",

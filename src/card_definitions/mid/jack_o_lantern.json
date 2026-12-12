@@ -4,7 +4,7 @@
   "oracle_id": "192b5dd7-f420-4d5b-86d6-66e86fa67f41",
   "facts_sha256": "5c18edc4edcaf5bbd84ae6119aa3513b517b1e6da915ee03f721ee4f8a9f6444",
   "physical_metadata_sha256": "711487a1e27bd00f080c6688235201df011eee8555abb58b8210f2641e7129e2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JackOLantern.java",
   "java_sha256": "ae7bf5f7be42b51c10c94aaa409200735b5f2a6a1d8e988eceef309b4fe11cff",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::jack_o_lantern_draws_after_its_optional_target_and_can_filter_from_the_grave",
   "scryfall_reference": {
     "scryfall_id": "21b589ab-45a0-480a-a891-581c34f8a9bf",
     "set": "mid",

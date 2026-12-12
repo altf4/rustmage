@@ -4,7 +4,7 @@
   "oracle_id": "a188fe7e-68de-4c7c-806c-bfe8fc7b44bf",
   "facts_sha256": "a31e0872d35160e9829a0249f394fb351bd9cb4cb57a2f8dd9418044e187133a",
   "physical_metadata_sha256": "220d4e1d72c7a5a57ac5537af7820a5eee0cc113fd882ba99e9e95128d501ad0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PithingNeedle.java",
   "java_sha256": "f3ce94c2e8ab1fd37225ce72d067f71cf8d0a09c28aa9a30b7b4c39a853d924d",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::pithing_needle_names_a_land_without_a_hand_reveal_and_preserves_mana_abilities",
   "scryfall_reference": {
     "scryfall_id": "556ec6ab-a19f-4caa-8bfa-145555402caf",
     "set": "mid",

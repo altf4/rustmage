@@ -4,7 +4,7 @@
   "oracle_id": "b29a0686-2246-47a9-974d-4425e8a5546c",
   "facts_sha256": "ebf7a3ba7a6f8678dfc6f3b9126d7143c8c4f68b95e4da496296ef04b22f7ce7",
   "physical_metadata_sha256": "9bafde6222e4f9092b779f9180dd5ed93663bb22d915be5c1e022fde8119c7e3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverBolt.java",
   "java_sha256": "2bdd1cc60f2dfdae78ae7c52dbe3c49479ace57f601a7bef7064e541ef5a3d92",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::silver_bolt_destroys_only_a_werewolf_actually_dealt_its_damage",
   "scryfall_reference": {
     "scryfall_id": "eb2c05a8-db56-4397-9b6c-5accb2d3f81f",
     "set": "mid",

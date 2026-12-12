@@ -4,7 +4,7 @@
   "oracle_id": "1a7e367e-1d8d-463d-a35f-4bad44a5ebea",
   "facts_sha256": "e6b782968ea506fc5315465aa805936537dc3c99fb8cc3503126913dd7a0d171",
   "physical_metadata_sha256": "ed99f909ee367f92dd7a216f032e7ab3562dd64d1c82f4b267ed25c24907c6f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MysticSkull.java",
   "java_sha256": "b76de40239737d428d9c7009b999f959997985f683a429efb6b66d7b33301e78",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::mystic_skull_transforms_tapped_and_only_its_controllers_lands_gain_colored_mana",
   "scryfall_reference": {
     "scryfall_id": "115a9a44-131d-45f3-852a-40fd18e4afb6",
     "set": "mid",

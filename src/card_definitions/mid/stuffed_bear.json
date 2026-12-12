@@ -4,7 +4,7 @@
   "oracle_id": "1402c116-194e-49ca-a8c1-09ca659c220c",
   "facts_sha256": "1b6259229aa46e994d6916c722dbc3a60b371368018909a8d2dcf2e8b55815ad",
   "physical_metadata_sha256": "b8513049e5cfc3b61911e2e76323b8f1ef1632b5b7fc82d3feb667304cd4c5ee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StuffedBear.java",
   "java_sha256": "b0537e55e44e9e1d2b48ac950540b52db7b906bbf291035a92ca8801cd0eeb33",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::stuffed_bear_animation_retains_artifact_status_counters_and_summoning_sickness",
   "scryfall_reference": {
     "scryfall_id": "4cd40276-016b-475f-906f-74d31dceaf70",
     "set": "mid",

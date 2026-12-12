@@ -4,7 +4,7 @@
   "oracle_id": "1b340f71-502f-48e9-85ed-9af62f356115",
   "facts_sha256": "a3424daa7e3c0fe8d5fe74560bec123c0562113dfdb205626af2dfec07a51a64",
   "physical_metadata_sha256": "3bb19319d4a638d98cdbc5d425ce7a8ceb05b48f707594e02094da9d60e8b9a0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HostileHostel.java",
   "java_sha256": "8a2e28cc05b7259d01a0ba80f299892060f70026c9a97f4f5a8d430251cb4c38",
@@ -166,7 +166,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::hostile_hostel_transforms_untapped_and_the_inn_counts_its_linked_creatures_across_phasing",
   "scryfall_reference": {
     "scryfall_id": "ac83c27f-55d6-4e5a-93a4-febb0c183289",
     "set": "mid",

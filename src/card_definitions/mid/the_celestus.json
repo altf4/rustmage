@@ -4,7 +4,7 @@
   "oracle_id": "c0ad2b5f-066b-424b-bddf-d3014731e599",
   "facts_sha256": "39d5c7327ce08fed1016095dc6da89ab5b829b2a1585d9cd070352b7bbf42bda",
   "physical_metadata_sha256": "50d7c8fe5a18d03bd00b6732c62382349f894e12653e742815b5316bb35da04b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheCelestus.java",
   "java_sha256": "a8566533dbeeb734d8b75af93e84db5a9351404dd578967fc4ce8276cc39deaa",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::the_celestus_establishes_day_and_loots_only_on_a_transition",
   "scryfall_reference": {
     "scryfall_id": "39226a07-d44e-41a6-b9f1-685ef505d015",
     "set": "mid",

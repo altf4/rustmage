@@ -4,7 +4,7 @@
   "oracle_id": "1b817184-4965-4186-bfa9-6d9cf198050e",
   "facts_sha256": "17119f4bedbbac08a42b2693da2b45e2d69d8e58018f7c6f51c3c885f4df4667",
   "physical_metadata_sha256": "c7bd281027ac1b4234ae4372e7924004230a0a9590c9dffd672005221d6524c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrossroadsCandleguide.java",
   "java_sha256": "2f84dcbc24ceea14d4d4c3c838e7f72c450e2d8a9dda64036cb18d1d885bc7c4",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_artifacts_lands.rs",
+  "rules_tests": "tests/mid_cards_artifacts_lands.rs::candleguide_exiles_from_either_grave_and_filters_without_tapping",
   "scryfall_reference": {
     "scryfall_id": "5cad1524-9e75-47e0-b817-47110634802a",
     "set": "mid",
