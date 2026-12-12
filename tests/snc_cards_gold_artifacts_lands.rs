@@ -204,3 +204,346 @@ fn snc_search_lands_sacrifice_then_search_only_their_three_basic_types() {
         }
     }
 }
+
+fn target(card: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(card),
+    }
+}
+
+fn announce_ability(game: &mut Game, source: CardId, ability: u16) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: source,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+}
+
+fn equip(game: &mut Game, source: CardId, ability: u16, recipient: CardId) {
+    announce_ability(game, source, ability);
+    act(game, target(recipient));
+    pay(game);
+    settle(game);
+}
+
+fn crew(game: &mut Game, source: CardId, ability: u16, member: CardId) {
+    announce_ability(game, source, ability);
+    if game
+        .legal_actions()
+        .iter()
+        .any(|action| matches!(action, Action::PayCosts { .. }))
+    {
+        pay(game);
+    }
+    let object = game.object_ref(member);
+    act(game, Action::ChooseCrewer { object });
+    if game.legal_actions().contains(&Action::FinishCrew) {
+        act(game, Action::FinishCrew);
+    }
+    settle(game);
+}
+
+#[test]
+fn arc_spitter_uses_the_equipped_creatures_actual_blocker() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let arc = put(&mut game, p, "Arc Spitter", Zone::Battlefield);
+    let bearer = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let blocker = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let unrelated = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    equip(&mut game, arc, 1, bearer);
+    let grantor = game.object_ref(arc);
+    let damage = Action::AnnounceAttachedAbility {
+        grantor,
+        ability: 0,
+    };
+    reject(&mut game, damage.clone());
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: bearer });
+    act(&mut game, Action::Attack { card: second });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            attacker: bearer,
+            blocker,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            attacker: second,
+            blocker: unrelated,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    act(&mut game, damage);
+    reject(&mut game, target(unrelated));
+    act(&mut game, target(blocker));
+    pay(&mut game);
+    game.move_object(arc, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(blocker).damage, 1);
+    assert_eq!(game.object_view(unrelated).damage, 0);
+}
+
+#[test]
+fn brass_knuckles_copies_on_cast_and_needs_two_equipment_on_one_bearer() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let original = put(&mut game, p, "Brass Knuckles", Zone::Hand);
+    let bearer = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, original, None);
+    settle(&mut game);
+    let [copy] = game
+        .controlled_token_ids(p)
+        .collect::<Vec<_>>()
+        .try_into()
+        .unwrap();
+    assert_eq!(game.object_view(copy).name(), "Brass Knuckles");
+    equip(&mut game, original, 0, bearer);
+    equip(&mut game, copy, 0, other);
+    assert!(!game.keywords(bearer).contains(Keywords::DOUBLE_STRIKE));
+    equip(&mut game, copy, 0, bearer);
+    assert!(game.keywords(bearer).contains(Keywords::DOUBLE_STRIKE));
+    assert!(!game.keywords(other).contains(Keywords::DOUBLE_STRIKE));
+    game.move_object(original, Zone::Graveyard);
+    assert!(!game.keywords(bearer).contains(Keywords::DOUBLE_STRIKE));
+}
+
+#[test]
+fn cement_shoes_taps_during_the_bearers_end_step_and_skips_its_untap_step() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let equipment = put(&mut game, p, "Cement Shoes", Zone::Battlefield);
+    let bearer = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    equip(&mut game, equipment, 0, bearer);
+    assert_eq!(stats(&game, bearer), (5, 5));
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    let mut detached = game.clone();
+    detached.move_object(equipment, Zone::Graveyard);
+    settle(&mut detached);
+    assert!(detached.object_view(bearer).tapped);
+    assert_eq!(stats(&detached, bearer), (2, 2));
+    settle(&mut game);
+    assert!(game.object_view(bearer).tapped);
+    game.untap_active_player();
+    assert!(game.object_view(bearer).tapped);
+    game.untap_objects(&[bearer], untap_rules::UntapCause::Effect);
+    assert!(!game.object_view(bearer).tapped);
+}
+
+#[test]
+fn chrome_cat_scries_privately_and_halo_scarab_pays_exact_graveyard_exile() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let cat = put(&mut game, p, "Chrome Cat", Zone::Hand);
+    let top = put(&mut game, p, "Opt", Zone::Library);
+    let scarab = put(&mut game, p, "Halo Scarab", Zone::Graveyard);
+    cast(&mut game, cat, None);
+    pass_pair(&mut game);
+    assert_eq!(stats(&game, cat), (3, 2));
+    pass_pair(&mut game);
+    assert!(game.observe(p).library_choice.is_some());
+    assert!(game.observe(p.other()).library_choice.is_none());
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    assert_eq!(game.state.players[p.index()].library.first(), Some(&top));
+    activate(&mut game, scarab, 0);
+    assert_eq!(game.object_view(scarab).zone, Zone::Exile);
+    assert_eq!(game.controlled_token_ids(p).count(), 0);
+    settle(&mut game);
+    let [token] = game
+        .controlled_token_ids(p)
+        .collect::<Vec<_>>()
+        .try_into()
+        .unwrap();
+    assert!(game.object_view(token).has_subtype("Treasure"));
+}
+
+#[test]
+fn getaway_car_returns_the_creature_that_crewed_it() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let car = put(&mut game, p, "Getaway Car", Zone::Battlefield);
+    let worker = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let unrelated = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    crew(&mut game, car, 0, worker);
+    assert_eq!(stats(&game, car), (4, 3));
+    assert!(game.keywords(car).contains(Keywords::HASTE));
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: car });
+    act(&mut game, Action::FinishAttackers);
+    reject(&mut game, target(unrelated));
+    act(&mut game, target(worker));
+    settle(&mut game);
+    assert_eq!(game.object_view(worker).zone, Zone::Hand);
+}
+
+#[test]
+fn gilded_pinions_makes_treasure_and_quick_draw_grants_first_strike_only_on_entry() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let pinions = put(&mut game, p, "Gilded Pinions", Zone::Hand);
+    let dagger = put(&mut game, p, "Quick-Draw Dagger", Zone::Hand);
+    let bearer = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, pinions, None);
+    settle(&mut game);
+    assert_eq!(
+        game.controlled_token_ids(p)
+            .filter(|&id| game.object_view(id).has_subtype("Treasure"))
+            .count(),
+        1
+    );
+    equip(&mut game, pinions, 0, bearer);
+    assert!(game.keywords(bearer).contains(Keywords::FLYING));
+    assert!(game.keywords(dagger).contains(Keywords::FLASH));
+    cast(&mut game, dagger, None);
+    pass_pair(&mut game);
+    act(&mut game, target(bearer));
+    let mut removed = game.clone();
+    removed.move_object(dagger, Zone::Graveyard);
+    settle(&mut removed);
+    assert!(removed.keywords(bearer).contains(Keywords::FIRST_STRIKE));
+    settle(&mut game);
+    assert_eq!(stats(&game, bearer), (3, 3));
+    assert!(game.keywords(bearer).contains(Keywords::FIRST_STRIKE));
+    equip(&mut game, dagger, 0, other);
+    assert_eq!(stats(&game, other), (3, 3));
+    assert!(!game.keywords(other).contains(Keywords::FIRST_STRIKE));
+    game.move_object(pinions, Zone::Graveyard);
+    assert!(!game.keywords(bearer).contains(Keywords::FLYING));
+}
+
+#[test]
+fn luxior_counts_all_counters_and_uses_its_two_target_restrictions() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let luxior = put(&mut game, p, "Luxior, Giada's Gift", Zone::Battlefield);
+    let walker = put(&mut game, p, "Jace, the Perfected Mind", Zone::Battlefield);
+    let creature = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    game.add_counter(walker, CounterKind::Loyalty, 3);
+    game.add_counter(walker, CounterKind::Time, 2);
+    game.add_counter(creature, CounterKind::Shield, 1);
+    announce_ability(&mut game, luxior, 0);
+    reject(&mut game, target(creature));
+    act(&mut game, target(walker));
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(walker).is_creature());
+    assert_eq!(game.object_view(walker).kinds & 64, 0);
+    assert_eq!(stats(&game, walker), (5, 5));
+    equip(&mut game, luxior, 1, creature);
+    assert_eq!(game.object_view(walker).kinds & 64, 64);
+    assert_eq!(stats(&game, creature), (3, 3));
+}
+
+#[test]
+fn ominous_parcel_has_two_distinct_tap_sacrifice_payments() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let search = put(&mut game, p, "Ominous Parcel", Zone::Battlefield);
+    let damage = put(&mut game, p, "Ominous Parcel", Zone::Battlefield);
+    let island = put(&mut game, p, "Island", Zone::Library);
+    let nonbasic = put(&mut game, p, "Raffine's Tower", Zone::Library);
+    let creature = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    activate(&mut game, search, 0);
+    assert_eq!(game.object_view(search).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    reject(&mut game, Action::ChooseSearch { card: nonbasic });
+    act(&mut game, Action::ChooseSearch { card: island });
+    if game.legal_actions().contains(&Action::FinishSearch) {
+        act(&mut game, Action::FinishSearch);
+    }
+    assert_eq!(game.object_view(island).zone, Zone::Hand);
+    announce_ability(&mut game, damage, 1);
+    act(&mut game, target(creature));
+    pay(&mut game);
+    assert_eq!(game.object_view(damage).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+}
+
+#[test]
+fn paragon_uses_exactly_three_colors_for_a_permanent_counter() {
+    let p = Player::P0;
+    for (mana, counters) in [([1, 1, 1, 0, 0, 0], 1), ([1, 1, 0, 0, 0, 1], 0)] {
+        let mut game = scenario(p);
+        let source = put(&mut game, p, "Paragon of Modernity", Zone::Battlefield);
+        game.state.players[p.index()].mana = mana;
+        activate(&mut game, source, 0);
+        settle(&mut game);
+        assert!(game.keywords(source).contains(Keywords::FLYING));
+        assert_eq!(stats(&game, source), (3, 3));
+        assert_eq!(game.counter_count(source, CounterKind::PlusOne), counters);
+    }
+}
+
+#[test]
+fn scuttling_butler_rechecks_both_permanents_and_bookcase_grants_evasion() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let butler = put(&mut game, p, "Scuttling Butler", Zone::Battlefield);
+    let bookcase = put(&mut game, p, "Suspicious Bookcase", Zone::Battlefield);
+    let first = put(&mut game, p, "Queza, Augur of Agonies", Zone::Battlefield);
+    put(&mut game, p, "Jetmir's Fixer", Zone::Battlefield);
+    assert!(game.keywords(bookcase).contains(Keywords::DEFENDER));
+    announce_ability(&mut game, bookcase, 0);
+    act(&mut game, target(butler));
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.object_view(bookcase).tapped);
+    assert!(game.keywords(butler).contains(Keywords::CANT_BE_BLOCKED));
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    let mut lost = game.clone();
+    lost.move_object(first, Zone::Graveyard);
+    settle(&mut lost);
+    assert!(!lost.keywords(butler).contains(Keywords::DOUBLE_STRIKE));
+    settle(&mut game);
+    assert!(game.keywords(butler).contains(Keywords::DOUBLE_STRIKE));
+}
+
+#[test]
+fn unlicensed_hearse_uses_one_graveyard_and_grows_only_from_exact_linked_cards() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let hearse = put(&mut game, p, "Unlicensed Hearse", Zone::Battlefield);
+    let crewer = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, p, "Opt", Zone::Graveyard);
+    let second = put(&mut game, p, "Bear Cub", Zone::Graveyard);
+    let enemy = put(&mut game, p.other(), "Opt", Zone::Graveyard);
+    announce_ability(&mut game, hearse, 0);
+    act(&mut game, target(first));
+    reject(&mut game, target(enemy));
+    act(&mut game, target(second));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Exile);
+    assert_eq!(game.object_view(second).zone, Zone::Exile);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+    crew(&mut game, hearse, 1, crewer);
+    assert_eq!(stats(&game, hearse), (2, 2));
+    game.move_object(second, Zone::Hand);
+    assert_eq!(stats(&game, hearse), (1, 1));
+    game.move_object(hearse, Zone::Exile);
+    game.move_object(hearse, Zone::Battlefield);
+    game.state.objects[crewer as usize].tapped = false;
+    crew(&mut game, hearse, 1, crewer);
+    assert_eq!(game.object_view(hearse).zone, Zone::Graveyard);
+}
