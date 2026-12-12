@@ -5053,6 +5053,14 @@ impl<'g> FundingState<'g> {
         true
     }
 
+    fn mismatched_bound_source(&self) -> bool {
+        self.game.state.bound_sources.iter().flat_map(|ids| ids.iter()).any(|&id| {
+            let object = self.object(id);
+            object.zone == Zone::Battlefield
+                && object.card.bound_face().is_some_and(|bound| Some(bound) != self.day_night)
+        })
+    }
+
     fn optimistic(&self, goal: &FundingGoal) -> bool {
         // A payment can change which activated abilities a creature inherits,
         // so a bound built from the current inventory can miss a continuation.
@@ -5061,12 +5069,7 @@ impl<'g> FundingState<'g> {
         }
         // Paying a mana cost can restore a suppressed bound ability and expose
         // an opposite face whose mana production is absent from this bound.
-        if self.game.state.bound_sources.iter().flat_map(|ids| ids.iter()).any(|&id| {
-            let object = self.object(id);
-            object.zone == Zone::Battlefield && object.card.bound_face().is_some()
-                && object.card.bound_face() != self.day_night
-                && !self.printed_abilities_available(id)
-        }) {
+        if self.mismatched_bound_source() {
             return true;
         }
         // Removing Time counters can enable guarded mana abilities that are

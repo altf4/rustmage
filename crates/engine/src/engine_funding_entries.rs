@@ -3132,6 +3132,9 @@ impl<'g> FundingState<'g> {
             && self.cast_costs.is_none()
             && self.continuation.is_none()
             && self.entry_projection.is_none()
+            // A simple sacrifice can restore daybound or nightbound. Its new face
+            // must exist in the payment world before calculating mana output.
+            && !self.mismatched_bound_source()
             && self.game.state.exile_links.is_empty()
             && self.game.state.zone_rules.is_none()
             && self

@@ -245,6 +245,12 @@ fn sacrificing_the_aura_that_suppresses_daybound_unlocks_the_night_faces_mana() 
     assert_eq!(g.object_view(wolf).card, Card::GrizzlyBears);
     let spell = put(&mut g, p, "Chart a Course", Zone::Hand);
     g.state.players[p.index()].mana = [0; 6];
+    let mut manual = g.clone();
+    act(&mut manual, mana(suppression, [0, 0, 0, 0, 0, 1]));
+    assert_eq!(manual.object_view(wolf).card, Card::HillGiant);
+    act(&mut manual, mana(wolf, [0, 1, 0, 0, 0, 0]));
+    assert_eq!(manual.state.players[p.index()].mana, [0, 1, 0, 0, 0, 1]);
+
     act(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, mana(suppression, [0, 0, 0, 0, 0, 1]));
     assert_eq!(g.object_view(wolf).card, Card::HillGiant);
