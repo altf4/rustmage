@@ -4,7 +4,7 @@
   "oracle_id": "df33b298-9e4b-4522-96e5-c8d8d6af2bb4",
   "facts_sha256": "f9ab9a2fa7e123d8c3182abb5c14313eaa13f2796e84cf5f2ace2a2ddee8743a",
   "physical_metadata_sha256": "bc595f4e0d1e090debdb06b9ab1d1002430d0862c7b02696f72012d5e74b1d75",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnnaturalMoonrise.java",
   "java_sha256": "930eb01a0a1e63afbf0d8361ca1cbeb389f22dcf9c1e1030133e243cc1df81d1",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/token_rites.rs::creature_deaths_reduce_rebirth_and_moonrise_only_changes_designation_with_a_legal_target",
   "scryfall_reference": {
     "scryfall_id": "bfdd9df1-6a3b-4f03-8eca-00ed22c02566",
     "set": "mid",

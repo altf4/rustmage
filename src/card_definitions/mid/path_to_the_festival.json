@@ -4,7 +4,7 @@
   "oracle_id": "e54d4ecf-ebcc-4374-98e7-c682f83c82a9",
   "facts_sha256": "ab0f8ff91676ce03ebc65239b53612a20f3703f2843386aee47fb056667b0c4c",
   "physical_metadata_sha256": "ad5371a72d438661eb960b2bc4433adc6a4a310dd41627dce442ab78c96d27f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PathToTheFestival.java",
   "java_sha256": "04b0ecf033fca1efafcf2bfa07c5b268b3f1c38f7044462e8eb9de02ce098f8a",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/library_spells.rs::path_fetches_tapped_and_insight_keeps_a_private_play_permission_on_the_opponents_card",
   "scryfall_reference": {
     "scryfall_id": "153f545d-bdbf-42c7-837a-a7076bbe5027",
     "set": "mid",

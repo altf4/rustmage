@@ -4,7 +4,7 @@
   "oracle_id": "5b0b6c8f-472a-4ee2-8368-3b17a2df498d",
   "facts_sha256": "1c3e3058f6beb9e4201d99fdb7bc1c017adfcbe4202a64ecd182b80fd7ee92c0",
   "physical_metadata_sha256": "9ec093c79e99bf4d4c2baaffdda1aec6b4c61441e8f272ce9ed3df0e9df4f0bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CorpseCobble.java",
   "java_sha256": "f49c3498ac7d2100c063e54687bce847890af245b8c9a2d5cd44992495b54322",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/token_rites.rs::galvanic_iteration_copies_the_power_paid_to_corpse_cobble",
   "scryfall_reference": {
     "scryfall_id": "dfe4f48d-179a-47d7-aed6-9751dd2f7d8c",
     "set": "mid",

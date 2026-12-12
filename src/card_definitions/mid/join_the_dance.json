@@ -4,7 +4,7 @@
   "oracle_id": "d8fc015c-7e6d-441d-bbeb-98ca74b21314",
   "facts_sha256": "73df126a80138155b06b5a2a79c036ac6f41192408ee8130c6aa4234b7d4f4b8",
   "physical_metadata_sha256": "e459bad0555a40c90ec791ebc12937e68e0134c3c1a8a12076ab182d23a963fc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JoinTheDance.java",
   "java_sha256": "80947695ce77eaa7085873e0af2d0b2a7e2a17fef9d828b4836ac1ac86137e5c",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/token_rites.rs::flashback_creates_the_printed_tokens_and_the_vampire_is_sacrificed_at_end_step",
   "scryfall_reference": {
     "scryfall_id": "56b30a99-601b-40b9-b012-30fa4be5fd3c",
     "set": "mid",

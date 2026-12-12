@@ -4,7 +4,7 @@
   "oracle_id": "bbef4d8e-5861-4d50-9589-14b46c71e9af",
   "facts_sha256": "98f11d00c69cd62b37955e4a4923aa3cd921fcc96be344fe3f83c076b8892978",
   "physical_metadata_sha256": "076c0456ba945e80ccb86ca27630b59902cf2783e0242d16c65c1bb2787e30d8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GhoulcallersHarvest.java",
   "java_sha256": "c036fb50a0b95a4e950df2126e45eef04015af56eb017447f81e08534269e256",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/token_rites.rs::flashback_creates_the_printed_tokens_and_the_vampire_is_sacrificed_at_end_step",
   "scryfall_reference": {
     "scryfall_id": "6a507ea6-d818-4443-b468-cf65c3e7031c",
     "set": "mid",

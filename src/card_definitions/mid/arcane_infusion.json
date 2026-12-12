@@ -4,7 +4,7 @@
   "oracle_id": "d5251d47-11de-41f7-9965-1f921e12d927",
   "facts_sha256": "24429636ddb0bda1521278724ad37afcf4f92b00e5ef8e0b0f4bebfbd5871d53",
   "physical_metadata_sha256": "7d9e0d7e43325521412fcc4f9759e11227ff51464de02076aa6a368a64ce6e40",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArcaneInfusion.java",
   "java_sha256": "8870e80ae2ba95aac892aba4bdcbc8227999a3d9c8dc065f2211d8ebc2c864aa",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/library_spells.rs::festival_window_and_infusion_offer_only_matching_cards_and_move_the_remainder",
   "scryfall_reference": {
     "scryfall_id": "9ab520b7-ad87-4c8e-a454-5c022e378564",
     "set": "mid",

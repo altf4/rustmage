@@ -4,7 +4,7 @@
   "oracle_id": "aee82122-d13e-4175-b499-9dde718e4da9",
   "facts_sha256": "fb7c8bfd74fde469c94ddbf0d2bd8ef582bf4a0277dbc70cdab8eb7463898321",
   "physical_metadata_sha256": "913b9b57ec90224759f9318877e6b663000d072293233a57ff3f8c4954b4ce73",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SiphonInsight.java",
   "java_sha256": "8ee65613d98e02d713cc30bf8681e6d1f7716e978c351903a7ba9b53f42a7eab",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/library_spells.rs::path_fetches_tapped_and_insight_keeps_a_private_play_permission_on_the_opponents_card",
   "scryfall_reference": {
     "scryfall_id": "d329e2d4-e483-4981-8a0b-6a9a717d50cd",
     "set": "mid",

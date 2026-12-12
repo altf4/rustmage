@@ -4,7 +4,7 @@
   "oracle_id": "d5b80d04-1650-4b5d-9f9b-091ecd17b6e8",
   "facts_sha256": "7a9fdea104eb715ca47b122ba103fa832a7723ab1b950d131af13389fdf2ab51",
   "physical_metadata_sha256": "c02d1fe8783ab6ae856cee109e75ce39cdda195530690f8c81d88fa96307de07",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TappingAtTheWindow.java",
   "java_sha256": "e927f4c1eaa919c02aec6abb3460f16f7daa876bdbe35d2a19621d1f2df0fb79",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/library_spells.rs::festival_window_and_infusion_offer_only_matching_cards_and_move_the_remainder",
   "scryfall_reference": {
     "scryfall_id": "ba75dc52-7ab2-43ec-afac-0a9bcf24cde9",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "d9d33dcd-3352-478e-afc4-40f2ff369c39",
   "facts_sha256": "3d14252eb065adfffd4e2a4c19b4273d82dbd63a55785bf8b949f11d1eb68f7b",
   "physical_metadata_sha256": "3de24eea8d22ee884b5ee1db6d316375534628fb483b7b132833a435b093da52",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiseOfTheAnts.java",
   "java_sha256": "520fbe133f2bf9e51ba28190030d38e921441c1c1f8ecfd1a080e543cdaaa5e2",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/token_rites.rs::flashback_creates_the_printed_tokens_and_the_vampire_is_sacrificed_at_end_step",
   "scryfall_reference": {
     "scryfall_id": "3143fadd-0162-4e0c-89fc-89dc3501d13c",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "f05d5632-0a82-45bf-b66e-22cf4080ed5e",
   "facts_sha256": "31529fbffe338ab98bfb0239980f3ca4143ea672a7cb4d2182525776c51fe243",
   "physical_metadata_sha256": "4935f8719ae3a6bcc4be501257c45fcd6b8f0ba35b2954f46b9a4f289185bfa1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadowbeastSighting.java",
   "java_sha256": "f75c8df8971903767819023fd5512c14c11a794fd14f3911630d622e62489e3e",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/token_rites.rs::flashback_creates_the_printed_tokens_and_the_vampire_is_sacrificed_at_end_step",
   "scryfall_reference": {
     "scryfall_id": "1b12e978-4deb-4ccc-8ae6-462bc4598c90",
     "set": "mid",

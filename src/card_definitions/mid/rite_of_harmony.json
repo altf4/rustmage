@@ -4,7 +4,7 @@
   "oracle_id": "af94fd87-ea37-49eb-b5e6-0b1846f23859",
   "facts_sha256": "617cdd524f3e6386c4338bec723afbd0ff9e94d8fdb2ded1a2e3f6ed14449f24",
   "physical_metadata_sha256": "79ee9dd3169d9016393d434368d677f0dcbb9de62534a4c1245054ee72aae550",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiteOfHarmony.java",
   "java_sha256": "e8a383510a18351309e18a723639b94ccceed357ccf2ab548b02b7595b999d1d",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/token_rites.rs::overlapping_harmony_triggers_draw_for_each_controlled_entry",
   "scryfall_reference": {
     "scryfall_id": "eb1a16f9-13d4-4188-8e1e-0f2394349c7a",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "5d03188b-fbc4-4e16-9fe6-db98dbdb7f68",
   "facts_sha256": "86f842df7c79a342a522fb97b3ab4c70b4bfe7595da26ef02a38c84f0678da98",
   "physical_metadata_sha256": "b22325fb3e636f9772042409e8c9c0a88240e0c94a9e7958c388c875c92da3ac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormTheFestival.java",
   "java_sha256": "dbf47319d429ba5aa2d6aac609215b367d8d939e3bfca54d2f0a8cf3ae64dedb",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/library_spells.rs::festival_window_and_infusion_offer_only_matching_cards_and_move_the_remainder",
   "scryfall_reference": {
     "scryfall_id": "b4f1f69c-122d-472a-b82d-fed7c253a4cd",
     "set": "mid",

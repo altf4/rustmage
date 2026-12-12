@@ -4,7 +4,7 @@
   "oracle_id": "99957aa7-b654-41b5-9b96-7bce47545d25",
   "facts_sha256": "94ae0ad21224d696b7ba183d927cd87ee1ec02239acc7b5f49638f78877ad6e0",
   "physical_metadata_sha256": "1fa88623788f8042b6236ddd6950ddb69b8119da971990d9bb8ed9cd806fe1d8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiteOfOblivion.java",
   "java_sha256": "6715f505fc3b9ceebaf1cbf5c3418370526338f149183d80199482a8734c80e2",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/token_rites.rs::return_to_nature_checks_its_mode_and_oblivion_exiles_for_a_nonland_sacrifice",
   "scryfall_reference": {
     "scryfall_id": "fe1f8d52-565e-4900-8357-fd29f2022dc1",
     "set": "mid",
