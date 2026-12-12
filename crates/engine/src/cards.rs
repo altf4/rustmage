@@ -2547,7 +2547,9 @@ impl EffectChoiceKind {
         match self {
             Self::BlightXCost => Self::BlightCost(0),
             Self::ExileFromHandWithPlaySurcharge(_) => Self::ExileFromHand,
-            Self::ExileFromHandLinked | Self::ExileFromHandLinkedFaceDownLook => Self::ExileFromHand,
+            Self::ExileFromHandLinked | Self::ExileFromHandLinkedFaceDownLook => {
+                Self::ExileFromHand
+            }
             Self::DiscardOneMatchingOr { .. } => Self::Discard,
             Self::BottomHandRememberCount => Self::BottomHand,
             Self::ExileSourceAndNamed { amount, .. } => Self::ExileGraveyardCards(amount),
@@ -3596,6 +3598,7 @@ pub enum Instruction {
     GrantExiledResultCastColor(ExileCastColor),
     /// Allow ordinary plays of the preceding exact exile results through cleanup.
     GrantExiledResultFlexiblePlay,
+    GrantExiledResultAnyColorPlayTo(PlayerSet),
     /// Allow casting the preceding exact exile results until the end of your next turn.
     GrantExiledResultCastUntilEndOfNextTurn,
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
@@ -10390,6 +10393,8 @@ pub enum TriggerCondition {
     },
     /// One occurrence per actual damage batch to the exact enchanted player.
     AttachedPlayerDamaged,
+    /// Each creature that deals combat damage to the attached player.
+    CreatureDealsCombatDamageToEnchantedPlayer,
     /// One combat damage batch to this observer's controller. EventPlayer is the attacker.
     CombatDamageToController,
     LifeLost {

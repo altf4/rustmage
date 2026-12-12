@@ -1966,6 +1966,9 @@ impl CastColorPaymentSource {
 pub struct CastInfo {
     /// Captured permission to spend mana of any type on this particular spell.
     pub spend_any_mana: bool,
+    /// The exact exiled card can spend any color, while explicit {C} still requires colorless.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spend_any_color: bool,
     /// The chosen alternative requires every mana unit to come from a Treasure.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_mana_only: bool,
@@ -7993,10 +7996,12 @@ impl Game {
                             }
                             // Object-specific mana permissions cannot share the
                             // printed-definition-only prefunding cache.
+                            let exile = self.exile_cast_modifiers(actor, card);
                             if self.spell_generic_tax(actor, card, self.effective_spell_card(card))
                                 != 0
                                 || self.foreign_stash(actor, card)
-                                || self.exile_cast_modifiers(actor, card).0
+                                || exile.any_type
+                                || exile.any_color
                                 || self.copy_recipe(self.object_ref(card)).is_some()
                                 || convoke::potential(self, obj.card, obj.zone == Zone::Exile)
                                 || improvise::potential(self, obj.card)

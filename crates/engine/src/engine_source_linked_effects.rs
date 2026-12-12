@@ -370,6 +370,7 @@ impl Game {
                     player: item.controller,
                     expiry: ExilePlayExpiry::WhileExiled,
                     spend_any_mana: false,
+                    spend_any_color: false,
                     cast_only: true,
                     exile_on_graveyard: false,
                     bottom_on_graveyard: false,

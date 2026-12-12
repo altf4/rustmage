@@ -306,6 +306,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::PlayerDamaged { .. }
                     | TriggerCondition::AttachedPlayerDamaged
+                    | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                     | TriggerCondition::CombatDamageToController
                     | TriggerCondition::CreatureDamaged { .. }
                     | TriggerCondition::PermanentDamaged { .. }
@@ -652,7 +653,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..)
+                            | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }

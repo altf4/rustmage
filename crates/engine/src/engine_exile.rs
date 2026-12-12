@@ -1,6 +1,14 @@
 //! Face-up exile and the paired one-shot returns of CR610.3.
 use super::*;
 use crate::SearchFilter;
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Default)]
+pub(super) struct ExileCastModifiers {
+    pub any_type: bool,
+    pub any_color: bool,
+    pub exile_on_graveyard: bool,
+}
+
 /// Independent paid play permission for one exact face-up exile incarnation.
 /// The deadline is inclusive through priority in that turn, and expires during
 /// cleanup alongside other until-end-of-turn effects (CR514.2).
@@ -14,6 +22,9 @@ pub struct ExilePlayPermission {
     pub source: Option<ObjectRef>,
     pub expiry: ExilePlayExpiry,
     pub spend_any_mana: bool,
+    /// The exact exiled card can spend any color, while explicit {C} still requires colorless.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spend_any_color: bool,
     /// A cast permission never authorizes a land play.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_only: bool,
@@ -260,9 +271,9 @@ impl Game {
             approval.2 = false;
         }
     }
-    pub(super) fn exile_cast_modifiers(&self, player: Player, card: CardId) -> (bool, bool) {
+    pub(super) fn exile_cast_modifiers(&self, player: Player, card: CardId) -> ExileCastModifiers {
         if self.state.objects[card as usize].zone != Zone::Exile {
-            return (false, false);
+            return ExileCastModifiers::default();
         }
         self.state
             .exile_permissions
@@ -273,11 +284,11 @@ impl Game {
                     && row.expiry.active(self.state.turn)
                     && self.exile_permission_guard(row)
             })
-            .fold((false, false), |flags, row| {
-                (
-                    flags.0 || row.spend_any_mana,
-                    flags.1 || row.exile_on_graveyard,
-                )
+            .fold(ExileCastModifiers::default(), |mut flags, row| {
+                flags.any_type |= row.spend_any_mana;
+                flags.any_color |= row.spend_any_color;
+                flags.exile_on_graveyard |= row.exile_on_graveyard;
+                flags
             })
     }
     pub(super) fn end_source_bound_exile_permissions(&mut self, source: ObjectRef) {
@@ -743,6 +754,7 @@ impl Game {
                 player,
                 expiry,
                 spend_any_mana: false,
+                spend_any_color: false,
                 cast_only: false,
                 exile_on_graveyard: false,
                 bottom_on_graveyard: false,
@@ -1635,6 +1647,7 @@ impl Game {
                 player,
                 expiry,
                 spend_any_mana: false,
+                spend_any_color: false,
                 cast_only,
                 exile_on_graveyard: false,
                 bottom_on_graveyard,
@@ -1821,6 +1834,7 @@ impl Game {
                     player: item.controller,
                     expiry: ExilePlayExpiry::WhileExiled,
                     spend_any_mana: false,
+                    spend_any_color: false,
                     cast_only: false,
                     exile_on_graveyard: false,
                     bottom_on_graveyard: false,
@@ -2055,6 +2069,7 @@ impl Game {
                 player,
                 expiry: ExilePlayExpiry::WhileExiled,
                 spend_any_mana: false,
+                spend_any_color: false,
                 cast_only: true,
                 exile_on_graveyard: false,
                 bottom_on_graveyard: false,

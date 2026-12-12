@@ -3788,8 +3788,9 @@ impl Game {
                 .push((id, approval, independent_free));
         }
         item.cast.as_mut().unwrap().stash_origin = stash_origin;
-        item.cast.as_mut().unwrap().spend_any_mana = modifiers.0;
-        item.cast.as_mut().unwrap().exile_on_graveyard = modifiers.1;
+        item.cast.as_mut().unwrap().spend_any_mana = modifiers.any_type;
+        item.cast.as_mut().unwrap().spend_any_color = modifiers.any_color;
+        item.cast.as_mut().unwrap().exile_on_graveyard = modifiers.exile_on_graveyard;
         if let Some(purpose) = purpose {
             self.pay_direct_cast(&mut item, payment, purpose);
         }
@@ -3880,9 +3881,10 @@ impl Game {
             attachment_trigger: None,
             cast: Some(CastInfo {
                 color_payment_source: None,
-                spend_any_mana: self.exile_cast_modifiers(actor, card).0
+                spend_any_color: self.exile_cast_modifiers(actor, card).any_color,
+                spend_any_mana: self.exile_cast_modifiers(actor, card).any_type
                     || self.resolution_offer_spends_any_mana(actor, card),
-                exile_on_graveyard: self.exile_cast_modifiers(actor, card).1,
+                exile_on_graveyard: self.exile_cast_modifiers(actor, card).exile_on_graveyard,
                 bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,

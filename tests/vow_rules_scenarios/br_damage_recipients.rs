@@ -117,7 +117,7 @@ fn only_the_creature_actually_dealt_damage_is_unable_to_block_after_redirection_
 
 #[test]
 fn simultaneous_creature_and_planeswalker_damage_each_produce_their_own_echo() {
-    let _rules = fixture_rules::activate(&[(Card::BearCub, &ECHO), (Card::Divination, &TWO)]);
+    let _rules = fixture_rules::activate(&[(Card::from_name("Bear Cub").unwrap(), &ECHO), (Card::Divination, &TWO)]);
     let p = Player::P0;
     let mut game = scenario(p);
     let source = put(&mut game, p, "Bear Cub", Zone::Battlefield);

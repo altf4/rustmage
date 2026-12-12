@@ -27,6 +27,18 @@ impl Game {
         self.draw_many(player, amount);
     }
 
+    pub(super) fn grant_exiled_result_any_color_play(&mut self, player: Player) {
+        let expiry = ExilePlayExpiry::Turn(self.state.turn);
+        let cards = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        for card in cards {
+            if let Some(permission) =
+                self.grant_exile_play_permission_with_expiry(player, card, None, expiry)
+            {
+                permission.spend_any_color = true;
+            }
+        }
+    }
+
     pub(super) fn grant_exiled_result_play(
         &mut self,
         player: Player,

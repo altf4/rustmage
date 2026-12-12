@@ -388,17 +388,17 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
 ) -> bool {
     match purpose {
         mana_lots::Purpose::Spell(source) => {
-            source.color_payment_source.is_some_and(|provider| {
-                let id = provider.object().card;
-                let object = world.object(id);
-                if object.zone != Zone::Battlefield
-                    || object.controller != player
-                    || world.reference(id) != provider.object()
-                {
-                    return false;
-                }
-                let ability_origin =
-                    match provider {
+            source.spend_any_color
+                || source.color_payment_source.is_some_and(|provider| {
+                    let id = provider.object().card;
+                    let object = world.object(id);
+                    if object.zone != Zone::Battlefield
+                        || object.controller != player
+                        || world.reference(id) != provider.object()
+                    {
+                        return false;
+                    }
+                    let ability_origin = match provider {
                         CastColorPaymentSource::Collection { ability_origin, .. } => ability_origin,
                         CastColorPaymentSource::ControlledAllowance { allowance, .. } => {
                             return world.game().state.linked_choices.as_ref().is_some_and(

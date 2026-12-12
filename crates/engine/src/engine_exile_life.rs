@@ -105,6 +105,7 @@ impl Game {
                         player,
                         expiry: ExilePlayExpiry::Turn(self.state.turn),
                         spend_any_mana: false,
+                        spend_any_color: false,
                         cast_only: false,
                         exile_on_graveyard: false,
                         bottom_on_graveyard: false,

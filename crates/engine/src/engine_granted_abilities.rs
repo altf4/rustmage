@@ -121,6 +121,7 @@ impl Game {
                             | TriggerCondition::CaseSolved(_)
                             | TriggerCondition::PlayerDamaged { .. }
                             | TriggerCondition::AttachedPlayerDamaged
+                            | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                             | TriggerCondition::CombatDamageToController
                             | TriggerCondition::CreatureDamaged { .. }
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }

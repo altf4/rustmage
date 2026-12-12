@@ -1445,6 +1445,7 @@ impl Game {
                     | TriggerCondition::CounterThresholdCrossed { .. }
                     | TriggerCondition::PlayerDamaged { .. }
                     | TriggerCondition::AttachedPlayerDamaged
+                    | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                     | TriggerCondition::CombatDamageToController
                     | TriggerCondition::CreatureDamaged { .. }
                     | TriggerCondition::PermanentDamaged { .. }
@@ -2432,18 +2433,34 @@ impl Game {
     ) -> bool {
         match filter {
             CastFilter::SubtypeNamedByTemporaryExile(subtype) => {
-                if !spell_traits.subtypes.has(card, subtype) { return false; }
-                let name = spell_traits.source.and_then(|id| self.copy_recipe(self.object_ref(id)))
-                    .and_then(|recipe| recipe.overrides?.name).unwrap_or_else(|| card.name());
-                let origin = source.temporary_copy.as_ref().map(|copy| copy.active_origin);
+                if !spell_traits.subtypes.has(card, subtype) {
+                    return false;
+                }
+                let name = spell_traits
+                    .source
+                    .and_then(|id| self.copy_recipe(self.object_ref(id)))
+                    .and_then(|recipe| recipe.overrides?.name)
+                    .unwrap_or_else(|| card.name());
+                let origin = source
+                    .temporary_copy
+                    .as_ref()
+                    .map(|copy| copy.active_origin);
                 self.state.exile_links.iter().any(|link| {
                     let object = &self.state.objects[link.exiled.card as usize];
-                    link.source == source.reference && link.ability_origin == origin
+                    link.source == source.reference
+                        && link.ability_origin == origin
                         && self.object_ref(link.exiled.card) == link.exiled
-                        && object.zone == Zone::Exile && object.is_card() && !self.exiled_face_down(link.exiled)
+                        && object.zone == Zone::Exile
+                        && object.is_card()
+                        && !self.exiled_face_down(link.exiled)
                         && outside_names::names(object.card).map_or_else(
                             || crate::card_names::same_name(name, object.card.name()),
-                            |names| names.iter().any(|other| crate::card_names::same_name(name, other)))
+                            |names| {
+                                names
+                                    .iter()
+                                    .any(|other| crate::card_names::same_name(name, other))
+                            },
+                        )
                 })
             }
             CastFilter::Convoke => spell_traits.convoke,
@@ -5877,7 +5894,9 @@ impl Game {
                 | Instruction::ExileControllerLibraryTopLinkedFaceDownLook(amount) => {
                     let viewers = match instruction {
                         Instruction::ExileControllerLibraryTopLinkedFaceDown(_) => Some(0),
-                        Instruction::ExileControllerLibraryTopLinkedFaceDownLook(_) => Some(1 << item.controller.index()),
+                        Instruction::ExileControllerLibraryTopLinkedFaceDownLook(_) => {
+                            Some(1 << item.controller.index())
+                        }
                         _ => None,
                     };
                     let ids = exile::top_library_cards(self, item.controller, u128::from(amount));
@@ -8960,6 +8979,11 @@ impl Game {
                 }
                 Instruction::GrantExiledResultCastColor(condition) => {
                     self.grant_remembered_exile_cast_color(item.controller, condition);
+                }
+                Instruction::GrantExiledResultAnyColorPlayTo(beneficiary) => {
+                    if let Some(player) = self.program_players(beneficiary, &item).next() {
+                        self.grant_exiled_result_any_color_play(player);
+                    }
                 }
                 Instruction::GrantExiledResultFlexiblePlay
                 | Instruction::GrantExiledResultFlexibleCast => {

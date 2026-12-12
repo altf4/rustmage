@@ -521,6 +521,8 @@ pub enum StaticAbilityFragment {
     },
     /// Any creature attacking an opponent player of this source controller.
     OpponentPlayerAttackerKeywords(Keywords),
+    /// Creatures attacking the player enchanted by this Aura.
+    EnchantedPlayerAttackerKeywords(Keywords),
     /// Grant keywords to controlled battlefield permanents matching a live kind mask.
     ControlledPermanentKeywords {
         kinds: u16,

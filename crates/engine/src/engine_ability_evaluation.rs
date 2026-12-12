@@ -596,11 +596,18 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::OpponentPlayerAttackerKeywords(keywords) => {
-            if world.kinds(id) & 1 == 0
-                || !matches!(world.attacking_defender(id), Some(CombatDefender::Player(player))
-                    if player != provider.controller)
-            {
+        StaticAbilityFragment::OpponentPlayerAttackerKeywords(keywords)
+        | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(keywords) => {
+            let Some(CombatDefender::Player(defender)) = world.attacking_defender(id) else {
+                return None;
+            };
+            let qualifies = match fragment {
+                StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_) => {
+                    provider.attached_to_player == Some(defender)
+                }
+                _ => defender != provider.controller,
+            };
+            if world.kinds(id) & 1 == 0 || !qualifies {
                 return None;
             }
             keywords
@@ -925,7 +932,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                             | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                            | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_)
+                            | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
                     ) || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
                             && world.celebrating(source.controller)))
@@ -1233,7 +1240,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                         | StaticAbilityFragment::ControlledTappedKeywords { .. }
                         | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-                        | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..)
+                        | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                         | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                         | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)
                         | StaticAbilityFragment::ControlledArtifactFood(_)
