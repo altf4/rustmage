@@ -1145,6 +1145,7 @@ define_actions! {
     ChooseAuraAttachment {
         object: ObjectRef,
     },
+    ChooseTransformCopy { object: ObjectRef },
     ChooseAuraPlayerAttachment { player: Player },
     Keep,
     BeginOnBattlefield { object: ObjectRef },
@@ -9281,6 +9282,7 @@ impl Game {
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
             Action::ChooseEntryBehold { object } => self.choose_entry_behold(object),
             Action::ChooseAuraAttachment { object } => self.choose_aura_attachment(object),
+            action @ Action::ChooseTransformCopy { .. } => self.finish_transform_choice(action),
             action @ Action::ChooseAuraPlayerAttachment { .. }
                 if matches!(self.state.pending, Pending::AsTransform { .. }) =>
             {

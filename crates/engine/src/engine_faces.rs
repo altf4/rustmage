@@ -36,6 +36,7 @@ pub(super) struct TransformChoice {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum TransformChoiceKind {
     AttachToPlayer,
+    CopyLinkedCreature(Card),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -529,6 +530,18 @@ impl Game {
                 crate::cards::AsTransformEffect::CreateEmblem(factory) => {
                     self.create_emblem(controller, factory);
                 }
+                crate::cards::AsTransformEffect::CopyLinkedCreatureWithFaceName { .. } => {
+                    let choice = TransformChoice {
+                        object,
+                        controller,
+                        origin: self.copy_ability_origin(object),
+                        kind: TransformChoiceKind::CopyLinkedCreature(definition),
+                    };
+                    if !self.transform_copy_candidates(choice).is_empty() {
+                        return Some(choice);
+                    }
+                    // No linked creature card exists, so the counter count is zero.
+                }
                 crate::cards::AsTransformEffect::AttachToPlayer => {
                     if [Player::P0, Player::P1].into_iter().any(|player| {
                         ability_world::player_aura_can_enchant(self, definition, controller, player)
@@ -592,6 +605,10 @@ impl Game {
             return false;
         };
         match c.kind {
+            TransformChoiceKind::CopyLinkedCreature(_) => self
+                .transform_copy_candidates(c)
+                .into_iter()
+                .any(|object| emit(Action::ChooseTransformCopy { object })),
             TransformChoiceKind::AttachToPlayer => {
                 [Player::P0, Player::P1].into_iter().any(|player| {
                     ability_world::player_aura_can_enchant(
@@ -610,6 +627,12 @@ impl Game {
         self.state.pending = batch.previous.take().expect("presented transform choice");
         match (c.kind, action) {
             (
+                TransformChoiceKind::CopyLinkedCreature(definition),
+                Action::ChooseTransformCopy { object },
+            ) => {
+                self.copy_linked_creature_as_transform(c, definition, object);
+            }
+            (
                 TransformChoiceKind::AttachToPlayer,
                 Action::ChooseAuraPlayerAttachment { player },
             ) => {
@@ -622,6 +645,58 @@ impl Game {
             }
             _ => unreachable!("validated transform choice"),
         }
+    }
+    fn transform_copy_candidates(&self, choice: TransformChoice) -> Vec<ObjectRef> {
+        self.linked_exile_for_cohort(choice.object, choice.origin, None)
+            .into_iter()
+            .filter(|&r| {
+                self.state.objects[r.card as usize].is_card()
+                    && !self.exiled_face_down(r)
+                    && self.current_kinds(r.card) & 1 != 0
+            })
+            .collect()
+    }
+
+    fn copy_linked_creature_as_transform(
+        &mut self,
+        choice: TransformChoice,
+        definition: Card,
+        selected: ObjectRef,
+    ) {
+        let Some(crate::cards::AsTransformEffect::CopyLinkedCreatureWithFaceName {
+            exceptions,
+            legendary,
+            counter,
+        }) = definition.as_transform_effect()
+        else {
+            unreachable!("captured as-transform copy ability");
+        };
+        // Capture both values before the new layer replaces the source's ability origin.
+        let candidates = self.transform_copy_candidates(choice);
+        let amount =
+            u64::try_from(candidates.len()).capacity("linked creature counter count exhausted");
+        if candidates.contains(&selected) {
+            let mut recipe = self.copiable_recipe(selected).with_exceptions(exceptions);
+            let overrides = recipe.overrides.get_or_insert(CopyOverrides::NONE);
+            overrides.name = Some(definition.name());
+            if legendary {
+                overrides.legendary = Some(true);
+            }
+            self.apply_temporary_copy(
+                choice.object,
+                recipe,
+                CopyDeadline::WhileSource {
+                    source: choice.object,
+                },
+            );
+        }
+        self.effect_counter_by(
+            choice.object.card,
+            counter,
+            amount,
+            choice.controller,
+            replacements::ResumeMode::Pending,
+        );
     }
     /// All choices belong to one transforming event. Publish the resulting
     /// battlefield to observers before the caller resumes its next instruction.

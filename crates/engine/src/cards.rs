@@ -305,6 +305,13 @@ pub enum AsTransformEffect {
     CreateEmblem(Card),
     ChooseOpponent,
     AttachToPlayer,
+    /// Copy one creature card linked to the resulting face, keep its printed
+    /// name as an exception, then place a counter per linked creature card.
+    CopyLinkedCreatureWithFaceName {
+        exceptions: CopyExceptions,
+        legendary: bool,
+        counter: CounterKind,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
