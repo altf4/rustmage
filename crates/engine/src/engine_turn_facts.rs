@@ -391,6 +391,7 @@ fn is_zero_kinds(value: &u16) -> bool {
 pub(super) struct AttackPowerEvent {
     pub previous_maximum: Option<i128>,
     pub total: i128,
+    pub greatest_attacker: Option<i128>,
 }
 
 /// Keep the immutable face and the uncommon effective subtype overrides.
@@ -637,13 +638,19 @@ impl Game {
         actor: Player,
         declared: &[AttackDeclaration],
     ) -> AttackPowerEvent {
-        let total = declared
+        let mut total = 0i128;
+        let mut greatest_attacker: Option<i128> = None;
+        for attack in declared
             .iter()
             .filter(|attack| self.is_creature(attack.card))
-            .try_fold(0i128, |total, attack| {
-                total.checked_add(self.stats(attack.card).power)
-            })
-            .capacity("declared attack power representation exhausted");
+        {
+            let power = self.stats(attack.card).power;
+            total = total
+                .checked_add(power)
+                .capacity("declared attack power representation exhausted");
+            greatest_attacker =
+                Some(greatest_attacker.map_or(power, |greatest| greatest.max(power)));
+        }
         let previous_maximum =
             self.state.players[actor.index()].greatest_declared_attack_power_this_turn;
         if !declared.is_empty() {
@@ -662,6 +669,7 @@ impl Game {
         AttackPowerEvent {
             previous_maximum,
             total,
+            greatest_attacker,
         }
     }
     pub(super) fn turn_facts_view(&self) -> Option<[TurnFactsView; 2]> {

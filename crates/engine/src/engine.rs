@@ -13053,12 +13053,13 @@ impl Game {
             .iter()
             .filter(|attack| self.state.objects[attack.card as usize].is_token())
             .count();
-        self.commit_attackers_with(actor, pre_tapped, |game, attack| {
+        self.commit_attackers_with(actor, pre_tapped, |game, attack, power_event| {
             game.attack_triggers_for_declaration(
                 &game.object_view(attack.card),
                 attack.defender,
                 declared_count,
                 declared_creature_tokens,
+                power_event.greatest_attacker,
                 first_attacks.contains(&attack.card),
             );
         });
@@ -13068,7 +13069,7 @@ impl Game {
         &mut self,
         actor: Player,
         pre_tapped: bool,
-        mut event: impl FnMut(&mut Self, &AttackDeclaration),
+        mut event: impl FnMut(&mut Self, &AttackDeclaration, turn_facts::AttackPowerEvent),
     ) {
         self.state.attack_declared = !self.state.selected_attackers.is_empty();
         self.state.players[actor.index()].attacked_this_turn |= self.state.attack_declared;
@@ -13093,7 +13094,7 @@ impl Game {
         let power_event = self.record_attack_turn_facts(actor, &declared);
         let first_attack_trigger = self.state.pending_triggers.len();
         for attack in &declared {
-            event(self, attack);
+            event(self, attack, power_event);
         }
         if self.state.attack_declared {
             self.declaration_triggers(actor, alone, &declared, power_event);

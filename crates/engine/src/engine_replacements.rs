@@ -413,6 +413,7 @@ fn current_player_counter(
     reason = "The completion is already boxed as a whole; keep one allocation for reflexive packets"
 )]
 enum CounterCompletion {
+    Training(ObjectRef),
     Reflexive(CounterTriggerCompletion),
     NextEndStep(CounterTriggerCompletion),
     ColorRecipients {
@@ -859,7 +860,8 @@ impl ReplacementState {
                             CounterCompletion::Reflexive(r) | CounterCompletion::NextEndStep(r) => {
                                 r.item.owned_bytes()
                             }
-                            CounterCompletion::ColorRecipients { .. }
+                            CounterCompletion::Training(_)
+                            | CounterCompletion::ColorRecipients { .. }
                             | CounterCompletion::MoveFromSource { .. } => 0,
                         }
                 })
@@ -2522,15 +2524,17 @@ impl Game {
             _ => {}
         }
         let completed = completion.as_ref().is_some_and(|c| {
-            let CounterCompletion::Reflexive(c) = c.as_ref() else {
-                return false;
+            let (object, kind) = match c.as_ref() {
+                CounterCompletion::Reflexive(context) => {
+                    (context.item.source.map(|s| s.object), context.kind)
+                }
+                CounterCompletion::Training(object) => (Some(*object), CounterKind::PlusOne),
+                _ => return false,
             };
             placements.iter().any(|p| {
                 p.entry_index.is_none()
-                    && c.item
-                        .source
-                        .is_some_and(|source| p.object == source.object)
-                    && p.amount.get(c.kind) > 0
+                    && Some(p.object) == object
+                    && p.amount.get(kind) > 0
                     && self.on_battlefield(p.object.card)
                     && self.object_ref(p.object.card) == p.object
             })
@@ -2683,10 +2687,20 @@ impl Game {
             }
         }
         if completed {
-            let CounterCompletion::Reflexive(completion) = *completion.unwrap() else {
-                unreachable!()
-            };
-            self.queue_reflexive(&completion.item, completion.ability, None);
+            match *completion.unwrap() {
+                CounterCompletion::Reflexive(context) => {
+                    self.queue_reflexive(&context.item, context.ability, None)
+                }
+                CounterCompletion::Training(object) => {
+                    let source = self.object_view(object.card);
+                    for (index, ability) in source.trigger_templates() {
+                        if ability.condition.event() == TriggerCondition::SelfTrains {
+                            self.queue_trigger(&source, index);
+                        }
+                    }
+                }
+                _ => unreachable!(),
+            }
         }
     }
     pub(super) fn place_color_counter_batch(
@@ -2860,12 +2874,38 @@ impl Game {
             used: Vec::new(),
         }));
     }
+    pub(super) fn train(&mut self, item: &SpellView) {
+        if let Some(source) = item.source {
+            self.place_source_counters_with_completion(
+                item,
+                CounterKind::PlusOne,
+                1,
+                CounterCompletion::Training(source.object),
+            );
+        }
+    }
+
     pub(super) fn put_source_counter_reflexive(
         &mut self,
         item: &SpellView,
         kind: CounterKind,
         amount: u64,
         ability: u16,
+    ) {
+        let completion = CounterCompletion::Reflexive(CounterTriggerCompletion {
+            item: item.clone(),
+            kind,
+            ability,
+        });
+        self.place_source_counters_with_completion(item, kind, amount, completion);
+    }
+
+    fn place_source_counters_with_completion(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+        amount: u64,
+        completion: CounterCompletion,
     ) {
         let Some(source) = item.source else {
             return;
@@ -2900,13 +2940,7 @@ impl Game {
             true,
             None,
             ResumeMode::Program,
-            Some(Box::new(CounterCompletion::Reflexive(
-                CounterTriggerCompletion {
-                    item: item.clone(),
-                    kind,
-                    ability,
-                },
-            ))),
+            Some(Box::new(completion)),
             Vec::new(),
         );
     }

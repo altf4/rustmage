@@ -4592,6 +4592,7 @@ pub enum Instruction {
         ability: u16,
     },
     /// Offer a tap of the exact untapped source; queue only after the actual tap.
+    Train,
     PutSourceCounterReflexive {
         kind: CounterKind,
         amount: u64,
@@ -10481,6 +10482,10 @@ pub enum TriggerCondition {
     /// Declaration-time condition; not a resolution-time intervening if.
     SelfAttacksAlone,
     SelfAttacksWithOthers,
+    /// At declaration, another declared attacker had strictly greater power.
+    SelfAttacksWithGreaterPower,
+    /// A training ability just put at least one +1/+1 counter on this exact permanent.
+    SelfTrains,
     /// This creature and at least one distinct creature token were declared as attackers.
     SelfAttacksWithCreatureToken,
     /// A completed declaration with exactly one controlled creature, whether this source attacked or not.
@@ -10907,6 +10912,14 @@ pub struct TriggeredAbility {
     pub condition: TriggerCondition,
     pub targets: TargetPlan,
     pub program: &'static [Instruction],
+}
+
+impl TriggeredAbility {
+    pub const TRAINING: Self = Self {
+        condition: TriggerCondition::SelfAttacksWithGreaterPower,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Train],
+    };
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

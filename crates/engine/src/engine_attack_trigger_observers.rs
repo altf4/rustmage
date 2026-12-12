@@ -97,6 +97,7 @@ impl Game {
             | TriggerCondition::SelfAttacksPlayerWithMostLife
             | TriggerCondition::SelfAttacksAlone
             | TriggerCondition::SelfAttacksWithOthers
+            | TriggerCondition::SelfAttacksWithGreaterPower
             | TriggerCondition::SelfAttacksWithCreatureToken
             | TriggerCondition::SelfAttacksWhileSaddled
             | TriggerCondition::SelfEntersOrAttacksWhileSaddled

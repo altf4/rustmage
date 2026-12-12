@@ -1505,6 +1505,7 @@ impl Game {
                     | TriggerCondition::SelfFirstAttack
                     | TriggerCondition::SelfAttacksAlone
                     | TriggerCondition::SelfAttacksWithOthers
+                    | TriggerCondition::SelfAttacksWithGreaterPower
                     | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
                     | TriggerCondition::ControlledSubtypeAttacksAlone(_)
@@ -4431,6 +4432,7 @@ impl Game {
         defender: Option<CombatDefender>,
         declared_count: usize,
         declared_creature_tokens: usize,
+        greatest_attacker: Option<i128>,
         first_attack: bool,
     ) {
         let borrowed_decayed = source
@@ -4492,6 +4494,9 @@ impl Game {
                 }
                 TriggerCondition::SelfAttacksAlone => declared_count == 1,
                 TriggerCondition::SelfAttacksWithOthers => declared_count > 1,
+                TriggerCondition::SelfAttacksWithGreaterPower => {
+                    greatest_attacker.is_some_and(|power| power > source.power)
+                }
                 TriggerCondition::SelfAttacksWithCreatureToken => {
                     declared_creature_tokens > usize::from(source.is_token())
                 }
@@ -6776,6 +6781,7 @@ impl Game {
                         )]);
                     }
                 }
+                Instruction::Train => self.train(&item),
                 Instruction::PutSourceCounterReflexive {
                     kind,
                     amount,
