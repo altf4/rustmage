@@ -85,6 +85,14 @@ impl Game {
         }
     }
 
+    pub(super) fn damaged_creature_turn_callbacks(&mut self, recipient: ObjectRef) {
+        let controller = self.state.objects[recipient.card as usize].controller;
+        self.queue_matching_turn_callbacks(Some(recipient), Some(controller), |row| {
+            row.event == TurnCallbackEvent::OpponentCreatureDealtDamage
+                && row.item.controller != controller
+        });
+    }
+
     pub(super) fn combat_turn_callback_events(&mut self, events: &[DamageEvent]) {
         let Some(rules) = &self.state.combat_rules else {
             return;
@@ -261,8 +269,11 @@ impl Game {
             item.id = self.next_stack_id();
             item.entering_object = object;
             item.event_player = event_player.or(item.event_player);
-            if event == TurnCallbackEvent::AnyCreatureBlocks
-                && let (Some(object), Some(controller)) = (object, event_player)
+            if matches!(
+                event,
+                TurnCallbackEvent::AnyCreatureBlocks
+                    | TurnCallbackEvent::OpponentCreatureDealtDamage
+            ) && let (Some(object), Some(controller)) = (object, event_player)
             {
                 item.set_event_object(EventObjectView {
                     object,

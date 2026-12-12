@@ -9081,9 +9081,15 @@ impl Game {
                                 && choice.qualifies_for_open_role(self, player, card)
                                 && (!choice.different_names
                                     || !choice.selected.iter().any(|&id| {
-                                        crate::card_names::same_name(
-                                            s.objects[id as usize].card.name(),
-                                            s.objects[card as usize].card.name(),
+                                        let prior = s.objects[id as usize].card;
+                                        let next = s.objects[card as usize].card;
+                                        !outside_names::different(prior, next).unwrap_or_else(
+                                            || {
+                                                !crate::card_names::same_name(
+                                                    prior.name(),
+                                                    next.name(),
+                                                )
+                                            },
                                         )
                                     }))
                                 && emit(Action::ChooseSearch { card })

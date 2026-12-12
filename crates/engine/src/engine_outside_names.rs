@@ -22,7 +22,7 @@ fn table() -> &'static HashMap<&'static str, Vec<&'static str>> {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn names(card: Card) -> Option<&'static [&'static str]> {
+pub(crate) fn names(card: Card) -> Option<&'static [&'static str]> {
     card.info()
         .oracle_id
         .and_then(|id| table().get(id).map(Vec::as_slice))

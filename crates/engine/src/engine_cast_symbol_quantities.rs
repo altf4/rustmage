@@ -37,6 +37,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         }
         Instruction::SelectLibraryTo(effect)
         | Instruction::SelectLibraryToHandRememberCount(effect)
+        | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
         | Instruction::SelectLibraryToExileRemember(effect)
         | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
         | Instruction::SelectLibraryThenMayTransform(effect)

@@ -1286,6 +1286,7 @@ impl Game {
                 let yours = source.controller == entered.controller;
                 let matched = match ability.condition.event() {
                     TriggerCondition::SelfDiesWithCounters
+                    | TriggerCondition::SelfDiesWithCounterAtLeast { .. }
                     | TriggerCondition::InZone { .. }
                     | TriggerCondition::ManaSpentAboveSourcePower(_)
                     | TriggerCondition::ManaSpentBelowValue(_)
@@ -1975,6 +1976,7 @@ impl Game {
                     instruction,
                     Instruction::MayPayLifeExileDeathAndCopy { .. }
                         | Instruction::CopyCreatureFromDeathEvent(_)
+                        | Instruction::ScheduleDeathCopyWithCountersAtNextEnd { .. }
                 )
             });
         if death
@@ -1998,6 +2000,19 @@ impl Game {
             let companion = event.objects_after().find(|&object| object != event.after);
             let facts = if copies_death {
                 EventObjectFacts::DeathCopy(Box::new(event_objects::DeathCopyFacts {
+                    entry_counters: ability.program.iter().find_map(
+                        |instruction| match instruction {
+                            Instruction::ScheduleDeathCopyWithCountersAtNextEnd {
+                                kind,
+                                divisor,
+                                ..
+                            } => Some((
+                                *kind,
+                                event.before.counters.get(*kind) / u64::from(divisor.get()),
+                            )),
+                            _ => None,
+                        },
+                    ),
                     recipe: event
                         .before
                         .copy_recipe
@@ -2123,6 +2138,12 @@ impl Game {
         let condition = definition.triggers()[index].condition;
         if condition.event() == TriggerCondition::SelfAttacksIfEquipped
             && self.source_equipment_count(source.reference).unwrap_or(0) == 0
+        {
+            return false;
+        }
+        if let TriggerCondition::SelfDiesWithCounterAtLeast { kind, minimum } =
+            condition.without_incarnation_limit()
+            && source.counters.get(kind) < minimum
         {
             return false;
         }
@@ -6242,8 +6263,12 @@ impl Game {
                     ability,
                     once,
                 } => {
-                    let expiry = (event == TurnCallbackEvent::AnyCreatureBlocks)
-                        .then_some(TurnCallbackExpiry::EndOfTurn(self.state.turn));
+                    let expiry = matches!(
+                        event,
+                        TurnCallbackEvent::AnyCreatureBlocks
+                            | TurnCallbackEvent::OpponentCreatureDealtDamage
+                    )
+                    .then_some(TurnCallbackExpiry::EndOfTurn(self.state.turn));
                     self.schedule_turn_callback(&item, event, ability, once, expiry);
                 }
                 Instruction::ScheduleCastTriggerUntilEndOfNextTurn { ability } => {
@@ -8360,6 +8385,29 @@ impl Game {
                 Instruction::ReturnEventCardToBattlefieldTappedUnderControl
                 | Instruction::ReturnEventCardToBattlefieldUnderControl => {
                     self.return_event_card_under_control(&item)
+                }
+                Instruction::ScheduleDeathCopyWithCountersAtNextEnd { ability, .. } => {
+                    if let Some(death) = &item.event_object
+                        && matches!(death.facts, EventObjectFacts::DeathCopy(_))
+                    {
+                        self.schedule_delayed_step(
+                            &item,
+                            TriggerStep::End,
+                            CastRelation::Any,
+                            ability,
+                            [],
+                            None,
+                        );
+                        self.state
+                            .linked_choices
+                            .as_mut()
+                            .unwrap()
+                            .delayed_steps
+                            .last_mut()
+                            .unwrap()
+                            .item
+                            .set_event_object((**death).clone());
+                    }
                 }
                 Instruction::ScheduleNextEndStepWithDeathCards { ability } => {
                     let objects = item
@@ -13101,8 +13149,26 @@ impl Game {
                     return;
                 }
                 Instruction::SearchCreatureManaValue { .. }
+                | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
                 | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue => {
+                    let defer_shuffle = matches!(
+                        instruction,
+                        Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
+                    );
                     let (filter, destination, reveal) = match instruction {
+                        Instruction::SearchCreatureExactManaValueWithoutShuffle(amount) => {
+                            let value =
+                                u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX);
+                            (
+                                crate::SearchFilter::KindsManaValue {
+                                    kinds: 1,
+                                    minimum: value,
+                                    maximum: value,
+                                },
+                                crate::SearchDestination::Hand,
+                                true,
+                            )
+                        }
                         Instruction::SearchCreatureManaValue {
                             maximum,
                             destination,
@@ -13134,7 +13200,7 @@ impl Game {
                     };
                     self.state.resolving.as_mut().unwrap().search =
                         Some(Box::new(search::SearchChoice {
-                            defer_shuffle: false,
+                            defer_shuffle,
                             spec: SearchSpec {
                                 filter,
                                 maximum: 1,
@@ -13582,6 +13648,16 @@ impl Game {
                     if !found
                         .zip(item.sacrificed_mana_value.as_deref())
                         .is_some_and(|(found, sacrificed)| found < *sacrificed)
+                    {
+                        resolution.pc += skip;
+                    }
+                }
+                Instruction::IfSearchedCardLegendary { skip } => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    if !resolution
+                        .search_result
+                        .as_ref()
+                        .is_some_and(|frame| frame.found_legendary)
                     {
                         resolution.pc += skip;
                     }
@@ -14193,6 +14269,15 @@ impl Game {
                         &item,
                         effect,
                         library_selection::LibrarySelectionCompletion::SacrificeEnteredAtNextOwnEndStep,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, life } => {
+                    if self.start_library_selection_completion(
+                        &item,
+                        effect,
+                        library_selection::LibrarySelectionCompletion::GainLifeForLegendary(life),
                     ) {
                         return;
                     }

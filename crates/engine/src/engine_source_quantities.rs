@@ -112,6 +112,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::AttachPriorSourceEquipment { .. } => result.attached_equipment = true,
             Instruction::SelectLibraryTo(effect)
             | Instruction::SelectLibraryToHandRememberCount(effect)
+            | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
             | Instruction::SelectLibraryToExileRemember(effect)
             | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
@@ -134,6 +135,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DiscardScaled(_, value)
             | Instruction::AddCastEntryCounters { amount: value, .. }
+            | Instruction::SearchCreatureExactManaValueWithoutShuffle(value)
             | Instruction::SearchScaled { maximum: value, .. }
             | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
             | Instruction::SetCreatureForm { base: value, .. }
@@ -626,6 +628,7 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
         Instruction::SelectLibrary(spec) => filter(spec.filter),
         Instruction::SelectLibraryTo(effect)
         | Instruction::SelectLibraryToHandRememberCount(effect)
+        | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
         | Instruction::SelectLibraryToExileRemember(effect)
         | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
         | Instruction::SelectLibraryThenMayTransform(effect)

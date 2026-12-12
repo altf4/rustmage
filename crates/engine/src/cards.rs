@@ -1796,6 +1796,7 @@ pub enum SearchFilter {
     AnyOf(&'static [SearchFilter]),
     AllOf(&'static [SearchFilter]),
     Name(&'static str),
+    NotNamed(&'static str),
     KindsWithName {
         kinds: u16,
         name: &'static str,
@@ -1844,6 +1845,14 @@ impl SearchFilter {
                 .iter()
                 .all(|filter| filter.matches_with_kinds(card, kinds)),
             Self::Name(name) => crate::card_names::same_name(card.name(), name),
+            Self::NotNamed(name) => crate::engine::outside_names::names(card).map_or_else(
+                || !crate::card_names::same_name(card.name(), name),
+                |names| {
+                    !names
+                        .iter()
+                        .any(|other| crate::card_names::same_name(other, name))
+                },
+            ),
             Self::KindsWithName {
                 kinds: allowed,
                 name,
@@ -3285,6 +3294,7 @@ pub enum TurnCallbackEvent {
     AnyCreatureDeath,
     ControlledCreatureDeath,
     ControlledNontokenCreatureDeath,
+    OpponentCreatureDealtDamage,
     ControlledCreatureCombatDamagePlayerOrPlaneswalker,
     NamedCreatureCombatDamagePlayer(crate::CardName),
     ControlledCreatureCombatDamagePlayer(crate::engine::Player),
@@ -4940,6 +4950,12 @@ pub enum Instruction {
     ExileTargetRememberSpiritCopy,
     /// Create a copy of the creature's frozen pre-departure recipe, with these exceptions.
     CopyCreatureFromDeathEvent(&'static CopyExceptions),
+    /// Schedule the dying permanent's copy with a fraction of its pre-death counters on entry.
+    ScheduleDeathCopyWithCountersAtNextEnd {
+        ability: u16,
+        kind: CounterKind,
+        divisor: std::num::NonZeroU16,
+    },
     /// Optionally pay both life and exile of the exact death arrival, then copy its battlefield recipe.
     MayPayLifeExileDeathAndCopy {
         life: u16,
@@ -6604,6 +6620,8 @@ pub enum Instruction {
     /// with mana value at most the cost's frozen X.
     SearchLibraryAndOrGraveyardToBattlefieldUpToX(SearchFilter),
     SearchUniquelyNamedAuraForSourceAtMostEventManaValue,
+    /// Reveal one creature with exactly this mana value into hand, deferring shuffle to ShuffleAfterSearches.
+    SearchCreatureExactManaValueWithoutShuffle(AmountValue),
     SearchCreatureManaValue {
         maximum: AmountValue,
         destination: SearchDestination,
@@ -6651,6 +6669,10 @@ pub enum Instruction {
     PutExiledSearchResultInHand,
     /// Compare the selected library card with the permanent sacrificed to cast this spell.
     IfSearchedCardCheaperThanSacrificed {
+        skip: usize,
+    },
+    /// Test the revealed library card's legendary supertype even if its hand move was replaced.
+    IfSearchedCardLegendary {
         skip: usize,
     },
     IfSearchPutInHand {
@@ -6797,6 +6819,10 @@ pub enum Instruction {
     },
     /// Select cards for the hand and remember the actual number that moved there.
     SelectLibraryToHandRememberCount(LibrarySelectionEffect),
+    SelectLibraryToHandGainLifeIfLegendary {
+        effect: LibrarySelectionEffect,
+        life: u16,
+    },
     /// Select cards to enter and remember how many actual entrants have any of these kinds.
     SelectLibraryToRememberEntryCount {
         effect: LibrarySelectionEffect,
@@ -9354,11 +9380,12 @@ pub enum CounterKind {
     Ember,
     Enlightened,
     Void,
+    Harmony,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 80] = [
+    pub const ALL: [Self; 81] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -9439,6 +9466,7 @@ impl CounterKind {
         Self::Ember,
         Self::Enlightened,
         Self::Void,
+        Self::Harmony,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -9522,6 +9550,7 @@ impl CounterKind {
                 | Self::Ember
                 | Self::Enlightened
                 | Self::Void
+                | Self::Harmony
         )
     }
 }
@@ -11080,6 +11109,11 @@ pub enum TriggerCondition {
     EvidenceCollected,
     /// Historical departure condition; queued only if the frozen source had counters.
     SelfDiesWithCounters,
+    /// Historical threshold on this permanent immediately before its death.
+    SelfDiesWithCounterAtLeast {
+        kind: CounterKind,
+        minimum: u64,
+    },
     SelfDies,
     SelfNontokenDies,
     /// Frozen source was a creature immediately before its actual death.
@@ -11529,7 +11563,7 @@ impl TriggerCondition {
     }
     pub(crate) fn event(self) -> Self {
         match self {
-            Self::SelfDiesWithCounters => Self::SelfDies,
+            Self::SelfDiesWithCounters | Self::SelfDiesWithCounterAtLeast { .. } => Self::SelfDies,
             Self::SpellCastMatchingSourceCounters { relation, .. } => Self::SpellCast {
                 relation,
                 filter: CastFilter::Any,

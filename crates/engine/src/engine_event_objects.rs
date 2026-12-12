@@ -121,6 +121,8 @@ pub enum EventObjectFacts {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct DeathCopyFacts {
     pub recipe: CopyRecipe,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_counters: Option<(CounterKind, u64)>,
     pub companion: Option<ObjectRef>,
 }
 

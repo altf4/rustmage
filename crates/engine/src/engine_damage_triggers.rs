@@ -609,7 +609,12 @@ impl Game {
                         )
                     })
                 });
-        if !has_printed_observers && !has_temporary_observers {
+        let has_turn_callbacks = self.state.combat_rules.as_ref().is_some_and(|rules| {
+            rules.turn_callbacks.iter().any(|row| {
+                row.event == crate::cards::TurnCallbackEvent::OpponentCreatureDealtDamage
+            })
+        });
+        if !has_printed_observers && !has_temporary_observers && !has_turn_callbacks {
             return;
         }
         let mut hits = std::collections::BTreeMap::new();
@@ -627,6 +632,13 @@ impl Game {
         }
         if hits.is_empty() {
             return;
+        }
+        if has_turn_callbacks {
+            for &recipient in hits.keys() {
+                if self.is_creature(recipient.card) {
+                    self.damaged_creature_turn_callbacks(recipient);
+                }
+            }
         }
         let sources = self.indexed_trigger_sources(&self.state.damage_sources);
         for (source, grant) in sources {
