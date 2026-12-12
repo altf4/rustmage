@@ -17763,6 +17763,9 @@ impl Game {
                         false,
                     );
                 }
+                Instruction::ReturnLinkedCreatureCardsWithKeywords(keywords) => {
+                    self.return_linked_creature_cards_with_keywords(&item, keywords);
+                }
                 Instruction::ReturnExiledTargetTappedWithCounters(amounts) => {
                     self.return_targets_with_counter_events(
                         &item,

@@ -7319,6 +7319,7 @@ pub enum Instruction {
     /// Return legal graveyard targets under your control with additional creature types on entry.
     ReturnGraveyardTargetsWithCreatureTypes(&'static [&'static str]),
     /// Return exact exile targets tapped under the ability controller.
+    ReturnLinkedCreatureCardsWithKeywords(Keywords),
     ReturnExiledTargetTappedWithCounters(&'static [(CounterKind, u64)]),
     /// Return first, freeze entry observers, then counter only successful exact results.
     ReturnToBattlefieldThenCounters(&'static [(CounterKind, u64)]),
@@ -11799,6 +11800,8 @@ pub enum ZoneReplacementRule {
         ability: u16,
     },
     ExileOpposingCreatureDeathPlain,
+    /// Track creatures actually exiled by this replacement and its exact source.
+    ExileOpposingCreatureDeathLinked,
     /// Exile a dying creature damaged this turn by a source this permanent’s controller controlled.
     ExileCreatureDamagedByController,
     /// Exile opposing nontoken creatures that would die, with a linked life gain.

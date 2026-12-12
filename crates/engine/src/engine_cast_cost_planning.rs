@@ -998,6 +998,7 @@ impl FundingState<'_> {
                             ),
                             Some(
                                 ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
+                                | ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                                 | ZoneReplacementRule::ExileOpposingCreatureDeathPlain,
                             ) => {
                                 o.zone == Zone::Battlefield

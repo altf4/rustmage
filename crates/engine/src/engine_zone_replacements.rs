@@ -906,6 +906,7 @@ impl Game {
                     reflexive_exiles.push((ability, self.object_view(id)));
                     continue;
                 }
+                ZoneReplacementRule::ExileOpposingCreatureDeathLinked if opposing_creature => None,
                 ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { life }
                     if opposing_creature && !before.is_token() =>
                 {
