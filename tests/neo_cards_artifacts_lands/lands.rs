@@ -82,7 +82,7 @@ fn boseiju_targets_only_an_opponents_qualifying_permanent_and_searches_basic_lan
     let own = put(&mut g, p, "Short Bow", Zone::Battlefield);
     let basic = put(&mut g, p.other(), "Forest", Zone::Battlefield);
     let victim = put(&mut g, p.other(), "Uncharted Haven", Zone::Battlefield);
-    let good = put(&mut g, p.other(), "Hallowed Fountain", Zone::Library);
+    let good = put(&mut g, p.other(), "Sunlit Marsh", Zone::Library);
     let plain = put(&mut g, p.other(), "Mech Hangar", Zone::Library);
     act(&mut g, activation(source, 1));
     for id in [basic, own] {
@@ -95,6 +95,14 @@ fn boseiju_targets_only_an_opponents_qualifying_permanent_and_searches_basic_lan
     }
     choose_card(&mut g, victim);
     finish_payment(&mut g);
+    let mut protected = g.clone();
+    protected.add_counter(victim, CounterKind::Shield, 1);
+    pair(&mut protected);
+    assert!(protected.on_battlefield(victim));
+    assert_eq!(protected.counter_count(victim, CounterKind::Shield), 0);
+    assert_eq!(protected.actor(), Some(p.other()));
+    act(&mut protected, Action::ChooseOptional { accept: false });
+    assert_eq!(protected.object_view(good).zone, Zone::Library);
     pair(&mut g);
     assert_eq!(g.object_view(victim).zone, Zone::Graveyard);
     assert_eq!(g.actor(), Some(p.other()));
@@ -102,16 +110,9 @@ fn boseiju_targets_only_an_opponents_qualifying_permanent_and_searches_basic_lan
     reject(&mut g, Action::ChooseSearch { card: plain });
     act(&mut g, Action::ChooseSearch { card: good });
     act(&mut g, Action::FinishSearch);
-    if g.legal_actions()
-        .contains(&Action::ChooseOptional { accept: false })
-    {
-        act(&mut g, Action::ChooseOptional { accept: false });
-    }
-    if !g.on_battlefield(good) {
-        choose(&mut g, |a| !matches!(a, Action::Pass));
-    }
     settle(&mut g);
     assert!(g.on_battlefield(good));
+    assert!(g.object_view(good).tapped);
 }
 
 #[test]
