@@ -605,6 +605,7 @@ impl FundingState<'_> {
                                 | CostReduction(..)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
+                                | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)

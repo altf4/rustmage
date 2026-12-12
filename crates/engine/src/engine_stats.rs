@@ -471,6 +471,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)

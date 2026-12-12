@@ -9,5 +9,6 @@ mod named_counters;
 #[path = "../support/mod.rs"]
 mod support;
 mod training;
+mod wu_costs;
 mod wu_disturb;
 mod wu_selections;

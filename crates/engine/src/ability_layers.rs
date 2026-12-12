@@ -293,6 +293,8 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Increase the cost of every noncreature spell independently of its controller.
+    NoncreatureSpellTax(u32),
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
     /// Optional payment of 2 life to subtract one strictly colored mana.

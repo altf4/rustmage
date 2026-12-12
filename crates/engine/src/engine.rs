@@ -16433,7 +16433,7 @@ pub mod tap_history;
 #[doc(hidden)]
 #[path = "engine_hand_size.rs"]
 pub mod hand_size;
-pub use hand_size::{HandSizeSourceView, HandSizeTimelineView, LinkedHandSizeView};
+pub use hand_size::{HandSizeReductionView, HandSizeSourceView, HandSizeTimelineView, LinkedHandSizeView};
 
 #[doc(hidden)]
 #[path = "engine_cast_symbol_quantities.rs"]

@@ -13153,6 +13153,9 @@ impl Game {
                         self.finish_zone_events(&events, &[]);
                     }
                 }
+                Instruction::ReduceMaximumHandSize(amount) => {
+                    self.reduce_maximum_hand_size(item.controller, amount);
+                }
                 Instruction::NoMaximumHandSize => {
                     self.grant_no_maximum_hand_size(item.controller);
                 }
@@ -13554,6 +13557,12 @@ impl Game {
                                 post_entry_counters_from_source: None,
                             },
                         )),
+                    );
+                }
+                Instruction::CreateTokenSizedFromSacrificedToughness { token } => {
+                    let size = item.sacrificed_toughness.as_deref().copied().unwrap_or(0);
+                    self.create_token_with_sampled_base(
+                        item.controller, token, copies::SampledTokenSize::signed(size),
                     );
                 }
                 Instruction::CreateSizedTokenFromDeathBatchPower { token } => {

@@ -4578,6 +4578,8 @@ pub enum Instruction {
         toughness: i16,
         cleanup: crate::engine::temporary_tokens::TokenCleanup,
     },
+    /// Preserve the signed toughness frozen by the sacrifice payment.
+    CreateTokenSizedFromSacrificedToughness { token: Card },
     /// Set a token's copiable base power and toughness to the signed total
     /// power of the creatures captured by the triggering death batch.
     CreateSizedTokenFromDeathBatchPower {
@@ -6418,6 +6420,8 @@ pub enum Instruction {
         ability: u16,
     },
     NoMaximumHandSize,
+    /// A timestamped reduction with no duration limit (CR 613.11).
+    ReduceMaximumHandSize(u16),
     /// A spell grant expires as its controller's next turn begins.
     NoMaximumHandSizeUntilNextTurn,
     /// Apply while the resolving controller continuously controls this exact source.
@@ -7620,6 +7624,7 @@ impl Instruction {
         predicate: impl Fn(AmountValue) -> bool + Copy,
     ) -> bool {
         match self {
+            Self::CreateTokenSizedFromSacrificedToughness { .. } => true,
             Self::CreateTokensEnteringWithCounters { counters, .. } => counters.any_leaf(predicate),
             Self::Modal(modes)
             | Self::ModalOnce(modes)

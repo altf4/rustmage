@@ -40,7 +40,7 @@ impl Game {
     pub(super) fn spell_generic_tax(&self, actor: Player, card: CardId, definition: Card) -> u64 {
         use crate::cards::StaticAbilityFragment::{
             ChosenCardTypeSpellTax, OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax,
-            OpponentNoncreatureSpellTax,
+            NoncreatureSpellTax, OpponentNoncreatureSpellTax,
         };
 
         let object = self.object_ref(card);
@@ -81,6 +81,7 @@ impl Game {
                     .fragments
                     .iter()
                     .filter_map(|fragment| match *fragment {
+                        NoncreatureSpellTax(amount) if kinds & 1 == 0 => Some(amount),
                         OpponentNoncreatureSpellTax(amount)
                             if kinds & 1 == 0 && object.controller != actor =>
                         {
