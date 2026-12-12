@@ -72,6 +72,10 @@ fn katilda_grants_humans_their_own_colors_and_rootcoil_distinguishes_graveyard_a
     let human = put(&mut g, p, "Timberland Guide", Zone::Battlefield);
     let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
     let green = [0, 0, 0, 0, 1, 0];
+    let werewolf = put(&mut g, p.other(), "Hound Tamer", Zone::Battlefield);
+    assert!(!g.can_block_pair(werewolf, katilda));
+    let opposing_bear = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    assert!(g.can_block_pair(opposing_bear, katilda));
     let grantor = g.object_ref(katilda);
     act(
         &mut g,

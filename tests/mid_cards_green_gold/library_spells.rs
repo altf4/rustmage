@@ -124,10 +124,39 @@ fn path_fetches_tapped_and_insight_keeps_a_private_play_permission_on_the_oppone
     );
     resolve_one(&mut g);
     assert!(g.observe(p.other()).library_selection.is_none());
-    act(&mut g, Action::SelectLibrary { card: land });
+    let decision = g.snapshot();
+    let select_land = Action::SelectLibrary { card: land };
+    let index = g
+        .legal_actions()
+        .iter()
+        .position(|a| a == &select_land)
+        .unwrap();
+    let mut indexed = g.clone();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    act(&mut g, select_land);
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    indexed.restore(&decision).unwrap();
+    act(&mut indexed, Action::SelectLibrary { card: rival });
+    if_legal(&mut indexed, Action::FinishLibrarySelection);
+    finish(&mut indexed);
+    assert_eq!(indexed.object_view(rival).zone, Zone::Exile);
     if_legal(&mut g, Action::FinishLibrarySelection);
     finish(&mut g);
     assert_eq!(g.object_view(land).zone, Zone::Exile);
+    assert!(
+        !g.observe(p.other())
+            .objects
+            .iter()
+            .any(|obj| obj.id == land)
+    );
+    assert!(
+        g.observe(p)
+            .exile_permissions
+            .iter()
+            .any(|permission| permission.object == g.object_ref(land)
+                && permission.spend_any_mana
+                && permission.expiry == ExilePlayExpiry::WhileExiled)
+    );
     assert!(
         g.state.players[p.other().index()]
             .library
