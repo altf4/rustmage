@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "9797dc8d074bdc32d5245ea358ba1c0da951ecc4a3c9588c8d9d8c8fef921a94",
+  "catalogue_version": "310c1d39e520106e53fcbf440684e6c340ba7cffe62c7d2c348be4233ba79e5a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6866,
+  "implemented_total": 7017,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -54802,16 +54802,16 @@
     {
       "name": "Befriending the Moths // Imperial Moth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/befriending_the_moths_imperial_moth.rs",
       "set": "neo"
     },
     {
       "name": "Blade-Blizzard Kitsune",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/blade_blizzard_kitsune.rs",
       "set": "neo"
     },
@@ -54842,32 +54842,32 @@
     {
       "name": "Dragonfly Suit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/dragonfly_suit.rs",
       "set": "neo"
     },
     {
       "name": "Eiganjo Exemplar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/eiganjo_exemplar.rs",
       "set": "neo"
     },
     {
       "name": "Era of Enlightenment // Hand of Enlightenment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/era_of_enlightenment_hand_of_enlightenment.rs",
       "set": "neo"
     },
     {
       "name": "The Fall of Lord Konda // Fragment of Konda",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_fall_of_lord_konda_fragment_of_konda.rs",
       "set": "neo"
     },
@@ -54890,40 +54890,40 @@
     {
       "name": "Golden-Tail Disciple",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/golden_tail_disciple.rs",
       "set": "neo"
     },
     {
       "name": "Hotshot Mechanic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/hotshot_mechanic.rs",
       "set": "neo"
     },
     {
       "name": "Imperial Oath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/imperial_oath.rs",
       "set": "neo"
     },
     {
       "name": "Imperial Recovery Unit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/imperial_recovery_unit.rs",
       "set": "neo"
     },
     {
       "name": "Imperial Subduer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/imperial_subduer.rs",
       "set": "neo"
     },
@@ -54954,8 +54954,8 @@
     {
       "name": "Kyodai, Soul of Kamigawa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kyodai_soul_of_kamigawa.rs",
       "set": "neo"
     },
@@ -54986,8 +54986,8 @@
     {
       "name": "Lucky Offering",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/lucky_offering.rs",
       "set": "neo"
     },
@@ -55002,16 +55002,16 @@
     {
       "name": "Michiko's Reign of Truth // Portrait of Michiko",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/michiko_s_reign_of_truth_portrait_of_michiko.rs",
       "set": "neo"
     },
     {
       "name": "Mothrider Patrol",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mothrider_patrol.rs",
       "set": "neo"
     },
@@ -55042,48 +55042,48 @@
     {
       "name": "The Restoration of Eiganjo // Architect of Restoration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_restoration_of_eiganjo_architect_of_restoration.rs",
       "set": "neo"
     },
     {
       "name": "Selfless Samurai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/selfless_samurai.rs",
       "set": "neo"
     },
     {
       "name": "Seven-Tail Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/seven_tail_mentor.rs",
       "set": "neo"
     },
     {
       "name": "Sky-Blessed Samurai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/sky_blessed_samurai.rs",
       "set": "neo"
     },
     {
       "name": "Spirited Companion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/spirited_companion.rs",
       "set": "neo"
     },
     {
       "name": "Sunblade Samurai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/sunblade_samurai.rs",
       "set": "neo"
     },
@@ -55098,8 +55098,8 @@
     {
       "name": "Wanderer's Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/wanderer_s_intervention.rs",
       "set": "neo"
     },
@@ -55154,16 +55154,16 @@
     {
       "name": "Behold the Unspeakable // Vision of the Unspeakable",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/behold_the_unspeakable_vision_of_the_unspeakable.rs",
       "set": "neo"
     },
     {
       "name": "Covert Technician",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/covert_technician.rs",
       "set": "neo"
     },
@@ -55202,8 +55202,8 @@
     {
       "name": "Futurist Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/futurist_sentinel.rs",
       "set": "neo"
     },
@@ -55226,16 +55226,16 @@
     {
       "name": "Inventive Iteration // Living Breakthrough",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/inventive_iteration_living_breakthrough.rs",
       "set": "neo"
     },
     {
       "name": "Invoke the Winds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/invoke_the_winds.rs",
       "set": "neo"
     },
@@ -55274,48 +55274,48 @@
     {
       "name": "Mirrorshell Crab",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mirrorshell_crab.rs",
       "set": "neo"
     },
     {
       "name": "Mnemonic Sphere",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mnemonic_sphere.rs",
       "set": "neo"
     },
     {
       "name": "Mobilizer Mech",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mobilizer_mech.rs",
       "set": "neo"
     },
     {
       "name": "The Modern Age // Vector Glider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_modern_age_vector_glider.rs",
       "set": "neo"
     },
     {
       "name": "Moon-Circuit Hacker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/moon_circuit_hacker.rs",
       "set": "neo"
     },
     {
       "name": "Moonfolk Puzzlemaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/moonfolk_puzzlemaker.rs",
       "set": "neo"
     },
@@ -55330,32 +55330,32 @@
     {
       "name": "Moonsnare Specialist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/moonsnare_specialist.rs",
       "set": "neo"
     },
     {
       "name": "Network Disruptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/network_disruptor.rs",
       "set": "neo"
     },
     {
       "name": "Planar Incision",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/planar_incision.rs",
       "set": "neo"
     },
     {
       "name": "Prosperous Thief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/prosperous_thief.rs",
       "set": "neo"
     },
@@ -55386,8 +55386,8 @@
     {
       "name": "Saiba Trespassers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/saiba_trespassers.rs",
       "set": "neo"
     },
@@ -55402,16 +55402,16 @@
     {
       "name": "Skyswimmer Koi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/skyswimmer_koi.rs",
       "set": "neo"
     },
     {
       "name": "Suit Up",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/suit_up.rs",
       "set": "neo"
     },
@@ -55450,8 +55450,8 @@
     {
       "name": "Assassin's Ink",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/assassin_s_ink.rs",
       "set": "neo"
     },
@@ -55498,8 +55498,8 @@
     {
       "name": "Dockside Chef",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/dockside_chef.rs",
       "set": "neo"
     },
@@ -55530,8 +55530,8 @@
     {
       "name": "Go-Shintai of Hidden Cruelty",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/go_shintai_of_hidden_cruelty.rs",
       "set": "neo"
     },
@@ -55554,8 +55554,8 @@
     {
       "name": "Inkrise Infiltrator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/inkrise_infiltrator.rs",
       "set": "neo"
     },
@@ -55594,8 +55594,8 @@
     {
       "name": "Kami of Terrible Secrets",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kami_of_terrible_secrets.rs",
       "set": "neo"
     },
@@ -55610,40 +55610,40 @@
     {
       "name": "Lethal Exploit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/lethal_exploit.rs",
       "set": "neo"
     },
     {
       "name": "Life of Toshiro Umezawa // Memory of Toshiro",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/life_of_toshiro_umezawa_memory_of_toshiro.rs",
       "set": "neo"
     },
     {
       "name": "The Long Reach of Night // Animus of Night's Reach",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_long_reach_of_night_animus_of_night_s_reach.rs",
       "set": "neo"
     },
     {
       "name": "Malicious Malfunction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/malicious_malfunction.rs",
       "set": "neo"
     },
     {
       "name": "March of Wretched Sorrow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/march_of_wretched_sorrow.rs",
       "set": "neo"
     },
@@ -55674,8 +55674,8 @@
     {
       "name": "Nezumi Bladeblesser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/nezumi_bladeblesser.rs",
       "set": "neo"
     },
@@ -55690,32 +55690,32 @@
     {
       "name": "Okiba Reckoner Raid // Nezumi Road Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/okiba_reckoner_raid_nezumi_road_captain.rs",
       "set": "neo"
     },
     {
       "name": "Okiba Salvage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/okiba_salvage.rs",
       "set": "neo"
     },
     {
       "name": "Reckoner Shakedown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/reckoner_shakedown.rs",
       "set": "neo"
     },
     {
       "name": "Reckoner's Bargain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/reckoner_s_bargain.rs",
       "set": "neo"
     },
@@ -55746,8 +55746,8 @@
     {
       "name": "Tribute to Horobi // Echo of Death's Wail",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/tribute_to_horobi_echo_of_death_s_wail.rs",
       "set": "neo"
     },
@@ -55762,40 +55762,40 @@
     {
       "name": "Undercity Scrounger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/undercity_scrounger.rs",
       "set": "neo"
     },
     {
       "name": "Unforgiving One",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/unforgiving_one.rs",
       "set": "neo"
     },
     {
       "name": "You Are Already Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/you_are_already_dead.rs",
       "set": "neo"
     },
     {
       "name": "Akki Ember-Keeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/akki_ember_keeper.rs",
       "set": "neo"
     },
     {
       "name": "Akki Ronin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/akki_ronin.rs",
       "set": "neo"
     },
@@ -55810,8 +55810,8 @@
     {
       "name": "Ambitious Assault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/ambitious_assault.rs",
       "set": "neo"
     },
@@ -55866,24 +55866,24 @@
     {
       "name": "Explosive Singularity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/explosive_singularity.rs",
       "set": "neo"
     },
     {
       "name": "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/fable_of_the_mirror_breaker_reflection_of_kiki_jiki.rs",
       "set": "neo"
     },
     {
       "name": "Flame Discharge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/flame_discharge.rs",
       "set": "neo"
     },
@@ -55898,40 +55898,40 @@
     {
       "name": "Go-Shintai of Ancient Wars",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/go_shintai_of_ancient_wars.rs",
       "set": "neo"
     },
     {
       "name": "Goro-Goro, Disciple of Ryusei",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/goro_goro_disciple_of_ryusei.rs",
       "set": "neo"
     },
     {
       "name": "Heiko Yamazaki, the General",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/heiko_yamazaki_the_general.rs",
       "set": "neo"
     },
     {
       "name": "Invoke Calamity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/invoke_calamity.rs",
       "set": "neo"
     },
     {
       "name": "Ironhoof Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/ironhoof_boar.rs",
       "set": "neo"
     },
@@ -55946,16 +55946,16 @@
     {
       "name": "Kami's Flare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kami_s_flare.rs",
       "set": "neo"
     },
     {
       "name": "Kumano Faces Kakkazan // Etching of Kumano",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kumano_faces_kakkazan_etching_of_kumano.rs",
       "set": "neo"
     },
@@ -55970,8 +55970,8 @@
     {
       "name": "March of Reckless Joy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/march_of_reckless_joy.rs",
       "set": "neo"
     },
@@ -55986,8 +55986,8 @@
     {
       "name": "Peerless Samurai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/peerless_samurai.rs",
       "set": "neo"
     },
@@ -56002,40 +56002,40 @@
     {
       "name": "Reinforced Ronin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/reinforced_ronin.rs",
       "set": "neo"
     },
     {
       "name": "Scrap Welder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/scrap_welder.rs",
       "set": "neo"
     },
     {
       "name": "Scrapyard Steelbreaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/scrapyard_steelbreaker.rs",
       "set": "neo"
     },
     {
       "name": "Seismic Wave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/seismic_wave.rs",
       "set": "neo"
     },
     {
       "name": "The Shattered States Era // Nameless Conqueror",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_shattered_states_era_nameless_conqueror.rs",
       "set": "neo"
     },
@@ -56058,48 +56058,48 @@
     {
       "name": "Tempered in Solitude",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/tempered_in_solitude.rs",
       "set": "neo"
     },
     {
       "name": "Thundering Raiju",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/thundering_raiju.rs",
       "set": "neo"
     },
     {
       "name": "Towashi Songshaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/towashi_songshaper.rs",
       "set": "neo"
     },
     {
       "name": "Twinshot Sniper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/twinshot_sniper.rs",
       "set": "neo"
     },
     {
       "name": "Unstoppable Ogre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/unstoppable_ogre.rs",
       "set": "neo"
     },
     {
       "name": "Upriser Renegade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/upriser_renegade.rs",
       "set": "neo"
     },
@@ -56114,48 +56114,48 @@
     {
       "name": "Azusa's Many Journeys // Likeness of the Seeker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/azusa_s_many_journeys_likeness_of_the_seeker.rs",
       "set": "neo"
     },
     {
       "name": "Bamboo Grove Archer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/bamboo_grove_archer.rs",
       "set": "neo"
     },
     {
       "name": "Bearer of Memory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/bearer_of_memory.rs",
       "set": "neo"
     },
     {
       "name": "Blossom Prancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/blossom_prancer.rs",
       "set": "neo"
     },
     {
       "name": "Boon of Boseiju",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/boon_of_boseiju.rs",
       "set": "neo"
     },
     {
       "name": "Boseiju Reaches Skyward // Branch of Boseiju",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/boseiju_reaches_skyward_branch_of_boseiju.rs",
       "set": "neo"
     },
@@ -56178,16 +56178,16 @@
     {
       "name": "Commune with Spirits",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/commune_with_spirits.rs",
       "set": "neo"
     },
     {
       "name": "The Dragon-Kami Reborn // Dragon-Kami's Egg",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_dragon_kami_reborn_dragon_kami_s_egg.rs",
       "set": "neo"
     },
@@ -56218,8 +56218,8 @@
     {
       "name": "Generous Visitor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/generous_visitor.rs",
       "set": "neo"
     },
@@ -56234,8 +56234,8 @@
     {
       "name": "Go-Shintai of Boundless Vigor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/go_shintai_of_boundless_vigor.rs",
       "set": "neo"
     },
@@ -56250,24 +56250,24 @@
     {
       "name": "Greater Tanuki",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/greater_tanuki.rs",
       "set": "neo"
     },
     {
       "name": "Harmonious Emergence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/harmonious_emergence.rs",
       "set": "neo"
     },
     {
       "name": "Heir of the Ancient Fang",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/heir_of_the_ancient_fang.rs",
       "set": "neo"
     },
@@ -56290,32 +56290,32 @@
     {
       "name": "Jugan Defends the Temple // Remnant of the Rising Star",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/jugan_defends_the_temple_remnant_of_the_rising_star.rs",
       "set": "neo"
     },
     {
       "name": "Jukai Preserver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/jukai_preserver.rs",
       "set": "neo"
     },
     {
       "name": "Jukai Trainee",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/jukai_trainee.rs",
       "set": "neo"
     },
     {
       "name": "Kami of Transience",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kami_of_transience.rs",
       "set": "neo"
     },
@@ -56338,8 +56338,8 @@
     {
       "name": "Kura, the Boundless Sky",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kura_the_boundless_sky.rs",
       "set": "neo"
     },
@@ -56354,16 +56354,16 @@
     {
       "name": "Master's Rebuke",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/master_s_rebuke.rs",
       "set": "neo"
     },
     {
       "name": "Orochi Merge-Keeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/orochi_merge_keeper.rs",
       "set": "neo"
     },
@@ -56402,8 +56402,8 @@
     {
       "name": "Spring-Leaf Avenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/spring_leaf_avenger.rs",
       "set": "neo"
     },
@@ -56418,24 +56418,24 @@
     {
       "name": "Tales of Master Seshiro // Seshiro's Living Legacy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/tales_of_master_seshiro_seshiro_s_living_legacy.rs",
       "set": "neo"
     },
     {
       "name": "Tamiyo's Safekeeping",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/tamiyo_s_safekeeping.rs",
       "set": "neo"
     },
     {
       "name": "Teachings of the Kirin // Kirin-Touched Orochi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/teachings_of_the_kirin_kirin_touched_orochi.rs",
       "set": "neo"
     },
@@ -56450,8 +56450,8 @@
     {
       "name": "Webspinner Cuff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/webspinner_cuff.rs",
       "set": "neo"
     },
@@ -56466,8 +56466,8 @@
     {
       "name": "Colossal Skyturtle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/colossal_skyturtle.rs",
       "set": "neo"
     },
@@ -56482,16 +56482,16 @@
     {
       "name": "Enthusiastic Mechanaut",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/enthusiastic_mechanaut.rs",
       "set": "neo"
     },
     {
       "name": "Gloomshrieker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/gloomshrieker.rs",
       "set": "neo"
     },
@@ -56506,8 +56506,8 @@
     {
       "name": "Hidetsugu Consumes All // Vessel of the All-Consuming",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/hidetsugu_consumes_all_vessel_of_the_all_consuming.rs",
       "set": "neo"
     },
@@ -56530,16 +56530,16 @@
     {
       "name": "Isshin, Two Heavens as One",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/isshin_two_heavens_as_one.rs",
       "set": "neo"
     },
     {
       "name": "Jukai Naturalist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/jukai_naturalist.rs",
       "set": "neo"
     },
@@ -56554,8 +56554,8 @@
     {
       "name": "The Kami War // O-Kagachi Made Manifest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_kami_war_o_kagachi_made_manifest.rs",
       "set": "neo"
     },
@@ -56570,8 +56570,8 @@
     {
       "name": "Naomi, Pillar of Order",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/naomi_pillar_of_order.rs",
       "set": "neo"
     },
@@ -56610,8 +56610,8 @@
     {
       "name": "Satoru Umezawa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/satoru_umezawa.rs",
       "set": "neo"
     },
@@ -56650,256 +56650,256 @@
     {
       "name": "Automated Artificer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/automated_artificer.rs",
       "set": "neo"
     },
     {
       "name": "Bronze Cudgels",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/bronze_cudgels.rs",
       "set": "neo"
     },
     {
       "name": "Brute Suit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/brute_suit.rs",
       "set": "neo"
     },
     {
       "name": "Circuit Mender",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/circuit_mender.rs",
       "set": "neo"
     },
     {
       "name": "Containment Construct",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/containment_construct.rs",
       "set": "neo"
     },
     {
       "name": "Dramatist's Puppet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/dramatist_s_puppet.rs",
       "set": "neo"
     },
     {
       "name": "Eater of Virtue",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/eater_of_virtue.rs",
       "set": "neo"
     },
     {
       "name": "Ecologist's Terrarium",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/ecologist_s_terrarium.rs",
       "set": "neo"
     },
     {
       "name": "High-Speed Hoverbike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/high_speed_hoverbike.rs",
       "set": "neo"
     },
     {
       "name": "Iron Apprentice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/iron_apprentice.rs",
       "set": "neo"
     },
     {
       "name": "Mechtitan Core",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mechtitan_core.rs",
       "set": "neo"
     },
     {
       "name": "Mirror Box",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mirror_box.rs",
       "set": "neo"
     },
     {
       "name": "Network Terminal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/network_terminal.rs",
       "set": "neo"
     },
     {
       "name": "Ninja's Kunai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/ninja_s_kunai.rs",
       "set": "neo"
     },
     {
       "name": "Papercraft Decoy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/papercraft_decoy.rs",
       "set": "neo"
     },
     {
       "name": "Patchwork Automaton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/patchwork_automaton.rs",
       "set": "neo"
     },
     {
       "name": "Reckoner Bankbuster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/reckoner_bankbuster.rs",
       "set": "neo"
     },
     {
       "name": "Reito Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/reito_sentinel.rs",
       "set": "neo"
     },
     {
       "name": "Runaway Trash-Bot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/runaway_trash_bot.rs",
       "set": "neo"
     },
     {
       "name": "Searchlight Companion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/searchlight_companion.rs",
       "set": "neo"
     },
     {
       "name": "Shrine Steward",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/shrine_steward.rs",
       "set": "neo"
     },
     {
       "name": "Surgehacker Mech",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/surgehacker_mech.rs",
       "set": "neo"
     },
     {
       "name": "Thundersteel Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/thundersteel_colossus.rs",
       "set": "neo"
     },
     {
       "name": "Towashi Guide-Bot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/towashi_guide_bot.rs",
       "set": "neo"
     },
     {
       "name": "Walking Skyscraper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/walking_skyscraper.rs",
       "set": "neo"
     },
     {
       "name": "Boseiju, Who Endures",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/boseiju_who_endures.rs",
       "set": "neo"
     },
     {
       "name": "Eiganjo, Seat of the Empire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/eiganjo_seat_of_the_empire.rs",
       "set": "neo"
     },
     {
       "name": "Mech Hangar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mech_hangar.rs",
       "set": "neo"
     },
     {
       "name": "Otawara, Soaring City",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/otawara_soaring_city.rs",
       "set": "neo"
     },
     {
       "name": "Roadside Reliquary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/roadside_reliquary.rs",
       "set": "neo"
     },
     {
       "name": "Sokenzan, Crucible of Defiance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/sokenzan_crucible_of_defiance.rs",
       "set": "neo"
     },
     {
       "name": "Takenuma, Abandoned Mire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/takenuma_abandoned_mire.rs",
       "set": "neo"
     }

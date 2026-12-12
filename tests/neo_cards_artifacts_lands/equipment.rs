@@ -108,14 +108,12 @@ fn mechtitan_consumes_five_different_artifacts_and_returns_only_the_contributors
     let mut g = scenario(p);
     let v = put(&mut g, p, "Mechtitan Core", Zone::Battlefield);
     let parts = [
-        "Circuit Mender",
+        "Combat Courier",
         "Brute Suit",
-        "Iron Apprentice",
+        "Gingerbrute",
         "Reckoner Bankbuster",
     ]
     .map(|n| put(&mut g, p, n, Zone::Battlefield));
-    // The fixture places the 0/0 directly on the battlefield.
-    g.add_counter(parts[2], CounterKind::PlusOne, 1);
     act(&mut g, activation(v, 0));
     if g.legal_actions().contains(&Action::BeginOrderedCosts) {
         act(&mut g, Action::BeginOrderedCosts);
