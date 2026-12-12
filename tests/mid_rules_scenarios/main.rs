@@ -3,6 +3,7 @@ mod br_as_transform;
 mod br_cast_and_copy;
 mod br_combat_departures;
 mod br_damage_and_life;
+mod br_day_funding;
 mod br_death_and_arrival;
 mod br_event_values;
 mod br_flashback_loyalty;
