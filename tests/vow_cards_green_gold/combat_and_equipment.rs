@@ -145,6 +145,28 @@ fn howling_moon_buffs_wolves_and_packsong_pup_rechecks_its_other_wolf_and_uses_l
     g.prepare_triggers();
     finish(&mut g);
     assert_eq!(g.state.players[p.index()].life, before + power);
+    let mut kindred = scenario(p);
+    enter(&mut kindred, "Howling Moon");
+    let core = put(&mut kindred, p, "Firdoch Core", Zone::Battlefield);
+    let opposing = put(&mut kindred, p.other(), "Firdoch Core", Zone::Battlefield);
+    step(&mut kindred, Step::BeginCombat);
+    reject(
+        &mut kindred,
+        Action::ChooseTarget {
+            target: Target::Card(opposing),
+        },
+    );
+    select(
+        &mut kindred,
+        Action::ChooseTarget {
+            target: Target::Card(core),
+        },
+    );
+    finish(&mut kindred);
+    assert!(!kindred.is_creature(core));
+    activate(&mut kindred, core, 1);
+    finish(&mut kindred);
+    assert_eq!(stats(&kindred, core), (6, 6));
 }
 #[test]
 fn taxidermist_tracks_four_creature_cards_and_can_pay_from_its_own_tap_ability() {

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetRule::Filtered {
                     base: &TargetRule::Object {
                         zone: TargetZone::Battlefield,
-                        kinds: 1,
+                        kinds: 0,
                         relation: 0,
                         other: false,
                         nonland: false,
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetRule::Filtered {
                     base: &TargetRule::Object {
                         zone: TargetZone::Battlefield,
-                        kinds: 1,
+                        kinds: 0,
                         relation: 0,
                         other: false,
                         nonland: false,
