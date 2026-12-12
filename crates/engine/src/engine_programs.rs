@@ -12656,6 +12656,11 @@ impl Game {
                     spec,
                     characteristic_layers::AnimationTypeMode::ReplaceWithCreature,
                 ),
+                Instruction::ReplaceSourceCreatureForm(spec) => self.change_source_form(
+                    &item,
+                    spec,
+                    characteristic_layers::AnimationTypeMode::ReplaceWithCreature,
+                ),
                 Instruction::AnimateSubject { subject, spec } => {
                     self.animate_subject(&item, subject, spec)
                 }

@@ -6388,6 +6388,8 @@ pub enum Instruction {
     ChangeTargetCreatureForm(AnimationSpec),
     /// Set creature as the card type, retaining supertypes and the CR205.1a exceptions.
     ReplaceTargetCreatureForm(AnimationSpec),
+    /// Apply the same creature-only form to this exact source incarnation.
+    ReplaceSourceCreatureForm(AnimationSpec),
     /// Set target colors, creature subtypes and scaled base stats, retaining card types.
     SetCreatureForm {
         types: &'static [&'static str],

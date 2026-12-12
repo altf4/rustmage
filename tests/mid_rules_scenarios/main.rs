@@ -13,6 +13,7 @@ mod br_linked_deaths;
 mod br_restricted_mana;
 mod br_transform_attachment;
 mod emblem_steps;
+mod gg_arlinn_form;
 mod gg_arrivals;
 mod gg_combat_and_entry;
 mod gg_composite_activation;
