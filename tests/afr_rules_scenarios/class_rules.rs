@@ -424,7 +424,7 @@ fn a_multiple_color_reduction_is_one_effect_in_the_casters_chosen_order() {
         pay(&mut game);
         assert_eq!(
             game.state.players[owner.index()].mana[5],
-            u128::from(2 - payable)
+            2 - payable
         );
     }
 }
