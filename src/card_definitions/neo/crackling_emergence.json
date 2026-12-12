@@ -4,7 +4,7 @@
   "oracle_id": "c984787c-f883-42c9-ae5d-9277c84dba01",
   "facts_sha256": "f25a7c732166ff2cbe76a41f27d97d4474fc8d38158ec437a99fb2150c83674c",
   "physical_metadata_sha256": "882d9073048be91547958a23e9f1d9e71172bbf24e4e310a599415c64d5775e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CracklingEmergence.java",
   "java_sha256": "155cbe0989e3023b74b33b354266e7d90d507c8e33d73342a9dc11fa19b32998",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/attachments.rs::crackling_emergence_protects_its_animated_land_after_a_real_destruction_spell",
   "scryfall_reference": {
     "scryfall_id": "6f77f987-ebb7-4105-a67c-0987f50fc676",
     "set": "neo",

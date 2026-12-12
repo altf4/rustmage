@@ -163,3 +163,119 @@ fn chapters_resolve_in_printed_order_and_return_the_new_back_face() {
         }
     }
 }
+
+fn back(g: &mut Game, p: Player, physical: &str) -> CardId {
+    let face = Card::from_name(physical).unwrap().back_face().unwrap();
+    spawn(g, p, face, Zone::Battlefield)
+}
+
+#[test]
+fn transformed_abilities_keep_their_printed_mana_restriction_combat_and_copy_rules() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let memory = back(&mut g, p, "Life of Toshiro Umezawa // Memory of Toshiro");
+    let chef = put(&mut g, p, "Dockside Chef", Zone::Hand);
+    let duress = put(&mut g, p, "Duress", Zone::Hand);
+    g.state.players[p.index()].mana = [0; 6];
+    let mana = g
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a,Action::ActivateMana{card,..} if *card==memory))
+        .unwrap();
+    act(&mut g, mana);
+    assert_eq!(g.state.players[p.index()].life, 19);
+    assert!(g.object_view(memory).tapped);
+    reject(&mut g, Action::AnnounceCast { card: chef });
+    act(&mut g, Action::AnnounceCast { card: duress });
+    super::spells_and_activations::choose_target(&mut g, Target::Player(p.other()));
+    pay(&mut g);
+    settle(&mut g);
+    let mut g = scenario(p);
+    let animus = back(
+        &mut g,
+        p,
+        "The Long Reach of Night // Animus of Night's Reach",
+    );
+    let echo = back(&mut g, p, "Tribute to Horobi // Echo of Death's Wail");
+    put(&mut g, p.other(), "Bear Cub", Zone::Graveyard);
+    put(&mut g, p.other(), "Hill Giant", Zone::Graveyard);
+    put(&mut g, p, "Bear Cub", Zone::Graveyard);
+    let material = put(&mut g, p, "Goblin Piker", Zone::Battlefield);
+    g.begin_step(Step::BeginCombat);
+    pair(&mut g);
+    act(&mut g, Action::Attack { card: animus });
+    act(&mut g, Action::FinishAttackers);
+    settle(&mut g);
+    assert_eq!(stats(&g, animus), (2, 4));
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    act(&mut g, Action::Attack { card: echo });
+    act(&mut g, Action::FinishAttackers);
+    pair(&mut g);
+    let object = g.object_ref(material);
+    act(&mut g, Action::Sacrifice { object });
+    settle(&mut g);
+    assert_eq!(g.hand_count(p), 1);
+    assert_eq!(g.object_view(material).zone, Zone::Graveyard);
+    let mut g = scenario(p);
+    let reflection = back(
+        &mut g,
+        p,
+        "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki",
+    );
+    let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    act(&mut g, activate(reflection, 0));
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(reflection),
+        },
+    );
+    super::spells_and_activations::choose_target(&mut g, Target::Card(bear));
+    pay(&mut g);
+    settle(&mut g);
+    let copy = g
+        .controlled_token_ids(p)
+        .find(|id| g.has_subtype(*id, "Bear"))
+        .unwrap();
+    assert!(g.keywords(copy).contains(Keywords::HASTE));
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    settle(&mut g);
+    assert!(!g.on_battlefield(copy));
+    assert!(g.on_battlefield(bear));
+    let mut g = scenario(p);
+    let etching = back(&mut g, p, "Kumano Faces Kakkazan // Etching of Kumano");
+    assert!(g.keywords(etching).contains(Keywords::HASTE));
+    let bear = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let shock = put(&mut g, p, "Shock", Zone::Hand);
+    cast(&mut g, shock, Some(Target::Card(bear)));
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).zone, Zone::Exile);
+    let mut g = scenario(p);
+    let seeker = back(&mut g, p, "Azusa's Many Journeys // Likeness of the Seeker");
+    let land = put(&mut g, p, "Forest", Zone::Battlefield);
+    g.state.objects[land as usize].tapped = true;
+    let blocker = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    g.begin_step(Step::BeginCombat);
+    pair(&mut g);
+    act(&mut g, Action::Attack { card: seeker });
+    act(&mut g, Action::FinishAttackers);
+    pair(&mut g);
+    act(
+        &mut g,
+        Action::Block {
+            attacker: seeker,
+            blocker,
+        },
+    );
+    act(&mut g, Action::FinishBlockers);
+    pair(&mut g);
+    let object = g.object_ref(land);
+    act(&mut g, Action::SelectLand { object });
+    if g.legal_actions().contains(&Action::FinishLandSelection) {
+        act(&mut g, Action::FinishLandSelection);
+    }
+    settle(&mut g);
+    assert!(!g.object_view(land).tapped);
+}

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 1,
             relation: CastRelation::You,
-            destinations: &[Zone::Graveyard],
+            destinations: &[crate::engine::Zone::Graveyard],
             nontoken: true,
             modified: true,
             ..DepartureRule::ANY
