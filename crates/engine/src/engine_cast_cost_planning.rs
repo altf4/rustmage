@@ -1556,15 +1556,14 @@ impl FundingState<'_> {
                             c.restrict_life_payment,
                             i128::from(amount),
                         )
-                    {
-                        if self.visit_life_payment(
+                        && self.visit_life_payment(
                             self.actor,
                             i128::from(amount),
                             &[],
                             &mut |next| next.complete_cost_rows(&later, &rest),
-                        ) {
-                            return true;
-                        }
+                        )
+                    {
+                        return true;
                     }
                 }
                 CastCostClause::Behold(subtype) => {
@@ -2255,12 +2254,11 @@ impl FundingState<'_> {
             if !c.exact
                 && (life == 0 || self.life >= i128::from(life))
                 && life_loss::cost_payment_allowed(self, c.restrict_life_payment, i128::from(life))
-            {
-                if self.visit_life_payment(self.actor, i128::from(life), &[], &mut |next| {
+                && self.visit_life_payment(self.actor, i128::from(life), &[], &mut |next| {
                     next.complete_cost_rows(later, remaining)
-                }) {
-                    return true;
-                }
+                })
+            {
+                return true;
             }
             if c.additional_life {
                 return false;
