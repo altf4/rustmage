@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "870a08a0f084135c3d35d320239a8836834663baa7dd000f0c4f2d3d996014e6",
+  "catalogue_version": "5dde1b7858eb42bca45b8af6bad771fa92efc9bd791135ab648c9f4b374dad14",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7286,
+  "implemented_total": 7303,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -57658,8 +57658,8 @@
     {
       "name": "Bloodvial Purveyor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/bloodvial_purveyor.rs",
       "set": "vow"
     },
@@ -57690,16 +57690,16 @@
     {
       "name": "Courier Bat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/courier_bat.rs",
       "set": "vow"
     },
     {
       "name": "Demonic Bargain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/demonic_bargain.rs",
       "set": "vow"
     },
@@ -57714,16 +57714,16 @@
     {
       "name": "Diregraf Scavenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/diregraf_scavenger.rs",
       "set": "vow"
     },
     {
       "name": "Doomed Dissenter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/doomed_dissenter.rs",
       "set": "vow"
     },
@@ -57738,32 +57738,32 @@
     {
       "name": "Dreadfeast Demon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dreadfeast_demon.rs",
       "set": "vow"
     },
     {
       "name": "Dying to Serve",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dying_to_serve.rs",
       "set": "vow"
     },
     {
       "name": "Edgar's Awakening",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/edgar_s_awakening.rs",
       "set": "vow"
     },
     {
       "name": "Falkenrath Forebear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/falkenrath_forebear.rs",
       "set": "vow"
     },
@@ -57778,8 +57778,8 @@
     {
       "name": "Gift of Fangs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/gift_of_fangs.rs",
       "set": "vow"
     },
@@ -57810,16 +57810,16 @@
     {
       "name": "Groom's Finery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/groom_s_finery.rs",
       "set": "vow"
     },
     {
       "name": "Headless Rider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/headless_rider.rs",
       "set": "vow"
     },
@@ -57866,8 +57866,8 @@
     {
       "name": "Persistent Specimen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/persistent_specimen.rs",
       "set": "vow"
     },
@@ -57906,8 +57906,8 @@
     {
       "name": "Skulking Killer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/skulking_killer.rs",
       "set": "vow"
     },
@@ -57922,16 +57922,16 @@
     {
       "name": "Toxrill, the Corrosive",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/toxrill_the_corrosive.rs",
       "set": "vow"
     },
     {
       "name": "Undead Butler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/undead_butler.rs",
       "set": "vow"
     },
@@ -57954,8 +57954,8 @@
     {
       "name": "Voldaren Bloodcaster // Bloodbat Summoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/voldaren_bloodcaster_bloodbat_summoner.rs",
       "set": "vow"
     },
