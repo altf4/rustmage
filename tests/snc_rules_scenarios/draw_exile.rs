@@ -79,7 +79,7 @@ fn opponent_upkeep_replaces_the_first_actual_draw_opportunity_only() {
             game.state.players[affected.index()].cards_drawn_this_turn,
             0
         );
-        let permission = game.observe(affected).exile_permissions[0].clone();
+        let permission = game.observe(affected).exile_permissions[0];
         assert_eq!(permission.object, game.object_ref(first));
         assert_eq!(permission.player, affected);
         assert_eq!(permission.expiry, ExilePlayExpiry::Turn(game.state.turn));
