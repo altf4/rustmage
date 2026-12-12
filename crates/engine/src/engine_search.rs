@@ -713,12 +713,18 @@ pub struct OptionalSearchSequence {
     /// only those visible to the requesting player.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub simultaneous: Option<[Option<ObjectRef>; 2]>,
+    pub maximum: u64,
     #[serde(skip)]
     pub tapped: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn destroy_land_and_search(&mut self, item: &SpellView, land_controller_only: bool) {
+    pub(super) fn destroy_land_and_search(
+        &mut self,
+        item: &SpellView,
+        land_controller_only: bool,
+        extra_basic_for_destroyed_land: bool,
+    ) {
         let Some(bound) = item
             .targets
             .first()
@@ -731,15 +737,20 @@ impl Game {
             return;
         };
         let affected = self.state.objects[id as usize].controller;
+        let destroyed = self.destroy_targets_outcome(&[bound]);
+        let extra = extra_basic_for_destroyed_land
+            && destroyed
+                .iter()
+                .any(|event| event.moved && event.before.id == id && event.before.kinds & 2 != 0);
         self.state.resolving.as_mut().unwrap().optional_searches =
             Some(Box::new(OptionalSearchSequence {
                 players: [affected, item.controller],
                 next: 0,
                 land_controller_only,
                 simultaneous: None,
-                tapped: false,
+                maximum: 1 + u64::from(extra),
+                tapped: extra_basic_for_destroyed_land,
             }));
-        self.destroy_targets_outcome(&[bound]);
     }
     pub(super) fn nonbasic_land_choice(&self, object: ObjectRef) -> bool {
         self.state
@@ -786,6 +797,7 @@ impl Game {
                     next: 0,
                     land_controller_only: second.is_none(),
                     simultaneous: None,
+                    maximum: 1,
                     tapped: true,
                 }));
         }
@@ -834,7 +846,7 @@ impl Game {
                 defer_shuffle: false,
                 spec: SearchSpec {
                     filter: crate::SearchFilter::BasicLand,
-                    maximum: 1,
+                    maximum: sequence.maximum,
                     destination: SearchDestination::Battlefield,
                     tapped,
                     reveal: false,

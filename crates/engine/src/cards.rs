@@ -6574,6 +6574,8 @@ pub enum Instruction {
     EachPlayerSearchesForBasicLand,
     /// Only the targeted land's controller may search for a basic.
     DestroyLandThenControllerMaySearch,
+    /// The prior controller may search for one tapped basic, or two if a land was actually destroyed.
+    DestroyThenControllerMaySearchExtraBasicForLand,
     /// Unqualified search: find the maximum, or every remaining card if fewer.
     /// Existing qualified searches retain their legal failure-to-find behavior.
     SearchRequired(SearchSpec),

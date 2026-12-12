@@ -12702,13 +12702,17 @@ impl Game {
                             land_controller_only: false,
                             tapped: false,
                             simultaneous: Some([None; 2]),
+                            maximum: 1,
                         }));
                 }
                 Instruction::DestroyLandAndSearch
-                | Instruction::DestroyLandThenControllerMaySearch => self.destroy_land_and_search(
-                    &item,
-                    instruction == Instruction::DestroyLandThenControllerMaySearch,
-                ),
+                | Instruction::DestroyLandThenControllerMaySearch
+                | Instruction::DestroyThenControllerMaySearchExtraBasicForLand => self
+                    .destroy_land_and_search(
+                        &item,
+                        instruction != Instruction::DestroyLandAndSearch,
+                        instruction == Instruction::DestroyThenControllerMaySearchExtraBasicForLand,
+                    ),
                 Instruction::SearchLibraryAndGraveyardWithXCounters {
                     filter,
                     counter,
