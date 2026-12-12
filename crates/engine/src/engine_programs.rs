@@ -5274,6 +5274,7 @@ impl Game {
             return;
         }
         loop {
+            self.sync_bound_faces();
             // Type transitions remove combatants before the next instruction.
             self.refresh_combat_battle_types();
             // A transient threshold between instructions grants the designation
@@ -11400,6 +11401,7 @@ impl Game {
                 Instruction::ExtraTurn {
                     power_up_prohibited,
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
+                Instruction::BecomeDayNight(designation) => self.become_day_night(designation),
                 Instruction::TransformSource => self.transform_source(&item),
                 Instruction::TransformTarget => self.transform_target(&item),
                 Instruction::ChoosePermanentToTransform(filter)

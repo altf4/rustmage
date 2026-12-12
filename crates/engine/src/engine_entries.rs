@@ -973,6 +973,14 @@ impl Game {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
         for movement in &mut moves {
+            movement.apply_daybound_entry(
+                self.state.day_night,
+                self.state.objects[movement.before.id as usize].is_token(),
+                |entry| {
+                    self.ghost_entry_preview(&entry.replacement_preview())
+                        .is_none_or(|view| view.printed_abilities_available())
+                },
+            );
             self.validate_specified_aura_attachment(movement);
             movement.prevent_battle_entry_attachment();
             if movement.skipped {

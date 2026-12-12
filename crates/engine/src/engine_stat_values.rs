@@ -937,6 +937,9 @@ impl Game {
                 .capacity("life gain count representation exhausted"),
             StatValue::ControllerLife => life,
             StatValue::ControllerHasMostLife => i128::from(life >= opponent_life),
+            StatValue::IsDayNight(designation) => {
+                i128::from(self.state.day_night == Some(designation))
+            }
             StatValue::ControllerSpeed => i128::from(self.state.players[owner.index()].speed),
             StatValue::NonbasicLands(relation) => {
                 nonbasic_lands_in_world(world, owner, relation) as i128

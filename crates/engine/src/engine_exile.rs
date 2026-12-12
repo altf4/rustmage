@@ -1459,6 +1459,7 @@ impl Game {
         self.prune_linked_exiles();
         self.discard_linked_exile_return_watches(events);
         self.bind_first_public_source_moves(events);
+        self.sync_bound_faces();
         if self.state.exile_links.is_empty()
             || !events
                 .iter()

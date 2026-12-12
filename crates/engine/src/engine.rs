@@ -92,6 +92,9 @@ pub use mana_output::ManaSplitChoiceView;
 pub mod turn_facts;
 pub use turn_facts::TurnFactsView;
 #[doc(hidden)]
+#[path = "engine_day_night.rs"]
+pub mod day_night;
+#[doc(hidden)]
 #[path = "engine_turn_schedule.rs"]
 pub mod turn_schedule;
 pub use turn_schedule::{AdditionalEndStepsView, ExtraTurnView, TurnScheduleView};
@@ -3728,6 +3731,8 @@ struct State {
     turn_skips: Option<Box<[u64; 2]>>,
     player_control: Option<Box<player_control::PlayerControlState>>,
     turn_schedule: Option<Box<TurnScheduleView>>,
+    day_night: Option<crate::cards::DayNight>,
+    bound_sources: Option<SharedVec<CardId>>,
     zone_rules: Option<Box<zone_replacements::ZoneState>>,
     mana_lots: Option<Box<mana_lots::ManaState>>,
     controls: Option<Box<continuous_control::ControlState>>,
@@ -4757,6 +4762,8 @@ pub struct Observation {
     pub delayed_begin_combat: Option<Vec<SpellView>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn_schedule: Option<TurnScheduleView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub day_night: Option<crate::cards::DayNight>,
     pub must_be_blocked: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
@@ -5363,6 +5370,8 @@ impl Game {
                 turn_skips: None,
                 player_control: None,
                 turn_schedule: None,
+                day_night: None,
+                bound_sources: None,
                 mana_lots: None,
                 linked_choices: None,
                 zone_rules: None,
@@ -12779,6 +12788,7 @@ impl Game {
             self.state.cast_sources.retain(|&source| source != id);
             self.forget_expend_source(id);
             self.forget_bend_source(id);
+            self.forget_bound_source(id);
             self.forget_activation_observer(id);
             self.state.attack_sources.retain(|&source| source != id);
             self.forget_control_change_source(id);
@@ -13198,6 +13208,10 @@ impl Game {
     }
 
     fn begin_turn(&mut self) {
+        self.begin_turn_after(None);
+    }
+
+    fn begin_turn_after(&mut self, previous_active_casts: Option<u64>) {
         if self
             .state
             .turn_schedule
@@ -13377,6 +13391,7 @@ impl Game {
         }
         self.state.step = Step::Untap;
         self.phase_in_for_untap(self.state.active);
+        self.update_day_night_at_untap(previous_active_casts);
         if !self.untap_active_player() {
             self.begin_step(Step::Upkeep);
             self.give_priority();
@@ -13641,6 +13656,7 @@ impl Game {
         // A turn skipped by the scheduler has no cleanup boundary. Combat
         // damage through a repeated cleanup still belongs to the ending turn.
         self.state.players[self.state.active.index()].combat_damage_since_last_own_turn = false;
+        let previous_active_casts = self.state.players[self.state.active.index()].spells_cast_this_turn;
         self.advance_to_actual_turn();
         self.state.turn = self
             .state
@@ -13651,7 +13667,7 @@ impl Game {
         // only when the turn actually advances (including an effect ending it).
         self.state.graveyard_type_uses = None;
         self.state.source_play_uses = None;
-        self.begin_turn();
+        self.begin_turn_after(Some(previous_active_casts));
     }
 
     fn damage_source(&self, object: CardId) -> DamageSource {
@@ -14691,6 +14707,7 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.begin_combat_this_turn.as_deref().cloned()),
             turn_schedule: s.turn_schedule.as_deref().cloned(),
+            day_night: s.day_night,
             must_attack_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .must_attack_this_combat
@@ -15955,6 +15972,7 @@ impl Game {
             + ability_target_events::owned_bytes(&s.ability_target_sources)
             + expend::owned_bytes(&s.expend_sources)
             + bending::owned_bytes(&s.bend_sources)
+            + bending::owned_bytes(&s.bound_sources)
             + miracle::owned_bytes(&s.miracle)
             + prepared::owned_bytes(&s.preparations)
             + s.adventures.as_ref().map_or(0, |p| p.bytes())

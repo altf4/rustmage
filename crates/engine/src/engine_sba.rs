@@ -386,6 +386,7 @@ impl Game {
             return;
         }
         loop {
+            self.sync_bound_faces();
             self.refresh_controllers();
             for player in [Player::P0, Player::P1] {
                 if self.needs_start_engines(player) {

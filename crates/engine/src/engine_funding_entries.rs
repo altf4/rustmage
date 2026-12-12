@@ -1141,6 +1141,16 @@ impl FundingState<'_> {
                 self.visit_entry_moves(moves, initial, actual, emit)
             });
         }
+        for movement in &mut moves {
+            movement.apply_daybound_entry(
+                self.game.state.day_night,
+                self.object(movement.before.id).is_token(),
+                |entry| {
+                    self.preview_entry_view(&entry.replacement_preview())
+                        .is_none_or(|view| view.printed_abilities_available())
+                },
+            );
+        }
         if moves.iter().any(entry_exiles::needs_exile) {
             return self.visit_entry_exile_choices(moves, &mut |world, moves| {
                 world.visit_entry_moves(moves, initial, actual, emit)

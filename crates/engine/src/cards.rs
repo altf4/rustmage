@@ -278,6 +278,14 @@ pub enum GraveyardCastKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Card(u16);
 
+/// The game's public day/night designation and the corresponding bound face.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize)]
+pub enum DayNight {
+    Day,
+    Night,
+}
+
 /// An ability of the resulting face applied during the transform event.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -4818,6 +4826,8 @@ pub enum Instruction {
         power_up_prohibited: bool,
     },
     TransformSource,
+    /// Set the game designation immediately, including all corresponding face changes.
+    BecomeDayNight(DayNight),
     /// Transform the legal permanent target, if possible.
     TransformTarget,
     /// Choose one matching permanent that can transform, if any.
@@ -7945,6 +7955,7 @@ pub enum SourceCharacteristicFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
+    IsDayNight(DayNight),
     /// One if the exact attachment recipient is currently legendary; otherwise zero.
     AttachedPermanentIsLegendary,
     /// One while the exact attachment recipient has the creature type in layer four.
@@ -11855,6 +11866,9 @@ impl Card {
             .unwrap()
             .extras
             .transforming_double_face
+    }
+    pub(crate) fn bound_face(self) -> Option<DayNight> {
+        authored::rules(self).and_then(|rules| rules.extras.bound_face)
     }
     pub(crate) fn as_transform_effect(self) -> Option<AsTransformEffect> {
         authored::rules(self).and_then(|rules| rules.extras.as_transform)

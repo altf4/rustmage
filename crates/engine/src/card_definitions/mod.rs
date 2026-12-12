@@ -474,6 +474,7 @@ pub struct CardExtras {
     pub disturb_cost: Option<ManaCost>,
     pub meld_face: bool,
     pub as_transform: Option<AsTransformEffect>,
+    pub bound_face: Option<DayNight>,
     pub room: Option<&'static RoomSpec>,
     /// Static ability lines that apply only while this exact source is solved.
     pub solved_static_groups: &'static [u16],
@@ -684,6 +685,7 @@ impl CardExtras {
         disturb_cost: None,
         meld_face: false,
         as_transform: None,
+        bound_face: None,
         room: None,
         solved_static_groups: &[],
         room_parent: None,

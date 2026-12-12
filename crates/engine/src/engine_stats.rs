@@ -125,6 +125,7 @@ impl Game {
         self.register_battlefield_providers(id);
     }
     pub(super) fn register_battlefield_providers(&mut self, id: CardId) {
+        self.register_bound_source(id);
         self.register_expend_source(id);
         self.register_bend_source(id);
         self.register_trigger_multiplier_source(id);
