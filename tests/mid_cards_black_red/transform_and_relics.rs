@@ -19,6 +19,7 @@ fn ecstatic_awakener_and_heirloom_mirror_pay_before_transforming() {
     assert_eq!((stats(&g, source), g.hand_count(p)), ((4, 4), 1));
     let mut g = scenario(p);
     let mirror = put(&mut g, p, "Heirloom Mirror", Zone::Battlefield);
+    reject(&mut g, activation(mirror, 0));
     g.add_counter(mirror, CounterKind::PlusOne, 1);
     for i in 1..=3 {
         g.state.objects[mirror as usize].tapped = false;

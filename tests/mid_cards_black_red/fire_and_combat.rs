@@ -263,6 +263,18 @@ fn pit_fighter_and_foragers_pay_discard_costs_and_check_opposing_life_loss() {
     let before = g.state.players[p.index()].mana[3];
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].mana[3], before + 3);
+    let mut empty = g.clone();
+    let hand: Vec<_> = empty
+        .observe(p)
+        .objects
+        .into_iter()
+        .filter(|object| object.owner == p && object.zone == Zone::Hand)
+        .map(|object| object.id)
+        .collect();
+    for id in hand {
+        empty.move_object(id, Zone::Library);
+    }
+    reject(&mut empty, activation(foragers, 0));
     let payment = put(&mut g, p, "Island", Zone::Hand);
     act(&mut g, activation(foragers, 0));
     costs(&mut g, &[payment]);
