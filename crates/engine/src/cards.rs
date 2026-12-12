@@ -473,6 +473,8 @@ pub enum TargetRule {
     Creature,
     /// A creature controlled by the frozen defender of the attack event.
     DefendingCreature,
+    /// Permanent of one of the indicated kinds controlled by the attack’s original defender.
+    DefendingPermanent(u16),
     DamagedPlayerPermanent {
         kinds: u8,
     },
@@ -5414,6 +5416,8 @@ pub enum Instruction {
     PhaseOutTargetWhileSourceControlled,
     /// Return the controller's graveyard permanent cards sharing any of the specified kinds.
     ReturnOwnedGraveyardPermanentsOfKinds(u16),
+    /// Return all physical cards of these kinds from your graveyard to your hand together.
+    ReturnOwnGraveyardKindsToHand(u16),
     /// Simultaneously return the controller's nonland permanent cards.
     ReturnOwnedGraveyardNonlandPermanents,
     /// Simultaneously return the controller's nonland permanent cards up to this mana value.
@@ -7280,6 +7284,8 @@ pub enum Instruction {
     DoubleTargetTriggersWhileSourceTapped,
     TapOrUntap,
     Untap,
+    /// Untap all legal chosen permanents you control together, then tap the rest together.
+    UntapOwnAndTapOtherTargets,
     /// One simultaneous placement on battlefield permanents matching the count predicate.
     PutFilteredCounters {
         filter: CountFilter,

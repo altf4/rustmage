@@ -3561,9 +3561,13 @@ impl Game {
                     TargetRule::Creature => {
                         obj.zone == Zone::Battlefield && world.kinds(id) & 1 != 0
                     }
-                    TargetRule::DefendingCreature => {
+                    TargetRule::DefendingCreature | TargetRule::DefendingPermanent(_) => {
+                        let kinds = match rule {
+                            TargetRule::DefendingPermanent(kinds) => kinds,
+                            _ => 1,
+                        };
                         obj.zone == Zone::Battlefield
-                            && world.kinds(id) & 1 != 0
+                            && world.kinds(id) & kinds != 0
                             && qualification.and_then(|facts| facts.defending_player)
                                 == Some(obj.controller)
                     }

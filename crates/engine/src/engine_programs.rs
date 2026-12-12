@@ -5689,6 +5689,7 @@ impl Game {
                     | Instruction::AttachEquipmentByGroups { .. }
                     | Instruction::AttachEquipmentGroupsReflexive { .. }
                     | Instruction::ReturnAllTargetsToHand
+                    | Instruction::UntapOwnAndTapOtherTargets
                     | Instruction::DestroyAllTargets
                     | Instruction::DestroyTargetsRememberCopies { .. }
                     | Instruction::ReturnGraveyardTargetsToHandOrBattlefield { .. }
@@ -8839,6 +8840,24 @@ impl Game {
                 }
                 Instruction::PhaseOutTargetWhileSourceControlled => {
                     self.phase_out_target_while_source_controlled(&item);
+                }
+                Instruction::ReturnOwnGraveyardKindsToHand(kinds) => {
+                    let cards = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(id, object)| {
+                            let id = id as CardId;
+                            (object.zone == Zone::Graveyard
+                                && object.owner == item.controller
+                                && object.is_card()
+                                && self.object_kinds(id, object) & kinds != 0)
+                                .then_some(id)
+                        })
+                        .collect::<Vec<_>>();
+                    let events = self.move_objects_raw(&cards, Zone::Hand);
+                    self.finish_zone_events(&events, &[]);
                 }
                 Instruction::ReturnOwnedGraveyardPermanentsOfKinds(kinds) => {
                     self.return_owned_graveyard_permanents(
@@ -17398,6 +17417,28 @@ impl Game {
                         &item,
                         SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped,
                     );
+                }
+                Instruction::UntapOwnAndTapOtherTargets => {
+                    let mut own = Vec::new();
+                    let mut other = Vec::new();
+                    for bound in &item.targets {
+                        if let Target::Card(id) = bound.target
+                            && self.same_target_object(*bound)
+                            && self.on_battlefield(id)
+                        {
+                            let group =
+                                if self.state.objects[id as usize].controller == item.controller {
+                                    &mut own
+                                } else {
+                                    &mut other
+                                };
+                            if !group.contains(&id) {
+                                group.push(id);
+                            }
+                        }
+                    }
+                    self.untap_objects(&own, untap_rules::UntapCause::Effect);
+                    self.tap_objects_as(item.controller, &other);
                 }
                 Instruction::TapOrUntap => {
                     if let [bound] = item.targets.as_slice()
