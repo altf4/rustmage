@@ -4604,6 +4604,12 @@ pub enum Instruction {
         ability: u16,
         maximum: u32,
     },
+    /// Pay any positive number of copies of the same mana cost, then queue
+    /// one separately respondable ability with X equal to the paid count.
+    PayRepeatedManaReflexive {
+        ability: u16,
+        unit: ManaCost,
+    },
     /// Queue one reflexive trigger after paying a chosen positive number of one colored symbol.
     PayColoredUnitsReflexive {
         ability: u16,
@@ -8269,6 +8275,8 @@ pub enum StatValue {
     GreatestPlayerCreatureCount,
     PlayerDamageReceivedThisTurn,
     /// Count each controlled creature or permanent with the Vehicle subtype once.
+    /// Number of different effective powers among creatures this player controls.
+    DistinctControlledCreaturePowers,
     ControlledCreaturesOrVehicles,
     LegendaryCreaturesYouControl,
     MulticoloredPermanentsYouControl,
@@ -8982,11 +8990,15 @@ pub enum CounterKind {
     Bloodline,
     Croak,
     Suspect,
+    Valor,
+    Ritual,
+    Flame,
+    Ember,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 74] = [
+    pub const ALL: [Self; 78] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -9061,6 +9073,10 @@ impl CounterKind {
         Self::Bloodline,
         Self::Croak,
         Self::Suspect,
+        Self::Valor,
+        Self::Ritual,
+        Self::Flame,
+        Self::Ember,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -9138,6 +9154,10 @@ impl CounterKind {
                 | Self::Bloodline
                 | Self::Croak
                 | Self::Suspect
+                | Self::Valor
+                | Self::Ritual
+                | Self::Flame
+                | Self::Ember
         )
     }
 }

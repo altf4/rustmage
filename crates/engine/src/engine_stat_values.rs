@@ -358,6 +358,9 @@ impl Game {
             StatValue::SourceCounters(kind) => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| i128::from(counter_count(source.card, kind))),
+            StatValue::DistinctControlledCreaturePowers => {
+                world.distinct_controlled_creature_powers(owner) as i128
+            }
             StatValue::ControlledCreaturesOrVehicles => objects()
                 .filter(|&(id, object)| {
                     object.zone == Zone::Battlefield

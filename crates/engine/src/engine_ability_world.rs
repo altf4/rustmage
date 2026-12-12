@@ -48,6 +48,23 @@ pub(super) trait CharacteristicWorld {
             .max()
             .unwrap_or(0)
     }
+    fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        let mut powers: Vec<_> = (0..self.game().state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| {
+                let object = self.object(id);
+                object.zone == Zone::Battlefield
+                    && object.controller == controller
+                    && self.kinds(id) & 1 != 0
+            })
+            .map(|id| query.stats(id).power)
+            .collect();
+        powers.sort_unstable();
+        powers.dedup();
+        powers.len()
+    }
+
     fn controls_greatest_creature_power(&self, player: Player) -> bool {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let mut greatest: [Option<i128>; 2] = [None; 2];
@@ -2646,20 +2663,8 @@ impl ManaProduction {
                     source,
                     object,
                 };
-                let mut powers = Vec::new();
-                for id in 0..tapped.game().state.objects.len() {
-                    let id = id as CardId;
-                    let object = tapped.object(id);
-                    if object.zone == Zone::Battlefield
-                        && object.controller == controller
-                        && tapped.kinds(id) & 1 != 0
-                    {
-                        powers.push(tapped.power(id));
-                    }
-                }
-                powers.sort_unstable();
-                powers.dedup();
-                let amount = u32::try_from(powers.len()).capacity("mana representation exhausted");
+                let amount = u32::try_from(tapped.distinct_controlled_creature_powers(controller))
+                    .capacity("mana representation exhausted");
                 if amount == 0 {
                     Self::Fixed([0; 6])
                 } else {

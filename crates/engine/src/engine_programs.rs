@@ -13831,7 +13831,8 @@ impl Game {
                 Instruction::PayXReflexive { .. }
                 | Instruction::PayXReflexiveForEntrant { .. }
                 | Instruction::PayXReflexiveLimited { .. }
-                | Instruction::PayColoredUnitsReflexive { .. } => {
+                | Instruction::PayColoredUnitsReflexive { .. }
+                | Instruction::PayRepeatedManaReflexive { .. } => {
                     self.state.pending = Pending::ResolutionX {
                         player: item.controller,
                     };

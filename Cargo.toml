@@ -272,6 +272,10 @@ name = "vow_complete_games"
 path = "tests/vow_complete_games.rs"
 
 [[test]]
+name = "mid_rules_scenarios"
+path = "tests/mid_rules_scenarios/main.rs"
+
+[[test]]
 name = "vow_rules_scenarios"
 path = "tests/vow_rules_scenarios/main.rs"
 
