@@ -96,3 +96,29 @@ fn harmonize_can_reduce_the_generic_part_of_the_chosen_additional_payment() {
     settle(&mut g);
     assert_eq!(g.object_view(enemy).zone, Zone::Exile);
 }
+
+#[test]
+fn one_creature_can_pay_a_casting_tax_through_harmonize_then_be_sacrificed() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Eaten Alive", Zone::Graveyard);
+    let thalia = put(
+        &mut g,
+        p.other(),
+        "Thalia, Guardian of Thraben",
+        Zone::Battlefield,
+    );
+    let creature = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let helper = g.object_ref(creature);
+    g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+    let action = announce_grant(&mut g, p, spell, true);
+    act(&mut g, action);
+    act(&mut g, Action::ChooseSpellCost { cost: 0 });
+    reject(&mut g, Action::ChooseHarmonizer { object: None });
+    finish(&mut g, thalia, Some(helper), Some(helper));
+    assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    settle(&mut g);
+    assert_eq!(g.object_view(thalia).zone, Zone::Exile);
+    assert_eq!(g.object_view(spell).zone, Zone::Exile);
+}
