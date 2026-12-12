@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "66399a524e273d41734badd4904173724bfbe60e192cd7803f90f0db08f6adae",
+  "catalogue_version": "9797dc8d074bdc32d5245ea358ba1c0da951ecc4a3c9588c8d9d8c8fef921a94",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6854,
+  "implemented_total": 6866,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -54826,8 +54826,8 @@
     {
       "name": "Brilliant Restoration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/brilliant_restoration.rs",
       "set": "neo"
     },
@@ -54938,8 +54938,8 @@
     {
       "name": "Invoke Justice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/invoke_justice.rs",
       "set": "neo"
     },
@@ -54970,8 +54970,8 @@
     {
       "name": "Light-Paws, Emperor's Voice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/light_paws_emperor_s_voice.rs",
       "set": "neo"
     },
@@ -55130,8 +55130,8 @@
     {
       "name": "Anchor to Reality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/anchor_to_reality.rs",
       "set": "neo"
     },
@@ -55146,8 +55146,8 @@
     {
       "name": "Awakened Awareness",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/awakened_awareness.rs",
       "set": "neo"
     },
@@ -55170,8 +55170,8 @@
     {
       "name": "Discover the Impossible",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/discover_the_impossible.rs",
       "set": "neo"
     },
@@ -55194,8 +55194,8 @@
     {
       "name": "Futurist Operative",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/futurist_operative.rs",
       "set": "neo"
     },
@@ -55218,8 +55218,8 @@
     {
       "name": "Guardians of Oboro",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/guardians_of_oboro.rs",
       "set": "neo"
     },
@@ -55242,8 +55242,8 @@
     {
       "name": "Jin-Gitaxias, Progress Tyrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/jin_gitaxias_progress_tyrant.rs",
       "set": "neo"
     },
@@ -55266,8 +55266,8 @@
     {
       "name": "Mindlink Mech",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mindlink_mech.rs",
       "set": "neo"
     },
@@ -55378,8 +55378,8 @@
     {
       "name": "Replication Specialist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/replication_specialist.rs",
       "set": "neo"
     },
@@ -55442,8 +55442,8 @@
     {
       "name": "Thousand-Faced Shadow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/thousand_faced_shadow.rs",
       "set": "neo"
     },
