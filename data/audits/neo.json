@@ -973,7 +973,7 @@
       "source": "Mage.Sets/src/mage/cards/l/LethalExploit.java",
       "source_sha256": "1a2e91968f3037c79e654d18aff38326db05bedc56d45c04e10bf50ca5ebdf33",
       "existing": null,
-      "baseline_obligations": "Freeze count of modified controlled creatures as cast, also copy the spell's captured amount. Base -2/-2 plus -1/-1 per; test losing all modifications after cast, and opponent Aura does not count. Live StatValue alone is insufficient."
+      "baseline_obligations": "Freeze count of modified controlled creatures upon completing casting; an uncast stack copy has no cast-time battlefield count. Base -2/-2 plus -1/-1 per; test losing all modifications after cast, and opponent Aura does not count. Live StatValue alone is insufficient."
     },
     {
       "name": "Life of Toshiro Umezawa // Memory of Toshiro",
@@ -1288,7 +1288,7 @@
       "source": "Mage.Sets/src/mage/cards/f/FlameDischarge.java",
       "source_sha256": "144656949f9e366dd560e9422302ac93e4b151b8baf3f3981b2873321f53554c",
       "existing": null,
-      "baseline_obligations": "As-cast boolean for controlled modified creature (same snapshot as #107); chosen X damage to creature/PW or X+2. Copy preserves bonus; test X=0 both boards and response removing modification."
+      "baseline_obligations": "As-cast boolean for controlled modified creature (same snapshot as #107); chosen X damage to creature/PW or X+2. An uncast stack copy uses chosen X without the bonus; test X=0 on both boards and response removing modification."
     },
     {
       "name": "Gift of Wrath",
