@@ -23,7 +23,9 @@ fn finish_targets(g: &mut Game) {
     }
 }
 fn next_chapter(g: &mut Game, saga: CardId) {
-    g.add_counter(saga, CounterKind::Lore, 1);
+    let before = g.counter_count(saga, CounterKind::Lore);
+    g.begin_step(Step::Main1);
+    assert_eq!(g.counter_count(saga, CounterKind::Lore), before + 1);
     g.prepare_triggers();
 }
 

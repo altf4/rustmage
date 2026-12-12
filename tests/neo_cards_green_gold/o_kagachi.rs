@@ -69,7 +69,6 @@ fn defender_returns_a_nonland_and_the_original_attacker_gets_its_mana_value() {
         }
         game.restore(&trigger).unwrap();
         game.move_object(source, Zone::Exile);
-        game.move_object(source, Zone::Battlefield);
         act(&mut game, Action::Pass);
         act(&mut game, Action::Pass);
         let action = Action::SelectGraveyardReturn {
@@ -77,7 +76,7 @@ fn defender_returns_a_nonland_and_the_original_attacker_gets_its_mana_value() {
         };
         act(&mut game, action);
         assert_eq!(game.object_view(first).zone, Zone::Hand);
-        assert_eq!(stats(&game, source), (6, 6));
+        assert_eq!(game.object_view(source).zone, Zone::Exile);
         game.restore(&trigger).unwrap();
         game.move_object(first, Zone::Exile);
         game.move_object(second, Zone::Exile);

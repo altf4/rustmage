@@ -42,12 +42,7 @@ fn the_archer_and_skyturtle_channel_flying_removal_and_two_distinct_returns() {
     let p = Player::P1;
     let mut base = scenario(p);
     let grounded = put(&mut base, p, "Fang of Shigeki", Zone::Battlefield);
-    let flying = put(
-        &mut base,
-        p.other(),
-        "Colossal Skyturtle",
-        Zone::Battlefield,
-    );
+    let flying = put(&mut base, p.other(), "Shivan Dragon", Zone::Battlefield);
     let bounce = put(&mut base, p, "Colossal Skyturtle", Zone::Hand);
     let arch = put(&mut base, p, "Bamboo Grove Archer", Zone::Hand);
     let archived = put(&mut base, p, "Tamiyo's Safekeeping", Zone::Graveyard);
@@ -189,7 +184,7 @@ fn boseiju_chapter_one_finds_two_basic_forests_and_chapter_two_recovers_a_land()
     assert_eq!(g.object_view(first).zone, Zone::Hand);
     assert_eq!(g.object_view(second).zone, Zone::Hand);
     let land = put(&mut g, p, "Evolving Wilds", Zone::Graveyard);
-    g.add_counter(saga, CounterKind::Lore, 1);
+    g.begin_step(Step::Main1);
     g.prepare_triggers();
     until(&mut g, target(land));
     finish(&mut g);
@@ -232,14 +227,19 @@ fn hot_spring_moves_one_counter_once_and_satsuki_adds_lore_to_only_her_controlle
     settle(&mut g);
     assert_eq!(g.counter_count(spring, CounterKind::PlusOne), 4);
     let satsuki = put(&mut g, p, "Satsuki, the Living Lore", Zone::Battlefield);
-    act(&mut g, activation(spring, 0));
+    let transfer = Action::AnnounceActivate {
+        card: spring,
+        ability: 0,
+        counter_payment: Counters::of(CounterKind::PlusOne, 1),
+    };
+    act(&mut g, transfer.clone());
     act(&mut g, target(satsuki));
     finish(&mut g);
     settle(&mut g);
     assert_eq!(g.counter_count(spring, CounterKind::PlusOne), 3);
     assert_eq!(g.counter_count(satsuki, CounterKind::PlusOne), 1);
     assert!(g.keywords(satsuki).contains(Keywords::HASTE));
-    reject(&mut g, activation(spring, 0));
+    reject(&mut g, transfer);
     let ours = put(
         &mut g,
         p,
