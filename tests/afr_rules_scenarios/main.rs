@@ -11,6 +11,7 @@ mod creature_lands;
 mod death_permissions;
 mod dice;
 mod die_outcomes;
+mod dragon_and_walls;
 mod dungeons;
 mod equipment;
 mod external_play;

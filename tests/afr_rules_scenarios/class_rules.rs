@@ -62,8 +62,9 @@ fn triggering_spells_deal_their_own_damage_at_resolution_and_keep_departure_keyw
         g.move_object(lifelink, Zone::Graveyard);
         g.move_object(source, Zone::Graveyard);
         settle(&mut g);
-        assert_eq!(g.damage_to_player_this_turn(first_ref, player.other()), 2);
-        assert_eq!(g.damage_to_player_this_turn(second_ref, player.other()), 2);
+        let damage = g.damage_turn_facts(player);
+        assert_eq!(damage.sources, [first_ref, second_ref]);
+        assert_eq!(*damage.dealt_by_color, [0, 2, 0, 2, 0]);
         assert_eq!(g.state.players[player.other().index()].life, 16);
         assert_eq!(g.state.players[player.index()].life, 22);
     }
