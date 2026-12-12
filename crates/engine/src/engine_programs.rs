@@ -13093,6 +13093,15 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::LookAtLibraryTop => {
+                    if let Some(card) = self.top_library_card(item.controller) {
+                        self.remember_private_library_top(
+                            item.controller,
+                            item.controller,
+                            self.object_ref(card),
+                        );
+                    }
+                }
                 Instruction::RevealTopToHandLoseManaValue => {
                     self.reveal_top_to_hand_lose_mana_value(&item, PlayerSet::Controller)
                 }
