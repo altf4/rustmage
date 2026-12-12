@@ -100,15 +100,17 @@ fn modified_merge_keeper_adds_double_green_and_rebuke_reads_its_current_power() 
     let p = Player::P1;
     let mut g = scenario(p);
     let snake = put(&mut g, p, "Orochi Merge-Keeper", Zone::Battlefield);
-    let mana = Action::AnnounceMana {
+    let mana = Action::TapGrantedMana {
         card: snake,
-        ability: 1,
-        counter_payment: Counters::default(),
+        grantor: g.object_ref(snake),
         production: [0, 0, 0, 0, 2, 0],
     };
     reject(&mut g, mana.clone());
     g.add_counter(snake, CounterKind::PlusOne, 1);
-    assert!(g.legal_actions().contains(&mana));
+    let mut tapped = g.clone();
+    tapped.state.players[p.index()].mana = [0; 6];
+    act(&mut tapped, mana);
+    assert_eq!(tapped.state.players[p.index()].mana, [0, 0, 0, 0, 2, 0]);
     let spell = put(&mut g, p, "Master's Rebuke", Zone::Hand);
     let bear = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
     act(&mut g, Action::AnnounceCast { card: spell });
@@ -122,6 +124,54 @@ fn modified_merge_keeper_adds_double_green_and_rebuke_reads_its_current_power() 
     settle(&mut g);
     assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
     assert_eq!(g.object_view(snake).damage, 0);
+}
+
+#[test]
+fn merge_keeper_grants_double_green_to_marvin_while_its_exiled_card_lends_single_green() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let donor = put(&mut game, p, "Orochi Merge-Keeper", Zone::Battlefield);
+    let marvin = put(&mut game, p, "Marvin, Murderous Mimic", Zone::Battlefield);
+    let double = [0, 0, 0, 0, 2, 0];
+    let is_double = |action: &Action| {
+        matches!(action, Action::AnnounceInheritedMana { source, production, .. }
+        if source.card == marvin && *production == double)
+    };
+    assert!(!game.legal_actions().iter().any(is_double));
+    game.add_counter(donor, CounterKind::Charge, 1);
+    game.state.players[p.index()].mana = [0; 6];
+    choose(&mut game, is_double);
+    finish(&mut game);
+    assert_eq!(game.state.players[p.index()].mana, double);
+    assert!(game.object_view(marvin).tapped);
+    assert!(!game.object_view(donor).tapped);
+
+    let cauldron = put(&mut game, p, "Agatha's Soul Cauldron", Zone::Battlefield);
+    let recipient = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let exiled = put(&mut game, p, "Orochi Merge-Keeper", Zone::Graveyard);
+    act(&mut game, activation(cauldron, 0));
+    act(&mut game, target(exiled));
+    finish(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, target(recipient));
+    finish(&mut game);
+    settle(&mut game);
+    let borrowed = game.observe(p).borrowed_abilities;
+    assert_eq!(borrowed.len(), 1);
+    let row = borrowed[0];
+    assert_eq!(row.source, game.object_ref(recipient));
+    assert_eq!(row.exiled, game.object_ref(exiled));
+    let borrow = |production| Action::AnnounceBorrowedMana {
+        card: recipient,
+        exiled: row.exiled,
+        ability: row.ability,
+        counter_payment: Counters::default(),
+        production,
+    };
+    reject(&mut game, borrow(double));
+    act(&mut game, borrow([0, 0, 0, 0, 1, 0]));
+    finish(&mut game);
+    assert_eq!(game.state.players[p.index()].mana[4], 3);
 }
 
 #[test]
