@@ -4185,6 +4185,8 @@ pub struct PlayerView {
     pub speed_triggered_this_turn: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn_cast_grants: Option<PlayerCastGrantsView>,
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub next_enchantment_creature_entry_counters: u64,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub colored_spell_reductions: Vec<ColoredSpellReductionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -13428,6 +13430,7 @@ impl Game {
         self.expire_keyword_effects();
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
+            roles.next_enchantment_creature_entry_counters = [0; 2];
             roles.creature_damage_shields.clear();
         }
         self.state.death_exile_replacements = None;
@@ -14770,6 +14773,10 @@ impl Game {
                 speed: s.players[i].speed,
                 speed_triggered_this_turn: s.players[i].speed_triggered_this_turn,
                 turn_cast_grants: self.player_cast_grants_view(i),
+                next_enchantment_creature_entry_counters: s
+                    .roles
+                    .as_ref()
+                    .map_or(0, |r| r.next_enchantment_creature_entry_counters[i]),
                 colored_spell_reductions: self.colored_spell_reductions_view(i),
                 kind_spell_reductions: self.kind_spell_reductions_view(i),
                 turns_to_skip: s.turn_skips.as_ref().map_or(0, |v| v[i]),

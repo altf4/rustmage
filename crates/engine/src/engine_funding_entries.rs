@@ -1559,6 +1559,9 @@ impl FundingState<'_> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         if actual.is_none_or(|b| !b.entry_bonuses_ready) {
+            entries::apply_next_enchantment_creature_counters(self, &mut moves, |m| {
+                self.preview_entry_view(m)
+            });
             for &id in self.static_sources() {
                 let provider = self.object(id);
                 if provider.zone != Zone::Battlefield {
@@ -1961,6 +1964,9 @@ impl FundingState<'_> {
                 generation: o.generation,
             };
             let projection = next.entry_projection.as_mut().unwrap();
+            if m.uses_next_enchantment_creature_counters && m.destination == Zone::Battlefield {
+                projection.roles.next_enchantment_creature_entry_counters[m.controller.index()] = 0;
+            }
             if m.destination == Zone::Battlefield
                 && let Some(entry) = entering_meld
             {

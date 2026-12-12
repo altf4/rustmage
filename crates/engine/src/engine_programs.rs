@@ -10169,6 +10169,16 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::NextEnchantmentCreatureEntryCounters(amount) => {
+                    let counters = &mut self
+                        .state
+                        .roles
+                        .get_or_insert_default()
+                        .next_enchantment_creature_entry_counters[item.controller.index()];
+                    *counters = counters
+                        .checked_add(u64::from(amount))
+                        .capacity("next entry counter quantity exhausted");
+                }
                 Instruction::OpponentMaySacrificeMatchingCardType { .. } => {
                     let card_types = self
                         .state

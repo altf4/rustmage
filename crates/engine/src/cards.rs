@@ -5232,6 +5232,9 @@ pub enum Instruction {
     CreateEmblem(Card),
     /// Choose a creature type, then create an emblem carrying that choice.
     CreateEmblemForChosenCreatureType(Card),
+    /// This turn, the next batch of enchantment creatures to enter under your control
+    /// each enter with this many additional +1/+1 counters.
+    NextEnchantmentCreatureEntryCounters(u16),
     /// The controller’s next committed spell cast this turn cannot be countered.
     GrantNextSpellUncounterable,
     /// The resolving controller may cast their sorcery spells as though they had flash until cleanup.
