@@ -50,8 +50,8 @@ fn sacrifices_use_public_apnap_choices_and_commit_one_batch_even_for_number_thir
         resolve_to_choice(&mut g, caster, Card::GiantGrowth);
         assert_eq!(
             g.legal_actions(),
-            (0..=13)
-                .map(|value| Action::ChooseSacrificeNumber { value })
+            std::iter::once(Action::Concede)
+                .chain((0..=13).map(|value| Action::ChooseSacrificeNumber { value }))
                 .collect::<Vec<_>>()
         );
         reject(&mut g, Action::ChooseSacrificeNumber { value: 14 });

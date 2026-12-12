@@ -199,7 +199,7 @@ fn counter_restriction_reads_original_cast_origin_but_allows_an_uncast_copy() {
             reject(&mut g, Action::AnnounceCast { card: counter });
             let original = g.state.stack.last().unwrap().clone();
             let copy = g.allocate_spell_copy(&original, p);
-            let id = copy.source.unwrap().id;
+            let id = copy.id;
             g.state.stack.push(copy);
             act(&mut g, Action::AnnounceCast { card: counter });
             reject(
@@ -211,7 +211,7 @@ fn counter_restriction_reads_original_cast_origin_but_allows_an_uncast_copy() {
             act(
                 &mut g,
                 Action::ChooseTarget {
-                    target: Target::Spell(id),
+                    target: Target::Stack(id),
                 },
             );
             pay(&mut g);

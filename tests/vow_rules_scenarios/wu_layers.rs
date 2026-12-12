@@ -35,9 +35,21 @@ const DISJOINT: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Spell),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: true,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
 #[test]
 fn all_preceding_occurrences_exclude_their_targets_when_a_middle_group_is_skipped_or_lost() {
-    let _rules = fixture_rules::activate(&[(Card::Divination, &DISJOINT)]);
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::Divination, &DISJOINT), (opt, &COPY)]);
     let p = Player::P0;
     for skip in [false, true] {
         let mut g = scenario(p);
@@ -63,13 +75,10 @@ fn all_preceding_occurrences_exclude_their_targets_when_a_middle_group_is_skippe
         pay(&mut g);
         if !skip {
             let mut branch = g.clone();
-            let original = branch.state.stack.last().unwrap().clone();
-            let mut copier = original.clone();
-            copier.copy_event = Some(Box::new(CopyEvent {
-                spell: original,
-                amount: 1,
-            }));
-            assert!(branch.copy_captured_spell_with_targets(&copier, true));
+            let copier = spawn(&mut branch, p, opt, Zone::Hand);
+            cast(&mut branch, copier, Some(Target::Spell(spell)));
+            act(&mut branch, Action::Pass);
+            act(&mut branch, Action::Pass);
             act(
                 &mut branch,
                 Action::SetStackTarget {
