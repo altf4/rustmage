@@ -77,6 +77,14 @@ fn katilda_grants_humans_their_own_colors_and_rootcoil_distinguishes_graveyard_a
     let opposing_bear = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
     assert!(g.can_block_pair(opposing_bear, katilda));
     let grantor = g.object_ref(katilda);
+    reject(
+        &mut g,
+        Action::TapGrantedMana {
+            card: human,
+            grantor,
+            production: [0, 1, 0, 0, 0, 0],
+        },
+    );
     act(
         &mut g,
         Action::TapGrantedMana {
@@ -95,6 +103,7 @@ fn katilda_grants_humans_their_own_colors_and_rootcoil_distinguishes_graveyard_a
     let creep = put(&mut g, p, "Rootcoil Creeper", Zone::Battlefield);
     g.state.players[p.index()].mana = [0; 6];
     let burn = put(&mut g, p, "Shock", Zone::Hand);
+    let growth = put(&mut g, p, "Giant Growth", Zone::Hand);
     let spell = put(&mut g, p, "Turn the Earth", Zone::Graveyard);
     let add = |ability, production| Action::ActivateMana {
         card: creep,
@@ -109,7 +118,7 @@ fn katilda_grants_humans_their_own_colors_and_rootcoil_distinguishes_graveyard_a
     finish(&mut normal);
     assert_eq!(normal.state.players[p.other().index()].life, 18);
     act(&mut g, add(1, [0, 0, 0, 0, 2, 0]));
-    reject(&mut g, Action::AnnounceCast { card: burn });
+    reject(&mut g, Action::AnnounceCast { card: growth });
     act(&mut g, Action::AnnounceFlashback { card: spell });
     if_legal(&mut g, Action::FinishTargets);
     pay(&mut g);
@@ -147,6 +156,10 @@ fn sigarda_selects_a_human_at_coven_and_socialite_uses_historical_loss_for_exist
     let old = put(&mut g, p, "Vampire Interloper", Zone::Battlefield);
     cast_card(&mut g, "Shock", Some(Target::Player(p.other())));
     finish(&mut g);
+    act(&mut g, Action::Pass);
+    cast_card(&mut g, "Sacred Fire", Some(Target::Player(p)));
+    finish(&mut g);
+    assert_eq!(g.state.players[p.other().index()].life, 20);
     let socialite = enter(&mut g, "Vampire Socialite");
     assert!(g.keywords(socialite).contains(Keywords::MENACE));
     assert_eq!(g.counter_count(old, CounterKind::PlusOne), 1);
