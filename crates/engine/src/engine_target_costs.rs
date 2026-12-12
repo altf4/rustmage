@@ -938,6 +938,7 @@ impl Game {
                     );
                 }
                 if a.item.cast.is_some_and(|c| c.method.is_harmonize())
+                    || a.cost_discount_count().is_some()
                     || a.has_ordered_origin_payment()
                     || a.has_ordered_life_cost()
                 {

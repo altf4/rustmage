@@ -6222,8 +6222,18 @@ impl Game {
             proposal.cost = cost;
         }
         proposal.declare_cost_discount_count(count);
-        let base = Self::announcement_base_cost(&proposal);
         let source = proposal.item.source.expect("spell source");
+        if self.cast_requires_target_payment(proposal.item.controller, source.card)
+            || source.card.has_target_cost_modifier()
+        {
+            let fund = |cost| {
+                self.target_payment_fundable(&proposal, proposal.plan, cost, None, None, false)
+            };
+            return proposal
+                .cost
+                .map_or_else(|| proposal.cost_options().any(fund), fund);
+        }
+        let base = Self::announcement_base_cost(&proposal);
         let total = if source.card.x_symbols() != 0 {
             let Some(total) = self.scalar_x_total_with_symbols(
                 proposal.item.controller,

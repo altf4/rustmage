@@ -233,3 +233,59 @@ fn declaring_zero_exiles_leaves_an_eligible_hand_card_private() {
     assert_eq!(game.object_view(red).zone, Zone::Hand);
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);
 }
+
+#[test]
+fn a_hand_discount_cannot_pay_a_target_specific_life_fee_or_hide_an_affordable_larger_target() {
+    const TAX: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(3)],
+    }];
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: TAX,
+        extras: &CardExtras {
+            static_ability_groups: TAX,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Torch the Witness").unwrap(), &MARCH),
+        (Card::GrizzlyBears, &PROVIDER),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Torch the Witness", Zone::Hand);
+    put(&mut g, p, "Hill Giant", Zone::Hand);
+    let protected = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    g.state.players[p.index()].life = 2;
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 2];
+    let start = Action::AnnounceCast { card: spell };
+    reject(&mut g, start.clone());
+    let large = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    act(&mut g, start);
+    assert_eq!(
+        g.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 4,
+            maximum: 4
+        }]
+    );
+    reject(&mut g, Action::ChooseX { value: 2 });
+    act(&mut g, Action::ChooseX { value: 4 });
+    reject(&mut g, Action::ChooseX { value: 0 });
+    act(&mut g, Action::ChooseX { value: 1 });
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(protected),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(large),
+        },
+    );
+}
