@@ -142,13 +142,13 @@ fn an_explicit_colorless_symbol_still_needs_colorless_mana() {
     };
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Grievous Wound").unwrap(), &AURA),
-        (Card::from_name("Hill Giant").unwrap(), &COLORLESS),
+        (Card::from_name("Spellgyre").unwrap(), &COLORLESS),
     ]);
     let p = Player::P1;
     let mut g = scenario(p);
     attach(&mut g, p, p.other());
     let attacker = put(&mut g, p, "Bear Cub", Zone::Battlefield);
-    let spell = put(&mut g, p.other(), "Hill Giant", Zone::Library);
+    let spell = put(&mut g, p.other(), "Spellgyre", Zone::Library);
     g.apply_damage_batch(&[DamageEvent {
         source: g.damage_source(attacker),
         target: Target::Player(p.other()),
