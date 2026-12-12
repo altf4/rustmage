@@ -220,12 +220,14 @@ impl Game {
             .iter()
             .enumerate()
             .filter(|(index, group)| {
-                group
-                    .fragments
-                    .contains(&crate::cards::StaticAbilityFragment::BlocksEachCombat)
-                    && query
-                        .get_or_init(|| self.characteristic_query())
-                        .continuous_group_available(self.object_ref(blocker), *index, group)
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::BlocksEachCombat
+                    )
+                }) && query
+                    .get_or_init(|| self.characteristic_query())
+                    .continuous_group_available(self.object_ref(blocker), *index, group)
             })
             .count()
     }
