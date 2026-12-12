@@ -4,7 +4,7 @@
   "oracle_id": "fbffaf9f-40e7-4113-a037-533b733cebce",
   "facts_sha256": "4b5f3ad69f9e4dc10cf7de975ac174932425aedf2f283c3bf4d3390b91e3bd44",
   "physical_metadata_sha256": "80254c3387cd7359c23670a55f2e65ff076ecd042e2539f7f983a580ebab0160",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SorinTheMirthless.java",
   "java_sha256": "f631be0c755e1c3340026bf08274caf9806b633bc84a7035b30c2a2bc36a47de",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::sorin_looks_privately_and_reveals_only_on_acceptance_creates_his_vampire_and_drains_thirteen",
   "scryfall_reference": {
     "scryfall_id": "cc7ff5f4-a7cc-41a1-a22b-8cf67ad18707",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "4686f776-2055-470c-bd99-7c4bb32902c0",
   "facts_sha256": "089231806330f6540890d398db8a0fcb2362cbba1ad6e45a59f50e79ebc820d2",
   "physical_metadata_sha256": "30d380c6cec6ef472bb5c10251de2b61888794f961bb72080c8131be7e9a28a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandraDressedToKill.java",
   "java_sha256": "b5fe85708bbd328d7ed5921e184672b258d5436676b6dc87774685bd0a6d5298",
@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::chandra_tracks_red_cards_and_red_spells_separately_and_her_emblem_remembers_actual_mana",
   "scryfall_reference": {
     "scryfall_id": "681f7c73-92c6-47ba-af56-3ff032ac12da",
     "set": "vow",

@@ -111,6 +111,8 @@ fn pay_with(game: &mut Game, materials: &[CardId]) {
 }
 #[path = "vow_cards_black_red/black.rs"]
 mod black;
+#[path = "vow_cards_black_red/cemetery_walkers.rs"]
+mod cemetery_walkers;
 #[path = "vow_cards_black_red/red.rs"]
 mod red;
 #[path = "vow_cards_black_red/transforms.rs"]

@@ -4,7 +4,7 @@
   "oracle_id": "85e9a43e-5676-4d12-ac27-e8cf57307d5e",
   "facts_sha256": "5e7be63ae44dcdc4bcf8175781dd846a8876b7bab0c358df401cb01f6c4cde6a",
   "physical_metadata_sha256": "2caf7d639361736940ec2af970f6ad09e5f4239f4307e87e51942fc6f988a233",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CemeteryDesecrator.java",
   "java_sha256": "51253d4a9fb54978ccc500268d69d9e94a0b1cc6d060fcbd7e1a03722b9bd7d9",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::cemetery_creatures_use_the_exact_exiled_card_and_offer_the_reflexive_target_after_exiling",
   "scryfall_reference": {
     "scryfall_id": "48da33b1-d59c-43f1-8e55-480096b674e5",
     "set": "vow",
