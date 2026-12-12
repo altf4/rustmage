@@ -313,19 +313,18 @@ impl Mechanics for VowMechanics {
         {
             self.note(coverage, BLOOD, json!([packet.id, source]));
         }
-        if matches!(packet.kind, StackKind::TriggeredAbility { .. }) {
-            if card.info().oracle_keywords.contains(&"Training")
-                && let Some(old) = permanent(before, source)
-                && old.attacking
-                && let Some(new) = permanent(after, source)
-                && new.counters.get(CounterKind::PlusOne) > old.counters.get(CounterKind::PlusOne)
-            {
-                self.note(
-                    coverage,
-                    TRAINING,
-                    json!([packet.id, source, old.power, new.power]),
-                );
-            }
+        if matches!(packet.kind, StackKind::TriggeredAbility { .. })
+            && card.info().oracle_keywords.contains(&"Training")
+            && let Some(old) = permanent(before, source)
+            && old.attacking
+            && let Some(new) = permanent(after, source)
+            && new.counters.get(CounterKind::PlusOne) > old.counters.get(CounterKind::PlusOne)
+        {
+            self.note(
+                coverage,
+                TRAINING,
+                json!([packet.id, source, old.power, new.power]),
+            );
         }
         let Some(cast) = packet.cast else { return };
         if packet.kind != StackKind::Spell || packet.is_copy {
