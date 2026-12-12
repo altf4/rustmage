@@ -182,7 +182,17 @@ fn slogurk_receives_one_counter_for_each_milled_land_and_leaves_to_recover_the_s
     select(&mut g, Action::ChooseOptional { accept: false });
     finish(&mut g);
     assert_eq!(g.counter_count(slug, CounterKind::PlusOne), 3);
-    activate(&mut g, slug, 0);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: slug,
+            ability: 0,
+            counter_payment: Counters::of(CounterKind::PlusOne, 3),
+        },
+    );
+    if g.state.announcing.is_some() {
+        pay(&mut g);
+    }
     assert_eq!(g.counter_count(slug, CounterKind::PlusOne), 0);
     resolve_one(&mut g);
     for &id in &lands[..2] {

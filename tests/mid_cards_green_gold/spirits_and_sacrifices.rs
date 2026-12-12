@@ -56,8 +56,10 @@ fn disturb_spirits_change_their_graveyard_rules_and_exile_on_their_back_faces() 
     finish(&mut g);
     assert_eq!(g.object_view(keeper).name, "Departed Soulkeeper");
     assert!(g.keywords(keeper).contains(Keywords::FLYING));
-    assert!(!g.can_block_pair(keeper, rival));
-    assert!(g.can_block_pair(keeper, fly));
+    let mut combat = g.clone();
+    combat.state.active = p.other();
+    assert!(!combat.can_block_pair(keeper, rival));
+    assert!(combat.can_block_pair(keeper, fly));
     for id in [keeper, dennick] {
         cast_card(&mut g, "Murder", Some(Target::Card(id)));
         finish(&mut g);

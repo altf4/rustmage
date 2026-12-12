@@ -112,6 +112,8 @@ fn teferi_reorients_by_controller_selects_a_card_and_grants_opposing_turn_untap_
     assert!(!g.object_view(artifact).tapped);
     assert!(!g.object_view(land).tapped);
     let before = g.state.players[p.index()].cards_drawn_this_turn;
-    step(&mut g, Step::Draw);
+    assert_eq!(g.state.step, Step::Upkeep);
+    resolve_one(&mut g);
+    assert_eq!(g.state.step, Step::Draw);
     assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, before + 1);
 }
