@@ -3098,6 +3098,12 @@ impl Game {
                         );
                         let packet = self.state.pending_triggers.last_mut().unwrap();
                         packet.refer_objects(std::iter::once(event.object).chain(objects));
+                        if ability.program.contains(&Instruction::CounterRelated) {
+                            packet.related_stack = Some(StackLink {
+                                id: event.stack_id,
+                                controller: event.controller,
+                            });
+                        }
                         if ability.program.iter().any(|instruction| {
                             matches!(instruction, Instruction::CreateCopyOfCastTarget(_))
                         }) && let Some(target) = Self::only_distinct_target(targets)
@@ -8230,7 +8236,7 @@ impl Game {
                     }
                 }
                 Instruction::MayPayWardPoison { amount: _, skip } => {
-                    let link = item.related_stack.expect("ward stack association");
+                    let link = item.related_stack.expect("triggering stack object");
                     let pc = self.state.resolving.as_ref().unwrap().pc;
                     if self.player_counters_prohibited(
                         link.controller,
