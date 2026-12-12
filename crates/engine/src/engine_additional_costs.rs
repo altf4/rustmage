@@ -1795,6 +1795,7 @@ impl Game {
             EffectChoiceKind::Blight(_)
             | EffectChoiceKind::BlightXCost
             | EffectChoiceKind::DrawChosenCreatureToxic
+            | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
             | EffectChoiceKind::DeployAttachmentToSource

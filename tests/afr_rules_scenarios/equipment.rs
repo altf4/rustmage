@@ -1,0 +1,214 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::{cards::*, engine::*};
+
+const LIFE_EQUIP: ActivatedAbility = ActivatedAbility {
+    origin: ActivationOrigin::Battlefield,
+    guard: ActivationGuard::Always,
+    cost: ActivationCost::ZERO,
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+    program: &[Instruction::EquipPayLifeForHand, Instruction::AttachSource],
+    sorcery: true,
+    once_per_turn: false,
+    cycling: false,
+    exhaust: false,
+};
+const EQUIPMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        LIFE_EQUIP,
+        ActivatedAbility {
+            cost: ActivationCost {
+                generic: 2,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AttachSource],
+            ..LIFE_EQUIP
+        },
+    ],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::BeginCombat,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::GrowEquippedOrControlledNamedByHand("Vecna"),
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                kinds: 1,
+                keywords: Keywords::NONE,
+                source_only: false,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 1,
+            optional_skip: None,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const FREE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::FirstEquipZeroCost {
+            condition: StatValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+fn activate(card: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: Counters::default(),
+    }
+}
+fn target(id: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(id),
+    }
+}
+
+#[test]
+fn hand_life_is_an_exact_equip_cost_and_the_first_free_route_replaces_it() {
+    let gear = Card::from_name("Short Bow").unwrap();
+    let lord = Card::from_name("Bear Cub").unwrap();
+    let _fixture = fixture_rules::activate(&[(gear, &EQUIPMENT), (lord, &FREE)]);
+    for player in [Player::P0, Player::P1] {
+        let mut g = scenario(player);
+        g.state.players[player.index()].mana = [0; 6];
+        g.state.players[player.index()].life = 3;
+        let equipment = spawn(&mut g, player, gear, Zone::Battlefield);
+        let creature = put(&mut g, player, "Grizzly Bears", Zone::Battlefield);
+        let enemy = put(&mut g, player.other(), "Grizzly Bears", Zone::Battlefield);
+        let mut empty = g.clone();
+        act(&mut empty, activate(equipment, 0));
+        act(&mut empty, target(creature));
+        pay(&mut empty);
+        settle(&mut empty);
+        assert_eq!(empty.state.players[player.index()].life, 3);
+        assert_eq!(
+            empty.object_view(equipment).attached_to,
+            Some(empty.object_ref(creature))
+        );
+
+        for _ in 0..2 {
+            put(&mut g, player, "Forest", Zone::Hand);
+        }
+        let mut paid = g.clone();
+        reject(&mut paid, activate(equipment, 1));
+        act(&mut paid, activate(equipment, 0));
+        reject(&mut paid, target(enemy));
+        act(&mut paid, target(creature));
+        put(&mut paid, player, "Forest", Zone::Hand);
+        act(&mut paid, Action::BeginOrderedCosts);
+        for clause in [CastCostClause::Life(2), CastCostClause::Mana] {
+            let index = paid
+                .state
+                .announcing
+                .as_ref()
+                .unwrap()
+                .cast_costs
+                .as_ref()
+                .unwrap()
+                .clauses
+                .iter()
+                .position(|row| row.clause == clause)
+                .unwrap() as u16;
+            act(&mut paid, Action::ChooseCastCost { clause: index });
+        }
+        pay(&mut paid);
+        settle(&mut paid);
+        assert_eq!(paid.state.players[player.index()].life, 1);
+        assert_eq!(
+            paid.object_view(equipment).attached_to,
+            Some(paid.object_ref(creature))
+        );
+
+        g.state.players[player.index()].life = 1;
+        reject(&mut g, activate(equipment, 0));
+        spawn(&mut g, player, lord, Zone::Battlefield);
+        act(&mut g, activate(equipment, 0));
+        let costs = g.observe(player).cost_choices;
+        assert_eq!(costs.len(), 1);
+        assert_eq!(
+            costs[0].activation_route,
+            Some(ActivationCostRoute::FirstEquipZero)
+        );
+        act(
+            &mut g,
+            Action::ChooseActivationCost {
+                cost: costs[0].index,
+            },
+        );
+        act(&mut g, target(creature));
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.state.players[player.index()].life, 1);
+        reject(&mut g, activate(equipment, 0));
+    }
+}
+
+#[test]
+fn combat_choice_uses_the_equipped_creature_or_a_name_under_the_trigger_controllers_control() {
+    let gear = Card::from_name("Short Bow").unwrap();
+    let _fixture = fixture_rules::activate(&[(gear, &EQUIPMENT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut g = scenario(player);
+        let equipment = spawn(&mut g, player, gear, Zone::Battlefield);
+        let bearer = put(&mut g, player.other(), "Grizzly Bears", Zone::Battlefield);
+        assert!(g.attach_equipment(g.object_ref(equipment), g.object_ref(bearer)));
+        let other = put(&mut g, player, "Bear Cub", Zone::Battlefield);
+        let mut named = Vec::new();
+        for controller in [player, player.other()] {
+            named.push(g.state.objects.len() as CardId);
+            g.stage_copy_creation(
+                controller,
+                CopyRecipe {
+                    overrides: Some(CopyOverrides {
+                        name: Some("Vecna"),
+                        ..CopyOverrides::NONE
+                    }),
+                    ..CopyRecipe::new(Card::GrizzlyBears)
+                },
+                1,
+            );
+            assert!(!g.advance_entries());
+        }
+        put(&mut g, player, "Forest", Zone::Hand);
+        g.begin_step(Step::BeginCombat);
+        g.give_priority();
+        put(&mut g, player, "Island", Zone::Hand);
+        for _ in 0..6 {
+            if matches!(g.state.pending, Pending::EffectChoice { .. }) {
+                break;
+            }
+            choose(&mut g, |a| {
+                matches!(a, Action::PutTrigger { .. } | Action::Pass)
+            });
+        }
+        assert!(matches!(g.state.pending, Pending::EffectChoice { .. }));
+        for id in [other, named[1]] {
+            let object = g.object_ref(id);
+            reject(&mut g, Action::ChooseEffectObject { object });
+        }
+        for id in [bearer, named[0]] {
+            let mut branch = g.clone();
+            let object = branch.object_ref(id);
+            act(&mut branch, Action::ChooseEffectObject { object });
+            settle(&mut branch);
+            assert_eq!(stats(&branch, id), (4, 4));
+            branch.finish_cleanup();
+            assert_eq!(stats(&branch, id), (2, 2));
+        }
+    }
+}

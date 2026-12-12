@@ -943,6 +943,7 @@ impl Game {
                     // route it pays; expose the explicit announcement instead.
                     if ability.has_phyrexian_activation_cost()
                         || ability.equip_discard_alternative()
+                        || ability.equip_pays_life_for_hand()
                         || self.first_equip_zero_available(actor, ability)
                     {
                         return false;

@@ -1991,6 +1991,8 @@ pub enum SaddleRiderEffect {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum EffectChoiceKind {
+    /// Give the equipped creature or one controlled creature with this name +X/+X for hand size.
+    GrowEquippedOrControlledNamedByHand(&'static str),
     /// Choose one controlled creature and draw equal to its effective toxic total.
     DrawChosenCreatureToxic,
     /// Choose two controlled creatures, or as many as possible.
@@ -6125,6 +6127,8 @@ pub enum Instruction {
     EquipPlaneswalker,
     /// The equip ability may replace its printed cost with discarding a card.
     EquipDiscardAlternative,
+    /// Equip cost paid in life equal to the activating player's hand size.
+    EquipPayLifeForHand,
     /// Attach the source to the announced creature, or skip the conditional instructions.
     MayAttachSource {
         recipient: u16,
@@ -11870,9 +11874,14 @@ impl ActivatedAbility {
                     Instruction::AttachSource,
                 ]
     }
+    pub(crate) fn equip_pays_life_for_hand(&self) -> bool {
+        self.origin == ActivationOrigin::Battlefield
+            && self.program == [Instruction::EquipPayLifeForHand, Instruction::AttachSource]
+    }
     /// Entry attachments, channel and animation programs are different abilities.
     pub(crate) fn is_equip(&self) -> bool {
         self.equip_discard_alternative()
+            || self.equip_pays_life_for_hand()
             || self.origin == ActivationOrigin::Battlefield
                 && matches!(
                     self.program,

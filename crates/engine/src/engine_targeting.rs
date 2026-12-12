@@ -652,6 +652,12 @@ impl Announcement {
         }
     }
 
+    pub(super) fn equip_pays_life_for_hand(&self) -> bool {
+        matches!((self.item.kind, self.item.source),
+            (StackKind::ActivatedAbility { ability }, Some(source))
+                if source.card.activation(ability).equip_pays_life_for_hand())
+    }
+
     fn phyrexian_activation(&self) -> Option<&'static ActivatedAbility> {
         if let StackKind::ActivatedAbility { ability } = self.item.kind {
             return Some(self.item.source?.card.activation(ability))

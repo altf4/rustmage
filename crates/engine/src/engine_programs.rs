@@ -12226,6 +12226,7 @@ impl Game {
                 }
                 Instruction::ExileDamagedIfDiesThisTurn
                 | Instruction::EquipDiscardAlternative
+                | Instruction::EquipPayLifeForHand
                 | Instruction::ActivationX
                 | Instruction::ActivationXWithMinimum { .. }
                 | Instruction::ActivationCannotBeCopied

@@ -285,6 +285,16 @@ impl Game {
             return item.controller == player
                 && self.transformation_filter_matches(item, object, filter);
         }
+        if let EffectChoiceKind::GrowEquippedOrControlledNamedByHand(name) = choice.kind {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return item.controller == player
+                && self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.is_creature(object.card)
+                && (self.attached_subject(item) == Some(object.card)
+                    || self.state.objects[object.card as usize].controller == player
+                        && crate::card_names::same_name(self.object_name(object.card), name));
+        }
         if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -2949,6 +2959,19 @@ impl Game {
             self.state.resolving.as_mut().unwrap().choice = None;
             if let Some(object) = selected {
                 self.turn_manifest_face_up(object, player);
+            }
+            return false;
+        }
+        if let EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_) = choice.kind {
+            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let recipient = choice.selected[player.index()].first().copied();
+            self.state.resolving.as_mut().unwrap().choice = None;
+            if let Some(object) = recipient {
+                let amount = self.hand_count(player) as i128;
+                self.state.objects[object.card as usize].growth += Stats {
+                    power: amount,
+                    toughness: amount,
+                };
             }
             return false;
         }

@@ -2,6 +2,13 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    fn equip_hand_life_cost(&self, a: &Announcement) -> u32 {
+        if !a.activation_cost_route.replaces_printed_cost() && a.equip_pays_life_for_hand() {
+            u32::try_from(self.hand_count(a.item.controller)).capacity("equip life cost exhausted")
+        } else {
+            0
+        }
+    }
     /// CR602.2b/601.2f: determine increases before reductions after the last
     /// target/X choice. Nothing in the subsequent payment window resamples it.
     pub(super) fn freeze_activation_total(&mut self) -> bool {
@@ -14,6 +21,13 @@ impl Game {
         if !a.pay_window || a.total_cost.is_some() {
             return false;
         }
+        let life = self.equip_hand_life_cost(a);
+        if life != 0 {
+            let a = self.state.announcing.as_mut().unwrap();
+            a.add_origin_life_cost(life);
+            a.initialize_cast_costs(false);
+        }
+        let a = self.state.announcing.as_ref().unwrap();
         if a.additional_cost()
             .is_some_and(|c| c.kind.uses_target_mana_value())
         {
@@ -235,6 +249,7 @@ impl Game {
             return self.equipment_activation_target_fundable(&proposal, None, false);
         }
         if proposal.has_equip_discard_alternative()
+            || proposal.equip_pays_life_for_hand()
             || proposal
                 .additional_cost()
                 .is_some_and(|c| c.kind.uses_target_mana_value())
@@ -303,6 +318,7 @@ impl Game {
             return !self.target_value_x_intervals(&proposal).is_empty();
         }
         if ability.equip_discard_alternative()
+            || ability.equip_pays_life_for_hand()
             || ability
                 .cost
                 .additional
@@ -410,6 +426,7 @@ impl Game {
             return self.equipment_activation_target_fundable(a, extra, finished);
         }
         if a.has_equip_discard_alternative()
+            || a.equip_pays_life_for_hand()
             || a.additional_cost()
                 .is_some_and(|c| c.kind.uses_target_mana_value())
             || a.item
@@ -546,6 +563,7 @@ impl Game {
                     let mut selected = choice.clone();
                     selected.activation_generic_increase = increase;
                     selected.total_cost = Some(total);
+                    selected.add_origin_life_cost(self.equip_hand_life_cost(choice));
                     if selected
                         .additional_cost()
                         .is_some_and(|c| c.kind.uses_target_mana_value())
@@ -598,6 +616,7 @@ impl Game {
             .any(|total| {
                 let mut selected = a.clone();
                 selected.total_cost = Some(total);
+                selected.add_origin_life_cost(self.equip_hand_life_cost(a));
                 if let Some(minimum) = minimum {
                     selected.initialize_cast_costs(false);
                     selected.cast_costs.as_mut().unwrap().target_mana_value = Some(minimum);

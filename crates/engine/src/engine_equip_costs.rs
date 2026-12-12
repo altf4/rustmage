@@ -252,7 +252,7 @@ impl Game {
         if matches!(a.item.kind, StackKind::ActivatedAbility { .. }) {
             let mut proposal = a.clone();
             proposal.select_cost(index);
-            if a.has_equip_discard_alternative() {
+            if a.has_equip_discard_alternative() || a.equip_pays_life_for_hand() {
                 return self.announcement_activation_target_fundable(&proposal, None, false);
             }
             if a.equip_zero_available
