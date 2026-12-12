@@ -1,0 +1,183 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::{cards::*, engine::*};
+
+const TAX: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::NoncreatureSpellTax(1)],
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn noncreature_tax_reaches_both_controllers_and_stacks_with_independent_sources() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &TAX)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let own = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+        let other = spawn(&mut g, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+        let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        let creature = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        assert_eq!(g.spell_generic_tax(p, creature, Card::GrizzlyBears), 0);
+        g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 3];
+        reject(&mut g, Action::AnnounceCast { card: spell });
+        g.move_object(other, Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card: spell });
+        reject(
+            &mut g,
+            Action::PayCosts {
+                payment: [0, 1, 0, 0, 0, 2],
+            },
+        );
+        act(
+            &mut g,
+            Action::PayCosts {
+                payment: [0, 1, 0, 0, 0, 3],
+            },
+        );
+        settle(&mut g);
+        assert_eq!(g.object_view(own).zone, Zone::Battlefield);
+    }
+}
+const REDUCE: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::ReduceMaximumHandSize(3)]),
+    ..CardRules::EMPTY
+};
+const FIXED: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::MaximumHandSize(5)],
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn hand_reductions_apply_after_the_latest_available_setter_and_survive_its_departure() {
+    let bow = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::Divination, &REDUCE), (bow, &FIXED)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let reduce = |g: &mut Game| {
+        let spell = spawn(g, p, Card::Divination, Zone::Hand);
+        cast(g, spell, None);
+        settle(g);
+    };
+    reduce(&mut g);
+    assert_eq!(g.maximum_hand_size(p), Some(4));
+    let fixed = spawn(&mut g, p, bow, Zone::Battlefield);
+    assert_eq!(g.maximum_hand_size(p), Some(5));
+    reduce(&mut g);
+    assert_eq!(g.maximum_hand_size(p), Some(2));
+    let snapshot = g.snapshot();
+    g.move_object(fixed, Zone::Hand);
+    assert_eq!(g.maximum_hand_size(p), Some(1));
+    g.restore(&snapshot).unwrap();
+    assert_eq!(g.maximum_hand_size(p), Some(2));
+    g.grant_no_maximum_hand_size_until_next_turn(p);
+    reduce(&mut g);
+    assert_eq!(g.maximum_hand_size(p), None);
+    g.expire_next_turn_hand_size(p);
+    assert_eq!(g.maximum_hand_size(p), Some(0));
+    assert_eq!(g.maximum_hand_size(p.other()), Some(7));
+    assert_eq!(
+        g.observe(p).hand_size_timeline,
+        g.observe(p.other()).hand_size_timeline
+    );
+}
+
+const ZOMBIE: Card = Card::from_catalogue_id(5290);
+const STITCH: CardRules = CardRules {
+    effect: Effect::Creature(1, 4),
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        exhaust: false,
+        cycling: false,
+        sorcery: false,
+        once_per_turn: false,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            colored: [0, 1, 0, 0, 0, 0],
+            mana_component: true,
+            tap: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::Sacrifice,
+                filter: SacrificeFilter {
+                    kinds: 1,
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    nonland: false,
+                    other: true,
+                    tokens: Some(false),
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateTokenSizedFromSacrificedToughness { token: ZOMBIE }],
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn created_zombie_uses_sacrificed_creature_toughness_at_payment_after_the_source_leaves() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &STITCH)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+    let victim = put(&mut g, p, "Goblin Piker", Zone::Battlefield);
+    g.add_counter(victim, CounterKind::PlusOne, 3);
+    let old = g.object_ref(victim);
+    let own = g.object_ref(source);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(&mut g, Action::ChooseAdditionalCost { object: own });
+    act(&mut g, Action::ChooseAdditionalCost { object: old });
+    pay(&mut g);
+    assert_eq!(
+        g.state
+            .stack
+            .last()
+            .unwrap()
+            .sacrificed_toughness
+            .as_deref(),
+        Some(&4)
+    );
+    let mut signed = g.clone();
+    // A signed frozen value can survive a copied ability or mana-payment subaction
+    // even though a negative-toughness creature cannot survive priority.
+    signed.state.stack.last_mut().unwrap().sacrificed_toughness = Some(Box::new(-1));
+    for _ in 0..2 {
+        put(&mut signed, p, "Death Baron", Zone::Battlefield);
+    }
+    signed.move_object(source, Zone::Hand);
+    let snapshot = signed.snapshot();
+    signed.restore(&snapshot).unwrap();
+    settle(&mut signed);
+    let saved = signed
+        .state
+        .objects
+        .iter()
+        .position(|object| object.is_token() && object.zone == Zone::Battlefield)
+        .unwrap() as CardId;
+    assert_eq!(stats(&signed, saved), (1, 1));
+    g.move_object(source, Zone::Hand);
+    settle(&mut g);
+    let token = g
+        .state
+        .objects
+        .iter()
+        .position(|object| object.is_token() && object.zone == Zone::Battlefield)
+        .unwrap() as CardId;
+    assert_eq!(stats(&g, token), (4, 4));
+}

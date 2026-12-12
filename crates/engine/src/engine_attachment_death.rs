@@ -14,6 +14,7 @@ fn follows_first_public_source_move(item: &SpellView) -> bool {
                     matches!(
                         instruction,
                         Instruction::ReturnSourceFromFirstPublicZoneToHand
+                            | Instruction::ReturnDepartedSourceTransformedAttachedToTargetPlayer
                     )
                 })
             }),
@@ -43,11 +44,57 @@ impl Game {
             .pending_triggers
             .iter_mut()
             .chain(&mut self.state.stack)
+            .chain(&mut self.state.ordering_triggers)
         {
             bind(item, events);
         }
         if let Some(resolution) = &mut self.state.resolving {
             bind(&mut resolution.item, events);
+        }
+    }
+    pub(super) fn return_departed_source_transformed_attached_to_player(
+        &mut self,
+        item: &SpellView,
+    ) {
+        let Some(movement) = item.source_move.as_deref() else {
+            return;
+        };
+        if !item
+            .source
+            .is_some_and(|source| source.object == movement.before)
+            || !matches!(movement.destination, Zone::Graveyard | Zone::Exile)
+        {
+            return;
+        }
+        let Some(player) = item.targets.iter().find_map(|bound| match bound.target {
+            Target::Player(player) => Some(player),
+            _ => None,
+        }) else {
+            return;
+        };
+        let moves: Vec<_> = movement
+            .objects_after()
+            .filter_map(|object| {
+                let mut entry = self.source_return_entry(
+                    object,
+                    movement.destination,
+                    true,
+                    Some(item.controller),
+                )?;
+                if !ability_world::player_aura_can_enchant(
+                    self,
+                    entry.before.card,
+                    item.controller,
+                    player,
+                ) {
+                    return None;
+                }
+                entry.player_attachment = Some(player);
+                Some(entry)
+            })
+            .collect();
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
         }
     }
     pub(super) fn return_source_from_first_public_zone_to_hand(&mut self, item: &SpellView) {

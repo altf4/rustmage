@@ -8,6 +8,7 @@ pub(super) struct DamageHistory {
     sources: [Vec<ObjectRef>; 2],
     damage_to_players: Vec<PlayerDamageHistoryView>,
     received: [bool; 2],
+    received_total: [u128; 2],
     by_color: [[u128; 5]; 2],
     permanents: Option<SharedVec<event_counter_core::PermanentDamageRecord>>,
 }
@@ -19,6 +20,7 @@ impl DamageHistory {
         Self {
             sources: players.map(|p| game.damage_turn_facts(p).sources.to_vec()),
             damage_to_players: game.damage_to_players_this_turn().to_vec(),
+            received_total: players.map(|p| game.damage_turn_facts(p).received_total),
             received: game
                 .state
                 .players
@@ -38,6 +40,7 @@ impl DamageHistory {
         turn_facts::PlayerDamageTurn {
             sources: &self.sources[seat],
             received_noncombat: self.received[seat],
+            received_total: self.received_total[seat],
             dealt_by_color: &self.by_color[seat],
         }
     }
@@ -53,6 +56,7 @@ impl DamageHistory {
             .clone_from(&self.permanents);
         for (seat, player) in game.state.players.iter_mut().enumerate() {
             player.noncombat_damage_this_turn = self.received[seat];
+            player.damage_received_this_turn = self.received_total[seat];
             player.noncombat_damage_dealt_by_color_this_turn = self.by_color[seat];
         }
     }
@@ -104,6 +108,10 @@ impl FundingState<'_> {
                 amount as u128,
             );
             history.received[self.actor.index()] = true;
+            let received = &mut history.received_total[self.actor.index()];
+            *received = received
+                .checked_add(amount as u128)
+                .capacity("player damage total exhausted");
             damage_triggers::add_noncombat_color_totals(
                 &mut history.by_color[controller.index()],
                 colors,

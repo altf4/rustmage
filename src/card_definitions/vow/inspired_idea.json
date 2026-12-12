@@ -1,0 +1,59 @@
+{
+  "name": "Inspired Idea",
+  "catalogue_id": 7883,
+  "oracle_id": "5f1386d5-b802-46b2-9803-275621ebda80",
+  "facts_sha256": "4ed016a4a4bd4dd0f78afd83225219a626b2c7debdf7ada99988c95e949b52f1",
+  "physical_metadata_sha256": "eac808a66d52fc4cbb867896aa930c576ff0815857d29a54e8223d06f1262d5c",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/InspiredIdea.java",
+  "java_sha256": "b3457e42fc854e685b874a6f559e38db75c71a107de71b689f3f067ec401e4f4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/MaximumHandSizeControllerEffect.java",
+      "sha256": "2ff5efca68eea0f1ed6e2f4d8365a2f7356727abd8f3485aaf07a91e6c4ed2c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CleaveAbility.java",
+      "sha256": "01430011f0a5ca1f288d04b71558e2845b1ac133898384f3c1394c054e05e1af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spells::inspired_idea_reduces_hand_size_only_on_its_printed_route",
+  "scryfall_reference": {
+    "scryfall_id": "2fe4ee8e-579d-4bfa-8c19-bfdb1c0b7177",
+    "set": "vow",
+    "collector_number": "64",
+    "uri": "https://scryfall.com/card/vow/64/inspired-idea?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2fe4ee8e-579d-4bfa-8c19-bfdb1c0b7177",
+    "type_line": "Sorcery",
+    "response_sha256": "79197965575a9b9ecb9bb4b70f35ec717290658a75d618f9d1b0f0713ce3dd00"
+  }
+}

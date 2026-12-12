@@ -1,0 +1,49 @@
+{
+  "name": "@token/vow-training-human-soldier",
+  "catalogue_id": 7807,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "d13ba2e12baaad0fe3e377613ed87d67a305dd3270a133a0c4aabc878dd0bf90",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/HumanSoldierTrainingToken.java",
+  "java_sha256": "bc91e8c9a789f219b2fff6a53c4cd59b30f3f389391305c0e2497af20ccf2727",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrainingAbility.java",
+      "sha256": "18e96ef2b855fe405d061e48a1a32a63a875ba919c57363b132ebbce64b963da"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_factories.rs::the_soldier_trains_and_the_emblem_counts_mana_including_kicker",
+  "scryfall_reference": {
+    "scryfall_id": "5f3c4810-7359-42b7-905f-4845f6d1daf6",
+    "set": "tvow",
+    "collector_number": "15",
+    "uri": "https://scryfall.com/card/tvow/15/human-soldier?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5f3c4810-7359-42b7-905f-4845f6d1daf6",
+    "type_line": "Token Creature — Human Soldier",
+    "response_sha256": "5beb8898434115ee64073d97498b2d0821c9ebb04ba70efb05da9dda201263c0"
+  }
+}

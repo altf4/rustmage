@@ -605,6 +605,7 @@ impl FundingState<'_> {
                                 | CostReduction(..)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
+                                | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
@@ -900,6 +901,7 @@ impl FundingState<'_> {
                 spec,
                 self.actor,
                 o,
+                r == source,
                 CharacteristicWorld::kinds(self, r.card),
                 CharacteristicWorld::mana_value(self, r.card),
                 self.keywords_for_cost(r.card),
@@ -969,11 +971,13 @@ impl FundingState<'_> {
                     return vec![((!prevented && !cannot_exile).then_some(destination), None)];
                 }
                 let own = o.card.zone_replacement();
-                let shuffle = own == Some(ZoneReplacementRule::RevealShuffleSelf)
-                    && (o.zone != Zone::Battlefield || self.printed_abilities_available(r.card));
-                let exile_self = own == Some(ZoneReplacementRule::ExileSelfCreatureDeath)
-                    && o.zone == Zone::Battlefield
-                    && self.printed_abilities_available(r.card);
+                let own_available =
+                    o.zone != Zone::Battlefield || self.printed_abilities_available(r.card);
+                let shuffle = own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf);
+                let exile_self = own_available
+                    && (own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
+                        || o.zone == Zone::Battlefield
+                            && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath));
                 let exile = self.static_sources().iter().any(|&id| {
                     let p = self.object(id);
                     p.zone == Zone::Battlefield

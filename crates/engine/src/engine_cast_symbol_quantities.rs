@@ -4,7 +4,8 @@ use super::*;
 fn amount(value: AmountValue, cave_only: bool) -> bool {
     value.any_leaf(|value| match value {
         AmountValue::CaveManaSpent => true,
-        AmountValue::ManaSpentOfColor(_)
+        AmountValue::ManaSpent
+        | AmountValue::ManaSpentOfColor(_)
         | AmountValue::CastSpellManaValue
         | AmountValue::CastSpellManaSymbols(_) => !cave_only,
         _ => false,
@@ -121,6 +122,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::CreateTokensRepeated { amount: value, .. }
         | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }
         | Instruction::EndureScaled { amount: value, .. }
+        | Instruction::CreateSquareTokenThenCleanup { size: value, .. }
         | Instruction::CreateSizedToken { size: value, .. }
         | Instruction::CreateTokensWithCounters {
             counters: value, ..

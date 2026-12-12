@@ -30,6 +30,9 @@ impl Announcement {
         }
         let base_x = match self.item.cast.map(|cast| cast.method) {
             Some(CastMethod::Harmonize) => u32::from(card.harmonize_x_symbols()),
+            Some(CastMethod::Cleave) => {
+                u32::from(card.cleave().expect("printed cleave cost").x_symbols)
+            }
             Some(
                 CastMethod::Sneak
                 | CastMethod::Blitz

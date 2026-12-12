@@ -69,26 +69,6 @@ impl Game {
         source: ObjectRef,
         owner: Player,
     ) -> i128 {
-        if value == StatValue::OtherAttackingCreatureCount {
-            return (0..self.state.objects.len())
-                .map(|id| id as CardId)
-                .filter(|&id| {
-                    world.object(id).zone == Zone::Battlefield
-                        && world.reference(id) != source
-                        && world.kinds(id) & 1 != 0
-                        && world.attacking(id)
-                })
-                .count() as i128;
-        }
-        if value == StatValue::CreaturesDiedThisTurn {
-            return i128::from(world.creatures_died());
-        }
-        if value == StatValue::CardLeftGraveyardThisTurn {
-            return i128::from(world.card_left_graveyard(owner));
-        }
-        if value == StatValue::LifeGainOccurredThisTurn {
-            return i128::from(world.gained_life(owner));
-        }
         self.stat_value_with(
             world,
             value,
@@ -108,19 +88,13 @@ impl Game {
             &|id| world.mana_value(id),
             &|id, kind| world.counter_count(id, kind),
             &|id| world.counter_amounts(id).has_any(),
-            world.life(owner),
-            world.life(owner.other()),
-            self.state.attack_declared && world.attacking(source.card),
-            world.has_enduring_story(owner),
-            world.lost_life(owner),
-            world.card_left_graveyard(owner),
         )
     }
     /// The same earlier-layer evaluator serves concrete state and a borrowed
     /// counterfactual object overlay. Craft power reads exiled printed power
     /// and all-zone characteristic definitions without battlefield derived stats.
     #[allow(clippy::too_many_arguments)] // explicit borrowed type and object overlays
-    pub(super) fn stat_value_with<'a, F, I, W>(
+    fn stat_value_with<'a, F, I, W>(
         &self,
         world: &W,
         value: StatValue,
@@ -135,18 +109,29 @@ impl Game {
         mana_value: &impl Fn(CardId) -> u64,
         counter_count: &impl Fn(CardId, CounterKind) -> u64,
         has_counters: &impl Fn(CardId) -> bool,
-        life: i128,
-        opponent_life: i128,
-        attacking: bool,
-        enduring_story: bool,
-        life_lost: bool,
-        graveyard_left: bool,
     ) -> i128
     where
         F: Fn() -> I,
         I: Iterator<Item = (CardId, &'a Object)>,
         W: CharacteristicWorld + ?Sized,
     {
+        let nested = |value| {
+            self.stat_value_with(
+                world,
+                value,
+                source,
+                owner,
+                objects,
+                subtypes,
+                kinds,
+                names,
+                colors,
+                legendary,
+                mana_value,
+                counter_count,
+                has_counters,
+            )
+        };
         match value {
             StatValue::AttachedPermanentIsLegendary => i128::from(
                 world
@@ -163,6 +148,15 @@ impl Game {
                     .is_some_and(|recipient| {
                         world.attachment_link(source, recipient)
                             && kinds(recipient.card, world.object(recipient.card)) & 1 != 0
+                    }),
+            ),
+            StatValue::AttachedPermanentHasSubtype(name) => i128::from(
+                world
+                    .object(source.card)
+                    .attached_to
+                    .is_some_and(|recipient| {
+                        world.attachment_link(source, recipient)
+                            && subtypes(recipient.card).has(world.object(recipient.card).card, name)
                     }),
             ),
             StatValue::UnspentMana => {
@@ -351,7 +345,7 @@ impl Game {
                 i128::try_from(distinct.len()).capacity("planeswalker type count exhausted")
             }
             StatValue::Fixed(n) => i128::from(n),
-            StatValue::HasEnduringStory => i128::from(enduring_story),
+            StatValue::HasEnduringStory => i128::from(world.has_enduring_story(owner)),
             StatValue::SourceTotalCounters => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| {
@@ -360,31 +354,7 @@ impl Game {
                         .map(|kind| i128::from(counter_count(source.card, kind)))
                         .sum()
                 }),
-            StatValue::Parity { value, odd } => i128::from(
-                (self.stat_value_with(
-                    world,
-                    *value,
-                    source,
-                    owner,
-                    objects,
-                    subtypes,
-                    kinds,
-                    names,
-                    colors,
-                    legendary,
-                    mana_value,
-                    counter_count,
-                    has_counters,
-                    life,
-                    opponent_life,
-                    attacking,
-                    enduring_story,
-                    life_lost,
-                    graveyard_left,
-                ) % 2
-                    != 0)
-                    == odd,
-            ),
+            StatValue::Parity { value, odd } => i128::from((nested(*value) % 2 != 0) == odd),
             StatValue::SourceCounters(kind) => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| i128::from(counter_count(source.card, kind))),
@@ -427,29 +397,7 @@ impl Game {
                     })
                     .count() as i128
             }
-            StatValue::Not(value) => i128::from(
-                self.stat_value_with(
-                    world,
-                    *value,
-                    source,
-                    owner,
-                    objects,
-                    subtypes,
-                    kinds,
-                    names,
-                    colors,
-                    legendary,
-                    mana_value,
-                    counter_count,
-                    has_counters,
-                    life,
-                    opponent_life,
-                    attacking,
-                    enduring_story,
-                    life_lost,
-                    graveyard_left,
-                ) == 0,
-            ),
+            StatValue::Not(value) => i128::from(nested(*value) == 0),
             StatValue::SourceEquipmentCount | StatValue::SourceAuraOrEquipmentCount => {
                 if !objects().any(|(id, object)| {
                     id == source.card
@@ -468,6 +416,39 @@ impl Game {
                         }
                     })
                     .count() as i128
+            }
+            StatValue::NamedEquipmentOnControlledCreature(name) => {
+                i128::from(objects().any(|(id, equipment)| {
+                    if equipment.zone != Zone::Battlefield
+                        || !crate::card_names::same_name(names(id), name)
+                        || kinds(id, equipment) & 16 == 0
+                        || !subtypes(id).has(equipment.card, "Equipment")
+                    {
+                        return false;
+                    }
+                    equipment.attached_to.is_some_and(|recipient| {
+                        objects().any(|(id, object)| {
+                            id == recipient.card
+                                && object.generation == recipient.generation
+                                && object.zone == Zone::Battlefield
+                                && object.controller == owner
+                                && kinds(id, object) & 1 != 0
+                        })
+                    })
+                }))
+            }
+            StatValue::GreatestPlayerCreatureCount => {
+                let mut counts = [0i128; 2];
+                for (id, object) in objects() {
+                    if object.zone == Zone::Battlefield && kinds(id, object) & 1 != 0 {
+                        counts[object.controller.index()] += 1;
+                    }
+                }
+                counts[0].max(counts[1])
+            }
+            StatValue::PlayerDamageReceivedThisTurn => {
+                i128::try_from(world.damage_turn(owner).received_total)
+                    .capacity("player damage total exceeds stat representation")
             }
             StatValue::EquippedCreatureEquipmentCount => {
                 let Some((id, equipment)) = objects().find(|(id, object)| {
@@ -554,7 +535,7 @@ impl Game {
             StatValue::NonZombieCreatureDiedThisTurn => {
                 i128::from(world.non_zombie_creature_died())
             }
-            StatValue::CardLeftGraveyardThisTurn => i128::from(graveyard_left),
+            StatValue::CardLeftGraveyardThisTurn => i128::from(world.card_left_graveyard(owner)),
             StatValue::OpponentLostLifeThisTurn => i128::from(world.lost_life(owner.other())),
             StatValue::CardsLeftGraveyardThisTurn => {
                 i128::from(world.graveyard_departure_count(owner))
@@ -646,15 +627,16 @@ impl Game {
                     o.controller == owner
                         && o.zone == Zone::Battlefield
                         && kinds(*id, o) & 1 != 0
-                        && self.state.attackers.iter().any(|a| a.card == *id)
+                        && world.attacking(*id)
                 })
                 .count() as i128,
             StatValue::AttackingSubtype(subtype) => objects()
                 .filter(|(id, o)| {
                     o.controller == owner
                         && o.zone == Zone::Battlefield
-                        && (subtypes(*id).has(o.card, subtype))
-                        && self.state.attackers.iter().any(|a| a.card == *id)
+                        && kinds(*id, o) & 1 != 0
+                        && subtypes(*id).has(o.card, subtype)
+                        && world.attacking(*id)
                 })
                 .count() as i128,
             StatValue::OtherNamedCreatures(name) => objects()
@@ -675,13 +657,14 @@ impl Game {
                     .filter(|(id, o)| {
                         o.zone == Zone::Battlefield
                             && kinds(*id, o) & 1 != 0
-                            && self.state.attackers.iter().any(|a| a.card == *id)
+                            && world.attacking(*id)
                             && subtype.is_none_or(|subtype| subtypes(*id).has(o.card, subtype))
                     })
                     .count() as i128
             }
             StatValue::SourceAttacking => i128::from(
-                attacking
+                self.state.attack_declared
+                    && world.attacking(source.card)
                     && objects().any(|(id, o)| {
                         id == source.card
                             && o.generation == source.generation
@@ -715,10 +698,7 @@ impl Game {
                 .filter(|(id, object)| {
                     object.zone == Zone::Battlefield
                         && kinds(*id, object) & 1 != 0
-                        && self.state.attackers.iter().any(|attack| {
-                            attack.card == *id
-                                && attack.defender == Some(CombatDefender::Player(owner))
-                        })
+                        && world.attacking_defender(*id) == Some(CombatDefender::Player(owner))
                 })
                 .count() as i128,
             StatValue::SourceModified
@@ -773,29 +753,9 @@ impl Game {
                         && Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                 })
                 .count() as i128,
-            StatValue::AtLeast { value, minimum } => i128::from(
-                self.stat_value_with(
-                    world,
-                    *value,
-                    source,
-                    owner,
-                    objects,
-                    subtypes,
-                    kinds,
-                    names,
-                    colors,
-                    legendary,
-                    mana_value,
-                    counter_count,
-                    has_counters,
-                    life,
-                    opponent_life,
-                    attacking,
-                    enduring_story,
-                    life_lost,
-                    graveyard_left,
-                ) >= i128::from(minimum),
-            ),
+            StatValue::AtLeast { value, minimum } => {
+                i128::from(nested(*value) >= i128::from(minimum))
+            }
             StatValue::ControlledCreatureDeparturesThisTurn => i128::from(
                 self.state.players[owner.index()].controlled_creature_departures_this_turn,
             ),
@@ -840,10 +800,15 @@ impl Game {
                         .expect("creature spell count cannot exceed total spell count"),
                 )
             }
-            StatValue::OtherAttackingCreatureCount => {
-                unreachable!("attacker stats use the effective world")
-            }
-            StatValue::CreaturesDiedThisTurn => i128::from(self.state.creatures_died_this_turn),
+            StatValue::OtherAttackingCreatureCount => objects()
+                .filter(|(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && world.reference(*id) != source
+                        && kinds(*id, object) & 1 != 0
+                        && world.attacking(*id)
+                })
+                .count() as i128,
+            StatValue::CreaturesDiedThisTurn => i128::from(world.creatures_died()),
             StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
             StatValue::OpponentNoncombatDamageThisTurn => {
                 i128::from(world.damage_turn(owner.other()).received_noncombat)
@@ -899,11 +864,25 @@ impl Game {
                 i128::from(self.craft_colors(world, source).count_ones())
             }
             StatValue::CraftMaterialPower => self.craft_material_power(world, source),
-            StatValue::LifeLostThisTurn => i128::from(life_lost),
+            StatValue::LifeLostThisTurn => i128::from(world.lost_life(owner)),
             StatValue::LifeGainedThisTurn => i128::try_from(world.life_gained_amount(owner))
                 .capacity("life gain count representation exhausted"),
-            StatValue::ControllerLife => life,
-            StatValue::ControllerHasMostLife => i128::from(life >= opponent_life),
+            StatValue::ControllerLife => world.life(owner),
+            StatValue::ControllerHasMostLife => {
+                i128::from(world.life(owner) >= world.life(owner.other()))
+            }
+            StatValue::PlacedPlusOneOnCreatureThisTurn => i128::from(
+                world
+                    .counter_placements_this_turn()
+                    .as_ref()
+                    .is_some_and(|rows| {
+                        rows.iter()
+                            .any(|row| row.placed_by == owner && row.plus_one_on_creature)
+                    }),
+            ),
+            StatValue::IsDayNight(designation) => {
+                i128::from(self.state.day_night == Some(designation))
+            }
             StatValue::ControllerSpeed => i128::from(self.state.players[owner.index()].speed),
             StatValue::NonbasicLands(relation) => {
                 nonbasic_lands_in_world(world, owner, relation) as i128
@@ -918,13 +897,17 @@ impl Game {
                 i128::from(counts[owner.other().index()] > counts[owner.index()])
             }
             StatValue::OpponentLifeAtMost(maximum) => {
-                i128::from(opponent_life <= i128::from(maximum))
+                i128::from(world.life(owner.other()) <= i128::from(maximum))
             }
             StatValue::ControllerLifeAboveStarting { minimum } => {
-                i128::from(life >= STARTING_LIFE + i128::from(minimum))
+                i128::from(world.life(owner) >= STARTING_LIFE + i128::from(minimum))
             }
-            StatValue::ControllerLifeAtMostHalfStarting => i128::from(life <= STARTING_LIFE / 2),
-            StatValue::ControllerLifeBelowStarting => STARTING_LIFE.saturating_sub(life).max(0),
+            StatValue::ControllerLifeAtMostHalfStarting => {
+                i128::from(world.life(owner) <= STARTING_LIFE / 2)
+            }
+            StatValue::ControllerLifeBelowStarting => {
+                STARTING_LIFE.saturating_sub(world.life(owner)).max(0)
+            }
             StatValue::HasColor { filter, color } => i128::from(objects().any(|(id, o)| {
                 Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     && colors(id) & (1u8 << color.index()) != 0
@@ -1114,56 +1097,10 @@ impl Game {
                 .filter(|(_, o)| o.zone == Zone::Graveyard && o.is_card())
                 .fold(0u16, |mask, (id, o)| mask | kinds(id, o))
                 .count_ones() as i128,
-            StatValue::GroupsOf { value, size } => {
-                self.stat_value_with(
-                    world,
-                    *value,
-                    source,
-                    owner,
-                    objects,
-                    subtypes,
-                    kinds,
-                    names,
-                    colors,
-                    legendary,
-                    mana_value,
-                    counter_count,
-                    has_counters,
-                    life,
-                    opponent_life,
-                    attacking,
-                    enduring_story,
-                    life_lost,
-                    graveyard_left,
-                )
-                .max(0)
-                    / i128::from(size.get())
-            }
+            StatValue::GroupsOf { value, size } => nested(*value).max(0) / i128::from(size.get()),
             StatValue::Sum(values) => values
                 .iter()
-                .map(|&value| {
-                    self.stat_value_with(
-                        world,
-                        value,
-                        source,
-                        owner,
-                        objects,
-                        subtypes,
-                        kinds,
-                        names,
-                        colors,
-                        legendary,
-                        mana_value,
-                        counter_count,
-                        has_counters,
-                        life,
-                        opponent_life,
-                        attacking,
-                        enduring_story,
-                        life_lost,
-                        graveyard_left,
-                    )
-                })
+                .map(|&value| nested(value))
                 .try_fold(0i128, i128::checked_add)
                 .capacity("stat sum exhausted"),
         }
@@ -1196,6 +1133,23 @@ impl Game {
                 .characteristic_query()
                 .controlled_creature_power_count(owner, None, i128::from(minimum)..)
                 as u128,
+            AmountValue::DistinctControlledCreatureKeywordFamilies(families) => {
+                let query = self.characteristic_query();
+                let mut combined = Keywords::NONE;
+                for (index, object) in self.state.objects.iter().enumerate() {
+                    let id = index as CardId;
+                    if self.on_battlefield(id)
+                        && object.controller == owner
+                        && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0
+                    {
+                        combined = combined.union(query.keywords(id));
+                    }
+                }
+                families
+                    .iter()
+                    .filter(|&&family| combined.intersects(family))
+                    .count() as u128
+            }
             AmountValue::ControlledCreatureKeywordCount(keyword) => {
                 let query = self.characteristic_query();
                 self.state
@@ -1272,6 +1226,7 @@ impl Game {
                     .fold(i128::from(minimum), i128::max) as u128
             }
             AmountValue::GreatestCreaturePower(filter)
+            | AmountValue::GreatestFilteredCreatureToughness(filter)
             | AmountValue::GreatestCreaturePowerOrToughness(filter) => {
                 let query = self.characteristic_query();
                 (0..self.state.objects.len())
@@ -1279,10 +1234,12 @@ impl Game {
                     .filter(|&id| query.creature_matches(filter, owner, source, id))
                     .map(|id| {
                         let stats = query.stats(id);
-                        if matches!(value, AmountValue::GreatestCreaturePowerOrToughness(_)) {
-                            stats.power.max(stats.toughness)
-                        } else {
-                            stats.power
+                        match value {
+                            AmountValue::GreatestFilteredCreatureToughness(_) => stats.toughness,
+                            AmountValue::GreatestCreaturePowerOrToughness(_) => {
+                                stats.power.max(stats.toughness)
+                            }
+                            _ => stats.power,
                         }
                     })
                     .max()
@@ -1334,6 +1291,7 @@ impl Game {
             | AmountValue::TargetPlayersCreatureCount
             | AmountValue::DelayedExiledCardCount
             | AmountValue::MilledCreatures
+            | AmountValue::MilledCardKinds { .. }
             | AmountValue::MilledSubtypeCount(_)
             | AmountValue::MovedCount
             | AmountValue::MovedCountShortfall(_)
@@ -1383,6 +1341,7 @@ impl Game {
             | AmountValue::DiscardedCardManaValue
             | AmountValue::DamageEventAmount
             | AmountValue::DamageDealtThisWay
+            | AmountValue::CountersRemovedByPrevention
             | AmountValue::PreventedDamageAmount
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount

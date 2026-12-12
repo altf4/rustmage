@@ -8,7 +8,7 @@ use super::*;
 pub struct CounterRemovalDomain {
     pub recipient: ObjectRef,
     pub available: Counters,
-    pub minimum: u16,
+    pub minimum: u64,
     pub maximum: Option<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -51,7 +51,7 @@ impl CounterRemovalDomain {
             return enumerate(self, 0, &mut Counters::default(), emit);
         }
         let mut candidates = vec![Counters::default(), self.available.clone()];
-        let mut minimum = u64::from(self.minimum);
+        let mut minimum = self.minimum;
         let mut greedy = Counters::default();
         for kind in CounterKind::ALL {
             let available = self.available.get(kind);
@@ -98,7 +98,7 @@ impl Game {
             .then(|| CounterRemovalDomain {
                 recipient: choice.target,
                 available: self.counter_amounts(choice.target.card).to_owned(),
-                minimum: 0,
+                minimum: choice.minimum,
                 maximum: choice.maximum,
             })
     }

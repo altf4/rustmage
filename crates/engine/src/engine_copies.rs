@@ -488,6 +488,7 @@ impl Game {
                     );
                 }
                 let mut movement = self.entry_move(id, Zone::Battlefield, group.tapped);
+                movement.token_creation = true;
                 if let Some(context) = instructions {
                     match context.attack {
                         temporary_tokens::TokenAttack::None => (),

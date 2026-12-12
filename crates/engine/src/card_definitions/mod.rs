@@ -470,8 +470,11 @@ pub struct CardExtras {
     /// Explicit source-audited absence/presence of rules abilities, including outside the battlefield.
     pub has_rules_abilities: Option<bool>,
     pub transforming_double_face: bool,
+    /// Alternative mana cost to cast this physical card transformed from its owner’s graveyard.
+    pub disturb_cost: Option<ManaCost>,
     pub meld_face: bool,
     pub as_transform: Option<AsTransformEffect>,
+    pub bound_face: Option<DayNight>,
     pub room: Option<&'static RoomSpec>,
     /// Static ability lines that apply only while this exact source is solved.
     pub solved_static_groups: &'static [u16],
@@ -563,6 +566,7 @@ pub struct CardExtras {
     pub warp_cost: Option<ManaCost>,
     pub warp: Option<&'static WarpSpec>,
     pub blitz: Option<&'static BlitzSpec>,
+    pub cleave: Option<&'static CleaveSpec>,
     pub impending: Option<ImpendingSpec>,
     pub disguise_cost: Option<ManaCost>,
     pub disguise: Option<DisguiseSpec>,
@@ -678,8 +682,10 @@ impl CardExtras {
         toxic: 0,
         has_rules_abilities: None,
         transforming_double_face: false,
+        disturb_cost: None,
         meld_face: false,
         as_transform: None,
+        bound_face: None,
         room: None,
         solved_static_groups: &[],
         room_parent: None,
@@ -751,6 +757,7 @@ impl CardExtras {
         warp_cost: None,
         warp: None,
         blitz: None,
+        cleave: None,
         impending: None,
         disguise_cost: None,
         disguise: None,

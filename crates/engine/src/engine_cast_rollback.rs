@@ -269,8 +269,10 @@ impl Game {
                         | Action::ChooseReplacement { .. }
                         | Action::ChooseResolvedDamageReplacement { .. }
                         | Action::ChooseResolvedCounterReplacement { .. }
+                        | Action::ChooseResolvedTokenReplacement { .. }
                         | Action::ChooseDrawReplacement { .. }
                         | Action::ChooseDrawExileReplacement { .. }
+                        | Action::ChoosePersistentDrawExile { .. }
                         | Action::ChooseSkipEmptyDrawReplacement { .. }
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
@@ -313,6 +315,7 @@ impl Game {
             | Action::AnnounceDisguiseGraveyard { card, .. }
             | Action::AnnounceSourceGraveyardDisguise { card, .. }
             | Action::AnnounceSneak { card, .. }
+            | Action::AnnounceCleave { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }
             | Action::AnnounceAdventure { card }
@@ -344,7 +347,8 @@ impl Game {
             | Action::AnnounceSourceGraveyard { card, .. }
             | Action::Cast { card, .. }
             | Action::BeginCast { card, .. } => card,
-            Action::AnnounceForetold { object, .. }
+            Action::AnnounceDisturb { object, .. }
+            | Action::AnnounceForetold { object, .. }
             | Action::AnnounceLinkedAlternative { object, .. }
             | Action::CastExiledDuringResolution { object, .. }
             | Action::CastFreeDuringResolution { object, .. }

@@ -322,6 +322,7 @@ impl Game {
                     was_face_down: false,
                     linked_exile_life: None,
                     melded_after: None,
+                    token_created: true,
                     shuffled_in_place: false,
                     revealed_by_move: false,
                     cast_event: None,

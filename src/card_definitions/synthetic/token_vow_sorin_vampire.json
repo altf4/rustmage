@@ -1,0 +1,54 @@
+{
+  "name": "@token/vow-sorin-vampire",
+  "catalogue_id": 7802,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "6e46d962030ab36ee3e1234c8179ace85ef8b2f8ec5a82c11e8c125bd7f46301",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/VampireLifelinkToken.java",
+  "java_sha256": "ee3e3d08f60de0745f95b0fb7045974e68b449e65fd28f80d92100a4be1b638f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_factories.rs::printed_token_recipes_have_their_own_colors_types_stats_and_abilities",
+  "scryfall_reference": {
+    "scryfall_id": "ebd12ac1-d1b2-4e22-9a17-8f3964294e35",
+    "set": "tvow",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/tvow/7/vampire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ebd12ac1-d1b2-4e22-9a17-8f3964294e35",
+    "type_line": "Token Creature — Vampire",
+    "response_sha256": "5beb8898434115ee64073d97498b2d0821c9ebb04ba70efb05da9dda201263c0"
+  }
+}

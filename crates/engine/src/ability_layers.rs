@@ -97,6 +97,8 @@ pub enum StaticAbilityFragment {
     PlayLinkedExileOnOwnTurnForLife,
     /// Play cards exiled with this source during its controller's turn.
     PlayLinkedExileOnOwnTurn,
+    /// One play among all cards exiled with this source on each of its controller’s turns.
+    PlayLinkedExileFreeOnceOnOwnTurn,
     /// Instants and sorceries without this subtype gain printed-cost flashback.
     OwnTurnGraveyardFlashbackExceptSubtype(&'static str),
     OwnTurnGraveyardSubtypeFlashback {
@@ -124,6 +126,8 @@ pub enum StaticAbilityFragment {
     PermanentsCantPhaseIn,
     /// Skip a draw for this source's controller if their library is empty.
     SkipEmptyLibraryDraws,
+    /// Each individual draw becomes a public batch exile with ordinary play rights this turn.
+    ReplaceDrawWithTopExilePlay(u16),
     LinkedExileFreeCastBySubtypeUnion(&'static [&'static str]),
     LinkedExileCreatureCounterCasting(u16),
     /// This permanent has the activated and triggered abilities of its chosen linked card.
@@ -141,6 +145,8 @@ pub enum StaticAbilityFragment {
     LinkedExilePaidCastOnOwnTurnWithFlash,
     /// Play an eligible card exiled by one of your abilities once each turn.
     PlayCollectedExileOnceEachTurn,
+    /// Ordinary land and spell play for each owned exiled card bearing this counter.
+    PlayOwnedExileWithCounter(CounterKind),
     /// Use live toughness rather than power when paying Crew or Saddle costs.
     CrewSaddleWithToughness,
     /// A layer-six activated-ability template granted to this source at max speed.
@@ -293,6 +299,8 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Increase the cost of every noncreature spell independently of its controller.
+    NoncreatureSpellTax(u32),
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
     /// Optional payment of 2 life to subtract one strictly colored mana.
@@ -365,6 +373,7 @@ pub enum StaticAbilityFragment {
     CastFromLibraryTopByRemovingCreatureCounter,
     /// Each controller may use this exact ability for one library-top spell per turn.
     CastInstantSorceryFromLibraryTopOnceEachTurn,
+    CastFromLibraryTopSharingLinkedTypeOnceEachTurn,
     /// One matching spell from the top during each of this source controller's turns.
     CastFromLibraryTopOnceEachOwnTurn(CastFilter),
     /// Cast a qualifying creature spell from the top once per turn per source.
@@ -446,6 +455,11 @@ pub enum StaticAbilityFragment {
         grant: CreatureSubtypeGrant,
         required_subtype: Option<&'static str>,
     },
+    /// A controlled creature with the indicated counter gains an additional subtype.
+    ControlledCreatureWithCounterSubtype {
+        counter: CounterKind,
+        subtype: &'static str,
+    },
     /// Add the source's chosen type to controlled creatures and creature spells, and owned creature cards.
     ChosenCreatureSubtypeAcrossZones,
     /// Add this subtype to controlled creatures owned by another player.
@@ -510,6 +524,8 @@ pub enum StaticAbilityFragment {
     },
     /// Any creature attacking an opponent player of this source controller.
     OpponentPlayerAttackerKeywords(Keywords),
+    /// Creatures attacking the player enchanted by this Aura.
+    EnchantedPlayerAttackerKeywords(Keywords),
     /// Grant keywords to controlled battlefield permanents matching a live kind mask.
     ControlledPermanentKeywords {
         kinds: u16,
@@ -608,6 +624,8 @@ pub enum StaticAbilityFragment {
     PlayerProtectionFromOpponents,
     /// This permanent has protection from sources with the specified effective subtype.
     ProtectionFromSubtype(&'static str),
+    /// Grant a separate instance to the exact enchanted or equipped permanent.
+    AttachmentProtectionFromSubtype(&'static str),
     ActivateControlledCreaturesAsHaste,
     PlayerHexproofIfSourceCounter {
         kind: CounterKind,
@@ -888,6 +906,8 @@ pub enum StaticAbilityFragment {
     AttachmentMana(ManaProduction),
     /// The attached permanent has this tap ability only while it is a creature.
     AttachmentCreatureMana(ManaProduction),
+    /// Grant the tap ability only while the exact recipient is a land.
+    AttachmentLandMana(ManaProduction),
     AttachmentSacrificeMana(ManaProduction),
     LandMana {
         recipients: LandManaRecipients,
@@ -1005,6 +1025,12 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         modifier: StaticModifier,
     },
+    /// Each recipient scales independently with its current quantity of this counter.
+    CreatureCounterScaling {
+        kind: CounterKind,
+        filter: CreatureFilter,
+        stats: Stats,
+    },
     /// Live layer-7c bonus while the exact granting source meets its counter threshold.
     SourceCounterBonus {
         kind: CounterKind,
@@ -1093,6 +1119,8 @@ pub enum StaticAbilityFragment {
     OpponentEntryTapped(u16, u16),
     /// Creatures enter tapped for either player unless they have this subtype.
     CreaturesEnterTappedExceptSubtype(&'static str),
+    /// Effective creatures entering under the enchanted player’s control enter tapped.
+    EnchantedPlayerCreaturesEnterTapped,
     ControlledEntryUntapped,
     /// Controlled creatures enter tapped and attacking while you control an attacker.
     ControlledCreatureEntryTappedAttacking,
@@ -1100,10 +1128,18 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
+    pub(crate) fn attachment_mana_matches_kinds(self, kinds: u16) -> bool {
+        match self {
+            Self::AttachmentCreatureMana(_) => kinds & 1 != 0,
+            Self::AttachmentLandMana(_) => kinds & 2 != 0,
+            _ => true,
+        }
+    }
     pub(crate) fn attachment_mana(self) -> Option<ManaProduction> {
         match self {
             Self::AttachmentMana(production)
             | Self::AttachmentCreatureMana(production)
+            | Self::AttachmentLandMana(production)
             | Self::AttachmentSacrificeMana(production) => Some(production),
             _ => None,
         }

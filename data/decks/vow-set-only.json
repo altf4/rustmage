@@ -1,0 +1,655 @@
+{
+  "decks": [
+    {
+      "id": "blood",
+      "name": "Rakdos Blood",
+      "cards": [
+        {
+          "name": "Voldaren Epicure",
+          "oracle_id": "cef82674-1f61-407b-801b-a76a3803e598",
+          "count": 4
+        },
+        {
+          "name": "Blood Petal Celebrant",
+          "oracle_id": "219cf182-0942-4569-91e9-9bc9bb1d06d0",
+          "count": 4
+        },
+        {
+          "name": "Gluttonous Guest",
+          "oracle_id": "2d338aa5-22bc-4cc4-a1e0-cc5018ce001e",
+          "count": 4
+        },
+        {
+          "name": "Bloodtithe Harvester",
+          "oracle_id": "419a8ab2-cff6-4811-a559-8791c9bb3d8e",
+          "count": 4
+        },
+        {
+          "name": "Blood Fountain",
+          "oracle_id": "abfa5753-8c02-4e2f-8f98-b0636907293a",
+          "count": 4
+        },
+        {
+          "name": "Belligerent Guest",
+          "oracle_id": "417e798d-9ca6-4cd0-adb4-f61d3becb201",
+          "count": 4
+        },
+        {
+          "name": "Falkenrath Forebear",
+          "oracle_id": "940080ce-c504-48c8-a763-326fef907217",
+          "count": 4
+        },
+        {
+          "name": "Restless Bloodseeker // Bloodsoaked Reveler",
+          "oracle_id": "7aef5d2e-b66d-4822-b563-44d21d008272",
+          "count": 4
+        },
+        {
+          "name": "Blood Hypnotist",
+          "oracle_id": "32845ed6-2328-462e-be3a-579589748588",
+          "count": 4
+        },
+        {
+          "name": "Voldaren Estate",
+          "oracle_id": "fb0c0426-f1a6-4e52-9242-627786d3119a",
+          "count": 2
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 2
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "training",
+      "name": "Selesnya Training",
+      "cards": [
+        {
+          "name": "Hopeful Initiate",
+          "oracle_id": "317169b8-9014-48e6-862b-ca21b706846e",
+          "count": 4
+        },
+        {
+          "name": "Parish-Blade Trainee",
+          "oracle_id": "e1733392-1402-458b-bbc7-673d733c731c",
+          "count": 4
+        },
+        {
+          "name": "Gryff Rider",
+          "oracle_id": "e1ca5c24-bbd8-4eed-bb2b-17163f90e72b",
+          "count": 4
+        },
+        {
+          "name": "Apprentice Sharpshooter",
+          "oracle_id": "40d6e1ff-995b-42fc-8146-8d5e5f1adcd9",
+          "count": 4
+        },
+        {
+          "name": "Dawnhart Disciple",
+          "oracle_id": "e86279ba-cb22-4754-90f4-38354657b8fa",
+          "count": 4
+        },
+        {
+          "name": "Torens, Fist of the Angels",
+          "oracle_id": "2cb96408-9195-4e41-ad9a-f8c74fbad083",
+          "count": 4
+        },
+        {
+          "name": "Rural Recruit",
+          "oracle_id": "fda06d9e-d17f-4bb6-916b-06116e47c8e8",
+          "count": 4
+        },
+        {
+          "name": "Cloaked Cadet",
+          "oracle_id": "08a40717-c272-42e6-adb1-0148614b1202",
+          "count": 4
+        },
+        {
+          "name": "Massive Might",
+          "oracle_id": "4f0ec90b-e5a0-49bd-8fa0-9be6ba259a62",
+          "count": 4
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "disturb",
+      "name": "Azorius Disturb",
+      "cards": [
+        {
+          "name": "Lantern Bearer // Lanterns' Lift",
+          "oracle_id": "67a025eb-6e65-435c-becb-b51085175292",
+          "count": 4
+        },
+        {
+          "name": "Drogskol Infantry // Drogskol Armaments",
+          "oracle_id": "389bcb9f-4e66-4704-9968-a1c1574ec2c8",
+          "count": 4
+        },
+        {
+          "name": "Kindly Ancestor // Ancestor's Embrace",
+          "oracle_id": "ee049bf3-b31c-4dcc-996f-bb076848432b",
+          "count": 4
+        },
+        {
+          "name": "Twinblade Geist // Twinblade Invocation",
+          "oracle_id": "4db96d32-b4c2-44e9-a73f-aca7dad279b6",
+          "count": 4
+        },
+        {
+          "name": "Mischievous Catgeist // Catlike Curiosity",
+          "oracle_id": "4d0a0027-53b3-45a1-8736-f0ac86b19342",
+          "count": 4
+        },
+        {
+          "name": "Brine Comber // Brinebound Gift",
+          "oracle_id": "8845ba0d-c2f4-49e4-b06e-54a06a8297e0",
+          "count": 4
+        },
+        {
+          "name": "Dorothea, Vengeful Victim // Dorothea's Retribution",
+          "oracle_id": "2cef4171-8151-4ee9-83a7-bcb5116451bf",
+          "count": 4
+        },
+        {
+          "name": "Piercing Light",
+          "oracle_id": "2a6c7826-dcfe-4029-894e-6c82c4dd84b7",
+          "count": 4
+        },
+        {
+          "name": "Alchemist's Retrieval",
+          "oracle_id": "8651da8e-9b2c-4530-a521-aea490ad88d4",
+          "count": 4
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "exploit",
+      "name": "Dimir Exploit",
+      "cards": [
+        {
+          "name": "Doomed Dissenter",
+          "oracle_id": "11cb509d-21af-48f1-b355-135ebd3e4bd1",
+          "count": 4
+        },
+        {
+          "name": "Stormchaser Drake",
+          "oracle_id": "a9530416-d5fb-4ddd-ae6f-0eefb9f276c5",
+          "count": 4
+        },
+        {
+          "name": "Cobbled Lancer",
+          "oracle_id": "200bbf1d-835d-4d61-a6ab-a0b2abfbed79",
+          "count": 4
+        },
+        {
+          "name": "Skull Skaab",
+          "oracle_id": "c73839bf-7500-4fd4-aa2b-e2e2e157784d",
+          "count": 4
+        },
+        {
+          "name": "Stitched Assistant",
+          "oracle_id": "eedbc164-032c-420f-ac59-bd2675ff1b69",
+          "count": 4
+        },
+        {
+          "name": "Fell Stinger",
+          "oracle_id": "18dd694f-e239-4603-85fd-b34b028ff6a4",
+          "count": 4
+        },
+        {
+          "name": "Graf Reaver",
+          "oracle_id": "8bd41805-5903-4f3f-927e-2391f0ab9478",
+          "count": 4
+        },
+        {
+          "name": "Repository Skaab",
+          "oracle_id": "7932ddef-b274-4f56-be7f-72e82d17fc59",
+          "count": 4
+        },
+        {
+          "name": "Persistent Specimen",
+          "oracle_id": "5f4ad578-f2c4-47f6-8080-8fbc17383f6f",
+          "count": 4
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "werewolves",
+      "name": "Gruul Werewolves",
+      "cards": [
+        {
+          "name": "Ascendant Packleader",
+          "oracle_id": "7e81853c-d0c0-40bc-80fc-13a5964878b2",
+          "count": 4
+        },
+        {
+          "name": "Hookhand Mariner // Riphook Raider",
+          "oracle_id": "52def237-0374-4ab0-8c01-d0d00aaa324f",
+          "count": 4
+        },
+        {
+          "name": "Weaver of Blossoms // Blossom-Clad Werewolf",
+          "oracle_id": "a64ecae7-0b09-48e1-8108-89442547ffda",
+          "count": 4
+        },
+        {
+          "name": "Fearful Villager // Fearsome Werewolf",
+          "oracle_id": "5fd09dbc-8bcd-4fe0-91b5-b00e721fa7eb",
+          "count": 4
+        },
+        {
+          "name": "Weary Prisoner // Wrathful Jailbreaker",
+          "oracle_id": "bdcf0af3-3976-400d-a8b7-15e959e2b255",
+          "count": 4
+        },
+        {
+          "name": "Hungry Ridgewolf",
+          "oracle_id": "5a7cd356-c07b-47dd-b089-8ecdd0e15581",
+          "count": 4
+        },
+        {
+          "name": "Ballista Watcher // Ballista Wielder",
+          "oracle_id": "b6811c31-fcd3-4d00-89d5-cf974575a87c",
+          "count": 4
+        },
+        {
+          "name": "Child of the Pack // Savage Packmate",
+          "oracle_id": "a9c5b155-7c09-4100-9679-8fca2b5e9222",
+          "count": 4
+        },
+        {
+          "name": "Wolf Strike",
+          "oracle_id": "34237f39-1db3-4b3d-b87b-5fd1fbd5462a",
+          "count": 4
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "cleave",
+      "name": "Orzhov Cleave",
+      "cards": [
+        {
+          "name": "Dread Fugue",
+          "oracle_id": "efe4194a-b3c5-4308-abfe-553e035f5e64",
+          "count": 4
+        },
+        {
+          "name": "Parasitic Grasp",
+          "oracle_id": "d9763c75-75f7-4766-8cca-84c899796e3c",
+          "count": 4
+        },
+        {
+          "name": "Fierce Retribution",
+          "oracle_id": "83094dd2-b8e9-4753-a8a0-657b446def60",
+          "count": 4
+        },
+        {
+          "name": "Adamant Will",
+          "oracle_id": "467e22c3-6107-40ff-afc7-5960710c970b",
+          "count": 4
+        },
+        {
+          "name": "Ollenbock Escort",
+          "oracle_id": "7a8fa68b-8c87-4ecd-ac29-50fd90c62159",
+          "count": 4
+        },
+        {
+          "name": "Welcoming Vampire",
+          "oracle_id": "605c1ee0-5e8a-4e0a-a99b-42a38873f822",
+          "count": 4
+        },
+        {
+          "name": "Courier Bat",
+          "oracle_id": "d8ff239c-cd71-4cd2-9e96-792a116989ca",
+          "count": 4
+        },
+        {
+          "name": "Markov Purifier",
+          "oracle_id": "d28eac97-f38a-4d2a-aeae-e758bd3ecf4e",
+          "count": 4
+        },
+        {
+          "name": "Persistent Specimen",
+          "oracle_id": "5f4ad578-f2c4-47f6-8080-8fbc17383f6f",
+          "count": 4
+        },
+        {
+          "name": "Shattered Sanctum",
+          "oracle_id": "c854ecb0-cc60-4c48-a9aa-7f2348a7a8c6",
+          "count": 4
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "graveyard",
+      "name": "Simic Graveyard",
+      "cards": [
+        {
+          "name": "Selhoff Entomber",
+          "oracle_id": "3b97794a-3aaa-45a6-9cad-f1b768615b6d",
+          "count": 4
+        },
+        {
+          "name": "Vilespawn Spider",
+          "oracle_id": "3e969073-76cc-4a2c-9abd-3a4094488fe5",
+          "count": 4
+        },
+        {
+          "name": "Crawling Infestation",
+          "oracle_id": "a42262b8-8a26-4570-a6ee-24b239d095fc",
+          "count": 4
+        },
+        {
+          "name": "Moldgraf Millipede",
+          "oracle_id": "48edac92-0dd8-4274-bf1b-122243770540",
+          "count": 4
+        },
+        {
+          "name": "Mulch",
+          "oracle_id": "12c03a03-36bf-487e-b8be-e55399525da5",
+          "count": 4
+        },
+        {
+          "name": "Reclusive Taxidermist",
+          "oracle_id": "7a0168c5-e258-4c50-96aa-95deb2198e6f",
+          "count": 4
+        },
+        {
+          "name": "Wanderlight Spirit",
+          "oracle_id": "7b4c2dcf-86f4-409d-90c3-8fe83966cac0",
+          "count": 4
+        },
+        {
+          "name": "Screaming Swarm",
+          "oracle_id": "5ea5d171-a7b8-4269-9405-d2f4ccf0cbcb",
+          "count": 4
+        },
+        {
+          "name": "Crushing Canopy",
+          "oracle_id": "618cd1bc-4422-441b-906f-1a209277be93",
+          "count": 4
+        },
+        {
+          "name": "Dreamroot Cascade",
+          "oracle_id": "dd8538e6-cd5f-4a88-aff5-eb5e76ce8ddb",
+          "count": 4
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "blood",
+      "p1": "training",
+      "runs": [
+        {
+          "seed": 2026121300,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121300,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121301,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121301,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "training",
+      "p1": "disturb",
+      "runs": [
+        {
+          "seed": 2026121302,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121302,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121303,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121303,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "disturb",
+      "p1": "exploit",
+      "runs": [
+        {
+          "seed": 2026121304,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121304,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121305,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121305,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "exploit",
+      "p1": "werewolves",
+      "runs": [
+        {
+          "seed": 2026121306,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121306,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121307,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121307,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "werewolves",
+      "p1": "cleave",
+      "runs": [
+        {
+          "seed": 2026121308,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121308,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121309,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121309,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "cleave",
+      "p1": "graveyard",
+      "runs": [
+        {
+          "seed": 2026121310,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121310,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121311,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121311,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "graveyard",
+      "p1": "blood",
+      "runs": [
+        {
+          "seed": 2026121312,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121312,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121313,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121313,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

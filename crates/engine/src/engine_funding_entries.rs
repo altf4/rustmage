@@ -763,6 +763,14 @@ impl FundingState<'_> {
                     StepValue::TappedCreatures => {
                         Some(creatures().filter(|r| r.object.tapped).count() as i128)
                     }
+                    StepValue::CardsDiscardedThisTurn => {
+                        Some(i128::from(state.cards_discarded_this_turn))
+                    }
+                    StepValue::ControlledCreaturesWithToughnessGreaterThanPower => Some(
+                        characteristic_query::CharacteristicQuery::in_world(self)
+                            .creatures_with_toughness_above_power(player)
+                            as i128,
+                    ),
                     StepValue::ControlledCreaturePowerAtMost { maximum, other } => Some(
                         characteristic_query::CharacteristicQuery::in_world(self)
                             .controlled_creature_power_count(
@@ -899,12 +907,19 @@ impl FundingState<'_> {
                     .as_ref()
                     .and_then(|cast| cast.web_slinging_return_mana_value)
                     .unwrap_or(0),
-                EntryCounterAmount::Stat(v) => u64::try_from(
-                    self.game
-                        .stat_value_in_world(self, v, m.before.reference, m.controller)
-                        .max(0),
-                )
-                .capacity("entry counter amount exhausted"),
+                EntryCounterAmount::Stat(value) | EntryCounterAmount::NamedStat { value, .. } => {
+                    let amount = u64::try_from(
+                        self.game
+                            .stat_value_in_world(self, value, m.before.reference, m.controller)
+                            .max(0),
+                    )
+                    .capacity("entry counter amount exhausted");
+                    if let EntryCounterAmount::NamedStat { kind, .. } = rule.amount {
+                        counters.add(kind, amount);
+                        continue;
+                    }
+                    amount
+                }
             };
             counters.add(CounterKind::PlusOne, amount);
         }
@@ -1133,6 +1148,16 @@ impl FundingState<'_> {
             return self.visit_entry_copy_choices(moves, &mut choices, &mut |moves| {
                 self.visit_entry_moves(moves, initial, actual, emit)
             });
+        }
+        for movement in &mut moves {
+            movement.apply_daybound_entry(
+                self.game.state.day_night,
+                self.object(movement.before.id).is_card(),
+                |entry| {
+                    self.preview_entry_view(&entry.replacement_preview())
+                        .is_none_or(|view| view.printed_abilities_available())
+                },
+            );
         }
         if moves.iter().any(entry_exiles::needs_exile) {
             return self.visit_entry_exile_choices(moves, &mut |world, moves| {

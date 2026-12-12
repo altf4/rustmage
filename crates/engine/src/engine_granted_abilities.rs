@@ -80,6 +80,46 @@ impl Game {
             })
         .then_some(recipient)
     }
+    /// Resolve an exact static trigger slot against the post-event battlefield.
+    pub(super) fn attachment_trigger_source(
+        &self,
+        provider: &ObjectView,
+        index: usize,
+    ) -> Option<(ObjectView, AttachmentTriggerView)> {
+        let recipient = self.attachment_recipient(provider.id)?;
+        let world = self.characteristic_query();
+        let available = provider
+            .card
+            .static_ability_groups()
+            .iter()
+            .enumerate()
+            .any(|(group_index, group)| {
+                group.fragments.iter().any(|fragment| match *fragment {
+                    StaticAbilityFragment::AttachmentTrigger(slot) => usize::from(slot) == index,
+                    StaticAbilityFragment::AttachmentConditionalTrigger { ability, condition } => {
+                        usize::from(ability) == index
+                            && self.stat_value(condition, provider.reference, provider.controller)
+                                != 0
+                    }
+                    _ => false,
+                }) && world.continuous_group_available(provider.reference, group_index, group)
+            });
+        if !available {
+            return None;
+        }
+        Some((
+            world.object_view(recipient.card),
+            AttachmentTriggerView {
+                grantor: provider.reference,
+                granting_card: provider.card,
+                recipient,
+                defender: None,
+                granted: true,
+                origin: provider.copied_grant_origin(),
+            },
+        ))
+    }
+
     /// Only indexed observers are visited. Ordinary sources allocate no grant packet.
     pub(super) fn indexed_trigger_sources(
         &self,
@@ -101,12 +141,15 @@ impl Game {
                             | TriggerCondition::Proliferated(_)
                             | TriggerCondition::PermanentCardsEnterYourGraveyard
                             | TriggerCondition::CreatureCardsEnterYourGraveyard
+                            | TriggerCondition::CreatureCardEntersYourGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
+                            | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::SpellCast { .. }
                             | TriggerCondition::SpellCastUsingSourceMana(_)
                             | TriggerCondition::SpellCastOrLandPlayed
                             | TriggerCondition::SpellCastOrLandPlayedBy(_)
+                            | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                             | TriggerCondition::OpponentCastsOrActivatesChosenName
                             | TriggerCondition::ModalSpellCastByYou
                             | TriggerCondition::FaceDilemma(_)
@@ -118,8 +161,10 @@ impl Game {
                             | TriggerCondition::CaseSolved(_)
                             | TriggerCondition::PlayerDamaged { .. }
                             | TriggerCondition::AttachedPlayerDamaged
+                            | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                             | TriggerCondition::CombatDamageToController
                             | TriggerCondition::CreatureDamaged { .. }
+                            | TriggerCondition::PermanentDamaged { .. }
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                             | TriggerCondition::SelfDamaged
                             | TriggerCondition::SelfDamagedAtLeast(_)

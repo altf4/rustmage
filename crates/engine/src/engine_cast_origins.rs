@@ -29,6 +29,7 @@ impl Card {
                         | StaticAbilityFragment::CastFromLibraryTop(_)
                         | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
                         | StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
+                            | StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn
                         | StaticAbilityFragment::CastFromLibraryTopOnceEachOwnTurn(_)
                         | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(
                             _
@@ -49,6 +50,7 @@ impl Card {
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
                         | StaticAbilityFragment::PlayCollectedExileOnceEachTurn
+                        | StaticAbilityFragment::PlayOwnedExileWithCounter(_)
                         | StaticAbilityFragment::GrantManaCostMayhem
                         | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
                         | StaticAbilityFragment::CastFromGraveyardWithLife { .. }
@@ -386,17 +388,17 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
 ) -> bool {
     match purpose {
         mana_lots::Purpose::Spell(source) => {
-            source.color_payment_source.is_some_and(|provider| {
-                let id = provider.object().card;
-                let object = world.object(id);
-                if object.zone != Zone::Battlefield
-                    || object.controller != player
-                    || world.reference(id) != provider.object()
-                {
-                    return false;
-                }
-                let ability_origin =
-                    match provider {
+            source.spend_any_color
+                || source.color_payment_source.is_some_and(|provider| {
+                    let id = provider.object().card;
+                    let object = world.object(id);
+                    if object.zone != Zone::Battlefield
+                        || object.controller != player
+                        || world.reference(id) != provider.object()
+                    {
+                        return false;
+                    }
+                    let ability_origin = match provider {
                         CastColorPaymentSource::Collection { ability_origin, .. } => ability_origin,
                         CastColorPaymentSource::ControlledAllowance { allowance, .. } => {
                             return world.game().state.linked_choices.as_ref().is_some_and(
@@ -410,31 +412,33 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                             );
                         }
                     };
-                if world.ability_origin(id) != ability_origin {
-                    return false;
-                }
-                let query = characteristic_query::CharacteristicQuery::in_world(world);
-                world
-                    .recipe(id)
-                    .definition
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
-                    .any(|fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::PlayCollectedExileOnceEachTurn
-                        ) && query.continuous_fragment_available(id, |found| {
-                            std::ptr::eq(fragment, found)
+                    if world.ability_origin(id) != ability_origin {
+                        return false;
+                    }
+                    let query = characteristic_query::CharacteristicQuery::in_world(world);
+                    world
+                        .recipe(id)
+                        .definition
+                        .static_ability_groups()
+                        .iter()
+                        .flat_map(|group| group.fragments)
+                        .any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::PlayCollectedExileOnceEachTurn
+                            ) && query.continuous_fragment_available(id, |found| {
+                                std::ptr::eq(fragment, found)
+                            })
                         })
-                    })
-            }) || has_fragment(world, player, |fragment| {
-                let StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) = *fragment else {
-                    return false;
-                };
-                subtypes::spell_subtypes(world, player, source.card, source.subtypes)
-                    .has(source.card, subtype)
-            })
+                })
+                || has_fragment(world, player, |fragment| {
+                    let StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) = *fragment
+                    else {
+                        return false;
+                    };
+                    subtypes::spell_subtypes(world, player, source.card, source.subtypes)
+                        .has(source.card, subtype)
+                })
         }
         mana_lots::Purpose::Activation(source) => source.activation_object.is_some_and(|object| {
             activation_spends_any_color(world, player, object, source.activation_slot)

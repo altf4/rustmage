@@ -247,6 +247,13 @@ impl Game {
         let incoming = spec.overrides;
         if incoming.types.is_some_and(|types| types.replace) {
             recipe.replacement_subtype = None;
+            // Subtypes added by earlier copy effects are replaced too. Their
+            // independent copiable abilities (such as Construct scaling) remain.
+            recipe.exceptions.add_construct_subtype = false;
+            recipe.exceptions.add_coward_subtype = false;
+            recipe.exceptions.add_hero_subtype = false;
+            recipe.exceptions.add_soldier_subtype = false;
+            recipe.exceptions.add_spirit_subtype = false;
             recipe.exceptions.spider_human_hero = false;
             recipe.exceptions.shapeshifter_rogue = false;
             recipe.exceptions.bird = false;

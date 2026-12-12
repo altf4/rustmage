@@ -645,6 +645,7 @@ impl Game {
                     shield.item.source_keywords = before.keywords;
                     shield.item.source_tapped = before.tapped;
                     shield.item.source_attachment = before.attached_to;
+                    shield.item.source_attached_player = before.attached_to_player;
                     shield
                         .item
                         .refresh_counter_quantities(|kind| before.counters.get(kind));

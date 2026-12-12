@@ -1,0 +1,54 @@
+{
+  "name": "Unhallowed Phalanx",
+  "catalogue_id": 7964,
+  "oracle_id": "94c98a3b-9c3e-497f-b954-8f2248ca01ac",
+  "facts_sha256": "fb72cbbc039698a88e2f294937e64a337bf42437763055da2277ec770c8d85b2",
+  "physical_metadata_sha256": "7c7f92c66dbe26cabb7edade3556a06d7877e2b4e369980d9bf16494d4ee0abd",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnhallowedPhalanx.java",
+  "java_sha256": "281f754940bb988cbee2b582c9b7e3bb7e007dabaf3f005d91cd704db3aa52c0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTappedAbility.java",
+      "sha256": "147582b81a6ea9f26c8835600282fe7311c08dcb1ff983b26587e455c2c4514a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_black_red/transforms.rs::fodder_traveler_and_henrika_transform_after_live_combat_or_upkeep_choices",
+  "scryfall_reference": {
+    "scryfall_id": "d5ec541b-1799-4c0e-a3fb-c008cf2eb911",
+    "set": "vow",
+    "collector_number": "135",
+    "uri": "https://scryfall.com/card/vow/135/unhallowed-phalanx?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d5ec541b-1799-4c0e-a3fb-c008cf2eb911",
+    "type_line": "Creature — Zombie Soldier",
+    "response_sha256": "79197965575a9b9ecb9bb4b70f35ec717290658a75d618f9d1b0f0713ce3dd00"
+  }
+}

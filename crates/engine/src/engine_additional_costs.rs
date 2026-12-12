@@ -432,6 +432,7 @@ impl Game {
             spec,
             actor,
             o,
+            source == object,
             world.kinds(object.card),
             world.mana_value(object.card),
             characteristic_query::CharacteristicQuery::in_world(world).keywords(object.card),
@@ -450,6 +451,7 @@ impl Game {
         spec: AdditionalCost,
         actor: Player,
         o: &Object,
+        is_source: bool,
         kinds: u16,
         mana_value: u64,
         keywords: Keywords,
@@ -469,6 +471,7 @@ impl Game {
             kinds,
             subtypes,
             o.is_token(),
+            is_source,
             o.dealt_damage_this_turn,
             legendary,
             suspected,
@@ -1746,6 +1749,7 @@ impl Game {
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+            | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
@@ -1762,6 +1766,7 @@ impl Game {
             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
             | EffectChoiceKind::LinkedCreature { .. }
             | EffectChoiceKind::SacrificeAsCost
+            | EffectChoiceKind::SacrificeCreatureCost { .. }
             | EffectChoiceKind::SacrificeCombatDamageDealer
             | EffectChoiceKind::SacrificeSelection
             | EffectChoiceKind::SacrificeSelectionForPower
@@ -1838,6 +1843,7 @@ impl Game {
             | EffectChoiceKind::HandCreatureAttacking { .. }
             | EffectChoiceKind::HandCreatureHasteSacrifice { .. }
             | EffectChoiceKind::ExileFromHandLinked
+            | EffectChoiceKind::ExileFromHandLinkedFaceDownLook
             | EffectChoiceKind::ExileFromHandWithPlaySurcharge(_)
             | EffectChoiceKind::HandCreatureAndLand
             | EffectChoiceKind::HandPermanent { .. }
@@ -1910,6 +1916,24 @@ impl Game {
                     });
                 }
                 let event = self.move_object_as_exile_cost(object.card, a.item.controller);
+                if spec.kind == EffectChoiceKind::ExileGraveyard
+                    && event.was_card
+                    && event.moved
+                    && event.destination == Zone::Exile
+                    && a.item.program().is_some_and(|(_, program)| {
+                        program.iter().any(|instruction| {
+                            matches!(instruction, Instruction::CreateCopyOfExileCost { .. })
+                        })
+                    })
+                {
+                    a.item.set_event_object(EventObjectView {
+                        object: event.after,
+                        facts: EventObjectFacts::Copiable(self.copiable_recipe(event.after)),
+                        semantic_objects: None,
+                        conniver_creature: None,
+                        subtype_lki: None,
+                    });
+                }
                 if spec.kind == EffectChoiceKind::ExileControlledForLinkedReturn
                     && event.was_card
                     && event.moved
@@ -1986,12 +2010,7 @@ impl Game {
                     }
                 }
                 if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|i| {
-                        matches!(
-                            i,
-                            Instruction::GainLifeScaled(_, AmountValue::SacrificedToughness)
-                        )
-                    })
+                    program.iter().any(Instruction::reads_sacrificed_toughness)
                 }) {
                     a.item.sacrificed_toughness = Some(Box::new(self.stats(object.card).toughness));
                 }

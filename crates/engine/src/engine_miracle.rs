@@ -25,6 +25,8 @@ pub struct DrawReplacementView {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub exile_sources: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub persistent_exile_sources: Vec<(ObjectRef, u16)>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skip_empty_sources: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -33,7 +35,7 @@ struct DrawOrder {
     request: DrawRequest,
     additional: Vec<ObjectRef>,
     doublers: Vec<ObjectRef>,
-    exilers: Vec<ObjectRef>,
+    exilers: Vec<DrawExileOffer>,
     skip_empty: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -58,6 +60,12 @@ enum DrawFollowup {
 struct Protection {
     objects: Vec<CardId>,
     source: ObjectRef,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum DrawExileOffer {
+    Next(ObjectRef),
+    Each { source: ObjectRef, amount: u16 },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -91,10 +99,10 @@ pub(super) fn owned_bytes(data: &Option<Box<MiracleState>>) -> usize {
             + s.draw_order.as_ref().map_or(0, |r| {
                 (r.additional.len()
                     + r.doublers.len()
-                    + r.exilers.len()
                     + r.skip_empty.len()
                     + r.request.excluded_doublers.len())
                     * std::mem::size_of::<ObjectRef>()
+                    + std::mem::size_of_val(r.exilers.as_slice())
             })
             + s.exile_replacements.len() * std::mem::size_of::<DrawExileReplacement>()
             + s.protection
@@ -135,23 +143,74 @@ impl Game {
             .filter(move |effect| effect.player == player)
             .map(|effect| effect.source)
     }
-    fn draw_exile_sources(&self, player: Player) -> Vec<ObjectRef> {
+    fn draw_exile_sources(&self, player: Player) -> Vec<DrawExileOffer> {
+        use ability_world::CharacteristicWorld;
         let mut sources = Vec::new();
         for source in self.draw_exile_replacements(player) {
-            if !sources.contains(&source) {
-                sources.push(source);
+            let offer = DrawExileOffer::Next(source);
+            if !sources.contains(&offer) {
+                sources.push(offer);
+            }
+        }
+        let copied = self
+            .state
+            .copy_recipes
+            .as_ref()
+            .into_iter()
+            .flat_map(|rows| rows.iter())
+            .filter(|row| {
+                self.object_ref(row.object.card) == row.object
+                    && !self.state.static_sources.contains(&row.object.card)
+            })
+            .map(|row| row.object.card);
+        for id in self.state.static_sources.iter().copied().chain(copied) {
+            let object = &self.state.objects[id as usize];
+            if object.controller != player || !self.on_battlefield(id) {
+                continue;
+            }
+            let definition = self
+                .copy_recipe(self.object_ref(id))
+                .map_or(object.card, |recipe| recipe.definition);
+            for fragment in definition
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+            {
+                let StaticAbilityFragment::ReplaceDrawWithTopExilePlay(amount) = *fragment else {
+                    continue;
+                };
+                let active = if definition == object.card {
+                    self.continuous_fragment_available(id, |f| matches!(f, StaticAbilityFragment::ReplaceDrawWithTopExilePlay(n) if *n == amount))
+                } else {
+                    self.characteristic_query().printed_abilities_available(id)
+                };
+                if active {
+                    let offer = DrawExileOffer::Each {
+                        source: self.object_ref(id),
+                        amount,
+                    };
+                    if !sources.contains(&offer) {
+                        sources.push(offer);
+                    }
+                }
             }
         }
         sources
     }
-    fn replace_draw_by_exiling(&mut self, player: Player, source: ObjectRef) {
-        let effects = &mut self.state.miracle.as_mut().unwrap().exile_replacements;
-        let index = effects
-            .iter()
-            .position(|effect| effect.player == player && effect.source == source)
-            .expect("offered draw replacement");
-        effects.remove(index);
-        self.exile_top_play_from(player, player, 1, false);
+    fn replace_draw_by_exiling(&mut self, player: Player, effect: DrawExileOffer) {
+        let amount = match effect {
+            DrawExileOffer::Each { amount, .. } => amount,
+            DrawExileOffer::Next(source) => {
+                let effects = &mut self.state.miracle.as_mut().unwrap().exile_replacements;
+                let index = effects
+                    .iter()
+                    .position(|effect| effect.player == player && effect.source == source)
+                    .expect("offered draw replacement");
+                effects.remove(index);
+                1
+            }
+        };
+        self.exile_top_play_from(player, player, u128::from(amount), false);
     }
     fn offer_draw_order(&mut self, order: DrawOrder) {
         self.state.pending = Pending::MiracleReveal {
@@ -295,6 +354,7 @@ impl Game {
         if exile_count == 0
             && self.top_library_card(player).is_none()
             && self.skips_empty_library_draws(player)
+            && self.draw_exile_sources(player).is_empty()
         {
             return;
         }
@@ -354,8 +414,7 @@ impl Game {
                 if remaining > 0 {
                     self.state
                         .miracle
-                        .as_mut()
-                        .unwrap()
+                        .get_or_insert_default()
                         .draws
                         .push_front(DrawRequest {
                             amount: remaining,
@@ -447,11 +506,26 @@ impl Game {
             player: order.request.player,
             additional_sources: order.additional.clone(),
             doubling_sources: order.doublers.clone(),
-            exile_sources: order.exilers.clone(),
+            exile_sources: order
+                .exilers
+                .iter()
+                .filter_map(|offer| match offer {
+                    DrawExileOffer::Next(source) => Some(*source),
+                    _ => None,
+                })
+                .collect(),
+            persistent_exile_sources: order
+                .exilers
+                .iter()
+                .filter_map(|offer| match offer {
+                    DrawExileOffer::Each { source, amount } => Some((*source, *amount)),
+                    _ => None,
+                })
+                .collect(),
             skip_empty_sources: order.skip_empty.clone(),
         })
     }
-    pub(super) fn choose_draw_exile_replacement(&mut self, source: ObjectRef) {
+    pub(super) fn choose_draw_exile_replacement(&mut self, source: DrawExileOffer) {
         let order = self
             .state
             .miracle

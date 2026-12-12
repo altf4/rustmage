@@ -70,6 +70,7 @@ impl Game {
             source_tapped: source.tapped,
             mana_tap_bonus: None,
             source_attachment: source.attached_to,
+            source_attached_player: source.attached_to_player,
             source_transform: None,
 
             related_stack: None,
@@ -87,6 +88,7 @@ impl Game {
             craft_materials: None,
             paid_additional_cost: None,
             exiled_trigger_cards: None,
+            proposed_play_links: None,
             source_counter_lki: None,
             source_quantity_lki: None,
             event_player: None,

@@ -21,6 +21,7 @@ impl EquipmentAttachment {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EntryMove {
+    pub token_creation: bool,
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
@@ -473,6 +474,7 @@ impl EntryMove {
     }
     pub(super) fn from_view(before: ObjectView, destination: Zone, tapped: bool) -> Self {
         EntryMove {
+            token_creation: false,
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
@@ -973,6 +975,14 @@ impl Game {
         let mut moves = std::mem::take(&mut batch.moves);
         // Freeze counter quantities before any entry payment or tap decision.
         for movement in &mut moves {
+            movement.apply_daybound_entry(
+                self.state.day_night,
+                self.state.objects[movement.before.id as usize].is_card(),
+                |entry| {
+                    self.ghost_entry_preview(&entry.replacement_preview())
+                        .is_none_or(|view| view.printed_abilities_available())
+                },
+            );
             self.validate_specified_aura_attachment(movement);
             movement.prevent_battle_entry_attachment();
             if movement.skipped {
@@ -1380,9 +1390,17 @@ impl Game {
                         .and_then(|movement| movement.cast_event.as_deref())
                         .and_then(|cast| cast.web_slinging_return_mana_value)
                         .unwrap_or(0),
-                    EntryCounterAmount::Stat(value) => {
-                        u64::try_from(self.stat_value(value, before.reference, controller).max(0))
-                            .capacity("entry counter amount exhausted")
+                    EntryCounterAmount::Stat(value)
+                    | EntryCounterAmount::NamedStat { value, .. } => {
+                        let amount = u64::try_from(
+                            self.stat_value(value, before.reference, controller).max(0),
+                        )
+                        .capacity("entry counter amount exhausted");
+                        if let EntryCounterAmount::NamedStat { kind, .. } = rule.amount {
+                            counters.add(kind, amount);
+                            continue;
+                        }
+                        amount
                     }
                 };
                 counters.add(CounterKind::PlusOne, amount);
@@ -1577,6 +1595,8 @@ impl Game {
                     battlefield_departure: battlefield_departure.clone(),
                 },
             );
+            event.token_created =
+                movement.token_creation && event.moved && event.destination == Zone::Battlefield;
             if let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin) {
                 self.finish_hidden_card_identity(
                     origin,
@@ -1852,6 +1872,7 @@ impl Game {
                     event.after,
                     event.before.zone,
                     event.before.owner,
+                    self.links_before_play(&event.before),
                 ));
             }
             events.push(event);
@@ -2091,7 +2112,8 @@ impl Game {
         } else {
             self.finish_zone_events(&events, &[]);
         }
-        for (player, land, zone, owner) in played_lands {
+        for (player, land, zone, owner, links) in played_lands {
+            self.linked_card_play_triggers(player, land, &links);
             self.land_play_triggers(player, land, zone, owner);
         }
         // "Loses all abilities" follows the return event; it does not describe

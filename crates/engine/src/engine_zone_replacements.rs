@@ -902,7 +902,9 @@ impl Game {
             bottom_spell: before.zone == Zone::Stack
                 && self.stack_graveyard_bottom(before.reference),
             shuffle_self: own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf),
-            exile_spell: self.turn_exiles_graveyard_card(object)
+            exile_spell: (own_available
+                && own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard))
+                || self.turn_exiles_graveyard_card(object)
                 || (before.zone == Zone::Stack && self.stack_graveyard_exile(before.reference))
                 || (before.zone == Zone::Battlefield
                     && own_available

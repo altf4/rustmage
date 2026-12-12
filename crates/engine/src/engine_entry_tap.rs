@@ -146,6 +146,25 @@ pub(super) fn external_tap_provider<W: ability_world::CharacteristicWorld + ?Siz
             && world.fragment_available(id, |fragment| {
                 matches!(fragment, StaticAbilityFragment::OpponentEntryTapped(..))
             }))
+            || (kinds & 1 != 0
+                && source.attached_to_player == Some(controller)
+                && source
+                    .card
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+                    .any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
+                        )
+                    })
+                && world.fragment_available(id, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
+                    )
+                }))
             || (kinds & 2 != 0 && !basic && {
                 let applies = |fragment: &StaticAbilityFragment| match fragment {
                     StaticAbilityFragment::NonbasicLandsEnterTapped => true,

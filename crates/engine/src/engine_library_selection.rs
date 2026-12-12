@@ -167,6 +167,9 @@ impl Game {
             LibrarySelectionFilter::ManaValueAtMost(maximum) => {
                 self.object_mana_value(id) <= maximum
             }
+            LibrarySelectionFilter::ManaValueAtLeast(minimum) => {
+                self.object_mana_value(id) >= minimum
+            }
             LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
             LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
             LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),

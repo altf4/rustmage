@@ -1,6 +1,6 @@
 //! Private CR401.5 operation boundaries and public, historical one-card reveals.
 use super::*;
-use crate::cards::{CastFilter, StaticAbilityFragment};
+use crate::cards::{CastFilter, LibrarySelectionFilter, StaticAbilityFragment};
 
 /// One exact static ability supplying an independent library-top cast.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -162,6 +162,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
+                            | StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn
                             | StaticAbilityFragment::CastFromLibraryTopOnceEachOwnTurn(_)
                             | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
                             | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(_)
@@ -192,6 +193,10 @@ impl Game {
                 for (face, definition, disguised) in faces() {
                     if !group.fragments.iter().any(|fragment| match *fragment {
                         StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter => true,
+                        StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn => {
+                            let kinds = self.spell_face_kinds_for(actor, self.object_ref(card), definition);
+                            kinds & self.linked_exile_card_types(self, source, permission.copy_origin, None) != 0
+                        }
                         StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn => {
                             CastFilter::InstantSorcery.matches(definition)
                         }
@@ -211,7 +216,12 @@ impl Game {
                     let methods: &[CastMethod] = if disguised {
                         &[CastMethod::Disguise]
                     } else {
-                        &[CastMethod::Normal, CastMethod::Free, CastMethod::Blitz]
+                        &[
+                            CastMethod::Normal,
+                            CastMethod::Free,
+                            CastMethod::Blitz,
+                            CastMethod::Cleave,
+                        ]
                     };
                     let blitz = (face == CastFace::Normal)
                         .then(|| definition.blitz_spec())
@@ -224,6 +234,7 @@ impl Game {
                                 self.filtered_free_cast_available(actor, definition)
                             }
                             CastMethod::Blitz => blitz.is_some(),
+                            CastMethod::Cleave => definition.cleave().is_some(),
                             _ => unreachable!("library-top casting method"),
                         };
                         if !method_available {
@@ -689,6 +700,21 @@ impl Game {
             self.stage_entries(moves, None);
         }
         true
+    }
+    pub(super) fn reveal_top_transform_source_if(
+        &mut self,
+        item: &SpellView,
+        filter: LibrarySelectionFilter,
+    ) {
+        let Some(reveal) = self.reveal_top_for(item) else {
+            return;
+        };
+        let id = reveal.revealed.object.card;
+        self.record_zone_reveal(reveal.revealed.card, reveal.player, Zone::Library);
+        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        if self.library_selection_matches(filter, id, self.source_chosen_creature_type(item)) {
+            self.transform_source(item);
+        }
     }
     pub(super) fn reveal_top_move_if(
         &mut self,

@@ -83,6 +83,7 @@ dependencies = [
  "rustmage-cards-tmc",
  "rustmage-cards-tmt",
  "rustmage-cards-trk",
+ "rustmage-cards-vow",
  "rustmage-cards-w17",
  "rustmage-cards-woe",
  "rustmage-cards-znr",
@@ -415,6 +416,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-trk"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-vow"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",

@@ -920,7 +920,18 @@ impl Game {
         {
             return false;
         }
+        if method == CastMethod::Disturb
+            && (object.zone != Zone::Graveyard
+                || object.owner != actor
+                || !object.is_card()
+                || !object.card.transforming_double_face()
+                || object.card.disturb_cost().is_none()
+                || face != CastFace::Back)
+        {
+            return false;
+        }
         if face == CastFace::Back
+            && method != CastMethod::Disturb
             && object.card.transforming_double_face()
             && !self
                 .state
@@ -1078,7 +1089,16 @@ impl Game {
         if exile_play_surcharge > 0 {
             Self::configure_taxed_exile_cast(&mut item, exile_play_surcharge);
         }
+        let cleave = if method == CastMethod::Cleave {
+            let Some(spec) = definition.cleave() else {
+                return false;
+            };
+            Some(spec)
+        } else {
+            None
+        };
         let fixed_x = source_alternative
+            || cleave.is_some_and(|spec| spec.x_symbols == 0)
             || matches!(
                 method,
                 CastMethod::Airbend
@@ -1086,6 +1106,7 @@ impl Game {
                     | CastMethod::Free
                     | CastMethod::Plot
                     | CastMethod::Foretell
+                    | CastMethod::Disturb
                     | CastMethod::Flashback
                     | CastMethod::GrantedZeroFlashback
                     | CastMethod::GrantedFixedFlashback(_)
@@ -1116,6 +1137,7 @@ impl Game {
                             | CastMethod::Free
                             | CastMethod::Plot
                             | CastMethod::Foretell
+                            | CastMethod::Disturb
                             | CastMethod::Flashback
                             | CastMethod::GrantedZeroFlashback
                             | CastMethod::GrantedFixedFlashback(_)
@@ -1136,7 +1158,9 @@ impl Game {
         let waterbend_x =
             definition.waterbend_additional() == Some(crate::cards::WaterbendAdditional::RequiredX);
         let scalar_x = waterbend_x
-            || (!source_alternative || matches!(method, CastMethod::BeamMeUpGranted(_)))
+            || cleave.is_some_and(|spec| spec.x_symbols > 0)
+            || cleave.is_none()
+                && (!source_alternative || matches!(method, CastMethod::BeamMeUpGranted(_)))
                 && scalar_x;
         let chooses_scalar_x = scalar_x
             || (!source_alternative
@@ -1195,6 +1219,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && cleave.is_none()
             && timing.maximum_x().is_none()
             && !definition.has_kicker()
             && !waterbend_x

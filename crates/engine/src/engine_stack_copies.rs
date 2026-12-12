@@ -189,6 +189,10 @@ impl Game {
                 ) && (relation < 0 || (item.controller == controller) == (relation == 0))
             }
             TargetRule::Spell => item.kind == StackKind::Spell,
+            TargetRule::SpellNotCastFromHand => {
+                item.kind == StackKind::Spell
+                    && (item.is_copy || item.cast.is_none_or(|cast| cast.origin != Zone::Hand))
+            }
             TargetRule::YourSpell => item.kind == StackKind::Spell && item.controller == controller,
             TargetRule::YourUncastSpell => {
                 item.kind == StackKind::Spell && item.controller == controller && item.is_copy
@@ -472,6 +476,7 @@ impl Game {
                 trigger.source_keywords = source.keywords;
                 trigger.source_tapped = source.tapped;
                 trigger.source_attachment = None;
+                trigger.source_attached_player = None;
                 trigger.cast = None;
                 trigger.mode = None;
                 trigger.x = None;
@@ -800,6 +805,7 @@ impl Game {
             cast.spend_any_mana = false;
             cast.treasure_mana_only = false;
             cast.color_payment_source = None;
+            cast.spend_any_color = false;
         }
         copy.copy_event = None;
         copy.mana_copy_sources = None;
@@ -1326,7 +1332,8 @@ impl Game {
             TargetRule::Grouped {
                 constraint: TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::SharedCardType
-                    | TargetGroupConstraint::OtherThanGroup(_),
+                    | TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups,
                 ..
             }
         ) {

@@ -278,6 +278,7 @@ impl Announcement {
                     .copied()
             }
             CastMethod::Miracle | CastMethod::Madness => self.origin_alternative_cost,
+            CastMethod::Disturb => self.item.cast?.physical_card?.disturb_cost(),
             CastMethod::Foretell => self.item.source?.card.foretell_cost(),
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
             CastMethod::WebSlinging => self.origin_alternative_cost,
@@ -285,6 +286,7 @@ impl Announcement {
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
             CastMethod::Warp => Some(self.warp_spec().mana),
             CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
+            CastMethod::Cleave => Some(self.item.source?.card.cleave()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
                 generic: 2,
@@ -408,11 +410,13 @@ impl Announcement {
                     | CastMethod::Free
                     | CastMethod::Plot
                     | CastMethod::Foretell
+                    | CastMethod::Disturb
                     | CastMethod::GrantedZeroFlashback
                     | CastMethod::GrantedFixedFlashback(_)
                     | CastMethod::Miracle
                     | CastMethod::Madness
                     | CastMethod::WebSlinging
+                    | CastMethod::Cleave
                     | CastMethod::BeamMeUp
                     | CastMethod::BeamMeUpGranted(_) => {
                         self.fixed_alternative_cost().is_some_and(|base| {
@@ -698,6 +702,7 @@ impl Announcement {
                         cast.method,
                         CastMethod::WebSlinging
                             | CastMethod::Blitz
+                            | CastMethod::Cleave
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
                     )
@@ -743,6 +748,7 @@ impl Announcement {
                         cast.method,
                         CastMethod::Airbend
                             | CastMethod::Foretell
+                            | CastMethod::Disturb
                             | CastMethod::GrantedFixedFlashback(_)
                     )
                 }) =>
@@ -1750,6 +1756,15 @@ impl Game {
             if spec.min == 0 {
                 return true;
             }
+            if matches!(
+                spec.rule,
+                TargetRule::Grouped {
+                    constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups,
+                    ..
+                }
+            ) {
+                return false;
+            }
             let mut count = [0usize; 2];
             let mut seen_kinds = 0u16;
             let mut seen_creature_types = [subtypes::CreatureTypeSet::default(); 2];
@@ -1953,6 +1968,11 @@ impl Game {
             masks.push(self.target_slot_mask(rule, target).unwrap());
             return card_type_assignment::distinct_type_assignment(&masks);
         }
+        if constraint == TargetGroupConstraint::OptionalOtherThanEarlierGroups {
+            return chosen.iter().all(|bound| {
+                bound.group >= group || bound.target != target || !self.same_target_object(*bound)
+            });
+        }
         if let TargetGroupConstraint::OtherThanGroup(first) = constraint {
             return chosen
                 .iter()
@@ -1965,7 +1985,8 @@ impl Game {
             return false;
         };
         match constraint {
-            TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::TotalManaValueAtMost(_)
+            TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::OptionalOtherThanEarlierGroups
+                | TargetGroupConstraint::TotalManaValueAtMost(_)
                 | TargetGroupConstraint::DistinctCardTypeSlots
                 | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
@@ -3172,6 +3193,7 @@ impl Game {
                     | TargetGroupConstraint::ControllerOfPlayerGroup(_)
                     | TargetGroupConstraint::AttachedToGroup(_) => Some(Zone::Battlefield),
                     TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups
                     | TargetGroupConstraint::SharedCreatureType
                     | TargetGroupConstraint::TotalManaValueAtMost(_) => None,
                     TargetGroupConstraint::TotalManaValueAtMostX => return false,
@@ -3730,6 +3752,7 @@ impl Game {
         let modifiers = self.exile_cast_modifiers(actor, card);
         let origin = self.state.objects[card as usize].zone;
         let before = self.object_view(card);
+        let play_links = self.links_before_play(&before);
         let event = self.transition_object_under_control(
             before,
             Zone::Stack,
@@ -3754,6 +3777,9 @@ impl Game {
         self.advance_prepared_copy(event.before.reference, event.after);
         let id = self.next_stack_id();
         let mut item = self.cast_preview(actor, card, origin, object, id, [0; 6]);
+        if !play_links.is_empty() && event.moved && event.destination == Zone::Stack {
+            item.proposed_play_links = Some(Box::new(play_links));
+        }
         if let Some(mut counter) = library_counter {
             counter.spell = id;
             self.state
@@ -3770,8 +3796,9 @@ impl Game {
                 .push((id, approval, independent_free));
         }
         item.cast.as_mut().unwrap().stash_origin = stash_origin;
-        item.cast.as_mut().unwrap().spend_any_mana = modifiers.0;
-        item.cast.as_mut().unwrap().exile_on_graveyard = modifiers.1;
+        item.cast.as_mut().unwrap().spend_any_mana = modifiers.any_type;
+        item.cast.as_mut().unwrap().spend_any_color = modifiers.any_color;
+        item.cast.as_mut().unwrap().exile_on_graveyard = modifiers.exile_on_graveyard;
         if let Some(purpose) = purpose {
             self.pay_direct_cast(&mut item, payment, purpose);
         }
@@ -3862,9 +3889,10 @@ impl Game {
             attachment_trigger: None,
             cast: Some(CastInfo {
                 color_payment_source: None,
-                spend_any_mana: self.exile_cast_modifiers(actor, card).0
+                spend_any_color: self.exile_cast_modifiers(actor, card).any_color,
+                spend_any_mana: self.exile_cast_modifiers(actor, card).any_type
                     || self.resolution_offer_spends_any_mana(actor, card),
-                exile_on_graveyard: self.exile_cast_modifiers(actor, card).1,
+                exile_on_graveyard: self.exile_cast_modifiers(actor, card).exile_on_graveyard,
                 bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
@@ -3929,6 +3957,7 @@ impl Game {
             craft_materials: None,
             paid_additional_cost: None,
             exiled_trigger_cards: None,
+            proposed_play_links: None,
             source_counter_lki: None,
             source_quantity_lki: None,
             event_player: None,
@@ -3939,6 +3968,7 @@ impl Game {
             sacrificed_mana_value: None,
             sacrificed_power: None,
             source_attachment: self.state.objects[card as usize].attached_to,
+            source_attached_player: self.state.objects[card as usize].attached_to_player,
 
             controller: actor,
             targets: Vec::new(),
@@ -4780,6 +4810,8 @@ impl Game {
                 recipe.exceptions.retained_activation.is_some()
                     || recipe.exceptions.equip_generic_reduction != 0
                     || recipe.exceptions.add_keywords != Keywords::NONE
+                    || (recipe.exceptions.construct_bonuses != 0
+                        && self.printed_abilities_available(id))
             })
         {
             return true;

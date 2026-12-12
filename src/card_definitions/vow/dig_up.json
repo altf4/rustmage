@@ -1,0 +1,59 @@
+{
+  "name": "Dig Up",
+  "catalogue_id": 8032,
+  "oracle_id": "ae96fe7e-8d89-4f44-9cc4-3c9b124fdc4b",
+  "facts_sha256": "d84e2e6b53dcfe5bd2489d3600d3a724faa8943222ee72ba04e087743fd4525e",
+  "physical_metadata_sha256": "fe464d4c8e4f922230b4b641e2cd64621e27df7d25f979d2affea9bc13bb9772",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DigUp.java",
+  "java_sha256": "22541ba1d1bf32aab7a2d6fc38107c8384927d89e5e4b2df652f5eda491fe12e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CleaveAbility.java",
+      "sha256": "01430011f0a5ca1f288d04b71558e2845b1ac133898384f3c1394c054e05e1af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_green_gold/library_and_lands.rs::dig_up_cleave_searches_an_unrevealed_creature_and_its_normal_cost_only_finds_a_basic_land",
+  "scryfall_reference": {
+    "scryfall_id": "8f14c947-2452-4fd6-8f1a-391cf5898100",
+    "set": "vow",
+    "collector_number": "197",
+    "uri": "https://scryfall.com/card/vow/197/dig-up?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8f14c947-2452-4fd6-8f1a-391cf5898100",
+    "type_line": "Sorcery",
+    "response_sha256": "61674b3440284267ee58a530368f38d9b44c8ffcf00e97316a55fa0c2d2ebd78"
+  }
+}

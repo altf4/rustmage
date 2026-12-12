@@ -534,6 +534,8 @@ pub(super) struct Source {
     pub cast_from_hand: bool,
     pub cast_from_exile: bool,
     pub spend_any_mana: bool,
+    /// The exact exiled card can spend any color, while explicit {C} still requires colorless.
+    pub spend_any_color: bool,
     pub treasure_mana_only: bool,
     pub color_payment_source: Option<CastColorPaymentSource>,
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
@@ -569,6 +571,7 @@ impl Source {
             cast_from_hand: false,
             cast_from_exile: false,
             spend_any_mana: false,
+            spend_any_color: false,
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
@@ -593,6 +596,7 @@ impl Source {
             cast_from_hand: false,
             cast_from_exile: false,
             spend_any_mana: false,
+            spend_any_color: false,
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
@@ -617,6 +621,7 @@ impl From<DamageFacts> for Source {
             cast_from_hand: false,
             cast_from_exile: false,
             spend_any_mana: false,
+            spend_any_color: false,
             treasure_mana_only: false,
             color_payment_source: None,
             linked_mana_source: None,
@@ -1747,6 +1752,7 @@ impl Game {
             });
             source.cast_from_exile = item.cast.is_some_and(|c| c.origin == Zone::Exile);
             source.spend_any_mana = item.cast.is_some_and(|c| c.spend_any_mana);
+            source.spend_any_color = item.cast.is_some_and(|c| c.spend_any_color);
             source.treasure_mana_only = item.cast.is_some_and(|c| c.treasure_mana_only);
             source.color_payment_source = item.cast.and_then(|c| c.color_payment_source);
             source.linked_mana_source =
@@ -1831,7 +1837,7 @@ impl Game {
                 })
         });
         source.spend_any_mana = (!independent_exile_announcement
-            && self.exile_cast_modifiers(actor, card).0)
+            && self.exile_cast_modifiers(actor, card).any_type)
             || self.resolution_offer_spends_any_mana(actor, card)
             || self.state.announcing.as_ref().is_some_and(|a| {
                 a.item
@@ -1840,6 +1846,11 @@ impl Game {
                     .id
                     == card
                     && a.item.cast.is_some_and(|c| c.spend_any_mana)
+            });
+        source.spend_any_color = self.exile_cast_modifiers(actor, card).any_color
+            || self.state.announcing.as_ref().is_some_and(|a| {
+                a.item.source.is_some_and(|source| source.id == card)
+                    && a.item.cast.is_some_and(|cast| cast.spend_any_color)
             });
         source.color_payment_source = self
             .state

@@ -302,11 +302,8 @@ impl Game {
                 .capacity("countered item count exhausted"),
         );
         self.finish_zone_events(&events, &[]);
-        if victims
-            .iter()
-            .any(SpellView::is_original_state_counter_trigger)
-        {
-            self.queue_state_counter_triggers();
+        if victims.iter().any(SpellView::is_original_state_trigger) {
+            self.queue_state_triggers();
         }
     }
     /// Explicit counters share one check. Abilities are independent of their source spell.
@@ -328,8 +325,8 @@ impl Game {
             self.retain_departing_ability_for_triggers(&departed);
             // CR603.8: the state ability may trigger now, even when this
             // effect will remove the source's abilities after countering it.
-            if departed.is_original_state_counter_trigger() {
-                self.queue_state_counter_triggers();
+            if departed.is_original_state_trigger() {
+                self.queue_state_triggers();
             }
         }
         true
@@ -374,6 +371,14 @@ impl Game {
         {
             return;
         }
+        // Announcement and stack copies retain the chosen face rather than the physical front.
+        let aura_spell = item.kind == StackKind::Spell
+            && item
+                .source
+                .is_some_and(|source| source.card.has_subtype("Aura"));
+        if aura_spell {
+            self.enchanted_creature_targeted_by_aura(item, reference);
+        }
         let bit = 1 << item.controller.index();
         let history = &mut self.state.objects[id as usize].targeted_this_turn_by;
         let first_for_controller = *history & bit == 0;
@@ -390,6 +395,9 @@ impl Game {
             let event = ability.condition.event();
             let matched = match event {
                 TriggerCondition::Ward => ward_triggers(self),
+                TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+                    enchanted_creature: false,
+                } => aura_spell,
                 TriggerCondition::FirstTargetedByController => {
                     first_for_controller && source.controller == item.controller
                 }
