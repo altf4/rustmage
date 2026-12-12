@@ -28,6 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         cost_reductions: &[DISCOUNT],
+        x_symbols: 1,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
