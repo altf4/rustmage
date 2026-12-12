@@ -5551,6 +5551,10 @@ pub enum Instruction {
     SelectMilled(MilledSelectionSpec),
     SelectTargetPlayerMilled(MilledSelectionSpec),
     AttachSource,
+    /// Attach as the first reconfigure ability. It is not an equip activation.
+    ReconfigureAttach,
+    /// Unattach the exact source of this ability, even if its bearer changed.
+    UnattachSource,
     /// Equip a planeswalker as though the resolving recipient were a creature.
     EquipPlaneswalker,
     /// The equip ability may replace its printed cost with discarding a card.
@@ -10658,6 +10662,7 @@ pub enum ActivationOrigin {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationGuard {
+    AttachedToCreature,
     SourceLacksKeyword(Keywords),
     SourceHasColor(ChoiceColor),
     /// The ability may be activated only once in this exact source incarnation.
@@ -10727,6 +10732,7 @@ impl ActivationGuard {
         match self {
             Self::OncePerIncarnation(guard) => guard.subtypes(),
             Self::SourcePowerAtLeast(_)
+            | Self::AttachedToCreature
             | Self::SourceLacksKeyword(_)
             | Self::SourceHasColor(_)
             | Self::SourceCounterAtLeast { .. }
@@ -10829,6 +10835,43 @@ impl ManaFollowup {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivatedAbility {
+    /// CR702.151a. The two sorcery-speed activations share a price, not targets
+    /// or activation restrictions.
+    pub const fn reconfigure(mana: ManaCost) -> [Self; 2] {
+        let attach = Self {
+            origin: ActivationOrigin::Battlefield,
+            cost: ActivationCost {
+                generic: mana.generic,
+                colored: mana.colored,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 1,
+                relation: 0,
+                other: true,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            program: &[Instruction::ReconfigureAttach],
+            sorcery: true,
+            once_per_turn: false,
+            exhaust: false,
+            cycling: false,
+            guard: ActivationGuard::Always,
+        };
+        let unattach = Self {
+            guard: ActivationGuard::AttachedToCreature,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::UnattachSource],
+            ..attach
+        };
+        [attach, unattach]
+    }
+
     pub const fn unearth(mana: ManaCost) -> Self {
         Self {
             origin: ActivationOrigin::Graveyard,

@@ -2052,6 +2052,7 @@ impl<'g> FundingState<'g> {
             ActivationGuard::OncePerIncarnation(guard) => {
                 self.guard_available(*guard, source, actor)
             }
+            ActivationGuard::AttachedToCreature => equipment::attached_to_creature(self, source),
             ActivationGuard::SourceLacksKeyword(keyword) => {
                 !characteristic_query::CharacteristicQuery::in_world(self)
                     .keywords(source)

@@ -9705,7 +9705,16 @@ impl Game {
                         self.move_object(target, Zone::Exile);
                     }
                 }
-                Instruction::AttachSource | Instruction::EquipPlaneswalker => {
+                Instruction::UnattachSource => {
+                    if let Some(source) = item.source
+                        && self.unattach(source.object)
+                    {
+                        self.refresh_controllers();
+                    }
+                }
+                Instruction::AttachSource
+                | Instruction::EquipPlaneswalker
+                | Instruction::ReconfigureAttach => {
                     if let Some(target) = item.targets.iter().find_map(|bound| bound.object) {
                         let source = item.source.expect("equip ability source").object;
                         if matches!(instruction, Instruction::EquipPlaneswalker) {

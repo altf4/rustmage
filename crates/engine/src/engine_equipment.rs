@@ -108,6 +108,7 @@ impl Game {
         }
         attachment.attached_to = None;
         attachment.attached_to_player = None;
+        self.forget_reconfigure_form(object);
         self.forget_control_attachment(object);
         self.forget_attachment_origin(object);
         self.renew_copy_grant_origin(object, false);
@@ -151,6 +152,27 @@ impl Game {
         true
     }
 
+    fn forget_reconfigure_form(&mut self, source: ObjectRef) {
+        if let Some(roles) = &mut self.state.roles {
+            roles
+                .animations
+                .retain(|row| !(row.reconfigured && row.object == source));
+        }
+    }
+
+    fn set_reconfigure_form(&mut self, source: ObjectRef, reconfigure: bool) {
+        self.forget_reconfigure_form(source);
+        if reconfigure {
+            let timestamp = self.next_role_timestamp();
+            self.state
+                .roles
+                .as_mut()
+                .unwrap()
+                .animations
+                .push(characteristic_layers::reconfigure_form(source, timestamp));
+        }
+    }
+
     fn commit_equipment_attachment(
         &mut self,
         source: ObjectRef,
@@ -158,6 +180,8 @@ impl Game {
         emit_event: bool,
     ) {
         if self.state.objects[source.card as usize].attached_to != Some(target) {
+            let reconfigure = has_reconfigure(self, source.card) && self.is_creature(target.card);
+            self.set_reconfigure_form(source, reconfigure);
             self.forget_control_attachment(source);
             self.forget_attachment_origin(source);
             self.retimestamp_live_static_source(source);
@@ -388,7 +412,14 @@ impl Game {
                     && self.state.objects[source.card as usize].attached_to != Some(recipient)
             })
             .collect();
-        for &source in &equipment {
+        // Freeze applicable reconfigure abilities before changing a batch's
+        // attachment links. One attachment can affect another's abilities.
+        let reconfigure: Vec<_> = equipment
+            .iter()
+            .map(|source| has_reconfigure(self, source.card))
+            .collect();
+        for (&source, reconfigure) in equipment.iter().zip(reconfigure) {
+            self.set_reconfigure_form(source, reconfigure);
             self.forget_control_attachment(source);
             self.forget_attachment_origin(source);
             self.state.objects[source.card as usize].attached_to = Some(recipient);
@@ -404,6 +435,39 @@ impl Game {
         }
         equipment
     }
+}
+
+pub(super) fn attached_to_creature<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    world.object(id).attached_to.is_some_and(|host| {
+        world.attachment_link(world.reference(id), host) && world.kinds(host.card) & 1 != 0
+    })
+}
+
+pub(super) fn has_reconfigure<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    let printed = world.definition(id);
+    if printed
+        .activations()
+        .iter()
+        .any(|ability| ability.program == [Instruction::ReconfigureAttach])
+        && world.printed_abilities_available(id)
+    {
+        return true;
+    }
+    borrowed_activations::abilities(world, id)
+        .into_iter()
+        .any(|ability| {
+            ability
+                .definition
+                .activations()
+                .get(usize::from(ability.ability))
+                .is_some_and(|rules| rules.program == [Instruction::ReconfigureAttach])
+        })
 }
 
 /// Effect attachment has no equip activation or controller restriction.
@@ -438,7 +502,8 @@ fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
     source != target
         && world.reference(source.card) == source
         && world.is_equipment(source.card)
-        && world.kinds(source.card) & (1 | crate::cards::BATTLE_KIND) == 0
+        && world.kinds(source.card) & crate::cards::BATTLE_KIND == 0
+        && (world.kinds(source.card) & 1 == 0 || has_reconfigure(world, source.card))
         && world.object(target.card).zone == Zone::Battlefield
         && world.reference(target.card) == target
         && world.kinds(target.card) & target_kinds != 0

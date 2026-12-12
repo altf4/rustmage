@@ -251,7 +251,8 @@ impl Game {
             } else if object.attached_to_player.is_some() {
                 batch.detached.push(self.object_ref(id));
             } else if let Some(target) = object.attached_to
-                && !equipment::can_attach(self, self.object_ref(id), target)
+                && (self.is_creature(id)
+                    || !equipment::can_attach(self, self.object_ref(id), target))
             {
                 batch.detached.push(self.object_ref(id));
             }

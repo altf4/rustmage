@@ -2368,6 +2368,7 @@ impl FundingState<'_> {
             if !equipment::can_attach(&next, source, recipient) {
                 continue;
             }
+            let reconfigure = equipment::has_reconfigure(&next, source.card);
             next.resources
                 .iter_mut()
                 .find(|r| r.id == source.card)
@@ -2376,6 +2377,11 @@ impl FundingState<'_> {
                 .attached_to = Some(recipient);
             let p = next.entry_projection.as_mut().unwrap();
             let timestamp = p.roles.next_timestamp();
+            if reconfigure {
+                p.roles
+                    .animations
+                    .push(characteristic_layers::reconfigure_form(source, timestamp));
+            }
             for row in &mut p.roles.live_static {
                 if row.source == source {
                     row.timestamp = timestamp;

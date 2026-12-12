@@ -33,6 +33,9 @@ pub struct AnimationView {
     /// A name set by this exact noncopying continuous effect.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<&'static str>,
+    /// Remove only creature type for the duration of this reconfigure attachment.
+    #[serde(skip_serializing_if = "is_false")]
+    pub reconfigured: bool,
     /// Set enchantment card type, retaining instant/sorcery types per CR205.1a.
     #[serde(skip_serializing_if = "is_false")]
     pub enchantment_noncreature: bool,
@@ -149,6 +152,11 @@ fn animations<W: CharacteristicWorld + ?Sized>(
         .flat_map(|r| &r.animations)
         .filter(move |row| {
             Some(row.object) == recipient
+                && (!row.reconfigured
+                    || world
+                        .object(id)
+                        .attached_to
+                        .is_some_and(|host| world.attachment_link(row.object, host)))
                 && row.while_source_on_battlefield.is_none_or(|source| {
                     world.reference(source.card) == source
                         && world.object(source.card).zone == Zone::Battlefield
@@ -516,6 +524,10 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             .map(|(row, kinds, _)| (row.timestamp, CardTypeChange::Set(kinds))),
     );
     for row in animations(world, id) {
+        if row.reconfigured {
+            changes.push((row.timestamp, CardTypeChange::Remove(1)));
+            continue;
+        }
         if row.food_only {
             changes.push((row.timestamp, CardTypeChange::Set(16)));
             continue;
@@ -1131,6 +1143,11 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     }
     changes.extend(source_type_forms(world, id).map(|(row, _, change)| (row.timestamp, change)));
     changes.extend(animations(world, id).filter_map(|row| {
+        if row.reconfigured {
+            // Kindred permanents can keep creature subtypes (CR205.3d).
+            return (!can_have_creature_subtypes(row.timestamp))
+                .then_some((row.timestamp, SubtypeChange::RemoveCreatureTypes));
+        }
         if row.food_only {
             return Some((row.timestamp, SubtypeChange::FoodOnly));
         }
@@ -1728,6 +1745,7 @@ pub(super) fn animation_view(
         food_only: false,
         artifact_noncreature: false,
         equipment_name: None,
+        reconfigured: false,
         name: None,
         enchantment_noncreature: false,
         additional_card_types: 0,
@@ -1769,6 +1787,7 @@ pub(super) fn food_form(object: ObjectRef, timestamp: u64) -> AnimationView {
         food_only: true,
         artifact_noncreature: false,
         equipment_name: None,
+        reconfigured: false,
         name: None,
         enchantment_noncreature: false,
         additional_card_types: 0,
@@ -1830,6 +1849,28 @@ impl Game {
     }
 }
 
+/// CR702.151b. This effect is created by the attachment event and survives
+/// later ability removal. The timestamp orders it with ordinary animations.
+pub(super) fn reconfigure_form(object: ObjectRef, timestamp: u64) -> AnimationView {
+    AnimationView {
+        reconfigured: true,
+        ..animation_view(
+            object,
+            timestamp,
+            AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: None,
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::Permanent,
+            },
+            AnimationTypeMode::PreserveCardTypes,
+            None,
+            0,
+        )
+    }
+}
+
 /// CR611.2e form, shared by actual entry and speculative funding.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn artifact_noncreature_form(object: ObjectRef, timestamp: u64) -> AnimationView {
@@ -1888,6 +1929,7 @@ impl AnimationView {
             food_only: false,
             artifact_noncreature: false,
             equipment_name: None,
+            reconfigured: false,
             name: None,
             enchantment_noncreature: false,
             additional_card_types: 0,

@@ -347,6 +347,7 @@ impl Game {
             ActivationGuard::OncePerIncarnation(guard) => {
                 self.activation_guard_available(*guard, source, actor)
             }
+            ActivationGuard::AttachedToCreature => equipment::attached_to_creature(self, source),
             ActivationGuard::SourceLacksKeyword(keyword) => {
                 !self.keywords(source).contains(keyword)
             }
