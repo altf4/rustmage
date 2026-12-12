@@ -66,6 +66,35 @@ impl ReplacementEffectView {
     }
 }
 
+/// An instance of a resolved token replacement, lasting through this turn's cleanup.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct TokenDoublerView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    pub controller: Player,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+enum TokenReplacement {
+    Printed(ReplacementEffectView),
+    Resolved(TokenDoublerView),
+}
+
+impl TokenReplacement {
+    fn action(self) -> Action {
+        match self {
+            Self::Printed(effect) => Action::ChooseReplacement {
+                source: effect.source,
+                ability: effect.ability,
+            },
+            Self::Resolved(effect) => Action::ChooseResolvedTokenReplacement { effect: effect.id },
+        }
+    }
+}
+
 /// A resolved effect that doubles damage to a player and their current permanents.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -194,6 +223,8 @@ pub struct ReplacementChoiceView {
     /// Ordinary token and counter events use an empty vector.
     pub role_attachments: Vec<Option<ObjectRef>>,
     pub effects: Vec<ReplacementEffectView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub resolved_token_effects: Vec<TokenDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub self_counter_effects: Vec<SelfPlayerCounterReplacement>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -556,7 +587,7 @@ struct TokenBatch {
     player: Player,
     groups: Vec<TokenGroupView>,
     effect: bool,
-    used: Vec<(ObjectRef, u16)>,
+    used: Vec<TokenReplacement>,
     completion: TokenCompletion,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -869,7 +900,7 @@ impl ReplacementState {
         let token_bytes = |b: &TokenBatch| {
             b.groups.len() * std::mem::size_of::<TokenGroupView>()
                 + b.recipes.len() * std::mem::size_of::<Option<CopyRecipe>>()
-                + b.used.len() * std::mem::size_of::<(ObjectRef, u16)>()
+                + b.used.len() * std::mem::size_of::<TokenReplacement>()
                 + b.completion.owned_bytes()
         };
         std::mem::size_of::<Self>()
@@ -1656,6 +1687,18 @@ impl Game {
     pub(super) fn controlled_spells_uncounterable(&self, player: Player, spell: Card) -> bool {
         self.state.static_sources.iter().any(|&id| self.state.objects[id as usize].controller == player && self.active_rule_fragment(id, |f| matches!(f, crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(kinds) if spell.kind_mask() & kinds != 0)))
     }
+    pub(super) fn double_controlled_token_creation_this_turn(&mut self, item: &SpellView) {
+        let source = item.source.expect("token replacement has a source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles.token_doublers.push(TokenDoublerView {
+            id,
+            source: source.object,
+            source_card: source.card,
+            controller: item.controller,
+        });
+    }
+
     pub(super) fn double_damage_to_damaged_player_until_next_turn(&mut self, item: &SpellView) {
         let event = item.damage_event.expect("player damage trigger");
         let source = item.source.expect("resolved damage replacement source");
@@ -3530,7 +3573,7 @@ impl Game {
                 counter_added,
             });
     }
-    fn token_replacements(&self, b: &TokenBatch) -> Vec<ReplacementEffectView> {
+    fn token_replacements(&self, b: &TokenBatch) -> Vec<TokenReplacement> {
         let mut out = Vec::new();
         if b.groups.iter().all(|g| g.amount == 0) {
             return out;
@@ -3560,18 +3603,36 @@ impl Game {
                     | ReplacementSpec::ReplaceArtifactTokens(_) => b.has_matching_group(16),
                     _ => false,
                 };
-                if applicable && !b.used.contains(&(source, ability)) {
-                    out.push(ReplacementEffectView {
-                        source,
-                        source_card: o.card,
-                        ability,
-                    });
+                let choice = TokenReplacement::Printed(ReplacementEffectView {
+                    source,
+                    source_card: o.card,
+                    ability,
+                });
+                if applicable && !b.used.contains(&choice) {
+                    out.push(choice);
                 }
             }
         }
+        if let Some(roles) = &self.state.roles {
+            out.extend(
+                roles
+                    .token_doublers
+                    .iter()
+                    .copied()
+                    .filter(|effect| effect.controller == b.player)
+                    .map(TokenReplacement::Resolved)
+                    .filter(|choice| !b.used.contains(choice)),
+            );
+        }
         out
     }
-    fn modify_tokens(&self, choice: ReplacementEffectView, b: &mut TokenBatch) {
+    fn modify_tokens(&self, choice: TokenReplacement, b: &mut TokenBatch) {
+        b.used.push(choice);
+        b.effect = true;
+        let TokenReplacement::Printed(choice) = choice else {
+            b.multiply_groups(0, 2);
+            return;
+        };
         match choice.spec() {
             ReplacementSpec::FirstTokensCopyAttached => {
                 let recipe = self
@@ -3637,8 +3698,6 @@ impl Game {
             ReplacementSpec::ReplaceTokens(token) => b.replace_token_recipes(token),
             _ => unreachable!(),
         }
-        b.effect = true;
-        b.used.push((choice.source, choice.ability));
     }
     /// Resolve each affected owner's token replacements before committing all
     /// created objects in one entry batch. No newly created provider can modify
@@ -4004,6 +4063,12 @@ impl Game {
         if !entry_required
             && self.state.replacements.is_none()
             && matches!(completion, TokenCompletion::None)
+            && !self.state.roles.as_ref().is_some_and(|roles| {
+                roles
+                    .token_doublers
+                    .iter()
+                    .any(|effect| effect.controller == player)
+            })
             && !self.state.static_sources.iter().any(|&id| {
                 let o = &self.state.objects[id as usize];
                 o.zone == Zone::Battlefield
@@ -4801,7 +4866,9 @@ impl Game {
                                 );
                             }
                         }
-                        [only] if only.spec().optional_token_replacement() => {
+                        [TokenReplacement::Printed(only)]
+                            if only.spec().optional_token_replacement() =>
+                        {
                             batch.optional = Some(*only);
                             self.state.pending = Pending::Replacement {
                                 player: batch.player,
@@ -5187,14 +5254,21 @@ impl Game {
                 let choice = self
                     .token_replacements(batch)
                     .into_iter()
-                    .find(|c| c.source == source && c.ability == ability)
+                    .find_map(|choice| match choice {
+                        TokenReplacement::Printed(c)
+                            if c.source == source && c.ability == ability =>
+                        {
+                            Some(c)
+                        }
+                        _ => None,
+                    })
                     .unwrap();
                 if choice.spec().optional_token_replacement() {
                     batch.optional = Some(choice);
                     self.state.replacements = Some(state);
                     return;
                 }
-                self.modify_tokens(choice, batch);
+                self.modify_tokens(TokenReplacement::Printed(choice), batch);
             }
         }
         self.state.replacements = Some(state);
@@ -5211,6 +5285,20 @@ impl Game {
         batch.used.push(id);
     }
 
+    pub(super) fn choose_resolved_token_replacement(&mut self, effect: u64) {
+        let mut state = self.state.replacements.take().unwrap();
+        let Some(Event::Tokens(batch)) = state.active.as_mut() else {
+            unreachable!("resolved token replacement event")
+        };
+        let chosen = self
+            .token_replacements(batch)
+            .into_iter()
+            .find(|choice| matches!(choice,TokenReplacement::Resolved(row) if row.id==effect))
+            .expect("applicable resolved token replacement");
+        self.modify_tokens(chosen, batch);
+        self.state.replacements = Some(state);
+        self.advance_replacements(true);
+    }
     pub(super) fn choose_resolved_counter_replacement(&mut self, effect: u64) {
         let mut state = self.state.replacements.take().unwrap();
         let Some(Event::Counters(batch)) = state.active.as_mut() else {
@@ -5472,7 +5560,12 @@ impl Game {
                     .into_iter()
                     .any(|choice| emit(choice.action()));
             }
-            Event::Tokens(b) => self.token_replacements(b),
+            Event::Tokens(b) => {
+                return self
+                    .token_replacements(b)
+                    .into_iter()
+                    .any(|choice| emit(choice.action()));
+            }
         };
         choices.into_iter().any(|c| {
             emit(Action::ChooseReplacement {
@@ -5491,6 +5584,7 @@ impl Game {
         match self.state.replacements.as_ref()?.active.as_ref()? {
             Event::Proliferate(batch) => Some(ReplacementChoiceView {
                 resolved_counter_effects: Vec::new(),
+                resolved_token_effects: Vec::new(),
                 resolved_permanent_counter_effects: Vec::new(),
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
@@ -5540,6 +5634,7 @@ impl Game {
                 }
                 Some(ReplacementChoiceView {
                     resolved_counter_effects: Vec::new(),
+                    resolved_token_effects: Vec::new(),
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: Vec::new(),
                     kind: if choosing_replacement {
@@ -5579,6 +5674,7 @@ impl Game {
                     noncombat_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     resolved_counter_effects: Vec::new(),
+                    resolved_token_effects: Vec::new(),
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: batch
                         .self_effects
@@ -5662,6 +5758,7 @@ impl Game {
                 Some(ReplacementChoiceView {
                     self_counter_effects: Vec::new(),
                     resolved_counter_effects,
+                    resolved_token_effects: Vec::new(),
                     resolved_permanent_counter_effects,
                     resolved_damage_effects: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
@@ -5683,53 +5780,66 @@ impl Game {
                     effects,
                 })
             }
-            Event::Tokens(batch) => Some(ReplacementChoiceView {
-                resolved_counter_effects: Vec::new(),
-                resolved_permanent_counter_effects: Vec::new(),
-                self_counter_effects: Vec::new(),
-                resolved_damage_effects: Vec::new(),
-                noncombat_damage_increases: Vec::new(),
-                player_or_battle_damage_increases: Vec::new(),
-                damage: None,
-                damage_preventions: Vec::new(),
-                heals_before_damage: Vec::new(),
-                damage_counters: Vec::new(),
-                damage_mills: Vec::new(),
-                damage_event_order: Vec::new(),
-                kind: if batch.optional.is_some() {
-                    "TokensOptional"
-                } else {
-                    "Tokens"
-                },
-                object: None,
-                counters: None,
-                player_counters: None,
-                proliferate: None,
-                tokens: batch.groups.clone(),
-                copy_recipes: batch.recipes.clone(),
-                role_attachments: match &batch.completion {
-                    TokenCompletion::RoleAttach(recipient) => batch
-                        .groups
-                        .iter()
-                        .map(|g| g.token.role().map(|_| *recipient))
-                        .collect(),
-                    TokenCompletion::RoleReflexive(completion) => batch
-                        .groups
-                        .iter()
-                        .map(|group| group.token.role().map(|_| completion.recipient))
-                        .collect(),
-                    TokenCompletion::RoleAttachMany(recipients) => batch
-                        .groups
-                        .iter()
-                        .enumerate()
-                        .map(|(index, g)| {
-                            g.token.role().and_then(|_| recipients.get(index).copied())
-                        })
-                        .collect(),
-                    _ => Vec::new(),
-                },
-                effects: self.token_replacements(batch),
-            }),
+            Event::Tokens(batch) => {
+                let mut effects = Vec::new();
+                let mut resolved_token_effects = Vec::new();
+                for choice in self.token_replacements(batch) {
+                    match choice {
+                        TokenReplacement::Printed(printed) => effects.push(printed),
+                        TokenReplacement::Resolved(resolved) => {
+                            resolved_token_effects.push(resolved)
+                        }
+                    }
+                }
+                Some(ReplacementChoiceView {
+                    resolved_counter_effects: Vec::new(),
+                    resolved_permanent_counter_effects: Vec::new(),
+                    self_counter_effects: Vec::new(),
+                    resolved_damage_effects: Vec::new(),
+                    noncombat_damage_increases: Vec::new(),
+                    player_or_battle_damage_increases: Vec::new(),
+                    damage: None,
+                    damage_preventions: Vec::new(),
+                    heals_before_damage: Vec::new(),
+                    damage_counters: Vec::new(),
+                    damage_mills: Vec::new(),
+                    damage_event_order: Vec::new(),
+                    kind: if batch.optional.is_some() {
+                        "TokensOptional"
+                    } else {
+                        "Tokens"
+                    },
+                    object: None,
+                    counters: None,
+                    player_counters: None,
+                    proliferate: None,
+                    tokens: batch.groups.clone(),
+                    copy_recipes: batch.recipes.clone(),
+                    role_attachments: match &batch.completion {
+                        TokenCompletion::RoleAttach(recipient) => batch
+                            .groups
+                            .iter()
+                            .map(|g| g.token.role().map(|_| *recipient))
+                            .collect(),
+                        TokenCompletion::RoleReflexive(completion) => batch
+                            .groups
+                            .iter()
+                            .map(|group| group.token.role().map(|_| completion.recipient))
+                            .collect(),
+                        TokenCompletion::RoleAttachMany(recipients) => batch
+                            .groups
+                            .iter()
+                            .enumerate()
+                            .map(|(index, g)| {
+                                g.token.role().and_then(|_| recipients.get(index).copied())
+                            })
+                            .collect(),
+                        _ => Vec::new(),
+                    },
+                    effects,
+                    resolved_token_effects,
+                })
+            }
         }
     }
 }
@@ -5937,11 +6047,11 @@ impl Game {
         if let Some(token) = replacement {
             batch.replace_token_recipes(token);
             batch.effect = true;
-            batch.used.push((choice.source, choice.ability));
+            batch.used.push(TokenReplacement::Printed(choice));
         } else if accept {
-            self.modify_tokens(choice, batch);
+            self.modify_tokens(TokenReplacement::Printed(choice), batch);
         } else {
-            batch.used.push((choice.source, choice.ability));
+            batch.used.push(TokenReplacement::Printed(choice));
         }
         self.state.replacements = Some(state);
         self.advance_replacements(true);

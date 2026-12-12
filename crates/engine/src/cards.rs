@@ -3848,6 +3848,7 @@ pub enum Instruction {
     PreventCreatureDamageToControllerAndCreaturesThisTurn,
     /// Until your next turn, double damage to the damaged player or their permanents.
     DoubleDamageToDamagedPlayerUntilNextTurn,
+    DoubleControlledTokenCreationThisTurn,
     /// Until cleanup, increase the controller's noncombat damage by the paid X.
     IncreaseControlledNoncombatDamageThisTurn,
     IncreaseDamageToPlayersOrBattlesThisTurn(u16),

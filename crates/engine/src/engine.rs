@@ -385,7 +385,7 @@ pub use replacements::{
     DamagePreventionKind, DamagePreventionView, NoncombatDamageIncreaseView,
     PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
     ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
-    SelfPlayerCounterReplacement, TokenGroupView,
+    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -941,6 +941,7 @@ define_actions! {
     ChooseReplacement { source: ObjectRef, ability: u16 },
     ChooseResolvedDamageReplacement { effect: u64 },
     ChooseResolvedCounterReplacement { effect: u64 },
+    ChooseResolvedTokenReplacement { effect: u64 },
     ChooseDrawReplacement { source: ObjectRef },
     ChooseDrawExileReplacement { source: ObjectRef },
     ChooseSkipEmptyDrawReplacement { source: ObjectRef },
@@ -4994,6 +4995,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_doublers: Vec<DamageDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub token_doublers: Vec<TokenDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
@@ -9011,6 +9014,9 @@ impl Game {
             }
             Action::ChooseResolvedDamageReplacement { effect } => {
                 self.choose_resolved_damage_replacement(effect)
+            }
+            Action::ChooseResolvedTokenReplacement { effect } => {
+                self.choose_resolved_token_replacement(effect)
             }
             Action::ChooseResolvedCounterReplacement { effect } => {
                 self.choose_resolved_counter_replacement(effect);
@@ -13609,6 +13615,7 @@ impl Game {
         }
         self.expire_next_turn_callbacks();
         if let Some(roles) = &mut self.state.roles {
+            roles.token_doublers.clear();
             roles.noncombat_damage_increases.clear();
             roles.player_or_battle_damage_increases.clear();
             roles.creature_counter_increases.clear();
@@ -15333,6 +15340,10 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.creature_damage_shields.clone()),
+            token_doublers: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.token_doublers.clone()),
             damage_doublers: s
                 .roles
                 .as_ref()

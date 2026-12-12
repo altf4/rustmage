@@ -203,6 +203,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseReplacement { .. }
             | Action::ChooseResolvedDamageReplacement { .. }
             | Action::ChooseResolvedCounterReplacement { .. }
+            | Action::ChooseResolvedTokenReplacement { .. }
             | Action::ChooseSelfCounterReplacement { .. }
             | Action::ChooseDamagePrevention { .. }
             | Action::ChooseDamageSource { .. }

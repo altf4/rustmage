@@ -269,6 +269,7 @@ impl Game {
                         | Action::ChooseReplacement { .. }
                         | Action::ChooseResolvedDamageReplacement { .. }
                         | Action::ChooseResolvedCounterReplacement { .. }
+                        | Action::ChooseResolvedTokenReplacement { .. }
                         | Action::ChooseDrawReplacement { .. }
                         | Action::ChooseDrawExileReplacement { .. }
                         | Action::ChooseSkipEmptyDrawReplacement { .. }

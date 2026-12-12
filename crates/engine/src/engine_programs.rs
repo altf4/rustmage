@@ -8001,6 +8001,9 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures,
                     ),
+                Instruction::DoubleControlledTokenCreationThisTurn => {
+                    self.double_controlled_token_creation_this_turn(&item)
+                }
                 Instruction::DoubleDamageToDamagedPlayerUntilNextTurn => {
                     self.double_damage_to_damaged_player_until_next_turn(&item)
                 }
