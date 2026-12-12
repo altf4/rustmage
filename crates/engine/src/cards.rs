@@ -9726,6 +9726,10 @@ pub enum TriggerCondition {
     SelfAttacksWhileSaddled,
     SelfEntersOrAttacksWhileSaddled,
     SelfSaddledFirst,
+    /// A Crew ability of this exact permanent resolved, even if already a creature.
+    SelfBecomesCrewed {
+        first_each_turn: bool,
+    },
     /// The exact physical card acquired the plotted designation in exile.
     SelfBecomesPlotted,
     /// This creature was tapped to pay a committed Crew or Saddle cost.
@@ -11075,6 +11079,8 @@ impl Keywords {
     pub const COMBAT_DAMAGE_BY_TOUGHNESS: Self = Self(1u64 << 52);
     pub const PROTECTION_COLORLESS: Self = Self(1u64 << 53);
     pub const PROTECTION_MULTICOLORED: Self = Self(1u64 << 54);
+    /// Contributes two additional power to a Vehicle crew cost.
+    pub const CREW_VEHICLES_PLUS_TWO: Self = Self(1u64 << 55);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(

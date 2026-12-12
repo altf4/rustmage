@@ -258,6 +258,10 @@ name = "spm_scenarios"
 path = "tests/suite_spm_scenarios.rs"
 
 [[test]]
+name = "neo_rules_scenarios"
+path = "tests/neo_rules_scenarios/main.rs"
+
+[[test]]
 name = "snc_card_scenarios"
 path = "tests/suite_snc_card_scenarios.rs"
 

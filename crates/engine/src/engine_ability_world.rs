@@ -443,7 +443,13 @@ pub(super) trait CharacteristicWorld {
                 || rules.once_per_turn
                 || rules.exhaust && !exhaust::reuse_available(self, actor))
     }
-    fn crew_saddle_eligible(&self, source: ObjectRef, actor: Player, object: ObjectRef) -> bool {
+    fn crew_saddle_eligible(
+        &self,
+        source: ObjectRef,
+        actor: Player,
+        object: ObjectRef,
+        subject: crew::ContributorSubject,
+    ) -> bool {
         let o = self.object(object.card);
         object != source
             && self.reference(object.card) == object
@@ -451,6 +457,10 @@ pub(super) trait CharacteristicWorld {
             && o.controller == actor
             && !o.tapped
             && self.kinds(object.card) & 1 != 0
+            && (subject != crew::ContributorSubject::Vehicle
+                || !self.attachment_rule_applies(object.card, |f| {
+                    matches!(f, StaticAbilityFragment::AttachedCannotCrewVehicles)
+                }))
     }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.game()
@@ -475,19 +485,19 @@ pub(super) trait CharacteristicWorld {
     }
     #[cfg(feature = "test-support")]
     fn crew_saddle_contribution(&self, card: CardId, subject: CardId, subtype: &str) -> i128 {
-        self.crew_saddle_contribution_for(
-            card,
-            self.subtypes(subject)
-                .has(self.definition(subject), subtype),
-        )
-    }
-    #[cfg(feature = "test-support")]
-    fn crew_saddle_contribution_for(&self, card: CardId, subject_matches: bool) -> i128 {
-        let (base, bonus) = self.crew_saddle_contribution_terms(card, subject_matches);
+        let has_subtype = self
+            .subtypes(subject)
+            .has(self.definition(subject), subtype);
+        let subject = crew::ContributorSubject::for_cost(subtype == "Mount", has_subtype);
+        let (base, bonus) = self.crew_saddle_contribution_terms(card, subject);
         base.checked_add(bonus)
             .capacity("individual crew/saddle quantity representation exhausted")
     }
-    fn crew_saddle_contribution_terms(&self, card: CardId, subject_matches: bool) -> (i128, i128) {
+    fn crew_saddle_contribution_terms(
+        &self,
+        card: CardId,
+        subject: crew::ContributorSubject,
+    ) -> (i128, i128) {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let uses_toughness = |fragment: &crate::cards::StaticAbilityFragment| {
             matches!(
@@ -504,14 +514,15 @@ pub(super) trait CharacteristicWorld {
         {
             return (query.stats(card).toughness, 0);
         }
-        let bonus = if subject_matches
-            && query
-                .keywords(card)
-                .contains(Keywords::CREW_SADDLE_PLUS_TWO)
-        {
-            2
-        } else {
-            0
+        let bonus = match subject {
+            crew::ContributorSubject::Other => 0,
+            crew::ContributorSubject::Mount | crew::ContributorSubject::Vehicle => {
+                let keywords = query.keywords(card);
+                let both = keywords.contains(Keywords::CREW_SADDLE_PLUS_TWO);
+                let vehicles = subject == crew::ContributorSubject::Vehicle
+                    && keywords.contains(Keywords::CREW_VEHICLES_PLUS_TWO);
+                2 * (i128::from(both) + i128::from(vehicles))
+            }
         };
         (query.stats(card).power, bonus)
     }
@@ -1158,16 +1169,22 @@ pub(super) trait CharacteristicWorld {
         })
     }
     fn attached_nonmana_activation_prohibited(&self, id: CardId) -> bool {
+        self.attachment_rule_applies(id, |f| {
+            matches!(
+                f,
+                StaticAbilityFragment::AttachedNonmanaActivationsProhibited
+            )
+        })
+    }
+    fn attachment_rule_applies(
+        &self,
+        id: CardId,
+        fragment: fn(&StaticAbilityFragment) -> bool,
+    ) -> bool {
         let target = self.reference(id);
         self.object(id).zone == Zone::Battlefield
             && self.attachment_sources().iter().any(|&source| {
                 let provider = self.object(source);
-                let fragment = |fragment: &crate::cards::StaticAbilityFragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
-                    )
-                };
                 provider.attached_to == Some(target)
                     && provider
                         .card

@@ -484,6 +484,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentActivationsProhibited
                             | crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
+                            | crate::cards::StaticAbilityFragment::AttachedCannotCrewVehicles
                             | crate::cards::StaticAbilityFragment::PlotCostReduction(_)
                             | crate::cards::StaticAbilityFragment::RoomUnlockReduction(_)
                             | crate::cards::StaticAbilityFragment::ExpiringManaBecomesRed

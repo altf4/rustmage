@@ -2,6 +2,24 @@
 use super::saddle::PowerSum;
 use super::*;
 
+/// Printed crew/saddle bonuses are qualified by the subject's current subtype.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ContributorSubject {
+    Vehicle,
+    Mount,
+    Other,
+}
+
+impl ContributorSubject {
+    pub(super) fn for_cost(saddle: bool, has_subtype: bool) -> Self {
+        match (saddle, has_subtype) {
+            (_, false) => Self::Other,
+            (true, true) => Self::Mount,
+            (false, true) => Self::Vehicle,
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct CrewContext {
@@ -19,6 +37,8 @@ impl CrewContext {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct CrewHistory {
     pub vehicle: ObjectRef,
+    /// At least one Crew ability of this incarnation has resolved this turn.
+    pub resolved: bool,
     /// Distinct exact creatures that paid a Crew cost this turn, even if countered.
     pub contributors: Vec<ObjectRef>,
 }
@@ -57,27 +77,30 @@ impl ContributorSelection {
         &self,
         world: &W,
     ) -> bool {
+        let subject = ContributorSubject::for_cost(
+            self.saddle,
+            world.crew_saddle_subject_matches(
+                self.source,
+                if self.saddle { "Mount" } else { "Vehicle" },
+                self.source_subtype,
+            ),
+        );
         let mut sum = PowerSum::default();
         if self
             .selected
             .iter()
-            .any(|&r| !world.crew_saddle_eligible(self.source, self.actor, r))
+            .any(|&r| !world.crew_saddle_eligible(self.source, self.actor, r, subject))
         {
             return false;
         }
         for id in 0..world.game().state.objects.len() {
             let id = id as CardId;
             let reference = world.reference(id);
-            if !world.crew_saddle_eligible(self.source, self.actor, reference) {
+            if !world.crew_saddle_eligible(self.source, self.actor, reference, subject) {
                 continue;
             }
             let selected = self.selected.contains(&reference);
-            let subject_matches = world.crew_saddle_subject_matches(
-                self.source,
-                if self.saddle { "Mount" } else { "Vehicle" },
-                self.source_subtype,
-            );
-            let (base, bonus) = world.crew_saddle_contribution_terms(id, subject_matches);
+            let (base, bonus) = world.crew_saddle_contribution_terms(id, subject);
             let positive = base > 0 || base + bonus > 0;
             // During selection this is a bound, not a choice of a hidden subset.
             // It is reevaluated in each exact reachable payment world.
@@ -166,16 +189,19 @@ impl Game {
         let fallback = fallback
             .or_else(|| self.contributor_source_facts(source))
             .is_some_and(|facts| facts.has_subtype(subtype));
-        let subject_matches = self.crew_saddle_subject_matches(source, subtype, fallback);
+        let subject = ContributorSubject::for_cost(
+            saddle,
+            self.crew_saddle_subject_matches(source, subtype, fallback),
+        );
         let mut sum = PowerSum::default();
         for id in 0..self.state.objects.len() {
             let id = id as CardId;
             let object = self.object_ref(id);
-            if !self.crew_saddle_eligible(source, actor, object) {
+            if !self.crew_saddle_eligible(source, actor, object, subject) {
                 continue;
             }
             let chosen = selected.contains(&object);
-            let (base, bonus) = self.crew_saddle_contribution_terms(id, subject_matches);
+            let (base, bonus) = self.crew_saddle_contribution_terms(id, subject);
             let positive = base > 0 || base + bonus > 0;
             if chosen || maximum && positive {
                 sum.add(base);
@@ -244,14 +270,12 @@ impl Game {
         self.current_kinds(id) & 1 != 0
     }
     fn crew_eligible(&self, source: ObjectRef, actor: Player, r: ObjectRef) -> bool {
-        r != source
-            && self.state.objects.get(r.card as usize).is_some_and(|o| {
-                o.zone == Zone::Battlefield
-                    && o.generation == r.generation
-                    && o.controller == actor
-                    && !o.tapped
-                    && self.object_kinds(r.card, o) & 1 != 0
-            })
+        use ability_world::CharacteristicWorld;
+        let subject = ContributorSubject::for_cost(
+            false,
+            self.crew_saddle_subject_matches(source, "Vehicle", false),
+        );
+        self.crew_saddle_eligible(source, actor, r, subject)
     }
     #[cfg(feature = "test-support")]
     pub(super) fn crew_fundable(&self, source: ObjectRef, actor: Player, minimum: u16) -> bool {
@@ -466,32 +490,8 @@ impl Game {
     }
 
     pub(super) fn finish_paid_crew(&mut self, mut item: SpellView, context: CrewContext) {
-        let state = self.state.crew.as_mut().unwrap();
-        let at = state
-            .history
-            .iter()
-            .position(|h| {
-                h.vehicle
-                    == item
-                        .source
-                        .expect("cost announcement has object source")
-                        .object
-            })
-            .unwrap_or_else(|| {
-                state
-                    .history
-                    .try_reserve(1)
-                    .capacity("Crew history capacity exhausted");
-                state.history.push(CrewHistory {
-                    vehicle: item
-                        .source
-                        .expect("cost announcement has object source")
-                        .object,
-                    contributors: Vec::new(),
-                });
-                state.history.len() - 1
-            });
-        let history = &mut state.history[at].contributors;
+        let vehicle = item.source.expect("Crew has an object source").object;
+        let history = &mut self.crew_history_mut(vehicle).contributors;
         crew_participants::remember_paid_contributors(history, &context.contributors);
         self.tap_objects_as(
             item.controller,
@@ -512,6 +512,25 @@ impl Game {
         self.state.pending = Pending::Priority;
         self.state.passes = 0;
     }
+    fn crew_history_mut(&mut self, vehicle: ObjectRef) -> &mut CrewHistory {
+        let history = &mut self.state.crew.get_or_insert_with(Default::default).history;
+        let index = history
+            .iter()
+            .position(|entry| entry.vehicle == vehicle)
+            .unwrap_or_else(|| {
+                history
+                    .try_reserve(1)
+                    .capacity("Crew history capacity exhausted");
+                history.push(CrewHistory {
+                    vehicle,
+                    resolved: false,
+                    contributors: Vec::new(),
+                });
+                history.len() - 1
+            });
+        &mut history[index]
+    }
+
     pub(super) fn crew_contributors(&self, vehicle: ObjectRef) -> &[ObjectRef] {
         self.state
             .crew
@@ -609,7 +628,17 @@ impl Game {
                 .animated
                 .try_reserve(1)
                 .capacity("Vehicle animation capacity exhausted");
-            state.animated.insert(at, source.object)
+            state.animated.insert(at, source.object);
+        }
+        let first = !std::mem::replace(&mut self.crew_history_mut(source.object).resolved, true);
+        let current = self.object_view(source.id);
+        for (index, ability) in current.trigger_templates() {
+            if let TriggerCondition::SelfBecomesCrewed { first_each_turn } =
+                ability.condition.event()
+                && (!first_each_turn || first)
+            {
+                self.queue_trigger(&current, index);
+            }
         }
     }
 }

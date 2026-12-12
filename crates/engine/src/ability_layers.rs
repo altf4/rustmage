@@ -193,6 +193,8 @@ pub enum StaticAbilityFragment {
     EntryChosenPermanentActivationsProhibited,
     /// The exact attached permanent can still activate mana abilities.
     AttachedNonmanaActivationsProhibited,
+    /// The attached permanent cannot contribute to a Vehicle's crew cost.
+    AttachedCannotCrewVehicles,
     /// The exact attached permanent cannot be turned face up.
     AttachedFaceUpProhibited,
     /// During your turn, opposing permanents cannot be turned face up.

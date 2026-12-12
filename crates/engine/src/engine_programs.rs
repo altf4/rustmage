@@ -1515,6 +1515,7 @@ impl Game {
                     | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
                     | TriggerCondition::SelfAttacksWhileSaddled
                     | TriggerCondition::SelfSaddledFirst
+                    | TriggerCondition::SelfBecomesCrewed { .. }
                     | TriggerCondition::SelfCrewsOrSaddles
                     | TriggerCondition::SelfPaysTeamwork
                     | TriggerCondition::EquippedAttacks
