@@ -453,6 +453,8 @@ pub use return_attachment::EquipmentAttachmentView;
 #[path = "engine_expend.rs"]
 pub mod expend;
 #[doc(hidden)]
+#[path = "engine_exploit.rs"]
+mod exploit;
 #[path = "engine_forage.rs"]
 pub mod forage;
 #[doc(hidden)]

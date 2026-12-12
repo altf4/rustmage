@@ -5926,6 +5926,8 @@ pub enum Instruction {
         amount: AmountValue,
     },
     /// Sacrifice any number of matching permanents together and remember the actual count.
+    /// Resolve exploit by optionally sacrificing exactly one creature.
+    Exploit,
     MaySacrificeAnyNumber(SacrificeFilter),
     /// Save the actual sacrificed creatures' combined last-known power.
     MaySacrificeAnyNumberForPower(SacrificeFilter),
@@ -10101,6 +10103,8 @@ pub enum TriggerCondition {
     },
     Foraged,
     FoodsSacrificed,
+    SelfExploits,
+    ControlledCreatureExploitsNontoken,
     Reflexive,
     /// A cast-event qualification, not an intervening-if resolution guard.
     DuringOpponentsTurn(&'static TriggerCondition),

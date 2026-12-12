@@ -1373,6 +1373,8 @@ impl Game {
                     | TriggerCondition::YouTurnPermanentFaceUp
                     | TriggerCondition::YouManifestDread
                     | TriggerCondition::CreatureExploresCardYou { .. }
+                    | TriggerCondition::SelfExploits
+                    | TriggerCondition::ControlledCreatureExploitsNontoken
                     | TriggerCondition::Foraged
                     | TriggerCondition::GiftGiven
                     | TriggerCondition::BendsYou
@@ -10336,6 +10338,11 @@ impl Game {
                     amount,
                 } => {
                     if self.start_scaled_sacrifice(&item, players, filter, amount) {
+                        return;
+                    }
+                }
+                Instruction::Exploit => {
+                    if self.start_exploit(&item) {
                         return;
                     }
                 }

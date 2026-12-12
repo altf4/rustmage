@@ -3172,6 +3172,13 @@ impl Game {
         }
         let resolution = self.state.resolving.as_ref().unwrap();
         let instruction = resolution.program.get(resolution.pc.saturating_sub(1));
+        if instruction == Some(&Instruction::Exploit) {
+            let item = resolution.item.clone();
+            if let Some(&victim) = choice.selected[item.controller.index()].first() {
+                self.complete_exploit(&item, victim);
+            }
+            return false;
+        }
         if let Some(Instruction::MaySacrificeForGrantedReflexive { ability, .. }) =
             instruction.copied()
         {
