@@ -4,7 +4,7 @@
   "oracle_id": "301b8265-9e17-48c3-942d-b7243112b394",
   "facts_sha256": "178706b9192e3f4c87720bd1d1293bebe8c1dd727e726a530e4a49c577a8ea7e",
   "physical_metadata_sha256": "fe516154fb921c2faa320148e9626585246cc08c471ca6ebedd70708b4f0f27e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SevenTailMentor.java",
   "java_sha256": "96250e3ee940a75aae39478459dccfe5873378435f7a8b73dbfee8c48d5d30a3",

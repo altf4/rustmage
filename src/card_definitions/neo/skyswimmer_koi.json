@@ -4,7 +4,7 @@
   "oracle_id": "53b9a2cf-2e6e-4ce0-bb9f-f33fb27b7b5e",
   "facts_sha256": "fe28cee4ac10a5770b81761b4144a73e35a012073303b2cced225724c4dc82e2",
   "physical_metadata_sha256": "23153a743c6e3aed3edd2606c7e2bbafd7bb62f7804bc757cf463a3f23337fa4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkyswimmerKoi.java",
   "java_sha256": "235d565a4b82013589bc48c224dff0288721c902eaf542a98ea912c8556bbb0c",

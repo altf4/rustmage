@@ -4,7 +4,7 @@
   "oracle_id": "3c1a2a2d-656f-4021-b046-59e14383a8c8",
   "facts_sha256": "36cb1010ff466dc34560ae14b933fcb6dcfe9834d2037af57c6d1d53fe2a3fe0",
   "physical_metadata_sha256": "c20b8a82c3200ea0a7246f1d3f1481d33013af1fe361020c0e99414c761daaa8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MobilizerMech.java",
   "java_sha256": "a012c82c4fe373c12e614d9576ccca6ea3b10f750b1cac13853160ae48b5f536",

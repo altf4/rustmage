@@ -4,7 +4,7 @@
   "oracle_id": "dad767d4-e7d4-4fe0-8a18-bb434c5268eb",
   "facts_sha256": "ead7d907f5bc91911fdc12be853706580487e512b1e53b2abb0d70e5fc6f902a",
   "physical_metadata_sha256": "11b427492a4e528ffa59666d7fcaad03bc9c0026582d934920186309a35d66d3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkyBlessedSamurai.java",
   "java_sha256": "afa3d7a4a6d1c46fd1f8fe156ad490de47793931613086626a17edd0715f576e",

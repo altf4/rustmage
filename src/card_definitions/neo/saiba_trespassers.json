@@ -4,7 +4,7 @@
   "oracle_id": "d5cdfa86-a234-4ddd-bfa0-4a3bc51eebce",
   "facts_sha256": "8ebee549ccd903dc83a0f617aa6859a4814ed3dbba24a0743c4557259cf11548",
   "physical_metadata_sha256": "c80d5d6b1ec40c4be39af5272834566e49742440a8a1d8b0e12623d98f7fc59c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SaibaTrespassers.java",
   "java_sha256": "4bc154781ec375f9c318f09552e49d9a4b8104f46145ac02a399ecdb9da3f329",

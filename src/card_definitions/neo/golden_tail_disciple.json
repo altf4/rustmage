@@ -4,7 +4,7 @@
   "oracle_id": "316f7091-0c75-4510-a89a-6b58bb7f0627",
   "facts_sha256": "1610b42dc57ea32584fd3bedb8d5291c3f2cdb39e8a6941b55951dc4145d65b9",
   "physical_metadata_sha256": "5890d9c1b22aa0ff4b77706ec55d76822e7dc5eb247bc1d5a02490462bb4d619",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldenTailDisciple.java",
   "java_sha256": "600aba9ae83594d2011e3a55645df9bb9459457bdda2348ee42b74ddcd3f42a6",

@@ -4,7 +4,7 @@
   "oracle_id": "4497d0b9-cf4b-4c9d-bf7e-8ed85aa6b5b8",
   "facts_sha256": "d1e9367b0b29aa08c6a5a0d76c41b29b8c464fb25da3f90b02127bbf755a9509",
   "physical_metadata_sha256": "f1116ade877bd18d4775c0d42614b80ecf66eecc0d2a61fc7783bd12594b1d6e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WanderersIntervention.java",
   "java_sha256": "374a77eae3161aea72369dc653175b97c77573c0a6745cef90747ab7340862f0",

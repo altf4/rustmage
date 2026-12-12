@@ -4,7 +4,7 @@
   "oracle_id": "bedf1dd5-b133-455b-bc3d-c7b1f469d91f",
   "facts_sha256": "d7fa5b66c2e1cc9e55367e24c03c40dc5f16df4d13bd8501cbaf96c98f540f14",
   "physical_metadata_sha256": "5dc1d1037fde9e518ed657c488f11a19a9a59bb30e9d61b00b0318a057037617",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/ImperialSubduer.java",
   "java_sha256": "788e135c49ad33f2d2399edfda7b702118c7e70a3934867de7685879791ad31c",

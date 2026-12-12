@@ -4,7 +4,7 @@
   "oracle_id": "b767bd0a-a8fe-49d7-a3e7-4f9ac6a3280f",
   "facts_sha256": "2b6f0ef5635a7a56c7a8f8d09eceb29a8cf3fa98e7d7db39f03e95edb8041c88",
   "physical_metadata_sha256": "beff4ccb9035c5591b053c117ef0a16dacb7cd589fe8c9376ad0b8eabc92e948",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunbladeSamurai.java",
   "java_sha256": "e1b44b5375fb07287bf4b91dc5e6c7b7ed146198186aa782760177600152d08a",

@@ -4,7 +4,7 @@
   "oracle_id": "a959a91a-3e1d-4bd4-9e14-5ee977540146",
   "facts_sha256": "e1e54f469adb7ad58394f25005302755b037b625c75451ecdff2a493f5acb9e4",
   "physical_metadata_sha256": "84d8120560230e29032e76067ddbe3ad91e95e7d75b79cdefa11296d0f67c693",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlanarIncision.java",
   "java_sha256": "d3fae77b67f8572cd49b0822fcefa772be03afcfe221927a268c0d0b052bf437",

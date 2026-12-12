@@ -240,3 +240,12 @@ fn futurist_operative_changes_type_and_unblockability_when_tapped() {
     assert!(g.has_subtype(source, "Ninja") && !g.has_subtype(source, "Citizen"));
     assert!(g.can_block_pair(blocker, source));
 }
+
+#[path = "neo_cards_white_blue/combat.rs"]
+mod combat;
+
+#[path = "neo_cards_white_blue/spells.rs"]
+mod spells;
+
+#[path = "neo_cards_white_blue/kyodai.rs"]
+mod kyodai;

@@ -4,7 +4,7 @@
   "oracle_id": "cbb39e5c-e31a-44e9-be0c-2003c8bce599",
   "facts_sha256": "a3aa6ae31fbd7d6386c19f65ade253f051dacc27575c991c1544290171b9c207",
   "physical_metadata_sha256": "d86d41ce7e5d516fc65dbe4a7c9413c870cf0535b625a8c89081fcdd98fe1357",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LuckyOffering.java",
   "java_sha256": "6b458157c3ae08621473118f0ac47980ab7b47e030837ebbaf9059141a77e456",

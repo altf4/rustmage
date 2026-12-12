@@ -4,7 +4,7 @@
   "oracle_id": "84fb1c2f-cf1b-4166-834f-a887aa182d09",
   "facts_sha256": "dbc80a20c57e1d9bea98854a8e9093cb53efc00ef5e4400c3c44685fb1c1c9f1",
   "physical_metadata_sha256": "521a020eaeea8fea5d70653ae0062cb50e19efd1cca324115452f9bde09f7d4d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BladeBlizzardKitsune.java",
   "java_sha256": "ca7b311eae6bb4b53fad4d6a64c6a3b0e57f4b9ff911fcbb8039b558ded19817",

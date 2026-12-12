@@ -4,7 +4,7 @@
   "oracle_id": "7cd8b017-8d59-4b55-bb9a-8d8e492ef1ac",
   "facts_sha256": "32e372d47c1a06da2a54a797d22047c3d835b004aa89382847de2ca964fb6026",
   "physical_metadata_sha256": "b80dfa88f9cab26da4efcb94390cc3d9415891342f1e7ab16807b62136ff5971",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoonCircuitHacker.java",
   "java_sha256": "903e63a2e5881627c136715751d8aa63e8330bef8409dcf5c249309aa0fffd11",

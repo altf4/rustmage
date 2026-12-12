@@ -4,7 +4,7 @@
   "oracle_id": "d89bd776-8489-4c34-94ea-db1b088d9379",
   "facts_sha256": "325ec1b7551e56618ff9004317e33683b53f6e754b0c9c19ba496b55f1b85e62",
   "physical_metadata_sha256": "7aff7526c0c71ab3214c180eb54a7c232afea41074c4260ea4bfb7a7a14ee677",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KyodaiSoulOfKamigawa.java",
   "java_sha256": "38b5a71dfb8b9517f5235292e69b8b2729e3cac1b576750c71caf8303282c670",

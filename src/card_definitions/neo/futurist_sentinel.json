@@ -4,7 +4,7 @@
   "oracle_id": "78d9faff-2ad9-4cf9-a239-27c50435d007",
   "facts_sha256": "7034fcc6b6d1986763bde83d12e5c4d2bb2a3ad9063737f9873950f535dd5760",
   "physical_metadata_sha256": "032adbcedd4755acafc95a23a18257deeff75d7ce0ec17239613421efc81a442",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FuturistSentinel.java",
   "java_sha256": "035dbb1bf46944562cdcb9c570fce05545ee295a27d3dc9edcad2279b2915bfe",

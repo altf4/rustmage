@@ -4,7 +4,7 @@
   "oracle_id": "4a4a061d-bc4e-49da-8d20-90fcb571b025",
   "facts_sha256": "a73ad679128ed2a13337a0de3ec74b3d71bc75737e5fdf9659d5bf86daa2652b",
   "physical_metadata_sha256": "8ee12ab394cfa2d4df2e06a3104578671972b0c77c99ed703d39f981fdbc65b2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/ImperialOath.java",
   "java_sha256": "917ec5ab1a3393eef526ebab7579e56492fcba892e0d9a077e2df20d05ccebbe",

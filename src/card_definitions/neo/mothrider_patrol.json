@@ -4,7 +4,7 @@
   "oracle_id": "c4073754-7d92-4976-8e7d-d6eb85b91608",
   "facts_sha256": "8023ea9fb78bce8d4ca474a1fa45bdac84585061cc3d5255a995a664f79379c5",
   "physical_metadata_sha256": "486fc81a044dff7c2eea4fbfc513913a0f76a79f9a20ac759ac533e29e56f777",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MothriderPatrol.java",
   "java_sha256": "966490bbc11b618df500b96a7720d52b0dea2a27929423dee7cb172c40a53286",

@@ -4,7 +4,7 @@
   "oracle_id": "9c5f0d91-9d86-4e66-94fd-4af93ad01838",
   "facts_sha256": "f123dc3791b0fb6adb39bd3ee190e9eb4058edca2bc75b98790b8227e2734533",
   "physical_metadata_sha256": "53d5efec99fa0caf4578f16fd0f7cfe806b65d58a99fa4b73a4d3ab50f3ccfbe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpiritedCompanion.java",
   "java_sha256": "3ea103318d8bd85e4f99d0db9914b3c82283d3bce39d0eed1538bc43f613149a",

@@ -4,7 +4,7 @@
   "oracle_id": "b713ee3a-b6cd-4cd7-b403-f0bbc683ea99",
   "facts_sha256": "4fe9df3ed6f75e100c09e27f203d8a91ea2394fbb69ee3cf73f67341cb9fb145",
   "physical_metadata_sha256": "2e340c5a4f5407d0ca31e5138815f32d4d1440800575547a1445298a36996161",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CovertTechnician.java",
   "java_sha256": "7b2f46fd0ecf1ee30b59791f5b82bc8095321994bbf12ba057708191ab8f8774",

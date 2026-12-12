@@ -4,7 +4,7 @@
   "oracle_id": "29bbbbfe-77cb-411f-9c1b-f7e4724685c6",
   "facts_sha256": "57a7b5ee83bed514591217880e981a5f2fd6dcb8e517d9b1799d9dd3b1fbae79",
   "physical_metadata_sha256": "4e4cca07f3d16bac2444cb610b5dd47a98e383f55bf2a814177674a3343e3b1f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SuitUp.java",
   "java_sha256": "6fb1a0c896aee2283a323678c5ca195eb4939c9c218ca395c0415cf19de9d5a2",

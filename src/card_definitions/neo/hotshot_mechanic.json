@@ -4,7 +4,7 @@
   "oracle_id": "8576201b-186d-4e28-97d4-deb344f14436",
   "facts_sha256": "09660965b8a690ed9d62fca75dd0ce4dad7ed0998354dbfb9796ac1cab66c69e",
   "physical_metadata_sha256": "8b8c9ef2bd1c445937000429aac7a3e38348aca2396f644def1901d86de7ccd0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HotshotMechanic.java",
   "java_sha256": "756f45b2508711b185405177c61d4ea982b770e5d76469cc1deb9389595e3a81",

@@ -4,7 +4,7 @@
   "oracle_id": "f242d66c-011c-4b5b-a7d6-5e0bce257f73",
   "facts_sha256": "a5d7bf754fc32f3d166856490543e412e1f4a7b76d5cdded544de7f81d405b82",
   "physical_metadata_sha256": "b2b6959ddc1c950ca04c8cc3ebf1dbf1a48c20db7f42c59413a9b79b4c3bcd79",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonflySuit.java",
   "java_sha256": "bc2c649f5ebfd2918c980749c148b5e4f39f773647d39eb5a7e00e1b7f0716ca",

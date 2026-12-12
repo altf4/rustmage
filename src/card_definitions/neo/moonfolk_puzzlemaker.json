@@ -4,7 +4,7 @@
   "oracle_id": "8ee2371c-e2c3-412e-b9e9-1ec511c9d537",
   "facts_sha256": "e17ed6cb7245d53cab17f12d0452588a3c48385866ecbdf8d112ec9fdce74a36",
   "physical_metadata_sha256": "990caf90d792b791b7fe215f201a70658c5adffed9578ddf7708dac7f391b6fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoonfolkPuzzlemaker.java",
   "java_sha256": "6b263e74618c22399e75aedf3f832bc5107cba24ecc69848bf3f399202689758",

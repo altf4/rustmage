@@ -4,7 +4,7 @@
   "oracle_id": "721c3255-953c-49cd-a5dd-852c3d09eae4",
   "facts_sha256": "da52cb222c6d044ccc2a8e5b17dd3a99f3cfad529a4f4522b467796c4c6b55ee",
   "physical_metadata_sha256": "3d3914f74d8c3908838ebf3cc66e274406139ec9de2f5ec8aadb421a4eecb755",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvokeTheWinds.java",
   "java_sha256": "793c1648c5ce1ad73cdddbb2790ebb48689ed882814521052ba30ee822c58aa0",
