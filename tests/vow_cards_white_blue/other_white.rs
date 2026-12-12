@@ -224,9 +224,10 @@ fn hallowed_haunting_creates_spirit_clerics_and_grants_flight_and_vigilance_at_s
     let spirit = tokens(&g, "Spirit")[0];
     assert!(g.has_subtype(spirit, "Cleric"));
     assert_eq!(stats(&g, spirit), (1, 1));
-    let geist = put(&mut g, p, "Dawnhart Geist", Zone::Battlefield);
+    let core = put(&mut g, p, "Firdoch Core", Zone::Battlefield);
+    assert_eq!(g.object_view(core).kinds & 1, 0);
     assert_eq!(stats(&g, spirit), (2, 2));
-    g.move_object(geist, Zone::Hand);
+    g.move_object(core, Zone::Hand);
     for _ in 0..4 {
         put(&mut g, p, "Sigarda's Summons", Zone::Battlefield);
     }

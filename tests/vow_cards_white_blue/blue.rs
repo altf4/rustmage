@@ -394,7 +394,9 @@ fn serpentine_ambush_changes_color_creature_types_and_base_stats_until_cleanup()
     assert!(g.has_subtype(host, "Serpent") && !g.has_subtype(host, "Dog"));
     assert!(v.keywords.contains(Keywords::MENACE));
     assert_ne!(g.current_kinds(host) & 16, 0);
-    g.begin_step(Step::Cleanup);
+    g.begin_step(Step::End);
+    g.give_priority();
+    passes(&mut g);
     assert!(g.has_subtype(host, "Dog") && !g.has_subtype(host, "Serpent"));
     assert_eq!(stats(&g, host), (2, 2));
 }
