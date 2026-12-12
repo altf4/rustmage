@@ -9351,6 +9351,18 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::PlayRememberedExilePaid => {
+                    let cards = self.state.resolving.as_ref().unwrap().milled.clone();
+                    if !cards.is_empty() {
+                        self.offer_cards_paid_cast(item.controller, Zone::Exile, cards, None);
+                        self.state
+                            .resolution_free_casts
+                            .as_mut()
+                            .unwrap()
+                            .allow_lands = true;
+                        return;
+                    }
+                }
                 Instruction::ExileTopMayCastPaid | Instruction::ExileTopMayCastPaidFrom(_) => {
                     // The result is set only when a child cast commits.
                     self.state.resolving.as_mut().unwrap().moved_count = Some(0);
@@ -10792,6 +10804,26 @@ impl Game {
                 } => {
                     if self.start_effect_choice(&item, kind, players, filter, amount, optional_skip)
                     {
+                        return;
+                    }
+                }
+                Instruction::MaySacrificeOrLoseLife {
+                    players,
+                    filter,
+                    life,
+                } => {
+                    let mut affected = [false; 2];
+                    for player in self.program_players(players, &item) {
+                        affected[player.index()] = true;
+                    }
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::SacrificeUnlessLoseLife { affected, life },
+                        players,
+                        filter,
+                        1,
+                        None,
+                    ) {
                         return;
                     }
                 }
@@ -15130,6 +15162,39 @@ impl Game {
                     let amount = self.item_amount(value, &item);
                     self.draw_then_lose_life(item.controller, amount);
                 }
+                Instruction::DrawRememberedObjects(amount) => {
+                    self.state.resolving.as_mut().unwrap().remembered_objects = None;
+                    self.draw_remembering_objects(item.controller, amount, item.id);
+                }
+                Instruction::RevealRememberedHandMayCastOneFree => {
+                    let cards: Vec<_> = self
+                        .state
+                        .resolving
+                        .as_mut()
+                        .unwrap()
+                        .remembered_objects
+                        .take()
+                        .into_iter()
+                        .flatten()
+                        .filter(|object| {
+                            self.object_ref(object.card) == *object
+                                && self.state.objects[object.card as usize].zone == Zone::Hand
+                        })
+                        .collect();
+                    for &object in &cards {
+                        self.remember_public_hand(object);
+                    }
+                    if !cards.is_empty() {
+                        self.offer_exact_free_casts(
+                            item.controller,
+                            cards,
+                            Zone::Hand,
+                            None,
+                            false,
+                        );
+                        return;
+                    }
+                }
                 Instruction::DrawRemembered(value) => {
                     let amount = self.item_amount(value, &item);
                     self.state.resolving.as_mut().unwrap().remembered_draws = Some(0);
@@ -17622,6 +17687,12 @@ impl Game {
                     self.resolve_source_linked_effect(
                         &item,
                         SourceLinkedEffectKind::CombatLockUntilNextTurn,
+                    );
+                }
+                Instruction::PreventTargetAttackUntilNextTurn => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::AttackLockUntilNextTurn,
                     );
                 }
                 Instruction::PreventDamagedCreaturesBlockingThisTurn => {

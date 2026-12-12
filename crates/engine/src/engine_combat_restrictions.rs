@@ -1038,7 +1038,8 @@ impl Game {
                     SourceLinkedEffectKind::ControlAndCombatLockWhileControlled
                         | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
-                ) || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))
+                ) || (attack && row.kind == SourceLinkedEffectKind::AttackLockUntilNextTurn)
+                    || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))
                     && row.recipient == self.object_ref(id)
                     && source_linked_effects::active(self, row)
             })

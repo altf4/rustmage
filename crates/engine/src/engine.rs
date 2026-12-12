@@ -1163,6 +1163,8 @@ define_actions! {
     CastExiledDuringResolution { object: ObjectRef, face: CastFace },
     CastFreeDuringResolution { object: ObjectRef, face: CastFace },
     FinishResolutionCasts,
+    // Play the land back face of an offered modal double-faced card.
+    PlayResolutionLandBack { object: ObjectRef },
     AnnounceLinkedFree { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
@@ -6869,6 +6871,13 @@ impl Game {
                         .exiled_type_candidates(player)
                         .any(|object| emit(Action::ChooseEffectObject { object }));
                 }
+                if matches!(
+                    choice.kind,
+                    EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+                ) && emit(Action::DeclineEffectPayment)
+                {
+                    return true;
+                }
                 if let Some(bearer_kinds) = choice.kind.resolution_counter_kinds() {
                     return choice.skip_to.is_some() && emit(Action::DeclineEffectPayment)
                         || self.visit_resolution_counter_payments(player, bearer_kinds, &mut emit);
@@ -9567,6 +9576,7 @@ impl Game {
                 self.attempt_hidden_linked_play(actor, source, marker);
             }
             Action::PlayLand { .. }
+            | Action::PlayResolutionLandBack { .. }
             | Action::PlayLinkedFreeLand { .. }
             | Action::PlaySourceGraveyardLand { .. }
             | Action::PlaySelectedOutsideLand
@@ -9577,16 +9587,17 @@ impl Game {
                 permanent_type: PermanentType::Land,
                 ..
             } => {
-                let explicit_exile_permission = matches!(
-                    action,
-                    Action::PlayExileAllowanceLand { .. }
-                        | Action::PlayCollectedExileLand { .. }
-                        | Action::PlayLinkedFreeLand { .. }
-                );
-                let land_face = if let Action::PlayLinkedFreeLand { face, .. } = action {
-                    Some(face)
-                } else {
-                    None
+                let explicit_exile_permission = self.state.resolution_free_casts.is_some()
+                    || matches!(
+                        action,
+                        Action::PlayExileAllowanceLand { .. }
+                            | Action::PlayCollectedExileLand { .. }
+                            | Action::PlayLinkedFreeLand { .. }
+                    );
+                let land_face = match action {
+                    Action::PlayLinkedFreeLand { face, .. } => Some(face),
+                    Action::PlayResolutionLandBack { .. } => Some(CastFace::Back),
+                    _ => None,
                 };
                 let (card, tapped) = match action {
                     Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
@@ -9608,6 +9619,7 @@ impl Game {
                         }
                         (card, false)
                     }
+                    Action::PlayResolutionLandBack { object } => (object.card, false),
                     Action::PlaySelectedOutsideLand => (self.commit_outside_source_play(), false),
                     Action::PlayTaxedExileLand { object } => (object.card, true),
                     Action::PlayExileAllowanceLand { object, allowance } => {
@@ -11695,9 +11707,13 @@ impl Game {
     fn draw(&mut self, p: Player) {
         self.draw_many_interruptible(p, 1);
     }
-    pub(super) fn draw_one_unreplaced(&mut self, p: Player) -> bool {
+    #[cfg(feature = "test-support")]
+    pub(super) fn draw_one_unreplaced(&mut self, player: Player) -> bool {
+        self.draw_one_unreplaced_object(player).is_some()
+    }
+    pub(super) fn draw_one_unreplaced_object(&mut self, p: Player) -> Option<ObjectRef> {
         if self.draws_prohibited() {
-            return false;
+            return None;
         }
         match self.top_library_card(p) {
             Some(id) => {
@@ -11705,16 +11721,16 @@ impl Game {
                 if event.moved && event.destination == Zone::Hand {
                     self.card_drawn(p, event.after);
                     self.offer_miracle_reveal(p, id);
-                    true
+                    Some(event.after)
                 } else {
-                    false
+                    None
                 }
             }
             None => {
                 if !self.skips_empty_library_draws(p) {
                     self.state.players[p.index()].attempted_empty_draw = true;
                 }
-                false
+                None
             }
         }
     }

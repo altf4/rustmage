@@ -46,6 +46,8 @@ pub enum SourceLinkedEffectKind {
     CombatLockWhileSourceControlled,
     /// Independent attack and block restriction until the captured controller's next turn.
     CombatLockUntilNextTurn,
+    /// Only attacking is prohibited until the resolving controller's next turn.
+    AttackLockUntilNextTurn,
     /// The exact recipient cannot block until cleanup, independent of the source.
     BlockLockUntilCleanup,
     /// Exact player-qualified attack requirement until the captured controller's next turn.
@@ -123,6 +125,7 @@ impl SourceLinkedEffectKind {
                 | Self::GrantManaChoiceUntilSourceCast { .. }
                 | Self::PreventActivationsUntilUntapped
                 | Self::CombatLockUntilNextTurn
+                | Self::AttackLockUntilNextTurn
                 | Self::BlockLockUntilCleanup
                 | Self::AttackPlayerUntilNextTurn
         )
@@ -733,6 +736,7 @@ impl Game {
                     SourceLinkedEffectKind::LandUntilControllerNextTurn
                         | SourceLinkedEffectKind::RemoveAbilitiesUntilNextTurn
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
+                        | SourceLinkedEffectKind::AttackLockUntilNextTurn
                         | SourceLinkedEffectKind::AttackPlayerUntilNextTurn
                 ) || row.controller != player
             });

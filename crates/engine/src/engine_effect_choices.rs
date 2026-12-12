@@ -974,6 +974,21 @@ impl Game {
         }
         let f = choice.filter;
         let kinds = self.current_kinds(object.card);
+        if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = choice.kind {
+            if o.zone != Zone::Battlefield || kinds & slots == 0 {
+                return false;
+            }
+            if !choice.selected[player.index()].is_empty() {
+                let masks: Vec<_> = choice.selected[player.index()]
+                    .iter()
+                    .map(|card| self.current_kinds(card.card) & slots)
+                    .chain(std::iter::once(kinds & slots))
+                    .collect();
+                if !card_type_assignment::distinct_type_assignment(&masks) {
+                    return false;
+                }
+            }
+        }
         if matches!(choice.kind, EffectChoiceKind::SacrificeMatchingCardTypes(mask) if kinds & mask == 0)
         {
             return false;
@@ -2318,6 +2333,22 @@ impl Game {
                     })
                     .max();
             }
+            if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = kind {
+                let masks: Vec<_> = self
+                    .state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(id, _)| {
+                        let object = self.object_ref(id as CardId);
+                        self.effect_choice_candidate(&choice, player, object)
+                            .then(|| self.current_kinds(object.card) & slots)
+                    })
+                    .collect();
+                choice.required[player.index()] =
+                    amount.min(card_type_assignment::maximum_distinct_type_count(&masks));
+                continue;
+            }
             let available = if kind == EffectChoiceKind::OrderExiledTypeReplacements {
                 self.exiled_type_candidates(player).count()
             } else {
@@ -3107,6 +3138,28 @@ impl Game {
             .choice
             .take()
             .unwrap();
+        if let EffectChoiceKind::SacrificeUnlessLoseLife { affected, life } = choice.kind {
+            let sacrifices: Vec<_> = [self.state.active, self.state.active.other()]
+                .into_iter()
+                .filter_map(|player| {
+                    choice.selected[player.index()]
+                        .first()
+                        .map(|object| (player, object.card))
+                })
+                .collect();
+            if !sacrifices.is_empty() {
+                // No game actions can intervene between these APNAP selections.
+                assert!(self.sacrifice_cost_batch_atomic(&sacrifices));
+            }
+            self.lose_life_simultaneously(std::array::from_fn(|i| {
+                if affected[i] && choice.selected[i].is_empty() {
+                    i128::from(life)
+                } else {
+                    0
+                }
+            }));
+            return false;
+        }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
             let query = self.characteristic_query();
             let cards: Vec<_> = self
@@ -4176,6 +4229,24 @@ impl Game {
 
     pub(super) fn decline_effect_payment(&mut self) {
         let player = self.semantic_actor().expect("effect choice actor");
+        let choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .as_mut()
+            .unwrap();
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+        ) {
+            choice.required[player.index()] = 0;
+            if !self.advance_effect_choice() {
+                self.run_program();
+            }
+            return;
+        }
         if let Some(draw) = self
             .state
             .resolving
@@ -4484,6 +4555,10 @@ impl Game {
             },
             amount: choice.amount,
             optional: choice.skip_to.is_some()
+                || matches!(
+                    choice.kind,
+                    EffectChoiceKind::SacrificeUnlessLoseLife { .. }
+                )
                 || choice.kind.any_number_selection()
                 || choice.kind.ordered_permanent_choice()
                 || matches!(

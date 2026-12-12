@@ -1995,7 +1995,6 @@ impl Game {
             }
             let physical = self.state.objects[object.card as usize].card;
             if free.allow_lands
-                && physical.is_land()
                 && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(
                     self,
                     object.card,
@@ -2007,9 +2006,19 @@ impl Game {
                         .checked_add(self.state.players[player.index()].extra_land_plays_granted)
                         .capacity("land allowance exhausted")
                         > self.state.continuous_land_plays_used)
-                && emit(Action::PlayLand { card: object.card })
             {
-                return true;
+                if physical.is_land() && emit(Action::PlayLand { card: object.card }) {
+                    return true;
+                }
+                if !physical.transforming_double_face()
+                    && CastFace::choices(physical).any(|face| face == CastFace::Back)
+                    && CastFace::Back
+                        .definition(physical)
+                        .is_some_and(|card| card.is_land())
+                    && emit(Action::PlayResolutionLandBack { object })
+                {
+                    return true;
+                }
             }
             if casting_prohibited || (origin != Zone::Hand && self.nonhand_cast_prohibited(player))
             {

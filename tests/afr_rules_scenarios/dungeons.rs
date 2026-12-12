@@ -302,3 +302,463 @@ fn late_venture_restriction_counts_actual_ventures_per_player_per_turn() {
     pass_pair(&mut g);
     assert_eq!(history(&g, p).completed, vec![(FORK, 1)]);
 }
+
+mod room_effects {
+    use super::*;
+
+    const fn chamber(triggers: &'static [TriggeredAbility]) -> CardRules {
+        CardRules {
+            extras: &CardExtras {
+                dungeon_rooms: &[DungeonRoom {
+                    name: "Chamber",
+                    exits: &[],
+                }],
+                ..CardExtras::EMPTY
+            },
+            triggers,
+            ..CardRules::EMPTY
+        }
+    }
+    const EXILE_PLAY: CardRules = chamber(&[room(
+        TargetPlan::NONE,
+        &[
+            Instruction::ExileTopLibraryRemember {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(2),
+            },
+            Instruction::PlayRememberedExilePaid,
+        ],
+    )]);
+    const DRAW_CAST: CardRules = chamber(&[room(
+        TargetPlan::NONE,
+        &[
+            Instruction::DrawRememberedObjects(3),
+            Instruction::RevealRememberedHandMayCastOneFree,
+        ],
+    )]);
+    const ATTACK_LOCK: CardRules = chamber(&[room(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::PreventTargetAttackUntilNextTurn],
+    )]);
+    const ARTIFACT_CREATURE_LAND: SacrificeFilter = SacrificeFilter {
+        keywords: Keywords::NONE,
+        source_only: false,
+        kinds: 16 | 1 | 2,
+        nonland: false,
+        other: false,
+        tokens: None,
+        artifact_enchantment_or_token: false,
+        subtype: None,
+    };
+    const GROUP_SACRIFICE: CardRules = chamber(&[room(
+        TargetPlan::NONE,
+        &[
+            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::SacrificeDistinctCardTypes(16 | 1 | 2),
+                amount: 3,
+                players: PlayerSet::Controller,
+                filter: ARTIFACT_CREATURE_LAND,
+                optional_skip: None,
+            },
+        ],
+    )]);
+    const OPTIONAL_SACRIFICE: CardRules = chamber(&[room(
+        TargetPlan::NONE,
+        &[Instruction::MaySacrificeOrLoseLife {
+            players: PlayerSet::Each,
+            filter: ARTIFACT_CREATURE_LAND,
+            life: 2,
+        }],
+    )]);
+    const OPTIONAL_DISCARD: CardRules = chamber(&[room(
+        TargetPlan::NONE,
+        &[Instruction::MayDiscardOrLoseLife {
+            players: PlayerSet::Each,
+            amount: 2,
+        }],
+    )]);
+    const DOUBLE_DRAW: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::DoubleDraw],
+        }],
+        ..CardRules::EMPTY
+    };
+    const NO_SACRIFICES: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ControlledPermanentsCannotBeSacrificed],
+        }],
+        ..CardRules::EMPTY
+    };
+
+    fn fixtures(chamber: &'static CardRules) -> fixture_rules::Guard {
+        fixture_rules::activate(&[
+            (ONE_ROOM, chamber),
+            (FORK, &FORK_RULES),
+            (Card::GrizzlyBears, &VENTURE),
+            (Card::Swamp, &DOUBLE_DRAW),
+            (
+                Card::from_name("Anthem of Champions").unwrap(),
+                &NO_SACRIFICES,
+            ),
+        ])
+    }
+
+    fn enter_chamber(game: &mut Game, player: Player) -> CardId {
+        let source = spawn(game, player, Card::GrizzlyBears, Zone::Battlefield);
+        if game.actor() != Some(player) {
+            act(game, Action::Pass);
+        }
+        venture(game, source);
+        act(game, Action::ChooseDungeon { dungeon: ONE_ROOM });
+        source
+    }
+
+    #[test]
+    fn play_exact_exiles_immediately_in_either_order_with_paid_cast_and_land_allowance() {
+        let fixtures = fixtures(&EXILE_PLAY);
+        let p = Player::P1;
+        let mut root = scenario(p);
+        fixtures.pair_faces(Card::Divination, Card::Plains);
+        let old = spawn(&mut root, p, Card::GoblinPiker, Zone::Exile);
+        let modal = spawn(&mut root, p, Card::Divination, Zone::Library);
+        let spell = spawn(&mut root, p, Card::GoblinPiker, Zone::Library);
+        enter_chamber(&mut root, p);
+        pass_pair(&mut root);
+        let cast_action = |game: &Game, id| Action::CastExiledDuringResolution {
+            object: game.object_ref(id),
+            face: CastFace::Normal,
+        };
+        let back = Action::PlayResolutionLandBack {
+            object: root.object_ref(modal),
+        };
+        let cast_spell = cast_action(&root, spell);
+        let outside = cast_action(&root, old);
+        reject(&mut root, outside);
+        assert!(root.legal_actions().contains(&back));
+        let view = root.observe(p.other()).resolution_free_casts.unwrap();
+        assert!(
+            view.remaining.contains(&root.object_ref(spell))
+                && view.remaining.contains(&root.object_ref(modal))
+        );
+        let start = root.snapshot();
+        let mut indexed = root.clone();
+        let i = root
+            .legal_actions()
+            .iter()
+            .position(|a| a == &back)
+            .unwrap();
+        indexed.apply_index(p, indexed.revision(), i).unwrap();
+        let mut raw = root.clone();
+        drop(root);
+        act(&mut raw, back.clone());
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert!(raw.state.land_played);
+        assert_eq!(raw.object_view(modal).card, Card::Plains);
+        assert_eq!(raw.object_view(modal).zone, Zone::Battlefield);
+        act(&mut raw, cast_spell.clone());
+        pay(&mut raw);
+        let cost = raw.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(cost.method, CastMethod::Normal);
+        assert_eq!(cost.payment.iter().sum::<u32>(), 2);
+        act(&mut raw, Action::FinishResolutionCasts);
+        settle(&mut raw);
+        assert_eq!(raw.object_view(spell).zone, Zone::Battlefield);
+        assert_eq!(history(&raw, p).completed, [(ONE_ROOM, 1)]);
+
+        indexed.restore(&start).unwrap();
+        act(&mut indexed, cast_spell.clone());
+        pay(&mut indexed);
+        assert!(indexed.legal_actions().contains(&back));
+        act(&mut indexed, Action::FinishResolutionCasts);
+        assert_eq!(indexed.object_view(modal).zone, Zone::Exile);
+        reject(&mut indexed, back.clone());
+        indexed.restore(&start).unwrap();
+        indexed.state.land_played = true;
+        reject(&mut indexed, back.clone());
+        indexed.state.land_played = false;
+        indexed.state.active = p.other();
+        reject(&mut indexed, back);
+        indexed.state.players[p.index()].mana = [0; 6];
+        reject(&mut indexed, cast_spell);
+    }
+
+    #[test]
+    fn free_cast_room_reveals_only_actual_draws_with_doubling_and_draw_replacement() {
+        let _rules = fixtures(&DRAW_CAST);
+        let p = Player::P0;
+        let mut game = scenario(p);
+        spawn(&mut game, p, Card::Swamp, Zone::Battlefield);
+        let old = spawn(&mut game, p, Card::GoblinPiker, Zone::Hand);
+        let hits: Vec<_> = (0..6)
+            .map(|_| spawn(&mut game, p, Card::GoblinPiker, Zone::Library))
+            .collect();
+        enter_chamber(&mut game, p);
+        let before = game.snapshot();
+        pass_pair(&mut game);
+        assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 6);
+        assert_eq!(
+            game.observe(p)
+                .resolution_free_casts
+                .unwrap()
+                .remaining
+                .len(),
+            6
+        );
+        let revealed = &game.observe(p.other()).known_hand;
+        assert!(!revealed.contains(&game.object_ref(old)));
+        for &hit in &hits {
+            assert!(revealed.contains(&game.object_ref(hit)));
+        }
+        let cast_card = |game: &Game, card| Action::CastFreeDuringResolution {
+            object: game.object_ref(card),
+            face: CastFace::Normal,
+        };
+        let unrelated = cast_card(&game, old);
+        reject(&mut game, unrelated);
+        let offer = game.snapshot();
+        game.state.players[p.index()].mana = [0; 6];
+        let first = cast_card(&game, hits[0]);
+        let second = cast_card(&game, hits[1]);
+        act(&mut game, first);
+        pay(&mut game);
+        assert_eq!(
+            game.state.stack.last().unwrap().cast.unwrap().payment,
+            [0; 6]
+        );
+        reject(&mut game, second);
+        act(&mut game, Action::FinishResolutionCasts);
+        settle(&mut game);
+        assert_eq!(game.object_view(hits[0]).zone, Zone::Battlefield);
+        game.restore(&offer).unwrap();
+        act(&mut game, Action::FinishResolutionCasts);
+        assert!(
+            hits.iter()
+                .all(|&id| game.object_view(id).zone == Zone::Hand)
+        );
+        game.restore(&before).unwrap();
+        let source = game.state.stack.last().unwrap().source.unwrap().object;
+        // An independent next-draw replacement changes one draw into exile.
+        // With a doubler present the affected player chooses which applies first.
+        game.replace_next_draw_with_top_exile_play(p, source);
+        pass_pair(&mut game);
+        assert_eq!(game.state.pending, Pending::MiracleReveal { player: p });
+        choose(&mut game, |a| {
+            matches!(a, Action::ChooseDrawExileReplacement { .. })
+        });
+        assert_eq!(game.object_view(hits[5]).zone, Zone::Exile);
+        assert!(
+            !game
+                .observe(p.other())
+                .known_hand
+                .contains(&game.object_ref(hits[5]))
+        );
+        assert_eq!(
+            game.observe(p)
+                .resolution_free_casts
+                .unwrap()
+                .remaining
+                .len(),
+            4
+        );
+    }
+
+    #[test]
+    fn stored_attack_restriction_allows_blocking_and_ends_on_the_resolving_players_turn() {
+        let _rules = fixtures(&ATTACK_LOCK);
+        let p = Player::P1;
+        let mut game = scenario(p);
+        let target = spawn(&mut game, p.other(), Card::GoblinPiker, Zone::Battlefield);
+        let attacker = enter_chamber(&mut game, p);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        pass_pair(&mut game);
+        assert_eq!(history(&game, p).completed, [(ONE_ROOM, 1)]);
+        assert!(game.combat_restricted(target, true));
+        assert!(!game.combat_restricted(target, false));
+        let saved = game.snapshot();
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        act(&mut game, Action::Attack { card: attacker });
+        act(&mut game, Action::FinishAttackers);
+        pass_pair(&mut game);
+        act(
+            &mut game,
+            Action::Block {
+                blocker: target,
+                attacker,
+            },
+        );
+        game.restore(&saved).unwrap();
+        game.finish_cleanup();
+        assert_eq!(game.state.active, p.other());
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        reject(&mut game, Action::Attack { card: target });
+        game.finish_cleanup();
+        assert_eq!(game.state.active, p);
+        assert!(!game.combat_restricted(target, true));
+        game.restore(&saved).unwrap();
+        game.move_object(target, Zone::Hand);
+        game.move_object(target, Zone::Battlefield);
+        assert!(!game.combat_restricted(target, true));
+    }
+
+    #[test]
+    fn optional_sacrifices_choose_in_apnap_order_then_commit_life_loss_or_both_costs() {
+        let _rules = fixtures(&OPTIONAL_SACRIFICE);
+        let active = Player::P1;
+        let owner = active.other();
+        let mut game = scenario(active);
+        let first = spawn(&mut game, active, Card::Forest, Zone::Battlefield);
+        let second = spawn(&mut game, owner, Card::Plains, Zone::Battlefield);
+        enter_chamber(&mut game, owner);
+        pass_pair(&mut game);
+        let before = game.snapshot();
+        let pay_first = Action::Sacrifice {
+            object: game.object_ref(first),
+        };
+        let pay_second = Action::Sacrifice {
+            object: game.object_ref(second),
+        };
+        assert_eq!(game.actor(), Some(active));
+        reject(&mut game, pay_second.clone());
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| a == &pay_first)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(active, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, pay_first.clone());
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        assert_eq!(game.object_view(first).zone, Zone::Battlefield);
+        assert_eq!(game.actor(), Some(owner));
+        assert_eq!(
+            game.observe(owner).effect_choice.unwrap().selected[active.index()],
+            [game.object_ref(first)]
+        );
+        act(&mut game, Action::DeclineEffectPayment);
+        assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(second).zone, Zone::Battlefield);
+        assert_eq!(game.state.players[owner.index()].life, 18);
+        act(&mut indexed, pay_second);
+        assert_eq!(indexed.object_view(first).zone, Zone::Graveyard);
+        assert_eq!(indexed.object_view(second).zone, Zone::Graveyard);
+        assert!(indexed.state.players.iter().all(|player| player.life == 20));
+        game.restore(&before).unwrap();
+        act(&mut game, Action::DeclineEffectPayment);
+        act(&mut game, Action::DeclineEffectPayment);
+        assert!(game.state.players.iter().all(|player| player.life == 18));
+        let mut locked = scenario(active);
+        spawn(&mut locked, active, Card::Forest, Zone::Battlefield);
+        spawn(
+            &mut locked,
+            active,
+            Card::from_name("Anthem of Champions").unwrap(),
+            Zone::Battlefield,
+        );
+        enter_chamber(&mut locked, owner);
+        pass_pair(&mut locked);
+        assert_eq!(locked.actor(), Some(owner));
+        act(&mut locked, Action::DeclineEffectPayment);
+        assert_eq!(locked.state.players[active.index()].life, 18);
+    }
+
+    #[test]
+    fn mandatory_sacrifices_assign_different_types_to_the_maximum_possible_group() {
+        let _rules = fixtures(&GROUP_SACRIFICE);
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let hand = spawn(&mut game, p, Card::Forest, Zone::Hand);
+        let artifact = put(&mut game, p, "Network Terminal", Zone::Battlefield);
+        let mixed = spawn(
+            &mut game,
+            p,
+            Card::from_name("Walking Skyscraper").unwrap(),
+            Zone::Battlefield,
+        );
+        let land = spawn(&mut game, p, Card::Plains, Zone::Battlefield);
+        let another_land = spawn(&mut game, p, Card::Plains, Zone::Battlefield);
+        let enemy = spawn(&mut game, p.other(), Card::Forest, Zone::Battlefield);
+        let source = enter_chamber(&mut game, p);
+        pass_pair(&mut game);
+        act(&mut game, Action::Discard { card: hand });
+        assert_eq!(game.object_view(hand).zone, Zone::Graveyard);
+        let sacrifice = |g: &Game, id| Action::Sacrifice {
+            object: g.object_ref(id),
+        };
+        let other_player = sacrifice(&game, enemy);
+        reject(&mut game, other_player);
+        let saved = game.snapshot();
+        assert_eq!(
+            game.observe(p).effect_choice.unwrap().required[p.index()],
+            3
+        );
+        let pick = sacrifice(&game, mixed);
+        act(&mut game, pick);
+        let pick = sacrifice(&game, artifact);
+        act(&mut game, pick);
+        let duplicate = sacrifice(&game, mixed);
+        reject(&mut game, duplicate);
+        let impossible = sacrifice(&game, source);
+        reject(&mut game, impossible);
+        assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+        let pick = sacrifice(&game, land);
+        act(&mut game, pick);
+        for id in [artifact, mixed, land] {
+            assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+        }
+        assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+        game.restore(&saved).unwrap();
+        let first = sacrifice(&game, land);
+        let second = sacrifice(&game, another_land);
+        act(&mut game, first);
+        reject(&mut game, second);
+        // A separate battlefield with five candidates but only two fillable types.
+        let mut partial = scenario(p);
+        for _ in 0..4 {
+            spawn(&mut partial, p, Card::Plains, Zone::Battlefield);
+        }
+        enter_chamber(&mut partial, p);
+        pass_pair(&mut partial);
+        assert_eq!(
+            partial.observe(p).effect_choice.unwrap().required[p.index()],
+            2
+        );
+        choose(&mut partial, |a| matches!(a, Action::Sacrifice { .. }));
+        choose(&mut partial, |a| matches!(a, Action::Sacrifice { .. }));
+        assert_eq!(history(&partial, p).completed, [(ONE_ROOM, 1)]);
+    }
+
+    #[test]
+    fn optional_discard_room_keeps_the_first_identity_private_until_both_players_decide() {
+        let _rules = fixtures(&OPTIONAL_DISCARD);
+        let p = Player::P1;
+        let mut game = scenario(p);
+        let first = spawn(&mut game, p, Card::GoblinPiker, Zone::Hand);
+        spawn(&mut game, p.other(), Card::Forest, Zone::Hand);
+        enter_chamber(&mut game, p.other());
+        pass_pair(&mut game);
+        act(&mut game, Action::Discard { card: first });
+        let view = game.observe(p.other());
+        assert!(view.effect_discards.is_empty());
+        assert!(!view.objects.iter().any(|o| o.id == first));
+        assert_eq!(game.object_view(first).zone, Zone::Hand);
+        act(&mut game, Action::ChooseOptional { accept: false });
+        assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[p.other().index()].life, 18);
+    }
+}

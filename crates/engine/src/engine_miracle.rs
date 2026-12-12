@@ -53,6 +53,7 @@ struct DrawRequest {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum DrawFollowup {
     Remember,
+    RememberObject,
     Discard(u16),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -304,6 +305,13 @@ impl Game {
             self.lose_life(player, life);
         }
     }
+    pub(super) fn draw_remembering_objects(&mut self, player: Player, amount: u16, item_id: u64) {
+        self.draw_requests(
+            player,
+            u128::from(amount),
+            Some((item_id, DrawFollowup::RememberObject)),
+        );
+    }
     pub(super) fn draw_many_recording(&mut self, player: Player, amount: u128, item_id: u64) {
         self.draw_requests(player, amount, Some((item_id, DrawFollowup::Remember)));
     }
@@ -440,7 +448,7 @@ impl Game {
             };
             let count = count.min(self.library_card_count(player) as u128 + 1);
             for child in 0..count {
-                if self.draw_one_unreplaced(player)
+                if let Some(object) = self.draw_one_unreplaced_object(player)
                     && let Some((id, followup)) = request.followup
                 {
                     let resolving = self
@@ -453,6 +461,12 @@ impl Game {
                         "draw request belongs to a different resolution"
                     );
                     match followup {
+                        DrawFollowup::RememberObject => {
+                            resolving
+                                .remembered_objects
+                                .get_or_insert_default()
+                                .push(object);
+                        }
                         DrawFollowup::Remember => {
                             let count = resolving
                                 .remembered_draws

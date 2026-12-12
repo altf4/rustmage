@@ -2115,6 +2115,14 @@ pub enum EffectChoiceKind {
     ExileGreatestManaValue,
     /// Sacrifice one controlled permanent sharing any of these live card types.
     SacrificeMatchingCardTypes(u16),
+    /// Choose as many distinct permanents as possible, assigning a different
+    /// allowed card type to each one before sacrificing the group.
+    SacrificeDistinctCardTypes(u16),
+    /// APNAP optional sacrifices followed by simultaneous loss for nonpayers.
+    SacrificeUnlessLoseLife {
+        affected: [bool; 2],
+        life: u16,
+    },
     RememberedEntrantCounter(CounterKind),
     /// Sacrifice one controlled permanent of greatest mana value among matching kinds.
     SacrificeGreatestManaValue,
@@ -2640,6 +2648,8 @@ impl EffectChoiceKind {
             | Self::SacrificeCreatureCost { .. }
             | Self::SacrificeCombatDamageDealer
             | Self::SacrificeMatchingCardTypes(_)
+            | Self::SacrificeDistinctCardTypes(_)
+            | Self::SacrificeUnlessLoseLife { .. }
             | Self::SacrificeAmongTargetGroup(_)
             | Self::SacrificeSelection
             | Self::SacrificeSelectionForPower
@@ -4211,6 +4221,8 @@ pub enum Instruction {
     ExileTopMayCastPaid,
     /// Exile the specified player's top card, then offer the controller one cast.
     ExileTopMayCastPaidFrom(PlayerSet),
+    /// Immediately play any of the exact cards from ExileTopLibraryRemember.
+    PlayRememberedExilePaid,
     /// Exile an exact targeted graveyard card, then offer a paid cast of its copy
     /// from the public zone the original is in, including after a prevented move.
     ExileTargetCopyCastPaid,
@@ -6187,6 +6199,11 @@ pub enum Instruction {
         amount: u16,
         optional_skip: Option<usize>,
     },
+    MaySacrificeOrLoseLife {
+        players: PlayerSet,
+        filter: SacrificeFilter,
+        life: u16,
+    },
     SacrificeScaled {
         players: PlayerSet,
         filter: SacrificeFilter,
@@ -7413,6 +7430,8 @@ pub enum Instruction {
     GainControlAndPreventCombatWhileSourceControlled,
     /// Exact target restriction that ends as the resolving controller's next turn starts.
     PreventTargetAttackAndBlockUntilNextTurn,
+    /// The exact recipient cannot attack until the resolving controller's next turn.
+    PreventTargetAttackUntilNextTurn,
     /// The captured entry cannot attack or block while you continuously control
     /// the exact source of this effect.
     PreventEntryResultAttackAndBlockWhileSourceControlled,
@@ -7727,6 +7746,10 @@ pub enum Instruction {
     DrawGreatestCreaturePowerRemember,
     /// Draw for the controller and remember actual completed draws through replacements.
     DrawRemembered(AmountValue),
+    /// Record the exact hand incarnations produced by the controller's actual draws.
+    DrawRememberedObjects(u16),
+    /// Reveal the recorded cards still in hand and offer one immediate free cast.
+    RevealRememberedHandMayCastOneFree,
     /// Execute the next block only if no remembered draw actually completed.
     /// An omitted draw instruction (a preceding false guard) also means no draw.
     IfNoRememberedDraws {
