@@ -3171,6 +3171,9 @@ pub struct DamageFacts {
     pub granted_subtypes: GrantedSubtypes,
     pub card: Card,
     pub battlefield: bool,
+    /// Source was a spell, including a copy, during the event or in its last known zone.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spell: bool,
     pub counter: bool,
     pub plus_one: bool,
     pub modified: bool,
@@ -3205,6 +3208,7 @@ impl DamageFacts {
             card: view.card,
             token: view.is_token(),
             battlefield: view.zone == Zone::Battlefield,
+            spell: view.zone == Zone::Stack,
             counter: view.counters.has_any(),
             plus_one: view.counters.plus_one > 0,
             modified: view.modified,

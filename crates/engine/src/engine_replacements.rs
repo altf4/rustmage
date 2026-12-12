@@ -1983,6 +1983,16 @@ impl Game {
                                 || event.source.facts.kinds & kinds != 0)
                             && self.damage_recipient_controller(event) != object.controller
                     }
+                    ReplacementSpec::SpellDamageToOpponentPlus(_) => {
+                        event.source.facts.spell
+                            && self.damage_recipient_controller(event) != object.controller
+                    }
+                    ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent => {
+                        event.source.facts.spell
+                            && self.damage_prevention_allowed(event)
+                            && self.damage_recipient_controller(event) == object.controller
+                            && event.target != Target::Card(id)
+                    }
                     ReplacementSpec::PreventDamageToOtherAttackingSubtype(subtype) => {
                         self.damage_prevention_allowed(event)
                             && matches!(event.target, Target::Card(target)
@@ -2276,6 +2286,7 @@ impl Game {
                     .capacity("damage replacement quantity exhausted");
             }
             ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(amount)
+            | ReplacementSpec::SpellDamageToOpponentPlus(amount)
             | ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
             | ReplacementSpec::ControlledSubtypeDamagePlus { amount, .. }
             | ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus { amount, .. }
@@ -2374,6 +2385,7 @@ impl Game {
                 );
             }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
+            | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelf => event.amount = 0,
             _ => unreachable!(),

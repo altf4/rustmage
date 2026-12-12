@@ -8820,6 +8820,10 @@ pub enum ReplacementSpec {
     NoncombatDamagePlusSourcePower,
     /// Add a fixed amount to controlled-source noncombat damage to opponents or their permanents.
     NoncombatDamageToOpponentPlus(u16),
+    /// Damage from any spell to an opponent or a permanent they control.
+    SpellDamageToOpponentPlus(u16),
+    /// Damage from any spell to the provider’s controller or another permanent they control.
+    PreventSpellDamageToYouOrOtherPermanent,
     ConditionalNoncombatDamageToOpponentPlus {
         condition: StatValue,
         amount: u16,
