@@ -499,6 +499,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PlotFromLibraryTop
                             | crate::cards::StaticAbilityFragment::LandMana { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                            | crate::cards::StaticAbilityFragment::SourceConditionalTapMana { .. }
                             | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                             | crate::cards::StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }

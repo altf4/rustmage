@@ -1868,6 +1868,7 @@ pub(super) trait CharacteristicWorld {
             StaticAbilityFragment::LandMana { production, .. }
             | StaticAbilityFragment::OtherControlledPermanentTapMana(production)
             | StaticAbilityFragment::ControlledPermanentTapMana { production, .. }
+            | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
             | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
             | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
             | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. } => {
@@ -1897,6 +1898,9 @@ pub(super) trait CharacteristicWorld {
             StaticAbilityFragment::OtherControlledPermanentTapMana(_) => own && id != source.card,
             StaticAbilityFragment::ControlledPermanentTapMana { kinds, .. } => {
                 own && self.kinds(id) & kinds != 0
+            }
+            StaticAbilityFragment::SourceConditionalTapMana { condition, .. } => {
+                source.card == id && self.value(condition, id) != 0
             }
             StaticAbilityFragment::ControlledTokenTapMana { kinds, .. } => {
                 own && target.is_token() && self.kinds(id) & kinds != 0

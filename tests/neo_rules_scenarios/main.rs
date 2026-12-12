@@ -18,6 +18,7 @@ mod cast_callbacks;
 mod cast_value_prohibition;
 mod combat_rewards;
 mod composite_exile;
+mod conditional_self_mana;
 mod control_and_defender;
 mod controlled_exile_search;
 mod counter_adjustments;

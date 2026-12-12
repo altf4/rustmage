@@ -900,6 +900,11 @@ pub enum StaticAbilityFragment {
         kinds: u16,
         production: ManaProduction,
     },
+    /// Grant this permanent a tap mana ability while the live statistic is nonzero.
+    SourceConditionalTapMana {
+        condition: StatValue,
+        production: ManaProduction,
+    },
     /// Grant a tap mana ability to controlled tokens of the indicated live card types.
     ControlledTokenTapMana {
         kinds: u16,

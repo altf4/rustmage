@@ -993,6 +993,7 @@ impl<'g> FundingState<'g> {
                     production,
                     ..
                 }
+                | crate::cards::StaticAbilityFragment::SourceConditionalTapMana { production, .. }
                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana {
                     production, ..
                 }
@@ -1462,6 +1463,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledNonlandAllColors
                                         | StaticAbilityFragment::SourceAdditionalCardTypes(_)
                                         | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
+                                        | StaticAbilityFragment::SourceConditionalTapMana { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledArtifactActivation(_)
                                         | StaticAbilityFragment::ControlledLandActivation(_)
@@ -4900,6 +4902,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)
                                         | StaticAbilityFragment::LandMana { .. }
                                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                                        | StaticAbilityFragment::SourceConditionalTapMana { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                                         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
