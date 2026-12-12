@@ -3794,6 +3794,7 @@ struct State {
     draw_sources: Vec<CardId>,
     cleanup_discards: Vec<CardId>,
     triggered_this_turn: Vec<TriggerUse>,
+    counted_resolutions: Option<SharedVec<AbilityResolutionCount>>,
     creature_type_casts: Option<SharedVec<turn_facts::CreatureTypeCast>>,
     step_sources: Vec<CardId>,
     life_sources: Vec<CardId>,
@@ -4434,6 +4435,18 @@ pub struct ExileLink {
     pub return_zone: Zone,
 }
 
+/// Resolution history for an ability that explicitly uses this count.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct AbilityResolutionCount {
+    pub source: ObjectRef,
+    pub definition: Card,
+    pub ability: u16,
+    pub origin: Option<u64>,
+    pub borrowed_slot: Option<u64>,
+    pub count: u64,
+}
+
 /// A public triggered-ability limit consumed by an exact source incarnation.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -4849,6 +4862,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_turned_face_up: Option<ObjectRef>,
     pub triggered_this_turn: Vec<TriggerUse>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub counted_resolutions: Vec<AbilityResolutionCount>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub triggered_this_incarnation: Vec<IncarnationTriggerUse>,
     pub ability_resolutions: Vec<AbilityResolutionView>,
@@ -5334,6 +5349,7 @@ impl Game {
                 draw_sources: Vec::new(),
                 cleanup_discards: Vec::new(),
                 triggered_this_turn: Vec::new(),
+                counted_resolutions: None,
                 creature_type_casts: None,
                 step_sources: Vec::new(),
                 life_sources: Vec::new(),
@@ -13074,6 +13090,7 @@ impl Game {
         }
         self.clear_crew_history();
         self.state.triggered_this_turn.clear();
+        self.state.counted_resolutions = None;
         self.prune_incarnation_trigger_uses();
         self.state.creature_type_casts = None;
         self.state.ability_resolutions = None;
@@ -14951,6 +14968,10 @@ impl Game {
             last_manifest_dread: s.manifest.as_ref().and_then(|m| m.last_event.clone()),
             last_turned_face_up: s.manifest.as_ref().and_then(|m| m.last_face_up),
             triggered_this_turn: s.triggered_this_turn.clone(),
+            counted_resolutions: s
+                .counted_resolutions
+                .as_ref()
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             triggered_this_incarnation: self.incarnation_trigger_uses(),
             ability_resolutions: s
                 .ability_resolutions
@@ -15709,6 +15730,9 @@ impl Game {
             + s.crew.as_ref().map_or(0, |c| c.bytes())
             + s.warp.as_ref().map_or(0, |w| w.bytes())
             + s.triggered_this_turn.len() * std::mem::size_of::<TriggerUse>()
+            + s.counted_resolutions.as_ref().map_or(0, |rows| {
+                rows.len() * std::mem::size_of::<AbilityResolutionCount>()
+            })
             + turn_facts::creature_type_cast_bytes(&s.creature_type_casts)
             + s.replacements.as_ref().map_or(0, |f| f.bytes())
             + s.roles.as_ref().map_or(0, |r| r.bytes())

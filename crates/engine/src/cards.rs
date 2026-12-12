@@ -6414,6 +6414,8 @@ pub enum Instruction {
         power: i32,
         toughness: i32,
     },
+    /// Count this exact activated ability's resolutions this turn, then give its bearer +X/+0.
+    GrowAttachedByAbilityResolutions,
     GrowScaled {
         subject: Subject,
         amount: AmountValue,

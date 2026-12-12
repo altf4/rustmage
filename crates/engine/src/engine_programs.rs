@@ -9745,6 +9745,9 @@ impl Game {
                         self.move_object(target, Zone::Exile);
                     }
                 }
+                Instruction::GrowAttachedByAbilityResolutions => {
+                    self.grow_attached_by_ability_resolutions(&item)
+                }
                 Instruction::UnattachSource => {
                     if let Some(source) = item.source
                         && self.unattach(source.object)

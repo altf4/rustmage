@@ -37,6 +37,48 @@ impl Game {
             .filter(|&id| self.is_creature(id))
     }
 
+    pub(super) fn grow_attached_by_ability_resolutions(&mut self, item: &SpellView) {
+        let (Some(source), StackKind::ActivatedAbility { ability }) = (item.source, item.kind)
+        else {
+            return;
+        };
+        let origin = item
+            .self_granted_activation
+            .as_deref()
+            .map(|grant| grant.grant_timestamp)
+            .or(item.source_ability_origin);
+        let rows = self.state.counted_resolutions.get_or_insert_default();
+        let count = if let Some(row) = rows.iter_mut().find(|row| {
+            row.source == source.object
+                && row.definition == source.card
+                && row.ability == ability
+                && row.origin == origin
+                && row.borrowed_slot == item.borrowed_slot
+        }) {
+            row.count = row
+                .count
+                .checked_add(1)
+                .capacity("ability resolution count exhausted");
+            row.count
+        } else {
+            rows.push(AbilityResolutionCount {
+                source: source.object,
+                definition: source.card,
+                ability,
+                origin,
+                borrowed_slot: item.borrowed_slot,
+                count: 1,
+            });
+            1
+        };
+        if let Some(id) = self.attached_subject(item) {
+            self.state.objects[id as usize].growth += Stats {
+                power: i128::from(count),
+                toughness: 0,
+            };
+        }
+    }
+
     pub(super) fn keywords(&self, id: CardId) -> Keywords {
         self.characteristic_query().keywords(id)
     }
