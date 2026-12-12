@@ -171,7 +171,7 @@ fn loyal_gryff_can_rescue_another_creature_at_instant_speed() {
         reject(&mut g, Action::ChooseEffectObject { object });
     }
     let mut skip = g.clone();
-    act(&mut skip, Action::FinishEffectChoice);
+    act(&mut skip, Action::DeclineEffectPayment);
     settle(&mut skip);
     assert_eq!(skip.object_view(friend).zone, Zone::Battlefield);
     let object = g.object_ref(friend);
@@ -216,9 +216,9 @@ fn grafted_identity_changes_control_and_locked_in_the_cemetery_checks_threshold(
     settle(&mut g);
     assert!(g.object_view(target).tapped);
     g.state.active = p.other();
-    g.begin_step(Step::Untap);
+    g.untap_active_player();
     assert!(g.object_view(target).tapped);
     g.move_object(a, Zone::Graveyard);
-    g.begin_step(Step::Untap);
+    g.untap_active_player();
     assert!(!g.object_view(target).tapped);
 }

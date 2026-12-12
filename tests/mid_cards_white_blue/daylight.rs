@@ -4,6 +4,9 @@ fn change(g: &mut Game, to: DayNight) {
     g.prepare_triggers();
 }
 fn bottom(g: &mut Game) {
+    if g.legal_actions().contains(&Action::FinishLibrarySelection) {
+        act(g, Action::FinishLibrarySelection);
+    }
     while g
         .legal_actions()
         .iter()
@@ -30,6 +33,9 @@ fn sanctifier_and_dawnguard_look_only_on_real_day_changes() {
         if name == "Celestus Sanctifier" {
             reject(&mut g, Action::SelectLibrary { card: large });
             act(&mut g, Action::SelectLibrary { card: land });
+            if g.legal_actions().contains(&Action::FinishLibrarySelection) {
+                act(&mut g, Action::FinishLibrarySelection);
+            }
             settle(&mut g);
             assert_eq!(g.object_view(land).zone, Zone::Graveyard);
             assert_eq!(g.state.players[0].library.last(), Some(&top));

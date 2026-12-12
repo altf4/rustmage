@@ -137,6 +137,9 @@ fn memory_deluge_sees_only_paid_mana_and_organ_hoarder_bins_the_remainder() {
         for &card in picks {
             act(&mut g, Action::SelectLibrary { card });
         }
+        if g.legal_actions().contains(&Action::FinishLibrarySelection) {
+            act(&mut g, Action::FinishLibrarySelection);
+        }
         settle(&mut g);
         for &card in picks {
             assert_eq!(g.object_view(card).zone, Zone::Hand);
@@ -161,6 +164,13 @@ fn memory_deluge_sees_only_paid_mana_and_organ_hoarder_bins_the_remainder() {
                 .position(|a| *a == Action::SelectLibrary { card })
                 .unwrap();
             g.apply_index(p, g.revision(), i).unwrap();
+        }
+        if let Some(index) = g
+            .legal_actions()
+            .iter()
+            .position(|a| matches!(a, Action::FinishLibrarySelection))
+        {
+            g.apply_index(p, g.revision(), index).unwrap();
         }
         settle(&mut g);
         assert_eq!(g.snapshot(), final_state);
