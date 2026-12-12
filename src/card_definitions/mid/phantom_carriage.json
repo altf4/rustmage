@@ -4,7 +4,7 @@
   "oracle_id": "d95e7282-b298-4410-baac-01766d6852e3",
   "facts_sha256": "83167d0cd8c7ea5414f63a7563c447c060f35117eb75fa2a9b20c75b25f48a69",
   "physical_metadata_sha256": "eec0036e451ce9abaefc94cacb07c6f4e356faad142b547bcd8d9c4fa0777519",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhantomCarriage.java",
   "java_sha256": "037c8d94d5aa5e97ef868c5c0a995ad5e1e6642540abcbca42ac25177d975651",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::library::phantom_carriage_searches_for_flashback_or_disturb",
   "scryfall_reference": {
     "scryfall_id": "1990ed41-3739-40f6-8797-359f88af05f9",
     "set": "mid",

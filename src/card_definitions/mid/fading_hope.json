@@ -4,7 +4,7 @@
   "oracle_id": "64883ef2-c536-42e2-b52f-cfd1984fcdfd",
   "facts_sha256": "1f4eac9f5f10d5f342630d2268f29852d69b8a5684b7c0ca3cadaf8a06b7c987",
   "physical_metadata_sha256": "9bf41f6c843d85c43f99f2b57d909ebc429fe0fa30a2fb1bd55cb3865925ff24",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FadingHope.java",
   "java_sha256": "75cff8c3b82695c2e071182581e4e521d897a4a8e069e0aad7d5cf3116e04208",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::library::fading_hope_scries_only_after_bouncing_small_creatures",
   "scryfall_reference": {
     "scryfall_id": "c2fb1fff-12be-4bd5-8dba-c36e84d49651",
     "set": "mid",

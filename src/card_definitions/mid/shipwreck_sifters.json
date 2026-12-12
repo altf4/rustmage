@@ -4,7 +4,7 @@
   "oracle_id": "d70ee6f1-541b-43b4-897c-68a231beb894",
   "facts_sha256": "98040ff878fb1503c6f097905fa09528c5fac6de2059ea7a6cb9e3c4dacb81fc",
   "physical_metadata_sha256": "32480578bb6bc570f539f12856300fafd2e09de4681ac5b080b8acba4a74435c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShipwreckSifters.java",
   "java_sha256": "366ba5b8679f3fd671199d6dacbc2396177a30bf63f5cac8921f349b1139f992",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::library::shipwreck_sifters_rewards_both_disturb_and_kindred_spirit_discards",
   "scryfall_reference": {
     "scryfall_id": "8f295833-a83e-4b18-8007-c7f5d78e5624",
     "set": "mid",

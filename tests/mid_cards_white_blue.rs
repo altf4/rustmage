@@ -83,3 +83,6 @@ mod coven;
 
 #[path = "mid_cards_white_blue/daylight.rs"]
 mod daylight;
+
+#[path = "mid_cards_white_blue/library.rs"]
+mod library;

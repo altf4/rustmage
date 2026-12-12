@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "d4d456e8bd25d9260533a9b690d864af05f65609afa6160e126c62b498285f1f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DelverOfSecrets.java",
   "java_sha256": "bbc458f30793cc0f4b06e690284a2f2e3318a83ca1592d8b0bdaf1e8815fd0c0",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::library::delver_privately_looks_and_transforms_only_when_it_reveals_a_spell",
   "scryfall_reference": {
     "scryfall_id": "abff6c81-65a4-48fa-ba8f-580f87b0344a",
     "set": "mid",

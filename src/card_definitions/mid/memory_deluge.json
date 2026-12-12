@@ -4,7 +4,7 @@
   "oracle_id": "e6fd55f2-7e26-469c-a44a-ea2eb90e19a9",
   "facts_sha256": "9fd8f6372d47364028fbdfa24f861e0afb13b586677d4160c77813df80555da3",
   "physical_metadata_sha256": "c3cb72fa8257e8023c5e496fa2223612e50681ae3e77cc1d2d5cc8425e3965b3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MemoryDeluge.java",
   "java_sha256": "02ff5ffc86f22c892ead270374cd432b2ef2ba1d5f62b1234e1ad27fbcae6773",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::library::memory_deluge_sees_only_paid_mana_and_organ_hoarder_bins_the_remainder",
   "scryfall_reference": {
     "scryfall_id": "dc00fd1b-3dd9-492a-9ed4-0b6743074730",
     "set": "mid",
