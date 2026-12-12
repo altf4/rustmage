@@ -9993,6 +9993,11 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::AdjustEachTargetCounterKind => {
+                    if self.begin_target_counter_adjustments(&item) {
+                        return;
+                    }
+                }
                 Instruction::ChooseTargetExistingCounterKindToPut => {
                     if let Some(target) = item.targets.iter().find_map(|&bound| {
                         let object = bound.object?;

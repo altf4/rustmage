@@ -967,6 +967,7 @@ define_actions! {
     ChooseSourceCounterKind { counter: CounterKind },
     ChooseTargetCounterKindToPut { counter: CounterKind },
     ChooseTargetExistingCounterKindToPut { counter: CounterKind },
+    AdjustTargetCounter { target: ObjectRef, counter: CounterKind, add: bool },
     ChooseResolutionColor { color: crate::cards::ChoiceColor },
     ChooseBasicLandType { land_type: crate::cards::BasicLandType },
     ChoosePermanentType { permanent_type: PermanentType },
@@ -3620,6 +3621,11 @@ enum Pending {
         target: ObjectRef,
         choice: &'static crate::cards::CounterPlacementChoice,
     },
+    AdjustTargetCounters {
+        player: Player,
+        target: ObjectRef,
+        choices: Box<live_counters::CounterAdjustments>,
+    },
     TargetExistingCounterKindToPut {
         player: Player,
         target: ObjectRef,
@@ -3657,6 +3663,9 @@ impl Pending {
     fn owned_bytes(&self) -> usize {
         match self {
             Self::UntapStepChoice(choice) => choice.owned_bytes(),
+            Self::AdjustTargetCounters { .. } => {
+                std::mem::size_of::<live_counters::CounterAdjustments>()
+            }
             Self::OpeningHand { eligible, .. } => {
                 std::mem::size_of::<[Vec<ObjectRef>; 2]>()
                     + eligible
@@ -5567,6 +5576,7 @@ impl Game {
             | Pending::SourceCounterKind { player, .. }
             | Pending::TargetCounterKindToPut { player, .. }
             | Pending::TargetExistingCounterKindToPut { player, .. }
+            | Pending::AdjustTargetCounters { player, .. }
             | Pending::ResolutionColor { player }
             | Pending::ResolutionBasicLandType { player }
             | Pending::ResolutionPermanentType { player }
@@ -6496,6 +6506,30 @@ impl Game {
                         if emit(Action::ChooseTargetCounterKindToPut { counter }) {
                             return true;
                         }
+                    }
+                }
+            }
+            Pending::AdjustTargetCounters {
+                target,
+                ref choices,
+                ..
+            } => {
+                if let Some(counter) = choices.next() {
+                    if emit(Action::AdjustTargetCounter {
+                        target,
+                        counter,
+                        add: false,
+                    }) {
+                        return true;
+                    }
+                    if !replacements::counters_prohibited(self, target)
+                        && emit(Action::AdjustTargetCounter {
+                            target,
+                            counter,
+                            add: true,
+                        })
+                    {
+                        return true;
                     }
                 }
             }
@@ -10721,6 +10755,13 @@ impl Game {
                 self.effect_counters(vec![(target, counters)], replacements::ResumeMode::Program);
                 self.run_program();
             }
+            Action::AdjustTargetCounter {
+                target,
+                counter,
+                add,
+            } => {
+                self.choose_target_counter_adjustment(target, counter, add);
+            }
             Action::ChooseTargetExistingCounterKindToPut { counter } => {
                 let Pending::TargetExistingCounterKindToPut { target, .. } = self.state.pending
                 else {
@@ -14689,6 +14730,7 @@ impl Game {
                 Pending::TokenChoice { .. } => "token_choice",
                 Pending::KeywordChoice { .. } => "keyword_choice",
                 Pending::SourceCounterKind { .. } => "source_counter_kind",
+                Pending::AdjustTargetCounters { .. } => "adjust_target_counters",
                 Pending::TargetCounterKindToPut { .. } => "target_counter_kind_to_put",
                 Pending::TargetExistingCounterKindToPut { .. } => {
                     "target_existing_counter_kind_to_put"

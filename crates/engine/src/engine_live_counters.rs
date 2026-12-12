@@ -240,3 +240,85 @@ impl Game {
         self.set_counters(id, counters);
     }
 }
+
+// All choices belong to one resolving effect. No counter changes until the
+// controller has chosen an operation for every kind present at resolution.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct CounterAdjustments {
+    kinds: u128,
+    remaining: u128,
+    additions: u128,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl CounterAdjustments {
+    pub(super) fn next(&self) -> Option<CounterKind> {
+        CounterKind::ALL
+            .into_iter()
+            .find(|kind| self.remaining & kind.history_bit() != 0)
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn begin_target_counter_adjustments(&mut self, item: &SpellView) -> bool {
+        let Some(target) = item.targets.iter().find_map(|bound| {
+            bound.object.filter(|object| {
+                self.same_target_object(*bound) && self.on_battlefield(object.card)
+            })
+        }) else {
+            return false;
+        };
+        let amounts = self.counter_amounts(target.card);
+        let kinds = CounterKind::ALL
+            .into_iter()
+            .filter(|kind| amounts.get(*kind) > 0)
+            .fold(0, |mask, kind| mask | kind.history_bit());
+        if kinds == 0 {
+            return false;
+        }
+        self.state.pending = Pending::AdjustTargetCounters {
+            player: item.controller,
+            target,
+            choices: Box::new(CounterAdjustments {
+                kinds,
+                remaining: kinds,
+                additions: 0,
+            }),
+        };
+        true
+    }
+
+    pub(super) fn choose_target_counter_adjustment(
+        &mut self,
+        target: ObjectRef,
+        kind: CounterKind,
+        add: bool,
+    ) {
+        let Pending::AdjustTargetCounters { choices, .. } = &mut self.state.pending else {
+            unreachable!()
+        };
+        choices.remaining &= !kind.history_bit();
+        if add {
+            choices.additions |= kind.history_bit();
+        }
+        if choices.remaining != 0 {
+            return;
+        }
+        let mut remove = Counters::default();
+        let mut place = Counters::default();
+        for kind in CounterKind::ALL {
+            if choices.kinds & kind.history_bit() != 0 {
+                if choices.additions & kind.history_bit() != 0 {
+                    place.set(kind, 1);
+                } else {
+                    remove.set(kind, 1);
+                }
+            }
+        }
+        self.pay_counters(target.card, &remove);
+        self.effect_counters(vec![(target, place)], replacements::ResumeMode::Program);
+        self.run_program();
+    }
+}

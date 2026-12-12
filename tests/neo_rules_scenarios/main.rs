@@ -2,12 +2,14 @@
 mod support;
 
 mod attached_protection;
+mod counter_adjustments;
 mod crew;
 mod damage_from_grantor;
 mod hand_graveyard_casts;
 mod library_and_vehicle;
 mod limited_plays;
 mod linked_equipment;
+mod loyalty_timing;
 mod march;
 mod modified;
 mod modified_counts;

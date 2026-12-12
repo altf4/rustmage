@@ -42,7 +42,7 @@ fn dead_bearers_donate_keywords_and_qualified_protection_only_while_linked() {
     let equipment = spawn(&mut game, owner, artifact, Zone::Battlefield);
     let source = game.object_ref(equipment);
     let roadrunner = put(&mut game, owner, "Resilient Roadrunner", Zone::Battlefield);
-    let flyer = put(&mut game, owner, "Wind Drake", Zone::Battlefield);
+    let flyer = put(&mut game, owner, "Spectral Sailor", Zone::Battlefield);
     let bearer = put(&mut game, owner, "Bear Cub", Zone::Battlefield);
     for donor in [roadrunner, flyer] {
         assert!(game.attach_equipment(source, game.object_ref(donor)));
