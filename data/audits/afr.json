@@ -2948,8 +2948,8 @@
       "collector": 1,
       "oracle_id": "263fd9ed-d3dc-4a96-b731-dd8f4bb0f95a",
       "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
-      "source": "Mage/src/main/java/mage/game/permanent/token/AngelToken.java",
-      "source_sha256": "4f78aa841c29516043b96c2deed0d2424ca84a7d8833b9bd0d6db2325ffdca72",
+      "source": "Mage/src/main/java/mage/game/permanent/token/Angel33Token.java",
+      "source_sha256": "136794e8e60bc9a98a5cbe54e65f2b8a000d3edcbd3704b10992b5c99ec04fd8",
       "dependencies": {
         "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
       },
