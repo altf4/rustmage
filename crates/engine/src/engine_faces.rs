@@ -304,7 +304,9 @@ impl Game {
         }
         let front = card.card.front_face();
         let face = if transformed {
-            if !front.transforming_double_face() { return None; }
+            if !front.transforming_double_face() {
+                return None;
+            }
             front.back_face()?
         } else {
             front

@@ -412,31 +412,33 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                             );
                         }
                     };
-                if world.ability_origin(id) != ability_origin {
-                    return false;
-                }
-                let query = characteristic_query::CharacteristicQuery::in_world(world);
-                world
-                    .recipe(id)
-                    .definition
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
-                    .any(|fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::PlayCollectedExileOnceEachTurn
-                        ) && query.continuous_fragment_available(id, |found| {
-                            std::ptr::eq(fragment, found)
+                    if world.ability_origin(id) != ability_origin {
+                        return false;
+                    }
+                    let query = characteristic_query::CharacteristicQuery::in_world(world);
+                    world
+                        .recipe(id)
+                        .definition
+                        .static_ability_groups()
+                        .iter()
+                        .flat_map(|group| group.fragments)
+                        .any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::PlayCollectedExileOnceEachTurn
+                            ) && query.continuous_fragment_available(id, |found| {
+                                std::ptr::eq(fragment, found)
+                            })
                         })
-                    })
-            }) || has_fragment(world, player, |fragment| {
-                let StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) = *fragment else {
-                    return false;
-                };
-                subtypes::spell_subtypes(world, player, source.card, source.subtypes)
-                    .has(source.card, subtype)
-            })
+                })
+                || has_fragment(world, player, |fragment| {
+                    let StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) = *fragment
+                    else {
+                        return false;
+                    };
+                    subtypes::spell_subtypes(world, player, source.card, source.subtypes)
+                        .has(source.card, subtype)
+                })
         }
         mana_lots::Purpose::Activation(source) => source.activation_object.is_some_and(|object| {
             activation_spends_any_color(world, player, object, source.activation_slot)

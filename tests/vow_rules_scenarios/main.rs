@@ -1,5 +1,6 @@
 mod artifact_conditions;
 mod br_attack_pairs;
+mod br_blood_creation;
 mod br_cleave;
 mod br_counter_prevention;
 mod br_creature_stats;

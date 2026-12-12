@@ -1598,7 +1598,8 @@ pub(super) trait CharacteristicWorld {
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
                         .continuous_group_available(self.reference(target), index, group)
-            }) || {
+            })
+            || {
                 // Avoid building the full layer-six query when no exact linked
                 // or attached provider could have granted a protection instance.
                 let attached = self.static_sources().iter().copied().any(|id| {
@@ -1620,8 +1621,10 @@ pub(super) trait CharacteristicWorld {
                                 })
                     })
                 });
-                (attached || linked) && query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
-                    .granted_subtype_protection(target, source_has_subtype)
+                (attached || linked)
+                    && query
+                        .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                        .granted_subtype_protection(target, source_has_subtype)
             }
     }
     fn fragment_available(

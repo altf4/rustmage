@@ -533,19 +533,37 @@ impl Game {
         before: impl IntoIterator<Item = &'a ObjectView>,
     ) {
         let copies_attachment = |packet: &SpellView| {
-            let StackKind::TriggeredAbility { ability } = packet.kind else { return false; };
-            packet.trigger_definition().triggers().get(usize::from(ability)).is_some_and(|trigger| {
-                trigger.program.iter().any(|op| matches!(op,
-                    Instruction::CreateCopyToken { subject: Subject::Attached, .. }
-                    | Instruction::CreateCopyTokenWithExceptions { subject: Subject::Attached, .. }))
-            })
+            let StackKind::TriggeredAbility { ability } = packet.kind else {
+                return false;
+            };
+            packet
+                .trigger_definition()
+                .triggers()
+                .get(usize::from(ability))
+                .is_some_and(|trigger| {
+                    trigger.program.iter().any(|op| {
+                        matches!(
+                            op,
+                            Instruction::CreateCopyToken {
+                                subject: Subject::Attached,
+                                ..
+                            } | Instruction::CreateCopyTokenWithExceptions {
+                                subject: Subject::Attached,
+                                ..
+                            }
+                        )
+                    })
+                })
         };
         let ordinary = self.event_fact_packets().any(|p| {
-            p.with_captured_copies()
-                .any(|packet| packet.event_object.is_some() || packet.entering_explorer.is_some() || copies_attachment(packet))
-                || p.source_quantity_lki
-                    .as_ref()
-                    .is_some_and(|q| q.creature_comparison.is_some())
+            p.with_captured_copies().any(|packet| {
+                packet.event_object.is_some()
+                    || packet.entering_explorer.is_some()
+                    || copies_attachment(packet)
+            }) || p
+                .source_quantity_lki
+                .as_ref()
+                .is_some_and(|q| q.creature_comparison.is_some())
         });
         let cold = self.state.stack_copy_data.is_some()
             || self.state.replacements.is_some()
@@ -561,24 +579,33 @@ impl Game {
         let before = before.into_iter().collect::<Vec<_>>();
         // A departing Aura uses its last attachment. Bind the exact recipient
         // while the entire pre-move batch is intact, including simultaneous departures.
-        let departing_attachments: Vec<_> = self.event_fact_packets()
+        let departing_attachments: Vec<_> = self
+            .event_fact_packets()
             .flat_map(SpellView::with_captured_copies)
             .filter(|packet| copies_attachment(packet))
             .filter_map(|packet| {
                 let source = packet.source?.object;
-                let aura = before.iter().find(|view| view.reference == source && view.zone == Zone::Battlefield)?;
+                let aura = before
+                    .iter()
+                    .find(|view| view.reference == source && view.zone == Zone::Battlefield)?;
                 let target = aura.attached_to?;
                 (self.on_battlefield(target.card) && self.object_ref(target.card) == target)
                     .then(|| (packet.id, target, self.copiable_recipe(target)))
-            }).collect();
+            })
+            .collect();
         if !departing_attachments.is_empty() {
             for item in self.event_fact_packets_mut() {
                 item.visit_with_captured_copies_mut(|packet| {
-                    if let Some(&(_, object, recipe)) = departing_attachments.iter().find(|row| row.0 == packet.id) {
+                    if let Some(&(_, object, recipe)) =
+                        departing_attachments.iter().find(|row| row.0 == packet.id)
+                    {
                         packet.source_attachment = Some(object);
                         packet.set_event_object(EventObjectView {
-                            object, facts: EventObjectFacts::Copiable(recipe), semantic_objects: None,
-                            conniver_creature: None, subtype_lki: None,
+                            object,
+                            facts: EventObjectFacts::Copiable(recipe),
+                            semantic_objects: None,
+                            conniver_creature: None,
+                            subtype_lki: None,
                         });
                     }
                 });

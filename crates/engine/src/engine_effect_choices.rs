@@ -348,8 +348,10 @@ impl Game {
                 && !selected.contains(&object);
         }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
-            return self.on_battlefield(object.card) && o.controller == player
-                && self.object_ref(object.card) == object && self.current_kinds(object.card) & 2 == 0
+            return self.on_battlefield(object.card)
+                && o.controller == player
+                && self.object_ref(object.card) == object
+                && self.current_kinds(object.card) & 2 == 0
                 && choice.selected[player.index()].is_empty();
         }
         if choice.kind == EffectChoiceKind::DestroyNonbasicLandsForEachPlayer {
@@ -3032,12 +3034,20 @@ impl Game {
             .unwrap();
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
             let query = self.characteristic_query();
-            let cards: Vec<_> = self.state.objects.iter().enumerate().filter_map(|(index, object)| {
-                let id = index as CardId;
-                (self.on_battlefield(id) && query.kinds(id) & 2 == 0
-                    && !choice.selected[object.controller.index()].contains(&self.object_ref(id)))
+            let cards: Vec<_> = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(index, object)| {
+                    let id = index as CardId;
+                    (self.on_battlefield(id)
+                        && query.kinds(id) & 2 == 0
+                        && !choice.selected[object.controller.index()]
+                            .contains(&self.object_ref(id)))
                     .then_some(id)
-            }).collect();
+                })
+                .collect();
             let events = self.move_objects_raw(&cards, Zone::Hand);
             self.finish_zone_events(&events, &[]);
             return false;
@@ -3167,7 +3177,8 @@ impl Game {
             let origin = match choice.kind {
                 EffectChoiceKind::ExileControlledLinked => Zone::Battlefield,
                 EffectChoiceKind::ExileGraveyardLinked => Zone::Graveyard,
-                EffectChoiceKind::ExileFromHandLinked | EffectChoiceKind::ExileFromHandLinkedFaceDownLook => Zone::Hand,
+                EffectChoiceKind::ExileFromHandLinked
+                | EffectChoiceKind::ExileFromHandLinkedFaceDownLook => Zone::Hand,
                 _ => unreachable!(),
             };
             let ids = choice

@@ -3913,7 +3913,9 @@ pub enum Instruction {
     /// Return linked graveyard or exile objects transformed under their owners’ control.
     ReturnDelayedObjectsTransformed,
     /// Link the exact public-zone results of the movement that triggered this source ability.
-    ScheduleNextEndStepWithDepartedSource { ability: u16 },
+    ScheduleNextEndStepWithDepartedSource {
+        ability: u16,
+    },
     RemoveDelayedObjectCounters {
         kind: CounterKind,
         amount: u32,

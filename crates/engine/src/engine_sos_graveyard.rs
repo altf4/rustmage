@@ -272,7 +272,8 @@ impl Game {
                 let matching = self
                     .graveyard_arrivals(events, source.controller, kinds, from)
                     .collect::<Vec<_>>();
-                let per_card = ability.condition.event() == TriggerCondition::CreatureCardEntersYourGraveyard;
+                let per_card =
+                    ability.condition.event() == TriggerCondition::CreatureCardEntersYourGraveyard;
                 let width = if per_card { 1 } else { matching.len().max(1) };
                 for group in matching.chunks(width) {
                     if !self.queue_trigger_from(&source, index, grant.map(Box::new)) {
@@ -281,9 +282,7 @@ impl Game {
                     if source.additional_creature_death_triggers != 0
                         && events.iter().any(|event| {
                             event.is_creature_death()
-                                && event
-                                    .objects_after()
-                                    .any(|object| group.contains(&object))
+                                && event.objects_after().any(|object| group.contains(&object))
                         })
                     {
                         self.add_event_trigger_multiplicity(

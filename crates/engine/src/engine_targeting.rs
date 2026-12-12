@@ -1756,9 +1756,13 @@ impl Game {
             if spec.min == 0 {
                 return true;
             }
-            if matches!(spec.rule, TargetRule::Grouped {
-                constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups, ..
-            }) {
+            if matches!(
+                spec.rule,
+                TargetRule::Grouped {
+                    constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups,
+                    ..
+                }
+            ) {
                 return false;
             }
             let mut count = [0usize; 2];

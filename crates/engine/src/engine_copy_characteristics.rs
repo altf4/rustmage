@@ -50,7 +50,11 @@ impl Game {
                 }
                 let event = item.event_object.as_deref()?;
                 match event.facts {
-                    EventObjectFacts::Copiable(recipe) if Some(event.object) == item.source_attachment => Some(recipe),
+                    EventObjectFacts::Copiable(recipe)
+                        if Some(event.object) == item.source_attachment =>
+                    {
+                        Some(recipe)
+                    }
                     _ => None,
                 }
             }

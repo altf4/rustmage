@@ -456,7 +456,10 @@ pub enum StaticAbilityFragment {
         required_subtype: Option<&'static str>,
     },
     /// A controlled creature with the indicated counter gains an additional subtype.
-    ControlledCreatureWithCounterSubtype { counter: CounterKind, subtype: &'static str },
+    ControlledCreatureWithCounterSubtype {
+        counter: CounterKind,
+        subtype: &'static str,
+    },
     /// Add the source's chosen type to controlled creatures and creature spells, and owned creature cards.
     ChosenCreatureSubtypeAcrossZones,
     /// Add this subtype to controlled creatures owned by another player.

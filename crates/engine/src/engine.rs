@@ -3651,8 +3651,16 @@ enum Pending {
     ResolutionPermanentType {
         player: Player,
     },
-    SacrificeNumber { player: Player, minimum: u16, maximum: u16 },
-    RevealedLinkedPlay { player: Player, source: ObjectRef, object: ObjectRef },
+    SacrificeNumber {
+        player: Player,
+        minimum: u16,
+        maximum: u16,
+    },
+    RevealedLinkedPlay {
+        player: Player,
+        source: ObjectRef,
+        object: ObjectRef,
+    },
     PowerThreshold {
         player: Player,
         minimum: u16,
@@ -6558,12 +6566,18 @@ impl Game {
                     return true;
                 }
             }
-            Pending::RevealedLinkedPlay { player, source, object } => {
+            Pending::RevealedLinkedPlay {
+                player,
+                source,
+                object,
+            } => {
                 if self.visit_revealed_linked_play(player, source, object, &mut emit) {
                     return true;
                 }
             }
-            Pending::SacrificeNumber { minimum, maximum, .. } => {
+            Pending::SacrificeNumber {
+                minimum, maximum, ..
+            } => {
                 if (minimum..=maximum).any(|value| emit(Action::ChooseSacrificeNumber { value })) {
                     return true;
                 }
@@ -9022,7 +9036,10 @@ impl Game {
                 self.choose_draw_exile_replacement(miracle::DrawExileOffer::Next(source));
             }
             Action::ChoosePersistentDrawExile { source, amount } => {
-                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Each { source, amount });
+                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Each {
+                    source,
+                    amount,
+                });
             }
             Action::ChooseSkipEmptyDrawReplacement { .. } => {
                 self.choose_skip_empty_draw_replacement();
@@ -9413,9 +9430,15 @@ impl Game {
             } => {
                 let explicit_exile_permission = matches!(
                     action,
-                    Action::PlayExileAllowanceLand { .. } | Action::PlayCollectedExileLand { .. } | Action::PlayLinkedFreeLand { .. }
+                    Action::PlayExileAllowanceLand { .. }
+                        | Action::PlayCollectedExileLand { .. }
+                        | Action::PlayLinkedFreeLand { .. }
                 );
-                let land_face = if let Action::PlayLinkedFreeLand { face, .. } = action { Some(face) } else { None };
+                let land_face = if let Action::PlayLinkedFreeLand { face, .. } = action {
+                    Some(face)
+                } else {
+                    None
+                };
                 let (card, tapped) = match action {
                     Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
                         (card, false)
@@ -9492,7 +9515,9 @@ impl Game {
                 movement.public_origin = movement.before.zone == Zone::Library;
                 movement.played_land = true;
                 if land_face == Some(CastFace::Back) {
-                    movement.project_printed_face(self.state.objects[card as usize].card.back_face().unwrap());
+                    movement.project_printed_face(
+                        self.state.objects[card as usize].card.back_face().unwrap(),
+                    );
                 }
                 self.stage_entries(vec![movement], None);
                 if self.state.land_played {
@@ -10912,8 +10937,14 @@ impl Game {
                 let item = self.state.resolving.as_ref().unwrap().item.clone();
                 let mut filter = evidence::cost(0).filter;
                 filter.kinds = 1;
-                if !self.start_effect_choice(&item, EffectChoiceKind::Sacrifice, PlayerSet::Each,
-                    filter, value, None) {
+                if !self.start_effect_choice(
+                    &item,
+                    EffectChoiceKind::Sacrifice,
+                    PlayerSet::Each,
+                    filter,
+                    value,
+                    None,
+                ) {
                     self.run_program();
                 }
             }

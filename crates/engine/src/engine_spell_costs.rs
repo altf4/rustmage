@@ -39,8 +39,8 @@ impl Game {
     /// Compute the wide pre-reduction generic increase from active sources.
     pub(super) fn spell_generic_tax(&self, actor: Player, card: CardId, definition: Card) -> u64 {
         use crate::cards::StaticAbilityFragment::{
-            ChosenCardTypeSpellTax, OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax,
-            NoncreatureSpellTax, OpponentNoncreatureSpellTax,
+            ChosenCardTypeSpellTax, NoncreatureSpellTax, OpponentGraveyardOrExileSpellTax,
+            OpponentNamedSpellTax, OpponentNoncreatureSpellTax,
         };
 
         let object = self.object_ref(card);

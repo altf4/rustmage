@@ -5250,7 +5250,8 @@ impl Game {
             ],
             PlayerSet::EnchantedPlayer => [
                 item.source.and_then(|source| {
-                    if self.object_ref(source.id) == source.object && self.on_battlefield(source.id) {
+                    if self.object_ref(source.id) == source.object && self.on_battlefield(source.id)
+                    {
                         self.state.objects[source.id as usize].attached_to_player
                     } else {
                         item.source_attached_player
@@ -8186,11 +8187,26 @@ impl Game {
                     self.schedule_delayed_step(&item, step, relation, ability, None, expires_turn);
                 }
                 Instruction::ScheduleNextEndStepWithDepartedSource { ability } => {
-                    let objects = item.source_move.as_deref().filter(|movement| {
-                        movement.origin == Zone::Battlefield && matches!(movement.destination, Zone::Graveyard | Zone::Exile)
-                            && item.source.is_some_and(|source| source.object == movement.before)
-                    }).into_iter().flat_map(TriggerSourceMoveView::objects_after);
-                    self.schedule_delayed_step(&item, TriggerStep::End, CastRelation::Any, ability, objects, None);
+                    let objects = item
+                        .source_move
+                        .as_deref()
+                        .filter(|movement| {
+                            movement.origin == Zone::Battlefield
+                                && matches!(movement.destination, Zone::Graveyard | Zone::Exile)
+                                && item
+                                    .source
+                                    .is_some_and(|source| source.object == movement.before)
+                        })
+                        .into_iter()
+                        .flat_map(TriggerSourceMoveView::objects_after);
+                    self.schedule_delayed_step(
+                        &item,
+                        TriggerStep::End,
+                        CastRelation::Any,
+                        ability,
+                        objects,
+                        None,
+                    );
                 }
                 Instruction::ReturnDelayedObjectsTransformed => {
                     self.return_delayed_objects_transformed(&item);
@@ -13309,7 +13325,10 @@ impl Game {
                         .flat_map(|player| exile::top_library_cards(self, player, count))
                         .collect::<Vec<_>>();
                     let events = self.move_objects_raw(&ids, Zone::Exile);
-                    if matches!(instruction, Instruction::ExileTopLibraryRememberLinked { .. }) {
+                    if matches!(
+                        instruction,
+                        Instruction::ExileTopLibraryRememberLinked { .. }
+                    ) {
                         self.remember_linked_exile_events(&item, &events);
                     }
                     if !matches!(instruction, Instruction::ExileTopLibrary { .. }) {

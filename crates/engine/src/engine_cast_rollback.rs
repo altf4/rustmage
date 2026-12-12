@@ -272,7 +272,7 @@ impl Game {
                         | Action::ChooseResolvedTokenReplacement { .. }
                         | Action::ChooseDrawReplacement { .. }
                         | Action::ChooseDrawExileReplacement { .. }
-            | Action::ChoosePersistentDrawExile { .. }
+                        | Action::ChoosePersistentDrawExile { .. }
                         | Action::ChooseSkipEmptyDrawReplacement { .. }
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
