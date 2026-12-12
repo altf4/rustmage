@@ -41,7 +41,9 @@ impl Game {
             a.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     a.condition.event(),
-                    TriggerCondition::AtStep { .. } | TriggerCondition::DayNightChanged
+                    TriggerCondition::AtStep { .. }
+                        | TriggerCondition::DayNightChanged
+                        | TriggerCondition::DungeonCompleted
                 )
         }) {
             self.state.step_sources.push(id);
@@ -420,6 +422,7 @@ impl Game {
                     ability.condition.event(),
                     TriggerCondition::AtStep { .. }
                         | TriggerCondition::DayNightChanged
+                        | TriggerCondition::DungeonCompleted
                         | TriggerCondition::Chapter { .. }
                         | TriggerCondition::OwnUntapStepUntaps
                 )
@@ -603,6 +606,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                             | crate::cards::StaticAbilityFragment::PlayerHexproofIfSourceCounter { .. }
                             | crate::cards::StaticAbilityFragment::PlayerHexproof
+                            | crate::cards::StaticAbilityFragment::OpponentsVentureOncePerTurn
+                            | crate::cards::StaticAbilityFragment::AdditionalOwnedDungeonRoomTrigger
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents
                             | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin

@@ -182,6 +182,7 @@ impl Game {
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::DayNightChanged
+                            | TriggerCondition::DungeonCompleted
                             | TriggerCondition::AtStep { .. }
                             | TriggerCondition::OwnUntapStepUntaps
                             | TriggerCondition::ControlledPermanentTransforms { .. }

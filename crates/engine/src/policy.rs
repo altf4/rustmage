@@ -532,7 +532,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     50
                 }
             }
-            Action::ChooseMode { .. } => 50,
+            Action::ChooseMode { .. }
+            | Action::ChooseDungeon { .. }
+            | Action::ChooseDungeonRoom { .. } => 50,
             Action::ChooseOutsideCard { .. }
             | Action::ChooseOutsideBasic { .. }
             | Action::ChooseOutsideRevealed { .. }

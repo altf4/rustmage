@@ -645,6 +645,8 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     PlayerHexproof,
+    OpponentsVentureOncePerTurn,
+    AdditionalOwnedDungeonRoomTrigger,
     PlayerProtectionFromOpponents,
     /// This permanent has protection from sources with the specified effective subtype.
     ProtectionFromSubtype(&'static str),

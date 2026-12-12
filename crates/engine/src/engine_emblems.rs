@@ -4,6 +4,12 @@ use super::*;
 impl Game {
     pub(super) fn create_emblem(&mut self, controller: Player, factory: Card) {
         assert!(factory.is_emblem());
+        let id = self.create_command_object(controller, factory);
+        // Emblems provide abilities without entering the battlefield.
+        self.register_battlefield_providers(id);
+    }
+
+    pub(super) fn create_command_object(&mut self, controller: Player, factory: Card) -> CardId {
         let id = CardId::try_from(self.state.objects.len()).capacity("object slots exhausted");
         self.state.objects.push(Object {
             copy_kind: CopyKind::None,
@@ -36,8 +42,6 @@ impl Game {
             attached_to: None,
             attached_to_player: None,
         });
-        // Emblems supply abilities from the command zone; they did not enter
-        // the battlefield and must not appear in its entry history.
-        self.register_battlefield_providers(id);
+        id
     }
 }

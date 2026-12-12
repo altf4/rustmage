@@ -43,6 +43,30 @@ impl CardRules {
         static_groups: &[],
     };
     pub const fn checked_effect(&self) -> Effect {
+        let rooms = self.extras.dungeon_rooms;
+        if !rooms.is_empty() {
+            assert!(
+                rooms.len() == self.triggers.len(),
+                "each room needs its own trigger"
+            );
+            let mut i = 0;
+            while i < rooms.len() {
+                assert!(
+                    !rooms[i].name.is_empty()
+                        && matches!(self.triggers[i].condition, TriggerCondition::DungeonRoom)
+                );
+                let mut edge = 0;
+                while edge < rooms[i].exits.len() {
+                    let next = rooms[i].exits[edge] as usize;
+                    assert!(
+                        next > i && next < rooms.len(),
+                        "dungeon arrows must lead to a later room"
+                    );
+                    edge += 1;
+                }
+                i += 1;
+            }
+        }
         if let Some(copy) = self.extras.entry_copy_options {
             assert!(
                 self.extras.entry_copy.is_some(),
@@ -477,6 +501,7 @@ pub struct CardExtras {
     pub bound_face: Option<DayNight>,
     /// If the game has no designation, it becomes day as this permanent enters.
     pub establishes_day_as_enters: bool,
+    pub dungeon_rooms: &'static [DungeonRoom],
     pub room: Option<&'static RoomSpec>,
     /// Static ability lines that apply only while this exact source is solved.
     pub solved_static_groups: &'static [u16],
@@ -690,6 +715,7 @@ impl CardExtras {
         as_transform: None,
         bound_face: None,
         establishes_day_as_enters: false,
+        dungeon_rooms: &[],
         room: None,
         solved_static_groups: &[],
         room_parent: None,

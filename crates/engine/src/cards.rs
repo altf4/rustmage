@@ -372,6 +372,15 @@ pub struct SpellMode {
     pub program: &'static [Instruction],
 }
 
+/// A command-zone dungeon room. Its printed triggered ability has the same
+/// ordinal in CardRules::triggers. Arrows refer to ordinals in this dungeon.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DungeonRoom {
+    pub name: &'static str,
+    pub exits: &'static [u16],
+}
+
 /// The four complete Gift payloads present in the pinned Standard catalogue.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -5015,6 +5024,8 @@ pub enum Instruction {
     TransformSource,
     /// Set the game designation immediately, including all corresponding face changes.
     BecomeDayNight(DayNight),
+    /// CR 701.49. The card library supplies the ordinary dungeons available outside the game.
+    VentureIntoDungeon(&'static [Card]),
     /// Become day at night, or become night otherwise.
     ToggleDayNight,
     /// Transform the legal permanent target, if possible.
@@ -8262,6 +8273,9 @@ pub enum SourceCharacteristicFilter {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
     IsDayNight(DayNight),
+    /// Number of times this player completed a dungeon, optionally of one identity.
+    DungeonsCompleted(Option<Card>),
+    DistinctDungeonsCompleted,
     PlacedPlusOneOnCreatureThisTurn,
     /// One if the exact attachment recipient is currently legendary; otherwise zero.
     AttachedPermanentIsLegendary,
@@ -10818,6 +10832,9 @@ pub enum TriggerCondition {
     SelfTransforms,
     /// An existing public day or night designation changed to the other one.
     DayNightChanged,
+    /// A dungeon room template. Only movement of its owner's marker queues it.
+    DungeonRoom,
+    DungeonCompleted,
     /// Each controlled permanent that transforms and has the specified resulting subtype, if any.
     ControlledPermanentTransforms {
         subtype: Option<&'static str>,
@@ -12288,6 +12305,9 @@ impl Card {
     }
     pub(crate) fn as_transform_effect(self) -> Option<AsTransformEffect> {
         authored::rules(self).and_then(|rules| rules.extras.as_transform)
+    }
+    pub fn dungeon_rooms(self) -> &'static [DungeonRoom] {
+        authored::rules(self).map_or(&[], |rules| rules.extras.dungeon_rooms)
     }
     pub fn room(self) -> Option<&'static RoomSpec> {
         authored::rules(self).and_then(|rules| rules.extras.room)

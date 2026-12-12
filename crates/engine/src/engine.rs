@@ -95,6 +95,10 @@ pub use turn_facts::TurnFactsView;
 #[path = "engine_day_night.rs"]
 pub mod day_night;
 #[doc(hidden)]
+#[path = "engine_dungeons.rs"]
+pub mod dungeons;
+pub use dungeons::{DungeonChoiceView, DungeonPlayerView, DungeonPosition};
+#[doc(hidden)]
 #[path = "engine_turn_schedule.rs"]
 pub mod turn_schedule;
 pub use turn_schedule::{AdditionalEndStepsView, ExtraTurnView, TurnScheduleView};
@@ -955,6 +959,8 @@ define_actions! {
     ChooseCreatedToken { object: ObjectRef },
     ChooseCopiedSagaLore { object: ObjectRef, amount: u8 },
     ChooseEndure { put_counters: bool },
+    ChooseDungeon { dungeon: Card },
+    ChooseDungeonRoom { room: u16 },
     BeginConvoke,
     ChooseHarmonizer { object: Option<ObjectRef> },
     BeginImprovise,
@@ -3330,6 +3336,13 @@ pub struct LifeTriggerView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Pending {
+    Dungeon {
+        player: Player,
+        choices: &'static [Card],
+    },
+    DungeonRoom {
+        player: Player,
+    },
     AsTransform {
         player: Player,
     },
@@ -3812,6 +3825,7 @@ struct State {
     player_control: Option<Box<player_control::PlayerControlState>>,
     turn_schedule: Option<Box<TurnScheduleView>>,
     day_night: Option<crate::cards::DayNight>,
+    dungeons: Option<Box<dungeons::DungeonState>>,
     bound_sources: Option<SharedVec<CardId>>,
     zone_rules: Option<Box<zone_replacements::ZoneState>>,
     mana_lots: Option<Box<mana_lots::ManaState>>,
@@ -4853,6 +4867,10 @@ pub struct Observation {
     pub turn_schedule: Option<TurnScheduleView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub day_night: Option<crate::cards::DayNight>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dungeons: Option<[DungeonPlayerView; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dungeon_choice: Option<DungeonChoiceView>,
     pub must_be_blocked: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
@@ -5222,6 +5240,7 @@ impl Game {
             for &card in pool {
                 if card.is_token()
                     || card.is_emblem()
+                    || !card.dungeon_rooms().is_empty()
                     || card.inset_parent().is_some()
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
@@ -5303,6 +5322,7 @@ impl Game {
             for &card in deck {
                 if card.is_token()
                     || card.is_emblem()
+                    || !card.dungeon_rooms().is_empty()
                     || card.inset_parent().is_some()
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
@@ -5321,6 +5341,8 @@ impl Game {
                             "Room door definitions cannot be submitted in decks"
                         } else if card.split_parent().is_some() {
                             "split half definitions cannot be submitted in decks"
+                        } else if !card.dungeon_rooms().is_empty() {
+                            "dungeons cannot be submitted in decks"
                         } else if card.is_emblem() {
                             "emblems cannot be submitted in decks"
                         } else {
@@ -5471,6 +5493,7 @@ impl Game {
                 player_control: None,
                 turn_schedule: None,
                 day_night: None,
+                dungeons: None,
                 bound_sources: None,
                 mana_lots: None,
                 linked_choices: None,
@@ -5693,6 +5716,8 @@ impl Game {
             | Pending::RoomChoice { player }
             | Pending::EvidenceIntent { player }
             | Pending::Evidence { player }
+            | Pending::Dungeon { player, .. }
+            | Pending::DungeonRoom { player }
             | Pending::Endure { player, .. }
             | Pending::Harmonize { player }
             | Pending::Convoke { player }
@@ -6357,6 +6382,20 @@ impl Game {
                         object: choice.object,
                         amount,
                     }) {
+                        return true;
+                    }
+                }
+            }
+            Pending::Dungeon { choices, .. } => {
+                for &dungeon in choices {
+                    if emit(Action::ChooseDungeon { dungeon }) {
+                        return true;
+                    }
+                }
+            }
+            Pending::DungeonRoom { player } => {
+                for &room in self.dungeon_exits(player) {
+                    if emit(Action::ChooseDungeonRoom { room }) {
                         return true;
                     }
                 }
@@ -10528,6 +10567,8 @@ impl Game {
                 self.open_payment_announcement(item, counter_payment, Some(production));
             }
             Action::ChooseEndure { put_counters } => self.choose_endure(put_counters),
+            Action::ChooseDungeon { dungeon } => self.choose_dungeon(dungeon),
+            Action::ChooseDungeonRoom { room } => self.choose_dungeon_room(room),
             Action::BeginConvoke => self.begin_convoke(),
             Action::ChooseHarmonizer { object } => self.choose_harmonizer(object),
             Action::BeginImprovise => self.begin_improvise(),
@@ -15040,6 +15081,8 @@ impl Game {
                 .and_then(|r| r.begin_combat_this_turn.as_deref().cloned()),
             turn_schedule: s.turn_schedule.as_deref().cloned(),
             day_night: s.day_night,
+            dungeons: self.dungeons_view(),
+            dungeon_choice: owns_choice.then(|| self.dungeon_choice_view()).flatten(),
             must_attack_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .must_attack_this_combat
@@ -15199,6 +15242,8 @@ impl Game {
                 Pending::LibraryCastPermission { .. } => "library_cast_permission",
                 Pending::Gift { .. } => "gift",
                 Pending::Endure { .. } => "endure",
+                Pending::Dungeon { .. } => "dungeon",
+                Pending::DungeonRoom { .. } => "dungeon_room",
                 Pending::Harmonize { .. } => "harmonize",
                 Pending::Convoke { .. } => "convoke",
                 Pending::Improvise { .. } => "improvise",
@@ -16091,6 +16136,7 @@ impl Game {
     pub fn state_bytes(&self) -> usize {
         let s = &self.state;
         std::mem::size_of::<State>()
+            + s.dungeons.as_ref().map_or(0, |state| state.bytes())
             + s.activation_payment.as_ref().map_or(0, |payment| {
                 std::mem::size_of::<activations::ActivationPayment>()
                     + payment.item.owned_bytes()

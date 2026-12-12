@@ -915,6 +915,10 @@ impl Game {
                             .any(|row| row.placed_by == owner && row.plus_one_on_creature)
                     }),
             ),
+            StatValue::DungeonsCompleted(dungeon) => {
+                world.game().dungeons_completed(owner, dungeon)
+            }
+            StatValue::DistinctDungeonsCompleted => world.game().distinct_dungeons_completed(owner),
             StatValue::IsDayNight(designation) => {
                 i128::from(world.day_night() == Some(designation))
             }

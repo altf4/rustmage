@@ -1643,6 +1643,8 @@ impl Game {
                     | TriggerCondition::FaceDilemma(_)
                     | TriggerCondition::ManaSpentForSpell
                     | TriggerCondition::Expend(_)
+                    | TriggerCondition::DungeonRoom
+                    | TriggerCondition::DungeonCompleted
                     | TriggerCondition::DayNightChanged
                     | TriggerCondition::AtStep { .. } => false,
                     TriggerCondition::PermanentEntersYou {
@@ -11949,6 +11951,11 @@ impl Game {
                 Instruction::ExtraTurn {
                     power_up_prohibited,
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
+                Instruction::VentureIntoDungeon(choices) => {
+                    if self.start_venture(item.controller, choices) {
+                        return;
+                    }
+                }
                 Instruction::BecomeDayNight(designation) => self.become_day_night(designation),
                 Instruction::ToggleDayNight => {
                     use crate::cards::DayNight;
