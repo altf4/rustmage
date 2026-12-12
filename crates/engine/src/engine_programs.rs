@@ -1693,14 +1693,12 @@ impl Game {
                         self.state.pending_triggers.last_mut().unwrap().cast_event =
                             event.cast_event.clone();
                     }
-                    if same {
-                        if let Some(convokers) = &event.convokers {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .record_convokers(convokers.clone());
-                        }
+                    if same && let Some(convokers) = &event.convokers {
+                        self.state
+                            .pending_triggers
+                            .last_mut()
+                            .unwrap()
+                            .record_convokers(convokers.clone());
                     }
                     self.bind_stat_subject(event.after, ability.program);
                     self.bind_entering_conniver(&entered, ability.program);

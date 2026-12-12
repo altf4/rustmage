@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "e3f9a3ce2b21f3c92e57abada3cc0f96fa70d5e9669c4e08594c7f60cb1dff04",
+  "catalogue_version": "1c5df4512c43cfe4163fa29e11de3cbf180ce4a87ed7a55f570a35df24876179",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7090,
+  "implemented_total": 7089,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -56106,8 +56106,8 @@
     {
       "name": "Voltage Surge",
       "standard_legal": false,
-      "implemented": true,
-      "implementation": "typed_rust",
+      "implemented": false,
+      "implementation": null,
       "definition": "src/card_definitions/neo/voltage_surge.rs",
       "set": "neo"
     },
