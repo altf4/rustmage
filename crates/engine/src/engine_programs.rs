@@ -8506,6 +8506,16 @@ impl Game {
                     None,
                     Some(target_amount),
                 ),
+                Instruction::DamageTargetAndTargetPlayersCreatures {
+                    target_amount,
+                    creature_amount,
+                    excluded_kinds,
+                } => self.damage_target_and_target_players_creatures(
+                    &item,
+                    target_amount,
+                    creature_amount,
+                    excluded_kinds,
+                ),
                 Instruction::DamagePlayersAndProtectedBattles { players, amount } => {
                     self.damage_players_and_protected_battles(&item, players, amount);
                 }

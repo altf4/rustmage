@@ -682,15 +682,7 @@ impl Game {
         excluded_subtype: Option<&str>,
         target_amount: Option<i32>,
     ) {
-        let source = self.program_damage_source(item);
-        let hit = |target, amount| DamageEvent {
-            preventable: true,
-            source,
-            target,
-            amount,
-            combat: false,
-        };
-        let mut events: Vec<_> = self
+        let group = self
             .battlefield_group(item, filters)
             .into_iter()
             .filter(|&id| excluded_subtype.is_none_or(|subtype| !self.has_subtype(id, subtype)))
@@ -699,29 +691,93 @@ impl Game {
                 players
                     .into_iter()
                     .flat_map(|set| self.program_players(set, item).map(Target::Player)),
-            )
-            .map(|target| hit(target, amount))
-            .collect();
-        if let Some(amount) = target_amount.filter(|&amount| amount > 0) {
-            for target in item
-                .targets
-                .iter()
-                .filter(|&&bound| self.same_target_object(bound))
-                .map(|bound| bound.target)
-                .filter(|target| matches!(target, Target::Card(_) | Target::Player(_)))
-            {
-                // One source deals the combined amount to a shared recipient.
+            );
+        let targets = item
+            .targets
+            .iter()
+            .filter(|&&bound| self.same_target_object(bound))
+            .map(|bound| bound.target)
+            .filter(|target| matches!(target, Target::Card(_) | Target::Player(_)));
+        let events = Self::group_damage_events(
+            self.program_damage_source(item),
+            group,
+            amount,
+            targets,
+            target_amount.unwrap_or(0),
+        );
+        self.apply_damage_batch(&events);
+    }
+
+    pub(super) fn damage_target_and_target_players_creatures(
+        &mut self,
+        item: &SpellView,
+        target_amount: i32,
+        creature_amount: i32,
+        excluded_kinds: u16,
+    ) {
+        let controller = item
+            .targets
+            .iter()
+            .find_map(|bound| match (bound.group, bound.target) {
+                (1, Target::Player(player)) => Some(player),
+                _ => None,
+            });
+        let creatures = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                if object.zone != Zone::Battlefield || Some(object.controller) != controller {
+                    return None;
+                }
+                let kinds = self.current_kinds(id);
+                (kinds & 1 != 0 && kinds & excluded_kinds == 0).then_some(Target::Card(id))
+            });
+        let target = item
+            .targets
+            .iter()
+            .filter(|&&bound| bound.group == 0 && self.same_target_object(bound))
+            .map(|bound| bound.target);
+        let events = Self::group_damage_events(
+            self.program_damage_source(item),
+            creatures,
+            i128::from(creature_amount),
+            target,
+            target_amount,
+        );
+        self.apply_damage_batch(&events);
+    }
+
+    fn group_damage_events(
+        source: DamageSource,
+        group: impl Iterator<Item = Target>,
+        amount: i128,
+        targets: impl Iterator<Item = Target>,
+        target_amount: i32,
+    ) -> Vec<DamageEvent> {
+        let hit = |target, amount| DamageEvent {
+            preventable: true,
+            source,
+            target,
+            amount,
+            combat: false,
+        };
+        let mut events: Vec<_> = group.map(|target| hit(target, amount)).collect();
+        if target_amount > 0 {
+            for target in targets {
                 if let Some(event) = events.iter_mut().find(|event| event.target == target) {
                     event.amount = event
                         .amount
-                        .checked_add(i128::from(amount))
+                        .checked_add(i128::from(target_amount))
                         .capacity("simultaneous damage quantity exhausted");
                 } else {
-                    events.push(hit(target, i128::from(amount)));
+                    events.push(hit(target, i128::from(target_amount)));
                 }
             }
         }
-        self.apply_damage_batch(&events);
+        events
     }
 
     pub(super) fn damage_each_creature_by_departure_mana_value(&mut self, item: &SpellView) {

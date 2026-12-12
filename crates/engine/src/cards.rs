@@ -5279,6 +5279,12 @@ pub enum Instruction {
         amount: i32,
         target_amount: i32,
     },
+    /// Damage target group zero and eligible creatures controlled by the player in group one.
+    DamageTargetAndTargetPlayersCreatures {
+        target_amount: i32,
+        creature_amount: i32,
+        excluded_kinds: u16,
+    },
     /// Damage the specified players and the Battles they currently protect in one event.
     DamagePlayersAndProtectedBattles {
         players: PlayerSet,
