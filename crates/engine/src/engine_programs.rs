@@ -1248,13 +1248,26 @@ impl Game {
             return;
         }
         self.temporary_land_entry_triggers(event, &entered, entry_rules);
-        for source in sources {
-            if entry_rules.suppresses_source(source) {
-                continue;
-            }
-            let same = source.reference == event.after;
-            let yours = source.controller == entered.controller;
-            for (index, ability) in source.trigger_templates() {
+        for provider in sources {
+            for (index, ability) in provider.trigger_templates() {
+                let granted = if ability.condition.is_granted() {
+                    if ability.condition.event() != TriggerCondition::CreatureEntersYou {
+                        continue;
+                    }
+                    let Some(grant) = self.attachment_trigger_source(provider, index) else {
+                        continue;
+                    };
+                    Some(grant)
+                } else {
+                    None
+                };
+                let (recipient, grant) = granted.unzip();
+                let source = recipient.as_ref().unwrap_or(provider);
+                if entry_rules.suppresses_source(source) {
+                    continue;
+                }
+                let same = source.reference == event.after;
+                let yours = source.controller == entered.controller;
                 let matched = match ability.condition.event() {
                     TriggerCondition::SelfDiesWithCounters
                     | TriggerCondition::InZone { .. }
@@ -1724,7 +1737,9 @@ impl Game {
                         yours && !same && entered.kinds & 16 != 0
                     }
                 };
-                if matched && self.queue_zone_trigger(source, index, event) {
+                if matched
+                    && self.queue_zone_trigger_from(source, index, event, grant.map(Box::new))
+                {
                     self.add_entry_trigger_multiplicity(
                         source,
                         std::slice::from_ref(&entered.reference),

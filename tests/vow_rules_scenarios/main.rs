@@ -1,4 +1,5 @@
 mod artifact_conditions;
+mod attachment_entry;
 mod br_attack_pairs;
 mod br_blood_creation;
 mod br_cleave;
