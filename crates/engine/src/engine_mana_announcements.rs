@@ -218,6 +218,14 @@ pub(super) struct ManaActivationKey {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
+    pub(super) fn began_artifact_activation(&self) -> bool {
+        !self.is_copy
+            && matches!(self.kind, StackKind::ActivatedAbility { .. })
+            && self
+                .source
+                .is_some_and(|s| s.facts.battlefield && s.facts.kinds & 16 != 0)
+    }
+
     pub(super) fn mana_activation_key(&self) -> Option<ManaActivationKey> {
         let StackKind::ActivatedAbility { ability } = self.kind else {
             return None;

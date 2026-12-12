@@ -186,6 +186,10 @@ fn mana_window_locks_outer_discount_and_projected_producers_only_get_one_first_a
     let mut spell_branch = g.clone();
     spell_branch.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
     act(&mut spell_branch, Action::AnnounceCast { card: spell });
+    // The outer activation reserves the first-use reduction before its mana window.
+    // The inner producer therefore still costs two, even though it finishes first.
+    reject(&mut g, announce(source, 1));
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
     act(&mut g, announce(source, 1));
     let action = mana_action(&g, white);
     act(&mut g, action);

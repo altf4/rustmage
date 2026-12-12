@@ -87,9 +87,27 @@ pub(super) trait CharacteristicWorld {
             .map_or(&[], |rows| rows.as_slice())
     }
     fn artifact_activated_this_turn(&self, player: Player) -> bool {
-        self.game().state.players[player.index()]
+        let state = &self.game().state;
+        if state.players[player.index()]
             .turn_facts
             .artifact_activated_this_turn
+        {
+            return true;
+        }
+        // A parent ability whose cost has been locked has already begun activation.
+        // It takes precedence over mana abilities activated in its payment window.
+        let reserves =
+            |a: &Announcement| a.item.controller == player && a.item.began_artifact_activation();
+        state
+            .announcing
+            .as_ref()
+            .is_some_and(|a| a.total_cost.is_some() && reserves(a))
+            || state
+                .mana_announcement_stack
+                .as_ref()
+                .is_some_and(|ancestors| {
+                    ancestors.iter().any(|frame| reserves(&frame.announcement))
+                })
     }
     fn artifact_activation_source(&self, object: ObjectRef, last_known: bool) -> bool {
         if self.reference(object.card) == object {

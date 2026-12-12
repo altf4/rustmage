@@ -1483,11 +1483,13 @@ impl<'g> FundingState<'g> {
             .collect();
         let mut result = Self {
             enduring_story: game.state.players.each_ref().map(|p| p.enduring_story),
-            artifact_activated: game
-                .state
-                .players
-                .each_ref()
-                .map(|p| p.turn_facts.artifact_activated_this_turn),
+            artifact_activated: [Player::P0, Player::P1].map(|player| {
+                game.artifact_activated_this_turn(player)
+                    || (goal.actor == player
+                        && goal.source.as_ref().is_some_and(|(source, ..)| {
+                            game.artifact_activation_source(*source, false)
+                        }))
+            }),
             exhaust_activated: game
                 .state
                 .players
@@ -5556,6 +5558,8 @@ impl<'g> FundingState<'g> {
                 .with_activation_slot(key.borrowed_slot),
         );
         child.payment_source = Some(key.source);
+        child.artifact_activated[output.controller.index()] |=
+            self.artifact_activation_source(key.source, false);
         child.payment_mana_life_increase = step.mana_activation_life_increase;
         child.exhaust_source_reuse_authorized = exhaust::reuse_available(self, output.controller);
         child.source_use_independent = key.self_grant.is_some();
