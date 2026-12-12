@@ -4,7 +4,7 @@
   "oracle_id": "39940633-ef64-408e-ae8f-ade201fe7f06",
   "facts_sha256": "51557171f29bea017b6b609b4fc26c08822c25d4cfdf17306cff02fb058a94b3",
   "physical_metadata_sha256": "59dad13b8fc26af2b3e234d775b1f681eff2b719adb5c0d52aa51d64b2f3a6e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PestilentWolf.java",
   "java_sha256": "39dbb07ce775a7fe6b5635af22c9cc1c575d07f8792168f4b7610caadcd3a9d0",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::green_creatures_apply_their_own_entry_target_and_activated_abilities",
   "scryfall_reference": {
     "scryfall_id": "e2686431-8d9c-4b9c-998f-38b5ae113d4a",
     "set": "mid",

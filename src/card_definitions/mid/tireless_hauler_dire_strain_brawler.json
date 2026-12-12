@@ -4,7 +4,7 @@
   "oracle_id": "c31e9db3-5d9d-470a-871a-b4b5b0536db5",
   "facts_sha256": "edef58c87e6ab2be5838b177563fa6e15d5816c0246d1fe5099eabf15993e258",
   "physical_metadata_sha256": "0dbcaec7de71b4309eddad96da8a0463e7a8b35ec1cff5fb72984e6815dbe8ca",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TirelessHauler.java",
   "java_sha256": "6f82e03fdaa3cd8acacef089495dffae180f64db0ec0c02fd31f023cce42b9fd",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::vigilance_survives_both_bound_faces_and_plummet_requires_flying",
   "scryfall_reference": {
     "scryfall_id": "3e96f9a6-c215-42b1-aa02-8e6143fe5bd7",
     "set": "mid",

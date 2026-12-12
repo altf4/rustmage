@@ -4,7 +4,7 @@
   "oracle_id": "2d72454f-3d87-4acc-9f46-b8c579f44af8",
   "facts_sha256": "35763fadf8bfc25e8bd63b0ebb89f6d0c680b20dea1cf73a145560e0cf617a95",
   "physical_metadata_sha256": "15b96045a2b438a2aee09331e0238cf49ed7210669b8ffe3cd1334992448901a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HallowedRespite.java",
   "java_sha256": "f852e6789d47eec3fedf716f35f89b2de8ec06a997e1f078e8fb0cbf0d1ef1e9",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_spells.rs::cant_stay_away_and_hallowed_respite_follow_the_returned_incarnation_and_controller",
   "scryfall_reference": {
     "scryfall_id": "f2877523-6321-47e6-8be4-755ec21676c6",
     "set": "mid",

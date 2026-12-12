@@ -4,7 +4,7 @@
   "oracle_id": "5064a55a-9692-4a67-9e82-16250b9140d1",
   "facts_sha256": "8e6177c503357f57e6e8b64e8e10f13c68e281efe621a7af6c10b28cd34a8bea",
   "physical_metadata_sha256": "79b511a5b2e4ec334be15eb7edb111a531d76c377cab38db51dfa4d1abd6c769",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DuelForDominance.java",
   "java_sha256": "f15205c4aa78fabfaff36322ab213f3cc77cc8610241bd2c3d77f2e6d4b8fbc3",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::clear_shot_and_duel_grow_the_friendly_creature_before_it_deals_damage",
   "scryfall_reference": {
     "scryfall_id": "9bb0a0c8-158e-4a6f-976e-3de9f57c3463",
     "set": "mid",

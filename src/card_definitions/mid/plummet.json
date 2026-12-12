@@ -4,7 +4,7 @@
   "oracle_id": "85bde6ac-3dd4-4946-8b57-24f57e3eae2b",
   "facts_sha256": "8c7fb36a5865bf34973f2779f234c02e8761f2cb0cf867730b65bc4606647c07",
   "physical_metadata_sha256": "7bc5c8584227e7fcf9473437f7c04aa8fee1eacea74d3b903f13646462b03624",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/Plummet.java",
   "java_sha256": "ad87a6713e81b97ddabad9451c8616bcecf1688ff84919848638d54d85e63827",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::vigilance_survives_both_bound_faces_and_plummet_requires_flying",
   "scryfall_reference": {
     "scryfall_id": "5469e696-bbf1-43e3-9c25-fe089b36caed",
     "set": "mid",

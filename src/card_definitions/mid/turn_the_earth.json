@@ -4,7 +4,7 @@
   "oracle_id": "ebb445f7-75da-4af4-9153-93d419c838e0",
   "facts_sha256": "39fe5875b42cf9fc239470e8db2822cf11a03cfee7f33cf754da4c11741a7783",
   "physical_metadata_sha256": "58a6b0c175acc0cb4a0fced29b4b57a59bd4a763a3669b30a90c54b6af7ff035",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TurnTheEarth.java",
   "java_sha256": "50a6d2f342a2511a60e21db60cd0632342386bbfdd5f47ffb3717322bfc9b1d7",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_spells.rs::revival_and_turn_the_earth_respect_ownership_and_distinct_destinations",
   "scryfall_reference": {
     "scryfall_id": "34076a93-9e8f-45d4-a1d7-31f40210a5b6",
     "set": "mid",

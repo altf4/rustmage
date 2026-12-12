@@ -4,7 +4,7 @@
   "oracle_id": "c079a636-cfd4-49cd-bcd4-54375b3fa355",
   "facts_sha256": "2b581499624325494ed0391537bdbd0508376982d69b310ef370105e3bbee912",
   "physical_metadata_sha256": "6cb22bf32d1f98c9f6ed33eac65650f6e8b7f2460880327f21e461e40f720d06",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DefendTheCelestus.java",
   "java_sha256": "35731f706591a76e8a1ed51615368f99509467610e547245d9770be7361ffc2d",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::might_checks_coven_after_the_boost_and_the_celestus_division_stays_fixed",
   "scryfall_reference": {
     "scryfall_id": "c11e4420-06f3-48e2-91d1-a9199483add2",
     "set": "mid",

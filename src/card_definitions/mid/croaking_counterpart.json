@@ -4,7 +4,7 @@
   "oracle_id": "142b2f24-49f6-4ef8-9731-9ae2e513f796",
   "facts_sha256": "895b1812a2feb322c872ebd96454b1765e43640ccfdb7c3a419e670c38c15095",
   "physical_metadata_sha256": "24ac33935bfcd51eff87b252ff11151f180a3361edd1f2b8c5bceea140c592ae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CroakingCounterpart.java",
   "java_sha256": "e7310836de96351b38c440ddf1dcd79a5ef8f5bd8cd04c837fc9581e779ba572",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_spells.rs::frog_replaces_creature_subtypes_colors_and_stats_and_keeps_the_equipment_type",
   "scryfall_reference": {
     "scryfall_id": "9847b22f-6660-4654-91a9-e0adb8606bab",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "c6e92911-a100-43eb-ab4b-3778b0db1918",
   "facts_sha256": "122f0836dacc0a5d6869383e400a3a2038ffaa2ac84e727b7b2c6130855382b3",
   "physical_metadata_sha256": "8e42a59ee01bd382f7945f6859b7f708da52019e7c1b40448f759a8e8786b2c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DawnhartRejuvenator.java",
   "java_sha256": "b89c9c98bbd61d63b6257de801ce2b8aeacb40888aa3a0a2c6bf09e9e0e715cb",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::green_creatures_apply_their_own_entry_target_and_activated_abilities",
   "scryfall_reference": {
     "scryfall_id": "cf4b5ad9-3de6-4d53-93a0-3b8d2e484687",
     "set": "mid",

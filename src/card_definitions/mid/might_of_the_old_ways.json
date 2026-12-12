@@ -4,7 +4,7 @@
   "oracle_id": "266d3f06-c982-4427-b421-7520e5da5c2e",
   "facts_sha256": "9c773e4189a2346d98ce77bf20776d00b49475b87defa2eb6d0394ee81f6584b",
   "physical_metadata_sha256": "d66fadb8147fca4055c18a5fe5470af577f988761152332ff087bf751c03b0e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MightOfTheOldWays.java",
   "java_sha256": "518f346944ac4baacae5f5f27c1360d3d4cf0956aaba7a0a0c792c97a3e95282",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::might_checks_coven_after_the_boost_and_the_celestus_division_stays_fixed",
   "scryfall_reference": {
     "scryfall_id": "6a853679-e9dd-4c05-8688-248de8f12760",
     "set": "mid",

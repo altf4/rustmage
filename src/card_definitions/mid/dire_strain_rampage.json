@@ -4,7 +4,7 @@
   "oracle_id": "55281479-9d30-4f3e-afd0-66b0df5de68c",
   "facts_sha256": "dac036ce4a12e2cf22f47203ae4aa0114a83f62770a20a0a32abe5816d3de936",
   "physical_metadata_sha256": "0a960650a60c512cdbe20473165e7eced19f0cdd12666e29f8f027a8e17a5f70",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DireStrainRampage.java",
   "java_sha256": "91a95f54a65328e4639b53fc196cb8f55c9fad71530b5b329dc0f2d77d5db630",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_spells.rs::dire_strain_uses_the_first_targets_controller_and_actual_destruction_to_size_the_search",
   "scryfall_reference": {
     "scryfall_id": "0f4a7c01-95ca-43bf-bc53-875cfb4bffa1",
     "set": "mid",

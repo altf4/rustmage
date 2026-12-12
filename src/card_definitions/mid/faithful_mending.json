@@ -4,7 +4,7 @@
   "oracle_id": "b997a982-09e1-4ae1-a972-3c2e5f101e8c",
   "facts_sha256": "8df6caea3dfdbdbb252cedaeefdce3e811a91c06d409ee3ae763a18091c663ce",
   "physical_metadata_sha256": "8463144f4ffc0f131e3e1425b859927a87df7e404a1f687159676804c69c8124",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaithfulMending.java",
   "java_sha256": "52a90f12db69fb5f32c176e8190b94450e804d2b70121ca2dba6b84a3394b72d",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_spells.rs::flashback_mending_draws_before_discarding_the_two_cards",
   "scryfall_reference": {
     "scryfall_id": "50752ca9-ea85-4c4b-9bf5-4f8759a7dcec",
     "set": "mid",

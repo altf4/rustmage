@@ -4,7 +4,7 @@
   "oracle_id": "bd8ba76f-d9e1-4c4d-83e1-6782fa3d01ba",
   "facts_sha256": "4b04af18d4ef331052fa6a42e73922f5d4009f4e3b5da22c78b3b1c478500256",
   "physical_metadata_sha256": "c01a98125831800e7997b3e36146fd8d9cc2e2287d16d28abfb844a3d2b53d4d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TimberlandGuide.java",
   "java_sha256": "49a213c3affec0cb6158e5c6d02556ec2171c22d64e291e6c41902a699f3cfe5",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::green_creatures_apply_their_own_entry_target_and_activated_abilities",
   "scryfall_reference": {
     "scryfall_id": "6b215b6a-82e3-4ce8-b288-d7341761cad0",
     "set": "mid",

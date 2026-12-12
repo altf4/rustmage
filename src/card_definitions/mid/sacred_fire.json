@@ -4,7 +4,7 @@
   "oracle_id": "812bf52c-37f5-41c9-8a69-009fddbafb3f",
   "facts_sha256": "e1e2c8289c73077cc7329aad4f5c36132e1d57112f2e0ce6e07d018ec3853e8d",
   "physical_metadata_sha256": "a3dbc84357fa7a6edc6818627a1e9d7bbc16993c3ef475f0a6295631c21cc69f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SacredFire.java",
   "java_sha256": "807ddccdb79b04ac9ea666cb50ce0f169fac9796c84c008ec3d3260c27df406d",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_spells.rs::angelfire_counters_last_and_sacred_fire_gains_life_while_dealing_damage",
   "scryfall_reference": {
     "scryfall_id": "c0b1dcd7-6dd9-4134-bc6c-9dc7754006a2",
     "set": "mid",

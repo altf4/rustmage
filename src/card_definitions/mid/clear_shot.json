@@ -4,7 +4,7 @@
   "oracle_id": "0b8defd2-8530-47d7-a0c6-27aa5162dff6",
   "facts_sha256": "41ff275f17674b7fe08bafecb8c59334e2091062c7ef6af7d7a237ee6dbfb9d8",
   "physical_metadata_sha256": "6249f9657a4e215a02d9d79310f4621d409d2b45a8b68a314951472cb3c50449",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClearShot.java",
   "java_sha256": "5225f79dec1a4a92695e06c59b0787ebe55e1e0713c4afd07b06c4b7a0578f86",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::clear_shot_and_duel_grow_the_friendly_creature_before_it_deals_damage",
   "scryfall_reference": {
     "scryfall_id": "27476d9c-006d-4227-a5f2-49c7234b84a1",
     "set": "mid",

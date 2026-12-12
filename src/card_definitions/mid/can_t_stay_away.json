@@ -4,7 +4,7 @@
   "oracle_id": "69ae219e-bf97-4626-9b16-7901f51f0343",
   "facts_sha256": "4c6e9b9ef7ed953c7653f0ab6fe3eb4aa894cb2856b9ee47a162bdcd1ad10921",
   "physical_metadata_sha256": "7a03306598e7aef4760c6a40a3ac88f7be365885ca608058ac9cfe1ccea740ab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CantStayAway.java",
   "java_sha256": "ced3deece7101e37309c68527acc8019bcf2f63cd1afd8ad4bd31b8bb7a09671",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_spells.rs::cant_stay_away_and_hallowed_respite_follow_the_returned_incarnation_and_controller",
   "scryfall_reference": {
     "scryfall_id": "3ccfebf1-add1-4f62-bffa-9023dea5b7c4",
     "set": "mid",
