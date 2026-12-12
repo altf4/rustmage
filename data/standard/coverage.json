@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "bad494de4d067fe6092f63bfc6213e7b7f6ff45e9b6ce6240faca04e9ba70365",
+  "catalogue_version": "7e5c6a2c3019306b2012bb4b22ad02d7107811af32e1040463555c6805ff1dd2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7322,
+  "implemented_total": 7327,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -57674,8 +57674,8 @@
     {
       "name": "Cemetery Desecrator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cemetery_desecrator.rs",
       "set": "vow"
     },
@@ -57914,8 +57914,8 @@
     {
       "name": "Sorin the Mirthless",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/sorin_the_mirthless.rs",
       "set": "vow"
     },
@@ -58026,16 +58026,16 @@
     {
       "name": "Cemetery Gatekeeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cemetery_gatekeeper.rs",
       "set": "vow"
     },
     {
       "name": "Chandra, Dressed to Kill",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/chandra_dressed_to_kill.rs",
       "set": "vow"
     },
@@ -58058,8 +58058,8 @@
     {
       "name": "Curse of Hospitality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/curse_of_hospitality.rs",
       "set": "vow"
     },
