@@ -371,7 +371,7 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         self.food_sacrificed[player.index()]
     }
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
-        self.zone_change_turn_history
+        self.zone_change_turn_history.clone()
     }
     fn borrowed_activation_used(&self, source: ObjectRef, slot: u64) -> bool {
         self.borrowed_uses.contains(&(source, slot))
@@ -3046,6 +3046,8 @@ impl<'g> FundingState<'g> {
                             activation_slot: borrowed.map(|row| row.slot),
                             on_battlefield: object.zone == Zone::Battlefield,
                             equip: ability.is_equip(),
+                            // This branch funds a mana ability, which never advances a Class.
+                            gains_class_level: false,
                             kinds: self.kinds(entry),
                             legendary: false,
                             kicked: false,
@@ -3510,6 +3512,8 @@ impl<'g> FundingState<'g> {
                             .capacity("virtual controlled death history exhausted");
                         let subtypes = CharacteristicWorld::subtypes(self, id);
                         let definition = CharacteristicWorld::definition(self, id);
+                        let name = CharacteristicWorld::name(self, id);
+                        self.zone_change_turn_history.death_names.record(name);
                         self.non_zombie_creature_died |= !subtypes.has(definition, "Zombie");
                         self.zone_change_turn_history
                             .controlled_non_skeleton_creature_died[controller.index()] |=
@@ -4041,7 +4045,7 @@ impl<'g> FundingState<'g> {
                 .then_some((self.creatures_died, self.other_life)),
             graveyard_left: self.graveyard_left,
             food_sacrificed: self.food_sacrificed,
-            zone_change_turn_history: self.zone_change_turn_history,
+            zone_change_turn_history: self.zone_change_turn_history.clone(),
             plus_one_counter_recipients: self.plus_one_counter_recipients,
             controlled_creature_deaths: self.controlled_creatures_died,
             non_zombie_creature_died: self.non_zombie_creature_died,

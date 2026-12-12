@@ -4997,6 +4997,9 @@ pub struct Observation {
     pub void_active_this_turn: bool,
     /// Actual battlefield-to-graveyard creature transitions this turn, including tokens.
     pub creatures_died_this_turn: u64,
+    /// Names shared by every creature that died this turn, from public last-known information.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub names_shared_by_dead_creatures: Vec<&'static str>,
     /// Whether any such creature lacked the Zombie subtype when it died.
     #[serde(skip_serializing_if = "is_false")]
     pub non_zombie_creature_died_this_turn: bool,
@@ -7690,8 +7693,7 @@ impl Game {
                     }
                     // This check follows face-down disguise: the face-down spell
                     // has no printed restriction from its underlying card.
-                    let front_allowed =
-                        self.spell_graveyard_requirement_holds(actor, card, obj.card);
+                    let front_allowed = self.spell_cast_requirements_hold(actor, card, obj.card);
                     if obj.zone != Zone::Library && !front_allowed {
                         continue;
                     }
@@ -15168,6 +15170,11 @@ impl Game {
             cards_exiled_this_turn: s.cards_exiled_this_turn,
             void_active_this_turn: s.void_active_this_turn,
             creatures_died_this_turn: s.creatures_died_this_turn,
+            names_shared_by_dead_creatures: self
+                .zone_change_turn_history()
+                .death_names
+                .shared()
+                .to_vec(),
             non_zombie_creature_died_this_turn: s.non_zombie_creature_died_this_turn,
             mayhem_discards_this_turn: s
                 .mayhem_discards

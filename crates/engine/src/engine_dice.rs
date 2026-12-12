@@ -60,7 +60,7 @@ impl Game {
                     .fragments
                     .iter()
                     .filter(|fragment| {
-                        **fragment == StaticAbilityFragment::RollExtraDieIgnoreLowest
+                        matches!(fragment, StaticAbilityFragment::RollExtraDieIgnoreLowest)
                     })
                     .count();
                 if count > 0 && world.continuous_group_available(self.object_ref(id), index, group)

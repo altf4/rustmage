@@ -525,6 +525,8 @@ pub struct CardExtras {
     pub cast_graveyard_minimum: u8,
     /// Cannot cast this spell during the caster's first three turns.
     pub cast_after_first_three_turns: bool,
+    /// A restriction on casting this face from any zone, including during resolution.
+    pub self_cast_guard: StepGuard,
     pub prepared_spell: Option<Card>,
     pub enters_prepared: bool,
     pub prepared_identity: Option<&'static str>,
@@ -730,6 +732,7 @@ impl CardExtras {
         cast_controlled_subtype: None,
         cast_graveyard_minimum: 0,
         cast_after_first_three_turns: false,
+        self_cast_guard: StepGuard::Always,
         prepared_spell: None,
         enters_prepared: false,
         prepared_identity: None,

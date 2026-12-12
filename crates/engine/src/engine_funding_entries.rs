@@ -1974,6 +1974,9 @@ impl FundingState<'_> {
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
                 if m.destination == Zone::Graveyard && m.before.is_creature() {
                     next.zone_change_turn_history
+                        .death_names
+                        .record(m.before.name());
+                    next.zone_change_turn_history
                         .controlled_non_skeleton_creature_died[m.before.controller.index()] |=
                         !m.before.has_subtype("Skeleton");
                 }

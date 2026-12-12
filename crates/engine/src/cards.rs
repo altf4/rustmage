@@ -8363,6 +8363,8 @@ pub enum StatValue {
     ControlledCreaturesDiedThisTurn,
     /// A creature of either player died without the Zombie subtype in its last known state.
     NonZombieCreatureDiedThisTurn,
+    /// At least one creature that died lacked this effective battlefield name.
+    CreatureNotNamedDiedThisTurn(&'static str),
     /// Creatures that actually left the battlefield under this player's control.
     ControlledCreatureDeparturesThisTurn,
     CardLeftGraveyardThisTurn,
@@ -13445,6 +13447,9 @@ impl Card {
     }
     pub(crate) fn cast_after_first_three_turns(self) -> bool {
         authored::rules(self).is_some_and(|r| r.extras.cast_after_first_three_turns)
+    }
+    pub(crate) fn self_cast_guard(self) -> StepGuard {
+        authored::rules(self).map_or(StepGuard::Always, |r| r.extras.self_cast_guard)
     }
     pub(crate) fn cast_timing_guard(self) -> StepGuard {
         authored::rules(self).map_or(StepGuard::Always, |r| r.extras.cast_timing_guard)

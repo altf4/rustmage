@@ -1166,6 +1166,9 @@ impl FundingState<'_> {
                             .capacity("virtual death history exhausted");
                         n.non_zombie_creature_died |= non_zombie;
                         n.zone_change_turn_history
+                            .death_names
+                            .record(CharacteristicWorld::name(self, r.card));
+                        n.zone_change_turn_history
                             .controlled_non_skeleton_creature_died[controller.index()] |=
                             non_skeleton;
                     }

@@ -565,6 +565,12 @@ impl Game {
             StatValue::NonZombieCreatureDiedThisTurn => {
                 i128::from(world.non_zombie_creature_died())
             }
+            StatValue::CreatureNotNamedDiedThisTurn(name) => i128::from(
+                world
+                    .zone_change_turn_history()
+                    .death_names
+                    .creature_not_named_died(name),
+            ),
             StatValue::CardLeftGraveyardThisTurn => i128::from(world.card_left_graveyard(owner)),
             StatValue::OpponentLostLifeThisTurn => i128::from(world.lost_life(owner.other())),
             StatValue::CardsLeftGraveyardThisTurn => {
