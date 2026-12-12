@@ -4,7 +4,7 @@
   "oracle_id": "2788cc1e-18b6-4506-be4c-f4056600e33c",
   "facts_sha256": "4c50476f337c90ec71c4197e7e5e3412f61cce8f04352960cff1f9e83ee9a0ab",
   "physical_metadata_sha256": "fc84f809ccc444c4792ccd32cf2e246a7b3aaa63edc042796da58fb26a3dc8ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GavonyDawnguard.java",
   "java_sha256": "a52ae4ea1714d5958261ae726007f8ee70141073c5fae72e926d92ef78fcba25",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::daylight::sanctifier_and_dawnguard_look_only_on_real_day_changes",
   "scryfall_reference": {
     "scryfall_id": "58891dae-1c59-4f53-82ec-5b4c47133182",
     "set": "mid",

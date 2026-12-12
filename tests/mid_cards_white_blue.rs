@@ -80,3 +80,6 @@ mod rares;
 mod attachments;
 #[path = "mid_cards_white_blue/coven.rs"]
 mod coven;
+
+#[path = "mid_cards_white_blue/daylight.rs"]
+mod daylight;

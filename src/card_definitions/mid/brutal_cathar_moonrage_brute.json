@@ -4,7 +4,7 @@
   "oracle_id": "1ed2d8e0-462b-468e-8fd3-1f3c6d99fb8a",
   "facts_sha256": "a80f635d453b22b0b6565cc02eb78ba035b1bca40a49a7e91a94bb3c576d0e91",
   "physical_metadata_sha256": "a947278d8b99c717c16db62361a4f1b5a1be0ca55f7ed07208b0adf78e4ff2ca",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrutalCathar.java",
   "java_sha256": "f9f391702180c4cc2472c34f02ded9a3490d9ad2632d97ea13b38353c0951844",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::daylight::brutal_cathar_links_each_captive_until_departure_and_watches_ward",
   "scryfall_reference": {
     "scryfall_id": "0dbac7ce-a6fa-466e-b6ba-173cf2dec98e",
     "set": "mid",
