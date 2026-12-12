@@ -4657,7 +4657,8 @@ impl<'g> FundingState<'g> {
                             | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
                             | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | StaticAbilityFragment::AttachmentMana(_)
-                            | StaticAbilityFragment::AttachmentCreatureMana(_) => false,
+                            | StaticAbilityFragment::AttachmentCreatureMana(_)
+                            | StaticAbilityFragment::AttachmentLandMana(_) => false,
                             _ => true,
                         }
                     })
@@ -4902,6 +4903,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::AttachmentMana(_)
                                         | StaticAbilityFragment::AttachmentCreatureMana(_)
+                                        | StaticAbilityFragment::AttachmentLandMana(_)
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)
                                         | StaticAbilityFragment::LandMana { .. }
                                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }

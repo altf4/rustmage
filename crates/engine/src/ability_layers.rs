@@ -895,6 +895,8 @@ pub enum StaticAbilityFragment {
     AttachmentMana(ManaProduction),
     /// The attached permanent has this tap ability only while it is a creature.
     AttachmentCreatureMana(ManaProduction),
+    /// Grant the tap ability only while the exact recipient is a land.
+    AttachmentLandMana(ManaProduction),
     AttachmentSacrificeMana(ManaProduction),
     LandMana {
         recipients: LandManaRecipients,
@@ -1107,10 +1109,18 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
+    pub(crate) fn attachment_mana_matches_kinds(self, kinds: u16) -> bool {
+        match self {
+            Self::AttachmentCreatureMana(_) => kinds & 1 != 0,
+            Self::AttachmentLandMana(_) => kinds & 2 != 0,
+            _ => true,
+        }
+    }
     pub(crate) fn attachment_mana(self) -> Option<ManaProduction> {
         match self {
             Self::AttachmentMana(production)
             | Self::AttachmentCreatureMana(production)
+            | Self::AttachmentLandMana(production)
             | Self::AttachmentSacrificeMana(production) => Some(production),
             _ => None,
         }

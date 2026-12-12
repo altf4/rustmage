@@ -3403,6 +3403,8 @@ pub enum Instruction {
     ExileBattlefieldSourceReturnToOpponent,
     /// Return the exact physical source from its owner's graveyard back face up.
     ReturnGraveyardSourceTransformed,
+    /// Return the exact death receipt transformed under its owner’s control.
+    ReturnDepartedSourceTransformed,
     /// Return the exact card that left the battlefield for a graveyard,
     /// tapped and back face up under its owner's control.
     ReturnDepartedSourceTransformedTapped {
@@ -4132,6 +4134,8 @@ pub enum Instruction {
     CreateAttackingSourceCopyWithCounters(CounterKind),
     /// Create a tapped, attacking token copy and independently choose its defender.
     CreateTargetCopyTappedAttacking,
+    /// Use one token creation event, doubling its initial count if the original has a listed subtype.
+    CreateTargetCopyTappedAttackingDoubleForSubtypes(&'static [&'static str]),
     /// One token with copiable exceptions and a separate next-end-step sacrifice.
     CreateCopyWithExceptionsAndDelayedSacrifice(CopyExceptions),
     /// Copiable exceptions plus a temporary, noncopiable keyword grant and delayed sacrifice.
@@ -10325,6 +10329,7 @@ pub enum TriggerCondition {
     ControlledPermanentWithSubtypeDiesAny(&'static [&'static str]),
     /// The exact source dies, or another controlled nontoken permanent with this subtype dies.
     SelfOrOtherControlledSubtypeDies(&'static str),
+    SelfOrOtherControlledSubtypesDie(&'static [&'static str]),
     SelfOrOtherControlledNontokenSubtypeDies(&'static str),
     /// A creature controlled by this observer was legendary immediately before it died.
     ControlledLegendaryCreatureDies,

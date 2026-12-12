@@ -3757,13 +3757,14 @@ impl Game {
         &mut self,
         item: &SpellView,
         recipe: CopyRecipe,
+        amount: u128,
         post_entry_counters_from_source: Option<CounterKind>,
         cleanup: temporary_tokens::TokenCleanup,
     ) {
         self.stage_copy_token_batch(TokenBatch::copy(
             item.controller,
             recipe,
-            1,
+            amount,
             true,
             TokenCompletion::TemporaryTokens(Box::new(temporary_tokens::TokenInstructions {
                 item: item.clone(),

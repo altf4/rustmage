@@ -219,9 +219,10 @@ impl Game {
         }
     }
 
-    pub(super) fn return_departed_source_transformed_tapped(
+    pub(super) fn return_departed_source_transformed(
         &mut self,
         item: &SpellView,
+        tapped: bool,
         counters: &'static [(CounterKind, u64)],
     ) {
         let (Some(source), Some(movement)) = (item.source, item.source_move.as_deref()) else {
@@ -238,7 +239,7 @@ impl Game {
             .objects_after()
             .filter_map(|object| {
                 let mut entry = self.source_return_entry(object, Zone::Graveyard, true, None)?;
-                entry.tapped = true;
+                entry.tapped = tapped;
                 entry.effect_counters = counters;
                 Some(entry)
             })

@@ -1071,6 +1071,11 @@ impl Game {
                             source.controller == event.before.controller
                                 && event.before.has_subtype(subtype)
                         }
+                        TriggerCondition::SelfOrOtherControlledSubtypesDie(subtypes) => {
+                            source.reference == event.before.reference
+                                || source.controller == event.before.controller
+                                    && subtypes.iter().any(|subtype| event.before.has_subtype(subtype))
+                        }
                         condition @ (TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(subtype)
                         | TriggerCondition::SelfOrOtherControlledSubtypeDies(subtype)) => {
                             source.reference == event.before.reference
@@ -1466,6 +1471,7 @@ impl Game {
                     | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
                     | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
+                    | TriggerCondition::SelfOrOtherControlledSubtypesDie(_)
                     | TriggerCondition::SelfOrOtherControlledSubtypeDies(_)
                     | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
@@ -10755,7 +10761,7 @@ impl Game {
                                 attack: if attacking
                                     && self.attacking_return_combat(item.controller)
                                 {
-                                    temporary_tokens::TokenAttack::DefendingPlayer
+                                    temporary_tokens::TokenAttack::ChooseDefender
                                 } else {
                                     temporary_tokens::TokenAttack::None
                                 },
@@ -10812,16 +10818,29 @@ impl Game {
                         self.stage_tapped_attacking_copy(
                             &item,
                             recipe,
+                            1,
                             Some(kind),
                             temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                         );
                     }
                 }
-                Instruction::CreateTargetCopyTappedAttacking => {
+                Instruction::CreateTargetCopyTappedAttacking
+                | Instruction::CreateTargetCopyTappedAttackingDoubleForSubtypes(_) => {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
                         self.stage_tapped_attacking_copy(
                             &item,
                             recipe,
+                            if let Instruction::CreateTargetCopyTappedAttackingDoubleForSubtypes(
+                                subtypes,
+                            ) = instruction
+                                && subtypes.iter().any(|name| {
+                                    self.subject_has_subtype(&item, Subject::Targets, name)
+                                })
+                            {
+                                2
+                            } else {
+                                1
+                            },
                             None,
                             temporary_tokens::TokenCleanup::None,
                         );
@@ -12967,8 +12986,11 @@ impl Game {
                 Instruction::ReturnGraveyardSourceTransformed => {
                     self.return_graveyard_source_transformed(&item)
                 }
+                Instruction::ReturnDepartedSourceTransformed => {
+                    self.return_departed_source_transformed(&item, false, &[])
+                }
                 Instruction::ReturnDepartedSourceTransformedTapped { counters } => {
-                    self.return_departed_source_transformed_tapped(&item, counters)
+                    self.return_departed_source_transformed(&item, true, counters)
                 }
                 Instruction::ReturnCraftedSourceTransformed => {
                     self.return_crafted_source_transformed(&item)

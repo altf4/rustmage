@@ -189,6 +189,7 @@ impl Card {
                             | StaticAbilityFragment::AttachmentActivation { .. }
                             | StaticAbilityFragment::AttachmentMana(..)
                             | StaticAbilityFragment::AttachmentCreatureMana(..)
+                            | StaticAbilityFragment::AttachmentLandMana(..)
                             | StaticAbilityFragment::AttachmentSacrificeMana(..)
                             | StaticAbilityFragment::LandMana { .. }
                             | StaticAbilityFragment::ControlledPermanentTapMana { .. }
@@ -521,7 +522,19 @@ impl Game {
     pub(super) fn keyword_subjects(&self, item: &SpellView, subject: Subject) -> Vec<CardId> {
         match subject {
             Subject::Entering => self.entering_subject(item).into_iter().collect(),
-            Subject::Attached => self.attached_subject(item).into_iter().collect(),
+            Subject::Attached => {
+                if let Some(event) = &item.attachment_trigger {
+                    // CR 608.2k follows the untargeted attack/block recipient even
+                    // after it stops being a creature or the attachment moves.
+                    let object = event.recipient;
+                    (self.on_battlefield(object.card) && self.object_ref(object.card) == object)
+                        .then_some(object.card)
+                        .into_iter()
+                        .collect()
+                } else {
+                    self.attached_subject(item).into_iter().collect()
+                }
+            }
             Subject::Source => item
                 .source
                 .filter(|source| {
