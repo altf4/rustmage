@@ -27,6 +27,7 @@ pub enum HandChoiceKind {
     DiscardRevealedKinds {
         kinds: u16,
     },
+    MayDiscardRevealedNonland,
     MayDiscardRevealedKinds {
         kinds: u16,
     },
@@ -78,6 +79,7 @@ impl HandChoiceKind {
                 | Self::LookDiscardDraw
                 | Self::LookDiscardNonland
                 | Self::MayDiscardRevealedKinds { .. }
+                | Self::MayDiscardRevealedNonland
                 | Self::DiscardRevealedNonlandOrMoveExile
                 | Self::LookMayExileUntilSourceLeaves
                 | Self::LookMayExileNonlandWithPlaySurcharge(_)
@@ -646,7 +648,7 @@ impl Game {
         });
         true
     }
-    pub(super) fn start_revealed_hand_exile_nonland(
+    pub(super) fn start_revealed_hand_nonland_choice(
         &mut self,
         item: &SpellView,
         victim: Player,
@@ -671,7 +673,7 @@ impl Game {
                 .source
                 .expect("object-backed revealed hand choice")
                 .object,
-            required: 1,
+            required: usize::from(!kind.optional()),
             selected: Vec::new(),
             candidates,
         });
@@ -721,6 +723,7 @@ impl Game {
                     && self.current_kinds(reference.card) & kinds != 0
             }
             HandChoiceKind::ExileRevealedNonland
+            | HandChoiceKind::MayDiscardRevealedNonland
             | HandChoiceKind::ExileRevealedNonlandCast
             | HandChoiceKind::ExileRevealedNonlandReward { .. } => {
                 o.zone == Zone::Hand
@@ -926,12 +929,15 @@ impl Game {
                 | HandChoiceKind::DiscardRevealedNonlandOrMoveExile => {
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller))
                 }
-                HandChoiceKind::MayDiscardRevealedKinds { .. } => {
+                HandChoiceKind::MayDiscardRevealedKinds { .. }
+                | HandChoiceKind::MayDiscardRevealedNonland => {
                     let resolution = self.state.resolving.as_mut().unwrap();
-                    let Instruction::RevealTargetHandMayDiscard { skip_if_chosen, .. } =
-                        resolution.program[resolution.pc - 1]
-                    else {
-                        unreachable!("optional revealed discard continuation");
+                    let skip_if_chosen = match resolution.program[resolution.pc - 1] {
+                        Instruction::RevealTargetHandMayDiscard { skip_if_chosen, .. }
+                        | Instruction::RevealTargetHandMayDiscardNonland { skip_if_chosen } => {
+                            skip_if_chosen
+                        }
+                        _ => unreachable!("optional revealed discard continuation"),
                     };
                     resolution.pc += skip_if_chosen;
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller));

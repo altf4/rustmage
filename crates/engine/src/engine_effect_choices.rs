@@ -2033,7 +2033,9 @@ impl Game {
         }
         if matches!(
             kind,
-            EffectChoiceKind::RememberPermanents { .. } | EffectChoiceKind::RememberAnyPermanents
+            EffectChoiceKind::RememberPermanents { .. }
+                | EffectChoiceKind::RememberPermanentsMatching(_)
+                | EffectChoiceKind::RememberAnyPermanents
         ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
             if matches!(
@@ -3037,7 +3039,9 @@ impl Game {
         }
         if matches!(
             choice.kind,
-            EffectChoiceKind::RememberPermanents { .. } | EffectChoiceKind::RememberAnyPermanents
+            EffectChoiceKind::RememberPermanents { .. }
+                | EffectChoiceKind::RememberPermanentsMatching(_)
+                | EffectChoiceKind::RememberAnyPermanents
         ) {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
             selected.sort_unstable();

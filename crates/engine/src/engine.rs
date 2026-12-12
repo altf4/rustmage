@@ -6690,6 +6690,7 @@ impl Game {
                             | EffectChoiceKind::DeployAttachmentToSource
                             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
                             | EffectChoiceKind::RememberPermanents { .. }
+                            | EffectChoiceKind::RememberPermanentsMatching(_)
                             | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
                             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
@@ -6739,6 +6740,7 @@ impl Game {
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
                             | EffectChoiceKind::DeployAttachmentToSource
                             | EffectChoiceKind::RememberPermanents { .. }
+                            | EffectChoiceKind::RememberPermanentsMatching(_)
                             | EffectChoiceKind::RememberAnyPermanents
                             | EffectChoiceKind::TransferSuspectToEventCreature
                             | EffectChoiceKind::ExileFaceUpDisguiseCreatures

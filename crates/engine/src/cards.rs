@@ -2205,6 +2205,8 @@ pub enum EffectChoiceKind {
     RememberPermanents {
         require_battlefield_source: bool,
     },
+    /// Remember controlled permanents matching any of the listed live conditions.
+    RememberPermanentsMatching(&'static [CostMatch]),
     /// Select matching permanents under any player’s control without targeting.
     RememberAnyPermanents,
     LandCards {
@@ -2549,15 +2551,17 @@ impl EffectChoiceKind {
             Self::SacrificeCreaturesExceptSubtype(subtype) => {
                 kinds & 1 != 0 && !subtypes.has(card, subtype)
             }
-            Self::FilteredCost { any, .. } => any.iter().any(|predicate| match predicate {
-                CostMatch::Kinds(mask) => kinds & mask != 0,
-                CostMatch::AllKinds(mask) => kinds & mask == *mask,
-                CostMatch::Token => token,
-                CostMatch::Subtype(name) => subtypes.has(card, name),
-                CostMatch::Legendary => legendary(),
-                CostMatch::Suspected => suspected(),
-                CostMatch::DealtDamageThisTurn => dealt_damage_this_turn,
-            }),
+            Self::FilteredCost { any, .. } | Self::RememberPermanentsMatching(any) => {
+                any.iter().any(|predicate| match predicate {
+                    CostMatch::Kinds(mask) => kinds & mask != 0,
+                    CostMatch::AllKinds(mask) => kinds & mask == *mask,
+                    CostMatch::Token => token,
+                    CostMatch::Subtype(name) => subtypes.has(card, name),
+                    CostMatch::Legendary => legendary(),
+                    CostMatch::Suspected => suspected(),
+                    CostMatch::DealtDamageThisTurn => dealt_damage_this_turn,
+                })
+            }
             _ => true,
         }
     }
@@ -5679,6 +5683,10 @@ pub enum Instruction {
     /// Reveal the targeted hand. If a matching card is chosen, skip the fallback and discard it.
     RevealTargetHandMayDiscard {
         kinds: u16,
+        skip_if_chosen: usize,
+    },
+    /// Reveal the whole hand, skipping the fallback only when a nonland is chosen for discard.
+    RevealTargetHandMayDiscardNonland {
         skip_if_chosen: usize,
     },
     /// Reveal the targeted player's entire hand, then exile one nonland if able.

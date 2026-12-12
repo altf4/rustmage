@@ -9530,6 +9530,7 @@ impl Game {
                     }
                 }
                 Instruction::RevealTargetHandExileNonland
+                | Instruction::RevealTargetHandMayDiscardNonland { .. }
                 | Instruction::RevealDamagedPlayerHandExileNonland
                 | Instruction::RevealTargetHandExileNonlandCastIfGift
                 | Instruction::RevealTargetHandExileNonlandReward { .. } => {
@@ -9545,6 +9546,9 @@ impl Game {
                         {
                             hand_choices::HandChoiceKind::ExileRevealedNonlandCast
                         }
+                        Instruction::RevealTargetHandMayDiscardNonland { .. } => {
+                            hand_choices::HandChoiceKind::MayDiscardRevealedNonland
+                        }
                         _ => hand_choices::HandChoiceKind::ExileRevealedNonland,
                     };
                     let players = if instruction == Instruction::RevealDamagedPlayerHandExileNonland
@@ -9555,7 +9559,7 @@ impl Game {
                     };
                     let victim = self.program_players(players, &item).next();
                     if let Some(victim) = victim
-                        && self.start_revealed_hand_exile_nonland(&item, victim, kind)
+                        && self.start_revealed_hand_nonland_choice(&item, victim, kind)
                     {
                         return;
                     }
