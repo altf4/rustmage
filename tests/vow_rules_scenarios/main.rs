@@ -2,6 +2,7 @@ mod artifact_conditions;
 mod br_cleave;
 mod br_exploit;
 mod br_step_costs;
+mod cemetery;
 mod gg_characteristics;
 mod gg_counter_history;
 mod gg_day_night;
