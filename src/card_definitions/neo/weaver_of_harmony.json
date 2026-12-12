@@ -4,7 +4,7 @@
   "oracle_id": "494b31b2-27ef-4ca1-ac72-c2fcfc8a23a1",
   "facts_sha256": "b81d1300331d58c99794a6d2eeab10184c623acf6ac9fd3693bbacba1da12540",
   "physical_metadata_sha256": "3fd4efc26a5bf7f0023dd5be8a520c94fd3dfc29634920c50084fe13834315e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeaverOfHarmony.java",
   "java_sha256": "5c9260a45a4236477e8e7207717567cf93c89e20adb4eb5900176b7798dbe662",

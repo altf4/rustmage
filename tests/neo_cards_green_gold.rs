@@ -1,5 +1,6 @@
 mod careful_cultivation;
 mod eiganjo_uprising;
+mod gold_combat;
 mod greasefang;
 mod green_activations;
 mod green_spells;
@@ -16,3 +17,4 @@ mod spinning_wheel_kick;
 mod spirit_sisters_call;
 mod tamiyo;
 mod vessel;
+mod weaver;
