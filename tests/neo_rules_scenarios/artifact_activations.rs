@@ -206,6 +206,8 @@ fn mana_window_locks_outer_discount_and_projected_producers_only_get_one_first_a
 }
 
 const SACRIFICE_OTHER: ActivationCost = ActivationCost {
+    // The completed outlet cannot generate mana for the subsequent discount probe.
+    tap: true,
     additional: Some(AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
         filter: SacrificeFilter {
@@ -325,6 +327,7 @@ fn artifact_activation_uses_announcement_types_when_a_cost_removes_the_type_chan
             assert_eq!(branch.snapshot(), g.snapshot());
             pay_if_needed(&mut g);
             assert_eq!(g.object_view(modifier).zone, Zone::Graveyard);
+            assert!(g.object_view(outlet).tapped);
             assert_eq!(g.object_view(outlet).kinds & 16 == 0, began_as_artifact);
             assert_eq!(
                 g.state.players[p.index()]
@@ -344,6 +347,7 @@ fn artifact_activation_uses_announcement_types_when_a_cost_removes_the_type_chan
                         keep && began_as_artifact
                     );
                     assert_eq!(rollback.object_view(modifier).zone == Zone::Graveyard, keep);
+                    assert_eq!(rollback.object_view(outlet).tapped, keep);
                 }
                 pay(&mut g);
             }
