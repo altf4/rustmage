@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::engine::*;
 
 fn passes(game: &mut Game) {
     act(game, Action::Pass);

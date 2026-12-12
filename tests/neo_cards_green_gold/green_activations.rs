@@ -1,4 +1,5 @@
 use crate::support::*;
+use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
 fn activation(card: CardId, ability: u16) -> Action {

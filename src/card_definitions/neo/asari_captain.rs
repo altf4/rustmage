@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
-                    kind: 1,
+                    kind: 0,
                     exclude: 0,
                     subtype: Some("Samurai"),
                     basic: false,
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
-                    kind: 1,
+                    kind: 0,
                     exclude: 0,
                     subtype: Some("Warrior"),
                     basic: false,
