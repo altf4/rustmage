@@ -39,11 +39,33 @@ fn stickfingers_cast_reveals_to_x_creatures_and_ludevic_copies_only_its_own_paid
     );
     reject(&mut g, Action::ChooseX { value: 0 });
     act(&mut g, Action::ChooseX { value: 2 });
+    let select_cost = |g: &mut Game, kind: CastCostClause| {
+        let costs = g.observe(p).cast_costs.expect("ordered cost transaction");
+        let index = costs
+            .clauses
+            .iter()
+            .position(|row| !row.paid && row.clause == kind)
+            .expect("unpaid cost clause");
+        act(
+            g,
+            Action::ChooseCastCost {
+                clause: u16::try_from(index).unwrap(),
+            },
+        );
+    };
+    act(&mut g, Action::BeginOrderedCosts);
+    select_cost(&mut g, CastCostClause::Additional);
     for id in [top, bottom] {
         let object = g.object_ref(id);
         act(&mut g, Action::ChooseAdditionalCost { object });
     }
-    pay(&mut g);
+    select_cost(&mut g, CastCostClause::Mana);
+    act(
+        &mut g,
+        Action::PayCosts {
+            payment: [0, 2, 2, 0, 0, 2],
+        },
+    );
     assert_eq!(g.object_view(top).zone, Zone::Exile);
     assert_eq!(g.object_view(bottom).zone, Zone::Exile);
     resolve_one(&mut g);
