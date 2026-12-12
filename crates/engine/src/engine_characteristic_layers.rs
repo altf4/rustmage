@@ -291,6 +291,11 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                                 .then_some(SubtypeChange::Named(subtypes, false));
                             Some((0, true, change))
                         }
+                        StaticAbilityFragment::SourceControllerTurnCreatureTypes(types)
+                            if object.controller == world.game().state.active =>
+                        {
+                            Some((0, true, Some(SubtypeChange::Named(types, false))))
+                        }
                         StaticAbilityFragment::SourceTappedCreatureTypes(types)
                             if object.tapped =>
                         {
@@ -1496,6 +1501,33 @@ impl Game {
         type_mode: AnimationTypeMode,
     ) {
         self.change_targets_form_with_limit(item, spec, type_mode, AnimationLimit::AsSpecified);
+    }
+    pub(super) fn animate_targets_with_ability(
+        &mut self,
+        item: &SpellView,
+        spec: AnimationSpec,
+        kind: SelfGrantedAbilityKind,
+    ) {
+        for target in &item.targets {
+            if self.same_target_object(*target)
+                && let Some(object) = target.object
+                && let Some(row) = self.change_object_form_colored(
+                    object,
+                    spec,
+                    AnimationTypeMode::AddCreature,
+                    None,
+                    AnimationLimit::AsSpecified,
+                )
+            {
+                self.grant_recipient_ability(
+                    object,
+                    item.trigger_definition(),
+                    kind,
+                    row.timestamp,
+                    row.expires_turn,
+                );
+            }
+        }
     }
     pub(super) fn animate_targets_until_next_turn(
         &mut self,

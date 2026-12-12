@@ -6478,6 +6478,10 @@ pub enum Instruction {
     AnimateTargetsWithManaValueBase,
     /// Sample the source's signed power and toughness (or LKI) as the animation's base.
     AnimateTargetsWithSourceStats(AnimationSpec),
+    AnimateTargetsWithAbility {
+        spec: AnimationSpec,
+        kind: crate::engine::SelfGrantedAbilityKind,
+    },
     /// Add the creature type and set base stats while the exact source remains.
     AnimateTargetsWhileSourceRemains {
         artifact: bool,
@@ -8296,6 +8300,8 @@ pub enum AmountValue {
     /// Toughness of the creature immediately before the triggering death.
     DeathEventToughness,
     DeathEventPower,
+    /// Positive difference between the dying creature's signed LKI power and the source's current power.
+    DeathPowerAboveSource,
     /// Last battlefield mana value of the permanent that was actually sacrificed.
     SacrificeEventManaValue,
     DeathEventCounterTotal,
@@ -8462,6 +8468,8 @@ pub enum StatValue {
     ControlledTransformedPermanents,
     UnlockedRoomDoors,
     DifferentUnlockedRoomNames,
+    /// This battlefield incarnation entered as the resolution of an actually cast spell.
+    SourceWasCast,
     /// The source has not dealt combat damage in its current incarnation.
     SourceHasNotDealtCombatDamage,
     /// No positive combat or noncombat damage in this exact incarnation.
@@ -9816,6 +9824,8 @@ pub enum CastFilter {
     CreaturePowerAtLeast(i32),
     CreatureToughnessGreaterThanPower,
     CreatureManaValueEqualsSourcePower,
+    /// A creature spell sharing no creature type with the caster's creatures or graveyard creature cards.
+    CreatureTypeUnsharedWithBattlefieldAndGraveyard,
     /// A spell cast from an actual prepared card copy.
     PreparedSpell,
     NotOwnedByYou,
@@ -9958,6 +9968,7 @@ impl CastFilter {
             | Self::CreaturePowerAtLeast(_)
             | Self::CreatureToughnessGreaterThanPower
             | Self::CreatureManaValueEqualsSourcePower
+            | Self::CreatureTypeUnsharedWithBattlefieldAndGraveyard
             | Self::SourceChosenManaValueParity
             | Self::SourceChosenNumberMatchesSpell
             | Self::SubtypeNamedByTemporaryExile(_)
@@ -10904,6 +10915,7 @@ pub enum TriggerCondition {
         relation: CastRelation,
         maximum: i32,
     },
+    CreatureDiesWithPowerGreaterThanSource,
     /// Compare only the departing creature's signed last-known toughness.
     CreatureDiesWithMaximumToughness {
         relation: CastRelation,

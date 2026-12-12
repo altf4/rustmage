@@ -1843,6 +1843,10 @@ impl Game {
             }
             event.was_cast = movement.cast_origin.is_some();
             event.cast_origin = movement.cast_origin;
+            if event.moved && event.destination == Zone::Battlefield {
+                self.state.objects[event.after.card as usize].entered_from_cast_spell =
+                    event.was_cast;
+            }
             event.evoked = movement.evoked;
             if event.moved
                 && event.destination == Zone::Battlefield

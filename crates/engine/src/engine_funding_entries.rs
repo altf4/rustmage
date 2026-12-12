@@ -2059,6 +2059,8 @@ impl FundingState<'_> {
             };
             o.summoning_sick = m.destination == Zone::Battlefield;
             o.flashback = false;
+            o.entered_from_cast_spell =
+                m.destination == Zone::Battlefield && m.cast_origin.is_some();
             o.cast_for_warp = m.destination == Zone::Battlefield
                 && m.warp_controller.is_some()
                 && m.cast_origin.is_some();

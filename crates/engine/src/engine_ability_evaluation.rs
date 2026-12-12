@@ -1214,6 +1214,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
                         | StaticAbilityFragment::SourceConditionalWard { .. }
                         | StaticAbilityFragment::ConditionalWard { .. }
+                        | StaticAbilityFragment::SourceConditionalWard { .. }
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                         | StaticAbilityFragment::ControlledPermanentWard { .. }
                         | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }

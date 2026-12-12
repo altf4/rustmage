@@ -44,7 +44,7 @@ struct SelectedQuantities {
 fn selected(program: &[Instruction]) -> SelectedQuantities {
     fn amount(value: AmountValue, result: &mut SelectedQuantities) {
         match value {
-            AmountValue::SourcePower => result.power = true,
+            AmountValue::SourcePower | AmountValue::DeathPowerAboveSource => result.power = true,
             AmountValue::SourceToughness => result.toughness = true,
             AmountValue::SourceEquipmentCount => result.equipment = true,
             AmountValue::Multiple { value, .. } | AmountValue::Divided { value, .. } => {

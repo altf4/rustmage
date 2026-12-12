@@ -1063,6 +1063,9 @@ impl Game {
                                     CastRelation::Any => true,
                                 }
                         }
+                        TriggerCondition::CreatureDiesWithPowerGreaterThanSource => {
+                            event.before.is_creature() && event.before.power > source.power
+                        }
                         condition @ TriggerCondition::CreatureDies { .. } => {
                             condition.matches_creature_death(source, &event.before)
                         }
@@ -1547,6 +1550,7 @@ impl Game {
                     | TriggerCondition::OtherControlledLegendaryCreatureDies
                     | TriggerCondition::AttachedCreatureDies
                     | TriggerCondition::PermanentToGraveyard { .. }
+                    | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
                     | TriggerCondition::CreatureDiesWithMaximumStat { .. }
                     | TriggerCondition::CreatureDiesWithMaximumToughness { .. }
                     | TriggerCondition::CreatureDiesBatch { .. }
@@ -2588,6 +2592,22 @@ impl Game {
                     && spell_traits
                         .source
                         .is_some_and(|id| self.stats(id).power >= i128::from(minimum))
+            }
+            CastFilter::CreatureTypeUnsharedWithBattlefieldAndGraveyard => {
+                let types = spell_traits.subtypes.creature_type_set(card);
+                spell_traits.kinds & 1 != 0
+                    && !self.state.objects.iter().enumerate().any(|(id, object)| {
+                        let id = id as CardId;
+                        let in_pool = (self.on_battlefield(id) && object.controller == caster)
+                            || (object.zone == Zone::Graveyard
+                                && object.owner == caster
+                                && object.is_card());
+                        in_pool
+                            && self.current_kinds(id) & 1 != 0
+                            && types.intersects(
+                                self.granted_subtypes(id).creature_type_set(object.card),
+                            )
+                    })
             }
             CastFilter::CreatureManaValueEqualsSourcePower => {
                 card.is_creature() && i128::from(mana_value) == source.power
@@ -12800,6 +12820,9 @@ impl Game {
                 }
                 Instruction::AnimateSourceWithAbilityIfNoncreature { spec, kind } => {
                     self.animate_source_with_ability_if_noncreature(&item, spec, kind)
+                }
+                Instruction::AnimateTargetsWithAbility { spec, kind } => {
+                    self.animate_targets_with_ability(&item, spec, kind)
                 }
                 Instruction::AnimateTargetsWithSourceStats(mut spec) => {
                     if let Some(stats) = self.source_base_setting_stats(&item) {

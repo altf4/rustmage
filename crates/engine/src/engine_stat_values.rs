@@ -645,6 +645,11 @@ impl Game {
             StatValue::AttachedToYourPermanent => {
                 i128::from(steps::attached_to_player_permanent(world, source, owner))
             }
+            StatValue::SourceWasCast => i128::from(
+                world.reference(source.card) == source
+                    && world.object(source.card).zone == Zone::Battlefield
+                    && world.object(source.card).entered_from_cast_spell,
+            ),
             StatValue::ControllerTurn => i128::from(self.state.active == owner),
             StatValue::ControllerEndStep => {
                 i128::from(self.state.step == Step::End && self.state.active == owner)
@@ -1398,6 +1403,7 @@ impl Game {
             | AmountValue::CreatureCombatDamageAmount
             | AmountValue::DepartureCounterCount(_)
             | AmountValue::DeathEventPower
+            | AmountValue::DeathPowerAboveSource
             | AmountValue::SacrificeEventManaValue
             | AmountValue::DeathEventCounterTotal
             | AmountValue::DeathEventToughness

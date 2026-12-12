@@ -119,7 +119,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
                             | StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
                             | StaticAbilityFragment::AttachedAllCreatureTypes
-                            | StaticAbilityFragment::SourceTappedCreatureTypes(_)
+                            | StaticAbilityFragment::SourceTappedCreatureTypes(_) | StaticAbilityFragment::SourceControllerTurnCreatureTypes(_)
                             | StaticAbilityFragment::SourceGraveyardAllTypes { .. }
                             | StaticAbilityFragment::SourceConditionalKeywords { .. }
                             | StaticAbilityFragment::SourceCounterKeywords { .. }

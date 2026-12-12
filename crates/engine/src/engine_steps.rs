@@ -447,6 +447,11 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
+        if condition.event() == TriggerCondition::CreatureDiesWithPowerGreaterThanSource
+            && self.item_amount(AmountValue::DeathPowerAboveSource, item) == 0
+        {
+            return false;
+        }
         if matches!(
             condition.event(),
             TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)

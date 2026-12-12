@@ -847,6 +847,7 @@ pub enum StaticAbilityFragment {
     },
     /// Replace creature subtypes while tapped, at this ability's existing timestamp.
     SourceTappedCreatureTypes(&'static [&'static str]),
+    SourceControllerTurnCreatureTypes(&'static [&'static str]),
     SourceGraveyardBonus {
         kind: u16,
         minimum: u16,

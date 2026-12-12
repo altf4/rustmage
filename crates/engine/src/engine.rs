@@ -1611,6 +1611,7 @@ struct Object {
     summoning_sick: bool,
     // The exact stack incarnation is exiled if it would move anywhere else.
     flashback: bool,
+    entered_from_cast_spell: bool,
     cast_for_warp: bool,
     cast_for_blitz: bool,
     cast_for_impending: bool,
@@ -4143,6 +4144,8 @@ pub struct ObjectView {
     pub phased_out: bool,
     pub tapped: bool,
     pub summoning_sick: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub entered_from_cast_spell: bool,
     pub cast_for_warp: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_for_impending: bool,
@@ -5506,6 +5509,7 @@ impl Game {
                     tapped: false,
                     summoning_sick: false,
                     flashback: false,
+                    entered_from_cast_spell: false,
                     cast_for_warp: false,
                     cast_for_blitz: false,
                     cast_for_impending: false,
@@ -13335,6 +13339,7 @@ impl Game {
             obj.owner
         };
         obj.flashback = false;
+        obj.entered_from_cast_spell = false;
         obj.cast_for_warp = false;
         obj.cast_for_blitz = false;
         obj.cast_for_impending = false;

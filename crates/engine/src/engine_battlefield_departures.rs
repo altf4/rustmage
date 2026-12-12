@@ -516,7 +516,10 @@ impl Game {
             })
         {
             EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value)
-        } else if program.iter().any(|instruction| {
+        } else if self.state.pending_triggers.last().is_some_and(|packet| {
+            packet.triggered_ability().condition.event()
+                == TriggerCondition::CreatureDiesWithPowerGreaterThanSource
+        }) || program.iter().any(|instruction| {
             matches!(
                 instruction,
                 Instruction::GainLifeScaled(
@@ -531,7 +534,7 @@ impl Game {
                     | Instruction::Mill(_, MillAmount::Amount(AmountValue::DeathEventPower))
                     | Instruction::DamageRememberPlayersScaled(AmountValue::DeathEventPower)
                     | Instruction::PutCountersScaled {
-                        amount: AmountValue::DeathEventPower,
+                        amount: AmountValue::DeathEventPower | AmountValue::DeathPowerAboveSource,
                         ..
                     }
                     | Instruction::ExileTopChoosePlayScaled {

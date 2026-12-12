@@ -1007,6 +1007,14 @@ impl Game {
                 .as_ref()
                 .and_then(|event| event.facts.departure_counters())
                 .map_or(0, |counters| u128::from(counters.get(kind))),
+            AmountValue::DeathPowerAboveSource => {
+                let source = self.signed_source_power(item);
+                item.event_object
+                    .as_ref()
+                    .and_then(|event| event.facts.departure_creature())
+                    .filter(|dead| dead.creature && dead.power > source)
+                    .map_or(0, |dead| dead.power.abs_diff(source))
+            }
             AmountValue::DeathEventPower => item
                 .event_object
                 .as_ref()

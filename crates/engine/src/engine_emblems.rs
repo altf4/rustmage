@@ -23,6 +23,7 @@ impl Game {
             tapped: false,
             summoning_sick: false,
             flashback: false,
+            entered_from_cast_spell: false,
             cast_for_warp: false,
             cast_for_blitz: false,
             cast_for_impending: false,

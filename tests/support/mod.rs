@@ -61,6 +61,7 @@ pub(crate) fn spawn(g: &mut Game, owner: Player, card: Card, zone: Zone) -> Card
         tapped: false,
         summoning_sick: false,
         flashback: false,
+        entered_from_cast_spell: false,
         cast_for_warp: false,
         cast_for_blitz: false,
         cast_for_impending: false,

@@ -1,6 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod black_red_exile;
 mod black_red_triggers;
 mod class_rules;
 mod combat_and_lands;
@@ -11,6 +12,7 @@ mod die_outcomes;
 mod dungeons;
 mod equipment;
 mod external_play;
+mod green_gold;
 mod payment_combat;
 mod spellbook;
 mod target_budgets;
