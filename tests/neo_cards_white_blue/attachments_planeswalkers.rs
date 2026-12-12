@@ -264,3 +264,43 @@ fn tezzerets_plus_one_draws_two_and_can_discard_one_artifact_instead_of_two_card
     assert_eq!(g.object_view(first).zone, Zone::Hand);
     assert_eq!(g.counter_count(source, CounterKind::Loyalty), 5);
 }
+
+#[test]
+fn short_circuit_removes_flying_from_dragonfly_suit_only_while_it_is_a_creature() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let vehicle = put(&mut g, p, "Dragonfly Suit", Zone::Battlefield);
+    let pilot = put(&mut g, p, "Hotshot Mechanic", Zone::Battlefield);
+    let aura = put(&mut g, p.other(), "Short Circuit", Zone::Hand);
+    act(&mut g, Action::Pass);
+    cast(&mut g, aura, Some(Target::Card(vehicle)));
+    settle(&mut g);
+    assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(vehicle)));
+    assert!(!g.is_creature(vehicle));
+    assert!(g.object_view(vehicle).keywords.contains(Keywords::FLYING));
+    if g.actor() != Some(p) {
+        act(&mut g, Action::Pass);
+    }
+    act(&mut g, activate(vehicle, 0));
+    payment(&mut g);
+    let object = g.object_ref(pilot);
+    act(&mut g, Action::ChooseCrewer { object });
+    act(&mut g, Action::FinishCrew);
+    settle(&mut g);
+    assert!(g.is_creature(vehicle));
+    assert_eq!(stats(&g, vehicle), (0, 2));
+    assert!(!g.object_view(vehicle).keywords.contains(Keywords::FLYING));
+    let mut removed = g.clone();
+    removed.move_object(aura, Zone::Graveyard);
+    assert_eq!(stats(&removed, vehicle), (3, 2));
+    assert!(
+        removed
+            .object_view(vehicle)
+            .keywords
+            .contains(Keywords::FLYING)
+    );
+    g.finish_cleanup();
+    assert!(!g.is_creature(vehicle));
+    assert!(g.object_view(vehicle).keywords.contains(Keywords::FLYING));
+    assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(vehicle)));
+}
