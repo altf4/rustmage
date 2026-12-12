@@ -8252,26 +8252,22 @@ type CounterCostFundingKey = (FundingKey, Vec<(ObjectRef, CounterKind, u64, bool
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingState<'_> {
-    fn remove_cost_counter(
-        &mut self,
-        r: ObjectRef,
-        kind: CounterKind,
-        requirement: CounterCostRequirement,
-    ) -> bool {
-        let Some(index) = self.resources.iter().position(|v| v.id == r.card) else {
-            return false;
-        };
-        if requirement.kind.is_some_and(|required| kind != required)
-            || !additional_costs::counter_cost_bearer(self, self.actor, r, requirement)
-        {
-            return false;
+    /// Each exact bearer and kind is part of one distributed removal event.
+    /// Aggregate its selected units without enumerating pairs of prefix actions.
+    fn selected_counter_counts(
+        selected: &[(ObjectRef, CounterKind)],
+    ) -> std::collections::BTreeMap<(ObjectRef, CounterKind), u64> {
+        let mut counts = std::collections::BTreeMap::new();
+        for &choice in selected {
+            *counts.entry(choice).or_default() += 1;
         }
-        let mut counters =
-            ability_world::CharacteristicWorld::counter_amounts(self, r.card).to_owned();
-        if counters.get(kind) == 0 {
-            return false;
-        }
-        counters.remove(kind, 1);
+        counts
+    }
+
+    fn project_counter_cost_removal(&mut self, index: usize, kind: CounterKind, amount: u64) {
+        let r = self.reference(self.resources[index].id);
+        let mut counters = self.counter_amounts(r.card).to_owned();
+        counters.remove(kind, amount);
         let object = &mut self.resources[index].object;
         if kind.is_named() {
             self.zone_change_turn_history.removed_named_counters[object.controller.index()] |=
@@ -8283,7 +8279,6 @@ impl FundingState<'_> {
         if kind == CounterKind::Blight {
             self.expire_projected_blighted_land(r);
         }
-        true
     }
     fn counter_payment_possible(
         &self,
@@ -8300,10 +8295,17 @@ impl FundingState<'_> {
             return false;
         }
         let mut after = self.clone();
-        for &(r, kind) in selected {
-            if !after.remove_cost_counter(r, kind, requirement) {
+        for ((object, kind), quantity) in Self::selected_counter_counts(selected) {
+            let Some(index) = self.resources.iter().position(|r| r.id == object.card) else {
+                return false;
+            };
+            if required_kind.is_some_and(|required| required != kind)
+                || !additional_costs::counter_cost_bearer(self, self.actor, object, requirement)
+                || self.counter_amounts(object.card).get(kind) < quantity
+            {
                 return false;
             }
+            after.project_counter_cost_removal(index, kind, quantity);
         }
         if !after.obligations(goal) {
             return false;
@@ -8381,21 +8383,16 @@ impl FundingState<'_> {
             })
             .sum::<u128>();
         // A tap-only window cannot replenish an overdrawn exact bearer.
-        let invalid_selection = selected
-            .iter()
-            .enumerate()
-            .any(|(index, &(reference, kind))| {
+        let invalid_selection = Self::selected_counter_counts(selected).into_iter().any(
+            |((reference, kind), quantity)| {
                 let object = self.object(reference.card);
-                let previous = selected[..index]
-                    .iter()
-                    .filter(|&&choice| choice == (reference, kind))
-                    .count();
                 self.reference(reference.card) != reference
                     || requirement.excluded_source == Some(reference)
                     || object.zone != Zone::Battlefield
                     || object.controller != self.actor
-                    || previous as u64 >= self.counter_amounts(reference.card).get(kind)
-            });
+                    || quantity > self.counter_amounts(reference.card).get(kind)
+            },
+        );
         (upper < u128::from(amount) || invalid_selection) && self.fixed_counter_cost_inventory()
     }
 
