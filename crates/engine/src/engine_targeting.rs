@@ -1479,6 +1479,16 @@ impl Game {
             return TargetPlan::Single(spec);
         }
         if let TargetPlan::Single(mut spec) = plan
+            && let TargetRule::ManaValueLessThanSacrificeX(base) = spec.rule
+        {
+            spec.rule = TargetRule::ManaValueAtMost {
+                base,
+                amount: AmountValue::ChosenX,
+                maximum: item.x.and_then(|x| x.checked_sub(1)).map(u64::from),
+            };
+            return TargetPlan::Single(spec);
+        }
+        if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueExactly { base, amount, .. } = spec.rule
         {
             spec.rule = TargetRule::ManaValueExactly {
@@ -3058,6 +3068,7 @@ impl Game {
                         qualification,
                     );
             }
+            TargetRule::ManaValueLessThanSacrificeX(_) => return false,
             TargetRule::ManaValueExactly { base, value, .. } => {
                 return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)))
                     && self.target_matches_in_world(world, *base, controller, source, target, qualification);

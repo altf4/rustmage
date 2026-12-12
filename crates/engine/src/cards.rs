@@ -399,6 +399,8 @@ pub enum TargetRule {
         base: &'static TargetRule,
         excluded: Option<crate::engine::ObjectRef>,
     },
+    /// The card's mana value must be strictly below the activation's declared sacrifice value.
+    ManaValueLessThanSacrificeX(&'static TargetRule),
     ManaValueExactly {
         base: &'static TargetRule,
         amount: AmountValue,
@@ -776,6 +778,7 @@ impl TargetPlan {
                 }
                 TargetRule::Grouped { base, .. }
                 | TargetRule::OtherThanEventObject { base, .. }
+                | TargetRule::ManaValueLessThanSacrificeX(base)
                 | TargetRule::ManaValueExactly { base, .. }
                 | TargetRule::ManaValueAtMost { base, .. }
                 | TargetRule::ManaValueLessThanX { base, .. } => reads(*base, visit),

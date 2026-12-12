@@ -62,7 +62,7 @@ impl Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn visit_spell_sacrifice_x(
+    pub(super) fn visit_sacrifice_value_x(
         &self,
         a: &Announcement,
         mut emit: impl FnMut(u32) -> bool,
@@ -107,9 +107,9 @@ impl Game {
         })
     }
 
-    pub(super) fn spell_sacrifice_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
+    pub(super) fn sacrifice_value_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         let mut intervals: Vec<XInterval> = Vec::new();
-        self.visit_spell_sacrifice_x(a, |value| {
+        self.visit_sacrifice_value_x(a, |value| {
             if let Some(last) = intervals.last_mut()
                 && last.maximum.checked_add(1) == Some(value)
             {
@@ -141,6 +141,9 @@ impl Game {
         let Some((TargetPlan::Single(spec), _)) = a.item.program() else {
             return Vec::new();
         };
+        if matches!(spec.rule, TargetRule::ManaValueLessThanSacrificeX(_)) {
+            return self.sacrifice_value_x_intervals(a);
+        }
         let TargetRule::ManaValueExactly { base, amount, .. } = spec.rule else {
             return Vec::new();
         };

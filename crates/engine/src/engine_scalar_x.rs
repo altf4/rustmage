@@ -504,7 +504,7 @@ impl Game {
         } else if a.blight_x_cost() {
             self.blight_x_intervals(a)
         } else if a.spell_sacrifice_mana_value_x() {
-            self.spell_sacrifice_x_intervals(a)
+            self.sacrifice_value_x_intervals(a)
         } else if a.declares_target_value_x() {
             self.target_value_x_intervals(a)
         } else if a.item.kind == StackKind::Spell
