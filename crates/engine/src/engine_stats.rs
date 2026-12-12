@@ -350,6 +350,7 @@ impl Game {
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
+                    | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard

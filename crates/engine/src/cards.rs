@@ -5375,6 +5375,8 @@ pub enum Instruction {
     /// Simultaneously return every land card in the controller's graveyard tapped.
     ReturnOwnedGraveyardLandsTapped,
     /// Put the still-present graveyard arrivals recorded by this trigger onto the battlefield.
+    /// Exile the exact graveyard arrival with this counter if the card is still there.
+    ExileGraveyardArrivalWithCounter(CounterKind),
     ReturnGraveyardArrivalBatch {
         tapped: bool,
     },
@@ -10153,6 +10155,8 @@ pub enum TriggerCondition {
     CreatureCardEntersYourGraveyard,
     /// A whole event batch put one or more owned permanent cards into a graveyard.
     PermanentCardsEnterYourGraveyard,
+    /// A separate trigger for each permanent card moved from your library to your graveyard.
+    PermanentCardEntersYourGraveyardFromLibrary,
     /// One occurrence for a simultaneous batch of land cards from your library.
     LandCardsEnterYourGraveyardFromLibrary,
     LandCardsEnterYourGraveyard,

@@ -243,6 +243,26 @@ impl Game {
                     TriggerCondition::PermanentCardsEnterYourGraveyard => {
                         (crate::cards::PERMANENT_KINDS, None)
                     }
+                    TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary => {
+                        let arrivals = self
+                            .graveyard_arrivals(
+                                events,
+                                source.controller,
+                                crate::cards::PERMANENT_KINDS,
+                                Some(Zone::Library),
+                            )
+                            .collect::<Vec<_>>();
+                        for object in arrivals {
+                            if self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                                self.state
+                                    .pending_triggers
+                                    .last_mut()
+                                    .unwrap()
+                                    .refer_objects([object]);
+                            }
+                        }
+                        continue;
+                    }
                     TriggerCondition::LandCardsEnterYourGraveyard => (2, None),
                     TriggerCondition::LandCardsEnterYourGraveyardFromLibrary => {
                         (2, Some(Zone::Library))
@@ -302,6 +322,28 @@ impl Game {
                     && self.state.objects[object.card as usize].zone == Zone::Graveyard
                     && self.current_kinds(object.card) & kinds != 0
             })
+    }
+
+    pub(super) fn exile_graveyard_arrival_with_counter(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+    ) {
+        let Some(receipt) = item.event_object.as_ref().map(|event| event.object) else {
+            return;
+        };
+        if self.object_ref(receipt.card) != receipt
+            || self.state.objects[receipt.card as usize].zone != Zone::Graveyard
+        {
+            return;
+        }
+        let events = self.move_objects_raw(&[receipt.card], Zone::Exile);
+        for event in &events {
+            if event.moved && event.destination == Zone::Exile && event.was_card {
+                self.add_counter(event.after.card, kind, 1);
+            }
+        }
+        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn return_graveyard_arrival_batch(&mut self, item: &SpellView, tapped: bool) {

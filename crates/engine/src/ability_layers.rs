@@ -141,6 +141,8 @@ pub enum StaticAbilityFragment {
     LinkedExilePaidCastOnOwnTurnWithFlash,
     /// Play an eligible card exiled by one of your abilities once each turn.
     PlayCollectedExileOnceEachTurn,
+    /// Ordinary land and spell play for each owned exiled card bearing this counter.
+    PlayOwnedExileWithCounter(CounterKind),
     /// Use live toughness rather than power when paying Crew or Saddle costs.
     CrewSaddleWithToughness,
     /// A layer-six activated-ability template granted to this source at max speed.

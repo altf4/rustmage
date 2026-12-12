@@ -129,11 +129,28 @@ impl Game {
     }
     pub(super) fn can_cast_exiled_independently(&self, player: Player, card: CardId) -> bool {
         self.can_cast_self_from_exile(player, card)
+            || self.can_play_owned_countered_exile(player, card)
             || self.can_cast_threshold_linked_exile(player, card)
             || self.can_play_foreign_stash(player, card)
             || self.can_cast_warped(player, card)
             || self.has_printed_cost_exile_permission(player, card)
             || self.has_linked_play_permission(player, card)
+    }
+    fn can_play_owned_countered_exile(&self, player: Player, id: CardId) -> bool {
+        let Some(card) = self.state.objects.get(id as usize) else {
+            return false;
+        };
+        card.zone == Zone::Exile
+            && card.owner == player
+            && card.is_card()
+            && self.counter_amounts(id).has_any()
+            && (!self.exiled_face_down(self.object_ref(id))
+                || self.can_view_hideaway(player, self.object_ref(id)))
+            && cast_origins::has_fragment(
+                self,
+                player,
+                |fragment| matches!(fragment, crate::cards::StaticAbilityFragment::PlayOwnedExileWithCounter(kind) if self.counter_count(id, *kind) != 0),
+            )
     }
     fn can_cast_self_from_exile(&self, player: Player, card: CardId) -> bool {
         self.state.objects.get(card as usize).is_some_and(|object| {
@@ -207,6 +224,7 @@ impl Game {
     }
     pub(super) fn can_play_exiled_land_independently(&self, player: Player, card: CardId) -> bool {
         self.can_play_foreign_stash(player, card)
+            || self.can_play_owned_countered_exile(player, card)
             || self.can_play_adventure(player, card)
             || self.state.exile_permissions.iter().any(|p| {
                 p.play_surcharge.is_none()

@@ -50,6 +50,7 @@ impl Card {
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
                         | StaticAbilityFragment::PlayCollectedExileOnceEachTurn
+                        | StaticAbilityFragment::PlayOwnedExileWithCounter(_)
                         | StaticAbilityFragment::GrantManaCostMayhem
                         | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
                         | StaticAbilityFragment::CastFromGraveyardWithLife { .. }
