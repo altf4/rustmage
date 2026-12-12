@@ -278,8 +278,9 @@ fn fangs_and_grooms_finerey_follow_the_current_creature_type_and_gowns_attachmen
         blanked.state.objects[finery as usize].attached_to,
         Some(blanked.object_ref(bear))
     );
-    assert_eq!(stats(&blanked, bear), (7, 7));
-    assert!(blanked.keywords(bear).contains(Keywords::DEATHTOUCH));
+    // Ability loss on the Equipment is applied before its dependent grant (CR 613.8).
+    assert_eq!(stats(&blanked, bear), (5, 5));
+    assert!(!blanked.keywords(bear).contains(Keywords::DEATHTOUCH));
     settle(&mut blanked);
     assert_eq!(blanked.state.objects[finery as usize].attached_to, None);
     assert_eq!(stats(&blanked, bear), (5, 5));
