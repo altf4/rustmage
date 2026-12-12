@@ -238,7 +238,8 @@ impl Game {
             }
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 let (kinds, from) = match ability.condition.event() {
-                    TriggerCondition::CreatureCardsEnterYourGraveyard => (1, None),
+                    TriggerCondition::CreatureCardsEnterYourGraveyard
+                    | TriggerCondition::CreatureCardEntersYourGraveyard => (1, None),
                     TriggerCondition::PermanentCardsEnterYourGraveyard => {
                         (crate::cards::PERMANENT_KINDS, None)
                     }
@@ -251,15 +252,18 @@ impl Game {
                 let matching = self
                     .graveyard_arrivals(events, source.controller, kinds, from)
                     .collect::<Vec<_>>();
-                if !matching.is_empty()
-                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
-                {
+                let per_card = ability.condition.event() == TriggerCondition::CreatureCardEntersYourGraveyard;
+                let width = if per_card { 1 } else { matching.len().max(1) };
+                for group in matching.chunks(width) {
+                    if !self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                        continue;
+                    }
                     if source.additional_creature_death_triggers != 0
                         && events.iter().any(|event| {
                             event.is_creature_death()
                                 && event
                                     .objects_after()
-                                    .any(|object| matching.contains(&object))
+                                    .any(|object| group.contains(&object))
                         })
                     {
                         self.add_event_trigger_multiplicity(
@@ -270,7 +274,7 @@ impl Game {
                         .pending_triggers
                         .last_mut()
                         .unwrap()
-                        .refer_objects(matching);
+                        .refer_objects(group.iter().copied());
                 }
             }
         }

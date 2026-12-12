@@ -1362,6 +1362,7 @@ impl Game {
                     | TriggerCondition::CreatureCardLeavesYourGraveyard
                     | TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
+                    | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
@@ -6672,7 +6673,12 @@ impl Game {
                     }
                 }
                 Instruction::OwnerLibraryNthFromTop(n) => self.put_targets_nth_from_top(&item, n),
-                Instruction::PutSourceThirdFromTop => self.put_source_third_from_top(&item),
+                Instruction::PutSourceThirdFromTop => self.put_source_at_library_position(
+                    &item, Zone::Battlefield, LibraryDestination::NthFromTop(3),
+                ),
+                Instruction::PutGraveyardSourceSecondFromTop => self.put_source_at_library_position(
+                    &item, Zone::Graveyard, LibraryDestination::SecondFromTop,
+                ),
                 Instruction::PutSourceOnLibraryBottom => self.put_source_on_library_bottom(&item),
                 Instruction::TakeCreaturesUntilEndTurn => self.take_creatures(&item),
                 Instruction::ChooseManaValueParityDestroyOthers

@@ -480,6 +480,8 @@ pub enum TargetRule {
     YourSpell,
     /// A spell on the stack under your control that was never cast.
     YourUncastSpell,
+    /// A spell cast outside hand, or a spell copy placed directly on the stack.
+    SpellNotCastFromHand,
     SingleTargetStackObject,
     /// Any activated or triggered ability on the stack.
     Ability,
@@ -7012,6 +7014,8 @@ pub enum Instruction {
     OwnerLibraryNthFromTop(u16),
     /// Put the exact live source in its owner’s library below its top two cards.
     PutSourceThirdFromTop,
+    /// Put this exact graveyard source below the first card of its owner’s library.
+    PutGraveyardSourceSecondFromTop,
     /// Put the exact live source on the bottom of its owner's library.
     PutSourceOnLibraryBottom,
     ChooseManaValueParityDestroyOthers,
@@ -9838,6 +9842,7 @@ pub enum EntryPredicate {
     NoncreatureNonland,
     NontokenArtifact,
     NontokenEquipment,
+    NontokenSubtype(&'static str),
     LegendaryCreature,
     LegendarySubtype(&'static str),
     CreatureWithoutSubtype(&'static str),
@@ -10029,6 +10034,8 @@ pub enum TriggerCondition {
     CreatureCardLeavesYourGraveyard,
     /// One post-event batch of creature cards entering the controller's graveyard.
     CreatureCardsEnterYourGraveyard,
+    /// One trigger for each matching physical card, including simultaneous arrivals.
+    CreatureCardEntersYourGraveyard,
     /// A whole event batch put one or more owned permanent cards into a graveyard.
     PermanentCardsEnterYourGraveyard,
     /// One occurrence for a simultaneous batch of land cards from your library.

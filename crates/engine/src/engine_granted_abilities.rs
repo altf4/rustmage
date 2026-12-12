@@ -101,6 +101,7 @@ impl Game {
                             | TriggerCondition::Proliferated(_)
                             | TriggerCondition::PermanentCardsEnterYourGraveyard
                             | TriggerCondition::CreatureCardsEnterYourGraveyard
+                            | TriggerCondition::CreatureCardEntersYourGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::SpellCast { .. }

@@ -189,6 +189,10 @@ impl Game {
                 ) && (relation < 0 || (item.controller == controller) == (relation == 0))
             }
             TargetRule::Spell => item.kind == StackKind::Spell,
+            TargetRule::SpellNotCastFromHand => {
+                item.kind == StackKind::Spell
+                    && (item.is_copy || item.cast.is_none_or(|cast| cast.origin != Zone::Hand))
+            }
             TargetRule::YourSpell => item.kind == StackKind::Spell && item.controller == controller,
             TargetRule::YourUncastSpell => {
                 item.kind == StackKind::Spell && item.controller == controller && item.is_copy
