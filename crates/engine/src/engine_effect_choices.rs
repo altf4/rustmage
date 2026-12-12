@@ -410,6 +410,18 @@ impl Game {
             return self.object_ref(object.card) == object
                 && self.battlefield_filter_matches(filter, player, object.card);
         }
+        if let EffectChoiceKind::CounterDistributionForPlayer {
+            player: subject,
+            filters,
+            ..
+        } = choice.kind
+        {
+            return self.object_ref(object.card) == object
+                && self.on_battlefield(object.card)
+                && filters
+                    .iter()
+                    .any(|&filter| self.battlefield_filter_matches(filter, subject, object.card));
+        }
         if matches!(choice.kind, EffectChoiceKind::RememberedEntrantCounter(_)) {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -1193,14 +1205,13 @@ impl Game {
         &mut self,
         item: &SpellView,
         amount: u32,
-        kind: CounterKind,
-        filter: BattlefieldFilter,
+        kind: EffectChoiceKind,
         allow_zero: bool,
     ) -> bool {
         amount != 0
             && self.start_effect_choice_inner(
                 item,
-                EffectChoiceKind::CounterDistribution { kind, filter },
+                kind,
                 PlayerSet::Controller,
                 evidence::cost(0).filter,
                 amount,
@@ -2233,7 +2244,11 @@ impl Game {
                     })
                     .count()
             };
-            if matches!(kind, EffectChoiceKind::CounterDistribution { .. }) {
+            if matches!(
+                kind,
+                EffectChoiceKind::CounterDistribution { .. }
+                    | EffectChoiceKind::CounterDistributionForPlayer { .. }
+            ) {
                 choice.required[player.index()] = if available == 0 { 0 } else { amount };
                 continue;
             }
@@ -3290,7 +3305,9 @@ impl Game {
             self.effect_counters(changes, replacements::ResumeMode::Program);
             return false;
         }
-        if let EffectChoiceKind::CounterDistribution { kind, .. } = choice.kind {
+        if let EffectChoiceKind::CounterDistribution { kind, .. }
+        | EffectChoiceKind::CounterDistributionForPlayer { kind, .. } = choice.kind
+        {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
             selected.sort_unstable();
             let changes = selected
@@ -3971,7 +3988,11 @@ impl Game {
             .choice
             .as_mut()
             .unwrap();
-        if matches!(choice.kind, EffectChoiceKind::CounterDistribution { .. }) {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::CounterDistribution { .. }
+                | EffectChoiceKind::CounterDistributionForPlayer { .. }
+        ) {
             choice.skip_to = None;
         }
         choice.selected[player.index()].push(object);

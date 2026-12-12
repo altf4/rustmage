@@ -6682,6 +6682,7 @@ impl Game {
                             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
+                            | EffectChoiceKind::CounterDistributionForPlayer { .. }
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
@@ -6724,6 +6725,7 @@ impl Game {
                             | EffectChoiceKind::DrawChosenCreatureToxic
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
+                            | EffectChoiceKind::CounterDistributionForPlayer { .. }
                             | EffectChoiceKind::RememberedEntrantCounter(_)
                             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice

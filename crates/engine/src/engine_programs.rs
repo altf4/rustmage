@@ -10946,8 +10946,12 @@ impl Game {
                     kind,
                     filter,
                 } => {
-                    if self.start_counter_distribution(&item, u32::from(total), kind, filter, false)
-                    {
+                    if self.start_counter_distribution(
+                        &item,
+                        u32::from(total),
+                        EffectChoiceKind::CounterDistribution { kind, filter },
+                        false,
+                    ) {
                         return;
                     }
                 }
@@ -10959,7 +10963,33 @@ impl Game {
                 } => {
                     let amount = u32::try_from(self.item_amount(total, &item))
                         .capacity("counter distribution quantity exhausted");
-                    if self.start_counter_distribution(&item, amount, kind, filter, allow_zero) {
+                    if self.start_counter_distribution(
+                        &item,
+                        amount,
+                        EffectChoiceKind::CounterDistribution { kind, filter },
+                        allow_zero,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::DistributeCountersAmongTargetPlayersPermanents {
+                    total,
+                    kind,
+                    filters,
+                } => {
+                    let target = self.program_players(PlayerSet::Targeted, &item).next();
+                    if let Some(player) = target
+                        && self.start_counter_distribution(
+                            &item,
+                            u32::from(total),
+                            EffectChoiceKind::CounterDistributionForPlayer {
+                                kind,
+                                player,
+                                filters,
+                            },
+                            true,
+                        )
+                    {
                         return;
                     }
                 }

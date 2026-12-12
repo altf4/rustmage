@@ -1889,6 +1889,12 @@ pub enum EffectChoiceKind {
         kind: CounterKind,
         filter: BattlefieldFilter,
     },
+    /// The chooser allocates among filters evaluated relative to another player.
+    CounterDistributionForPlayer {
+        kind: CounterKind,
+        player: crate::engine::Player,
+        filters: &'static [BattlefieldFilter],
+    },
     SaddleRider(SaddleRiderEffect),
     BlinkControlledCreatures,
     /// Select an increasing sequence of distinct mana values among captured discards.
@@ -4616,6 +4622,12 @@ pub enum Instruction {
         filter: BattlefieldFilter,
         /// If true, choosing zero recipients skips the entire distribution.
         allow_zero: bool,
+    },
+    /// The controller may divide the whole amount among matching permanents of a targeted player.
+    DistributeCountersAmongTargetPlayersPermanents {
+        total: u16,
+        kind: CounterKind,
+        filters: &'static [BattlefieldFilter],
     },
     DamageByGroup {
         first: i32,
