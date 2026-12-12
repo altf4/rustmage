@@ -4467,6 +4467,17 @@ pub struct ExileLink {
     pub return_zone: Zone,
 }
 
+/// Public counters on a face-down card without disclosure of its physical identity.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct FaceDownExileCountersView {
+    /// Public identity for this stay in exile, unrelated to the physical card identifier.
+    pub marker: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub object: Option<ObjectRef>,
+    pub owner: Player,
+    pub counters: Counters,
+}
+
 /// Resolution history for an ability that explicitly uses this count.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -4672,7 +4683,7 @@ pub struct Observation {
     pub linked_exile: Vec<LinkedExileView>,
     /// Public counter markers on face-down exiled cards, without their card identities.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub face_down_exile_counters: Vec<(ObjectRef, Player, Counters)>,
+    pub face_down_exile_counters: Vec<FaceDownExileCountersView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub chosen_creature_links: Vec<ChosenCreatureLinkView>,
     pub dream_exiles: Vec<DreamExileView>,
@@ -14267,7 +14278,7 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .map_or_else(Vec::new, |s| s.free_cast_approvals.clone()),
-            face_down_exile_counters: self.face_down_exile_counters(),
+            face_down_exile_counters: self.face_down_exile_counters(viewer),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()

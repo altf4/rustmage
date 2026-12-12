@@ -103,7 +103,12 @@ fn a_face_down_cards_counter_is_public_and_its_owner_can_cast_it_when_a_dragon_d
         let observation = game.observe(viewer);
         assert_eq!(
             observation.face_down_exile_counters,
-            vec![(object, player, Counters::of(CounterKind::Hatching, 1))]
+            vec![FaceDownExileCountersView {
+                marker: 1,
+                object: (viewer == player).then_some(object),
+                owner: player,
+                counters: Counters::of(CounterKind::Hatching, 1)
+            }]
         );
         assert_eq!(
             observation.objects.iter().any(|row| row.id == creature),
@@ -221,4 +226,41 @@ fn only_an_eligible_instant_face_is_offered_and_an_uncast_card_stays_private_in_
                 .any(|row| row.id == card)
         );
     }
+}
+
+#[test]
+fn a_public_hatching_marker_cannot_identify_a_previously_known_card_after_a_shuffle() {
+    let player = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::Divination, &HATCH)]);
+    let mut game = scenario(player);
+    for id in game.state.players[player.index()].library.clone() {
+        game.move_object(id, Zone::Graveyard);
+    }
+    let candidates =
+        ["Hill Giant", "Shivan Dragon"].map(|name| put(&mut game, player, name, Zone::Graveyard));
+    let public = game.observe(player.other());
+    assert!(
+        candidates
+            .iter()
+            .all(|&id| public.objects.iter().any(|o| o.id == id))
+    );
+    for id in candidates {
+        game.move_object(id, Zone::Library);
+    }
+    game.shuffle_library_cards(player);
+    let spell = spawn(&mut game, player, Card::Divination, Zone::Hand);
+    let observations = candidates.map(|id| {
+        let mut branch = game.clone();
+        pick_top(&mut branch, spell, id);
+        settle(&mut branch);
+        let mine = branch.observe(player);
+        assert_eq!(
+            mine.face_down_exile_counters[0].object,
+            Some(branch.object_ref(id))
+        );
+        let theirs = branch.observe(player.other());
+        assert!(theirs.face_down_exile_counters[0].object.is_none());
+        serde_json::to_value(theirs).unwrap()
+    });
+    assert_eq!(observations[0], observations[1]);
 }
