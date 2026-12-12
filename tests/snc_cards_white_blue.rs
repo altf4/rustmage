@@ -710,6 +710,7 @@ fn cast_hidden(game: &mut Game, hidden: CardId) {
             face: CastFace::Normal,
         },
     );
+    pay_if_needed(game);
     if game
         .legal_actions()
         .contains(&Action::FinishResolutionCasts)
