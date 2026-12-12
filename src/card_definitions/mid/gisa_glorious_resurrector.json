@@ -4,7 +4,7 @@
   "oracle_id": "f1354b1b-896c-4492-b0c0-3dd07c6d3917",
   "facts_sha256": "838d40e27f007953d4302897f793f42ce00c48717e7d92586f229fdeb1435487",
   "physical_metadata_sha256": "df2a5a8e84980af84f39e6d99312f02263c7d134706123058144e1e53f3517b8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GisaGloriousResurrector.java",
   "java_sha256": "99b91de30b316a45db697422842cf4985d3e85d6a6c20828f42c221d73fee207",
@@ -146,7 +146,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::gisa_returns_only_the_creature_cards_exiled_by_this_incarnation",
   "scryfall_reference": {
     "scryfall_id": "63461076-a13d-488d-bd82-ceac441341c8",
     "set": "mid",

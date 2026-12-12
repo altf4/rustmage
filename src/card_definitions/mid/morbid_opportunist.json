@@ -4,7 +4,7 @@
   "oracle_id": "322f44f0-e6da-4ee0-b474-e7d5e9a461c5",
   "facts_sha256": "46c1638380ef146ab490718d80d044855d215a0f7c28cf7cf2cc36f78bd69afd",
   "physical_metadata_sha256": "b1d4b2b89fac0485ec35a89e65f6b38a22a46878bc71c2b04783c9ac9f504f31",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MorbidOpportunist.java",
   "java_sha256": "ef9ad9c6f5565bef63690b7b344f3883bb497b9c9eaa0d49327d4aa745428a79",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::ghoulish_procession_and_opportunist_handle_simultaneous_deaths_once_per_turn",
   "scryfall_reference": {
     "scryfall_id": "5a53982e-3d66-4808-bcb5-46ff40567872",
     "set": "mid",

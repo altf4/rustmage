@@ -4,7 +4,7 @@
   "oracle_id": "1bde8eaa-9beb-4529-b540-5e0155c09713",
   "facts_sha256": "870981bdd61b52b03d195ea99986cb686e82256b78f1f75914a121046e3f81cd",
   "physical_metadata_sha256": "241becf14967f00b1030896c54f3b5b4707f59a965b17b388fa4b4d71fb990a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RottenReunion.java",
   "java_sha256": "784d09ae91f25f5c8191b01b83fdfacb60c23904b4c66705688abab12bdaf3ff",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::crawl_rotten_reunion_and_abandon_the_post_respect_optional_targets_and_flashback",
   "scryfall_reference": {
     "scryfall_id": "97398ad2-675b-4a34-aab7-935dd6714f1c",
     "set": "mid",

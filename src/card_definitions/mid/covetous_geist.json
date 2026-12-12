@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "c442d272b00bb0a39d20a348342851b13f29555a27b0450621e5ae37166949c7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CovertCutpurse.java",
   "java_sha256": "c26fc90bdeaa0e381d4878987bf88bfccbd83187cb98870298da208f00b743a1",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::cutpurse_disturbs_into_an_exiling_flying_deathtouch_ghost",
   "scryfall_reference": {
     "scryfall_id": "5db99746-8aee-42b8-acb0-ed69933d0ff8",
     "set": "mid",

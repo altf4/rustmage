@@ -4,7 +4,7 @@
   "oracle_id": "39e20898-cf01-48dc-8972-7ac500c3fa79",
   "facts_sha256": "011730fcd27b0e8efdef274a3ad04efcd64ade5551524bf08297d23b26de4035",
   "physical_metadata_sha256": "bbf6dc4ac9d1bb4f5449a9d97d285298b03a5616dd8bf20425efc8375a050262",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GhoulishProcession.java",
   "java_sha256": "a4127c6ea1bf40225e1a33eba44dc43248c823155059aa16a75fbd45b3f6e6c4",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::ghoulish_procession_and_opportunist_handle_simultaneous_deaths_once_per_turn",
   "scryfall_reference": {
     "scryfall_id": "363bd6a6-e8e4-4626-a43c-0b77339dd28b",
     "set": "mid",

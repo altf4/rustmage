@@ -4,7 +4,7 @@
   "oracle_id": "0bbd6cad-9b6f-45a6-9f2e-d7b4853586ae",
   "facts_sha256": "1a2c08e545e4749347a3a2e7f82390137172610e1dae45617a28159e93dce7ff",
   "physical_metadata_sha256": "946e8ab7f3c27df7e08f242adba07934099f7420ba2875402384410a5673968d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GraveyardTrespasser.java",
   "java_sha256": "60535f61d4f00430dceca262206c7e2fc96d6dcc30e9b0cb051313b3e5e82ae9",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::trespasser_and_glutton_drain_for_the_actual_exiled_creatures_and_ward_themselves",
   "scryfall_reference": {
     "scryfall_id": "daa2a273-488f-4285-a069-ad159ad2d393",
     "set": "mid",

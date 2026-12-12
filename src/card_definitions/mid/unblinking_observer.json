@@ -4,7 +4,7 @@
   "oracle_id": "871c4b27-990a-4947-b962-8a6d0bfd85ad",
   "facts_sha256": "40e98d6d09883c329808306e1d89031c0a17495d2cac33bf392264edc4ea79ba",
   "physical_metadata_sha256": "6a746e251419f516e2b10d0b2c4bc75a3e71386c02e8f1603a21763114d8d90e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnblinkingObserver.java",
   "java_sha256": "af5a0769a0076e7626afad540a384e9ce683824a698968f1fdfac30ec62f0b60",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::observer_and_lord_fund_only_their_permitted_spells",
   "scryfall_reference": {
     "scryfall_id": "8148063c-a509-43ac-a291-c9410c30c2f2",
     "set": "mid",

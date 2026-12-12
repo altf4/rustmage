@@ -4,7 +4,7 @@
   "oracle_id": "773c7a1e-0f59-4606-a2fc-c47bda760ecd",
   "facts_sha256": "66048fec962ac9bf9c7d5bd83473fb82d93c40c3eb43a328647d785bac3ebed3",
   "physical_metadata_sha256": "e564b43370eea162ed0ad651207e4f6c3d061a25f5fc3e752217b8d0a7aaf6b1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FoulPlay.java",
   "java_sha256": "8bf244b558b6cc6a11ccad9334f01e3be810a3c375c9dfb25264f8aa54dd5aed",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::foul_play_checks_power_and_investigates_after_legal_destruction",
   "scryfall_reference": {
     "scryfall_id": "87e4b75c-e993-4983-8933-977be314bba6",
     "set": "mid",

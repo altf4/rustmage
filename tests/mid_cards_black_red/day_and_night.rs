@@ -155,7 +155,7 @@ fn every_real_transition_triggers_vandal_damage_or_the_astronomers_optional_disc
     let b = put(&mut g, p, "Bear Cub", Zone::Hand);
     transition(&mut g, DayNight::Night);
     pair(&mut g);
-    act(&mut g, Action::FinishEffectChoice);
+    act(&mut g, Action::DeclineEffectPayment);
     assert_eq!(g.hand_count(p), 2);
     transition(&mut g, DayNight::Day);
     pair(&mut g);

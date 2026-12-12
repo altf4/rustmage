@@ -4,7 +4,7 @@
   "oracle_id": "8cbbb1f4-4654-4865-a14c-0c94cd5d8b19",
   "facts_sha256": "39053166b3aa4ad0ca635f7d2b09b4d592d9f1138e89abf9209280331ece50a3",
   "physical_metadata_sha256": "ec45844b8db02a07a34b8a27597e6933dc98155db6a136abde41ba436e1e1192",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NoWayOut.java",
   "java_sha256": "a433073968c5413f6215276e14716cbad20a70741e76854e5990368238befaea",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::no_way_out_and_electric_revelation_charge_the_correct_hand",
   "scryfall_reference": {
     "scryfall_id": "d9ef6a68-60a4-4a20-8b57-8b7a7c5ed0c6",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "76c2571d-7d45-4c7a-99d1-302e2b26f8f6",
   "facts_sha256": "970a639a377b210b543c2f596ff73c749e4f9de823baa0a7e2c7f149a8229d66",
   "physical_metadata_sha256": "f716c9873c5d102b013ed1ce8c477c3c857880040b17ae8fa68cba976a55d695",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MorkrutBehemoth.java",
   "java_sha256": "b5c79de0ad7d8df2e8a2985a5c08fb81119ce631b4fcb7ffd748ccc34bcbfa9c",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::morkrut_behemoth_and_eaten_alive_allow_either_additional_cost",
   "scryfall_reference": {
     "scryfall_id": "318fe8a2-a68a-4c7e-9581-ae6800826164",
     "set": "mid",

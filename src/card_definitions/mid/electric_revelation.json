@@ -4,7 +4,7 @@
   "oracle_id": "c92af0f4-e5f1-4731-a781-b2ca360867a7",
   "facts_sha256": "1c90270757b9b08ac4ddeb05c0c708a4fb46507171a79542cd568e56213f89fa",
   "physical_metadata_sha256": "914d9f9f2618423342a62016fbbf8c117a25ea8e9c1ddc3a95c231fe809ee19e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElectricRevelation.java",
   "java_sha256": "58743315fd663e718244b28d7171312ca96d4230d3a077d3190cb3b0564b18c5",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::no_way_out_and_electric_revelation_charge_the_correct_hand",
   "scryfall_reference": {
     "scryfall_id": "20ff3289-00fb-4e91-b34f-6255e9de8e9e",
     "set": "mid",

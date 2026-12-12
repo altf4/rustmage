@@ -4,7 +4,7 @@
   "oracle_id": "3a25d1e2-63d8-4a93-b0ce-f9307736b3f9",
   "facts_sha256": "1099e3915d01b9b4da2417c6bb831d8580231a1e4003a546f39e4e06584e9f65",
   "physical_metadata_sha256": "4f93e4692955df3c2f70cdd28a14e44175507ad57fe85ed683583499c776c5dc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LordOfTheForsaken.java",
   "java_sha256": "a13d178da9dd9d85cbab0f31264a3b338477063708e8e9c3c60e2b7e3fde95e9",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::observer_and_lord_fund_only_their_permitted_spells",
   "scryfall_reference": {
     "scryfall_id": "d5a8846c-3950-4588-97e8-3aa70bcd2403",
     "set": "mid",

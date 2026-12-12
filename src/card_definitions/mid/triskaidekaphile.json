@@ -4,7 +4,7 @@
   "oracle_id": "ef238ba8-acf0-4e62-9abd-5291886a32e8",
   "facts_sha256": "e8cb6e49e8eb5914c0ec512504d03a3ce351cba6c8c0bdc0e9d68c022c265e84",
   "physical_metadata_sha256": "702b35895e149df1b5d703105ae084f31452e49dcc382d736278add24f8db9aa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/Triskaidekaphile.java",
   "java_sha256": "618e94a170bf03d9350b5a6f49ef93193f4a8e92c32da1525884dbcdcc2a494e",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::triskaidekaphile_uses_the_exact_upkeep_hand_and_grants_unlimited_cleanup",
   "scryfall_reference": {
     "scryfall_id": "6750e203-1215-4203-b5b8-3f1b18940839",
     "set": "mid",

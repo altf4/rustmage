@@ -133,3 +133,6 @@ fn damage(g: &mut Game, source: CardId, target: Target, amount: i128, combat: bo
 
 #[path = "mid_cards_black_red/day_and_night.rs"]
 mod day_and_night;
+
+#[path = "mid_cards_black_red/graveyard_and_hand.rs"]
+mod graveyard_and_hand;

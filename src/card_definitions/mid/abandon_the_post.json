@@ -4,7 +4,7 @@
   "oracle_id": "5404c6a5-399d-4237-b03c-41b6a1b79050",
   "facts_sha256": "d999e5dbb3f16b971c1e482081c3f70317d03936b304ae2185da5797e8784c2f",
   "physical_metadata_sha256": "738842e35b47d909f13bdfd8b214a6b2a71883d03a51509823fc9583a1f89e6a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AbandonThePost.java",
   "java_sha256": "58f472275636833e2d55b1ab227ba14b04a2a129fe958dcfe54ca89b81454356",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::crawl_rotten_reunion_and_abandon_the_post_respect_optional_targets_and_flashback",
   "scryfall_reference": {
     "scryfall_id": "983da138-f0f5-46c4-90c2-d3c34cc37d1f",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "8bed92cc-b3f8-4201-bcbc-44535ff1bd96",
   "facts_sha256": "08e0adb72d4980d2e0e464722bd26ce5dd22e6dcd6207ffbd5ae2308073d4acc",
   "physical_metadata_sha256": "8de55464f66d3fa938ae9d9de6d8c3508b743981de35adaa11c705ae397c23ec",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TaintedAdversary.java",
   "java_sha256": "ed1a870c7abf86031420642f96003b0b4c909b0e7dbdbaa5e9e89dc605dbb1fb",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::adversaries_store_the_number_of_payments_on_a_single_independent_trigger",
   "scryfall_reference": {
     "scryfall_id": "e6b9b8fc-c30d-49e7-bb6c-219380d73a82",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "3b943c3e-1f18-4997-b6d0-28ef75aed88e",
   "facts_sha256": "3a89abaaf4a5e6bb9983f286480527767988dc637c2b22f87f126247fad49698",
   "physical_metadata_sha256": "f0be09cab7e451e1f956658ad0e8e59518baa7d8b7ba978b6837cc4fc723922f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodthirstyAdversary.java",
   "java_sha256": "edffb5213550279655db4f32c397959e8249caaea899f9dd2d652f71738f84c5",
@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::adversaries_store_the_number_of_payments_on_a_single_independent_trigger",
   "scryfall_reference": {
     "scryfall_id": "ed557e51-32bd-476f-99f8-d7b1738495c5",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "d7947858-f11d-438c-8ad3-991afe950a11",
   "facts_sha256": "1cd3016a53ac3f5cc1150feb2270942318a93ac095ddf363ececfaf75519b439",
   "physical_metadata_sha256": "9903b67207d1ff01464f66bd228cb3412a636881c86e7fe70b8e3674126dd37d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DiregrafHorde.java",
   "java_sha256": "76f1175fc27b4e128858b1a0d1b4dcf1ae888950e41cab1e0d1b8658eb30cd96",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::horde_creates_before_its_reflexive_graveyard_exile",
   "scryfall_reference": {
     "scryfall_id": "153be768-ddad-44f2-bcdd-c40353c807d7",
     "set": "mid",

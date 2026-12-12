@@ -4,7 +4,7 @@
   "oracle_id": "d3455e93-3a05-42db-945d-c4c85f4ac827",
   "facts_sha256": "96bd3948886127ce275a89d5d511d824740af6c096871669181099aaeffb8a4e",
   "physical_metadata_sha256": "fe1b739408127fed3ce56226c77d458f51fc1fa0a8b37e9aad729415db24de77",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeizeTheStorm.java",
   "java_sha256": "09426251aef96cbfee5ad7c8cba159b92143c49ce06c0f5ed721c68518648de7",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::seize_the_storm_elementals_track_both_owned_card_pools",
   "scryfall_reference": {
     "scryfall_id": "532e079f-55b7-4b92-b489-aed4d3becae7",
     "set": "mid",

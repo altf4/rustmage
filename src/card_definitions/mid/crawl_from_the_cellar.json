@@ -4,7 +4,7 @@
   "oracle_id": "16c99713-f19e-4b25-9b03-6a8d8203adfe",
   "facts_sha256": "a762cef3fc493fa866073a7aa0a22d5fb895ee7cef67ed055e054dda07b5a050",
   "physical_metadata_sha256": "0e8621f5081d119e3be753d8e802095c9784aa301c6b468f0035d7674cca27b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrawlFromTheCellar.java",
   "java_sha256": "4f5d99539039c0c50b820f223c559412ef215014cc8435456de1271c59cba2da",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::crawl_rotten_reunion_and_abandon_the_post_respect_optional_targets_and_flashback",
   "scryfall_reference": {
     "scryfall_id": "ed6c8942-d43e-4456-ac98-3220cb954c65",
     "set": "mid",
