@@ -87,7 +87,7 @@ fn opponent_chooses_a_surviving_graveyard_target_and_only_the_other_gains_haste(
             blink.move_object(a, Zone::Battlefield);
             for branch in [&mut g, &mut blink] {
                 branch.begin_step(Step::End);
-                branch.give_priority();
+                branch.prepare_triggers();
                 settle(branch);
             }
             assert_eq!(g.object_view(a).zone, Zone::Exile);

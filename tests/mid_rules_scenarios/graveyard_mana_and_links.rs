@@ -88,10 +88,23 @@ fn graveyard_mana_can_filter_the_last_generic_mana_to_fund_a_spell() {
         production: red,
     };
     g.state.players[p.index()].mana = [0; 6];
+    assert!(
+        !g.legal_actions().contains(&mana),
+        "a paid mana filter needs an input"
+    );
     reject(&mut g, mana.clone());
     g.state.players[p.index()].mana = colorless;
     let lock = spawn(&mut g, p.other(), Card::HillGiant, Zone::Battlefield);
+    assert!(
+        !g.legal_actions().contains(&mana),
+        "a prohibited activation cannot exile its source"
+    );
     reject(&mut g, mana.clone());
+    assert!(
+        !g.legal_actions()
+            .contains(&Action::AnnounceCast { card: shock }),
+        "casting preflight must respect graveyard exile locks"
+    );
     reject(&mut g, Action::AnnounceCast { card: shock });
     g.move_object(lock, Zone::Hand);
     let mut manual = g.clone();
