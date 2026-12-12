@@ -71,3 +71,6 @@ mod spells;
 
 #[path = "vow_cards_white_blue/double_faces.rs"]
 mod double_faces;
+
+#[path = "vow_cards_white_blue/blue.rs"]
+mod blue;

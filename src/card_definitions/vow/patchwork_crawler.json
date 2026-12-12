@@ -4,7 +4,7 @@
   "oracle_id": "74cbe86b-cc8c-4a5f-93c3-f4eaced50393",
   "facts_sha256": "700123bb1a69e718db791b7667bd5ac944bad53d178a3306c399d4eb7602d358",
   "physical_metadata_sha256": "46cd5da0813dd5fec37f1d95e4d3033df0fd9d5fd1a31f8db6f5705e6070691c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PatchworkCrawler.java",
   "java_sha256": "ae6556ec201bab541b724ae706c39e150873915a304d50d2276be2f0b2c60d37",
@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::necroduality_copies_only_nontoken_zombies_and_patchwork_borrows_only_its_exile",
   "scryfall_reference": {
     "scryfall_id": "6bb86ebf-f145-43c1-8f05-f4b55ded59b6",
     "set": "vow",

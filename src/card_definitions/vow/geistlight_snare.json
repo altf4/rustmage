@@ -4,7 +4,7 @@
   "oracle_id": "45f159dc-a5f9-4335-896b-ad544c303801",
   "facts_sha256": "0b3781c4d9f264f530ea14da2935e91309b28a71cc58beeccb484e88baacc5be",
   "physical_metadata_sha256": "2a2c74504d91190a5efc8425674e47733447f7dda41ea926a63e4b7c0389eebc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GeistlightSnare.java",
   "java_sha256": "2ca7ea91dd4d71d43910ccfd565d85602415a3a0364d62eba03a586a50db021b",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::chill_and_geistlight_reduce_their_own_costs_and_apply_their_stack_effects",
   "scryfall_reference": {
     "scryfall_id": "7302b5da-cac5-4ce7-ad38-2ff4e410891b",
     "set": "vow",

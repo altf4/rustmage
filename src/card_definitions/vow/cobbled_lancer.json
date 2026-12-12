@@ -4,7 +4,7 @@
   "oracle_id": "200bbf1d-835d-4d61-a6ab-a0b2abfbed79",
   "facts_sha256": "5db39b3c3d141901e8668b775e89c813857928624f80b291bd636a0b94f06b82",
   "physical_metadata_sha256": "7326e54df5ec40d2045016dfab3abc1a6934629ea71953c0c8c19d71829cd1f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CobbledLancer.java",
   "java_sha256": "99b5ed00d3e7264b87f605c66adef991f2cd0554cabd79277cf12a4d4e652d9d",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::cobbled_lancer_and_skywarp_skaab_exile_exact_creature_cards",
   "scryfall_reference": {
     "scryfall_id": "4a2d3ba4-07c7-46bd-8241-0fa41105b771",
     "set": "vow",

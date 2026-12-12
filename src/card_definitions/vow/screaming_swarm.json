@@ -4,7 +4,7 @@
   "oracle_id": "5ea5d171-a7b8-4269-9405-d2f4ccf0cbcb",
   "facts_sha256": "ce0addeb294bb6c75f72f7a2e05c2b37a40aabc999e7ac907bfb0126e59af50d",
   "physical_metadata_sha256": "5b0d23c215d8512d88fd8c18bae386ee6bc661f5060dbb4af6d5a5df75f7a3ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScreamingSwarm.java",
   "java_sha256": "49c59ac9ca7ca1d877d7fd8845f3d36c35e9a556b5fd513cef5440a95bcd9079",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::screaming_swarm_mills_for_declared_attackers_and_returns_second_from_top",
   "scryfall_reference": {
     "scryfall_id": "3c9faf98-11bb-4407-aec9-d0d43dbaba34",
     "set": "vow",

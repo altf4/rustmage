@@ -4,7 +4,7 @@
   "oracle_id": "d4a84e78-d9b9-4c67-8a4b-4329e65f0f15",
   "facts_sha256": "3b6bb7477feb0a2184937890de092cfb04a6d426dc1c3c08c902ef19322dae6f",
   "physical_metadata_sha256": "a56209e191f928b80c7bb894d2b18b74f558435ffe4a128478a2ecc2ef8a9bc8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HullbreakerHorror.java",
   "java_sha256": "8a68efda90e3baff66cb872b92956e7c4f478ccb7f1c615338c26cd078c94c89",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::dreamshackle_and_hullbreaker_allow_zero_or_one_independent_targeted_mode",
   "scryfall_reference": {
     "scryfall_id": "4b546bcf-2e86-42af-bf32-81c7fd36ef8c",
     "set": "vow",

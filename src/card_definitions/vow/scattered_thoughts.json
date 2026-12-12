@@ -4,7 +4,7 @@
   "oracle_id": "7594d892-1589-4643-a72a-2cfb2730a83d",
   "facts_sha256": "9e1a25b59229edad1aeb91e3a86fbc91dced4e9015a8b3b80c9928648064a1fc",
   "physical_metadata_sha256": "98c364447f74fb78b9b7ff7ea9163b4993020ab7b492d43f9dbf5765032d6329",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScatteredThoughts.java",
   "java_sha256": "d5a35e2bb73bba47734f2a547c10c37b4ecc207854a448999798f4e45bccf56f",
@@ -36,7 +36,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::scattered_thoughts_selects_two_cards_and_selhoff_discards_only_a_creature",
   "scryfall_reference": {
     "scryfall_id": "dc5c6675-6e0f-427d-9399-a6e7fc6215f1",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "e0717287-9bff-446b-838d-6fc0adccc768",
   "facts_sha256": "d2cfa04c2249c05222f538a1503fead42f621537e80afe1ffc7ee2b6ede18c9a",
   "physical_metadata_sha256": "8ead99443550e2b52a34592013f3eb8e47a019332270119615f3ca26f8473210",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CradleOfSafety.java",
   "java_sha256": "0a65ea12c6b95576c83332b95212c3b8cea4f0b43a3ed3ad9ad7b55e727eaeb5",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::cradle_flash_protects_its_bearer_and_fear_of_death_counts_its_controllers_graveyard",
   "scryfall_reference": {
     "scryfall_id": "42cbad81-152a-435f-9289-f4b6483a059b",
     "set": "vow",

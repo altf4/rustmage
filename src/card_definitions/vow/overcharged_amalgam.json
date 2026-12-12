@@ -4,7 +4,7 @@
   "oracle_id": "d4838305-5392-42b2-81d1-9b9da71b20b1",
   "facts_sha256": "20ef4046c879f9c31a27495673cc13c51c99e9083a134fffa948c40e3d434db0",
   "physical_metadata_sha256": "885e46d345de91c4c16d7c2ac31cb76f82894c81b6e2d96111305ea0f03db7dd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OverchargedAmalgam.java",
   "java_sha256": "40d18e3bb2f4eebea629e07a02bd9034e1b8555ac1404b9a6e7c40fa57c8d46d",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::the_exploit_creatures_counter_return_and_offer_the_owners_library_choice",
   "scryfall_reference": {
     "scryfall_id": "dbbcd63d-6c25-47a6-a76c-ac53bf12949c",
     "set": "vow",

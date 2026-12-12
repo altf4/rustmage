@@ -4,7 +4,7 @@
   "oracle_id": "c1f1ca09-897a-434c-bbb1-e4ad4a1547aa",
   "facts_sha256": "deff13ee2e1b4f41a0a4990b29bfa4ef6e19c7b53551f3591150aabeedc9e6c8",
   "physical_metadata_sha256": "ba6a445c98ed1e054d62a7a0e773174d85bc5b8a5c63d06b72eeda70acd7dda4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CruelWitness.java",
   "java_sha256": "d8877a79a941903cb72b66f50fe73292f8d471241fcd58953b46edacfe5338f0",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::cruel_witness_surveils_only_when_its_controller_casts_a_noncreature",
   "scryfall_reference": {
     "scryfall_id": "5bf2c686-efb0-46c7-b34e-c77987914b96",
     "set": "vow",

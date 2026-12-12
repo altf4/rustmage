@@ -4,7 +4,7 @@
   "oracle_id": "822b6d56-939a-42b9-b50c-9a8ba50ec3ad",
   "facts_sha256": "57e902a6f69281a93b6e45b1bf0df7547be1e2487a2b41e45532935bcd5351fb",
   "physical_metadata_sha256": "cb84df199d08121064fda02423bd6c952a3c89c9cb7840ae526602b7cc47d021",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SerpentineAmbush.java",
   "java_sha256": "97b81a458187dbf26b90ad0710a3cfd770b02f660d44f6bb98c6e6e321c632fe",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::serpentine_ambush_changes_color_creature_types_and_base_stats_until_cleanup",
   "scryfall_reference": {
     "scryfall_id": "b8214b1c-29f8-4986-89ac-2d7fc929edf3",
     "set": "vow",

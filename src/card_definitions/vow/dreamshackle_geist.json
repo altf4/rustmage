@@ -4,7 +4,7 @@
   "oracle_id": "aa40d270-63d7-4022-ade9-67c1ab65ef70",
   "facts_sha256": "0abdaa855fc08aa9dfd13c0c268a3c2b144609dab5ca139b70b0a907ed786dec",
   "physical_metadata_sha256": "3484c4552e8431cc6e235340e36270cbd373a6a5bfa36644d3a925e110677565",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreamshackleGeist.java",
   "java_sha256": "18309c6e79f3bd2b5493f13dc7431075dbf276f6139e66c6aed3d5b365418084",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::dreamshackle_and_hullbreaker_allow_zero_or_one_independent_targeted_mode",
   "scryfall_reference": {
     "scryfall_id": "1b81d90b-708a-48c9-a478-e3b0a3d7e982",
     "set": "vow",

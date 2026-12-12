@@ -4,7 +4,7 @@
   "oracle_id": "2ee4f7ba-7238-44b5-8315-9f50502ed796",
   "facts_sha256": "c79374c19d24ccbcf7451c92ea0ed841a501c3f49c1ad261192470259fd43eaa",
   "physical_metadata_sha256": "dd8844f3943af5c2e2f643b1e8acb572d46354151cf5b84369c02bfdf1f1db77",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChillOfTheGrave.java",
   "java_sha256": "aa58f88dfb1d3c72f22ef5e891355a6428cb0dacddc40ba279cd4da909877882",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::chill_and_geistlight_reduce_their_own_costs_and_apply_their_stack_effects",
   "scryfall_reference": {
     "scryfall_id": "60222e91-a688-4113-a8c2-ab08f52bb6e1",
     "set": "vow",

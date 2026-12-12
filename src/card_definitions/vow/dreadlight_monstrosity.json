@@ -4,7 +4,7 @@
   "oracle_id": "068b9586-53e3-4791-a26c-a6b38d038f66",
   "facts_sha256": "4d974b7cc07ea6938d2f7bfc65f5bc59e622df694514cf8345fe0e067692dfd5",
   "physical_metadata_sha256": "d63f9d03cb1dcafe8a824f4a29c689622944712d039d6d98f0876bee21916405",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreadlightMonstrosity.java",
   "java_sha256": "fbbbd7d9790618d24be106ee6bb306cde22d6592349d0d93e0a713e76e8f1f83",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::blue::dreadlight_checks_exile_ownership_and_taxes_opposing_targeted_spells",
   "scryfall_reference": {
     "scryfall_id": "16345278-7565-406b-a958-835081082bc8",
     "set": "vow",
