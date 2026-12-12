@@ -450,6 +450,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceCleave { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }
+            | Action::AnnounceDisturb { .. }
             | Action::AnnounceForetold { .. }
             | Action::AnnouncePlotted { .. }
             | Action::AnnouncePlottedFace { .. }

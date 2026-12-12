@@ -470,6 +470,8 @@ pub struct CardExtras {
     /// Explicit source-audited absence/presence of rules abilities, including outside the battlefield.
     pub has_rules_abilities: Option<bool>,
     pub transforming_double_face: bool,
+    /// Alternative mana cost to cast this physical card transformed from its owner’s graveyard.
+    pub disturb_cost: Option<ManaCost>,
     pub meld_face: bool,
     pub as_transform: Option<AsTransformEffect>,
     pub room: Option<&'static RoomSpec>,
@@ -679,6 +681,7 @@ impl CardExtras {
         toxic: 0,
         has_rules_abilities: None,
         transforming_double_face: false,
+        disturb_cost: None,
         meld_face: false,
         as_transform: None,
         room: None,

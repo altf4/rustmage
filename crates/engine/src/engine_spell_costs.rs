@@ -326,6 +326,7 @@ impl Game {
                         | CastMethod::Blitz
                         | CastMethod::Cleave
                         | CastMethod::Foretell
+                        | CastMethod::Disturb
                         | CastMethod::GrantedFixedFlashback(_)
                 )
             }) {

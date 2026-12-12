@@ -6541,7 +6541,7 @@ impl Game {
                 cast.method.is_mayhem()
                     || matches!(
                         cast.method,
-                        CastMethod::Foretell | CastMethod::GrantedFixedFlashback(_)
+                        CastMethod::Foretell | CastMethod::Disturb | CastMethod::GrantedFixedFlashback(_)
                     )
             })
         {

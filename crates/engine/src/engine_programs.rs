@@ -4668,7 +4668,7 @@ impl Game {
             if item.kind == StackKind::Spell {
                 if item
                     .cast
-                    .is_some_and(|c| matches!(c.face, CastFace::Adventure | CastFace::Omen))
+                    .is_some_and(|c| matches!(c.face, CastFace::Adventure | CastFace::Omen | CastFace::Back))
                 {
                     self.move_adventure_spell(&item, Zone::Graveyard);
                 } else {
@@ -4702,6 +4702,9 @@ impl Game {
                 let source = item.source.expect("spell has source");
                 match source.card.effect() {
                     Effect::Aura(_) => {
+                        if source.card.other_face().is_some() {
+                            self.state.objects[source.id as usize].card = source.card;
+                        }
                         self.record_resolved_spell_name(&item);
                         let target = item.targets[0];
                         let mut movement = self.entry_move(source.id, Zone::Battlefield, false);

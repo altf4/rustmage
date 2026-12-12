@@ -920,7 +920,18 @@ impl Game {
         {
             return false;
         }
+        if method == CastMethod::Disturb
+            && (object.zone != Zone::Graveyard
+                || object.owner != actor
+                || !object.is_card()
+                || !object.card.transforming_double_face()
+                || object.card.disturb_cost().is_none()
+                || face != CastFace::Back)
+        {
+            return false;
+        }
         if face == CastFace::Back
+            && method != CastMethod::Disturb
             && object.card.transforming_double_face()
             && !self
                 .state
@@ -1095,6 +1106,7 @@ impl Game {
                     | CastMethod::Free
                     | CastMethod::Plot
                     | CastMethod::Foretell
+                    | CastMethod::Disturb
                     | CastMethod::Flashback
                     | CastMethod::GrantedZeroFlashback
                     | CastMethod::GrantedFixedFlashback(_)
@@ -1125,6 +1137,7 @@ impl Game {
                             | CastMethod::Free
                             | CastMethod::Plot
                             | CastMethod::Foretell
+                            | CastMethod::Disturb
                             | CastMethod::Flashback
                             | CastMethod::GrantedZeroFlashback
                             | CastMethod::GrantedFixedFlashback(_)

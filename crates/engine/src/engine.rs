@@ -1283,6 +1283,7 @@ define_actions! {
     AnnouncePlot { card: CardId },
     AnnounceForetell { object: ObjectRef },
     PayForetell { payment: Mana },
+    AnnounceDisturb { object: ObjectRef, flash_surcharge: bool },
     AnnounceForetold { object: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLibraryTopPlot {
         object: ObjectRef,
@@ -1812,6 +1813,7 @@ pub enum CastMethod {
     Miracle,
     Plot,
     Foretell,
+    Disturb,
     Warp,
     Disguise,
     Sneak,
@@ -2731,9 +2733,17 @@ impl SpellView {
         let Some(source) = self.source() else {
             return 0;
         };
-        source.card.fixed_mana_value()
+        // A transforming back-face spell, including a transforming spell copy,
+        // derives its mana value from the physical front face (CR 202.3b).
+        let mana_face = self
+            .cast
+            .filter(|cast| cast.face == CastFace::Back)
+            .and_then(|cast| cast.physical_card)
+            .filter(|front| front.transforming_double_face())
+            .unwrap_or(source.card);
+        mana_face.fixed_mana_value()
             + if self.kind == StackKind::Spell {
-                u64::from(source.card.x_symbols()) * u64::from(self.x.unwrap_or(0))
+                u64::from(mana_face.x_symbols()) * u64::from(self.x.unwrap_or(0))
             } else {
                 0
             }
@@ -7405,6 +7415,24 @@ impl Game {
                         // casting method/face below remains prohibited.
                         continue;
                     }
+                    if obj.zone == Zone::Graveyard
+                        && obj.card.disturb_cost().is_some()
+                        && [false, true].into_iter().any(|flash_surcharge| {
+                            self.permitted_cast_available(
+                                actor,
+                                card,
+                                CastMethod::Disturb,
+                                CastFace::Back,
+                                sorcery,
+                                flash_surcharge,
+                            ) && emit(Action::AnnounceDisturb {
+                                object: self.object_ref(card),
+                                flash_surcharge,
+                            })
+                        })
+                    {
+                        return true;
+                    }
                     if plotted && self.visit_plotted_casts(actor, card, &mut emit) {
                         return true;
                     }
@@ -9710,6 +9738,17 @@ impl Game {
                     cast.method = CastMethod::Flashback;
                     self.state.objects[card as usize].flashback = true;
                 }
+                self.open_payment_announcement(item, Counters::default(), None);
+            }
+            Action::AnnounceDisturb {
+                object,
+                flash_surcharge,
+            } => {
+                let mut item = self.cast_item(actor, object.card, [0; 6]);
+                self.set_cast_face(&mut item, CastFace::Back);
+                let cast = item.cast.as_mut().expect("Disturb announces a spell");
+                cast.method = CastMethod::Disturb;
+                cast.flash_surcharge = flash_surcharge;
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnouncePrototype {

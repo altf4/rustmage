@@ -11399,6 +11399,8 @@ pub enum ZoneReplacementRule {
     RevealShuffleSelf,
     /// Exile this exact permanent if it would die with its ability active.
     ExileSelfCreatureDeath,
+    /// This object replaces its own movement to a graveyard from any zone.
+    ExileSelfInsteadOfGraveyard,
     ExileInstantSorceryCards,
     ExileAllCardsAndTokens,
     /// Replace cards and tokens entering the replacement source's controller's graveyard.
@@ -11886,9 +11888,17 @@ impl Card {
             .map(|door| (room, door))
     }
     pub fn back_face(self) -> Option<Card> {
+        #[cfg(feature = "test-support")]
+        if let Some(face) = fixture_rules::paired_face(self, true) {
+            return Some(face);
+        }
         generated::back_face(self)
     }
     pub fn face_parent(self) -> Option<Card> {
+        #[cfg(feature = "test-support")]
+        if let Some(face) = fixture_rules::paired_face(self, false) {
+            return Some(face);
+        }
         generated::face_parent(self)
     }
     pub fn front_face(self) -> Card {
@@ -12010,6 +12020,9 @@ impl Card {
     }
     pub fn plot_cost(self) -> Option<ManaCost> {
         generated::plot_cost(self)
+    }
+    pub fn disturb_cost(self) -> Option<ManaCost> {
+        authored::rules(self).and_then(|rules| rules.extras.disturb_cost)
     }
     pub fn foretell_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|rules| rules.extras.foretell_cost)

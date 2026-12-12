@@ -758,7 +758,9 @@ pub(super) trait CharacteristicWorld {
         let Some(front) = object.card.face_parent() else {
             return object.card.fixed_mana_value();
         };
-        if object.zone != Zone::Battlefield || !front.transforming_double_face() {
+        if !matches!(object.zone, Zone::Battlefield | Zone::Stack)
+            || !front.transforming_double_face()
+        {
             return object.card.fixed_mana_value();
         }
         if let Some(recipe) = self.stored_recipe(id) {
