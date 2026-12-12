@@ -9,19 +9,21 @@ pub(super) struct SearchResult {
     /// Mana value before the first selected library card moves.
     pub found_mana_value: Option<u64>,
     pub entered: Option<ObjectRef>,
+    pub entered_controller: Option<Player>,
     pub exiled: Option<ObjectRef>,
     pub put_in_hand: bool,
     pub capture_next_entry: bool,
     pub closed: bool,
     /// Further exact returns, for example the other half of a melded permanent.
-    pub blink_companions: Vec<(ObjectRef, Option<ObjectRef>)>,
+    pub blink_companions: Vec<(ObjectRef, Option<(ObjectRef, Player)>)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SearchResult {
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + self.blink_companions.len() * std::mem::size_of::<(ObjectRef, Option<ObjectRef>)>()
+            + self.blink_companions.len()
+                * std::mem::size_of::<(ObjectRef, Option<(ObjectRef, Player)>)>()
     }
 }
 
@@ -665,6 +667,9 @@ impl Game {
         frame.entered = movement
             .filter(|event| event.destination == Zone::Battlefield)
             .map(|event| event.after);
+        frame.entered_controller = frame
+            .entered
+            .map(|object| self.state.objects[object.card as usize].controller);
         frame.exiled = movement
             .filter(|event| event.destination == Zone::Exile)
             .map(|event| event.after);
@@ -674,7 +679,10 @@ impl Game {
                 (event.before.reference == *origin
                     && event.moved
                     && event.destination == Zone::Battlefield)
-                    .then_some(event.after)
+                    .then_some((
+                        event.after,
+                        self.state.objects[event.after.card as usize].controller,
+                    ))
             });
         }
     }
@@ -851,6 +859,37 @@ impl Game {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn captured_entry_results_by_controller(
+        &self,
+        controller: Player,
+        own: bool,
+    ) -> Vec<ObjectRef> {
+        let Some(frame) = self
+            .state
+            .resolving
+            .as_ref()
+            .and_then(|r| r.search_result.as_ref())
+        else {
+            return Vec::new();
+        };
+        frame
+            .entered
+            .zip(frame.entered_controller)
+            .into_iter()
+            .chain(
+                frame
+                    .blink_companions
+                    .iter()
+                    .filter_map(|(_, entered)| *entered),
+            )
+            .filter_map(|(object, entered_under)| {
+                ((entered_under == controller) == own
+                    && self.on_battlefield(object.card)
+                    && self.object_ref(object.card) == object)
+                    .then_some(object)
+            })
+            .collect()
+    }
     pub(super) fn captured_entry_result_has_subtype(&self, subtypes: &[&str]) -> bool {
         self.state
             .resolving
@@ -864,7 +903,7 @@ impl Game {
                         frame
                             .blink_companions
                             .iter()
-                            .filter_map(|(_, entered)| *entered),
+                            .filter_map(|(_, entered)| entered.map(|(object, _)| object)),
                     )
                     .any(|object| {
                         self.on_battlefield(object.card)

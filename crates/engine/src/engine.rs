@@ -11834,6 +11834,14 @@ impl Game {
         &mut self,
         sacrifices: &[(Player, CardId)],
     ) -> Option<PaidAdditionalCostView> {
+        self.sacrifice_cost_outcome_and_power(sacrifices, None)
+    }
+
+    fn sacrifice_cost_outcome_and_power(
+        &mut self,
+        sacrifices: &[(Player, CardId)],
+        total_power: Option<&mut i128>,
+    ) -> Option<PaidAdditionalCostView> {
         let suspected: Vec<_> = if self.state.suspected.is_some() {
             sacrifices
                 .iter()
@@ -11846,6 +11854,13 @@ impl Game {
             Vec::new()
         };
         let events = self.sacrifice_cost_batch_events(sacrifices)?;
+        if let Some(total) = total_power {
+            *total = events
+                .iter()
+                .filter(|event| event.sacrificed_by.is_some() && event.before.is_creature())
+                .try_fold(0i128, |sum, event| sum.checked_add(event.before.power))
+                .capacity("sacrificed total power exhausted");
+        }
         Some(PaidAdditionalCostView {
             selected: sacrifices.len() as u64,
             total_mana_value: None,

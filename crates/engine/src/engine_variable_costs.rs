@@ -166,14 +166,27 @@ impl Game {
             self.refresh_local_source_counter_quantities(&mut a.item);
         }
         let paid = match spec.kind.payment_kind() {
-            EffectChoiceKind::SacrificeRange { .. } => self
-                .sacrifice_cost_batch_outcome(
-                    &selected
-                        .iter()
-                        .map(|r| (a.item.controller, r.card))
-                        .collect::<Vec<_>>(),
-                )
-                .expect("legal ranged sacrifice cost"),
+            EffectChoiceKind::SacrificeRange { .. } => {
+                let captures_power = a.item.program().is_some_and(|(_, program)| {
+                    program.iter().any(|op| {
+                        matches!(op, Instruction::CreateTokenSizedFromSacrificedPower { .. })
+                    })
+                });
+                let mut total_power = 0;
+                let paid = self
+                    .sacrifice_cost_outcome_and_power(
+                        &selected
+                            .iter()
+                            .map(|r| (a.item.controller, r.card))
+                            .collect::<Vec<_>>(),
+                        captures_power.then_some(&mut total_power),
+                    )
+                    .expect("legal ranged sacrifice cost");
+                if captures_power {
+                    a.item.sacrificed_power = Some(Box::new(total_power));
+                }
+                paid
+            }
             EffectChoiceKind::ExileGraveyardRange { .. }
             | EffectChoiceKind::ExilePermanentsForTargetManaValue { .. } => {
                 let total_mana_value = match spec.kind {

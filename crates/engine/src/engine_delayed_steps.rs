@@ -146,10 +146,8 @@ impl Game {
         }
     }
 
-    pub(super) fn return_delayed_battlefield_objects_to_hand(&mut self, item: &SpellView) {
-        let ids = self
-            .delayed_objects_in_zone(item, Zone::Battlefield)
-            .collect::<Vec<_>>();
+    pub(super) fn return_delayed_objects_to_hand(&mut self, item: &SpellView, zone: Zone) {
+        let ids = self.delayed_objects_in_zone(item, zone).collect::<Vec<_>>();
         let events = self.move_objects_raw(&ids, Zone::Hand);
         self.finish_zone_events(&events, &[]);
     }

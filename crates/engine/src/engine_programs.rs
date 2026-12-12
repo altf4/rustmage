@@ -1964,6 +1964,7 @@ impl Game {
                     matches!(
                         instruction,
                         Instruction::ExileEventGraveyardCard
+                            | Instruction::ScheduleNextEndStepWithDeathCards { .. }
                             | Instruction::ExileEventGraveyardCardLinked
                     )
                 }))
@@ -8200,8 +8201,25 @@ impl Game {
                 | Instruction::ReturnEventCardToBattlefieldUnderControl => {
                     self.return_event_card_under_control(&item)
                 }
+                Instruction::ScheduleNextEndStepWithDeathCards { ability } => {
+                    let objects = item
+                        .event_object
+                        .iter()
+                        .flat_map(|event| event.graveyard_objects());
+                    self.schedule_delayed_step(
+                        &item,
+                        TriggerStep::End,
+                        CastRelation::Any,
+                        ability,
+                        objects,
+                        None,
+                    );
+                }
+                Instruction::ReturnDelayedGraveyardObjectsToHand => {
+                    self.return_delayed_objects_to_hand(&item, Zone::Graveyard);
+                }
                 Instruction::ReturnDelayedBattlefieldObjectsToHand => {
-                    self.return_delayed_battlefield_objects_to_hand(&item);
+                    self.return_delayed_objects_to_hand(&item, Zone::Battlefield);
                 }
                 Instruction::ReturnDelayedExiledPermanentsToOwners => {
                     self.return_delayed_exiled_permanents_to_owners(&item);
@@ -13033,6 +13051,25 @@ impl Game {
                         self.add_characteristics_to(&[recipient], addition);
                     }
                 }
+                Instruction::PutCountersOnOwnEntryResults { kind, amount } => {
+                    let recipients =
+                        self.captured_entry_results_by_controller(item.controller, true);
+                    self.effect_counters(
+                        recipients
+                            .into_iter()
+                            .map(|object| (object, Counters::of(kind, u64::from(amount))))
+                            .collect(),
+                        replacements::ResumeMode::Program,
+                    );
+                }
+                Instruction::TapOtherEntryResults => {
+                    let ids = self
+                        .captured_entry_results_by_controller(item.controller, false)
+                        .into_iter()
+                        .map(|object| object.card)
+                        .collect::<Vec<_>>();
+                    self.tap_objects_as(item.controller, &ids);
+                }
                 Instruction::IfEntryResultSubtype { subtypes, skip } => {
                     if !self.captured_entry_result_has_subtype(subtypes) {
                         self.state.resolving.as_mut().unwrap().pc += skip;
@@ -14015,6 +14052,14 @@ impl Game {
                                 post_entry_counters_from_source: None,
                             },
                         )),
+                    );
+                }
+                Instruction::CreateTokenSizedFromSacrificedPower { token } => {
+                    let size = item.sacrificed_power.as_deref().copied().unwrap_or(0);
+                    self.create_token_with_sampled_base(
+                        item.controller,
+                        token,
+                        copies::SampledTokenSize::signed(size),
                     );
                 }
                 Instruction::CreateTokenSizedFromSacrificedToughness { token } => {

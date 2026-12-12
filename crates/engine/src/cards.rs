@@ -3927,6 +3927,12 @@ pub enum Instruction {
     CaptureDelayedReturnTarget,
     /// Return the delayed packet's exact, still-present battlefield group.
     ReturnDelayedBattlefieldObjectsToHand,
+    /// Schedule a delayed ability referring to the physical cards produced by this death.
+    ScheduleNextEndStepWithDeathCards {
+        ability: u16,
+    },
+    /// Move the exact surviving delayed graveyard objects into their owners’ hands.
+    ReturnDelayedGraveyardObjectsToHand,
     /// Return the delayed packet's exact, still-exiled permanent cards under their owners' control.
     ReturnDelayedExiledPermanentsToOwners,
     /// Return linked graveyard or exile objects transformed under their owners’ control.
@@ -4690,6 +4696,10 @@ pub enum Instruction {
         power: AmountValue,
         toughness: i16,
         cleanup: crate::engine::temporary_tokens::TokenCleanup,
+    },
+    /// Set both copiable base stats to the signed total power of creatures actually sacrificed to cast the spell.
+    CreateTokenSizedFromSacrificedPower {
+        token: Card,
     },
     /// Preserve the signed toughness frozen by the sacrifice payment.
     CreateTokenSizedFromSacrificedToughness {
@@ -6434,6 +6444,12 @@ pub enum Instruction {
         subtypes: &'static [&'static str],
         skip: usize,
     },
+    /// Post-entry actions qualify using the effective controller at the entry event.
+    PutCountersOnOwnEntryResults {
+        kind: CounterKind,
+        amount: u16,
+    },
+    TapOtherEntryResults,
     /// Copy the exact successful nonlegendary entrant with fixed copiable power and toughness.
     CopyNonlegendaryEntryResult {
         base: (i16, i16),
