@@ -4,7 +4,7 @@
   "oracle_id": "d9c42e56-1818-4b73-9cd6-1c5aaf6a5b56",
   "facts_sha256": "aaa4d90618cfdf713c5d058babc78072812fd85abaccb0ac861e88d0e1e0fbed",
   "physical_metadata_sha256": "5e471a3c94636bad13331e17af75f30ac602db2503f4120bf589745c992e6760",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KessigWolfrider.java",
   "java_sha256": "27e257dec79ef5314c03805ac12f21b044db30b4308e9bc6fd90bdd7389573b9",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::wolves_count_each_wolf_once_and_wolfrider_exiles_three_exact_cards",
   "scryfall_reference": {
     "scryfall_id": "180b1a4f-c071-4742-9c57-9d775be0ed4f",
     "set": "vow",

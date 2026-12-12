@@ -4,7 +4,7 @@
   "oracle_id": "fbb3f959-ded7-4570-bacf-0e1394dbef80",
   "facts_sha256": "c63f5f98b9f5553f3af7626bf0e19502916a1fda519f0855c9d2175e6d04167a",
   "physical_metadata_sha256": "960c2e5ae32c3fcb36085df20a3dc105a99b243271d28de5f1df9dee1fa6ada8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaybreakCombatants.java",
   "java_sha256": "de5c10553951ed9450852c82f3386f1835650362b2016bf42539dad7374aa74a",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::change_of_fortune_counts_the_whole_turn_and_daybreak_pumps_only_its_target",
   "scryfall_reference": {
     "scryfall_id": "8697a861-0f67-4ed3-bed8-f264fc78565e",
     "set": "vow",

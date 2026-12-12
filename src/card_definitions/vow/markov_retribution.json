@@ -4,7 +4,7 @@
   "oracle_id": "3a9ca9b2-0085-41de-9c08-60aaa8122da2",
   "facts_sha256": "0d0bb7b8b8594c11ddcc23ac7f367e399f8fc69911908bff0637ad82fc7bcce7",
   "physical_metadata_sha256": "6d4d6bd98132344bf2699962f64ef5ebe0f5e42b935c4bbd56d762b0615e3c68",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MarkovRetribution.java",
   "java_sha256": "8b0932cd675e0af2e497761fd8d48f799e991f7c2083b653a8f2e5d7c572660a",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::dominating_vampire_checks_live_mana_value_and_markov_retribution_pumps_before_the_bite",
   "scryfall_reference": {
     "scryfall_id": "48d3840c-db27-4512-bfe3-92249094e5b4",
     "set": "vow",

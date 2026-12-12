@@ -109,5 +109,7 @@ fn pay_with(game: &mut Game, materials: &[CardId]) {
     }
     panic!("initial costs did not finish");
 }
+#[path = "vow_cards_black_red/red.rs"]
+mod red;
 #[path = "vow_cards_black_red/transforms.rs"]
 mod transforms;

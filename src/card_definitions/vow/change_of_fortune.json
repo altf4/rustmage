@@ -4,7 +4,7 @@
   "oracle_id": "925feb7e-7876-430b-b95a-92b236a2e409",
   "facts_sha256": "9e98dbcc7dd159c37c9f1605de99275617cb8193368e5852269830e78b875535",
   "physical_metadata_sha256": "285ff12e64d94025805011fb7c0586cc7e082044fde696601eff31238da2cabc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChangeOfFortune.java",
   "java_sha256": "7901bfc40879949b56987c766db8a597a138c1e7d64475ca9af026ddcbdc3ef2",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::change_of_fortune_counts_the_whole_turn_and_daybreak_pumps_only_its_target",
   "scryfall_reference": {
     "scryfall_id": "63ca5ce5-94e7-43a1-8f2b-f0a4532f617a",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "f426aa1a-e1dc-4563-b450-2e23d6bd980b",
   "facts_sha256": "21d6e1873d06611196c74f4f989530b65e7193dc4bfe47da806e7510197f3958",
   "physical_metadata_sha256": "097f7056b066b90d45ff01071796ed21b5c98963f59b7ef234c84e753bce2123",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/ManaformHellkite.java",
   "java_sha256": "81c28aa1427555801905d54e907decb280ec03069de2b2b7ba05a6bd748718fb",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::magma_pummeler_spends_real_counters_and_manaform_tracks_the_exact_illusion",
   "scryfall_reference": {
     "scryfall_id": "52e59170-aa80-45e1-ad0d-ce4818e78d2a",
     "set": "vow",

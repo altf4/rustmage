@@ -4,7 +4,7 @@
   "oracle_id": "219cf182-0942-4569-91e9-9bc9bb1d06d0",
   "facts_sha256": "a4280fb355a24efc2c174494eb869d8cc6d6d80793f84d62f771370ba27dce9c",
   "physical_metadata_sha256": "73a75baab10cd79a6064a2113b60b11df0817ca2e4115aa2e4600959f502ebdb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodPetalCelebrant.java",
   "java_sha256": "b899f59f668c3085fdf7ad6295af3beb6e8f25ed6ad8419e1ad0c91fd6ec21cd",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::blood_hypnotist_limits_blocking_once_and_celebrant_has_first_strike_only_while_attacking",
   "scryfall_reference": {
     "scryfall_id": "0c3a4927-f06c-424d-92a9-b40cf8e3e209",
     "set": "vow",

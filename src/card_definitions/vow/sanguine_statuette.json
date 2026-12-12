@@ -4,7 +4,7 @@
   "oracle_id": "35553c2a-0150-49e4-81da-f356c6a17253",
   "facts_sha256": "0f0296a58c039bf91736736f9e3ebd5e57828dd316b199fff8a2126eafcfc2f0",
   "physical_metadata_sha256": "2949aef54e01f3af1c01f5ee12e3c042a6ed639c49f52f78e723b1a195ad6494",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanguineStatuette.java",
   "java_sha256": "8ac071e4cda54e1ef4db1e0d270571e52e349749ad00224318eb93248696cfe8",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::the_hearse_taps_exactly_two_creatures_and_statuette_animates_after_a_blood_sacrifice",
   "scryfall_reference": {
     "scryfall_id": "706fafd4-443f-4e16-972e-86c16f22670a",
     "set": "vow",

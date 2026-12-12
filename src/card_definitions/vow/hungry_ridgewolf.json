@@ -4,7 +4,7 @@
   "oracle_id": "5a7cd356-c07b-47dd-b089-8ecdd0e15581",
   "facts_sha256": "0c22743c898a7d6fda1babf9ba2bca93fc3872535db30d2ff9c09b045d125e83",
   "physical_metadata_sha256": "4439d7eb7762ad2e8ffcfd425fb9f9597bae933c1e6757ad41e9f15b4654cfd2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HungryRidgewolf.java",
   "java_sha256": "25a65707a9aa681e34ce3895aa242d5ab0b207f38704e9994572f9ae4fdf9ed6",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::wolves_count_each_wolf_once_and_wolfrider_exiles_three_exact_cards",
   "scryfall_reference": {
     "scryfall_id": "804e0e1d-9c9c-46e6-8533-88e18a91ceff",
     "set": "vow",

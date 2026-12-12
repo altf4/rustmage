@@ -4,7 +4,7 @@
   "oracle_id": "d50f1ff7-d2bc-4e36-876d-77648f447f5b",
   "facts_sha256": "535ae6f32d0a720b99a735453ebd51a349b30500e43eda60756cd68169979b70",
   "physical_metadata_sha256": "6230b02deb004cb90b4c5f1295de91d25e951cfa61228a90496a7dc27bb58fa2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LightningWolf.java",
   "java_sha256": "dfee92070a5c0a94c7f37812d0bce52e65f5dfbe7f7050625d81a2d1b4078922",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::wolves_count_each_wolf_once_and_wolfrider_exiles_three_exact_cards",
   "scryfall_reference": {
     "scryfall_id": "7211e4c3-e940-41da-88e4-4630eab447a6",
     "set": "vow",

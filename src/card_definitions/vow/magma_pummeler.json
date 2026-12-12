@@ -4,7 +4,7 @@
   "oracle_id": "1a7c5807-afdc-4855-afd5-39839d96fc77",
   "facts_sha256": "7d3d82f724f472575eda77832db003a1dc0b6ea2b77cf833ad71b37015731ab2",
   "physical_metadata_sha256": "10109241e8bbad7f90066c3a8892ec707554ce9d4e05cd957390126369775854",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MagmaPummeler.java",
   "java_sha256": "3ae12683238c1e276b2eddb759206870b0d421545cb804e61756257f53690154",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::magma_pummeler_spends_real_counters_and_manaform_tracks_the_exact_illusion",
   "scryfall_reference": {
     "scryfall_id": "42f133d6-35c3-49b7-85f6-d6cfa6bac3d9",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "87925405-072b-49d6-97c0-fc3a13c10d07",
   "facts_sha256": "e70b8b3b1e65ee4b995af0506a0a4562f4033d566a4d6eca64cf57f59b18adb2",
   "physical_metadata_sha256": "1f4d66e47b199d85b9ccb44dd07544c9f7fd72bea4f039a659128b403cb7ae84",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoneymoonHearse.java",
   "java_sha256": "008b372e9041adfb88df974aa6e159afdb228db7ee97f91f3ba48eb168e5ee1f",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::the_hearse_taps_exactly_two_creatures_and_statuette_animates_after_a_blood_sacrifice",
   "scryfall_reference": {
     "scryfall_id": "04e491a1-b195-45bb-bf06-345eaee30b81",
     "set": "vow",

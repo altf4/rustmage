@@ -4,7 +4,7 @@
   "oracle_id": "09618da4-6e2d-4047-96d7-0576c0754e7d",
   "facts_sha256": "f6f34c2cd754514c2987af172770cf2a067278c1f7eba8c7245dce31d00405a2",
   "physical_metadata_sha256": "721403e09683c09e88389ec8aceb08a5369282046aa6dacc5d0327b12389941e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EndTheFestivities.java",
   "java_sha256": "55b208fe8a94d63c16fa17fbf931be2131c165fae4f1f87573a0f27293079b3e",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::festival_bolt_pyres_and_rending_flame_observe_permanent_types_and_controllers",
   "scryfall_reference": {
     "scryfall_id": "bec748e6-7245-4a71-aeee-cefed8346948",
     "set": "vow",

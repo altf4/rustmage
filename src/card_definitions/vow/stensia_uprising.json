@@ -4,7 +4,7 @@
   "oracle_id": "a881bf6e-6247-4adb-9f9c-e4b928692573",
   "facts_sha256": "45871c5bf99ae1cf946ce2961cd7f073b2b7009eca294242da29da4d677bba28",
   "physical_metadata_sha256": "a052566edf20c70cc532675565c8a46a6d56cf3ad1e137a7c6ccb1ff00400f04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StensiaUprising.java",
   "java_sha256": "a5be2fc39666d15b733b053e9fe00cb95f1a65d469e9fe1138110e33b433c988",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::stensia_uprising_counts_after_its_human_enters_and_targets_only_after_sacrifice",
   "scryfall_reference": {
     "scryfall_id": "df71a8c1-25af-4e6a-9197-11b96b959b46",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "13b0a3f3-04a5-465f-898b-13a28f795a16",
   "facts_sha256": "d50668c1a301ab250d5291f28c5d3b9b5b3b8596ac06bd4585b787a0b34263d6",
   "physical_metadata_sha256": "8b916779bd93c37371de180b6edbf5df5039805cbc89e5a5d491dca31651a288",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PyreSpawn.java",
   "java_sha256": "4ba0e3bee417d8b26eb38e684b1a88e8414c749b98ad69af657b2696e219f7f4",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::festival_bolt_pyres_and_rending_flame_observe_permanent_types_and_controllers",
   "scryfall_reference": {
     "scryfall_id": "80255777-de00-4ffa-a8a0-f522bf4198fb",
     "set": "vow",

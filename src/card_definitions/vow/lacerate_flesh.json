@@ -4,7 +4,7 @@
   "oracle_id": "201c8de7-9675-475b-8f9e-7b1935234488",
   "facts_sha256": "48da587e014a0e39f33b10ba677d6b5332014f5150b861769e9549416aaf1de2",
   "physical_metadata_sha256": "12952a557c7620e84ccdfcab56f4d190443850a0ae205c35801aca249fab39d0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LacerateFlesh.java",
   "java_sha256": "2150a0ed0ab1a46401e98ee00f2319a2a8677a762f59fd260079d2c39b5ae296",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::olivias_attendants_and_lacerate_flesh_create_blood_from_actual_damage",
   "scryfall_reference": {
     "scryfall_id": "c7e0c0dc-2d35-4e5a-81da-dd5f35b8e579",
     "set": "vow",
