@@ -445,3 +445,74 @@ fn hidetsugu_can_sacrifice_itself_to_scry_and_exiling_a_land_only_grants_the_pla
     assert_eq!(g.state.players[p.index()].library.last(), Some(&second));
     assert_eq!(g.state.players[p.index()].library[0], top);
 }
+
+#[test]
+fn tatsunari_can_target_a_kindred_frog_vehicle_before_it_becomes_a_creature() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let rider = put(&mut g, p, "Tatsunari, Toad Rider", Zone::Battlefield);
+    let car = put(&mut g, p, "Brute Suit", Zone::Battlefield);
+    let theirs = put(&mut g, p.other(), "Brute Suit", Zone::Battlefield);
+    let pilot = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let ground = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let flying = put(&mut g, p.other(), "Vampire Nighthawk", Zone::Battlefield);
+    g.add_characteristics_to(
+        &[g.object_ref(car), g.object_ref(theirs)],
+        CharacteristicAddition {
+            card_types: 128,
+            creature_types: &["Frog"],
+            colors: 0,
+            duration: AnimationDuration::Permanent,
+        },
+    );
+    assert!(!g.is_creature(car));
+    assert!(g.has_subtype(car, "Frog"));
+    act(&mut g, activate(rider, 0));
+    let blue = g
+        .observe(p)
+        .cost_choices
+        .into_iter()
+        .find(|option| option.cost.colored[1] == 1)
+        .unwrap();
+    act(&mut g, Action::ChooseActivationCost { cost: blue.index });
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(theirs),
+        },
+    );
+    choose_target(&mut g, Target::Card(car));
+    pay(&mut g);
+    settle(&mut g);
+    act(&mut g, activate(car, 0));
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    let object = g.object_ref(pilot);
+    act(&mut g, Action::ChooseCrewer { object });
+    act(&mut g, Action::FinishCrew);
+    settle(&mut g);
+    assert!(
+        g.keywords(car)
+            .contains(Keywords::ONLY_FLYING_OR_REACH_BLOCKERS)
+    );
+    g.begin_step(Step::BeginCombat);
+    pair(&mut g);
+    act(&mut g, Action::Attack { card: car });
+    act(&mut g, Action::FinishAttackers);
+    pair(&mut g);
+    reject(
+        &mut g,
+        Action::Block {
+            attacker: car,
+            blocker: ground,
+        },
+    );
+    act(
+        &mut g,
+        Action::Block {
+            attacker: car,
+            blocker: flying,
+        },
+    );
+}
