@@ -603,3 +603,32 @@ fn evolving_door_can_cast_the_found_card_for_blitz_during_its_resolution() {
     assert!(game.keywords(goons).contains(Keywords::HASTE));
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);
 }
+
+#[test]
+fn meeting_of_the_five_can_fund_ziatoras_envoy_blitz_from_its_exile_cohort() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let meeting = put(&mut game, player, "Meeting of the Five", Zone::Hand);
+    let envoy = put(&mut game, player, "Ziatora's Envoy", Zone::Library);
+    let goons = put(&mut game, player, "Girder Goons", Zone::Library);
+    let outside = put(&mut game, player, "Ziatora's Envoy", Zone::Exile);
+    game.state.players[player.index()].mana = [1, 1, 1, 1, 1, 3];
+    cast(&mut game, meeting, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(envoy).zone, Zone::Exile);
+    assert_eq!(game.object_view(goons).zone, Zone::Exile);
+    for card in [goons, outside] {
+        let object = game.object_ref(card);
+        reject(&mut game, Action::AnnounceBlitz { object });
+    }
+    let object = game.object_ref(envoy);
+    act(&mut game, Action::AnnounceBlitz { object });
+    pay(&mut game);
+    assert_eq!(
+        game.state.players[player.index()].mana.iter().sum::<u32>(),
+        5
+    );
+    settle(&mut game);
+    assert!(game.keywords(envoy).contains(Keywords::HASTE));
+    assert_eq!(game.object_view(envoy).zone, Zone::Battlefield);
+}
