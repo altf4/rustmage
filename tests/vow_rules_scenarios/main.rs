@@ -1,6 +1,7 @@
 mod artifact_conditions;
 mod br_attack_pairs;
 mod br_cleave;
+mod br_counter_prevention;
 mod br_creature_stats;
 mod br_damage_recipients;
 mod br_exile_colors;
