@@ -4979,11 +4979,12 @@ impl Game {
                         self.record_resolved_spell_name(&item);
                         if let Some((room, _)) = source.card.room_half() {
                             let before = self.chosen_spell_before(&item);
+                            let door_colors = before.colors;
                             let mut movement =
                                 entries::EntryMove::from_view(before, Zone::Battlefield, false);
                             movement.project_printed_face(room);
                             movement.before.name = source.card.name();
-                            movement.before.colors = source.card.colors();
+                            movement.before.colors = door_colors;
                             // If a replacement suspends this entry, its public stack
                             // object still has the selected half until the move.
                             self.state.objects[source.id as usize].card = source.card;

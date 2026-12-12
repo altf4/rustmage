@@ -2528,7 +2528,7 @@ impl Game {
             self,
             movement.before.card,
             movement.controller,
-            movement.before.card.colors(),
+            movement.before.colors,
             || Self::entry_choice_subtypes(movement),
             target,
         ) && batch.moves.iter().all(|m| m.before.id != target.card)

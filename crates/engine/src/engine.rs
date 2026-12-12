@@ -12921,7 +12921,6 @@ impl Game {
         }
         if before.zone == Zone::Stack {
             self.capture_waiting_source_types(&before);
-            self.forget_animations(before.reference);
             self.state.stack.retain(|spell| {
                 spell.kind != StackKind::Spell
                     || !spell
@@ -13227,7 +13226,7 @@ impl Game {
             self.set_entry_value(self.object_ref(id), value);
         }
         if before.zone == Zone::Stack {
-            self.continue_stack_keywords(before.reference, self.object_ref(id), destination);
+            self.continue_stack_characteristics(&before, self.object_ref(id), destination);
             self.continue_cast_creature_types(before.reference, self.object_ref(id), destination);
         }
         if destination == Zone::Battlefield

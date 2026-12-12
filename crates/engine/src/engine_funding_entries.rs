@@ -1405,7 +1405,7 @@ impl FundingState<'_> {
             self,
             m.before.card,
             m.controller,
-            m.before.card.colors(),
+            m.before.colors,
             || Game::entry_choice_subtypes(m),
             target,
         )
@@ -2077,7 +2077,11 @@ impl FundingState<'_> {
             if m.before.zone == Zone::Stack {
                 projection
                     .roles
-                    .continue_stack_keywords(m.before.reference, source, m.destination);
+                    .continue_stack_characteristics(
+                        m.source_before.as_deref().unwrap_or(&m.before),
+                        source,
+                        m.destination,
+                    );
             }
             let manifested = &mut projection.manifested;
             manifested.retain(|(object, _)| *object != m.before.reference);

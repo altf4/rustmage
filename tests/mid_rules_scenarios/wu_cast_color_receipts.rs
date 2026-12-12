@@ -3,6 +3,17 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
+const PERMANENT_COLORS: StatValue = StatValue::Colors(CountFilter {
+    zone: CountZone::Battlefield,
+    relation: 0,
+    kind: 0,
+    exclude: 0,
+    subtype: None,
+    basic: false,
+    other: false,
+    cards_only: false,
+});
+
 const WATCH: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
@@ -23,16 +34,7 @@ const WATCH: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
             program: &[Instruction::DamageScaled(AmountValue::Stat(
-                StatValue::Colors(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                PERMANENT_COLORS,
             ))],
         },
     ],
@@ -202,4 +204,183 @@ fn death_damage_recounts_granted_colors_on_all_controlled_permanents_at_resoluti
     g.set_color_effects(&[artifact], 2 | 8 | 16, AnimationDuration::EndOfTurn);
     settle(&mut g);
     assert_eq!(g.state.players[who.other().index()].life, 17);
+}
+
+#[test]
+fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_cleanup() {
+    const ENTRANT: CardRules = CardRules {
+        effect: Effect::Creature(0, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                0,
+                ScalingModifier {
+                    subject: Subject::Source,
+                    value: PERMANENT_COLORS,
+                    stats: Stats {
+                        power: 1,
+                        toughness: 0,
+                    },
+                },
+            )],
+        }],
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLifeScaled(
+                PlayerSet::Controller,
+                AmountValue::Stat(PERMANENT_COLORS),
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    const REPLACEMENT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::OtherControlledEntryCountersByManaValue {
+                    filter: ReplacementFilter::CreaturePowerAtMost(2),
+                    kind: CounterKind::Shield,
+                    maximum: 2,
+                    at_most: 1,
+                    above: 1,
+                },
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let creature = Card::from_name("Gold-Forged Thopteryx").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (creature, &ENTRANT),
+        (Card::from_name("Candy Trail").unwrap(), &REPLACEMENT),
+        (Card::from_name("Opt").unwrap(), &PAINT),
+    ]);
+    let who = Player::P0;
+    let mut g = scenario(who);
+    put(&mut g, who, "Candy Trail", Zone::Battlefield);
+    let id = spawn(&mut g, who, creature, Zone::Hand);
+    let paint = put(&mut g, who.other(), "Opt", Zone::Hand);
+    cast(&mut g, id, None);
+    let mut printed = g.clone();
+    settle(&mut printed);
+    assert_eq!(printed.counter_count(id, CounterKind::Shield), 1);
+    assert_eq!(printed.state.players[who.index()].life, 22);
+    act(&mut g, Action::Pass);
+    cast(&mut g, paint, Some(Target::Spell(id)));
+    resolve_top(&mut g);
+    let stack_object = g.object_ref(id);
+    let previous = g
+        .state
+        .roles
+        .as_ref()
+        .unwrap()
+        .animations
+        .iter()
+        .find(|row| row.object == stack_object)
+        .unwrap()
+        .clone();
+    let entry = g.entry_move(id, Zone::Battlefield, false);
+    let preview = g.ghost_entry_preview(&entry).unwrap();
+    assert_eq!((preview.colors, preview.power), (2 | 8 | 16, 3));
+    settle(&mut g);
+    assert_eq!(g.counter_count(id, CounterKind::Shield), 0);
+    assert_eq!(g.state.players[who.index()].life, 23);
+    let current = g.object_ref(id);
+    assert_ne!(current, stack_object);
+    let row = g
+        .state
+        .roles
+        .as_ref()
+        .unwrap()
+        .animations
+        .iter()
+        .find(|row| row.object == current)
+        .unwrap();
+    assert_eq!(
+        (row.timestamp, row.expires_turn),
+        (previous.timestamp, previous.expires_turn)
+    );
+    assert_eq!(g.object_view(id).colors, 2 | 8 | 16);
+    let mut blinked = g.clone();
+    blinked.move_object(id, Zone::Exile);
+    blinked.move_object(id, Zone::Battlefield);
+    assert_eq!(blinked.object_view(id).colors, creature.colors());
+    g.begin_step(Step::Cleanup);
+    g.finish_cleanup();
+    assert_eq!(g.object_view(id).colors, creature.colors());
+}
+
+#[test]
+fn a_recolored_room_keeps_its_door_colors_and_a_copied_cast_trigger_keeps_the_exact_spell() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &WATCH),
+        (Card::from_name("Opt").unwrap(), &PAINT),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let camera = put(&mut g, p, "Peter Parker's Camera", Zone::Hand);
+    cast(&mut g, camera, None);
+    settle(&mut g);
+    put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let room = put(&mut g, p, "Dazzling Theater // Prop Room", Zone::Hand);
+    let paint = put(&mut g, p.other(), "Opt", Zone::Hand);
+    act(
+        &mut g,
+        Action::AnnounceRoom {
+            card: room,
+            door: RoomDoor::Left,
+            flash_surcharge: false,
+        },
+    );
+    pay(&mut g);
+    let trigger = g.state.stack.last().unwrap().id;
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: camera,
+            ability: 0,
+            counter_payment: Counters::of(CounterKind::Film, 1),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Stack(trigger),
+        },
+    );
+    pay(&mut g);
+    resolve_top(&mut g);
+    assert!(g.state.stack.last().unwrap().is_copy);
+    act(&mut g, Action::Pass);
+    cast(&mut g, paint, Some(Target::Spell(room)));
+    resolve_top(&mut g);
+    let mut countered = g.clone();
+    let spell = countered.state.stack[0].id;
+    assert!(countered.counter_stack_item(spell, false));
+    for _ in 0..2 {
+        resolve_top(&mut countered);
+        act(&mut countered, Action::ChooseOptional { accept: true });
+    }
+    assert_eq!(countered.hand_count(p), 3);
+    assert_eq!(countered.state.players[p.index()].cards_drawn_this_turn, 6);
+    let captured = g.state.stack.last().unwrap().clone();
+    g.state
+        .delayed_attack_this_turn
+        .get_or_insert_with(Default::default)
+        .push(captured);
+    for _ in 0..2 {
+        resolve_top(&mut g);
+        act(&mut g, Action::ChooseOptional { accept: false });
+    }
+    settle(&mut g);
+    assert_eq!(g.object_view(room).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(room).colors, 2 | 8 | 16);
+    let delayed = &g.state.delayed_attack_this_turn.as_ref().unwrap()[0];
+    assert_eq!(delayed.cast_event.as_ref().unwrap().colors, 2 | 8 | 16);
+    g.begin_step(Step::Cleanup);
+    g.finish_cleanup();
+    assert_eq!(g.object_view(room).colors, 1);
 }
