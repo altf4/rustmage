@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "b030604837b9140d1eeb181b8d44938d244778349dc2eac4ae184c45231a2746",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/RatRogueToken.java",
   "java_sha256": "de9413eda6fcb99a8edfc93b63ecfcafc902a6a5d682abfbae88a973d0cc064a",
@@ -40,5 +40,6 @@
     "card_api": "https://api.scryfall.com/cards/695f72ea-13e6-40ab-afc7-55657701c82d",
     "type_line": "Token Creature — Rat Rogue",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": false
 }

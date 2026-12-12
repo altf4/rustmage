@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "53831ff630d254caaeb5449dfae604e55cc889d9c0f361ddb525d78f91d73b49",
+  "catalogue_version": "3794c3d47eb6a6b0be9e6c17142f81933c0b918716a7706ca1841e912db044f3",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6824,
+  "implemented_total": 6832,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -55466,16 +55466,16 @@
     {
       "name": "Blade of the Oni",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/blade_of_the_oni.rs",
       "set": "neo"
     },
     {
       "name": "Chainflail Centipede",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/chainflail_centipede.rs",
       "set": "neo"
     },
@@ -55602,8 +55602,8 @@
     {
       "name": "Leech Gauntlet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/leech_gauntlet.rs",
       "set": "neo"
     },
@@ -55826,8 +55826,8 @@
     {
       "name": "Bronzeplate Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/bronzeplate_boar.rs",
       "set": "neo"
     },
@@ -55962,8 +55962,8 @@
     {
       "name": "Lizard Blades",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/lizard_blades.rs",
       "set": "neo"
     },
@@ -55978,8 +55978,8 @@
     {
       "name": "Ogre-Head Helm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/ogre_head_helm.rs",
       "set": "neo"
     },
@@ -55994,8 +55994,8 @@
     {
       "name": "Rabbit Battery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/rabbit_battery.rs",
       "set": "neo"
     },
@@ -56042,8 +56042,8 @@
     {
       "name": "Simian Sling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/simian_sling.rs",
       "set": "neo"
     },

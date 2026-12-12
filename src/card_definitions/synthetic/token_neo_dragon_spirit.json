@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "fea2c383a76d353499fc8cf9f203ef3c8b6b1f54f43006e1c4d19f5956a2b585",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DragonSpiritToken.java",
   "java_sha256": "fa5dd6e8b44ce7423ece500aeb01b7c792fe7e7c1bcc820828983bbb0095356f",
@@ -45,5 +45,6 @@
     "card_api": "https://api.scryfall.com/cards/a4c06e08-2026-471d-a6d0-bbb0f040420a",
     "type_line": "Token Creature — Dragon Spirit",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

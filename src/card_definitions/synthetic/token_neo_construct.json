@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "fe669c3c55a633325623c0aa714252a02952b98f8f810c30472e318ea7911450",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/ConstructToken.java",
   "java_sha256": "5d22fbf82b0f88013c75b2842b7b861dddf0f19934959dbe4ae2bca5026c9646",
@@ -40,5 +40,6 @@
     "card_api": "https://api.scryfall.com/cards/2770f887-7e96-44d1-864a-8c0504a39785",
     "type_line": "Token Artifact Creature — Construct",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": false
 }

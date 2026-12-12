@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "ef9347051c30a0237e33769ef9c241ecf059d623612926f8614869550d7706e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SpiritGreenXToken.java",
   "java_sha256": "e23bc6dbb37541f53d525d241a5a1edbf9176c70c796bd01a079fe4c66e05923",
@@ -40,5 +40,6 @@
     "card_api": "https://api.scryfall.com/cards/d237377d-b79b-4f27-a142-e2c1756e0d94",
     "type_line": "Token Creature — Spirit",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": false
 }

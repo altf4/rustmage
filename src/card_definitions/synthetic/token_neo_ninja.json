@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7c64cd0574be5ecef77408baf7aebfc596351b37ed23b10686959c9b9a80633f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/NinjaToken.java",
   "java_sha256": "cc2811aec8f5a9175144c4a8b0b2d819dce762659fdcd9c183bf43f901354e19",
@@ -50,5 +50,6 @@
     "card_api": "https://api.scryfall.com/cards/14eb629e-f09f-4deb-b434-7615a3010a4d",
     "type_line": "Token Creature — Ninja",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

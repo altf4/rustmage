@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "3e36588afa056a4c4fd2aa0da7041ed1ee681d1ae64538231add84f7b3a58528",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/KeimiToken.java",
   "java_sha256": "ad178a761125b0e614b0718ad6d9e65ecab5aa9dfc10383f38fa7d89021c1c53",
@@ -70,5 +70,6 @@
     "card_api": "https://api.scryfall.com/cards/fbb5b3f9-0012-4deb-b795-c377cdfe546b",
     "type_line": "Token Legendary Creature — Frog",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

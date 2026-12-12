@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f79080d12114088d2cc516788e876cda25f0904c8b0a07bcd687a5dc4469814d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SamuraiToken.java",
   "java_sha256": "c579c5bb951f57d3b8a23bc6f96145fdc33472c67ccf891e8fda333a861fe260",
@@ -45,5 +45,6 @@
     "card_api": "https://api.scryfall.com/cards/f68e5337-6e44-4f8f-a102-2f97b433beea",
     "type_line": "Token Creature — Samurai",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

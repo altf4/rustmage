@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "275148afef326f3224a418c3f1d7e734c458d40d8edeed579b8446f14c759221",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/MechtitanToken.java",
   "java_sha256": "f233e324e284032f364f0532f3aa9fb5464c7d81c7360f20b904f688b70fa94b",
@@ -70,5 +70,6 @@
     "card_api": "https://api.scryfall.com/cards/0281825d-9d38-4b56-b522-a8d3cf8c77c9",
     "type_line": "Token Legendary Artifact Creature — Construct",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

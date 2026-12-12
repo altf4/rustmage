@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1ef0d0ecb7803a4734cc8be988099df5fd1a70e5b74c82ff030f16842c20267f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SpiritToken.java",
   "java_sha256": "60418a6010a5a02f7d19b0f387441b69521cbfa018ec1b90eb8e86270df77cb1",
@@ -40,5 +40,6 @@
     "card_api": "https://api.scryfall.com/cards/ca20548f-6324-4858-adbe-87303ff1ca52",
     "type_line": "Token Creature — Spirit",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": false
 }

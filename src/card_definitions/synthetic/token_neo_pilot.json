@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2005406e05a6139c67b3f96695f678109bbdd1551c0235997fa0d17731a7e407",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/PilotCrewToken.java",
   "java_sha256": "6dea0c2f9a876572f765a1933bc1a8c5e46c3b77fd5ce9c9f992818f629143fb",
@@ -45,5 +45,6 @@
     "card_api": "https://api.scryfall.com/cards/be84f259-2809-48c9-9c70-861437f08c23",
     "type_line": "Token Creature — Pilot",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

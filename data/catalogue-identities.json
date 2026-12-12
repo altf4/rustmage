@@ -42265,7 +42265,7 @@
     {
       "factory_identity": "@token/neo-tamiyos-notebook",
       "name": "Tamiyo's Notebook",
-      "subtypes": "",
+      "subtypes": "Book",
       "colors": 0
     }
   ],
@@ -259880,7 +259880,7 @@
       "mana_color": null,
       "name": "@token/neo-tamiyos-notebook",
       "mana_cost": "",
-      "type_line": "Legendary Artifact",
+      "type_line": "Legendary Artifact — Book",
       "colored": [
         0,
         0,

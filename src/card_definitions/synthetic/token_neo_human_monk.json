@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1ea1f2b90cc6f618e196763a15ee82e59b4f09a79fe57ec17ed15b08b7e4a9f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/HumanMonkToken.java",
   "java_sha256": "48245ecc8c53dca116f1c8259484dc1f20d63522a786cea95e871a39e60cb446",
@@ -45,5 +45,6 @@
     "card_api": "https://api.scryfall.com/cards/86dd086e-c757-4a6a-8838-51860f2095f8",
     "type_line": "Token Creature — Human Monk",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "af1662f76f0a08ae8a984a1a2c6ba5ff81ee8b4a68e096ef0507dafabad04cbb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/FableOfTheMirrorBreakerToken.java",
   "java_sha256": "2c4d828050047a57aa0dc39f844ea3b16b1c655ac4434b68049677851dd2dd77",
@@ -55,5 +55,6 @@
     "card_api": "https://api.scryfall.com/cards/0d9461c3-f545-4efb-926e-759961db0495",
     "type_line": "Token Creature — Goblin Shaman",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

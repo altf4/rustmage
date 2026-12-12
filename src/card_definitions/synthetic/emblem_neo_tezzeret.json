@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6a54badb90d53c46950cbdfb5512316f5a59bd0f4582e78872b2bf89f23f871b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/TezzeretBetrayerOfFleshEmblem.java",
   "java_sha256": "eb7098532222040ed49274aacde72631ea281481bab24ee476b2c84b27474051",
@@ -45,5 +45,6 @@
     "card_api": "https://api.scryfall.com/cards/bdb4fa32-18dd-4530-a529-5477e45413dd",
     "type_line": "Emblem",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

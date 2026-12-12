@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f55100354d8a408ab9ecbf348be2622c53d064878a12337df5b4be9ee4d6a39b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/KaitoShizukiEmblem.java",
   "java_sha256": "169ec85422bba5dfb70c9cb071a5826adea7591968b38796d97ffed7dc75277b",
@@ -80,5 +80,6 @@
     "card_api": "https://api.scryfall.com/cards/df296190-e51b-44a7-ae83-279fee3151a5",
     "type_line": "Emblem",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true
 }

@@ -3,8 +3,8 @@
   "catalogue_id": 7506,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "30da924018ac3544d87abe665477e8f43c027aa90d0a09604e40d8c1a44e584e",
-  "complete": false,
+  "physical_metadata_sha256": "f89ce2631e747bed0b2e41362c8ed9a97a43be99b19ba0b33879fa8b0f5d1a1f",
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/TamiyosNotebookToken.java",
   "java_sha256": "4d9ee600d84fd8a170101c40f22287a179ee3a469b5fcbb1ef3f2a3acdbdaf1f",
@@ -70,5 +70,7 @@
     "card_api": "https://api.scryfall.com/cards/992cb1e0-e846-4710-b49e-a748e4ebffa5",
     "type_line": "Token Legendary Artifact",
     "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
-  }
+  },
+  "has_rules_abilities": true,
+  "rules_notes": "Tamiyo, Compleated Sage's pinned Oracle and the XMage token constructor both give this token the Book subtype. The original NEO token printing predates that update."
 }
