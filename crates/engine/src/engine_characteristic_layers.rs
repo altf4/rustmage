@@ -99,16 +99,23 @@ fn aura_effects<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Vec<(u64, &'static AttachedCharacteristics)> {
-    aura_effects_for_groups(world, id, |source, _, group| {
-        entry_modes::group_enabled(world, source, group)
-    })
+    attached_effects(
+        world,
+        id,
+        |source, _, group| entry_modes::group_enabled(world, source, group),
+        |fragment| match fragment {
+            StaticAbilityFragment::AttachedCharacteristics(spec) => Some(*spec),
+            _ => None,
+        },
+    )
 }
 
-fn aura_effects_for_groups<W: CharacteristicWorld + ?Sized>(
+fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
     world: &W,
     id: CardId,
     available: impl Fn(ObjectRef, usize, &crate::cards::StaticAbilityGroup) -> bool,
-) -> Vec<(u64, &'static AttachedCharacteristics)> {
+    select: impl Fn(&StaticAbilityFragment) -> Option<T>,
+) -> Vec<(u64, T)> {
     let target = world.object(id);
     if target.zone != Zone::Battlefield {
         return Vec::new();
@@ -130,7 +137,7 @@ fn aura_effects_for_groups<W: CharacteristicWorld + ?Sized>(
                 continue;
             }
             for fragment in group.fragments {
-                if let StaticAbilityFragment::AttachedCharacteristics(spec) = *fragment {
+                if let Some(spec) = select(fragment) {
                     let timestamp = world
                         .roles()
                         .and_then(|r| r.ability_timestamps.iter().find(|r| r.source == reference))
@@ -1027,12 +1034,17 @@ fn changed_base<W: CharacteristicWorld + ?Sized>(
     // Earlier characteristic layers cannot depend on the ability evaluator.
     // Layer 7b can use its exact group result, including effects that began in
     // an earlier layer and remain applicable under CR 613.6.
-    let mut changes: Vec<_> = aura_effects_for_groups(world, id, |source, index, group| {
-        world.continuous_group_available(source, index, group)
-    })
-    .into_iter()
-    .filter_map(|(t, s)| s.base.map(|b| (t, b)))
-    .collect();
+    let mut changes = attached_effects(
+        world,
+        id,
+        |source, index, group| world.continuous_group_available(source, index, group),
+        |fragment| match fragment {
+            StaticAbilityFragment::AttachedCharacteristics(spec) => spec.base,
+            StaticAbilityFragment::AttachedCreatureBase(power, toughness)
+                if world.kinds(id) & 1 != 0 => Some((*power, *toughness)),
+            _ => None,
+        },
+    );
     changes.extend(animations(world, id).filter_map(|row| {
         if row
             .base_except_subtype

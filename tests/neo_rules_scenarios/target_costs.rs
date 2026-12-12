@@ -337,6 +337,7 @@ fn adventures_use_their_spell_faces_target_discounts_and_commit_the_chosen_x() {
     if game.legal_actions().contains(&Action::FinishTargets) {
         act(&mut game, Action::FinishTargets);
     }
+    act(&mut game, Action::AllocateTargetAmount { amount: 1 });
     pay(&mut game);
     assert_eq!(game.state.stack.last().unwrap().x, Some(1));
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);

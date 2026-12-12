@@ -4703,6 +4703,7 @@ impl Game {
                             _ => movement.attachment = target.object,
                         }
                         movement.cast_event = item.actual_cast_event().map(Box::new);
+                        movement.x = item.x.unwrap_or(0);
                         movement.kicker_count =
                             item.cast.as_ref().map_or(0, CastInfo::kicker_count);
                         movement.convokers = item.convokers().cloned();
@@ -16649,6 +16650,15 @@ impl Game {
                         })
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
+                }
+                Instruction::PutXCountersOnAttachedPermanent(kind) => {
+                    if let Some(host) = self.attached_permanent(&item) {
+                        let counters = Counters::of(kind, u64::from(item.x.unwrap_or(0)));
+                        self.effect_counters(
+                            vec![(self.object_ref(host), counters)],
+                            replacements::ResumeMode::Program,
+                        );
+                    }
                 }
                 Instruction::PutCounters { .. }
                 | Instruction::PutCountersThenScheduleEndStep { .. }

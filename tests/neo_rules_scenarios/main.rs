@@ -1,6 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod activation_target_ceiling;
 mod artifact_activations;
 mod artifact_effects;
 mod attached_greatest_power;
@@ -11,6 +12,8 @@ mod attachment_colors_blocking;
 mod attachment_creature_mana;
 mod attacking_copy;
 mod aura_search;
+mod aura_x_ward;
+mod cast_callbacks;
 mod cast_value_prohibition;
 mod combat_rewards;
 mod composite_exile;
@@ -44,6 +47,7 @@ mod ninjutsu;
 mod permanent_groups;
 mod private_exile;
 mod reconfigure;
+mod replication;
 mod resolution_count;
 mod returned_batch;
 mod returned_vehicle;

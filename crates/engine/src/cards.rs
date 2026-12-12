@@ -5376,6 +5376,8 @@ pub enum Instruction {
         amount: AmountValue,
         exile: bool,
     },
+    /// Put X counters on the exact permanent enchanted by the source.
+    PutXCountersOnAttachedPermanent(CounterKind),
     PutCountersScaled {
         subject: Subject,
         kind: CounterKind,

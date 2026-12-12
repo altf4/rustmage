@@ -94,6 +94,7 @@ impl Card {
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
                             | StaticAbilityFragment::ControlAttached
                             | StaticAbilityFragment::AttachedCharacteristics(..)
+                            | StaticAbilityFragment::AttachedCreatureBase(..)
                             | StaticAbilityFragment::AttachedChosenColor
                             | StaticAbilityFragment::AttachmentManaBonus(..)
                             | StaticAbilityFragment::SourceCounterSubtype { .. }
@@ -248,6 +249,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::AttachedCharacteristics(..)
+                        | StaticAbilityFragment::AttachedCreatureBase(..)
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::AttachedChosenColor
                             | StaticAbilityFragment::ControlledArtifactFood(_)

@@ -436,6 +436,8 @@ pub enum StaticAbilityFragment {
     ForeignStashPlay,
     ControlAttached,
     AttachedCharacteristics(&'static AttachedCharacteristics),
+    /// Set the attached permanent’s base stats only while it is a creature.
+    AttachedCreatureBase(i128, i128),
     ChosenCreatureType,
     /// Layer-four type grant supplied by an attached permanent.
     AttachedAllCreatureTypes,
