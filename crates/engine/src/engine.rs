@@ -2332,6 +2332,8 @@ pub struct SpellView {
     )]
     pub mana_tap_bonus: Option<Box<ManaTapBonus>>,
     pub source_attachment: Option<ObjectRef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_attached_player: Option<Player>,
     pub damage_event: Option<DamageTriggerView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub damage_received: Option<Box<DamageReceivedView>>,
@@ -12790,6 +12792,7 @@ impl Game {
                         item.source_keywords = before.keywords;
                         item.source_tapped = before.tapped;
                         item.source_attachment = before.attached_to;
+                        item.source_attached_player = before.attached_to_player;
                         item.source.as_mut().expect("matched source").facts =
                             DamageFacts::from_view(&before);
                         // Opt-in copy continuations read the last battlefield blueprint,

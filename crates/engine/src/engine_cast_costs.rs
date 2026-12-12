@@ -544,6 +544,7 @@ impl Game {
                 a.item.source_keywords = view.keywords;
                 a.item.source_tapped = view.tapped;
                 a.item.source_attachment = view.attached_to;
+                a.item.source_attached_player = view.attached_to_player;
                 self.refresh_enduring_stories();
                 let event = self.move_object_raw(source.id, Zone::Exile);
                 self.finish_zone_events_with_craft(

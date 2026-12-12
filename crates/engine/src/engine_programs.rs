@@ -2278,6 +2278,7 @@ impl Game {
             sacrificed_mana_value: None,
             sacrificed_power: None,
             source_attachment: source.attached_to,
+            source_attached_player: source.attached_to_player,
 
             controller: source.controller,
             targets: Vec::new(),
@@ -5190,6 +5191,16 @@ impl Game {
                         .objects
                         .get(source.id as usize)
                         .map(|object| object.owner)
+                }),
+                None,
+            ],
+            PlayerSet::EnchantedPlayer => [
+                item.source.and_then(|source| {
+                    if self.object_ref(source.id) == source.object && self.on_battlefield(source.id) {
+                        self.state.objects[source.id as usize].attached_to_player
+                    } else {
+                        item.source_attached_player
+                    }
                 }),
                 None,
             ],
@@ -8111,6 +8122,16 @@ impl Game {
                             .then_some(self.state.turn);
                     self.schedule_delayed_step(&item, step, relation, ability, None, expires_turn);
                 }
+                Instruction::ScheduleNextEndStepWithDepartedSource { ability } => {
+                    let objects = item.source_move.as_deref().filter(|movement| {
+                        movement.origin == Zone::Battlefield && matches!(movement.destination, Zone::Graveyard | Zone::Exile)
+                            && item.source.is_some_and(|source| source.object == movement.before)
+                    }).into_iter().flat_map(TriggerSourceMoveView::objects_after);
+                    self.schedule_delayed_step(&item, TriggerStep::End, CastRelation::Any, ability, objects, None);
+                }
+                Instruction::ReturnDelayedObjectsTransformed => {
+                    self.return_delayed_objects_transformed(&item);
+                }
                 Instruction::ScheduleStepWithEntryResult {
                     step,
                     relation,
@@ -8149,6 +8170,9 @@ impl Game {
                 }
                 Instruction::PreventTargetActivationsWhileTapped => {
                     self.prevent_target_activations_until_untapped(&item);
+                }
+                Instruction::ReturnDepartedSourceTransformedAttachedToTargetPlayer => {
+                    self.return_departed_source_transformed_attached_to_player(&item);
                 }
                 Instruction::ReturnSourceFromFirstPublicZoneToHand => {
                     self.return_source_from_first_public_zone_to_hand(&item);

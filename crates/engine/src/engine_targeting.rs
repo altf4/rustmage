@@ -3957,6 +3957,7 @@ impl Game {
             sacrificed_mana_value: None,
             sacrificed_power: None,
             source_attachment: self.state.objects[card as usize].attached_to,
+            source_attached_player: self.state.objects[card as usize].attached_to_player,
 
             controller: actor,
             targets: Vec::new(),

@@ -154,6 +154,21 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn return_delayed_objects_transformed(&mut self, item: &SpellView) {
+        let moves: Vec<_> = [Zone::Graveyard, Zone::Exile]
+            .into_iter()
+            .flat_map(|zone| {
+                self.delayed_objects_in_zone(item, zone)
+                    .map(move |id| (zone, id))
+            })
+            .filter_map(|(zone, id)| {
+                self.source_return_entry(self.object_ref(id), zone, true, None)
+            })
+            .collect();
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
+        }
+    }
     pub(super) fn return_delayed_exiled_permanents_to_owners(&mut self, item: &SpellView) {
         let moves = self
             .delayed_objects_in_zone(item, Zone::Exile)

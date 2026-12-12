@@ -533,6 +533,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::OpponentNonbasicLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::CreaturesEnterTappedExceptSubtype(_)
+                            | crate::cards::StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
                             | crate::cards::StaticAbilityFragment::ControlledNonlandAllColors
                             | crate::cards::StaticAbilityFragment::SpellImprovise(_)
                             | crate::cards::StaticAbilityFragment::EntryMode(_)

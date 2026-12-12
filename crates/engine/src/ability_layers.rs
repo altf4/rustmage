@@ -1108,6 +1108,8 @@ pub enum StaticAbilityFragment {
     OpponentEntryTapped(u16, u16),
     /// Creatures enter tapped for either player unless they have this subtype.
     CreaturesEnterTappedExceptSubtype(&'static str),
+    /// Effective creatures entering under the enchanted player’s control enter tapped.
+    EnchantedPlayerCreaturesEnterTapped,
     ControlledEntryUntapped,
     /// Controlled creatures enter tapped and attacking while you control an attacker.
     ControlledCreatureEntryTappedAttacking,

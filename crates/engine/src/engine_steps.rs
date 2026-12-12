@@ -299,6 +299,7 @@ impl Game {
             source_keywords: Keywords::NONE,
             source_tapped: false,
             source_attachment: None,
+            source_attached_player: None,
             source_transform: None,
 
             related_stack: None,

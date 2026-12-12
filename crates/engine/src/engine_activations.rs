@@ -1227,6 +1227,7 @@ impl Game {
             sacrificed_mana_value: None,
             sacrificed_power: None,
             source_attachment: self.state.objects[card as usize].attached_to,
+            source_attached_player: self.state.objects[card as usize].attached_to_player,
 
             controller: actor,
             targets: Vec::new(),
@@ -1551,6 +1552,7 @@ impl Game {
             item.source_keywords = source.keywords;
             item.source_tapped = source.tapped;
             item.source_attachment = source.attached_to;
+            item.source_attached_player = source.attached_to_player;
         }
         if definition.origin == ActivationOrigin::GraveyardBottomLibrary {
             self.move_object_to_library_position(source.object, LibraryDestination::Bottom)

@@ -873,6 +873,8 @@ impl TargetPlan {
 pub enum PlayerSet {
     /// The immutable owner of the exact source card, independent of controller.
     SourceOwner,
+    /// The enchanted player, using the Aura’s last attachment if it has left the battlefield.
+    EnchantedPlayer,
     /// Frozen controller of the first surviving creature target in this group.
     TargetController,
     CastingPlayer,
@@ -3878,6 +3880,10 @@ pub enum Instruction {
     ReturnDelayedBattlefieldObjectsToHand,
     /// Return the delayed packet's exact, still-exiled permanent cards under their owners' control.
     ReturnDelayedExiledPermanentsToOwners,
+    /// Return linked graveyard or exile objects transformed under their owners’ control.
+    ReturnDelayedObjectsTransformed,
+    /// Link the exact public-zone results of the movement that triggered this source ability.
+    ScheduleNextEndStepWithDepartedSource { ability: u16 },
     RemoveDelayedObjectCounters {
         kind: CounterKind,
         amount: u32,
@@ -5497,6 +5503,7 @@ pub enum Instruction {
     /// The exact attachment's controller sacrifices it. Exposes that controller to the program.
     SacrificeAttachmentGrantor,
     ReturnSourceFromFirstPublicZoneToHand,
+    ReturnDepartedSourceTransformedAttachedToTargetPlayer,
     /// Stop a targeted permanent’s activated abilities until its next actual untap.
     PreventTargetActivationsWhileTapped,
     /// Return the exact resulting graveyard card captured from this death event.

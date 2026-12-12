@@ -70,6 +70,7 @@ impl Game {
             source_tapped: source.tapped,
             mana_tap_bonus: None,
             source_attachment: source.attached_to,
+            source_attached_player: source.attached_to_player,
             source_transform: None,
 
             related_stack: None,

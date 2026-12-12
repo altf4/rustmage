@@ -425,6 +425,7 @@ impl Game {
                 source_tapped: b.tapped,
                 mana_tap_bonus: None,
                 source_attachment: b.attachment,
+                source_attached_player: None,
                 source_transform: None,
 
                 related_stack: None,

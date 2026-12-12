@@ -476,6 +476,7 @@ impl Game {
                 trigger.source_keywords = source.keywords;
                 trigger.source_tapped = source.tapped;
                 trigger.source_attachment = None;
+                trigger.source_attached_player = None;
                 trigger.cast = None;
                 trigger.mode = None;
                 trigger.x = None;

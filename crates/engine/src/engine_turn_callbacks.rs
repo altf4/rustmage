@@ -271,6 +271,7 @@ impl Game {
                     item.source_keywords = before.keywords;
                     item.source_tapped = before.tapped;
                     item.source_attachment = before.attached_to;
+                    item.source_attached_player = before.attached_to_player;
                     item.refresh_counter_quantities(|kind| before.counters.get(kind));
                 }
             }
