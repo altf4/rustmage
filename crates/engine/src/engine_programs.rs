@@ -14785,7 +14785,7 @@ impl Game {
                 Instruction::PutHandCreatureAttacking { maximum } => {
                     let maximum =
                         u32::try_from(self.item_amount(maximum, &item)).unwrap_or(u32::MAX);
-                    if self.start_hand_creature_attacking(&item, maximum) {
+                    if self.start_hand_creature_attacking(&item, maximum, None) {
                         return;
                     }
                 }
@@ -14798,8 +14798,14 @@ impl Game {
                         && self.start_hand_creature_attacking(
                             &item,
                             u32::try_from(maximum).unwrap_or(u32::MAX),
+                            None,
                         )
                     {
+                        return;
+                    }
+                }
+                Instruction::PutHandCreatureSubtypeAttacking(subtype) => {
+                    if self.start_hand_creature_attacking(&item, u32::MAX, Some(subtype)) {
                         return;
                     }
                 }
@@ -16456,6 +16462,30 @@ impl Game {
                                     self.state.objects[id as usize].growth += stats;
                                 }
                             }
+                        }
+                    }
+                }
+                Instruction::GrowSourceWithPowerReflexive {
+                    power,
+                    toughness,
+                    threshold,
+                    ability,
+                } => {
+                    if let Some(source) = item.source.filter(|source| {
+                        self.on_battlefield(source.id)
+                            && self.object_ref(source.id) == source.object
+                    }) {
+                        let was_at_threshold = self.is_creature(source.id)
+                            && self.stats(source.id).power == i128::from(threshold);
+                        self.state.objects[source.id as usize].growth += Stats {
+                            power: i128::from(power),
+                            toughness: i128::from(toughness),
+                        };
+                        if !was_at_threshold
+                            && self.is_creature(source.id)
+                            && self.stats(source.id).power == i128::from(threshold)
+                        {
+                            self.queue_reflexive(&item, ability, None);
                         }
                     }
                 }

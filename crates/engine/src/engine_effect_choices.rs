@@ -914,7 +914,12 @@ impl Game {
                     },
                     EffectChoiceKind::HandCreature => o.card.is_creature(),
                     EffectChoiceKind::HandCreatureAttacking { maximum } => {
-                        o.card.is_creature() && o.card.fixed_mana_value() <= u64::from(maximum)
+                        o.card.is_creature()
+                            && o.card.fixed_mana_value() <= u64::from(maximum)
+                            && choice
+                                .filter
+                                .subtype
+                                .is_none_or(|subtype| self.has_subtype(object.card, subtype))
                     }
                     EffectChoiceKind::HandCreatureHasteSacrifice {
                         maximum_total_stats,
@@ -1485,12 +1490,20 @@ impl Game {
             None,
         )
     }
-    pub(super) fn start_hand_creature_attacking(&mut self, item: &SpellView, maximum: u32) -> bool {
+    pub(super) fn start_hand_creature_attacking(
+        &mut self,
+        item: &SpellView,
+        maximum: u32,
+        subtype: Option<&'static str>,
+    ) -> bool {
         self.start_effect_choice_inner(
             item,
             EffectChoiceKind::HandCreatureAttacking { maximum },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter {
+                subtype,
+                ..evidence::cost(0).filter
+            },
             1,
             Some(0),
             false,

@@ -1383,6 +1383,7 @@ impl Game {
             | AmountValue::DeclaredAttackerCount
             | AmountValue::EventObjectTotalCounters
             | AmountValue::OtherZombieEntriesThisTurn
+            | AmountValue::SubtypeEntriesThisTurn(_)
             | AmountValue::LifeEventAmount
             | AmountValue::DiscardEventAmount
             | AmountValue::DiscardedCardManaValue

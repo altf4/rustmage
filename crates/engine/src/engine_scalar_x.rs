@@ -889,6 +889,15 @@ impl Game {
                 .as_deref()
                 .map_or(0, |value| u128::from(*value) + u128::from(bonus)),
             AmountValue::OtherZombieEntriesThisTurn => self.other_zombie_entries_this_turn(item),
+            AmountValue::SubtypeEntriesThisTurn(subtype) => self
+                .state
+                .entered_this_turn
+                .iter()
+                .flat_map(|entries| entries.iter())
+                .filter(|entry| {
+                    entry.controller == item.controller && entry.creature_types.contains(subtype)
+                })
+                .count() as u128,
             AmountValue::EventObjectTotalCounters => {
                 item.event_object.as_ref().map_or(0, |event| {
                     if self.on_battlefield(event.object.card)

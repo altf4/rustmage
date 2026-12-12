@@ -4720,6 +4720,8 @@ pub enum Instruction {
     },
     /// Use the exact event creature's live or last known mana value as an exclusive bound.
     PutHandCreatureAttackingBelowEventManaValue,
+    /// Optional private hand selection. An actual creature of this subtype enters tapped and attacking a chosen defender.
+    PutHandCreatureSubtypeAttacking(&'static str),
     PutHandCreatureAndLand,
     PutHandPermanent {
         maximum: AmountValue,
@@ -7016,6 +7018,13 @@ pub enum Instruction {
         power: i32,
         toughness: i32,
     },
+    /// Apply an ordinary temporary bonus and trigger only if this change makes the source's power exactly the threshold.
+    GrowSourceWithPowerReflexive {
+        power: i32,
+        toughness: i32,
+        threshold: i32,
+        ability: u16,
+    },
     /// Apply a temporary stat bonus only to the surviving exact targets in this group.
     GrowTargetGroup {
         group: u16,
@@ -8224,6 +8233,8 @@ pub enum AmountValue {
     EventObjectTotalCounters,
     /// Zombies that entered under the trigger controller this turn, excluding the entrant.
     OtherZombieEntriesThisTurn,
+    /// Count the controller’s permanents with this creature subtype at their actual entry.
+    SubtypeEntriesThisTurn(&'static str),
     SourceEquipmentCount,
     #[allow(
         dead_code,
