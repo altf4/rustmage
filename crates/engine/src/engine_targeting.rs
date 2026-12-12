@@ -3486,6 +3486,9 @@ impl Game {
                                     .is_some_and(|value| world.mana_value(id) < value)
                         }),
                     TargetPredicate::OtherThanSource => self.object_ref(id) != source,
+                    TargetPredicate::WithoutName(excluded) => {
+                        !crate::card_names::same_name(world.name(id), excluded)
+                    }
                     TargetPredicate::OtherThanPhysicalSource => id != source.card,
                     TargetPredicate::OtherThanAttachmentEventRecipient => qualification
                         .and_then(|q| q.attachment_event_recipient)

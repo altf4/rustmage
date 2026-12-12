@@ -7297,6 +7297,9 @@ impl Game {
                     let amount = self.item_amount(amount, &item);
                     self.start_explore(&item, subject, amount);
                 }
+                Instruction::ReturnTargetAndGainToughness => {
+                    self.return_target_and_gain_toughness(&item)
+                }
                 Instruction::ReturnToBattlefieldThenExplore(amount) => {
                     let amount = self.item_amount(amount, &item);
                     self.return_target_then_explore(&item, amount);

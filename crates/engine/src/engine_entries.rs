@@ -293,6 +293,7 @@ enum EntryCompletion {
     LinkedExileReturns(Box<Vec<DelayedTargetTriggerView>>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
+    GainReturnedToughness(Player),
     ExiledTypeReplacements,
 }
 
@@ -854,6 +855,25 @@ impl Game {
     }
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
+    }
+    pub(super) fn return_target_and_gain_toughness(&mut self, item: &SpellView) {
+        let Some(target) = item.targets.first().and_then(|bound| bound.object) else {
+            return;
+        };
+        if self.object_ref(target.card) != target
+            || self.state.objects[target.card as usize].zone != Zone::Graveyard
+        {
+            return;
+        }
+        let movement = self.entry_move(target.card, Zone::Battlefield, false);
+        self.stage_entries_inner(
+            vec![movement],
+            None,
+            None,
+            None,
+            None,
+            Some(EntryCompletion::GainReturnedToughness(item.controller)),
+        );
     }
     pub(super) fn stage_linked_exile_returns(
         &mut self,
@@ -1557,6 +1577,13 @@ impl Game {
         }
         // Apply quantities captured before this event's replacement choices.
         // No incoming permanent or same-event life payment changes those values.
+        let returned_toughness = match batch.completion {
+            Some(EntryCompletion::GainReturnedToughness(player)) => {
+                let before = &batch.moves[0].before;
+                Some((player, before.reference, before.toughness))
+            }
+            _ => None,
+        };
         let equipment_origin = batch
             .moves
             .iter()
@@ -2254,6 +2281,25 @@ impl Game {
             self.attach_equipment(equipment, recipient);
         }
         self.refresh_controllers();
+        if let Some((player, original, previous_toughness)) = returned_toughness {
+            let target = events
+                .iter()
+                .find(|event| event.before.reference == original);
+            // CR 400.7j and 608.2h: follow the move to a public zone, or use
+            // graveyard LKI if an entry replacement put the card somewhere hidden.
+            let reference = target.map_or(original, |event| event.after);
+            let zone = self.state.objects[reference.card as usize].zone;
+            let visible = matches!(
+                zone,
+                Zone::Battlefield | Zone::Graveyard | Zone::Command | Zone::Stack
+            ) || zone == Zone::Exile && !self.exiled_face_down(reference);
+            let toughness = if self.object_ref(reference.card) == reference && visible {
+                self.stats(reference.card).toughness
+            } else {
+                previous_toughness
+            };
+            self.gain_life(player, toughness);
+        }
         for (reference, controller, subtype, amount) in life_results {
             if self.object_ref(reference.card) == reference
                 && self.on_battlefield(reference.card)

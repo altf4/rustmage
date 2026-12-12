@@ -692,6 +692,8 @@ pub enum TargetPredicate {
         other: bool,
     },
     OtherThanSource,
+    /// Compare the effective rules name, including interchangeable names.
+    WithoutName(&'static str),
     /// Exclude the source's physical card even after it changes zones.
     OtherThanPhysicalSource,
     OtherThanSourceAttachment,
@@ -7475,6 +7477,8 @@ pub enum Instruction {
         factor: u8,
     },
     ReturnToBattlefield,
+    /// Return the exact graveyard target, then gain life equal to its resulting toughness.
+    ReturnTargetAndGainToughness,
     ReturnArtifactAsRobot,
     /// Return the target with a Skeleton subtype and no abilities as it enters.
     ReturnToBattlefieldAsSkeletonWithoutAbilities,
