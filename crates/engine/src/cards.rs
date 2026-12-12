@@ -1252,6 +1252,10 @@ pub enum ManaRestriction {
     InstantSorcery,
     /// Cast an instant, sorcery, or spell with at least one declared kicker cost.
     InstantSorceryOrKickedSpell,
+    /// Only an instant, sorcery, or spell cast using its disturb cost.
+    InstantSorceryOrDisturb,
+    /// Only a spell cast from the caster’s own graveyard.
+    CastFromOwnGraveyard,
     /// Only the cost of casting a noncreature spell.
     NoncreatureSpell,
     /// Only creature spells, using the face actually cast.

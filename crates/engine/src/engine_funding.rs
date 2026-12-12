@@ -3010,6 +3010,8 @@ impl<'g> FundingState<'g> {
                             foreign_stash: false,
                             cast_from_hand: false,
                             cast_from_exile: false,
+                            cast_from_own_graveyard: false,
+                            disturbed: false,
                             spend_any_mana: false,
                             treasure_mana_only: false,
                             color_payment_source: None,
@@ -3934,6 +3936,8 @@ impl<'g> FundingState<'g> {
                         | mana_lots::ManaRestrictionView::CastFromNonhand
                         | mana_lots::ManaRestrictionView::ArtifactSpell
                         | mana_lots::ManaRestrictionView::InstantSorcery
+                        | mana_lots::ManaRestrictionView::InstantSorceryOrDisturb
+                        | mana_lots::ManaRestrictionView::CastFromOwnGraveyard
                         | mana_lots::ManaRestrictionView::InstantSorceryOrKickedSpell
                         | mana_lots::ManaRestrictionView::NoncreatureSpell
                         | mana_lots::ManaRestrictionView::PlaneswalkerSpell
