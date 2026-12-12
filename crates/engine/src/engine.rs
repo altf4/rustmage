@@ -3817,6 +3817,7 @@ struct State {
     first_counter_kind_events: Option<SharedVec<(ObjectRef, CounterKind)>>,
     cast_entry_counters: cast_entry_counters::Rows,
     entry_values: entry_choices::Rows,
+    noted_life: Option<Box<Vec<(ObjectRef,i128)>>>,
     entered_this_turn: Option<SharedVec<EntryTurnFact>>,
     entered_creature_types: Option<std::sync::Arc<[subtypes::CreatureTypeSet; 2]>>,
     creature_entry_history: Option<SharedVec<CreatureEntryHistoryView>>,
@@ -5084,6 +5085,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub chosen_card_name: Option<crate::CardName>,
     pub entry_value: Option<entry_choices::EntryChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub noted_life: Option<Box<Vec<(ObjectRef,i128)>>>,
     pub aura_entry: Option<entries::AuraEntryView>,
     pub entry_life: Option<entries::EntryLifeView>,
     pub entry_replacement: Option<entry_tap::EntryTapView>,
@@ -5438,6 +5441,7 @@ impl Game {
                 first_counter_kind_events: None,
                 cast_entry_counters: None,
                 entry_values: None,
+                noted_life: None,
                 entered_this_turn: None,
                 entered_creature_types: None,
                 creature_entry_history: None,
@@ -12753,6 +12757,10 @@ impl Game {
         self.capture_source_counter_departure(&before);
         self.capture_target_types_departure(&before);
         self.clear_entry_value(before.reference);
+        if let Some(notes) = &mut self.state.noted_life {
+            notes.retain(|(object,_)| *object!=before.reference);
+            if notes.is_empty() { self.state.noted_life=None; }
+        }
         if before.zone == Zone::Battlefield {
             self.forget_prepared(before.reference);
             self.clear_suspected_reference(before.reference);
@@ -13142,6 +13150,13 @@ impl Game {
                 .filter(|face| face.front_face() == copy_physical_card.front_face())
                 .unwrap_or(copy_physical_card);
             self.install_entry_copy(self.object_ref(id), physical_card, recipe);
+        }
+        if destination == Zone::Battlefield
+            && self.state.objects[id as usize].card.notes_controller_life_as_enters()
+            && self.printed_abilities_available(id)
+        {
+            let player=self.state.objects[id as usize].controller;
+            self.set_source_life_note(self.object_ref(id),self.state.players[player.index()].life);
         }
         if destination == Zone::Battlefield
             && let Some(value) =
@@ -15300,6 +15315,7 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.chosen_card_name),
             entry_value: self.entry_choice_view(viewer),
+            noted_life:self.state.noted_life.clone(),
             aura_entry: self.aura_entry_view(viewer),
             entry_life: self.entry_life_view(viewer),
             entry_replacement: self.entry_tap_view(viewer),
@@ -16052,6 +16068,7 @@ impl Game {
             })
             + live_counters::owned_bytes(&s.named_counters)
             + entry_choices::owned_bytes(&s.entry_values)
+            + s.noted_life.as_ref().map_or(0, |notes| std::mem::size_of::<Vec<(ObjectRef,i128)>>() + notes.capacity()*std::mem::size_of::<(ObjectRef,i128)>())
             + power_up::owned_bytes(&s.power_up_uses)
             + exert::owned_bytes(&s.exertions)
             + tap_history::owned_bytes(&s.tap_history)

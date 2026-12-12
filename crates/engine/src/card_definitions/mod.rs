@@ -536,6 +536,7 @@ pub struct CardExtras {
     pub battle_defense: u64,
     pub as_turned_face_up_counters: &'static [(CounterKind, TurnUpCounterAmount)],
     pub entry_choice: Option<EntryChoiceKind>,
+    pub note_controller_life_as_enters: bool,
     /// CR 702.155: choose the initial lore and restrict chapter triggers on the entry turn.
     pub read_ahead: bool,
     /// (trigger slot, named-mode index), checked only at the triggering event.
@@ -732,6 +733,7 @@ impl CardExtras {
         hand_cast_entry_counters: &[],
         named_activation_lock: false,
         entry_choice: None,
+        note_controller_life_as_enters: false,
         read_ahead: false,
         entry_mode_triggers: &[],
         entry_copy: None,

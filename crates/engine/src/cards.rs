@@ -7720,6 +7720,10 @@ pub enum Instruction {
     GainLifeScaled(PlayerSet, AmountValue),
     /// Double the controller's signed life total via a gain or loss event.
     DoubleControllerLifeTotal,
+    /// Read the most recent public note for this incarnation.
+    DrawIfLifeAtLeastSourceNote,
+    /// Write a new note after all earlier resolution instructions, including a replaced draw.
+    NoteControllerLife,
     LoseLife(PlayerSet, u16),
     /// Untargeted loss followed by a gain of the life actually lost.
     DrainOpponents(u16),
@@ -13049,6 +13053,9 @@ impl Card {
     }
     pub(crate) fn named_activation_lock(self) -> bool {
         authored::rules(self).unwrap().extras.named_activation_lock
+    }
+    pub(crate) fn notes_controller_life_as_enters(self) -> bool {
+        authored::rules(self).is_some_and(|rules| rules.extras.note_controller_life_as_enters)
     }
     pub(crate) fn entry_choice(self) -> Option<EntryChoiceKind> {
         if self.read_ahead() {

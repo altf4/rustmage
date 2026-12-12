@@ -6,6 +6,8 @@ use crate::cards::LibraryLook;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct SourceQuantityView {
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub noted_life: Option<i128>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub power: Option<i128>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub toughness: Option<i128>,
@@ -29,6 +31,7 @@ pub struct SourceQuantityView {
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 struct SelectedQuantities {
+    noted_life: bool,
     power: bool,
     toughness: bool,
     equipment: bool,
@@ -58,6 +61,9 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
     let mut result = SelectedQuantities::default();
     for instruction in program {
         match *instruction {
+            Instruction::DrawIfLifeAtLeastSourceNote | Instruction::NoteControllerLife => {
+                result.noted_life = true
+            }
             Instruction::CreateTokenSizedFromSourcePower { .. } => result.power = true,
             Instruction::Modal(modes)
             | Instruction::ModalOnce(modes)
@@ -66,6 +72,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::ModalUpToStat { modes, .. } => {
                 for mode in modes {
                     let nested = selected(mode.program);
+                    result.noted_life |= nested.noted_life;
                     result.power |= nested.power;
                     result.toughness |= nested.toughness;
                     result.equipment |= nested.equipment;
@@ -298,6 +305,31 @@ impl Game {
                 .then(|| self.object_ref(id))
             })
     }
+    pub(super) fn source_life_note(&self, object: ObjectRef) -> Option<i128> {
+        self.state
+            .noted_life
+            .as_ref()?
+            .iter()
+            .find(|(source, _)| *source == object)
+            .map(|(_, life)| *life)
+    }
+    pub(super) fn set_source_life_note(&mut self, object: ObjectRef, life: i128) {
+        if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
+            let notes = self.state.noted_life.get_or_insert_with(Default::default);
+            if let Some((_, note)) = notes.iter_mut().find(|(source, _)| *source == object) {
+                *note = life;
+            } else {
+                notes.push((object, life));
+            }
+        }
+        self.visit_source_quantity_packets_mut(|item| {
+            if item.source.is_some_and(|s| s.object == object)
+                && let Some(facts) = item.source_quantity_lki.as_mut()
+            {
+                facts.noted_life = Some(life);
+            }
+        });
+    }
     pub(super) fn source_quantity_facts(
         &self,
         program: &[Instruction],
@@ -310,6 +342,10 @@ impl Game {
         let chosen_type = targets.reads_source_creature_type() || reads_chosen_type(program);
         (quantities != SelectedQuantities::default() || chosen_type).then(|| {
             Box::new(SourceQuantityView {
+                noted_life: quantities
+                    .noted_life
+                    .then(|| self.source_life_note(source.reference))
+                    .flatten(),
                 power: quantities.power.then_some(
                     if source.zone == Zone::Battlefield && !source.is_creature() {
                         0
@@ -465,6 +501,7 @@ impl Game {
                     (
                         source.reference,
                         SourceQuantityView {
+                            noted_life: None,
                             power: selected.power.then_some(if source.is_creature() {
                                 source.power
                             } else {

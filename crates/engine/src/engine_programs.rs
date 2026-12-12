@@ -15333,6 +15333,18 @@ impl Game {
                         self.commit_life_gain(player, gain);
                     }
                 }
+                Instruction::DrawIfLifeAtLeastSourceNote => {
+                    let noted=item.source.and_then(|source|self.source_life_note(source.object))
+                        .or_else(|| item.source_quantity_lki.as_ref().and_then(|facts|facts.noted_life));
+                    if self.state.players[item.controller.index()].life >= noted.unwrap_or(0) {
+                        self.draw_many(item.controller,1);
+                    }
+                }
+                Instruction::NoteControllerLife => {
+                    if let Some(source)=item.source {
+                        self.set_source_life_note(source.object,self.state.players[item.controller.index()].life);
+                    }
+                }
                 Instruction::DoubleControllerLifeTotal => {
                     let player = item.controller;
                     let life = self.state.players[player.index()].life;

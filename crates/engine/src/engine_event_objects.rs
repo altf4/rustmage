@@ -888,6 +888,7 @@ impl Game {
     pub(super) fn bind_creature_comparison(&mut self, source: &ObjectView, entering: &ObjectView) {
         let p = self.state.pending_triggers.last_mut().unwrap();
         p.source_quantity_lki = Some(Box::new(SourceQuantityView {
+            noted_life: None,
             chosen_creature_type: None,
             power: None,
             toughness: None,
