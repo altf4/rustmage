@@ -1727,6 +1727,7 @@ pub enum SearchFilter {
     /// An Aura sharing no name with the searcher's controlled Auras.
     AuraWithoutSharedNameAtMost(u64),
     NoAbilities,
+    HasManaAbility,
     Colorless,
     /// Cards containing at least one requested WUBRG color.
     Colors(u8),
@@ -1770,6 +1771,7 @@ impl SearchFilter {
         match self {
             Self::Any => true,
             Self::NoAbilities => !card.has_rules_abilities(),
+            Self::HasManaAbility => card.has_printed_mana_ability(),
             Self::Colorless => card.colors() == 0,
             Self::Colors(colors) => card.colors() & colors != 0,
             Self::Nonland => kinds() & 2 == 0,
@@ -6662,7 +6664,9 @@ pub enum Instruction {
     /// Only players actually damaged by the preceding remembered batch discard.
     DiscardDamagedPlayers(u16),
     /// Skip the next instructions unless a player received positive damage in the saved batch.
-    IfDealtDamageToPlayer { skip: usize },
+    IfDealtDamageToPlayer {
+        skip: usize,
+    },
     /// A lasting prohibition for actual player recipients of the remembered batch.
     DamagedPlayersCannotGainLifeForGame,
     DamagePlayers(PlayerSet, i32),
@@ -12865,6 +12869,34 @@ impl Card {
         } else {
             &self.activations()[usize::from(index)]
         }
+    }
+    fn has_printed_mana_ability(self) -> bool {
+        use StaticAbilityFragment as F;
+        self.printed_intrinsic_mana_colors().next().is_some()
+            || self
+                .activations()
+                .iter()
+                .enumerate()
+                .any(|(index, ability)| {
+                    let index = index as u16;
+                    ability.mana_production().is_some()
+                        && !self.grants_activation(index)
+                        && !self.self_granted_activation_template(index)
+                        && !self.legacy_subtype_mana_activation(index)
+                })
+            || self.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        F::ControlledLandTapManaBonus(_)
+                            | F::ControlledCreatureTapManaBonus(_)
+                            | F::ControlledLandColorlessTapManaBonus
+                            | F::ControlledArtifactTokenTapManaBonus
+                            | F::AttachmentManaBonus(_)
+                            | F::BasicLandTapManaBonus(_)
+                    )
+                })
+            })
     }
     pub(crate) fn has_printed_activation(self, nonmana_only: bool) -> bool {
         self.activations()
