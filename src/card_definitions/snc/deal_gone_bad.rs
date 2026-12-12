@@ -13,6 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: -3,
                 toughness: -3,
             },
+            Instruction::SelectGroup(1),
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
         ],
     ),
