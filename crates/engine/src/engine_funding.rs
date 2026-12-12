@@ -1511,6 +1511,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::SacrificeRange { .. }
                             | EffectChoiceKind::SacrificePermanents(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
+                            | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                             | EffectChoiceKind::ExileGraveyardCards(_)
                             | EffectChoiceKind::ExileHandCardsOfColor { .. }
                             | EffectChoiceKind::DiscardCards(_)
@@ -1690,6 +1691,20 @@ impl<'g> FundingState<'g> {
             .and_then(|(r, _)| self.resources.iter().find(|s| s.id == r.card));
         (self.cast_costs.is_some()
             || self.cost_group.as_ref().is_none_or(|(spec, group)| {
+                if let EffectChoiceKind::ExileSourceAndOtherPermanents {
+                    all_kinds,
+                    or_subtype,
+                    ..
+                } = spec.kind
+                {
+                    return goal.source.as_ref().is_some_and(|(source, ..)| {
+                        group.iter().all(|&object| {
+                            additional_costs::controlled_exile_group_candidate(
+                                self, goal.actor, *source, object, all_kinds, or_subtype,
+                            )
+                        })
+                    });
+                }
                 if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
                     return goal.source.as_ref().is_some_and(|(source, ..)| {
                         group.iter().all(|&object| {
@@ -6509,6 +6524,7 @@ impl Game {
             if matches!(
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
+                    | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                     | EffectChoiceKind::ExileGraveyardCards(_)
                     | EffectChoiceKind::ExileHandCardsOfColor { .. }
                     | EffectChoiceKind::DiscardCards(_)

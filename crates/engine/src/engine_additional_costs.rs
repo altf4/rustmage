@@ -42,6 +42,29 @@ pub(super) fn graveyard_exile_card_matches<W: ability_world::CharacteristicWorld
         && !world.graveyard_exile_prohibited(reference.card)
 }
 
+pub(super) fn controlled_exile_group_candidate<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+    source: ObjectRef,
+    object: ObjectRef,
+    all_kinds: u16,
+    or_subtype: &str,
+) -> bool {
+    let controlled = |reference: ObjectRef| {
+        let current = world.object(reference.card);
+        world.reference(reference.card) == reference
+            && current.zone == Zone::Battlefield
+            && current.controller == actor
+    };
+    source != object
+        && controlled(source)
+        && controlled(object)
+        && (world.kinds(object.card) & all_kinds == all_kinds
+            || world
+                .subtypes(object.card)
+                .has(world.definition(object.card), or_subtype))
+}
+
 pub(super) fn named_graveyard_exile_candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
@@ -232,6 +255,16 @@ impl Game {
         }
         if spec.kind.chooses_cost_creature() {
             return chosen_cost_creature_matches(world, actor, object, spec.kind);
+        }
+        if let EffectChoiceKind::ExileSourceAndOtherPermanents {
+            all_kinds,
+            or_subtype,
+            ..
+        } = spec.kind
+        {
+            return controlled_exile_group_candidate(
+                world, actor, source, object, all_kinds, or_subtype,
+            );
         }
         if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
             return named_graveyard_exile_candidate(world, actor, source, object, name);
@@ -692,6 +725,7 @@ impl Game {
             spec.kind.payment_kind(),
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
+                | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                 | EffectChoiceKind::ExileGraveyardCards(_)
                 | EffectChoiceKind::ExileHandCardsOfColor { .. }
                 | EffectChoiceKind::DiscardCards(_)
@@ -782,9 +816,9 @@ impl Game {
             return self.can_fund_symbol_cost_group(goal, purpose, spec, source, chosen);
         }
         let amount = match spec.kind.payment_kind() {
-            EffectChoiceKind::BeholdMany(n) | EffectChoiceKind::ExileGraveyardCards(n) => {
-                usize::from(n)
-            }
+            EffectChoiceKind::BeholdMany(n)
+            | EffectChoiceKind::ExileGraveyardCards(n)
+            | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => usize::from(n),
             kind @ (EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))) => kind.discard_group_size().unwrap(),
             EffectChoiceKind::TapPermanents(n)
@@ -950,6 +984,7 @@ impl Game {
             spec.kind.payment_kind(),
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
+                | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                 | EffectChoiceKind::ExileGraveyardCards(_)
                 | EffectChoiceKind::ExileHandCardsOfColor { .. }
                 | EffectChoiceKind::DiscardCards(_)
@@ -1021,6 +1056,7 @@ impl Game {
                     spec.kind.payment_kind(),
                     EffectChoiceKind::BeholdMany(_)
                         | EffectChoiceKind::TapPermanents(_)
+                        | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                         | EffectChoiceKind::ExileGraveyardCards(_)
                         | EffectChoiceKind::ExileHandCardsOfColor { .. }
                         | EffectChoiceKind::DiscardCards(_)
@@ -1088,6 +1124,7 @@ impl Game {
             spec.kind.payment_kind(),
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
+                | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                 | EffectChoiceKind::ExileGraveyardCards(_)
                 | EffectChoiceKind::ExileHandCardsOfColor { .. }
                 | EffectChoiceKind::DiscardCards(_)
@@ -1218,6 +1255,7 @@ impl Game {
         }
         let group_amount = match a.additional_cost().unwrap().kind.payment_kind() {
             EffectChoiceKind::BeholdMany(n)
+            | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. }
             | EffectChoiceKind::ExileGraveyardCards(n)
             | EffectChoiceKind::SacrificeDifferentNames(n) => Some(usize::from(n)),
             kind @ (EffectChoiceKind::DiscardCards(_)
@@ -1495,11 +1533,11 @@ impl Game {
             a.additional_paid = true;
             return;
         }
-        if let EffectChoiceKind::ExileGraveyardCards(amount) = spec.kind.payment_kind() {
-            let group = a
-                .additional_group
-                .as_ref()
-                .expect("selected graveyard group");
+        if let EffectChoiceKind::ExileGraveyardCards(amount)
+        | EffectChoiceKind::ExileSourceAndOtherPermanents { count: amount, .. } =
+            spec.kind.payment_kind()
+        {
+            let group = a.additional_group.as_ref().expect("selected exile group");
             let source = a.item.source.expect("cost has an object source").object;
             assert_eq!(group.len(), usize::from(amount));
             assert!(group.iter().enumerate().all(|(index, &r)| {
@@ -1507,11 +1545,31 @@ impl Game {
                     && self.additional_candidate(spec, a.item.controller, source, r)
             }));
             let mut cards = group.iter().map(|r| r.card).collect::<Vec<_>>();
-            if matches!(spec.kind, EffectChoiceKind::ExileSourceAndNamed { .. }) {
+            if matches!(
+                spec.kind,
+                EffectChoiceKind::ExileSourceAndNamed { .. }
+                    | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+            ) {
                 self.refresh_local_source_quantities(&mut a.item);
                 cards.insert(0, source.card);
             }
             let events = self.move_objects_raw(&cards, Zone::Exile);
+            if matches!(
+                spec.kind,
+                EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+            ) {
+                a.item.set_reflexive_action_objects(
+                    events
+                        .iter()
+                        .filter(|event| {
+                            event.before.id != source.card
+                                && event.was_card
+                                && event.moved
+                                && event.destination == Zone::Exile
+                        })
+                        .flat_map(ZoneChange::objects_after),
+                );
+            }
             self.finish_zone_events(&events, &[]);
             a.additional_paid = true;
             return;
@@ -1717,6 +1775,7 @@ impl Game {
             | EffectChoiceKind::TransferSuspectToEventCreature
             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
             | EffectChoiceKind::ExileGraveyardCreaturesReflexive { .. }
+            | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
             | EffectChoiceKind::ExileGraveyardCards(_)
             | EffectChoiceKind::ExileGraveyardRange { .. }
             | EffectChoiceKind::ExileSourceAndNamed { .. }

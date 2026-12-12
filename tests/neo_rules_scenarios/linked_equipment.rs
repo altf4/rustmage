@@ -46,7 +46,8 @@ fn dead_bearers_donate_keywords_and_qualified_protection_only_while_linked() {
     let bearer = put(&mut game, owner, "Bear Cub", Zone::Battlefield);
     for donor in [roadrunner, flyer] {
         assert!(game.attach_equipment(source, game.object_ref(donor)));
-        game.move_object(donor, Zone::Graveyard);
+        let removal = put(&mut game, owner, "Murder", Zone::Hand);
+        cast(&mut game, removal, Some(Target::Card(donor)));
         settle(&mut game);
         assert_eq!(game.object_view(donor).zone, Zone::Exile);
     }

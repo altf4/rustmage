@@ -2078,6 +2078,13 @@ pub enum EffectChoiceKind {
         name: &'static str,
         amount: u16,
     },
+    /// Exile this permanent with a fixed number of other controlled permanents
+    /// that have all required card types or the specified subtype.
+    ExileSourceAndOtherPermanents {
+        count: u16,
+        all_kinds: u16,
+        or_subtype: &'static str,
+    },
     /// Non-targeted graveyard cards of this color, with this printed-symbol sum.
     ExileGraveyardSymbols {
         color: ChoiceColor,
@@ -3544,6 +3551,12 @@ pub enum Instruction {
     RecoverAnotherPermanent,
     ReturnLinkedExileToHand,
     /// Return every exact still-exiled permanent card under its owner's control.
+    /// Return the exact other cards exiled as this activation's cost, tapped to their owners.
+    ReturnPaidExiledPermanentsTapped,
+    /// Create a delayed leaves-the-battlefield trigger for each remembered entrant.
+    DelayRememberedEntrantsLeaving {
+        ability: u16,
+    },
     ReturnLinkedExileToBattlefield,
     /// Skip the following instructions unless all exact cards still exiled
     /// with this source share at least one current card type. An empty set passes.

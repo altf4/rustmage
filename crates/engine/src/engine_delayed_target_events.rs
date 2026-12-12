@@ -48,6 +48,51 @@ impl Game {
                 });
         }
     }
+    pub(super) fn delay_entrants_leaving(&mut self, item: &SpellView, ability: u16) {
+        let event = DelayedTargetEvent::LeavesBattlefieldOnce;
+        Self::check_delayed_target_template(item, event, ability);
+        let entrants = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .remembered_objects
+            .clone();
+        for &subject in entrants.iter().flat_map(|objects| objects.iter()) {
+            let mut packet = self.delayed_target_packet(item, ability);
+            packet.set_reflexive_action_objects(item.reflexive_action_objects());
+            packet.refer_objects([subject]);
+            self.state
+                .delayed_target_events
+                .get_or_insert_default()
+                .push(DelayedTargetTriggerView {
+                    subject,
+                    event,
+                    expires_turn: None,
+                    packet,
+                });
+        }
+    }
+
+    pub(super) fn return_paid_exiled_permanents(&mut self, item: &SpellView) {
+        let moves = item
+            .reflexive_action_objects()
+            .filter_map(|object| {
+                let card = &self.state.objects[object.card as usize];
+                if self.object_ref(object.card) != object
+                    || card.zone != Zone::Exile
+                    || !card.is_card()
+                {
+                    return None;
+                }
+                let mut movement = self.entry_move(object.card, Zone::Battlefield, true);
+                movement.controller = card.owner;
+                Some(movement)
+            })
+            .collect();
+        self.stage_entries(moves, None);
+    }
+
     fn check_delayed_target_template(item: &SpellView, event: DelayedTargetEvent, ability: u16) {
         let definition = item.trigger_definition();
         let trigger = &definition.triggers()[usize::from(ability)];

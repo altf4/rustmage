@@ -434,6 +434,9 @@ impl FundingState<'_> {
             | EffectChoiceKind::ReturnToHand => battlefield > 0,
             EffectChoiceKind::SacrificeRange { minimum: n }
             | EffectChoiceKind::SacrificeDifferentNames(n) => battlefield >= usize::from(n),
+            EffectChoiceKind::ExileSourceAndOtherPermanents { count, .. } => {
+                battlefield.saturating_add(self.game.state.exile_links.len()) > usize::from(count)
+            }
             EffectChoiceKind::SacrificePermanents(n) => {
                 battlefield.saturating_add(self.game.state.exile_links.len()) >= n as usize
             }
@@ -810,6 +813,16 @@ impl FundingState<'_> {
         if evidence::threshold(spec).is_some() {
             return r != source
                 && additional_costs::graveyard_exile_card_matches(self, self.actor, r, None);
+        }
+        if let EffectChoiceKind::ExileSourceAndOtherPermanents {
+            all_kinds,
+            or_subtype,
+            ..
+        } = spec.kind
+        {
+            return additional_costs::controlled_exile_group_candidate(
+                self, self.actor, source, r, all_kinds, or_subtype,
+            );
         }
         if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
             return additional_costs::named_graveyard_exile_candidate(
@@ -2287,7 +2300,8 @@ impl FundingState<'_> {
                 destination = Zone::Exile;
                 amount = count as usize;
             }
-            EffectChoiceKind::ExileGraveyardCards(n) => {
+            EffectChoiceKind::ExileGraveyardCards(n)
+            | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => {
                 destination = Zone::Exile;
                 amount = usize::from(n);
             }
@@ -2453,7 +2467,11 @@ impl FundingState<'_> {
                     next.resources[i].object.tapped = true;
                 }
                 next.complete_cost_rows(later, remaining)
-            } else if matches!(spec.kind, EffectChoiceKind::ExileSourceAndNamed { .. }) {
+            } else if matches!(
+                spec.kind,
+                EffectChoiceKind::ExileSourceAndNamed { .. }
+                    | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+            ) {
                 let mut batch = selected.clone();
                 batch.push(c.source);
                 self.cost_departures(&batch, destination, &mut |w| {

@@ -5582,6 +5582,12 @@ impl Game {
                     }
                 }
                 Instruction::ReturnLinkedExileToHand => self.return_linked_exile(&item, Zone::Hand),
+                Instruction::ReturnPaidExiledPermanentsTapped => {
+                    self.return_paid_exiled_permanents(&item)
+                }
+                Instruction::DelayRememberedEntrantsLeaving { ability } => {
+                    self.delay_entrants_leaving(&item, ability)
+                }
                 Instruction::ReturnLinkedExileToBattlefield => {
                     self.return_linked_exile(&item, Zone::Battlefield);
                 }

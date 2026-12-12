@@ -2,6 +2,7 @@
 mod support;
 
 mod attached_protection;
+mod composite_exile;
 mod counter_adjustments;
 mod crew;
 mod damage_from_grantor;
