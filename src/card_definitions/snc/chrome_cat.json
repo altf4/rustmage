@@ -1,0 +1,59 @@
+{
+  "name": "Chrome Cat",
+  "catalogue_id": 7465,
+  "oracle_id": "0e2f8758-7457-4b54-ae61-a9c68cea4a23",
+  "facts_sha256": "6d7984fd8bdbd313c2171f0076f260f3355511ae7f18d6ee57d8f1266965e2e4",
+  "physical_metadata_sha256": "4e61b320baf344376ed2c25107f63056e3a89f3ac00d43ef26eda8d500900e13",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChromeCat.java",
+  "java_sha256": "e3df37f1f51d88d7a35d589ab725343c0f58aa6b411e002e7e105e1d6cc9846a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/streets-new-capenna-release-notes-2022-04-20",
+  "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs",
+  "scryfall_reference": {
+    "scryfall_id": "85da50ba-2061-40f0-b3af-950b87f812cd",
+    "set": "snc",
+    "collector_number": "236",
+    "uri": "https://scryfall.com/card/snc/236/chrome-cat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/85da50ba-2061-40f0-b3af-950b87f812cd",
+    "type_line": "Artifact Creature — Cat",
+    "response_sha256": "c5a412c6cfb289b9b3457095846c19ceb582f742c1eae57eab6b2253495891d7"
+  }
+}

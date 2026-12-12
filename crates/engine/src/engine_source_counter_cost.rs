@@ -1,4 +1,4 @@
-//! Real nonmana source quantities and mandatory, untargeted resolution counter costs.
+//! Real nonmana source quantities and untargeted resolution counter costs.
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
@@ -52,7 +52,12 @@ impl Game {
         });
         self.continue_announcement_choices(false);
     }
-    pub(super) fn resolution_counter_candidate(&self, player: Player, object: ObjectRef) -> bool {
+    pub(super) fn resolution_counter_candidate(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        bearer_kinds: u16,
+    ) -> bool {
         self.state
             .objects
             .get(object.card as usize)
@@ -60,17 +65,21 @@ impl Game {
                 o.zone == Zone::Battlefield
                     && self.object_ref(object.card) == object
                     && o.controller == player
-                    && self.is_creature(object.card)
+                    && (bearer_kinds == 0
+                        || ability_world::CharacteristicWorld::kinds(self, object.card)
+                            & bearer_kinds
+                            != 0)
             })
     }
     pub(super) fn visit_resolution_counter_payments(
         &self,
         player: Player,
+        bearer_kinds: u16,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
-            if !self.resolution_counter_candidate(player, object) {
+            if !self.resolution_counter_candidate(player, object, bearer_kinds) {
                 continue;
             }
             for counter in CounterKind::ALL {
@@ -83,20 +92,15 @@ impl Game {
         }
         false
     }
-    pub(super) fn pay_resolution_creature_counter(
-        &mut self,
-        object: ObjectRef,
-        counter: CounterKind,
-    ) {
-        let r = self.state.resolving.as_mut().unwrap();
-        assert_eq!(
-            r.choice.take().unwrap().kind,
-            EffectChoiceKind::RemoveCreatureCounters(1)
-        );
-        let player = r.item.controller;
+    pub(super) fn pay_resolution_counter(&mut self, object: ObjectRef, counter: CounterKind) {
+        let resolution = self.state.resolving.as_mut().unwrap();
+        let kind = resolution.choice.take().unwrap().kind;
+        debug_assert!(kind.resolution_counter_kinds().is_some());
+        let player = resolution.item.controller;
         self.pay_counters(object.card, &Counters::of(counter, 1));
-        self.draw_many(player, 1);
-        // This honors ordinary miracle pauses and resumes the same owned program.
+        if kind == EffectChoiceKind::RemoveCreatureCounters(1) {
+            self.draw_many(player, 1);
+        }
         self.run_program();
     }
 }

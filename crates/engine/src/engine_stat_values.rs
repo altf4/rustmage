@@ -270,6 +270,17 @@ impl Game {
                 })
                 .map(|(id, _)| i128::from(counter_count(id, kind)))
                 .sum(),
+            StatValue::ControlledCreatureCounterTotal => objects()
+                .filter(|&(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && kinds(id, object) & 1 != 0
+                })
+                .map(|(id, _)| {
+                    i128::try_from(world.counter_amounts(id).total())
+                        .capacity("creature counter total exhausted")
+                })
+                .sum(),
             StatValue::DistinctCreatureCounterKinds => {
                 // No allocation or source-owned counter copy, including sparse kinds.
                 let mut present = [false; CounterKind::ALL.len()];
@@ -427,6 +438,36 @@ impl Game {
                                 || value == StatValue::SourceAuraOrEquipmentCount
                                     && types.has(object.card, "Aura")
                         }
+                    })
+                    .count() as i128
+            }
+            StatValue::EquippedCreatureEquipmentCount => {
+                let Some((id, equipment)) = objects().find(|(id, object)| {
+                    *id == source.card
+                        && object.generation == source.generation
+                        && object.zone == Zone::Battlefield
+                }) else {
+                    return 0;
+                };
+                let Some(recipient) = equipment.attached_to.filter(|_| {
+                    kinds(id, equipment) & 16 != 0 && subtypes(id).has(equipment.card, "Equipment")
+                }) else {
+                    return 0;
+                };
+                if !objects().any(|(id, object)| {
+                    id == recipient.card
+                        && object.generation == recipient.generation
+                        && object.zone == Zone::Battlefield
+                        && kinds(id, object) & 1 != 0
+                }) {
+                    return 0;
+                }
+                objects()
+                    .filter(|(id, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.attached_to == Some(recipient)
+                            && kinds(*id, object) & 16 != 0
+                            && subtypes(*id).has(object.card, "Equipment")
                     })
                     .count() as i128
             }
@@ -625,6 +666,17 @@ impl Game {
                     && object.zone == Zone::Battlefield
                     && kinds(id, object) & 1 == 0
             })),
+            StatValue::SourceBlitzed => {
+                let object = world.object(source.card);
+                i128::from(
+                    world.reference(source.card) == source
+                        && object.zone == Zone::Battlefield
+                        && object.cast_for_blitz
+                        // A copy acquires a distinct Blitz instance (CR 702.152b),
+                        // even if it copied its own original definition.
+                        && world.ability_origin(source.card).is_none(),
+                )
+            }
             StatValue::SourceUntapped => i128::from(objects().any(|(id, object)| {
                 id == source.card
                     && object.generation == source.generation
@@ -835,6 +887,7 @@ impl Game {
                 i128::from(life >= STARTING_LIFE + i128::from(minimum))
             }
             StatValue::ControllerLifeAtMostHalfStarting => i128::from(life <= STARTING_LIFE / 2),
+            StatValue::ControllerLifeBelowStarting => STARTING_LIFE.saturating_sub(life).max(0),
             StatValue::HasColor { filter, color } => i128::from(objects().any(|(id, o)| {
                 Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     && colors(id) & (1u8 << color.index()) != 0
@@ -1181,12 +1234,20 @@ impl Game {
                     .map(|id| query.stats(id).power)
                     .fold(i128::from(minimum), i128::max) as u128
             }
-            AmountValue::GreatestCreaturePower(filter) => {
+            AmountValue::GreatestCreaturePower(filter)
+            | AmountValue::GreatestCreaturePowerOrToughness(filter) => {
                 let query = self.characteristic_query();
                 (0..self.state.objects.len())
                     .map(|id| id as CardId)
                     .filter(|&id| query.creature_matches(filter, owner, source, id))
-                    .map(|id| query.stats(id).power)
+                    .map(|id| {
+                        let stats = query.stats(id);
+                        if matches!(value, AmountValue::GreatestCreaturePowerOrToughness(_)) {
+                            stats.power.max(stats.toughness)
+                        } else {
+                            stats.power
+                        }
+                    })
                     .max()
                     .unwrap_or(0)
                     .max(0) as u128
@@ -1230,6 +1291,7 @@ impl Game {
             | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetCardManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
+            | AmountValue::TargetNoncombatDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::TargetPlayerCreatureCount
             | AmountValue::TargetPlayersCreatureCount
@@ -1293,7 +1355,8 @@ impl Game {
             | AmountValue::SacrificeEventManaValue
             | AmountValue::DeathEventCounterTotal
             | AmountValue::DeathEventToughness
-            | AmountValue::DamageReceivedAmount => 0, // Off-stack expressions have no cast parameter.
+            | AmountValue::DamageReceivedAmount
+            | AmountValue::DamagedPlayerStat(_) => 0, // Off-stack expressions have no event packet.
             AmountValue::Stat(value) => self.stat_value(value, source, owner).max(0) as u128,
             AmountValue::CardsDiscardedThisTurn => {
                 u128::from(self.state.players[owner.index()].cards_discarded_this_turn)

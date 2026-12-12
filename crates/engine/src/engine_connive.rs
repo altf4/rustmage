@@ -11,14 +11,14 @@ pub struct ConniverView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct ConniveChoiceView {
-    pub amount: u16,
+    pub amount: u32,
     pub remaining: Vec<ConniverView>,
     pub current: Option<ConniverView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ConniveSequence {
-    pub amount: u16,
+    pub amount: u32,
     pub remaining: Vec<ConniverView>,
     pub current: Option<ConniverView>,
     used: Vec<(ObjectRef, u16)>,
@@ -34,7 +34,7 @@ impl ConniveSequence {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn start_connive(&mut self, item: &SpellView, subject: Subject, amount: u16) {
+    pub(super) fn start_connive(&mut self, item: &SpellView, subject: Subject, amount: u32) {
         if amount == 0 {
             return;
         }
@@ -273,7 +273,7 @@ impl Game {
                             sequence.draw_started = true;
                             let amount = sequence.amount;
                             self.state.resolving.as_mut().unwrap().discards
-                                [current.controller.index()] = usize::from(amount);
+                                [current.controller.index()] = amount as usize;
                             self.draw_many(current.controller, u128::from(amount));
                         }
                         [only] => self.apply_connive_replacement(only.source, only.ability),

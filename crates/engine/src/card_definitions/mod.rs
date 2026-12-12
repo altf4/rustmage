@@ -244,6 +244,7 @@ impl CardRules {
                         );
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(ability)
+                    | StaticAbilityFragment::ControlledLandActivation(ability)
                     | StaticAbilityFragment::ControlledSubtypeActivation { ability, .. }
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
@@ -552,6 +553,7 @@ pub struct CardExtras {
     pub omen_parent: Option<Card>,
     pub warp_cost: Option<ManaCost>,
     pub warp: Option<&'static WarpSpec>,
+    pub blitz: Option<&'static BlitzSpec>,
     pub impending: Option<ImpendingSpec>,
     pub disguise_cost: Option<ManaCost>,
     pub disguise: Option<DisguiseSpec>,
@@ -608,6 +610,8 @@ pub struct CardExtras {
     pub flashback_condition: Option<StatValue>,
     pub flashback_cost_alternatives: &'static [ManaCost],
     pub flashback_additional: Option<AdditionalCost>,
+    /// This spell's own printed casualty ability.
+    pub casualty: Option<CasualtySpec>,
     pub target_cost_reduction: Option<&'static TargetSpellReduction>,
     pub target_cost_increase: Option<&'static TargetSpellIncrease>,
     /// Generic mana this spell costs in addition during a turn other than its caster's.
@@ -736,6 +740,7 @@ impl CardExtras {
         omen_parent: None,
         warp_cost: None,
         warp: None,
+        blitz: None,
         impending: None,
         disguise_cost: None,
         disguise: None,
@@ -783,6 +788,7 @@ impl CardExtras {
         flashback_condition: None,
         flashback_cost_alternatives: &[],
         flashback_additional: None,
+        casualty: None,
         target_cost_reduction: None,
         target_cost_increase: None,
         off_turn_spell_surcharge: 0,

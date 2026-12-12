@@ -151,6 +151,7 @@ impl Game {
             sacrificed_suspected: false,
             sacrificed_klingon: false,
             sacrificed_legendary: false,
+            sacrificed_characteristics: None,
             discarded_kinds: events
                 .iter()
                 .filter_map(|event| self.discarded_card_kinds(event))
@@ -423,6 +424,21 @@ impl Game {
                             for event in group {
                                 packet.refer_objects([event.before.reference]);
                                 packet.refer_zone_event(event);
+                            }
+                            if ability.program.iter().any(|instruction| {
+                                matches!(
+                                    instruction,
+                                    Instruction::ExileEventGraveyardCard
+                                        | Instruction::ExileEventGraveyardCardLinked
+                                )
+                            }) {
+                                let arrivals = group
+                                    .iter()
+                                    .filter(|event| event.destination == Zone::Graveyard)
+                                    .flat_map(|event| event.objects_after())
+                                    .collect();
+                                packet.event_object.as_mut().unwrap().facts =
+                                    EventObjectFacts::DiscardGraveyardArrivals(arrivals);
                             }
                         }
                     }

@@ -1,5 +1,5 @@
-//! A permission route freezes its own nonmana costs; ordinary casts of the
-//! same physical card never inherit them just because their origin is a graveyard.
+//! A permission route freezes its own mana and nonmana costs independently
+//! from any other permission to cast the same card from a graveyard.
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
 
@@ -57,7 +57,8 @@ impl Game {
         object.zone == Zone::Graveyard
             && object.owner == player
             && object.is_card()
-            && object.card.self_graveyard_cast_cost().is_some()
+            && (object.card.self_graveyard_cast_cost().is_some()
+                || object.card.self_graveyard_alternative_mana().is_some())
             && self.permitted_cast_available(
                 player,
                 id,

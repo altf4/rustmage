@@ -32,6 +32,7 @@ impl Announcement {
             Some(CastMethod::Harmonize) => u32::from(card.harmonize_x_symbols()),
             Some(
                 CastMethod::Sneak
+                | CastMethod::Blitz
                 | CastMethod::LinkedExileWaterbend
                 | CastMethod::Mayhem
                 | CastMethod::WebSlinging

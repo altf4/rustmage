@@ -213,7 +213,21 @@ impl Game {
         source: ObjectRef,
         event: Option<&CastPaymentEvent>,
         departed_power: Option<i128>,
+        departed_counters: Option<&[SourceCounterQuantityView]>,
     ) -> bool {
+        if let Some((kind, offset)) = condition.cast_mana_value_source_counter() {
+            let count = self.source_counter_quantity_live(source, kind).or_else(|| {
+                departed_counters?
+                    .iter()
+                    .find(|row| row.kind == kind)
+                    .map(|row| row.count)
+            });
+            if !event.zip(count).is_some_and(|(event, count)| {
+                u128::from(event.mana_value) == u128::from(count) + u128::from(offset)
+            }) {
+                return false;
+            }
+        }
         if condition.requires_treasure_mana()
             && !event.is_some_and(|event| event.treasure_mana_spent)
         {

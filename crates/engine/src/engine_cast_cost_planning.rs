@@ -346,7 +346,9 @@ impl FundingState<'_> {
         {
             return false;
         }
-        if self.unchanging_behold_witness_deficit(c, spec) {
+        if self.unchanging_behold_witness_deficit(c, spec)
+            || self.stable_untap_witness_deficit(c, spec)
+        {
             return true;
         }
         // These clauses can consume resources, tap, add counters, or move a
@@ -359,6 +361,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginForage
                 | CastCostClause::OriginEvidence(_)
                 | CastCostClause::OriginDiscard(_)
+                | CastCostClause::OriginSacrificeCreature(_)
                 | CastCostClause::Additional
                 | CastCostClause::CraftSource
                 | CastCostClause::Mana
@@ -412,6 +415,9 @@ impl FundingState<'_> {
                 hand >= kind.discard_group_size().unwrap()
             }
             EffectChoiceKind::DiscardOrLife(life) => hand > 0 || self.life >= i128::from(life),
+            EffectChoiceKind::SacrificeDiscardOrLife(life) => {
+                battlefield > 0 || hand > 0 || self.life >= i128::from(life)
+            }
             EffectChoiceKind::Behold
             | EffectChoiceKind::BeholdMany(_)
             | EffectChoiceKind::BeholdAndExile
@@ -428,6 +434,7 @@ impl FundingState<'_> {
                 battlefield.saturating_add(self.game.state.exile_links.len()) >= n as usize
             }
             EffectChoiceKind::TapPermanents(n) => battlefield >= n as usize,
+            EffectChoiceKind::UntapCreatures(n) => battlefield >= usize::from(n.get()),
             EffectChoiceKind::ExileGraveyard => potential_graveyard > 0,
             EffectChoiceKind::ExileGraveyardCards(n)
             | EffectChoiceKind::ExileGraveyardRange { minimum: n } => {
@@ -480,6 +487,40 @@ impl FundingState<'_> {
         if candidates.take(required).count() >= required {
             return false;
         }
+        self.cost_witnesses_stable(c)
+    }
+
+    fn stable_untap_witness_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
+        let EffectChoiceKind::UntapCreatures(amount) = spec.kind else {
+            return false;
+        };
+        let amount = usize::from(amount.get());
+        // The stable subset can only tap the paying source, existing printed
+        // mana sources, or recipients of an existing tap-for-mana grant.
+        let potential = self.resources.iter().filter(|resource| {
+            let object = &resource.object;
+            object.zone == Zone::Battlefield
+                && object.controller == c.actor
+                && CharacteristicWorld::kinds(self, resource.id) & 1 != 0
+                && (object.tapped
+                    || resource.id == c.source.card && c.source_tap_reserved
+                    || CharacteristicWorld::intrinsic_mana_color(self, resource.id).is_some()
+                    || object.card.activations().iter().any(Self::only_tap_mana)
+                    || !CharacteristicWorld::granted_mana(self, resource.id).is_empty())
+        });
+        potential.take(amount).count() < amount
+            && c.clauses.iter().filter(|row| !row.paid).all(|row| {
+                matches!(
+                    row.clause,
+                    CastCostClause::Mana | CastCostClause::Additional
+                )
+            })
+            && self.cost_witnesses_stable(c)
+    }
+
+    /// In this narrow mana-only world, payments cannot change the inventory
+    /// of controlled permanents, their types or their available mana routes.
+    fn cost_witnesses_stable(&self, c: &CostContext) -> bool {
         let state = &self.game.state;
         if self.continuation.is_some()
             || self.entry_projection.is_some()
@@ -616,9 +657,6 @@ impl FundingState<'_> {
                 return false;
             }
         }
-        // Behold does not require an untapped witness. Taps and AddMana cannot
-        // introduce another matching hand/battlefield object in this class;
-        // no unknown type, control, entry or departure provider was admitted.
         true
     }
     pub(super) fn set_cost_context(&mut self, a: Option<&Announcement>) {
@@ -1022,10 +1060,10 @@ impl FundingState<'_> {
                         if !self
                             .payment_departures
                             .iter()
-                            .any(|(reference, _, _)| reference == r)
+                            .any(|departure| departure.object == *r)
                         {
                             n.payment_departures
-                                .retain(|(reference, _, _)| reference != r);
+                                .retain(|departure| departure.object != *r);
                         }
                         next.push((n, gains.clone()));
                         continue;
@@ -1174,6 +1212,7 @@ impl FundingState<'_> {
         object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;
         object.cast_for_warp = false;
+        object.cast_for_blitz = false;
         object.cast_for_impending = false;
         object.class_level = 1;
         resource.attacking = false;
@@ -1472,7 +1511,7 @@ impl FundingState<'_> {
                             || o.zone != Zone::Battlefield
                             || o.controller != c.actor
                             || CharacteristicWorld::kinds(self, resource.id) & 1 == 0
-                            || self.power(resource.id) < i128::from(row.grant.minimum)
+                            || self.power(resource.id) < row.minimum_power()
                         {
                             continue;
                         }
@@ -1549,9 +1588,15 @@ impl FundingState<'_> {
                         }
                     }
                 }
-                CastCostClause::OriginDiscard(selected) => {
+                CastCostClause::OriginDiscard(selected)
+                | CastCostClause::OriginSacrificeCreature(selected) => {
+                    let cost = if matches!(clause, CastCostClause::OriginDiscard(_)) {
+                        equip_costs::discard_cost()
+                    } else {
+                        cast_costs::ORIGIN_CREATURE_SACRIFICE
+                    };
                     let mut payment = c.clone();
-                    payment.additional = Some(equip_costs::discard_cost());
+                    payment.additional = Some(cost);
                     payment.selected = selected.into_iter().collect();
                     payment.exact = selected.is_some();
                     if self.complete_additional(&payment, &later, &rest) {
@@ -2073,6 +2118,44 @@ impl FundingState<'_> {
         let Some(mut spec) = c.additional else {
             return true;
         };
+        if let EffectChoiceKind::UntapCreatures(amount) = spec.kind {
+            // This activation cost is chosen last, after mana and the printed
+            // source tap. Its entries are independent since all untap together.
+            if !remaining.is_empty() {
+                return false;
+            }
+            let source_tapped = c.source_tap_reserved.then(|| {
+                let mut next = self.clone();
+                if let Some(source) = next.resources.iter_mut().find(|resource| {
+                    resource.id == c.source.card
+                        && resource.object.generation == c.source.generation
+                }) {
+                    source.object.tapped = true;
+                }
+                next
+            });
+            let world = source_tapped.as_ref().unwrap_or(self);
+            let amount = usize::from(amount.get());
+            return world
+                .resources
+                .iter()
+                .filter(|resource| {
+                    resource.object.zone == Zone::Battlefield
+                        && resource.object.controller == c.actor
+                        && resource.object.tapped
+                        && self.game.additional_candidate_in_world(
+                            world,
+                            spec,
+                            c.actor,
+                            c.source,
+                            world.reference(resource.id),
+                            true,
+                        )
+                })
+                .take(amount)
+                .count()
+                == amount;
+        }
         if spec.kind == EffectChoiceKind::DiscardHand {
             // Whole-hand costs select no individual resource and remain payable
             // after any legal mana children. Project their actual current group
@@ -2102,10 +2185,13 @@ impl FundingState<'_> {
                     return true;
                 }
             }
-            if c.additional_life || matches!(spec.kind, EffectChoiceKind::PayLife(_)) {
+            if c.additional_life {
                 return false;
             }
-            spec.kind = EffectChoiceKind::Discard;
+            let Some(kind) = spec.kind.alternative_object_payment() else {
+                return false;
+            };
+            spec.kind = kind;
         }
         if let EffectChoiceKind::BlightCost(amount) = spec.kind.payment_kind() {
             return self.resources.iter().any(|resource| {
@@ -2641,21 +2727,34 @@ impl Game {
         }
         false
     }
-    pub(in crate::engine) fn visit_origin_discard_cost(
+    pub(in crate::engine) fn visit_origin_object_cost(
         &self,
+        clause: CastCostClause,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
         let world = self.cast_cost_world(a);
+        let discard = matches!(clause, CastCostClause::OriginDiscard(_));
         for (id, card) in self.state.objects.iter().enumerate() {
-            if card.zone != Zone::Hand || card.owner != a.item.controller || !card.is_card() {
+            let object = self.object_ref(id as CardId);
+            let candidate = if discard {
+                card.zone == Zone::Hand && card.owner == a.item.controller && card.is_card()
+            } else {
+                card.zone == Zone::Battlefield
+                    && card.controller == a.item.controller
+                    && self.is_creature(object.card)
+            };
+            if !candidate {
                 continue;
             }
-            let object = self.object_ref(id as CardId);
             let mut choice = world.clone();
             let costs = choice.cast_costs.as_mut().unwrap();
             let active = usize::from(costs.active.unwrap());
-            costs.clauses[active].clause = CastCostClause::OriginDiscard(Some(object));
+            costs.clauses[active].clause = if discard {
+                CastCostClause::OriginDiscard(Some(object))
+            } else {
+                CastCostClause::OriginSacrificeCreature(Some(object))
+            };
             if choice.cost_completion() && emit(Action::ChooseAdditionalCost { object }) {
                 return true;
             }
@@ -2870,6 +2969,16 @@ impl Game {
             .unwrap();
         row.pay = pay;
         row.declared = true;
+        self.casualty_declaration_fundable(a)
+    }
+
+    pub(in crate::engine) fn casualty_x_fundable(&self, value: u32) -> bool {
+        let mut a = self.state.announcing.as_ref().unwrap().clone();
+        a.choose_casualty_x(value);
+        self.casualty_declaration_fundable(a)
+    }
+
+    fn casualty_declaration_fundable(&self, mut a: Announcement) -> bool {
         a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         if a.cast_costs.is_none() {
             a.cast_costs = Some(Box::default());
@@ -3014,7 +3123,7 @@ impl Game {
         let grants = current
             .and_then(|a| a.casualty.as_deref())
             .cloned()
-            .unwrap_or_else(|| self.casualty_grants(goal.actor, spell.card));
+            .unwrap_or_else(|| self.casualty_grants(goal.actor, spell.card, source));
         if !ordered_additional
             && grants.is_empty()
             && extra.is_empty()

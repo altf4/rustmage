@@ -1115,6 +1115,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                     | characteristic_layers::SubtypeChange::AddBasicLand(_)
                     | characteristic_layers::SubtypeChange::EquipmentOnly
                     | characteristic_layers::SubtypeChange::AddFood
+                    | characteristic_layers::SubtypeChange::FilterByEffectiveCardTypes
             )
         })
         .map(|row| row.0);
@@ -1130,6 +1131,9 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             characteristic_layers::SubtypeChange::RemoveCreatureTypes => {
                 mask.replace_creature_types(&[]);
                 mask.set_flag(ALL_CREATURE_TYPES, false);
+            }
+            characteristic_layers::SubtypeChange::FilterByEffectiveCardTypes => {
+                mask.card_types = Some(kinds(id, target));
             }
             characteristic_layers::SubtypeChange::Chosen(typ) => {
                 mask.chosen = Some(typ);

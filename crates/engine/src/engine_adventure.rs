@@ -248,7 +248,8 @@ impl Game {
         }
         // Adventure's own permission is normal-only. Another generic permission
         // remains independently usable; never deny by an "on adventure" flag.
-        let generic_exile = object.zone == Zone::Exile && self.can_cast_exiled_card(actor, id);
+        let generic_exile =
+            object.zone == Zone::Exile && self.can_cast_exiled_face(actor, id, face, definition);
         if object.zone != Zone::Hand && !generic_exile {
             return false;
         }

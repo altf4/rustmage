@@ -97,6 +97,7 @@ impl Game {
                     item: item.clone(),
                     keywords: Keywords::NONE,
                     permanent_keywords: false,
+                    death_trigger: None,
                     post_entry_counters_from_source: None,
                     attack: temporary_tokens::TokenAttack::None,
                     cleanup: temporary_tokens::TokenCleanup::NextUpkeepSacrifice,

@@ -387,6 +387,7 @@ impl Game {
                         .filter(|grant| grant.granted)
                         .map(|grant| grant.grantor),
                     controller: None,
+                    per_ability_optional: false,
                 };
                 if !self.state.triggered_this_turn.contains(&used) {
                     self.state.triggered_this_turn.push(used);

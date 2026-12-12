@@ -152,8 +152,25 @@ impl Game {
             blight_copy_attacking: false,
         }));
     }
-    pub(super) fn start_resolution_counter_payment(&mut self, item: &SpellView) -> bool {
-        if !self.visit_resolution_counter_payments(item.controller, &mut |_| true) {
+    pub(super) fn start_resolution_counter_payment(
+        &mut self,
+        item: &SpellView,
+        kind: EffectChoiceKind,
+        unpaid_skip: Option<usize>,
+    ) -> bool {
+        let bearer_kinds = kind
+            .resolution_counter_kinds()
+            .expect("counter payment kind");
+        let resolution = self.state.resolving.as_ref().unwrap();
+        let skip_to = unpaid_skip.map(|skip| {
+            let end = resolution.pc.checked_add(skip).expect("program offset");
+            assert!(end <= resolution.program.len());
+            end
+        });
+        if !self.visit_resolution_counter_payments(item.controller, bearer_kinds, &mut |_| true) {
+            if let Some(end) = skip_to {
+                self.state.resolving.as_mut().unwrap().pc = end;
+            }
             return false;
         }
         let mut required = [0; 2];
@@ -161,7 +178,7 @@ impl Game {
         self.state.resolving.as_mut().unwrap().choice = Some(Box::new(EffectChoice {
             discard_draw: None,
             discarded: None,
-            kind: EffectChoiceKind::RemoveCreatureCounters(1),
+            kind,
             filter: Self::creature_counter_spec(1).filter,
             amount: 1,
             source: item
@@ -170,7 +187,7 @@ impl Game {
                 .object,
             required,
             selected: std::array::from_fn(|_| Vec::new()),
-            skip_to: None,
+            skip_to,
             greatest_value: [None; 2],
             negative_power_totals: [0; 2],
             discard_mana_value_life: None,
@@ -286,8 +303,8 @@ impl Game {
             return !choice.selected[player.index()].contains(&object)
                 && self.saddle_rider_candidate(choice.source, player, object, effect);
         }
-        if choice.kind.payment_kind() == EffectChoiceKind::RemoveCreatureCounters(1) {
-            return self.resolution_counter_candidate(player, object)
+        if let Some(bearer_kinds) = choice.kind.resolution_counter_kinds() {
+            return self.resolution_counter_candidate(player, object, bearer_kinds)
                 && self.counter_amounts(object.card).has_any();
         }
         if matches!(
@@ -393,6 +410,17 @@ impl Game {
             return self.object_ref(object.card) == object
                 && self.battlefield_filter_matches(filter, player, object.card);
         }
+        if matches!(choice.kind, EffectChoiceKind::RememberedEntrantCounter(_)) {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.state.resolving.as_ref().is_some_and(|resolution| {
+                    resolution.item.controller == player
+                        && resolution
+                            .remembered_objects
+                            .as_ref()
+                            .is_some_and(|objects| objects.contains(&object))
+                });
+        }
         if let EffectChoiceKind::CountersOnTarget { group, .. }
         | EffectChoiceKind::DamageAmongTargetGroup { group, .. } = choice.kind
         {
@@ -414,6 +442,19 @@ impl Game {
                             && bound.target == Target::Card(object.card)
                             && bound.object == Some(object)
                     });
+        }
+        if let EffectChoiceKind::SacrificeAmongTargetGroup(group) = choice.kind
+            && !self
+                .state
+                .resolving
+                .as_ref()
+                .unwrap()
+                .item
+                .targets
+                .iter()
+                .any(|bound| bound.group == group && bound.object == Some(object))
+        {
+            return false;
         }
         if choice.kind == EffectChoiceKind::ReturnCraftedCreatureAttacking {
             return choice.selected[player.index()].is_empty()
@@ -3243,6 +3284,12 @@ impl Game {
                 .map(|group| (group[0], Counters::of(kind, group.len() as u64)))
                 .collect();
             self.effect_counters(changes, replacements::ResumeMode::Program);
+            return false;
+        }
+        if let EffectChoiceKind::RememberedEntrantCounter(kind) = choice.kind {
+            if let Some(&recipient) = choice.selected.iter().flatten().next() {
+                self.record_remembered_counter_recipient(kind, recipient);
+            }
             return false;
         }
         if let EffectChoiceKind::DamageAmongTargetGroup { amount, .. } = choice.kind {

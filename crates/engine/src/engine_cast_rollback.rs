@@ -248,6 +248,8 @@ impl Game {
                         | Action::ChooseResolvedDamageReplacement { .. }
                         | Action::ChooseResolvedCounterReplacement { .. }
                         | Action::ChooseDrawReplacement { .. }
+                        | Action::ChooseDrawExileReplacement { .. }
+                        | Action::ChooseSkipEmptyDrawReplacement { .. }
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
                         | Action::ChooseMeldOrder { .. }
@@ -324,12 +326,15 @@ impl Game {
             | Action::AnnounceLinkedAlternative { object, .. }
             | Action::CastExiledDuringResolution { object, .. }
             | Action::CastFreeDuringResolution { object, .. }
+            | Action::AnnounceBlitz { object }
             | Action::AnnounceTaxedExile { object, .. }
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
+            | Action::AnnounceCastWithTreasureAlternative { object, .. }
             | Action::AnnounceCastWithEvidenceAlternative { object, .. }
             | Action::AnnounceLinkedPaid { object, .. }
             | Action::AnnounceExileAllowance { object, .. }
+            | Action::AnnounceExileAllowanceBlitz { object, .. }
             | Action::AnnounceLinkedWaterbend { object, .. }
             | Action::AnnounceGraveyardPaid { object, .. }
             | Action::AnnounceJumpStart { object, .. }

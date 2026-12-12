@@ -193,7 +193,7 @@ impl Game {
             || o.is_token()
             || !self.has_sneak_cost(actor, card)
             || !(o.zone == Zone::Hand && o.owner == actor && o.is_card()
-                || self.can_play_exiled(actor, card)
+                || self.can_cast_exiled_face(actor, card, CastFace::Normal, o.card)
                 || self.can_cast_library_top(actor, card)
                 || self.has_graveyard_cast(actor, card, GraveyardCastKind::Cast)
                 || o.zone == Zone::Graveyard

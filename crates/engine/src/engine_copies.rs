@@ -13,6 +13,9 @@ pub struct CopyRecipe {
     pub exceptions: CopyExceptions,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub overrides: Option<CopyOverrides>,
+    /// Copiable starting loyalty, independent of the original's current counters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub starting_loyalty: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) color_override: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -267,6 +270,7 @@ impl CopyRecipe {
             sampled_size: None,
             exceptions: CopyExceptions::NONE,
             overrides: None,
+            starting_loyalty: None,
             color_override: None,
             replacement_subtype: None,
             faces: None,
@@ -446,6 +450,7 @@ impl Game {
                     summoning_sick: false,
                     flashback: false,
                     cast_for_warp: false,
+                    cast_for_blitz: false,
                     cast_for_impending: false,
                     damage: 0,
                     damaged_this_turn: false,
@@ -548,7 +553,10 @@ impl Game {
                 self.stage_entries_with_cleanup(
                     moves,
                     &context.item,
-                    entries::EntryCleanup::Token(context.cleanup),
+                    entries::EntryCleanup::Token {
+                        cleanup: context.cleanup,
+                        death_trigger: context.death_trigger,
+                    },
                 );
             } else if let Some(item) = temporary {
                 self.stage_temporary_copy_entries(moves, item);

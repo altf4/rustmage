@@ -113,6 +113,7 @@ pub(super) struct EntryMove {
     /// Explicit origin of an actual spell cast; absent for reanimation/put effects.
     pub cast_origin: Option<Zone>,
     pub warp_controller: Option<Player>,
+    pub blitz_paid: bool,
     pub kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
@@ -162,8 +163,13 @@ pub(super) struct AtomicCostCheckpoint {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum EntryCleanup {
-    Token(temporary_tokens::TokenCleanup),
-    ReturnToHandAtNextEndStep { ability: u16 },
+    Token {
+        cleanup: temporary_tokens::TokenCleanup,
+        death_trigger: Option<u16>,
+    },
+    ReturnToHandAtNextEndStep {
+        ability: u16,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -177,6 +183,11 @@ struct EntryCleanupPacket {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum EntryCompletion {
     Cleanup(Box<EntryCleanupPacket>),
+    #[allow(
+        clippy::box_collection,
+        reason = "Only linked returns carry these packets"
+    )]
+    LinkedExileReturns(Box<Vec<DelayedTargetTriggerView>>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
     ExiledTypeReplacements,
@@ -488,6 +499,7 @@ impl EntryMove {
             cast_added_creature_types: &[],
             cast_origin: None,
             warp_controller: None,
+            blitz_paid: false,
             kicker_count: 0,
             bargained: false,
             x: 0,
@@ -511,6 +523,9 @@ impl EntryBatch {
             + match &self.completion {
                 Some(EntryCompletion::Cleanup(packet)) => {
                     std::mem::size_of::<EntryCleanupPacket>() + packet.item.owned_bytes()
+                }
+                Some(EntryCompletion::LinkedExileReturns(rows)) => {
+                    delayed_target_events::owned_bytes(rows)
                 }
                 _ => 0,
             }
@@ -719,6 +734,15 @@ impl Game {
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
     }
+    pub(super) fn stage_linked_exile_returns(
+        &mut self,
+        moves: Vec<EntryMove>,
+        triggers: Vec<DelayedTargetTriggerView>,
+    ) {
+        let completion =
+            (!triggers.is_empty()).then(|| EntryCompletion::LinkedExileReturns(Box::new(triggers)));
+        self.stage_entries_inner(moves, None, None, None, None, completion);
+    }
     pub(super) fn stage_exile_for_type_replacements(&mut self, moves: Vec<EntryMove>) {
         self.stage_entries_inner(
             moves,
@@ -782,7 +806,10 @@ impl Game {
         self.stage_entries_with_cleanup(
             moves,
             item,
-            EntryCleanup::Token(temporary_tokens::TokenCleanup::NextEndStepSacrifice),
+            EntryCleanup::Token {
+                cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                death_trigger: None,
+            },
         );
     }
     pub(super) fn stage_entries_with_cleanup(
@@ -1192,7 +1219,7 @@ impl Game {
     fn add_entry_copy_counters(movement: &mut EntryMove) {
         if let Some(preparation) = &movement.copy_preparation {
             for kind in CounterKind::ALL {
-                let amount = preparation.copied_counters.get(kind);
+                let amount = preparation.entry_counters.get(kind);
                 if amount != 0 {
                     movement.counters.add(kind, amount);
                 }
@@ -1218,6 +1245,17 @@ impl Game {
                             .any(|spec| spec.replaces_permanent_counters())
                     }))
     }
+    pub(super) fn copiable_entry_counters(before: &ObjectView) -> Counters {
+        let mut counters = before.card.enters_counters();
+        if let Some(loyalty) = before
+            .copy_recipe
+            .and_then(|recipe| recipe.starting_loyalty)
+        {
+            counters.loyalty = loyalty;
+        }
+        counters
+    }
+
     pub(super) fn pre_entry_counters(&self, before: &ObjectView, destination: Zone) -> Counters {
         self.pre_entry_counters_with_payment(before, destination, None)
     }
@@ -1233,7 +1271,7 @@ impl Game {
         let payment = movement.and_then(|movement| movement.cast_payment);
         let controller = movement.map_or(before.controller, |movement| movement.controller);
         let x = movement.map_or(0, |movement| movement.x);
-        let mut counters = before.card.enters_counters();
+        let mut counters = Self::copiable_entry_counters(before);
         if let Some((kind, maximum)) = before.card.x_complement_entry_counters() {
             counters.add(kind, u64::from(maximum.saturating_sub(x)));
         }
@@ -1744,6 +1782,9 @@ impl Game {
                     self.state.known_hand.push(event.after);
                 }
             }
+            if movement.blitz_paid && event.moved && event.destination == Zone::Battlefield {
+                self.state.objects[event.after.card as usize].cast_for_blitz = true;
+            }
             if let Some(controller) = movement.warp_controller
                 && event.moved
                 && event.destination == Zone::Battlefield
@@ -1961,14 +2002,38 @@ impl Game {
                     recipients,
                     None,
                 ),
-                EntryCleanup::Token(cleanup) => {
-                    self.register_delayed_token_cleanup(
-                        &packet.item,
-                        recipients.collect(),
-                        cleanup,
-                    );
+                EntryCleanup::Token {
+                    cleanup,
+                    death_trigger,
+                } => {
+                    let recipients: Vec<_> = recipients.collect();
+                    if let Some(ability) = death_trigger
+                        && !recipients.is_empty()
+                    {
+                        assert_eq!(
+                            packet.item.trigger_definition().triggers()[usize::from(ability)]
+                                .condition
+                                .event(),
+                            TriggerCondition::SelfDies,
+                        );
+                        // Only actual entrants gain this layer-six ability.
+                        // All of them receive it before state-based actions.
+                        let timestamp = self.next_role_timestamp();
+                        for &recipient in &recipients {
+                            self.grant_permanent_triggers(
+                                &packet.item,
+                                recipient,
+                                &[ability],
+                                timestamp,
+                            );
+                        }
+                    }
+                    self.register_delayed_token_cleanup(&packet.item, recipients, cleanup);
                 }
             }
+        }
+        if let Some(EntryCompletion::LinkedExileReturns(rows)) = batch.completion {
+            self.queue_linked_exile_return_triggers(*rows, &events);
         }
         for (equipment, recipient) in equipment_on_entry {
             self.attach_equipment_with_event(equipment, recipient, false);
@@ -2156,14 +2221,23 @@ impl Game {
                 }
                 if let Some(kind) = movement.intrinsic_entry_choice()
                     && movement.choice.is_none()
-                    && (kind != EntryChoiceKind::OtherControlledCreature
-                        || entry_choices::other_controlled_creatures(
-                            self,
-                            movement.before.reference,
-                            movement.controller,
-                        )
-                        .next()
-                        .is_some())
+                    && match kind {
+                        EntryChoiceKind::OtherControlledCreature => {
+                            entry_choices::other_controlled_creatures(
+                                self,
+                                movement.before.reference,
+                                movement.controller,
+                            )
+                            .next()
+                            .is_some()
+                        }
+                        EntryChoiceKind::OptionalNonlandPermanent => {
+                            entry_choices::nonland_permanents(self, movement.before.reference)
+                                .next()
+                                .is_some()
+                        }
+                        _ => true,
+                    }
                 {
                     self.state.pending = Pending::EntryValue { player: owner };
                     return true;

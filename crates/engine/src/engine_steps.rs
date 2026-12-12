@@ -92,6 +92,7 @@ impl Game {
         self.state.step = step;
         if step == Step::BeginCombat {
             self.begin_player_control_combat();
+            self.begin_combat_attack_requirements();
         }
         if step == Step::End {
             self.expire_next_end_step_copies();
@@ -142,6 +143,7 @@ impl Game {
             self.queue_delayed_sacrifices(true);
         }
         if step == Step::End {
+            self.expire_exile_allowances_at_end_step();
             self.state
                 .exile_permissions
                 .retain(|row| row.expiry != ExilePlayExpiry::StartOfNextEndStep(self.state.active));
@@ -241,6 +243,7 @@ impl Game {
             announced_division: None,
             mana_copy_sources: None,
             mana_provenance: None,
+            activation_mana_payment: Default::default(),
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,
@@ -804,13 +807,19 @@ impl Game {
                     && object.cast_for_impending
                     && world.counter_count(source.card, CounterKind::Time) != 0;
             }
-            StepGuard::SourceTapped => {
-                return if self.on_battlefield(source.card) && self.object_ref(source.card) == source
+            StepGuard::SourceTapped | StepGuard::SourceUntapped => {
+                let object = world.object(source.card);
+                let tapped = if matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
+                    && world.reference(source.card) == source
                 {
-                    self.state.objects[source.card as usize].tapped
+                    // Phasing preserves the exact object's tapped status.
+                    object.tapped
                 } else {
+                    // CR 113.7a: an ability uses last-known information about
+                    // its exact source after that object leaves the battlefield.
                     source_tapped
                 };
+                return tapped == matches!(guard, StepGuard::SourceTapped);
             }
             StepGuard::Threshold {
                 value,

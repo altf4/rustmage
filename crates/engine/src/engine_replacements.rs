@@ -59,6 +59,13 @@ pub struct ReplacementEffectView {
     pub source_card: Card,
     pub ability: u16,
 }
+
+impl ReplacementEffectView {
+    fn spec(self) -> ReplacementSpec {
+        self.source_card.replacement_effects()[usize::from(self.ability)]
+    }
+}
+
 /// A resolved effect that doubles damage to a player and their current permanents.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -596,6 +603,13 @@ impl TokenBatch {
             used: Vec::new(),
             completion,
         }
+    }
+
+    fn replace_token_recipes(&mut self, token: Card) {
+        for group in &mut self.groups {
+            group.token = token;
+        }
+        self.recipes.fill(None);
     }
 
     fn group_matches_kinds(&self, index: usize, kinds: u16) -> bool {
@@ -1929,6 +1943,9 @@ impl Game {
                         event.source.controller == object.controller
                             && event.target == Target::Player(object.controller.other())
                     }
+                    ReplacementSpec::PreventControllerDamageAndMill { .. } => {
+                        event.target == Target::Player(object.controller)
+                    }
                     _ => false,
                 };
                 if applies {
@@ -2240,14 +2257,23 @@ impl Game {
                     event.amount = 0;
                 }
             }
-            ReplacementSpec::PreventControlledOpponentDamageAndMill => {
-                let Target::Player(opponent) = event.target else {
-                    unreachable!("opponent damage prevention requires a player recipient");
+            spec @ (ReplacementSpec::PreventControlledOpponentDamageAndMill
+            | ReplacementSpec::PreventControllerDamageAndMill { .. }) => {
+                let Target::Player(recipient) = event.target else {
+                    unreachable!("damage prevention with milling requires a player recipient");
+                };
+                let factor = match spec {
+                    ReplacementSpec::PreventControllerDamageAndMill { factor } => factor,
+                    _ => 1,
                 };
                 // CR 615.5, 615.12: use the amount at this choice and mill
                 // after damage even when the prevention cannot reduce it.
-                let amount = u128::try_from(event.amount).expect("positive damage");
-                batch.damage_mills.push((opponent, amount));
+                let amount = event
+                    .amount
+                    .unsigned_abs()
+                    .checked_mul(u128::from(factor))
+                    .capacity("damage prevention mill quantity exhausted");
+                batch.damage_mills.push((recipient, amount));
                 if self.damage_prevention_allowed(event) {
                     event.amount = 0;
                 }
@@ -3491,6 +3517,7 @@ impl Game {
                     ReplacementSpec::AddToken(_) => true,
                     ReplacementSpec::AddCreatureToken(_) => b.has_matching_group(1),
                     ReplacementSpec::ReplaceTokens(_) => true,
+                    ReplacementSpec::MayReplaceTokensWithOneOf(choices) => !choices.is_empty(),
                     ReplacementSpec::FirstTokensCopyAttached => {
                         b.first_this_turn == Some(true)
                             && self.attached_copy_recipe(source).is_some()
@@ -3511,7 +3538,7 @@ impl Game {
         out
     }
     fn modify_tokens(&self, choice: ReplacementEffectView, b: &mut TokenBatch) {
-        match choice.source_card.replacement_effects()[choice.ability as usize] {
+        match choice.spec() {
             ReplacementSpec::FirstTokensCopyAttached => {
                 let recipe = self
                     .attached_copy_recipe(choice.source)
@@ -3573,14 +3600,7 @@ impl Game {
                     }
                 }
             }
-            ReplacementSpec::ReplaceTokens(token) => {
-                for (index, group) in b.groups.iter_mut().enumerate() {
-                    group.token = token;
-                    if let Some(recipe) = b.recipes.get_mut(index) {
-                        *recipe = None;
-                    }
-                }
-            }
+            ReplacementSpec::ReplaceTokens(token) => b.replace_token_recipes(token),
             _ => unreachable!(),
         }
         b.effect = true;
@@ -3714,6 +3734,7 @@ impl Game {
                 item: item.clone(),
                 keywords: Keywords::NONE,
                 permanent_keywords: false,
+                death_trigger: None,
                 attack: temporary_tokens::TokenAttack::ChooseDefender,
                 cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                 post_entry_counters_from_source,
@@ -3751,6 +3772,7 @@ impl Game {
                 item: item.clone(),
                 keywords: Keywords::NONE,
                 permanent_keywords: false,
+                death_trigger: None,
                 post_entry_counters_from_source: None,
                 attack: temporary_tokens::TokenAttack::DefendingPlayer,
                 cleanup: temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
@@ -3774,6 +3796,7 @@ impl Game {
                 item: item.clone(),
                 keywords: Keywords::NONE,
                 permanent_keywords: false,
+                death_trigger: None,
                 post_entry_counters_from_source: None,
                 attack: temporary_tokens::TokenAttack::None,
                 cleanup: temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
@@ -3957,6 +3980,7 @@ impl Game {
                                 | ReplacementSpec::AddToken(_)
                                 | ReplacementSpec::AddArtifactToken(_)
                                 | ReplacementSpec::ReplaceTokens(_)
+                                | ReplacementSpec::MayReplaceTokensWithOneOf(_)
                         ) || matches!(s, ReplacementSpec::MultiplyTokens { kinds, .. }
                             if *kinds == 0 || token.kind_mask() & *kinds != 0)
                             || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
@@ -4743,10 +4767,7 @@ impl Game {
                                 );
                             }
                         }
-                        [only]
-                            if only.source_card.replacement_effects()[only.ability as usize]
-                                == ReplacementSpec::FirstTokensCopyAttached =>
-                        {
+                        [only] if only.spec().optional_token_replacement() => {
                             batch.optional = Some(*only);
                             self.state.pending = Pending::Replacement {
                                 player: batch.player,
@@ -5134,9 +5155,7 @@ impl Game {
                     .into_iter()
                     .find(|c| c.source == source && c.ability == ability)
                     .unwrap();
-                if choice.source_card.replacement_effects()[choice.ability as usize]
-                    == ReplacementSpec::FirstTokensCopyAttached
-                {
+                if choice.spec().optional_token_replacement() {
                     batch.optional = Some(choice);
                     self.state.replacements = Some(state);
                     return;
@@ -5326,10 +5345,18 @@ impl Game {
             .as_ref()
             .unwrap();
         if let Event::Tokens(batch) = active
-            && batch.optional.is_some()
+            && let Some(choice) = batch.optional
         {
             return emit(Action::ChooseOptional { accept: false })
-                || emit(Action::ChooseOptional { accept: true });
+                || match choice.spec() {
+                    ReplacementSpec::MayReplaceTokensWithOneOf(choices) => choices
+                        .iter()
+                        .any(|&token| emit(Action::ChooseToken { token })),
+                    ReplacementSpec::FirstTokensCopyAttached => {
+                        emit(Action::ChooseOptional { accept: true })
+                    }
+                    _ => unreachable!("optional token replacement"),
+                };
         }
         if let Event::Damage(batch) = active {
             let choices = self.damage_event_order(batch);
@@ -5863,13 +5890,21 @@ impl Game {
             ));
         }
     }
-    pub(super) fn choose_optional_token_replacement(&mut self, accept: bool) {
+    pub(super) fn choose_optional_token_replacement(
+        &mut self,
+        accept: bool,
+        replacement: Option<Card>,
+    ) {
         let mut state = self.state.replacements.take().unwrap();
         let Some(Event::Tokens(batch)) = state.active.as_mut() else {
             unreachable!()
         };
         let choice = batch.optional.take().unwrap();
-        if accept {
+        if let Some(token) = replacement {
+            batch.replace_token_recipes(token);
+            batch.effect = true;
+            batch.used.push((choice.source, choice.ability));
+        } else if accept {
             self.modify_tokens(choice, batch);
         } else {
             batch.used.push((choice.source, choice.ability));

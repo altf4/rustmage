@@ -158,7 +158,10 @@ impl Game {
         self.stage_entries_with_cleanup(
             moves,
             item,
-            entries::EntryCleanup::Token(temporary_tokens::TokenCleanup::OwnEndStepSacrifice),
+            entries::EntryCleanup::Token {
+                cleanup: temporary_tokens::TokenCleanup::OwnEndStepSacrifice,
+                death_trigger: None,
+            },
         );
     }
 
@@ -354,17 +357,39 @@ impl Game {
         for event in events.iter().filter(|event| event.moved) {
             counts[event.before.controller.index()] += 1;
         }
+        self.remember_controller_counts(counts);
+        self.finish_zone_events(&events, &observers);
+    }
+
+    pub(super) fn destroy_targets_remember_controllers(&mut self, item: &SpellView) {
+        let mut counts = [0; 2];
+        let mut objects = Vec::new();
+        for object in Self::destruction_targets(&item.targets) {
+            if self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && !objects.contains(&object)
+            {
+                objects.push(object);
+                let controller = self.state.objects[object.card as usize].controller;
+                counts[controller.index()] += 1;
+            }
+        }
+        // Entry choices from an immediate linked return can suspend the second instruction.
+        self.remember_controller_counts(counts);
+        self.destroy_objects_outcome(objects);
+    }
+
+    fn remember_controller_counts(&mut self, counts: [u64; 2]) {
         self.state
             .resolving
             .as_mut()
             .unwrap()
             .facts
             .get_or_insert_with(Default::default)
-            .destroyed_creature_counts = counts;
-        self.finish_zone_events(&events, &observers);
+            .remembered_controller_counts = counts;
     }
 
-    pub(super) fn create_tokens_for_destroyed_creatures(&mut self, token: Card) {
+    pub(super) fn create_tokens_for_remembered_controllers(&mut self, token: Card) {
         let counts = self
             .state
             .resolving
@@ -373,7 +398,7 @@ impl Game {
             .facts
             .as_mut()
             .map_or([0; 2], |facts| {
-                std::mem::take(&mut facts.destroyed_creature_counts)
+                std::mem::take(&mut facts.remembered_controller_counts)
             });
         self.stage_simultaneous_token_groups(
             [self.state.active, self.state.active.other()].map(|player| {

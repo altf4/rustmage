@@ -53,6 +53,7 @@ rustmage-cards-one = { path = "crates/cards/one", version = "=0.1.0" }
 rustmage-cards-otj = { path = "crates/cards/otj", version = "=0.1.0" }
 rustmage-cards-pspl = { path = "crates/cards/pspl", version = "=0.1.0" }
 rustmage-cards-rix = { path = "crates/cards/rix", version = "=0.1.0" }
+rustmage-cards-snc = { path = "crates/cards/snc", version = "=0.1.0" }
 rustmage-cards-soc = { path = "crates/cards/soc", version = "=0.1.0" }
 rustmage-cards-sos = { path = "crates/cards/sos", version = "=0.1.0" }
 rustmage-cards-spm = { path = "crates/cards/spm", version = "=0.1.0" }
@@ -255,6 +256,18 @@ path = "tests/spm_complete_games.rs"
 [[test]]
 name = "spm_scenarios"
 path = "tests/suite_spm_scenarios.rs"
+
+[[test]]
+name = "snc_card_scenarios"
+path = "tests/suite_snc_card_scenarios.rs"
+
+[[test]]
+name = "snc_complete_games"
+path = "tests/snc_complete_games.rs"
+
+[[test]]
+name = "snc_rules_scenarios"
+path = "tests/snc_rules_scenarios/main.rs"
 
 [[test]]
 name = "tdm_card_scenarios"

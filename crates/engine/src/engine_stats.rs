@@ -45,6 +45,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::CardDrawn { .. }
+                        | TriggerCondition::FirstCardDrawnInOwnDrawStep
                 )
         }) {
             self.state.draw_sources.push(id);
@@ -225,6 +226,8 @@ impl Game {
                     | TriggerCondition::AttackPlayer(_)
                     | TriggerCondition::AttackPlayerExcludingSubtype(_)
                     | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
+                    | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
+                    | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::ControlledCreatureAttacksAlone
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::ControlledCreatureAttacks
@@ -272,6 +275,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::CardDrawn { .. }
+                        | TriggerCondition::FirstCardDrawnInOwnDrawStep
                         | TriggerCondition::LibrarySearched { .. }
                         | TriggerCondition::DiscoveredYou
                 )
@@ -452,6 +456,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AdditionalTriggers { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
+                            | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
+                            | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
                             | crate::cards::StaticAbilityFragment::AttackControllerTax { .. }
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
@@ -476,6 +482,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::OpponentActivatedPermanentKindsProhibited(_)
                             | crate::cards::StaticAbilityFragment::AttachedActivationsProhibited
+                            | crate::cards::StaticAbilityFragment::EntryChosenPermanentActivationsProhibited
                             | crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
                             | crate::cards::StaticAbilityFragment::PlotCostReduction(_)
                             | crate::cards::StaticAbilityFragment::RoomUnlockReduction(_)
@@ -491,6 +498,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_)
                             | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_)
                             | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | crate::cards::StaticAbilityFragment::ControlledLandActivation(_)
                             | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }

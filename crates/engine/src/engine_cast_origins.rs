@@ -27,6 +27,7 @@ impl Card {
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::CastCreatureFromLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
+                        | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
                         | StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
                         | StaticAbilityFragment::CastFromLibraryTopOnceEachOwnTurn(_)
                         | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(
@@ -42,9 +43,11 @@ impl Card {
                         | StaticAbilityFragment::CastAuraOrEquipmentFromGraveyardOnceEachOwnTurn
                         | StaticAbilityFragment::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
                         | StaticAbilityFragment::PlayFromGraveyardOnceEachOwnTurn { .. }
+                        | StaticAbilityFragment::CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(_)
                         | StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(_)
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
+                        | StaticAbilityFragment::PlayCollectedExileOnceEachTurn
                         | StaticAbilityFragment::GrantManaCostMayhem
                         | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
                         | StaticAbilityFragment::CastFromGraveyardWithLife { .. }
@@ -366,13 +369,40 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     purpose: mana_lots::Purpose,
 ) -> bool {
     match purpose {
-        mana_lots::Purpose::Spell(source) => has_fragment(world, player, |fragment| {
-            let StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) = *fragment else {
-                return false;
-            };
-            subtypes::spell_subtypes(world, player, source.card, source.subtypes)
-                .has(source.card, subtype)
-        }),
+        mana_lots::Purpose::Spell(source) => {
+            source.color_payment_source.is_some_and(|provider| {
+                let id = provider.object.card;
+                let object = world.object(id);
+                if object.zone != Zone::Battlefield
+                    || object.controller != player
+                    || world.reference(id) != provider.object
+                    || world.ability_origin(id) != provider.ability_origin
+                {
+                    return false;
+                }
+                let query = characteristic_query::CharacteristicQuery::in_world(world);
+                world
+                    .recipe(id)
+                    .definition
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+                    .any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::PlayCollectedExileOnceEachTurn
+                        ) && query.continuous_fragment_available(id, |found| {
+                            std::ptr::eq(fragment, found)
+                        })
+                    })
+            }) || has_fragment(world, player, |fragment| {
+                let StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) = *fragment else {
+                    return false;
+                };
+                subtypes::spell_subtypes(world, player, source.card, source.subtypes)
+                    .has(source.card, subtype)
+            })
+        }
         mana_lots::Purpose::Activation(source) => source.activation_object.is_some_and(|object| {
             activation_spends_any_color(world, player, object, source.activation_slot)
         }),
@@ -926,7 +956,11 @@ impl Game {
             return;
         };
         if offer.uncast_to_hand {
-            self.move_exact_exiles_to_hand(&offer.remaining);
+            if offer.origin == Zone::Library {
+                self.finish_private_library_cast_to_hand(offer.player, &offer.remaining);
+            } else {
+                self.move_exact_exiles_to_hand(&offer.remaining);
+            }
         } else if self.resolution_cast_alternative_method() == CastMethod::Madness {
             for object in offer.remaining {
                 if self.object_ref(object.card) == object
@@ -1090,6 +1124,36 @@ impl Game {
             1,
             None,
         )
+    }
+
+    pub(super) fn copy_linked_exile_cards_cast_free(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let linked = self.linked_exile_for_cohort(
+            source.object,
+            item.source_ability_origin,
+            item.linked_activation_cohort(),
+        );
+        let mut remaining = Vec::new();
+        for object in linked {
+            if self.is_exact_face_up_exile_card(object) {
+                let recipe = self.copiable_recipe(object);
+                let copy = self.allocate_card_copy(recipe.definition, item.controller);
+                self.set_copy_recipe(copy, recipe);
+                remaining.push(copy);
+            }
+        }
+        if remaining.is_empty() {
+            return false;
+        }
+        self.offer_exact_free_casts(item.controller, remaining, Zone::Exile, None, false);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .casts_remaining = None;
+        true
     }
 
     pub(super) fn offer_remembered_exile_copy(
@@ -1855,11 +1919,15 @@ impl Game {
                             ..Default::default()
                         },
                     )
-                    && emit(if free.origin == Zone::Hand {
-                        Action::CastFreeDuringResolution { object, face }
-                    } else {
-                        Action::CastExiledDuringResolution { object, face }
-                    })
+                    && emit(
+                        if free.origin == Zone::Hand
+                            || (free.origin == Zone::Library && free.uncast_to_hand)
+                        {
+                            Action::CastFreeDuringResolution { object, face }
+                        } else {
+                            Action::CastExiledDuringResolution { object, face }
+                        },
+                    )
                 {
                     return true;
                 }

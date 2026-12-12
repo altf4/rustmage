@@ -8,6 +8,7 @@ pub(super) struct OriginAlternative {
     pub granted_warp: Option<ManaCost>,
     pub exile_play_surcharge: u32,
     pub mana_base: Option<ManaCost>,
+    pub treasure_mana_only: bool,
     pub evidence_threshold: Option<u64>,
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
@@ -369,7 +370,10 @@ impl Game {
         let object = &self.state.objects[card as usize];
         match object.zone {
             Zone::Hand => object.owner == actor,
-            Zone::Exile => self.can_play_exiled(actor, card),
+            Zone::Exile => {
+                self.can_play_exiled(actor, card)
+                    || self.can_cast_exiled_face(actor, card, face, definition)
+            }
             Zone::Graveyard => self.has_graveyard_cast_face(actor, card, face),
             Zone::Library => self.can_cast_library_face(actor, card, definition),
             _ => false,
@@ -854,6 +858,7 @@ impl Game {
             granted_warp,
             exile_play_surcharge,
             mana_base,
+            treasure_mana_only,
             evidence_threshold,
             linked_exile_paid,
             paid_graveyard,
@@ -881,7 +886,8 @@ impl Game {
             && (object.zone != Zone::Graveyard
                 || object.owner != actor
                 || !object.is_card()
-                || object.card.self_graveyard_cast_cost().is_none())
+                || (intrinsic_alternative.is_none()
+                    && object.card.self_graveyard_cast_cost().is_none()))
         {
             return false;
         }
@@ -1011,6 +1017,7 @@ impl Game {
             self.set_cast_face(&mut item, face);
         }
         item.cast.as_mut().unwrap().method = method;
+        item.cast.as_mut().unwrap().treasure_mana_only = treasure_mana_only;
         if method == CastMethod::Sneak {
             Self::configure_sneak(&mut item);
         }
@@ -1073,6 +1080,7 @@ impl Game {
                     | CastMethod::Harmonize
                     | CastMethod::Mayhem
                     | CastMethod::WebSlinging
+                    | CastMethod::Blitz
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
                     | CastMethod::Madness
@@ -1107,6 +1115,7 @@ impl Game {
                             | CastMethod::Madness
                             | CastMethod::Sneak
                             | CastMethod::WebSlinging
+                            | CastMethod::Blitz
                             | CastMethod::BeamMeUp
                     )
             },
@@ -1263,6 +1272,11 @@ impl Game {
             || origin_additional_cost.is_some()
             || life.is_some() && warp.is_none()
             || origin_discard
+            || library_top
+                .and_then(LibraryTopCastPermission::counter_cost)
+                .is_some()
+            || graveyard_source
+                .is_some_and(|play| play.kind == SourcePlayKind::GraveyardCastSacrificeCreature)
         {
             a.initialize_cast_costs(convoke::item_cost_potential(self, &a.item));
         }

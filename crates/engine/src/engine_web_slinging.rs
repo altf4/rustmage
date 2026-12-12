@@ -1,6 +1,6 @@
 //! Alternative costs for independently authorized paid casting routes.
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{BlitzSpec, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) const RETURN_COST: AdditionalCost = AdditionalCost {
@@ -80,8 +80,10 @@ pub type WebSlingingOrigin = PaidCastOrigin;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum PaidCastAlternative {
+    Blitz(BlitzSpec),
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
+    Treasure(ManaCost),
     Source { provider: ObjectRef, cost: ManaCost },
     Evidence { provider: ObjectRef, threshold: u64 },
 }
@@ -90,7 +92,11 @@ pub(super) enum PaidCastAlternative {
 impl PaidCastAlternative {
     fn mana_base(self) -> ManaCost {
         match self {
-            Self::WebSlinging(cost) | Self::BeamMeUp(cost) | Self::Source { cost, .. } => cost,
+            Self::Blitz(spec) => spec.mana,
+            Self::WebSlinging(cost)
+            | Self::BeamMeUp(cost)
+            | Self::Treasure(cost)
+            | Self::Source { cost, .. } => cost,
             Self::Evidence { .. } => ManaCost::ZERO,
         }
     }
@@ -103,7 +109,15 @@ impl PaidCastAlternative {
     }
 
     pub(super) fn configure_announcement(self, announcement: &mut Announcement) {
+        if let Self::Blitz(spec) = self {
+            if spec.life != 0 {
+                announcement.add_origin_life_cost(spec.life);
+            }
+            return;
+        }
         announcement.origin_alternative_cost = Some(self.mana_base());
+        announcement.item.cast.as_mut().unwrap().treasure_mana_only =
+            matches!(self, Self::Treasure(_));
         if let Some(threshold) = self.evidence_threshold() {
             announcement.add_origin_evidence_cost(threshold);
         }
@@ -111,12 +125,13 @@ impl PaidCastAlternative {
 
     fn method(self, origin: PaidCastOrigin) -> CastMethod {
         match self {
+            Self::Blitz(_) => CastMethod::Blitz,
             Self::WebSlinging(_) => CastMethod::WebSlinging,
             Self::BeamMeUp(_) => match origin {
                 PaidCastOrigin::BeamMeUpGranted(provider) => CastMethod::BeamMeUpGranted(provider),
                 _ => CastMethod::BeamMeUp,
             },
-            Self::Source { .. } | Self::Evidence { .. } => match origin {
+            Self::Source { .. } | Self::Evidence { .. } | Self::Treasure(_) => match origin {
                 PaidCastOrigin::LinkedExileCounters { .. } => CastMethod::LinkedExileCounterCost,
                 PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
                 PaidCastOrigin::GraveyardCounters => CastMethod::GraveyardCounterCost,
@@ -252,8 +267,7 @@ impl Game {
             let ordinary = match object.zone {
                 Zone::Hand => object.owner == actor,
                 Zone::Graveyard => self.has_graveyard_cast_face(actor, card, face),
-                Zone::Exile if face == CastFace::Normal => self.can_play_exiled(actor, card),
-                Zone::Exile => self.can_cast_exiled_card(actor, card),
+                Zone::Exile => self.can_cast_exiled_face(actor, card, face, definition),
                 Zone::Library => self.can_cast_library_face(actor, card, definition),
                 _ => false,
             };
@@ -386,9 +400,8 @@ impl Game {
                 if kind == SourcePlayKind::GraveyardArtifactCreatureFinality {
                     terms.entry_counter = Some(CounterKind::Finality);
                 }
-                if kind == SourcePlayKind::FilteredGraveyardPlay {
-                    terms.alternative.graveyard_source = Some(self.graveyard_source_play(source));
-                }
+                terms.alternative.graveyard_source =
+                    self.deferred_graveyard_source_play(source, kind);
             }
             PaidCastOrigin::GraveyardAdditional => terms.additional = Some(physical),
             PaidCastOrigin::GraveyardCounters => terms.counters = physical.graveyard_counter_cost(),
@@ -464,6 +477,19 @@ impl Game {
         else {
             return false;
         };
+        let blitz = (origin == PaidCastOrigin::PaidResolution
+            && face == CastFace::Normal
+            && self
+                .state
+                .resolution_free_casts
+                .as_ref()
+                .is_some_and(|offer| {
+                    offer.paid.is_some()
+                        && offer.alternative_cost.is_none()
+                        && !offer.discard_instead_of_mana
+                }))
+        .then(|| definition.blitz_spec())
+        .flatten();
         let beam = (origin == PaidCastOrigin::BeamMeUp)
             .then(|| definition.beam_me_up_cost())
             .flatten();
@@ -476,7 +502,21 @@ impl Game {
         } else {
             Vec::new()
         };
-        if beam.is_none() && !granted_beam && web.is_empty() && cast_alternatives.is_empty() {
+        let treasure = definition
+            .static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .find_map(|fragment| match *fragment {
+                StaticAbilityFragment::SelfTreasureManaAlternative(cost) => Some(cost),
+                _ => None,
+            });
+        if beam.is_none()
+            && !granted_beam
+            && web.is_empty()
+            && blitz.is_none()
+            && treasure.is_none()
+            && cast_alternatives.is_empty()
+        {
             return false;
         }
         let Some(terms) = self.paid_cast_terms(actor, card, face, origin) else {
@@ -498,12 +538,18 @@ impl Game {
         } else {
             web.into_iter()
                 .map(PaidCastAlternative::WebSlinging)
+                .chain(blitz.map(PaidCastAlternative::Blitz))
+                .chain(treasure.map(PaidCastAlternative::Treasure))
                 .chain(cast_alternatives.iter().copied())
                 .collect()
         };
         for choice in choices {
             let method = choice.method(origin);
             let cost = choice.mana_base();
+            let life = match choice {
+                PaidCastAlternative::Blitz(spec) => (spec.life != 0).then_some(spec.life),
+                _ => terms.life,
+            };
             for flash_surcharge in [false, true] {
                 if flash_surcharge
                     && (origin == PaidCastOrigin::PaidResolution
@@ -520,16 +566,20 @@ impl Game {
                     flash_surcharge,
                     terms.counters,
                     terms.additional,
-                    terms.life,
+                    life,
                     false,
                     cast_permissions::OriginAlternative {
-                        mana_base: Some(cost),
+                        mana_base: (method != CastMethod::Blitz).then_some(cost),
+                        treasure_mana_only: matches!(choice, PaidCastAlternative::Treasure(_)),
                         evidence_threshold: choice.evidence_threshold(),
                         exact_paid_resolution_offer: terms.alternative.exact_paid_resolution_offer
                             && method != CastMethod::WebSlinging,
                         ..terms.alternative
                     },
                 ) && emit(match choice {
+                    PaidCastAlternative::Blitz(_) => Action::AnnounceBlitz {
+                        object: self.object_ref(card),
+                    },
                     PaidCastAlternative::WebSlinging(_) => Action::AnnounceWebSlinging {
                         card,
                         face,
@@ -568,6 +618,15 @@ impl Game {
                         flash_surcharge,
                         origin,
                     },
+                    PaidCastAlternative::Treasure(_) => {
+                        Action::AnnounceCastWithTreasureAlternative {
+                            object: self.object_ref(card),
+                            face,
+                            cost,
+                            flash_surcharge,
+                            origin,
+                        }
+                    }
                 }) {
                     return true;
                 }
@@ -621,8 +680,8 @@ impl Game {
         {
             if outside {
                 assert_eq!(card, self.commit_outside_source_play());
-            } else if kind != SourcePlayKind::FilteredGraveyardPlay {
-                self.use_source_play(source, kind);
+            } else if !kind.consumed_on_cast_commit() {
+                self.use_source_play(actor, source, kind);
             }
         }
         let mut item = self.cast_item(actor, card, [0; 6]);

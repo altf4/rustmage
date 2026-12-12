@@ -44,6 +44,20 @@ pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?
         SelfCastTiming::FlashAfterCrime => {
             world.game().state.players[actor.index()].committed_crime_this_turn
         }
+        SelfCastTiming::FlashWithGraveyardManaValues(minimum) => {
+            let minimum = usize::from(minimum);
+            let mut values = std::collections::BTreeSet::new();
+            minimum == 0
+                || (0..world.game().state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    object.zone == Zone::Graveyard
+                        && object.owner == actor
+                        && object.is_card()
+                        && values.insert(world.mana_value(id))
+                        && values.len() == minimum
+                })
+        }
         SelfCastTiming::AsThoughFlashWithGraveyardSubtype { subtype, minimum } => {
             let minimum = usize::from(minimum);
             (0..world.game().state.objects.len())

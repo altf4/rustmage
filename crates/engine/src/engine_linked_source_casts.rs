@@ -2,6 +2,12 @@
 use super::*;
 use crate::cards::StaticAbilityFragment;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum LinkedExilePaidUse {
+    Allowance(u64),
+    Collection { ability_origin: Option<u64> },
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct LinkedFreeCastUseView {
     pub source: ObjectRef,
@@ -23,7 +29,7 @@ pub(super) struct LinkedExilePaidCast {
     pub entry_counter: Option<CounterKind>,
     pub grants_flash: bool,
     pub spend_any_mana: bool,
-    pub allowance: Option<u64>,
+    pub usage: Option<LinkedExilePaidUse>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -204,6 +210,19 @@ impl Game {
         {
             return None;
         }
+        if self.player_collected_exile(player, object)
+            && self.source_play_available(player, source, SourcePlayKind::CollectedExile)
+        {
+            return Some(LinkedExilePaidCast {
+                source,
+                entry_counter: None,
+                grants_flash: false,
+                spend_any_mana: false,
+                usage: Some(LinkedExilePaidUse::Collection {
+                    ability_origin: self.copy_ability_origin(source),
+                }),
+            });
+        }
         let provider = self.linked_source_definition(player, source, object.card, false)?;
         let exiled = &self.state.objects[object.card as usize];
         provider
@@ -220,7 +239,7 @@ impl Game {
                         entry_counter,
                         grants_flash: false,
                         spend_any_mana: false,
-                        allowance: None,
+                        usage: None,
                     },
                     StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
                         if self.state.active == player =>
@@ -230,7 +249,7 @@ impl Game {
                             entry_counter: None,
                             grants_flash: true,
                             spend_any_mana: true,
-                            allowance: None,
+                            usage: None,
                         }
                     }
                     _ => return None,
@@ -250,7 +269,16 @@ impl Game {
         cast_alternatives: &[PaidCastAlternative],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        for &id in &self.state.static_sources {
+        let object = self.object_ref(card);
+        let copied = self
+            .state
+            .copy_recipes
+            .as_ref()
+            .into_iter()
+            .filter(|_| self.player_collected_exile(player, object))
+            .flat_map(|rows| rows.iter().map(|row| row.object.card))
+            .filter(|id| !self.state.static_sources.contains(id));
+        for id in self.state.static_sources.iter().copied().chain(copied) {
             let source = self.object_ref(id);
             if let Some(limit) = self.linked_free_cast_limit(player, source, card) {
                 let physical = self.state.objects[card as usize].card;
@@ -279,7 +307,6 @@ impl Game {
                     }
                 }
             }
-            let object = self.object_ref(card);
             if self.state.active == player
                 && self.visit_linked_alternatives(player, object, source, emit)
             {
@@ -288,6 +315,20 @@ impl Game {
             for face in CastFace::choices(self.state.objects[card as usize].card) {
                 if let Some(permission) = self.linked_paid_permission(player, source, object, face)
                 {
+                    if face == CastFace::Normal
+                        && matches!(
+                            permission.usage,
+                            Some(LinkedExilePaidUse::Collection { .. })
+                        )
+                        && self.exile_blitz_available(player, card, sorcery, permission)
+                        && emit(Action::AnnounceLinkedAlternative {
+                            object,
+                            source,
+                            method: CastMethod::Blitz,
+                        })
+                    {
+                        return true;
+                    }
                     if self.visit_exile_zero_face(
                         player,
                         object,
@@ -441,6 +482,14 @@ impl Game {
         source: ObjectRef,
         method: CastMethod,
     ) {
+        if method == CastMethod::Blitz {
+            let permission = self
+                .linked_paid_permission(player, source, object, CastFace::Normal)
+                .filter(|grant| matches!(grant.usage, Some(LinkedExilePaidUse::Collection { .. })))
+                .expect("approved collection Blitz");
+            self.start_blitz_cast(player, object.card, Some(permission));
+            return;
+        }
         let permission = self
             .linked_alternative_permission(player, object, source, method)
             .expect("approved linked casting permission");
@@ -470,6 +519,15 @@ impl Game {
     ) {
         let cast = item.cast.as_mut().expect("paid spell");
         cast.spend_any_mana = permission.is_some_and(|grant| grant.spend_any_mana);
+        cast.color_payment_source = permission.and_then(|grant| match grant.usage {
+            Some(LinkedExilePaidUse::Collection { ability_origin }) => {
+                Some(CastColorPaymentSource {
+                    object: grant.source,
+                    ability_origin,
+                })
+            }
+            _ => None,
+        });
         cast.exile_on_graveyard = false;
         cast.stash_origin = false;
     }

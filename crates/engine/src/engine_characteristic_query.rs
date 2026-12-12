@@ -284,8 +284,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .filter(|effect| effect.recipient == self.reference(id))
             {
                 stats += Stats {
-                    power: i128::from(effect.power),
-                    toughness: i128::from(effect.toughness),
+                    power: effect.power,
+                    toughness: effect.toughness,
                 };
             }
         }
@@ -795,6 +795,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         // The ability that grants this spell flash functions on the stack (CR 113.6e).
         if let Some(
             condition @ (crate::cards::SelfCastTiming::FlashAfterCrime
+            | crate::cards::SelfCastTiming::FlashWithGraveyardManaValues(_)
             | crate::cards::SelfCastTiming::FlashWhileControlSubtype(_)),
         ) = definition.self_cast_timing()
             && super::cast_timing::self_cast_timing_applies(self.world, controller, condition)
@@ -1679,6 +1680,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuery<'_, W> {
+    fn departed_source_counter_count(&self, source: ObjectRef, kind: CounterKind) -> Option<u64> {
+        self.world.departed_source_counter_count(source, kind)
+    }
     fn game(&self) -> &Game {
         self.game
     }

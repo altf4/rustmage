@@ -70,6 +70,7 @@ dependencies = [
  "rustmage-cards-otj",
  "rustmage-cards-pspl",
  "rustmage-cards-rix",
+ "rustmage-cards-snc",
  "rustmage-cards-soc",
  "rustmage-cards-sos",
  "rustmage-cards-spm",
@@ -322,6 +323,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-rix"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-snc"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",

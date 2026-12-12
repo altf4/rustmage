@@ -23,6 +23,10 @@ pub enum SourceLinkedEffectKind {
     GrantHexproof,
     /// Independent land grant, ending when the captured exile incarnation is cast.
     GrantTwoColorlessUntilSourceCast,
+    /// Independent choice of one mana, ending on the same exact exile cast.
+    GrantManaChoiceUntilSourceCast {
+        colors: u8,
+    },
     PreventDamageBy,
     PreventUntap,
     /// The recipient cannot phase in while the resolving controller controls the source.
@@ -37,6 +41,8 @@ pub enum SourceLinkedEffectKind {
     ControlWhileSourceControlled,
     /// One fixed resolving controller; losing source control ends both effects forever.
     ControlAndCombatLockWhileControlled,
+    /// The recipient cannot attack or block while the caster controls the exact source.
+    CombatLockWhileSourceControlled,
     /// Independent attack and block restriction until the captured controller's next turn.
     CombatLockUntilNextTurn,
     /// The exact recipient cannot block until cleanup, independent of the source.
@@ -62,6 +68,27 @@ impl SourceLinkedEffectKind {
             Self::Treasure | Self::TreasureForIncarnation | Self::ReturnedTreasure
         )
     }
+
+    pub(super) fn land_tap_production(self) -> Option<ManaProduction> {
+        match self {
+            Self::LandUntilControllerNextTurn => Some(ManaProduction::Fixed([0, 1, 0, 0, 0, 0])),
+            Self::GrantTwoColorlessUntilSourceCast => {
+                Some(ManaProduction::Fixed([0, 0, 0, 0, 0, 2]))
+            }
+            Self::GrantManaChoiceUntilSourceCast { colors } => Some(ManaProduction::Choice {
+                mask: colors,
+                amount: 1,
+            }),
+            _ => None,
+        }
+    }
+
+    fn ends_on_exile_cast(self) -> bool {
+        matches!(
+            self,
+            Self::GrantTwoColorlessUntilSourceCast | Self::GrantManaChoiceUntilSourceCast { .. }
+        )
+    }
     pub(super) fn changes_control(self) -> bool {
         matches!(
             self,
@@ -78,6 +105,7 @@ impl SourceLinkedEffectKind {
                 | Self::PreventPhaseIn
                 | Self::ControlWhileSourceControlled
                 | Self::ControlAndCombatLockWhileControlled
+                | Self::CombatLockWhileSourceControlled
         )
     }
 
@@ -90,6 +118,7 @@ impl SourceLinkedEffectKind {
                 | Self::RemoveAbilitiesUntilNextTurn
                 | Self::BlankLandWhileBlighted
                 | Self::GrantTwoColorlessUntilSourceCast
+                | Self::GrantManaChoiceUntilSourceCast { .. }
                 | Self::PreventActivationsUntilUntapped
                 | Self::CombatLockUntilNextTurn
                 | Self::BlockLockUntilCleanup
@@ -183,7 +212,7 @@ impl Game {
             return;
         };
         // CR 611.2b: an already-ended duration never starts.
-        if kind == SourceLinkedEffectKind::ControlWhileSourceControlled
+        if kind.ends_on_source_control_loss()
             && item
                 .source_quantity_lki
                 .as_ref()
@@ -202,16 +231,20 @@ impl Game {
         {
             return;
         }
-        let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
-            .into_iter()
-            .filter(|&id| {
-                self.on_battlefield(id)
-                    && (kind != SourceLinkedEffectKind::BlankLandWhileBlighted
-                        || self.counter_count(id, CounterKind::Blight) != 0)
-            })
-            .map(|id| self.object_ref(id))
-            .collect();
+        let recipients: Vec<_> = if kind == SourceLinkedEffectKind::CombatLockWhileSourceControlled
+        {
+            self.captured_entry_result().into_iter().collect()
+        } else {
+            self.keyword_subjects(item, Subject::Targets)
+                .into_iter()
+                .filter(|&id| {
+                    self.on_battlefield(id)
+                        && (kind != SourceLinkedEffectKind::BlankLandWhileBlighted
+                            || self.counter_count(id, CounterKind::Blight) != 0)
+                })
+                .map(|id| self.object_ref(id))
+                .collect()
+        };
         if recipients.is_empty() {
             return;
         }
@@ -237,7 +270,12 @@ impl Game {
             self.refresh_copy_grant_availability();
         }
     }
-    pub(super) fn grant_land_mana_until_paid_source_cast(&mut self, item: &SpellView) {
+    pub(super) fn grant_land_mana_until_paid_source_cast(
+        &mut self,
+        item: &SpellView,
+        kind: SourceLinkedEffectKind,
+    ) {
+        debug_assert!(kind.ends_on_exile_cast());
         let Some(source_move) = item.source_move.as_ref() else {
             return;
         };
@@ -275,7 +313,7 @@ impl Game {
                     source,
                     recipient,
                     controller: item.controller,
-                    kind: SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast,
+                    kind,
                     timestamp,
                 });
         }
@@ -303,6 +341,7 @@ impl Game {
                     airbend: false,
                     waterbend: false,
                     requires_subtype: None,
+                    spell_color_count: None,
                     play_surcharge: None,
                 },
             );
@@ -333,10 +372,9 @@ impl Game {
             rows.push(before);
         }
         if let Some(roles) = &mut self.state.roles {
-            roles.source_linked_effects.retain(|row| {
-                row.kind != SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
-                    || row.source != before
-            });
+            roles
+                .source_linked_effects
+                .retain(|row| !row.kind.ends_on_exile_cast() || row.source != before);
         }
     }
     /// Reclaim history only at a quiescent boundary where no retained spell
@@ -523,6 +561,7 @@ impl Game {
                     SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
                         | SourceLinkedEffectKind::PreventPhaseIn
                         | SourceLinkedEffectKind::ControlWhileSourceControlled
+                        | SourceLinkedEffectKind::CombatLockWhileSourceControlled
                 ) || !phased.contains(&row.source)
             });
         }

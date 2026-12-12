@@ -79,6 +79,110 @@ impl Game {
         packet
     }
 
+    pub(super) fn watch_linked_exile_returns(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+        events: &[ZoneChange],
+    ) {
+        let event = DelayedTargetEvent::LinkedExileReturnUnderController;
+        Self::check_delayed_target_template(item, event, ability);
+        for subject in events
+            .iter()
+            .filter(|change| {
+                change.moved
+                    && change.was_card
+                    && change.before.zone == Zone::Battlefield
+                    && change.destination == Zone::Exile
+            })
+            .flat_map(ZoneChange::objects_after)
+        {
+            let packet = self.delayed_target_packet(item, ability);
+            self.state
+                .delayed_target_events
+                .get_or_insert_default()
+                .push(DelayedTargetTriggerView {
+                    subject,
+                    event,
+                    expires_turn: None,
+                    packet,
+                });
+        }
+    }
+
+    pub(super) fn discard_linked_exile_return_watches(&mut self, events: &[ZoneChange]) {
+        let Some(rows) = &mut self.state.delayed_target_events else {
+            return;
+        };
+        if !events
+            .iter()
+            .any(|event| event.moved && event.before.zone == Zone::Exile)
+        {
+            return;
+        }
+        rows.retain(|row| {
+            row.event != DelayedTargetEvent::LinkedExileReturnUnderController
+                || !events
+                    .iter()
+                    .any(|event| event.moved && event.before.reference == row.subject)
+        });
+        if rows.is_empty() {
+            self.state.delayed_target_events = None;
+        }
+    }
+
+    pub(super) fn take_linked_exile_return_triggers(
+        &mut self,
+        returning: &[ExileLink],
+    ) -> Vec<DelayedTargetTriggerView> {
+        let Some(rows) = &mut self.state.delayed_target_events else {
+            return Vec::new();
+        };
+        let triggers = rows
+            .extract_if(.., |row| {
+                row.event == DelayedTargetEvent::LinkedExileReturnUnderController
+                    && returning.iter().any(|link| {
+                        link.exiled == row.subject
+                            && link.return_zone == Zone::Battlefield
+                            && row
+                                .packet
+                                .source
+                                .is_some_and(|source| source.object == link.source)
+                            && row.packet.source_ability_origin == link.ability_origin
+                    })
+            })
+            .collect();
+        if rows.is_empty() {
+            self.state.delayed_target_events = None;
+        }
+        triggers
+    }
+
+    pub(super) fn queue_linked_exile_return_triggers(
+        &mut self,
+        triggers: Vec<DelayedTargetTriggerView>,
+        events: &[ZoneChange],
+    ) {
+        let rules = self.entry_trigger_rules();
+        for row in triggers {
+            let Some(event) = events.iter().find(|event| {
+                event.moved
+                    && event.destination == Zone::Battlefield
+                    && event.before.reference == row.subject
+            }) else {
+                continue;
+            };
+            let entrant = self.object_view(event.after.card);
+            if entrant.controller != row.packet.controller || rules.suppresses_entrant(&entrant) {
+                continue;
+            }
+            let mut packet = row.packet;
+            packet.id = self.next_stack_id();
+            packet.refer_objects([event.after]);
+            self.state.pending_triggers.push(packet);
+        }
+    }
+
     pub(super) fn register_created_token_departure(
         &mut self,
         item: &SpellView,
@@ -162,6 +266,7 @@ impl Game {
                 }
                 DelayedTargetEvent::CombatDamageToPlayer
                 | DelayedTargetEvent::CombatDamage
+                | DelayedTargetEvent::LinkedExileReturnUnderController
                 | DelayedTargetEvent::ControlLostWhileAttached => false,
             };
             if matches {
@@ -301,18 +406,10 @@ impl Game {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[allow(
-    clippy::box_collection,
-    reason = "The optional cold collection keeps one pointer in State"
-)]
-pub(super) fn owned_bytes(rows: &Option<Box<Vec<DelayedTargetTriggerView>>>) -> usize {
-    rows.as_ref().map_or(0, |rows| {
-        std::mem::size_of::<Vec<DelayedTargetTriggerView>>()
-            + rows
-                .iter()
-                .map(|row| {
-                    std::mem::size_of::<DelayedTargetTriggerView>() + row.packet.owned_bytes()
-                })
-                .sum::<usize>()
-    })
+pub(super) fn owned_bytes(rows: &[DelayedTargetTriggerView]) -> usize {
+    std::mem::size_of::<Vec<DelayedTargetTriggerView>>()
+        + rows
+            .iter()
+            .map(|row| std::mem::size_of::<DelayedTargetTriggerView>() + row.packet.owned_bytes())
+            .sum::<usize>()
 }

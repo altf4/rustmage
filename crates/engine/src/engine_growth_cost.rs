@@ -127,6 +127,7 @@ impl Game {
                             StaticAbilityFragment::ControlledPlaneswalkerActivation(_)
                             | StaticAbilityFragment::ControlledArtifactFood(_)
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
+                            | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
@@ -205,6 +206,18 @@ impl Game {
                         (
                             index,
                             Action::AnnounceArtifactFood {
+                                source,
+                                grantor,
+                                ability: index,
+                            },
+                        )
+                    }
+                    StaticAbilityFragment::ControlledLandActivation(index)
+                        if giver.controller == actor && kinds & 2 != 0 =>
+                    {
+                        (
+                            index,
+                            Action::AnnounceLandGrant {
                                 source,
                                 grantor,
                                 ability: index,
@@ -498,6 +511,20 @@ impl Game {
         let recipient = self.attachment_recipient(grantor.card).unwrap();
         let actor = self.state.objects[recipient.card as usize].controller;
         let mut item = self.attached_activation_packet(actor, recipient, grantor, ability);
+        if item
+            .program()
+            .is_some_and(|(_, program)| program.contains(&Instruction::SacrificeAttachmentGrantor))
+        {
+            item.set_event_object(EventObjectView {
+                object: grantor,
+                facts: EventObjectFacts::Controller(
+                    self.state.objects[grantor.card as usize].controller,
+                ),
+                semantic_objects: None,
+                conniver_creature: None,
+                subtype_lki: None,
+            });
+        }
         item.id = self.next_stack_id();
         self.state.passes = 0;
         self.open_payment_announcement(item, Counters::default(), None);

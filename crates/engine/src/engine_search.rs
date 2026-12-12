@@ -481,9 +481,9 @@ impl Game {
                     SearchDestination::ExileFaceDown => {
                         unreachable!("face-down exile committed before entry moves")
                     }
-                    SearchDestination::LinkedExile | SearchDestination::ExileFreeThisTurn => {
-                        Zone::Exile
-                    }
+                    SearchDestination::LinkedExile
+                    | SearchDestination::Exile
+                    | SearchDestination::ExileFreeThisTurn => Zone::Exile,
                     SearchDestination::Hand => Zone::Hand,
                     SearchDestination::BeheldCreatureType => {
                         let kind = self

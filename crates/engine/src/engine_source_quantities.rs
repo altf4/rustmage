@@ -88,7 +88,10 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 result.toughness = true;
             }
             Instruction::DestroyOthersIfSourcePowerTwenty => result.power = true,
-            Instruction::GainControlTargetsWhileSourceControlled => result.source_control = true,
+            Instruction::GainControlTargetsWhileSourceControlled
+            | Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled => {
+                result.source_control = true;
+            }
             Instruction::Explore(Subject::Source) => result.explorer = true,
             Instruction::ExploreRepeated {
                 subject,

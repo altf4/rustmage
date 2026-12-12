@@ -18,8 +18,8 @@ pub(super) struct Preparation {
     /// Face of the actual entrant before applying its entry copy replacement.
     pub entering_face: Option<Card>,
     pub exile: Option<EntryCopyExile>,
-    /// Donor counters chosen by an as-entry effect; not part of the copy recipe.
-    pub copied_counters: Counters,
+    /// Noncopiable counters supplied by the chosen entry copy replacements.
+    pub entry_counters: Counters,
     /// The exact donor of the replacement currently printed on the entrant.
     origin: Option<ObjectRef>,
     applied: Vec<ObjectRef>,
@@ -30,7 +30,7 @@ impl Preparation {
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.applied.len() * std::mem::size_of::<ObjectRef>()
-            + self.copied_counters.owned_bytes()
+            + self.entry_counters.owned_bytes()
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -128,6 +128,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     match source {
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldWithCounters
+        | EntryCopySource::BattlefieldWithControlledCounter(_)
         | EntryCopySource::BattlefieldAtMostManaSpent => {
             !batch
                 .iter()
@@ -164,6 +165,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     EntryCopySource::GraveyardLand { .. } => object.card.front_face().is_land(),
                     EntryCopySource::Battlefield
                     | EntryCopySource::BattlefieldWithCounters
+                    | EntryCopySource::BattlefieldWithControlledCounter(_)
                     | EntryCopySource::BattlefieldAtMostManaSpent => {
                         unreachable!()
                     }
@@ -175,10 +177,11 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
-    definition: Card,
+    movement: &entries::EntryMove,
     object: ObjectRef,
     battlefield_recipe: impl FnOnce() -> CopyRecipe,
 ) -> (CopyRecipe, Option<EntryCopyExile>, Option<Counters>) {
+    let definition = movement.before.card;
     match definition.entry_copy_options().source {
         EntryCopySource::Battlefield | EntryCopySource::BattlefieldAtMostManaSpent => {
             (battlefield_recipe(), None, None)
@@ -187,6 +190,12 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
             battlefield_recipe(),
             None,
             Some(world.counter_amounts(object.card).to_owned()),
+        ),
+        EntryCopySource::BattlefieldWithControlledCounter(kind) => (
+            battlefield_recipe(),
+            None,
+            (world.object(object.card).controller == movement.controller)
+                .then(|| Counters::of(kind, 1)),
         ),
         EntryCopySource::GraveyardCreature { exile_trigger } => (
             CopyRecipe::new(world.definition(object.card).front_face()),
@@ -209,7 +218,7 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
 pub(super) fn apply_choice(
     movement: &mut entries::EntryMove,
     object: ObjectRef,
-    (recipe, exile, copied_counters): (CopyRecipe, Option<EntryCopyExile>, Option<Counters>),
+    (recipe, exile, entry_counters): (CopyRecipe, Option<EntryCopyExile>, Option<Counters>),
 ) {
     let definition = movement.before.card;
     let entrant = movement.before.reference;
@@ -220,11 +229,11 @@ pub(super) fn apply_choice(
     apply_blueprint(movement, recipe);
     let preparation = movement.copy_preparation.as_mut().unwrap();
     preparation.exile = exile;
-    if let Some(counters) = copied_counters {
+    if let Some(counters) = entry_counters {
         for kind in CounterKind::ALL {
             let amount = counters.get(kind);
             if amount != 0 {
-                preparation.copied_counters.add(kind, amount);
+                preparation.entry_counters.add(kind, amount);
             }
         }
     }
@@ -235,7 +244,9 @@ pub(super) fn apply_choice(
         let tracks_replacement = |card: Card| {
             matches!(
                 card.entry_copy_options().source,
-                EntryCopySource::GraveyardLand { .. } | EntryCopySource::GraveyardCreatureUnlinked
+                EntryCopySource::GraveyardLand { .. }
+                    | EntryCopySource::GraveyardCreatureUnlinked
+                    | EntryCopySource::BattlefieldWithControlledCounter(_)
             )
         };
         if tracks_replacement(definition) {
@@ -288,11 +299,8 @@ impl Game {
     pub(super) fn choose_entry_copy(&mut self, object: Option<ObjectRef>) {
         let index = self.current_entry_copy_index().unwrap();
         if let Some(object) = object {
-            let definition = self.state.entry_batch.as_ref().unwrap().moves[index]
-                .before
-                .card;
-            let choice =
-                chosen_blueprint(self, definition, object, || self.copiable_recipe(object));
+            let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+            let choice = chosen_blueprint(self, movement, object, || self.copiable_recipe(object));
             apply_choice(
                 &mut self.state.entry_batch.as_mut().unwrap().moves[index],
                 object,

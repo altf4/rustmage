@@ -105,6 +105,8 @@ pub enum StaticAbilityFragment {
     ExileCastForZeroOncePerTurn,
     /// Optional fixed mana base for spells the controller can already cast.
     SpellAlternativeManaCost(ManaCost),
+    /// This spell may be cast for this cost using only mana produced by Treasures.
+    SelfTreasureManaAlternative(ManaCost),
     /// You may collect evidence for the specified amount instead of paying a spell's mana cost.
     SpellAlternativeEvidenceCost(u64),
     /// During your main phase, owned instant and sorcery cards in your graveyard
@@ -133,6 +135,8 @@ pub enum StaticAbilityFragment {
     },
     /// Cast linked cards on your turn as though they had flash, spending mana of any type.
     LinkedExilePaidCastOnOwnTurnWithFlash,
+    /// Play an eligible card exiled by one of your abilities once each turn.
+    PlayCollectedExileOnceEachTurn,
     /// Use live toughness rather than power when paying Crew or Saddle costs.
     CrewSaddleWithToughness,
     /// A layer-six activated-ability template granted to this source at max speed.
@@ -185,6 +189,8 @@ pub enum StaticAbilityFragment {
     OpponentActivatedPermanentKindsProhibited(u16),
     /// The exact attached permanent's activated abilities cannot be activated.
     AttachedActivationsProhibited,
+    /// Prohibit activating abilities of the exact permanent selected as this enters.
+    EntryChosenPermanentActivationsProhibited,
     /// The exact attached permanent can still activate mana abilities.
     AttachedNonmanaActivationsProhibited,
     /// The exact attached permanent cannot be turned face up.
@@ -236,6 +242,8 @@ pub enum StaticAbilityFragment {
     InheritControlledCreatureActivations,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
     InheritOpposingCreatureActivationsWithAnyColor,
+    /// Gain the chosen exact permanent's nonloyalty activations, with flexible colors.
+    InheritChosenPermanentNonloyaltyActivationsWithAnyColor,
     /// Controlled creatures with this counter gain activated abilities from linked exiled creatures.
     GrantLinkedExileCreatureActivationsWithCounter(CounterKind),
     /// This creature can attack despite defender after its controller scries or surveils.
@@ -248,6 +256,8 @@ pub enum StaticAbilityFragment {
     ControlledAttackWithoutDefender,
     /// This source cannot be attacked while attached to a creature.
     AttachedCreaturePreventsSourceAttack,
+    /// Creatures attack the attached creature’s controller each combat if able.
+    RequireAttacksAgainstAttachedController,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
     /// Controlled attackers may assign their combat damage as though unblocked.
@@ -336,6 +346,9 @@ pub enum StaticAbilityFragment {
     CastCreatureFromLibraryTop,
     /// An ordinary cast from the current top, using the chosen spell face.
     CastFromLibraryTop(CastFilter),
+    /// Cast from the top of the library by also removing a counter from a
+    /// controlled creature. Each qualifying spell can use this permission.
+    CastFromLibraryTopByRemovingCreatureCounter,
     /// Each controller may use this exact ability for one library-top spell per turn.
     CastInstantSorceryFromLibraryTopOnceEachTurn,
     /// One matching spell from the top during each of this source controller's turns.
@@ -366,6 +379,10 @@ pub enum StaticAbilityFragment {
         lands: bool,
         granted_trigger: Option<u16>,
     },
+    /// Cast one matching spell from your graveyard on each of your turns.
+    /// Sacrificing a creature is an additional cost, and the spell is exiled
+    /// if it would enter the graveyard.
+    CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(CastFilter),
     /// Eligible nonland faces in your graveyard have Mayhem for their mana cost.
     GrantManaCostMayhem,
     /// Matching instant and sorcery faces in your graveyard have jump-start.
@@ -756,6 +773,8 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
+    /// The attached creature cannot be blocked while it is the only attacker.
+    AttachedCreatureUnblockableWhileAttackingAlone,
     AttachmentRule(Keywords),
     /// Choose the grant by the attachment controller's turn.
     AttachmentTurnChoiceKeywords {
@@ -874,6 +893,8 @@ pub enum StaticAbilityFragment {
     OtherCreaturesFood(u16),
     /// In layer six grant this indexed activation to controlled artifacts.
     ControlledArtifactActivation(u16),
+    /// In layer six, grant this indexed nonmana activation to controlled lands.
+    ControlledLandActivation(u16),
     /// The provider's controller owns the artifact card in their graveyard.
     GraveyardArtifactActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
@@ -1061,6 +1082,8 @@ pub enum PermanentForm {
     FoodArtifact,
     /// Add creature type without removing other card or creature types.
     AddCreature,
+    /// Add creature and remove planeswalker without changing other types.
+    CreatureWithoutPlaneswalker,
     /// Add creature subtypes without changing card types or colors.
     AddCreatureSubtypes,
     /// Add the given card types and the named creature subtypes.

@@ -1,0 +1,44 @@
+{
+  "name": "@token/snc-ogre-warrior",
+  "catalogue_id": 7234,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f83fa82ee7f9267a1a44a218a9a9754d9dc697d1dd019402f8a65c20a89bf96b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/OgreWarriorToken.java",
+  "java_sha256": "80db0726f3dbba2dd41f197df9c80eb7140fdfaee1d7c7068493c86be6f101c5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/streets-new-capenna-release-notes-2022-04-20",
+  "rules_tests": "tests/snc_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "3ca43425-d007-4181-9182-18dc01ad7e90",
+    "set": "tsnc",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tsnc/6/ogre-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3ca43425-d007-4181-9182-18dc01ad7e90",
+    "type_line": "Token Creature — Ogre Warrior",
+    "response_sha256": "b503658572e5e2c3f943fd07c55a31ce7834e8f7eb721b35cbc35bb68729ad93"
+  }
+}

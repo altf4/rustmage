@@ -66,6 +66,7 @@ pub(super) struct RoleState {
     pub animations: Vec<AnimationView>,
     pub keyword_effects: Vec<KeywordEffectView>,
     pub source_linked_effects: Vec<SourceLinkedEffectView>,
+    pub next_controller_untap_locks: Vec<ObjectRef>,
     /// Exact paid exile objects cast while their grant activation is still pending.
     pub exile_grant_cast_history: Vec<ObjectRef>,
     pub resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
@@ -126,6 +127,7 @@ impl RoleState {
             + self.animations.len() * std::mem::size_of::<AnimationView>()
             + self.keyword_effects.len() * std::mem::size_of::<KeywordEffectView>()
             + self.source_linked_effects.len() * std::mem::size_of::<SourceLinkedEffectView>()
+            + self.next_controller_untap_locks.len() * std::mem::size_of::<ObjectRef>()
             + self.player_damage_shields.len()
                 * std::mem::size_of::<return_links::PlayerDamageShieldView>()
             + self.creature_damage_shields.len() * std::mem::size_of::<CreatureDamageShieldView>()

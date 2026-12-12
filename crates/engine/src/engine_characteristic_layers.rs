@@ -444,6 +444,7 @@ enum CardTypeChange {
     Add(u16),
     Set(u16),
     Remove(u16),
+    CreatureWithoutPlaneswalker,
     LoyaltyPlaneswalkerCreature,
     NonlandPermanentArtifact,
     ArtifactLand,
@@ -459,6 +460,7 @@ impl CardTypeChange {
             Self::NonlandPermanentArtifact => kinds,
             Self::ArtifactLand if kinds & 16 != 0 => kinds | 2,
             Self::ArtifactLand => kinds,
+            Self::CreatureWithoutPlaneswalker => (kinds | 1) & !64,
             Self::LoyaltyPlaneswalkerCreature => {
                 if kinds & 64 != 0 {
                     1
@@ -480,22 +482,18 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     let mut changes: Vec<_> = aura_effects(world, id)
         .into_iter()
         .filter_map(|(time, spec)| {
-            let kinds = match spec.form {
-                PermanentForm::Creature | PermanentForm::AddCreature => 1,
-                PermanentForm::Land => 2,
-                PermanentForm::FoodArtifact => 16,
-                PermanentForm::AddCardTypes(types) => types,
+            let change = match spec.form {
+                PermanentForm::Creature => CardTypeChange::Set(1),
+                PermanentForm::Land => CardTypeChange::Set(2),
+                PermanentForm::FoodArtifact => CardTypeChange::Set(16),
+                PermanentForm::AddCreature => CardTypeChange::Add(1),
+                PermanentForm::CreatureWithoutPlaneswalker => {
+                    CardTypeChange::CreatureWithoutPlaneswalker
+                }
+                PermanentForm::AddCardTypes(types) => CardTypeChange::Add(types),
                 PermanentForm::Preserve
                 | PermanentForm::PreserveWithColors
                 | PermanentForm::AddCreatureSubtypes => return None,
-            };
-            let change = if matches!(
-                spec.form,
-                PermanentForm::AddCreature | PermanentForm::AddCardTypes(_)
-            ) {
-                CardTypeChange::Add(kinds)
-            } else {
-                CardTypeChange::Set(kinds)
             };
             Some((time, change))
         })
@@ -931,7 +929,9 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
         .filter_map(|(timestamp, spec)| {
             if matches!(
                 spec.form,
-                PermanentForm::AddCreature | PermanentForm::AddCreatureSubtypes
+                PermanentForm::AddCreature
+                    | PermanentForm::CreatureWithoutPlaneswalker
+                    | PermanentForm::AddCreatureSubtypes
             ) || (matches!(
                 spec.form,
                 PermanentForm::Preserve | PermanentForm::AddCardTypes(_)
@@ -1026,6 +1026,7 @@ pub(super) enum SubtypeChange {
     Named(&'static [&'static str], bool),
     Add(&'static [&'static str]),
     RemoveCreatureTypes,
+    FilterByEffectiveCardTypes,
     Chosen(crate::cards::CreatureType),
     Granted(crate::cards::CreatureType, Option<&'static str>),
     All,
@@ -1095,6 +1096,9 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
                     SubtypeChange::Named(s.creature_types, false)
                 }
                 PermanentForm::AddCreature => SubtypeChange::Add(s.creature_types),
+                PermanentForm::CreatureWithoutPlaneswalker => {
+                    SubtypeChange::FilterByEffectiveCardTypes
+                }
                 PermanentForm::AddCardTypes(_) => {
                     if !can_have_creature_subtypes(time) {
                         return None;

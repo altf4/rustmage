@@ -2,6 +2,8 @@
 //! the affected permanent. Prohibitions apply before stun replacements.
 use super::*;
 use crate::cards::{StaticAbilityFragment, UntapRestriction};
+use ability_world::CharacteristicWorld;
+use characteristic_query::CharacteristicQuery;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
@@ -26,22 +28,62 @@ impl UntapStepChoice {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn prevent_next_controller_untap(&mut self, item: &SpellView, subject: Subject) {
+        for id in self.keyword_subjects(item, subject) {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let recipient = self.object_ref(id);
+            let locks = &mut self
+                .state
+                .roles
+                .get_or_insert_with(Default::default)
+                .next_controller_untap_locks;
+            // Repeated effects all apply to the same next step.
+            if let Err(index) = locks.binary_search(&recipient) {
+                locks
+                    .try_reserve(1)
+                    .capacity("untap restriction capacity exhausted");
+                locks.insert(index, recipient);
+            }
+        }
+    }
+
+    pub(super) fn forget_next_controller_untap_lock(&mut self, recipient: ObjectRef) {
+        if let Some(roles) = &mut self.state.roles
+            && let Ok(index) = roles.next_controller_untap_locks.binary_search(&recipient)
+        {
+            roles.next_controller_untap_locks.remove(index);
+        }
+    }
+
+    fn expire_next_controller_untap_locks(&mut self, player: Player) {
+        if let Some(roles) = &mut self.state.roles {
+            roles.next_controller_untap_locks.retain(|recipient| {
+                let object = &self.state.objects[recipient.card as usize];
+                object.generation == recipient.generation && object.controller != player
+            });
+        }
+    }
+
     fn has_untap_rules(&self) -> bool {
         if self.state.exertions.is_some() {
             return true;
         }
         if self.state.roles.as_ref().is_some_and(|state| {
-            state.source_linked_effects.iter().any(|row| {
-                matches!(
-                    row.kind,
-                    SourceLinkedEffectKind::PreventActivationsUntilUntapped
-                        | SourceLinkedEffectKind::PreventUntap
-                        | SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
-                )
-            }) || state
-                .animations
-                .iter()
-                .any(|row| row.while_source_tapped.is_some())
+            !state.next_controller_untap_locks.is_empty()
+                || state.source_linked_effects.iter().any(|row| {
+                    matches!(
+                        row.kind,
+                        SourceLinkedEffectKind::PreventActivationsUntilUntapped
+                            | SourceLinkedEffectKind::PreventUntap
+                            | SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
+                    )
+                })
+                || state
+                    .animations
+                    .iter()
+                    .any(|row| row.while_source_tapped.is_some())
         }) {
             return true;
         }
@@ -82,17 +124,27 @@ impl Game {
         {
             return false;
         }
-        if self.state.roles.as_ref().is_some_and(|state| {
-            state.source_linked_effects.iter().any(|row| {
+        Self::continuous_untap_allowed(self, id, cause)
+    }
+    pub(super) fn continuous_untap_allowed<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        id: CardId,
+        cause: UntapCause,
+    ) -> bool {
+        let recipient = world.reference(id);
+        if world.roles().is_some_and(|state| {
+            (matches!(cause, UntapCause::ControllerStep(player) if player == world.object(id).controller)
+                && state.next_controller_untap_locks.binary_search(&recipient).is_ok())
+                || state.source_linked_effects.iter().any(|row| {
                 row.recipient == recipient
                     && row.kind == SourceLinkedEffectKind::PreventUntap
-                    && source_linked_effects::active(self, row)
+                    && source_linked_effects::active(world, row)
             })
         }) {
             return false;
         }
-        let query = self.characteristic_query();
-        let object = &self.state.objects[id as usize];
+        let query = CharacteristicQuery::in_world(world);
+        let object = world.object(id);
         for (index, group) in object.card.static_ability_groups().iter().enumerate() {
             if !query.continuous_group_available(recipient, index, group) {
                 continue;
@@ -112,19 +164,22 @@ impl Game {
                     value,
                 )) = *fragment
                     && matches!(cause, UntapCause::ControllerStep(player) if player == object.controller)
-                    && self.stat_value(value, recipient, object.controller) == 0
+                    && world
+                        .game()
+                        .stat_value_in_world(world, value, recipient, object.controller)
+                        == 0
                 {
                     return false;
                 }
             }
         }
-        for &source in &self.state.attachment_sources {
-            let object = &self.state.objects[source as usize];
+        for &source in world.attachment_sources() {
+            let object = world.object(source);
             if object.zone != Zone::Battlefield || object.attached_to != Some(recipient) {
                 continue;
             }
             for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                if !query.continuous_group_available(self.object_ref(source), index, group) {
+                if !query.continuous_group_available(world.reference(source), index, group) {
                     continue;
                 }
                 for fragment in group.fragments {
@@ -134,17 +189,18 @@ impl Game {
                         }
                         StaticAbilityFragment::AttachedUntap(UntapRestriction::ControllerStep)
                             if matches!(cause, UntapCause::ControllerStep(player)
-                                if player == self.state.objects[id as usize].controller) =>
+                                if player == world.object(id).controller) =>
                         {
                             return false;
                         }
                         StaticAbilityFragment::AttachedUntap(
                             UntapRestriction::ControllerStepUnless(value),
                         ) if matches!(cause, UntapCause::ControllerStep(player)
-                                if player == self.state.objects[id as usize].controller)
-                            && self.stat_value(
+                                if player == world.object(id).controller)
+                            && world.game().stat_value_in_world(
+                                world,
                                 *value,
-                                self.object_ref(source),
+                                world.reference(source),
                                 object.controller,
                             ) == 0 =>
                         {
@@ -342,6 +398,9 @@ impl Game {
         // CR701.43: all overlapping exertions for this player's next actual
         // untap expire together, even if another player now controls a recipient.
         self.expire_exertions(active);
+        // These duration effects follow the current controller and end even
+        // when the recipient was untapped or phased out during this step.
+        self.expire_next_controller_untap_locks(active);
         self.queue_untap_step_triggers(active, count);
     }
 

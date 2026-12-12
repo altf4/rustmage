@@ -362,6 +362,33 @@ impl Game {
         self.effect_counters(changes, replacements::ResumeMode::Program);
     }
 
+    pub(super) fn put_controlled_permanent_counter_batch(
+        &mut self,
+        controller: Player,
+        clauses: &[(ControlledPermanentFilter, CounterKind, u32)],
+    ) {
+        let changes = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| {
+                object.zone == Zone::Battlefield && object.controller == controller
+            })
+            .filter_map(|(id, _)| {
+                let id = id as CardId;
+                let mut counters = Counters::default();
+                for &(filter, kind, amount) in clauses {
+                    if amount != 0 && self.controlled_permanent_matches(id, controller, filter) {
+                        counters.add(kind, u64::from(amount));
+                    }
+                }
+                counters.has_any().then(|| (self.object_ref(id), counters))
+            })
+            .collect();
+        self.effect_counters(changes, replacements::ResumeMode::Program);
+    }
+
     pub(super) fn battlefield_filter_matches(
         &self,
         filter: BattlefieldFilter,
@@ -732,6 +759,10 @@ impl Game {
         self.damage_creatures_matching(item, amount, |_, _, object| {
             !(object.is_token() && object.controller == item.controller)
         });
+    }
+
+    pub(super) fn damage_nontoken_creatures(&mut self, item: &SpellView, amount: i32) {
+        self.damage_creatures_matching(item, amount, |_, _, object| !object.is_token());
     }
 
     pub(super) fn damage_creatures_by_outlaw(

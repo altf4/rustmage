@@ -1,5 +1,33 @@
 //! Zone-qualified activations: legality, captured source context, and committed costs.
 use super::*;
+use crate::cards::ActivationManaCondition;
+
+/// Frozen mana characteristics for programs that inspect their activation payment.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) struct ActivationManaPayment {
+    colors: u8,
+    treasure: bool,
+}
+
+impl ActivationManaPayment {
+    fn new(payment: Mana, treasure: bool) -> Self {
+        let colors = payment[..5]
+            .iter()
+            .enumerate()
+            .fold(0, |mask, (color, &amount)| {
+                mask | (u8::from(amount != 0) << color)
+            });
+        Self { colors, treasure }
+    }
+
+    pub(super) fn satisfies(self, condition: ActivationManaCondition) -> bool {
+        match condition {
+            ActivationManaCondition::Treasure => self.treasure,
+            ActivationManaCondition::Colors(count) => count.matches(self.colors),
+        }
+    }
+}
 
 /// The first unpaid phase after a counter-placement replacement batch.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1118,6 +1146,7 @@ impl Game {
             backup: None,
             mana_copy_sources: None,
             mana_provenance: None,
+            activation_mana_payment: Default::default(),
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,
@@ -1293,7 +1322,19 @@ impl Game {
             self, definition, route
         ));
         self.record_cast_mana_activation(item, payment, &counter_payment);
-        self.spend_mana_for(item.controller, payment, self.purpose_for_item(item));
+        let spent = self.spend_mana_for(item.controller, payment, self.purpose_for_item(item));
+        let program = item
+            .mode
+            .and_then(|mode| definition.modes()?.get(usize::from(mode)))
+            .map_or(definition.program, |mode| mode.program);
+        if payment != [0; 6]
+            && program
+                .iter()
+                .any(|op| matches!(op, Instruction::IfActivationManaSpent { .. }))
+        {
+            item.activation_mana_payment =
+                ActivationManaPayment::new(payment, spent.treasure_spent);
+        }
         if matches!(
             definition.program.first(),
             Some(Instruction::WaterbendCost(_) | Instruction::WaterbendXCost { .. })
@@ -1386,6 +1427,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledArtifactFood(index)
                         | crate::cards::StaticAbilityFragment::OtherCreaturesFood(index)
                         | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(index)
+                        | crate::cards::StaticAbilityFragment::ControlledLandActivation(index)
                         | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { ability: index, .. }
@@ -1505,6 +1547,7 @@ impl Game {
                 matches!(
                     instruction,
                     Instruction::GrantLandManaUntilSourceCast
+                        | Instruction::GrantLandManaChoiceUntilSourceCast { .. }
                         | Instruction::ReturnCraftedSourceTransformed
                 )
             }) {

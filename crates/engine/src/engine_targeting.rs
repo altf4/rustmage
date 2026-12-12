@@ -210,7 +210,13 @@ impl Announcement {
         }
     }
 
-    pub(super) fn linked_origin_counter_cost(&self) -> Option<u16> {
+    pub(super) fn ordered_origin_counter_cost(&self) -> Option<u16> {
+        if let Some(amount) = self
+            .library_top_cast_permission()
+            .and_then(LibraryTopCastPermission::counter_cost)
+        {
+            return Some(amount);
+        }
         self.item
             .cast
             .filter(|c| {
@@ -222,7 +228,7 @@ impl Announcement {
             .and(self.origin_counter_cost)
     }
     pub(super) fn graveyard_origin_counter_cost(&self) -> Option<u16> {
-        if self.linked_origin_counter_cost().is_some() {
+        if self.ordered_origin_counter_cost().is_some() {
             return None;
         }
         self.origin_counter_cost.or_else(|| {
@@ -278,6 +284,7 @@ impl Announcement {
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_) => self.origin_alternative_cost,
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
             CastMethod::Warp => Some(self.warp_spec().mana),
+            CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
                 generic: 2,
@@ -690,13 +697,17 @@ impl Announcement {
                     matches!(
                         cast.method,
                         CastMethod::WebSlinging
+                            | CastMethod::Blitz
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
                     )
                 }) =>
             {
-                std::iter::once(self.fixed_alternative_cost().expect("selected return cost"))
-                    .chain([].iter().copied())
+                std::iter::once(
+                    self.fixed_alternative_cost()
+                        .expect("selected alternative cost"),
+                )
+                .chain([].iter().copied())
             }
             StackKind::Spell
                 if self
@@ -1753,6 +1764,13 @@ impl Game {
                         ..
                     }
                 );
+                let same_controller = matches!(
+                    spec.rule,
+                    TargetRule::Grouped {
+                        constraint: TargetGroupConstraint::SameController,
+                        ..
+                    }
+                );
                 let bucket = if matches!(
                     spec.rule,
                     TargetRule::Grouped {
@@ -1766,7 +1784,7 @@ impl Game {
                         return false;
                     };
                     let object = world.object(id);
-                    if distinct {
+                    if distinct || same_controller {
                         object.controller.index()
                     } else {
                         object.owner.index()
@@ -1850,7 +1868,11 @@ impl Game {
             }
             return total <= u128::from(maximum);
         }
-        if let TargetGroupConstraint::DistinctCardTypeSlots = constraint {
+        if matches!(
+            constraint,
+            TargetGroupConstraint::DistinctCardTypeSlots
+                | TargetGroupConstraint::DistinctColorSlots
+        ) {
             let Target::Card(id) = target else {
                 return false;
             };
@@ -1873,9 +1895,9 @@ impl Game {
                 {
                     return false;
                 }
-                masks.push(self.current_kinds(other));
+                masks.push(self.target_slot_mask(rule, Target::Card(other)).unwrap());
             }
-            masks.push(self.current_kinds(id));
+            masks.push(self.target_slot_mask(rule, target).unwrap());
             return card_type_assignment::distinct_type_assignment(&masks);
         }
         if let TargetGroupConstraint::OtherThanGroup(first) = constraint {
@@ -1891,7 +1913,8 @@ impl Game {
         };
         match constraint {
             TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::TotalManaValueAtMost(_)
-                | TargetGroupConstraint::DistinctCardTypeSlots => unreachable!(),
+                | TargetGroupConstraint::DistinctCardTypeSlots
+                | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
             TargetGroupConstraint::ControllerOfPlayerGroup(first_group) => object.zone == Zone::Battlefield
                 && chosen.iter().find(|b| b.group == first_group).is_some_and(|b| matches!(b.target, Target::Player(player) if object.controller == player)),
@@ -1923,7 +1946,76 @@ impl Game {
             TargetGroupConstraint::DifferentControllers => object.zone == Zone::Battlefield && chosen.iter().filter(|b| b.group == group).all(|b| {
                 matches!(b.target, Target::Card(other) if self.state.objects.get(other as usize).is_some_and(|o| o.controller != object.controller))
             }),
+            TargetGroupConstraint::SameController => self.on_battlefield(id)
+                && chosen.iter().filter(|b| b.group == group).all(|b| {
+                    // Only the surviving exact incarnations still form a group.
+                    matches!(b.target, Target::Card(other) if !self.same_target_object(*b)
+                        || !self.on_battlefield(other)
+                        || self.state.objects[other as usize].controller == object.controller)
+                }),
         }
+    }
+
+    pub(super) fn bind_announced_target(&mut self, target: Target, slot: Option<u16>) {
+        let mut bound = self.bind_target(target);
+        let item = self.state.announcing.as_ref().unwrap().item.clone();
+        self.target_becomes_bound(&item, bound);
+        let announcement = self.state.announcing.as_mut().unwrap();
+        bound.group = announcement.group;
+        if let Some(slot) = slot {
+            let selected = announcement.item.targets.len();
+            announcement
+                .item
+                .target_type_slots
+                .get_or_insert_with(|| Box::new(vec![0; selected]))
+                .push(slot);
+        } else if let Some(slots) = &mut announcement.item.target_type_slots {
+            slots.push(0);
+        }
+        announcement.item.targets.push(bound);
+        if announcement
+            .item
+            .targets
+            .iter()
+            .filter(|bound| bound.group == announcement.group)
+            .count()
+            == announcement.spec.max
+        {
+            self.finish_target_group();
+        }
+    }
+
+    pub(super) fn target_slot_mask(&self, rule: TargetRule, target: Target) -> Option<u16> {
+        let Target::Card(id) = target else {
+            return None;
+        };
+        match rule {
+            TargetRule::Grouped {
+                constraint: TargetGroupConstraint::DistinctCardTypeSlots,
+                ..
+            } => Some(self.current_kinds(id)),
+            TargetRule::Grouped {
+                constraint: TargetGroupConstraint::DistinctColorSlots,
+                ..
+            } => Some(u16::from(self.colors(id))),
+            _ => None,
+        }
+    }
+
+    pub(super) fn target_fits_assigned_slot(
+        &self,
+        item: &SpellView,
+        index: usize,
+        rule: TargetRule,
+        target: Target,
+    ) -> Option<bool> {
+        let mask = self.target_slot_mask(rule, target)?;
+        Some(
+            item.target_type_slots
+                .as_ref()
+                .and_then(|slots| slots.get(index))
+                .is_some_and(|&slot| mask & slot != 0),
+        )
     }
 
     fn target_creature_types(&self, id: CardId) -> subtypes::CreatureTypeSet {
@@ -2003,13 +2095,15 @@ impl Game {
         }
     }
 
-    pub(super) fn shared_type_target_completion(&self, a: &Announcement, target: Target) -> bool {
+    pub(super) fn paired_target_completion(&self, a: &Announcement, target: Target) -> bool {
         let TargetRule::Grouped { constraint, .. } = a.spec.rule else {
             return true;
         };
         if !matches!(
             constraint,
-            TargetGroupConstraint::SharedCardType | TargetGroupConstraint::SharedCreatureType
+            TargetGroupConstraint::SharedCardType
+                | TargetGroupConstraint::SharedCreatureType
+                | TargetGroupConstraint::SameController
         ) || a.spec.min < 2
             || a.item.targets.iter().any(|bound| bound.group == a.group)
         {
@@ -2018,13 +2112,31 @@ impl Game {
         let Target::Card(id) = target else {
             return false;
         };
+        let mut remaining = if constraint == TargetGroupConstraint::SameController {
+            a.spec.min - 1
+        } else {
+            1
+        };
         self.visit_item_targets(&a.item, a.spec.rule, |other| {
-            matches!(other, Target::Card(other_id) if other_id != id &&
-            if constraint == TargetGroupConstraint::SharedCreatureType {
-                self.share_creature_type(id, other_id)
-            } else {
-                self.current_kinds(other_id) & self.current_kinds(id) != 0
-            })
+            let Target::Card(other_id) = other else {
+                return false;
+            };
+            if other_id == id {
+                return false;
+            }
+            let compatible = match constraint {
+                TargetGroupConstraint::SharedCreatureType => self.share_creature_type(id, other_id),
+                TargetGroupConstraint::SharedCardType => {
+                    self.current_kinds(other_id) & self.current_kinds(id) != 0
+                }
+                TargetGroupConstraint::SameController => {
+                    self.state.objects[id as usize].controller
+                        == self.state.objects[other_id as usize].controller
+                }
+                _ => unreachable!("paired target constraint"),
+            };
+            remaining -= u16::from(compatible);
+            remaining == 0
         })
     }
 
@@ -2038,7 +2150,8 @@ impl Game {
         if let Some(TargetSpec {
             rule:
                 rule @ TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::DistinctNames,
+                    constraint:
+                        TargetGroupConstraint::DistinctNames | TargetGroupConstraint::SameController,
                     ..
                 },
             ..
@@ -2047,27 +2160,22 @@ impl Game {
             return self.same_target_object(bound)
                 && self.target_group_compatible(rule, bound.group, &item.targets, bound.target);
         }
-        if plan.group(bound.group).is_some_and(|g| {
-            matches!(
-                g.rule,
+        if let Some(group) = plan.group(bound.group)
+            && matches!(
+                group.rule,
                 TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::DistinctCardTypeSlots,
+                    constraint: TargetGroupConstraint::DistinctCardTypeSlots
+                        | TargetGroupConstraint::DistinctColorSlots,
                     ..
                 }
             )
-        }) {
+        {
             let Some(index) = item.targets.iter().position(|target| *target == bound) else {
                 return false;
             };
-            let Some(slot) = item
-                .target_type_slots
-                .as_ref()
-                .and_then(|slots| slots.get(index))
-            else {
-                return false;
-            };
-            return matches!(bound.target, Target::Card(id)
-                if self.same_target_object(bound) && self.current_kinds(id) & *slot != 0);
+            return self.same_target_object(bound)
+                && self.target_fits_assigned_slot(item, index, group.rule, bound.target)
+                    == Some(true);
         }
         if plan.group(bound.group).is_some_and(|g| {
             matches!(
@@ -2386,7 +2494,7 @@ impl Game {
             } else {
                 Pending::ActivationCost { player }
             };
-        } else if a.needs_sacrifice_discount_count() {
+        } else if a.needs_sacrifice_discount_count() || a.needs_casualty_x() {
             self.state.pending = Pending::X { player };
         } else if a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none() {
             self.state.pending = Pending::ForageMethod { player };
@@ -2985,12 +3093,20 @@ impl Game {
                 {
                     return false;
                 }
+                if constraint == TargetGroupConstraint::DistinctColorSlots
+                    && !matches!(target, Target::Card(id)
+                        if lookup(id).is_some_and(|o| o.is_card()) && world.colors(id) != 0)
+                {
+                    return false;
+                }
                 let zone = match constraint {
                     TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::DistinctNames
                     | TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
-                    | TargetGroupConstraint::DistinctCardTypeSlots => Some(Zone::Graveyard),
+                    | TargetGroupConstraint::DistinctCardTypeSlots
+                    | TargetGroupConstraint::DistinctColorSlots => Some(Zone::Graveyard),
                     TargetGroupConstraint::DifferentControllers
+                    | TargetGroupConstraint::SameController
                     | TargetGroupConstraint::SharedCardType
                     | TargetGroupConstraint::ControllerOfPlayerGroup(_)
                     | TargetGroupConstraint::AttachedToGroup(_) => Some(Zone::Battlefield),
@@ -3074,7 +3190,8 @@ impl Game {
                     }
                     TargetPredicate::ManaValueLessThanSourcePower
                     | TargetPredicate::ManaValueAtMostSourcePower
-                    | TargetPredicate::PowerLessThanSourcePower => {
+                    | TargetPredicate::PowerLessThanSourcePower
+                    | TargetPredicate::PowerAtMostSourcePower => {
                         let power = if lookup(source.card).is_some_and(|object| {
                             object.zone == Zone::Battlefield
                                 && world.reference(source.card) == source
@@ -3091,6 +3208,9 @@ impl Game {
                             }
                             TargetPredicate::ManaValueAtMostSourcePower => {
                                 i128::from(world.mana_value(id)) <= power.unwrap_or(0)
+                            }
+                            TargetPredicate::PowerAtMostSourcePower => {
+                                power.is_some_and(|power| world.power(id) <= power)
                             }
                             _ => world.power(id) < power.unwrap_or(0),
                         }
@@ -3146,6 +3266,17 @@ impl Game {
                         }
                     }
                     TargetPredicate::Blocking => self.state.blocking.contains(&id),
+                    TargetPredicate::BlockingSource => {
+                        self.state.blocks.contains(&(id, source.card))
+                            && world.reference(id) == self.object_ref(id)
+                            && world.reference(source.card) == source
+                            && object.zone == Zone::Battlefield
+                            && world.object(source.card).zone == Zone::Battlefield
+                            && world.kinds(source.card) & 1 != 0
+                            && object.controller == self.state.objects[id as usize].controller
+                            && world.object(source.card).controller
+                                == self.state.objects[source.card as usize].controller
+                    }
                     TargetPredicate::Nontoken => !object.is_token(),
                     TargetPredicate::NoAbilities => !self.object_has_rules_abilities(id),
                     TargetPredicate::Suspected => world.suspected(id),
@@ -3651,6 +3782,7 @@ impl Game {
             announced_division: None,
             mana_copy_sources: None,
             mana_provenance: None,
+            activation_mana_payment: Default::default(),
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,
@@ -3662,6 +3794,7 @@ impl Game {
             acquired_trigger_definition: None,
             attachment_trigger: None,
             cast: Some(CastInfo {
+                color_payment_source: None,
                 spend_any_mana: self.exile_cast_modifiers(actor, card).0
                     || self.resolution_offer_spends_any_mana(actor, card),
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).1,
@@ -3674,6 +3807,7 @@ impl Game {
                 face: CastFace::Normal,
                 payment,
                 treasure_mana_spent: false,
+                treasure_mana_only: false,
                 controlled_subtype_at_cast: false,
                 origin,
                 stash_origin: self.foreign_stash(actor, card),
@@ -4205,7 +4339,11 @@ impl Game {
                 return;
             }
             let announcement = self.state.announcing.as_ref().unwrap();
-            self.state.pending = if announcement.cast_costs.is_some() {
+            self.state.pending = if announcement.cast_costs.is_some()
+                || announcement
+                    .additional_cost()
+                    .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::UntapCreatures(_)))
+            {
                 Pending::PayCosts {
                     player: announcement.item.controller,
                 }
@@ -4266,6 +4404,9 @@ impl Game {
             && matches!(announcement.item.kind, StackKind::ActivatedAbility { .. })
             && !announcement.additional_paid
         {
+            let choose_untaps = announcement
+                .additional_cost()
+                .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::UntapCreatures(_)));
             if announcement.additional_cost().is_some_and(|spec| {
                 let spec = announcement.additional.map_or(spec, |object| {
                     spec.in_zone(self.state.objects[object.card as usize].zone)
@@ -4277,6 +4418,7 @@ impl Game {
                         | EffectChoiceKind::SacrificeDifferentNames(_)
                         | EffectChoiceKind::SacrificePermanents(_)
                         | EffectChoiceKind::ReturnToHand
+                        | EffectChoiceKind::UntapCreatures(_)
                 ) || forage::is_forage_cost(spec)
                     || evidence::threshold(spec).is_some()
             }) && let Some(payment) = announcement.payment.take()
@@ -4296,6 +4438,10 @@ impl Game {
                     route,
                     activations::ActivationPaymentCompletion::Announcement,
                 );
+                return;
+            }
+            if choose_untaps {
+                self.open_activation_untap_cost(announcement);
                 return;
             }
             self.pay_additional_cost(&mut announcement);
@@ -4368,11 +4514,25 @@ impl Game {
             .take()
             .expect("suspended activation announcement");
         announcement.item = item;
+        if announcement
+            .additional_cost()
+            .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::UntapCreatures(_)))
+        {
+            self.open_activation_untap_cost(announcement);
+            return;
+        }
         if announcement.cast_costs.is_none() && !announcement.additional_paid {
             self.pay_additional_cost(&mut announcement);
             announcement.additional_paid = true;
         }
         self.finish_paid_announcement(announcement);
+    }
+
+    fn open_activation_untap_cost(&mut self, announcement: Announcement) {
+        self.state.pending = Pending::AdditionalCost {
+            player: announcement.item.controller,
+        };
+        self.state.announcing = Some(announcement);
     }
 
     pub(super) fn finish_paid_announcement(&mut self, mut announcement: Announcement) {
@@ -4440,7 +4600,15 @@ impl Game {
                         self.consume_paid_graveyard_permission(&announcement.item, permission);
                     }
                     LimitedCastPermission::GraveyardSource(play) => {
-                        self.use_source_play(play.source, SourcePlayKind::FilteredGraveyardPlay);
+                        self.use_source_play(announcement.item.controller, play.source, play.kind);
+                        if play.kind == SourcePlayKind::GraveyardCastSacrificeCreature {
+                            announcement
+                                .item
+                                .cast
+                                .as_mut()
+                                .expect("graveyard cast")
+                                .exile_on_graveyard = true;
+                        }
                         self.grant_graveyard_source_play_trigger(
                             announcement.item.source.expect("graveyard spell").object,
                             announcement.item.controller,
@@ -4448,8 +4616,22 @@ impl Game {
                         );
                     }
                     LimitedCastPermission::LinkedExilePaid(permission) => {
-                        if let Some(allowance) = permission.allowance {
-                            self.use_exile_allowance(allowance, announcement.item.controller);
+                        let player = announcement.item.controller;
+                        match permission.usage {
+                            Some(linked_source_casts::LinkedExilePaidUse::Allowance(allowance)) => {
+                                self.use_exile_allowance(allowance, player);
+                            }
+                            Some(linked_source_casts::LinkedExilePaidUse::Collection {
+                                ability_origin,
+                            }) => {
+                                self.use_source_play_with_origin(
+                                    player,
+                                    permission.source,
+                                    SourcePlayKind::CollectedExile,
+                                    ability_origin,
+                                );
+                            }
+                            None => {}
                         }
                         if let Some(kind) = permission.entry_counter {
                             let spell = announcement.item.source.expect("paid spell").object;
@@ -4464,7 +4646,9 @@ impl Game {
         }
         if announcement.trigger {
             self.continue_trigger_order();
-        } else if self.finish_committed_remembered_exile_copy() {
+        } else if self.finish_committed_remembered_exile_copy()
+            || self.finish_committed_library_top_play()
+        {
             self.run_program();
         } else {
             self.state.pending =

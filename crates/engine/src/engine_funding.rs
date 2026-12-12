@@ -90,6 +90,15 @@ struct Resource {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct PaymentDeparture {
+    object: ObjectRef,
+    source: mana_lots::Source,
+    power: i128,
+    counters: Option<Rc<Counters>>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn activation_counter_placement_payable<W: CharacteristicWorld + ?Sized>(
     world: &W,
     goal: &FundingGoal,
@@ -136,7 +145,7 @@ pub(super) struct FundingState<'g> {
     required_face_up: Option<ObjectRef>,
     pub(super) contributors: Option<Box<crew::ContributorSelection>>,
     // Sparse last-known facts for exact enclosing sources that leave a speculative world.
-    payment_departures: Vec<(ObjectRef, mana_lots::Source, i128)>,
+    payment_departures: Vec<PaymentDeparture>,
     watched_sources: Vec<ObjectRef>,
     life: i128,
     other_life: i128,
@@ -188,15 +197,26 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
         self.payment_departures
             .iter()
-            .find(|(r, _, _)| *r == source)
-            .map(|(_, _, p)| *p)
+            .find(|departure| departure.object == source)
+            .map(|departure| departure.power)
             .or_else(|| self.game.contributor_source_facts(source).map(|f| f.power))
+    }
+    fn departed_source_counter_count(&self, source: ObjectRef, kind: CounterKind) -> Option<u64> {
+        self.payment_departures
+            .iter()
+            .find(|departure| departure.object == source)
+            .map(|departure| {
+                departure
+                    .counters
+                    .as_ref()
+                    .map_or(0, |counters| counters.get(kind))
+            })
     }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.payment_departures
             .iter()
-            .find(|(object, _, _)| *object == source)
-            .map(|(_, facts, _)| (facts.card, facts.subtypes))
+            .find(|departure| departure.object == source)
+            .map(|departure| (departure.source.card, departure.source.subtypes))
             .or_else(|| {
                 self.game
                     .contributor_source_facts(source)
@@ -571,7 +591,7 @@ struct FundingKey {
     exhaust_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
     void_active_this_turn: bool,
-    payment_departures: Vec<(ObjectRef, mana_lots::Source, i128)>,
+    payment_departures: Vec<PaymentDeparture>,
     source_linked_effects: Vec<SourceLinkedEffectView>,
     resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
     entries: Option<EntryFundingKey>,
@@ -1419,6 +1439,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledArtifactActivation(_)
+                                        | StaticAbilityFragment::ControlledLandActivation(_)
                                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
                                         | StaticAbilityFragment::ControlledCreatureActivation(_)
                                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }
@@ -1588,7 +1609,11 @@ impl<'g> FundingState<'g> {
             && !a.additional_paid
             && a.additional_cost().is_some_and(|s| {
                 evidence::threshold(s).is_some()
-                    || matches!(s.kind, EffectChoiceKind::ExileGraveyardSymbols { .. })
+                    || matches!(
+                        s.kind,
+                        EffectChoiceKind::ExileGraveyardSymbols { .. }
+                            | EffectChoiceKind::UntapCreatures(_)
+                    )
                     || s.kind.counter_requirement(None).is_some()
             })
         {
@@ -2903,6 +2928,8 @@ impl<'g> FundingState<'g> {
                             cast_from_hand: false,
                             cast_from_exile: false,
                             spend_any_mana: false,
+                            treasure_mana_only: false,
+                            color_payment_source: None,
                             linked_mana_source: None,
                             activation_object: Some(self.reference(entry.id)),
                             activation_slot: borrowed.map(|row| row.slot),
@@ -3132,15 +3159,20 @@ impl<'g> FundingState<'g> {
         if self
             .payment_departures
             .iter()
-            .any(|(object, _, _)| *object == reference)
+            .any(|departure| departure.object == reference)
         {
             return;
         }
-        let facts = mana_lots::Source::in_world(self, id);
-        let power = self.power(id);
-        self.payment_departures.push((reference, facts, power));
+        let amounts = CharacteristicWorld::counter_amounts(self, id);
+        let departure = PaymentDeparture {
+            object: reference,
+            source: mana_lots::Source::in_world(self, id),
+            power: self.power(id),
+            counters: amounts.has_any().then(|| Rc::new(amounts.to_owned())),
+        };
+        self.payment_departures.push(departure);
         self.payment_departures
-            .sort_by_key(|(object, _, _)| (object.card, object.generation));
+            .sort_by_key(|departure| (departure.object.card, departure.object.generation));
     }
     fn apply(
         &mut self,
@@ -3298,6 +3330,12 @@ impl<'g> FundingState<'g> {
         // destination in the preserve-departure path.
         self.refresh_enduring_projection();
         if let Some(destination) = departure {
+            if let Some(output) = &step.output
+                && output.recipe.source_counter_kind().is_some()
+                && !self.watched_sources.contains(&output.instance.source)
+            {
+                self.watched_sources.push(output.instance.source);
+            }
             if preserve_departure_counters {
                 self.resources[step.resource].object.zone = destination;
             } else {
@@ -3470,13 +3508,13 @@ impl<'g> FundingState<'g> {
         let Some(output) = &step.output else {
             return Some(step.production);
         };
-        if let Some(split) = output.unselected_split(self, output.source_power) {
+        if let Some(split) = output.unselected_split(self, output.source_amount) {
             let (min, max) = split.bounds(self.projected_mana_split_capacity(receipt))?;
             return (min == max).then(|| split.production(min));
         }
         let mut first = None;
         let mut multiple = false;
-        output.visit(self, output.source_power, |production| {
+        output.visit(self, output.source_amount, |production| {
             if first.is_some_and(|one| one != production) {
                 multiple = true;
                 return true;
@@ -3508,7 +3546,7 @@ impl<'g> FundingState<'g> {
             })
         };
         if let Some(output) = &step.output {
-            if let Some(split) = output.unselected_split(self, output.source_power) {
+            if let Some(split) = output.unselected_split(self, output.source_amount) {
                 return self.visit_projected_mana_split(
                     split,
                     goal,
@@ -3517,7 +3555,7 @@ impl<'g> FundingState<'g> {
                     finish,
                 );
             }
-            output.visit(self, output.source_power, finish)
+            output.visit(self, output.source_amount, finish)
         } else {
             finish(step.production)
         }
@@ -4029,6 +4067,16 @@ impl<'g> FundingState<'g> {
         (bonus, multiplier)
     }
 
+    fn potential_linked_land_mana(&self, id: CardId) -> impl Iterator<Item = ManaProduction> + '_ {
+        let recipient = self.reference(id);
+        // A currently suppressed grant may become usable during funding.
+        self.roles()
+            .into_iter()
+            .flat_map(|roles| &roles.source_linked_effects)
+            .filter(move |row| row.recipient == recipient)
+            .filter_map(|row| row.kind.land_tap_production())
+    }
+
     /// For closed funding paths, bound each source's alternative tap outputs once.
     /// Keep non-tap net gains and conservative grants additive before colors.
     /// Ignore guards, sickness, reservations and shared costs here, since those
@@ -4049,32 +4097,15 @@ impl<'g> FundingState<'g> {
             // Intrinsic and printed tap abilities compete for this exact
             // source's single tap. Other grants below remain overestimates.
             let mut tap_upper = 0;
-            // Source-linked grants are independent of the exiled source's
-            // current abilities. Count every retained row, even if presently
-            // blanked, so this bound cannot prune a later restored grant.
             if !object.tapped {
-                let grants = self
-                    .roles()
-                    .into_iter()
-                    .flat_map(|roles| &roles.source_linked_effects)
-                    .filter(|row| {
-                        row.kind == SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
-                            && row.recipient == self.reference(resource.id)
-                    })
-                    .count();
-                total = total.saturating_add(scale_tap((grants as u128).saturating_mul(2)));
-                let blue = self
-                    .roles()
-                    .into_iter()
-                    .flat_map(|roles| &roles.source_linked_effects)
-                    .filter(|row| {
-                        row.kind == SourceLinkedEffectKind::LandUntilControllerNextTurn
-                            && row.recipient == self.reference(resource.id)
-                    })
-                    .count();
-                total = total.saturating_add(scale_tap(blue as u128));
-            }
-            if !object.tapped {
+                for production in self.potential_linked_land_mana(resource.id) {
+                    let mut maximum = 0;
+                    production.visit(|mana| {
+                        maximum = maximum.max(mana.into_iter().map(u128::from).sum());
+                        false
+                    });
+                    total = total.saturating_add(scale_tap(maximum));
+                }
                 // Overcount all possible tap sources; subtype may change during funding.
                 total = total.saturating_add(tap_bonus);
                 tap_upper =
@@ -4204,32 +4235,6 @@ impl<'g> FundingState<'g> {
                 continue;
             }
             if !object.tapped {
-                let grants = self
-                    .roles()
-                    .into_iter()
-                    .flat_map(|roles| &roles.source_linked_effects)
-                    .filter(|row| {
-                        row.kind == SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
-                            && row.recipient == self.reference(resource.id)
-                    })
-                    .count();
-                upper[5] = upper[5].saturating_add(
-                    (grants as u128)
-                        .saturating_mul(2)
-                        .saturating_mul(tap_factor),
-                );
-                let blue = self
-                    .roles()
-                    .into_iter()
-                    .flat_map(|roles| &roles.source_linked_effects)
-                    .filter(|row| {
-                        row.kind == SourceLinkedEffectKind::LandUntilControllerNextTurn
-                            && row.recipient == self.reference(resource.id)
-                    })
-                    .count();
-                upper[1] = upper[1].saturating_add((blue as u128).saturating_mul(tap_factor));
-            }
-            if !object.tapped {
                 for (total, amount) in upper.iter_mut().zip(tap_bonus) {
                     *total = total.saturating_add(amount);
                 }
@@ -4245,6 +4250,9 @@ impl<'g> FundingState<'g> {
                 });
             };
             if !object.tapped {
+                for production in self.potential_linked_land_mana(resource.id) {
+                    add(production, tap_factor);
+                }
                 if let Some(color) = object.card.mana_color() {
                     let mut mana = [0; 6];
                     mana[color] = 1;
@@ -4455,7 +4463,7 @@ impl<'g> FundingState<'g> {
             || !self.game.state.tap_sources.is_empty()
             || self.tap_mana_effects_upper(true) != ([0; 6], 1)
             || matches!(purpose, mana_lots::Purpose::Spell(spell)
-                if spell.spend_any_mana || spell.linked_mana_source.is_some())
+                if spell.spend_any_mana || spell.color_payment_source.is_some() || spell.linked_mana_source.is_some())
             // Resolved ability removal follows a fixed incarnation. The
             // tap-only routes below cannot end it or create a new recipient.
             || self.roles().is_some_and(|r| {
@@ -4773,7 +4781,8 @@ impl<'g> FundingState<'g> {
             || state.self_granted_abilities.is_some()
             || !state.tap_sources.is_empty()
             || self.tap_mana_effects_upper(false) != ([0; 6], 1)
-            || matches!(self.purpose, mana_lots::Purpose::Spell(spell) if spell.spend_any_mana || spell.linked_mana_source.is_some())
+            || matches!(self.purpose, mana_lots::Purpose::Spell(spell)
+                if spell.spend_any_mana || spell.color_payment_source.is_some() || spell.linked_mana_source.is_some())
             || self.roles().is_some_and(|roles| {
                 !roles.source_linked_effects.is_empty() || !roles.basic_land_types.is_empty()
             })
@@ -5028,6 +5037,7 @@ impl<'g> FundingState<'g> {
         // color bound conservative; the exact leaf uses the overlay.
         if let mana_lots::Purpose::Spell(spell) = self.purpose
             && (spell.spend_any_mana
+                || spell.color_payment_source.is_some()
                 || spell.linked_mana_source.is_some()
                 || self.static_sources().iter().any(|&id| {
                     self.game.state.objects[id as usize]
@@ -5240,13 +5250,14 @@ impl<'g> FundingState<'g> {
             return self.live_mana_purpose();
         }
         if let Some((object, ability, _, definition, slot, ..)) = goal.source.as_ref() {
-            if let Some((_, facts, _)) = self
+            if let Some(departure) = self
                 .payment_departures
                 .iter()
-                .find(|(source, _, _)| source == object)
+                .find(|departure| departure.object == *object)
             {
                 return mana_lots::Purpose::Activation(
-                    (*facts)
+                    departure
+                        .source
                         .with_activation(definition.activation(*ability))
                         .with_activation_slot(*slot),
                 );
@@ -6307,7 +6318,7 @@ impl Game {
         if a.item
             .cast
             .is_some_and(|cast| cast.method == CastMethod::Free)
-            || a.linked_origin_counter_cost().is_some()
+            || a.ordered_origin_counter_cost().is_some()
         {
             // Source-linked counter payments supplement all other costs. The
             // complete ordered context reserves them during initial preflight.
@@ -6373,7 +6384,9 @@ impl Game {
             || a.has_ordered_origin_payment()
             || matches!(
                 a.limited_cast_permission.as_deref(),
-                Some(LimitedCastPermission::LinkedExilePaid(grant)) if grant.spend_any_mana
+                Some(LimitedCastPermission::LinkedExilePaid(grant))
+                    if grant.spend_any_mana || matches!(grant.usage,
+                        Some(linked_source_casts::LinkedExilePaidUse::Collection { .. }))
             )
             || a.item.cast.is_some_and(|cast| {
                 cast.method.is_mayhem()
@@ -7025,7 +7038,7 @@ impl Game {
             generic,
         })
     }
-    pub(super) fn discard_or_life_route_fundable(&self, announcement: &Announcement) -> bool {
+    pub(super) fn additional_life_route_fundable(&self, announcement: &Announcement) -> bool {
         let mut proposal = announcement.clone();
         proposal.additional_life = true;
         if proposal.cast_costs.as_ref().is_some_and(|c| c.mana_closed) {
@@ -7422,7 +7435,7 @@ impl Game {
             || announcement.self_graveyard_cast_cost().is_some()
             || announcement.has_ordered_life_cost()
             || announcement.has_ordered_origin_payment()
-            || announcement.linked_origin_counter_cost().is_some()
+            || announcement.ordered_origin_counter_cost().is_some()
             || announcement
                 .additional_cost()
                 .is_some_and(|s| s.kind.additional_life_payment().is_some()))
@@ -8548,8 +8561,8 @@ impl FundingState<'_> {
             })
         };
         if let Some(output) = &a.mana_output {
-            let power = a.item.source.expect("mana source").facts.power;
-            if let Some(split) = output.unselected_split(self, power) {
+            let amount = output.fallback_amount(&a.item);
+            if let Some(split) = output.unselected_split(self, amount) {
                 if let Some(production) = selected {
                     return split.contains(production) && finish(production);
                 }
@@ -8561,7 +8574,7 @@ impl FundingState<'_> {
                     finish,
                 );
             }
-            output.visit(self, power, finish)
+            output.visit(self, amount, finish)
         } else if let Some(production) = a.production {
             finish(production)
         } else {

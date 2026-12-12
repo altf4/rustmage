@@ -112,6 +112,7 @@ impl Game {
                             | TriggerCondition::FaceDilemma(_)
                             | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
                             | TriggerCondition::CardDrawn { .. }
+                            | TriggerCondition::FirstCardDrawnInOwnDrawStep
                             | TriggerCondition::LibrarySearched { .. }
                             | TriggerCondition::DiscoveredYou
                             | TriggerCondition::CaseSolved(_)

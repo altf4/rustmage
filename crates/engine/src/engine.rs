@@ -324,6 +324,9 @@ pub use enlist::EnlistChoiceView;
 #[path = "engine_bending.rs"]
 pub mod bending;
 #[doc(hidden)]
+#[path = "engine_blitz.rs"]
+mod blitz;
+#[doc(hidden)]
 #[path = "engine_cast_payments.rs"]
 pub mod cast_payments;
 #[doc(hidden)]
@@ -934,6 +937,8 @@ define_actions! {
     ChooseResolvedDamageReplacement { effect: u64 },
     ChooseResolvedCounterReplacement { effect: u64 },
     ChooseDrawReplacement { source: ObjectRef },
+    ChooseDrawExileReplacement { source: ObjectRef },
+    ChooseSkipEmptyDrawReplacement { source: ObjectRef },
     ChooseSelfCounterReplacement { effect: u16 },
     ChooseDamagePrevention { source: ObjectRef, prevention: DamagePreventionKind },
     ChooseDamageEvent { index: u32 },
@@ -960,6 +965,7 @@ define_actions! {
     ChooseToken { token: Card },
     ChooseKeyword { index: u16 },
     ChooseSourceCounterKind { counter: CounterKind },
+    ChooseTargetCounterKindToPut { counter: CounterKind },
     ChooseTargetExistingCounterKindToPut { counter: CounterKind },
     ChooseResolutionColor { color: crate::cards::ChoiceColor },
     ChooseBasicLandType { land_type: crate::cards::BasicLandType },
@@ -1041,6 +1047,7 @@ define_actions! {
     AnnounceArtifactFood { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceGraveyardGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceCreatureGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
+    AnnounceLandGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceSubtypeGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceRetainedCopyAbility { source: ObjectRef },
     AnnounceEmbalm { source:ObjectRef, acquisition:u64 },
@@ -1137,6 +1144,9 @@ define_actions! {
     AnnounceLinkedFree { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
+    AnnounceExileAllowanceBlitz { object: ObjectRef, allowance: u64 },
+    PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
+    PlayCollectedExileLand { object: ObjectRef, source: ObjectRef },
     AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedExileCounterCost { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     FinishGraveyardSymbolCost,
@@ -1202,6 +1212,13 @@ define_actions! {
         flash_surcharge: bool,
         origin: PaidCastOrigin,
     },
+    AnnounceCastWithTreasureAlternative {
+        object: ObjectRef,
+        face: CastFace,
+        cost: ManaCost,
+        flash_surcharge: bool,
+        origin: PaidCastOrigin,
+    },
     AnnounceCastWithEvidenceAlternative {
         object: ObjectRef,
         provider: ObjectRef,
@@ -1222,6 +1239,7 @@ define_actions! {
     AnnounceFlashSurcharge { card: CardId },
     AnnounceGraveyardFlashSurcharge { card: CardId },
     AnnounceWarp { card: CardId },
+    AnnounceBlitz { object: ObjectRef },
     AnnounceGrantedWarp {
         card: CardId,
         face: CastFace,
@@ -1348,6 +1366,7 @@ define_actions! {
     },
     // Select one target and its chosen distinct card-type bit.
     ChooseTargetCardType { target: Target, type_mask: u16 },
+    ChooseTargetColor { target: Target, color: ChoiceColor },
     FinishTargets,
     Attack {
         card: CardId,
@@ -1553,6 +1572,7 @@ struct Object {
     // The exact stack incarnation is exiled if it would move anywhere else.
     flashback: bool,
     cast_for_warp: bool,
+    cast_for_blitz: bool,
     cast_for_impending: bool,
     damage: i128,
     damaged_this_turn: bool,
@@ -1797,6 +1817,7 @@ pub enum CastMethod {
     BeamMeUpGranted(ObjectRef),
     LibraryLife,
     Madness,
+    Blitz,
 }
 impl CastMethod {
     fn is_flashback(self) -> bool {
@@ -1904,10 +1925,24 @@ impl CastFace {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
+pub struct CastColorPaymentSource {
+    pub object: ObjectRef,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ability_origin: Option<u64>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct CastInfo {
     /// Captured permission to spend mana of any type on this particular spell.
     pub spend_any_mana: bool,
+    /// The chosen alternative requires every mana unit to come from a Treasure.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub treasure_mana_only: bool,
+    /// Exact provider of the color-only spending permission for this spell.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color_payment_source: Option<CastColorPaymentSource>,
     /// Exact spell replacement: only a stack-to-graveyard move becomes exile.
     pub exile_on_graveyard: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -2177,7 +2212,7 @@ pub struct SpellView {
     #[serde(skip)]
     #[allow(clippy::box_collection)]
     pub(crate) target_types_lki: Option<Box<Vec<(ObjectRef, TargetTypeLki)>>>,
-    /// Public type-slot choices retained by copied and retargeted abilities.
+    /// Public card-type or color slots retained through copying and retargeting.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub target_type_slots: Option<Box<Vec<u16>>>,
@@ -2218,6 +2253,8 @@ pub struct SpellView {
     pub mana_copy_sources: Option<Box<Vec<(ManaCopySource, u64)>>>,
     #[serde(skip)]
     mana_provenance: Option<Box<mana_lots::SpellManaProvenance>>,
+    #[serde(skip)]
+    activation_mana_payment: activations::ActivationManaPayment,
     pub is_copy: bool,
     /// Defender of the unblocked attacker returned for a hand activation.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2909,7 +2946,8 @@ impl SpellView {
                     };
                     (plan, program)
                 }),
-            StackKind::CasualtyCopy | StackKind::ConspireCopy => Some((
+            StackKind::CasualtyCopy => Some((TargetPlan::NONE, &[Instruction::CopyCasualtySpell])),
+            StackKind::ConspireCopy => Some((
                 TargetPlan::NONE,
                 &[Instruction::CopyCastSpell {
                     prior_spells: false,
@@ -3574,6 +3612,11 @@ enum Pending {
         source: ObjectRef,
         choices: &'static [CounterKind],
     },
+    TargetCounterKindToPut {
+        player: Player,
+        target: ObjectRef,
+        choice: &'static crate::cards::CounterPlacementChoice,
+    },
     TargetExistingCounterKindToPut {
         player: Player,
         target: ObjectRef,
@@ -3647,6 +3690,7 @@ struct State {
     noncreature_casting_prohibited: bool,
     player_casting_prohibited: [bool; 2],
     damage_prevention_prohibited: bool,
+    life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
     temporary_abilities: Option<Box<Vec<TemporaryAbilityView>>>,
     #[allow(clippy::box_collection)]
@@ -4400,9 +4444,12 @@ pub struct TriggerUse {
     /// Separate static grantors give the recipient independent instances.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grantor: Option<ObjectRef>,
-    /// "Do this only once each turn" is tracked per resolving controller.
+    /// The resolving player for a player-specific optional use.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub controller: Option<Player>,
+    /// A resolution choice consumed for the ability regardless of its controller.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub per_ability_optional: bool,
 }
 
 /// The trigger limit consumed by one ability on an exact source incarnation.
@@ -4624,6 +4671,8 @@ pub struct Observation {
     pub sneak_entries: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_this_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub must_attack_next_combat: Vec<ObjectRef>,
     /// Resolving-controller counts, expiring at each controller's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_all_attack_until_next_turn: Option<[usize; 2]>,
@@ -4640,6 +4689,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibit_opponent_nonhand_casts: Option<[bool; 2]>,
     pub damage_prevention_prohibited: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub life_gain_prohibited: bool,
     pub death_exile_replacements: Vec<ExileDeathReplacementView>,
     /// Which players' opponents have their creature deaths exiled until cleanup.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4759,6 +4810,8 @@ pub struct Observation {
     pub embalm_abilities: Option<Vec<EmbalmAbilityView>>,
     pub graveyard_type_uses: Vec<GraveyardTypeUse>,
     pub source_play_uses: Vec<SourcePlayUse>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub collected_exiles: Vec<linked_choices::CollectedExile>,
     pub exiled_copy_grants: Vec<ExiledCopyGrant>,
     pub resolution_free_casts: Option<ResolutionFreeCasts>,
     /// Exact public exile cards that have gained suspend, including cards with no time counters.
@@ -4776,6 +4829,9 @@ pub struct Observation {
     /// Public exact permanents that will skip the indicated player's next untap.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exertions: Option<Vec<ExertionView>>,
+    /// Exact permanents that will skip their current controller's next untap.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub next_controller_untap_locks: Vec<ObjectRef>,
     pub warped_cards: Vec<WarpedCard>,
     pub delayed_warp_exiles: Vec<DelayedWarpExileView>,
     pub plot_payment: Option<PlotPaymentView>,
@@ -5163,6 +5219,7 @@ impl Game {
                     summoning_sick: false,
                     flashback: false,
                     cast_for_warp: false,
+                    cast_for_blitz: false,
                     cast_for_impending: false,
                     damage: 0,
                     damaged_this_turn: false,
@@ -5214,6 +5271,7 @@ impl Game {
                 noncreature_casting_prohibited: false,
                 player_casting_prohibited: [false; 2],
                 damage_prevention_prohibited: false,
+                life_gain_prohibited: false,
                 replacements: None,
                 objects: objects.into(),
                 named_counters: None,
@@ -5488,6 +5546,7 @@ impl Game {
             | Pending::TokenChoice { player, .. }
             | Pending::KeywordChoice { player, .. }
             | Pending::SourceCounterKind { player, .. }
+            | Pending::TargetCounterKindToPut { player, .. }
             | Pending::TargetExistingCounterKindToPut { player, .. }
             | Pending::ResolutionColor { player }
             | Pending::ResolutionBasicLandType { player }
@@ -6412,6 +6471,15 @@ impl Game {
                     }
                 }
             }
+            Pending::TargetCounterKindToPut { target, choice, .. } => {
+                if self.object_ref(target.card) == target && self.on_battlefield(target.card) {
+                    for &counter in choice.options {
+                        if emit(Action::ChooseTargetCounterKindToPut { counter }) {
+                            return true;
+                        }
+                    }
+                }
+            }
             Pending::TargetExistingCounterKindToPut { target, .. } => {
                 if self.object_ref(target.card) == target
                     && self.object_view(target.card).zone == Zone::Battlefield
@@ -6466,8 +6534,9 @@ impl Game {
                         .exiled_type_candidates(player)
                         .any(|object| emit(Action::ChooseEffectObject { object }));
                 }
-                if choice.kind == EffectChoiceKind::RemoveCreatureCounters(1) {
-                    return self.visit_resolution_counter_payments(player, &mut emit);
+                if let Some(bearer_kinds) = choice.kind.resolution_counter_kinds() {
+                    return choice.skip_to.is_some() && emit(Action::DeclineEffectPayment)
+                        || self.visit_resolution_counter_payments(player, bearer_kinds, &mut emit);
                 }
                 if matches!(
                     choice.kind,
@@ -6578,6 +6647,7 @@ impl Game {
                             | EffectChoiceKind::DrawChosenCreatureToxic
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
+                            | EffectChoiceKind::RememberedEntrantCounter(_)
                             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
                             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
@@ -6704,8 +6774,8 @@ impl Game {
                 }
             }
             Pending::AdditionalCost { .. } => {
-                if s.announcing.as_ref().unwrap().paying_origin_discard() {
-                    return self.visit_origin_discard_cost(&mut emit);
+                if let Some(clause) = s.announcing.as_ref().unwrap().ordered_origin_object_cost() {
+                    return self.visit_origin_object_cost(clause, &mut emit);
                 }
                 if self.variable_cost_selection_complete()
                     && emit(Action::FinishAdditionalCostGroup)
@@ -6856,6 +6926,16 @@ impl Game {
                             return true;
                         }
                     }
+                    for source in order.exile_sources {
+                        if emit(Action::ChooseDrawExileReplacement { source }) {
+                            return true;
+                        }
+                    }
+                    for source in order.skip_empty_sources {
+                        if emit(Action::ChooseSkipEmptyDrawReplacement { source }) {
+                            return true;
+                        }
+                    }
                     return false;
                 }
                 if self
@@ -6982,6 +7062,11 @@ impl Game {
                         return true;
                     }
                     if obj.zone == Zone::Exile {
+                        if self.visit_exile_allowance_lands(actor, card, sorcery, &mut emit)
+                            || self.visit_collected_exile_lands(actor, card, sorcery, &mut emit)
+                        {
+                            return true;
+                        }
                         if !nonhand_casting_prohibited
                             && self.visit_foretold_casts(actor, card, sorcery, &mut emit)
                         {
@@ -7073,6 +7158,7 @@ impl Game {
                         Zone::Exile => {
                             plotted = sorcery && self.has_plotted_permission(actor, card);
                             self.can_play_exiled(actor, card)
+                                || self.has_color_filtered_exile_permission(actor, card, None)
                                 || self.has_exile_life_permission(actor, card)
                                 || self.has_exile_free_permission(actor, card)
                                 || self.has_airbend_permission(actor, card)
@@ -7193,7 +7279,9 @@ impl Game {
                     if plotted && self.visit_plotted_casts(actor, card, &mut emit) {
                         return true;
                     }
-                    if self.visit_warp_casts(actor, card, sorcery, &warp_grants, &mut emit) {
+                    if self.visit_warp_casts(actor, card, sorcery, &warp_grants, &mut emit)
+                        || self.visit_blitz_cast(actor, card, sorcery, &mut emit)
+                    {
                         return true;
                     }
                     if !casting_prohibited
@@ -7507,7 +7595,7 @@ impl Game {
                         continue;
                     }
                     let exile = obj.zone == Zone::Exile
-                        && (self.can_play_exiled(actor, card)
+                        && (self.can_cast_exiled_face(actor, card, CastFace::Normal, obj.card)
                             || (obj.card.is_land() && self.can_play_exiled_land(actor, card)));
                     let library = self.can_cast_library_top(actor, card)
                         || (obj.zone == Zone::Library && self.can_play_static_land(actor, card));
@@ -7921,15 +8009,15 @@ impl Game {
                 }
                 if !s.selected_attackers.is_empty()
                     && (self.global_attack_requirements() != [0; 2]
-                        || self.has_player_attack_requirements()
+                        || self.has_player_attack_requirements(actor)
                         || self.has_attack_tax_provider()
                         || self.has_planeswalker_attack_limit_provider())
                     && emit(Action::CancelAttackDeclaration)
                 {
                     return true;
                 }
-                let check_completion =
-                    self.has_combat_company_rule(actor) || self.has_player_attack_requirements();
+                let check_completion = self.has_combat_company_rule(actor)
+                    || self.has_player_attack_requirements(actor);
                 let can_add = |card, defender| {
                     self.can_attack_defender(card, defender)
                         && (!check_completion
@@ -8338,28 +8426,24 @@ impl Game {
                         &announcement.item,
                         announcement.spec.rule,
                         |target| {
-                            if matches!(
-                                announcement.spec.rule,
-                                TargetRule::Grouped {
-                                    constraint: TargetGroupConstraint::DistinctCardTypeSlots,
-                                    ..
-                                }
-                            ) {
-                                let Target::Card(id) = target else {
-                                    return false;
-                                };
+                            if let Some(mask) =
+                                self.target_slot_mask(announcement.spec.rule, target)
+                            {
                                 if announcement.item.targets.iter().any(|bound| {
                                     bound.group == announcement.group && bound.target == target
                                 }) {
                                     return false;
                                 }
-                                let used = announcement
-                                    .item
-                                    .target_type_slots
-                                    .as_ref()
-                                    .map_or(0, |slots| {
-                                        slots.iter().fold(0u16, |mask, kind| mask | *kind)
-                                    });
+                                let used = announcement.item.target_type_slots.as_ref().map_or(
+                                    0,
+                                    |slots| {
+                                        slots
+                                            .iter()
+                                            .zip(&announcement.item.targets)
+                                            .filter(|(_, bound)| bound.group == announcement.group)
+                                            .fold(0u16, |mask, (slot, _)| mask | *slot)
+                                    },
+                                );
                                 if !self.announcement_target_fundable(
                                     announcement,
                                     None,
@@ -8370,14 +8454,30 @@ impl Game {
                                 ) {
                                     return false;
                                 }
-                                let mut available = self.current_kinds(id) & !used;
+                                let color_slots = matches!(
+                                    announcement.spec.rule,
+                                    TargetRule::Grouped {
+                                        constraint: TargetGroupConstraint::DistinctColorSlots,
+                                        ..
+                                    }
+                                );
+                                let mut available = mask & !used;
                                 while available != 0 {
-                                    let kind = 1u16 << available.trailing_zeros();
-                                    available &= !kind;
-                                    if emit(Action::ChooseTargetCardType {
-                                        target,
-                                        type_mask: kind,
-                                    }) {
+                                    let index = available.trailing_zeros();
+                                    let slot = 1u16 << index;
+                                    available &= !slot;
+                                    let action = if color_slots {
+                                        Action::ChooseTargetColor {
+                                            target,
+                                            color: ChoiceColor::ALL[index as usize],
+                                        }
+                                    } else {
+                                        Action::ChooseTargetCardType {
+                                            target,
+                                            type_mask: slot,
+                                        }
+                                    };
+                                    if emit(action) {
                                         return true;
                                     }
                                 }
@@ -8388,7 +8488,7 @@ impl Game {
                                 announcement.group,
                                 &announcement.item.targets,
                                 target,
-                            ) && self.shared_type_target_completion(announcement, target)
+                            ) && self.paired_target_completion(announcement, target)
                                 && !announcement.item.targets.iter().any(|bound| {
                                     bound.group == announcement.group && bound.target == target
                                 })
@@ -8615,9 +8715,9 @@ impl Game {
         if let Action::AnnounceSourceGraveyard {
             source, play_kind, ..
         } = &action
-            && *play_kind != SourcePlayKind::FilteredGraveyardPlay
+            && !play_kind.consumed_on_cast_commit()
         {
-            self.use_source_play(*source, *play_kind);
+            self.use_source_play(actor, *source, *play_kind);
         }
         if let Action::PlayGraveyardPermanent {
             permission,
@@ -8693,6 +8793,12 @@ impl Game {
             }
             Action::ChooseMeldOrder { first } => self.choose_meld_order(first),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
+            Action::ChooseDrawExileReplacement { source } => {
+                self.choose_draw_exile_replacement(source);
+            }
+            Action::ChooseSkipEmptyDrawReplacement { .. } => {
+                self.choose_skip_empty_draw_replacement();
+            }
             Action::ChooseReplacement { source, ability } => {
                 if matches!(self.state.pending, Pending::LifeGainReplacement { .. }) {
                     self.choose_life_gain_replacement(source, ability);
@@ -8749,7 +8855,7 @@ impl Game {
                 counter: kind,
             } => {
                 if matches!(self.state.pending, Pending::EffectChoice { .. }) {
-                    self.pay_resolution_creature_counter(object, kind);
+                    self.pay_resolution_counter(object, kind);
                 } else {
                     self.choose_distributed_counter_cost(object, kind);
                 }
@@ -8819,6 +8925,11 @@ impl Game {
                 grantor,
                 ability,
             }
+            | Action::AnnounceLandGrant {
+                source,
+                grantor,
+                ability,
+            }
             | Action::AnnounceSubtypeGrant {
                 source,
                 grantor,
@@ -8830,17 +8941,19 @@ impl Game {
             {
                 self.choose_resolution_cost_object(object)
             }
-            Action::ChooseAdditionalCost { object }
-                if self
+            Action::ChooseAdditionalCost { object } => {
+                if let Some(clause) = self
                     .state
                     .announcing
                     .as_ref()
                     .unwrap()
-                    .paying_origin_discard() =>
-            {
-                self.pay_origin_discard_clause(object)
+                    .ordered_origin_object_cost()
+                {
+                    self.pay_origin_object_clause(object, clause);
+                } else {
+                    self.choose_additional_cost(object);
+                }
             }
-            Action::ChooseAdditionalCost { object } => self.choose_additional_cost(object),
             Action::FinishAdditionalCostGroup => self.finish_additional_cost_group(),
             Action::FinishCraftMaterials => self.finish_craft_materials(),
             Action::ChooseAdditionalLife => self.choose_additional_life(),
@@ -8979,6 +9092,20 @@ impl Game {
                 flash_surcharge,
                 origin,
             ),
+            Action::AnnounceCastWithTreasureAlternative {
+                object,
+                face,
+                cost,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                object.card,
+                face,
+                PaidCastAlternative::Treasure(cost),
+                flash_surcharge,
+                origin,
+            ),
             Action::AnnounceLinkedPaid {
                 object,
                 source,
@@ -8991,6 +9118,9 @@ impl Game {
                 face,
                 flash_surcharge,
             } => self.start_exile_allowance_cast(actor, object, allowance, face, flash_surcharge),
+            Action::AnnounceExileAllowanceBlitz { object, allowance } => {
+                self.start_exile_allowance_blitz(actor, object, allowance);
+            }
             Action::AnnounceLinkedWaterbend {
                 object,
                 source,
@@ -9040,10 +9170,16 @@ impl Game {
             | Action::PlaySourceGraveyardLand { .. }
             | Action::PlaySelectedOutsideLand
             | Action::PlayTaxedExileLand { .. }
+            | Action::PlayExileAllowanceLand { .. }
+            | Action::PlayCollectedExileLand { .. }
             | Action::PlayGraveyardPermanent {
                 permanent_type: PermanentType::Land,
                 ..
             } => {
+                let explicit_exile_permission = matches!(
+                    action,
+                    Action::PlayExileAllowanceLand { .. } | Action::PlayCollectedExileLand { .. }
+                );
                 let (card, tapped) = match action {
                     Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
                         (card, false)
@@ -9053,7 +9189,7 @@ impl Game {
                         source,
                         play_kind,
                     } => {
-                        self.use_source_play(source, play_kind);
+                        self.use_source_play(actor, source, play_kind);
                         if play_kind == SourcePlayKind::FilteredGraveyardPlay {
                             let play = self.graveyard_source_play(source);
                             self.grant_graveyard_source_play_trigger(
@@ -9066,14 +9202,23 @@ impl Game {
                     }
                     Action::PlaySelectedOutsideLand => (self.commit_outside_source_play(), false),
                     Action::PlayTaxedExileLand { object } => (object.card, true),
+                    Action::PlayExileAllowanceLand { object, allowance } => {
+                        self.use_exile_allowance(allowance, actor);
+                        (object.card, false)
+                    }
+                    Action::PlayCollectedExileLand { object, source } => {
+                        self.use_source_play(actor, source, SourcePlayKind::CollectedExile);
+                        (object.card, false)
+                    }
                     _ => unreachable!("land play action"),
                 };
-                if !tapped {
+                if !tapped && !explicit_exile_permission {
                     self.commit_linked_exile_land(actor, card);
                 }
                 if let Some(free) = self.state.resolution_free_casts.as_mut() {
                     free.remaining.retain(|reference| reference.card != card);
                     self.reveal_hideaway_object(self.object_ref(card));
+                    self.finish_committed_library_top_play();
                 }
                 if self.state.objects[card as usize].zone == Zone::Library {
                     self.remember_library_top(actor, self.object_ref(card));
@@ -9386,7 +9531,10 @@ impl Game {
                 let cast = item.cast.as_mut().unwrap();
                 cast.method = method;
                 cast.flash_surcharge = flash_surcharge;
-                if method == CastMethod::Free && item.source.unwrap().card.x_symbols() > 0 {
+                let definition = item.source.unwrap().card;
+                if matches!(method, CastMethod::Free | CastMethod::Blitz)
+                    && definition.x_symbols() > 0
+                {
                     item.x = Some(0);
                 }
                 self.open_payment_announcement_configured(
@@ -9397,6 +9545,12 @@ impl Game {
                     |announcement| {
                         announcement.limited_cast_permission =
                             Some(Box::new(LimitedCastPermission::LibraryTop(permission)));
+                        if method == CastMethod::Blitz
+                            && let Some(spec) = definition.blitz_spec()
+                            && spec.life > 0
+                        {
+                            announcement.add_origin_life_cost(spec.life);
+                        }
                     },
                 );
             }
@@ -9598,8 +9752,7 @@ impl Game {
                 face,
                 flash_surcharge,
             } => {
-                let graveyard_source = (play_kind == SourcePlayKind::FilteredGraveyardPlay)
-                    .then(|| self.graveyard_source_play(source));
+                let graveyard_source = self.deferred_graveyard_source_play(source, play_kind);
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 self.set_cast_face(&mut item, face);
                 item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
@@ -9707,6 +9860,24 @@ impl Game {
                 method,
             } => {
                 self.start_linked_alternative(actor, object, source, method);
+            }
+            Action::AnnounceBlitz { object } => {
+                if matches!(self.state.pending, Pending::ResolutionCasts { .. }) {
+                    let spec = self.state.objects[object.card as usize]
+                        .card
+                        .blitz_spec()
+                        .expect("approved paid resolution Blitz");
+                    self.start_paid_cast_alternative(
+                        actor,
+                        object.card,
+                        CastFace::Normal,
+                        PaidCastAlternative::Blitz(spec),
+                        false,
+                        PaidCastOrigin::PaidResolution,
+                    );
+                } else {
+                    self.start_blitz_cast(actor, object.card, None);
+                }
             }
             Action::AnnounceWarp { card } => {
                 self.start_warp_cast(actor, card, CastFace::Normal, false, None);
@@ -10269,6 +10440,20 @@ impl Game {
                     .declare_sacrifice_discount_count(value);
                 self.continue_announcement_choices(false);
             }
+            Action::ChooseX { value }
+                if self
+                    .state
+                    .announcing
+                    .as_ref()
+                    .is_some_and(Announcement::needs_casualty_x) =>
+            {
+                self.state
+                    .announcing
+                    .as_mut()
+                    .unwrap()
+                    .choose_casualty_x(value);
+                self.continue_announcement_choices(false);
+            }
             Action::ChooseX { value } => {
                 self.state.announcing.as_mut().unwrap().item.x = Some(value);
                 let a = self.state.announcing.as_mut().unwrap();
@@ -10343,46 +10528,12 @@ impl Game {
             Action::SetStackTarget { index, target } => self.set_stack_target(index, target),
             Action::RestoreStackTarget { index } => self.restore_stack_target(index),
             Action::ChooseTargetCardType { target, type_mask } => {
-                let mut bound = self.bind_target(target);
-                let item = self.state.announcing.as_ref().unwrap().item.clone();
-                self.target_becomes_bound(&item, bound);
-                let announcement = self.state.announcing.as_mut().unwrap();
-                bound.group = announcement.group;
-                announcement
-                    .item
-                    .target_type_slots
-                    .get_or_insert_default()
-                    .push(type_mask);
-                announcement.item.targets.push(bound);
-                if announcement
-                    .item
-                    .targets
-                    .iter()
-                    .filter(|bound| bound.group == announcement.group)
-                    .count()
-                    == announcement.spec.max
-                {
-                    self.finish_target_group();
-                }
+                self.bind_announced_target(target, Some(type_mask));
             }
-            Action::ChooseTarget { target } => {
-                let mut bound = self.bind_target(target);
-                let item = self.state.announcing.as_ref().unwrap().item.clone();
-                self.target_becomes_bound(&item, bound);
-                let announcement = self.state.announcing.as_mut().unwrap();
-                bound.group = announcement.group;
-                announcement.item.targets.push(bound);
-                if announcement
-                    .item
-                    .targets
-                    .iter()
-                    .filter(|bound| bound.group == announcement.group)
-                    .count()
-                    == announcement.spec.max
-                {
-                    self.finish_target_group();
-                }
+            Action::ChooseTargetColor { target, color } => {
+                self.bind_announced_target(target, Some(1 << color.index()));
             }
+            Action::ChooseTarget { target } => self.bind_announced_target(target, None),
             Action::FinishTargets => self.finish_target_group(),
             Action::Attack { card } => self.state.selected_attackers.push(Attacker {
                 card,
@@ -10539,6 +10690,18 @@ impl Game {
                 );
                 self.run_program();
             }
+            Action::ChooseTargetCounterKindToPut { counter } => {
+                let Pending::TargetCounterKindToPut { target, choice, .. } = self.state.pending
+                else {
+                    unreachable!()
+                };
+                let mut counters = Counters::of(counter, 1);
+                for &(kind, amount) in choice.fixed {
+                    counters.add(kind, amount);
+                }
+                self.effect_counters(vec![(target, counters)], replacements::ResumeMode::Program);
+                self.run_program();
+            }
             Action::ChooseTargetExistingCounterKindToPut { counter } => {
                 let Pending::TargetExistingCounterKindToPut { target, .. } = self.state.pending
                 else {
@@ -10554,6 +10717,11 @@ impl Game {
                     );
                 }
                 self.run_program();
+            }
+            Action::ChooseToken { token }
+                if matches!(self.state.pending, Pending::Replacement { .. }) =>
+            {
+                self.choose_optional_token_replacement(true, Some(token));
             }
             Action::ChooseToken { token } => {
                 self.create_tokens(actor, token, 1, false);
@@ -10839,7 +11007,7 @@ impl Game {
             Action::ChooseOptional { accept }
                 if matches!(self.state.pending, Pending::Replacement { .. }) =>
             {
-                self.choose_optional_token_replacement(accept);
+                self.choose_optional_token_replacement(accept, None);
             }
             Action::ChooseOptional { accept: false }
                 if matches!(self.state.pending, Pending::LinkedExile { .. }) =>
@@ -11346,6 +11514,10 @@ impl Game {
             sacrificed_legendary: events
                 .iter()
                 .any(|event| event.sacrificed_by.is_some() && event.before.is_legendary()),
+            sacrificed_characteristics: match events.as_slice() {
+                [event] => Some((event.before.kinds, event.before.colors)),
+                _ => None,
+            },
             sacrificed_klingon: events.iter().any(|event| {
                 event.sacrificed_by.is_some()
                     && event.before.is_creature()
@@ -12237,6 +12409,7 @@ impl Game {
             self.capture_stat_subject_departure(&before);
             self.forget_vehicle_animation(before.reference);
             self.forget_exertions(before.reference);
+            self.forget_next_controller_untap_lock(before.reference);
         }
         self.forget_adventure(before.reference);
         let generation = before
@@ -12504,6 +12677,7 @@ impl Game {
         };
         obj.flashback = false;
         obj.cast_for_warp = false;
+        obj.cast_for_blitz = false;
         obj.cast_for_impending = false;
         obj.generation = generation;
         obj.tapped = tapped;
@@ -12575,7 +12749,8 @@ impl Game {
             self.install_entry_copy(self.object_ref(id), physical_card, recipe);
         }
         if destination == Zone::Battlefield
-            && let Some(value) = entering_choice
+            && let Some(value) =
+                entering_choice.filter(|value| *value != EntryChoiceValue::Declined)
         {
             self.set_entry_value(self.object_ref(id), value);
         }
@@ -13137,6 +13312,8 @@ impl Game {
         self.state.noncreature_casting_prohibited = false;
         self.state.player_casting_prohibited = [false; 2];
         self.state.damage_prevention_prohibited = false;
+        self.state.life_gain_prohibited = false;
+        self.expire_draw_exile_replacements();
         self.expire_source_prevention();
         if let Some(state) = &mut self.state.manifest {
             state.temporary_opposing_look = [false; 2];
@@ -13571,6 +13748,7 @@ impl Game {
                         amount: event.amount.unsigned_abs(),
                     },
                     hit.was_creature,
+                    !event.combat,
                 );
             }
             _ => unreachable!("damage recipient and result disagree"),
@@ -13997,6 +14175,7 @@ impl Game {
                     .then_some(roles.prohibit_opponent_nonhand_casts)
             }),
             damage_prevention_prohibited: self.damage_prevention_prohibited(false),
+            life_gain_prohibited: s.life_gain_prohibited,
             replacement_choice: self.replacement_choice(viewer),
             zone_replacement_choice: self.zone_choice_view(viewer),
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),
@@ -14282,6 +14461,20 @@ impl Game {
                     .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
                     .collect()
             }),
+            must_attack_next_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .must_attack_next_combat
+                    .iter()
+                    .copied()
+                    .filter(|r| {
+                        self.object_ref(r.card) == *r
+                            && matches!(
+                                s.objects[r.card as usize].zone,
+                                Zone::Battlefield | Zone::PhasedOut
+                            )
+                    })
+                    .collect()
+            }),
             require_all_attack_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.require_all_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_all_attack_until_next_turn)
@@ -14476,6 +14669,7 @@ impl Game {
                 Pending::TokenChoice { .. } => "token_choice",
                 Pending::KeywordChoice { .. } => "keyword_choice",
                 Pending::SourceCounterKind { .. } => "source_counter_kind",
+                Pending::TargetCounterKindToPut { .. } => "target_counter_kind_to_put",
                 Pending::TargetExistingCounterKindToPut { .. } => {
                     "target_existing_counter_kind_to_put"
                 }
@@ -14696,6 +14890,10 @@ impl Game {
                 .source_play_uses
                 .as_ref()
                 .map_or_else(Vec::new, |rows| rows.iter().copied().collect()),
+            collected_exiles: s
+                .linked_choices
+                .as_ref()
+                .map_or_else(Vec::new, |state| state.collected_exiles.clone()),
             exiled_copy_grants: s.exiled_copy_grants.as_ref().map_or_else(Vec::new, |rows| {
                 rows.iter()
                     .copied()
@@ -14727,6 +14925,10 @@ impl Game {
                 .exertions
                 .as_ref()
                 .map(|rows| rows.iter().copied().collect()),
+            next_controller_untap_locks: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.next_controller_untap_locks.clone()),
             crewed_vehicles: s.crew.as_ref().map_or_else(Vec::new, |c| c.history.clone()),
             warped_cards: s.warp.as_ref().map_or_else(Vec::new, |w| w.cards.clone()),
             delayed_warp_exiles: s
@@ -14901,7 +15103,12 @@ impl Game {
             announcing_exile_allowance: s.announcing.as_ref().and_then(|announcement| {
                 match announcement.limited_cast_permission.as_deref() {
                     Some(LimitedCastPermission::LinkedExilePaid(permission)) => {
-                        permission.allowance
+                        match permission.usage {
+                            Some(linked_source_casts::LinkedExilePaidUse::Allowance(id)) => {
+                                Some(id)
+                            }
+                            _ => None,
+                        }
                     }
                     _ => None,
                 }
@@ -15388,7 +15595,9 @@ impl Game {
                 .as_ref()
                 .map_or(0, |history| history.owned_bytes())
             + declared_attack_history::owned_bytes(&s.declared_attack_history)
-            + delayed_target_events::owned_bytes(&s.delayed_target_events)
+            + s.delayed_target_events
+                .as_ref()
+                .map_or(0, |rows| delayed_target_events::owned_bytes(rows))
             + s.delayed_artifact_copies.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<SpellView>>()
                     + rows
@@ -15563,6 +15772,10 @@ impl Game {
                         + resolution.facts.as_deref().map_or(0, |facts| {
                             std::mem::size_of_val(facts)
                                 + std::mem::size_of_val(facts.targets.as_slice())
+                                + facts.remembered_counter_distribution.as_ref().map_or(
+                                    0,
+                                    color_sequences::RememberedCounterDistribution::owned_bytes,
+                                )
                                 + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
                                     std::mem::size_of::<Vec<ObjectRef>>()
                                         + std::mem::size_of_val(rows.as_slice())

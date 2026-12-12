@@ -24,6 +24,9 @@ pub(super) trait CharacteristicWorld {
             .contributor_source_facts(source)
             .map(|facts| facts.power)
     }
+    fn departed_source_counter_count(&self, _source: ObjectRef, _kind: CounterKind) -> Option<u64> {
+        None
+    }
     fn power(&self, id: CardId) -> i128 {
         characteristic_query::CharacteristicQuery::in_world(self)
             .stats(id)
@@ -1197,6 +1200,9 @@ pub(super) trait CharacteristicWorld {
                             provider.attached_to == Some(self.reference(id))
                                 && self.attached(self.reference(source), id)
                         }
+                        crate::cards::StaticAbilityFragment::EntryChosenPermanentActivationsProhibited => {
+                            self.entry_value(self.reference(source)) == Some(EntryChoiceValue::Object(self.reference(id)))
+                        }
                         _ => false,
                     };
                         prohibited
@@ -1944,12 +1950,9 @@ pub(super) trait CharacteristicWorld {
         if self.has_ability_removal()
             || self.roles().is_some_and(|roles| {
                 roles.source_linked_effects.iter().any(|row| {
-                    matches!(
-                        row.kind,
-                        SourceLinkedEffectKind::GrantTwoColorlessUntilSourceCast
-                            | SourceLinkedEffectKind::LandUntilControllerNextTurn
-                            | SourceLinkedEffectKind::ReturnedTreasure
-                    ) && source_linked_effects::active(self, row)
+                    (row.kind.land_tap_production().is_some()
+                        || row.kind == SourceLinkedEffectKind::ReturnedTreasure)
+                        && source_linked_effects::active(self, row)
                 })
             })
         {
@@ -2604,6 +2607,9 @@ struct SourceTappedWorld<'a, W: CharacteristicWorld + ?Sized> {
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<'_, W> {
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
         self.parent.departed_source_power(source)
+    }
+    fn departed_source_counter_count(&self, source: ObjectRef, kind: CounterKind) -> Option<u64> {
+        self.parent.departed_source_counter_count(source, kind)
     }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.parent.departed_source_subtypes(source)

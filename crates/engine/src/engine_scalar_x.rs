@@ -395,6 +395,34 @@ impl Game {
             maximum: low as u32,
         }]
     }
+    fn casualty_x_intervals(&self) -> Vec<XInterval> {
+        if !self.casualty_x_fundable(0) {
+            return Vec::new();
+        }
+        // Higher X only restricts the eligible payer set. Finding a tight bracket
+        // first keeps ordinary low-power declarations cheap.
+        let (mut low, mut high) = (0u32, 1u32);
+        while self.casualty_x_fundable(high) {
+            low = high;
+            if high == u32::MAX {
+                break;
+            }
+            high = high.saturating_mul(2);
+        }
+        while low < high {
+            let mid = low + (high - low).div_ceil(2);
+            if self.casualty_x_fundable(mid) {
+                low = mid;
+            } else {
+                high = mid - 1;
+            }
+        }
+        vec![XInterval {
+            minimum: 0,
+            maximum: low,
+        }]
+    }
+
     pub(super) fn visit_x_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
         self.x_choice().is_some_and(|domain| {
             domain.intervals.into_iter().any(|range| {
@@ -460,7 +488,9 @@ impl Game {
             return None;
         }
         let a = self.state.announcing.as_ref()?;
-        let intervals = if a.needs_sacrifice_discount_count() {
+        let intervals = if a.needs_casualty_x() {
+            self.casualty_x_intervals()
+        } else if a.needs_sacrifice_discount_count() {
             self.sacrifice_discount_intervals(a)
         } else if a.blight_x_cost() {
             self.blight_x_intervals(a)
@@ -596,6 +626,16 @@ impl Game {
                             bound.target,
                             Target::Card(id) if self.state.objects[id as usize].damaged_this_turn
                         )
+                }))
+            }
+            AmountValue::TargetNoncombatDamagedThisTurn(group) => {
+                u128::from(item.targets.iter().any(|&bound| {
+                    bound.group == group
+                        && self.same_target_object(bound)
+                        && bound.object.is_some_and(|object| {
+                            self.on_battlefield(object.card)
+                                && self.took_noncombat_damage_this_turn(object)
+                        })
                 }))
             }
             AmountValue::DelayedExiledCardCount => self.count_delayed_exiled_cards(item) as u128,
@@ -863,6 +903,13 @@ impl Game {
                     .as_ref()
                     .expect("damage-received amount requires its frozen packet")
                     .amount
+            }
+            AmountValue::DamagedPlayerStat(value) => {
+                item.source
+                    .zip(item.damage_event)
+                    .map_or(0, |(source, event)| {
+                        self.stat_value(value, source.object, event.player).max(0) as u128
+                    })
             }
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {

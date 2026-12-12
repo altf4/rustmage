@@ -1,5 +1,6 @@
 //! Face-up exile and the paired one-shot returns of CR610.3.
 use super::*;
+use crate::SearchFilter;
 /// Independent paid play permission for one exact face-up exile incarnation.
 /// The deadline is inclusive through priority in that turn, and expires during
 /// cleanup alongside other until-end-of-turn effects (CR514.2).
@@ -36,6 +37,9 @@ pub struct ExilePlayPermission {
     pub waterbend: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub requires_subtype: Option<&'static str>,
+    /// Restrict only this permission by the colors of the selected spell face.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_color_count: Option<crate::cards::ColorCount>,
     /// A distinct play permission: charge this generic fee for spells, or
     /// put a land played via this permission onto the battlefield tapped.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -146,12 +150,55 @@ impl Game {
                 && !p.without_paying_mana_cost
                 && !p.airbend
                 && !p.waterbend
+                && p.spell_color_count.is_none()
                 && p.player == player
                 && p.object == object
                 && p.expiry.active(self.state.turn)
                 && self.exile_permission_guard(p)
         })
     }
+    /// A filtered permission grants only the selected face even when the
+    /// physical card has other faces with different colors.
+    pub(super) fn can_cast_exiled_face(
+        &self,
+        player: Player,
+        card: CardId,
+        face: CastFace,
+        definition: Card,
+    ) -> bool {
+        let ordinary = if face == CastFace::Normal {
+            self.can_play_exiled(player, card)
+        } else {
+            self.can_cast_exiled_card(player, card)
+        };
+        ordinary
+            || (!definition.is_land()
+                && self.has_color_filtered_exile_permission(player, card, Some(definition)))
+    }
+
+    pub(super) fn has_color_filtered_exile_permission(
+        &self,
+        player: Player,
+        card: CardId,
+        definition: Option<Card>,
+    ) -> bool {
+        let object = self.object_ref(card);
+        let permissions = &self.state.exile_permissions;
+        let start = permissions.partition_point(|row| row.object.card < card);
+        permissions[start..]
+            .iter()
+            .take_while(|row| row.object.card == card)
+            .any(|permission| {
+                permission.player == player
+                    && permission.object == object
+                    && permission.expiry.active(self.state.turn)
+                    && permission.spell_color_count.is_some_and(|count| {
+                        definition.is_none_or(|definition| count.matches(definition.colors()))
+                    })
+                    && self.exile_permission_guard(permission)
+            })
+    }
+
     pub(super) fn can_play_exiled_land(&self, player: Player, card: CardId) -> bool {
         self.can_play_exiled_land_independently(player, card)
             || self.linked_exile_play(player, card).is_some()
@@ -418,6 +465,17 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn exile_random_graveyard_card_linked(
+        &mut self,
+        item: &SpellView,
+        filter: SearchFilter,
+    ) {
+        let cards = self.random_graveyard_cards(item.controller, 1, |card| filter.matches(card));
+        if !cards.is_empty() {
+            self.exile_objects_linked(item, &cards);
+        }
+    }
+
     pub(super) fn exile_top_play_from(
         &mut self,
         library_owner: Player,
@@ -464,6 +522,65 @@ impl Game {
             .filter_map(|player| self.top_library_card(player))
             .collect::<Vec<_>>();
         self.exile_batch_play_until_next_end_step(&cards, controller);
+    }
+
+    pub(super) fn exile_each_top_with_collection_counter(&mut self, controller: Player) {
+        let cards = [self.state.active, self.state.active.other()]
+            .into_iter()
+            .filter_map(|player| self.top_library_card(player))
+            .collect::<Vec<_>>();
+        let events = self.move_objects_raw(&cards, Zone::Exile);
+        for event in &events {
+            if event.moved && event.destination == Zone::Exile && event.was_card {
+                self.add_counter(event.after.card, CounterKind::Collection, 1);
+                self.state
+                    .linked_choices
+                    .get_or_insert_default()
+                    .collected_exiles
+                    .push(linked_choices::CollectedExile {
+                        object: event.after,
+                        player: controller,
+                    });
+            }
+        }
+        self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn player_collected_exile(&self, player: Player, object: ObjectRef) -> bool {
+        self.state.linked_choices.as_ref().is_some_and(|state| {
+            state
+                .collected_exiles
+                .iter()
+                .any(|row| row.player == player && row.object == object)
+                && self.is_exact_face_up_exile_card(object)
+                && self.counter_count(object.card, CounterKind::Collection) != 0
+        })
+    }
+
+    pub(super) fn visit_collected_exile_lands(
+        &self,
+        actor: Player,
+        card: CardId,
+        sorcery: bool,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        if !sorcery || !self.state.objects[card as usize].card.is_land() {
+            return false;
+        }
+        let object = self.object_ref(card);
+        if !self.player_collected_exile(actor, object)
+            || self.state.land_played
+                && self
+                    .continuous_land_plays(actor)
+                    .checked_add(self.state.players[actor.index()].extra_land_plays_granted)
+                    .capacity("land allowance exhausted")
+                    <= self.state.continuous_land_plays_used
+        {
+            return false;
+        }
+        self.source_play_sources(actor, SourcePlayKind::CollectedExile)
+            .into_iter()
+            .any(|source| emit(Action::PlayCollectedExileLand { object, source }))
     }
 
     pub(super) fn exile_top_play_until_source_exiles_another(&mut self, item: &SpellView) {
@@ -604,6 +721,7 @@ impl Game {
                 airbend: false,
                 waterbend: false,
                 requires_subtype: None,
+                spell_color_count: None,
                 play_surcharge: None,
             },
         );
@@ -952,6 +1070,22 @@ impl Game {
     }
 
     pub(super) fn exile_until_source_leaves(&mut self, item: &SpellView) -> Vec<ZoneChange> {
+        self.exile_targets_until_source_leaves(item, None)
+    }
+
+    pub(super) fn exile_until_source_leaves_with_return_trigger(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+    ) {
+        self.exile_targets_until_source_leaves(item, Some(ability));
+    }
+
+    fn exile_targets_until_source_leaves(
+        &mut self,
+        item: &SpellView,
+        return_ability: Option<u16>,
+    ) -> Vec<ZoneChange> {
         let Some(source) = item.source else {
             return Vec::new();
         };
@@ -962,11 +1096,41 @@ impl Game {
             .filter(|&b| self.same_target_object(b))
             .filter_map(|b| b.object)
             .collect::<Vec<_>>();
-        self.exile_objects_until_source_leaves_origin(
-            source.object,
-            &objects,
-            item.source_ability_origin,
-        )
+        let Some(events) =
+            self.link_exiled_objects(source.object, &objects, item.source_ability_origin)
+        else {
+            return Vec::new();
+        };
+        if let Some(ability) = return_ability {
+            self.watch_linked_exile_returns(item, ability, &events);
+        }
+        self.finish_zone_events(&events, &[]);
+        events
+    }
+    pub(super) fn exile_until_source_leaves_remember_prior(&mut self, item: &SpellView) {
+        let source = item
+            .source
+            .expect("source-linked exile has a source")
+            .object;
+        let prior = self
+            .state
+            .exile_links
+            .iter()
+            .filter(|link| {
+                link.source == source
+                    && link.ability_origin == item.source_ability_origin
+                    && link.return_zone == Zone::Battlefield
+            })
+            .map(|link| link.exiled)
+            .collect();
+        let exiled_creature = self.exile_until_source_leaves(item).iter().any(|event| {
+            event.moved
+                && event.destination == Zone::Exile
+                && event.before.zone == Zone::Battlefield
+                && event.before.kinds & 1 != 0
+        });
+        self.state.resolving.as_mut().unwrap().milled =
+            if exiled_creature { prior } else { Vec::new() };
     }
     /// A non-target hand choice and an ordinary bound target share the same exact
     /// movement/link transaction. Only an actual arrival in exile creates a link.
@@ -988,8 +1152,21 @@ impl Game {
         objects: &[ObjectRef],
         ability_origin: Option<u64>,
     ) -> Vec<ZoneChange> {
-        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+        let Some(events) = self.link_exiled_objects(source, objects, ability_origin) else {
             return Vec::new();
+        };
+        self.finish_zone_events(&events, &[]);
+        events
+    }
+
+    fn link_exiled_objects(
+        &mut self,
+        source: ObjectRef,
+        objects: &[ObjectRef],
+        ability_origin: Option<u64>,
+    ) -> Option<Vec<ZoneChange>> {
+        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+            return None;
         }
         let ids: Vec<_> = objects
             .iter()
@@ -1009,8 +1186,7 @@ impl Game {
                     }));
             }
         }
-        self.finish_zone_events(&events, &[]);
-        events
+        Some(events)
     }
 
     pub(super) fn linked_exile_to_graveyard_tokens(&mut self, item: &SpellView, token: Card) {
@@ -1278,6 +1454,7 @@ impl Game {
             }
         }
         self.prune_linked_exiles();
+        self.discard_linked_exile_return_watches(events);
         self.bind_first_public_source_moves(events);
         if self.state.exile_links.is_empty()
             || !events
@@ -1300,17 +1477,18 @@ impl Game {
             } else {
                 self.state.exile_links.swap_remove(index);
                 if valid && !self.state.objects[link.exiled.card as usize].is_token() {
-                    returning.push((link.exiled.card, link.return_zone));
+                    returning.push(link);
                 }
             }
         }
         // All effects created by the same departure batch return simultaneously.
         // They use no stack and offer no intervening choice or priority.
         let moves = returning
-            .into_iter()
-            .map(|(id, destination)| self.entry_move(id, destination, false))
+            .iter()
+            .map(|link| self.entry_move(link.exiled.card, link.return_zone, false))
             .collect();
-        self.stage_entries(moves, None);
+        let triggers = self.take_linked_exile_return_triggers(&returning);
+        self.stage_linked_exile_returns(moves, triggers);
     }
 }
 
@@ -1433,6 +1611,7 @@ impl Game {
                 airbend: false,
                 waterbend: false,
                 requires_subtype: None,
+                spell_color_count: None,
                 play_surcharge: None,
             },
         );
@@ -1617,6 +1796,7 @@ impl Game {
                     airbend: false,
                     waterbend: false,
                     requires_subtype: Some(subtype),
+                    spell_color_count: None,
                     play_surcharge: None,
                 },
             );
@@ -1849,6 +2029,7 @@ impl Game {
                 airbend: true,
                 waterbend: false,
                 requires_subtype: None,
+                spell_color_count: None,
                 play_surcharge: None,
             },
         );

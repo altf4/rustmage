@@ -62,6 +62,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 Instruction::DoubleCounters => Some(true),
                 Instruction::GrantKeywords { .. } => Some(true),
                 Instruction::Connive { .. }
+                | Instruction::ConniveScaled { .. }
                 | Instruction::CreateCopyToken { .. }
                 | Instruction::CreateTappedCopyToken { .. }
                 | Instruction::CreateCopyTokensScaled { .. }
@@ -81,7 +82,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::ReturnToBattlefield
                 | Instruction::ReturnToBattlefieldWithRole { .. }
                 | Instruction::ReturnToBattlefieldTapped
-                | Instruction::AttachSource => Some(true),
+                | Instruction::AttachSource
+                | Instruction::EquipPlaneswalker => Some(true),
                 Instruction::Draw(PlayerSet::Targeted, _)
                 | Instruction::DrawScaled(PlayerSet::Targeted, _)
                 | Instruction::GainLife(PlayerSet::Targeted, _) => Some(true),
@@ -140,7 +142,13 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             && let Some(object) = observation.objects.iter().find(|o| o.id == *card)
             && object.card.activations()[*ability as usize]
                 .program
-                .contains(&Instruction::AttachSource)
+                .iter()
+                .any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::AttachSource | Instruction::EquipPlaneswalker
+                    )
+                })
             && object.used_abilities & (1u64 << ability) != 0
         {
             return -10;
@@ -190,6 +198,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseManaLotSpend { amount } => 120 + i128::from(*amount != 0),
             Action::ChooseEntryTimestamp { .. } => 120,
             Action::ChooseDrawReplacement { .. }
+            | Action::ChooseDrawExileReplacement { .. }
+            | Action::ChooseSkipEmptyDrawReplacement { .. }
             | Action::ChooseReplacement { .. }
             | Action::ChooseResolvedDamageReplacement { .. }
             | Action::ChooseResolvedCounterReplacement { .. }
@@ -430,6 +440,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceFlashSurcharge { .. }
             | Action::AnnounceGraveyardFlashSurcharge { .. }
             | Action::AnnounceWarp { .. }
+            | Action::AnnounceBlitz { .. }
             | Action::AnnounceGrantedWarp { .. }
             | Action::AnnounceDisguise { .. }
             | Action::AnnounceLinkedAlternative { .. }
@@ -447,6 +458,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceExileLife { .. }
             | Action::AnnounceExileForZero { .. }
             | Action::AnnounceCastWithManaAlternative { .. }
+            | Action::AnnounceCastWithTreasureAlternative { .. }
             | Action::AnnounceCastWithEvidenceAlternative { .. }
             | Action::AnnounceLibraryLife { .. }
             | Action::AnnounceLibraryTop { .. }
@@ -455,6 +467,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceLinkedFree { .. }
             | Action::AnnounceLinkedPaid { .. }
             | Action::AnnounceExileAllowance { .. }
+            | Action::AnnounceExileAllowanceBlitz { .. }
             | Action::AnnounceLinkedWaterbend { .. }
             | Action::AnnounceLinkedExileCounterCost { .. }
             | Action::AnnounceFlashback { .. }
@@ -478,6 +491,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceGraveyardGrant { .. }
             | Action::AnnounceArtifactFood { .. }
             | Action::AnnounceCreatureGrant { .. }
+            | Action::AnnounceLandGrant { .. }
             | Action::AnnounceSubtypeGrant { .. }
             | Action::AnnounceSelfGrantedAbility { .. }
             | Action::AnnounceRetainedCopyAbility { .. }
@@ -663,6 +677,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::Mulligan => -100,
             Action::PlayLand { .. }
             | Action::PlayTaxedExileLand { .. }
+            | Action::PlayExileAllowanceLand { .. }
+            | Action::PlayCollectedExileLand { .. }
             | Action::PlayGraveyardPermanent {
                 permanent_type: crate::PermanentType::Land,
                 ..
@@ -692,7 +708,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     })
                 })
                 .unwrap_or(0),
-            Action::ChooseTarget { target } | Action::ChooseTargetCardType { target, .. } => {
+            Action::ChooseTarget { target }
+            | Action::ChooseTargetCardType { target, .. }
+            | Action::ChooseTargetColor { target, .. } => {
                 let item = observation.announcing.as_ref().unwrap();
                 if item.kind == StackKind::Spell
                     && let Some(source) = item.source
@@ -859,6 +877,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseToken { .. } => 10,
             Action::ChooseKeyword { .. }
             | Action::ChooseSourceCounterKind { .. }
+            | Action::ChooseTargetCounterKindToPut { .. }
             | Action::ChooseTargetExistingCounterKindToPut { .. }
             | Action::ChooseResolutionColor { .. }
             | Action::ChooseBasicLandType { .. }

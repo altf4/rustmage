@@ -123,6 +123,14 @@ impl Template {
             attachment: None,
         }
     }
+
+    fn is_loyalty(self) -> bool {
+        self.definition
+            .activation(self.ability)
+            .cost
+            .loyalty
+            .is_some()
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -186,6 +194,7 @@ pub(super) fn spends_any_color<W: CharacteristicWorld + ?Sized>(
             matches!(
                 fragment,
                 StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
+                    | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
             )
         })
     };
@@ -209,7 +218,8 @@ pub(super) fn spends_any_color<W: CharacteristicWorld + ?Sized>(
                     world.fragment_available(source.card, |fragment| {
                         group.fragments.iter().any(|candidate| {
                             std::ptr::eq(fragment, candidate)
-                                && matches!(candidate, StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor)
+                                && matches!(candidate, StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
+                                    | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor)
                         })
                     })
                 })
@@ -356,20 +366,28 @@ impl DonorInventory {
         }
     }
 
-    fn grant_has_activation(&self, grant: &GrantedAbilityKey) -> bool {
+    fn grant_has_activation(&self, grant: &GrantedAbilityKey, exclude_loyalty: bool) -> bool {
         match grant.kind {
-            GrantedAbilityKind::ActivatedTemplate(_) => true,
-            GrantedAbilityKind::LinkedExileActivations => self
-                .borrowed
-                .iter()
-                .any(|ability| ability.grantor == Some(grant.source)),
+            GrantedAbilityKind::ActivatedTemplate(index) => {
+                !exclude_loyalty || grant.granting_card.activation(index).cost.loyalty.is_none()
+            }
+            GrantedAbilityKind::LinkedExileActivations => self.borrowed.iter().any(|ability| {
+                ability.grantor == Some(grant.source)
+                    && (!exclude_loyalty || ability.rules().cost.loyalty.is_none())
+            }),
             _ => false,
         }
     }
 
-    fn has_printed_activation(&self, state: &LayerSixObject) -> bool {
+    fn has_printed_activation(&self, state: &LayerSixObject, exclude_loyalty: bool) -> bool {
         state.printed
-            && (!self.printed.is_empty() || self.borrowed.iter().any(|a| a.grantor.is_none()))
+            && (self
+                .printed
+                .iter()
+                .any(|template| !exclude_loyalty || !template.is_loyalty())
+                || self.borrowed.iter().any(|a| {
+                    a.grantor.is_none() && (!exclude_loyalty || a.rules().cost.loyalty.is_none())
+                }))
     }
 
     fn visit<W: CharacteristicWorld + ?Sized>(
@@ -501,9 +519,7 @@ impl DonorInventories {
         let donors: BTreeSet<_> = effects
             .iter()
             .filter_map(|effect| match &effect.action {
-                LayerSixAction::InheritCreatureActivations { donors, .. } => {
-                    Some(donors.iter().copied())
-                }
+                LayerSixAction::InheritActivations { donors, .. } => Some(donors.iter().copied()),
                 _ => None,
             })
             .flatten()
@@ -526,10 +542,12 @@ impl DonorInventories {
         effect: &LayerSixEffect,
         donor: CardId,
         objects: &[LayerSixObject],
+        exclude_loyalty: bool,
     ) -> bool {
         let inventory = &self.0[&donor];
         let state = &objects[donor as usize];
         let recipient = effect.recipients.contains(&donor);
+        let eligible = |template: Template| !exclude_loyalty || !template.is_loyalty();
         let grants_abilities = |rows: &[ability_order::LayerSixGrant]| {
             rows.iter().any(|row| {
                 row.recipient == donor
@@ -537,23 +555,30 @@ impl DonorInventories {
                         || row
                             .abilities
                             .iter()
-                            .any(|grant| inventory.grant_has_activation(grant)))
+                            .any(|grant| inventory.grant_has_activation(grant, exclude_loyalty)))
             })
         };
         match &effect.action {
-            LayerSixAction::InheritCreatureActivations { donors, .. } => {
+            LayerSixAction::InheritActivations {
+                donors,
+                exclude_loyalty: provider_excludes_loyalty,
+                ..
+            } => {
                 recipient
-                    && donors
-                        .iter()
-                        .any(|&id| self.0[&id].visit(world, &objects[id as usize], |_| true))
+                    && donors.iter().any(|&id| {
+                        self.0[&id].visit(world, &objects[id as usize], |template| {
+                            !(exclude_loyalty || *provider_excludes_loyalty)
+                                || !template.is_loyalty()
+                        })
+                    })
             }
-            LayerSixAction::Remove => recipient && inventory.visit(world, state, |_| true),
+            LayerSixAction::Remove => recipient && inventory.visit(world, state, eligible),
             LayerSixAction::RemoveAndGrant(rows) => {
-                recipient && inventory.visit(world, state, |_| true) || grants_abilities(rows)
+                recipient && inventory.visit(world, state, eligible) || grants_abilities(rows)
             }
             LayerSixAction::RemovePrintedAndGrant(rows) => {
                 recipient
-                    && (inventory.has_printed_activation(state)
+                    && (inventory.has_printed_activation(state, exclude_loyalty)
                         || state.mana.iter().any(|mana| mana.subtype_derived))
                     || grants_abilities(rows)
             }
@@ -565,7 +590,7 @@ impl DonorInventories {
                     && inventory
                         .self_granted
                         .iter()
-                        .any(|(timestamp, _)| timestamp == time)
+                        .any(|(timestamp, template)| timestamp == time && eligible(*template))
             }
             LayerSixAction::SelfGrantedMana { .. } => recipient,
             LayerSixAction::SelfGrantedKeywords { .. } => false,
@@ -575,7 +600,7 @@ impl DonorInventories {
                 recipient
                     && abilities
                         .iter()
-                        .any(|grant| inventory.grant_has_activation(grant))
+                        .any(|grant| inventory.grant_has_activation(grant, exclude_loyalty))
             }
         }
     }
@@ -585,7 +610,7 @@ impl DonorInventories {
         world: &W,
         recipient: CardId,
         donors: &[CardId],
-        (line, spend_any_color): (u16, bool),
+        (line, spend_any_color, exclude_loyalty): (u16, bool, bool),
         objects: &mut [LayerSixObject],
         slots: &mut Vec<borrowed_activations::SlotRow>,
     ) {
@@ -595,6 +620,9 @@ impl DonorInventories {
         for &id in donors {
             let donor = world.reference(id);
             self.0[&id].visit(world, &objects[id as usize], |template| {
+                if exclude_loyalty && template.is_loyalty() {
+                    return false;
+                }
                 let mut ability = BorrowedDescriptor {
                     source,
                     grantor: None,

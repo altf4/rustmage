@@ -671,14 +671,9 @@ impl FundingState<'_> {
                 self.game
                     .step_guard_in_world(self, guard, player, source, movement.before.tapped)
             }
-            StepGuard::SourceTapped => {
-                if self.reference(source.card) == source
-                    && self.object(source.card).zone == Zone::Battlefield
-                {
-                    self.object(source.card).tapped
-                } else {
-                    movement.before.tapped
-                }
+            StepGuard::SourceTapped | StepGuard::SourceUntapped => {
+                self.game
+                    .step_guard_in_world(self, guard, player, source, movement.before.tapped)
             }
             StepGuard::SourceEnteredThisTurn(entered) => {
                 CharacteristicWorld::entered_this_turn(self, source) == entered
@@ -820,7 +815,7 @@ impl FundingState<'_> {
         let Some(card) = m.intrinsic_entry_card() else {
             return m.abilityless_entry_counters();
         };
-        let mut counters = card.enters_counters();
+        let mut counters = Game::copiable_entry_counters(&m.before);
         if m.battle_protector.is_none() {
             counters.remove(CounterKind::Defense, card.printed_defense());
         }
@@ -1401,6 +1396,13 @@ impl FundingState<'_> {
                         .map(EntryChoiceValue::Object),
                     );
                 }
+                crate::cards::EntryChoiceKind::OptionalNonlandPermanent => {
+                    choices.push(EntryChoiceValue::Declined);
+                    choices.extend(
+                        entry_choices::nonland_permanents(self, m.before.reference)
+                            .map(EntryChoiceValue::Object),
+                    );
+                }
                 crate::cards::EntryChoiceKind::LandCardName => {
                     choices.extend(crate::CardName::lands().map(EntryChoiceValue::CardName));
                 }
@@ -1935,6 +1937,7 @@ impl FundingState<'_> {
             o.cast_for_warp = m.destination == Zone::Battlefield
                 && m.warp_controller.is_some()
                 && m.cast_origin.is_some();
+            o.cast_for_blitz = m.destination == Zone::Battlefield && m.blitz_paid;
             o.cast_for_impending = m.destination == Zone::Battlefield && m.cast_for_impending;
             o.gained_keywords = Keywords::NONE;
             o.growth = Stats::default();
@@ -2035,7 +2038,9 @@ impl FundingState<'_> {
         for m in &moves {
             if !m.skipped
                 && m.destination == Zone::Battlefield
-                && let Some(value) = m.choice
+                && let Some(value) = m
+                    .choice
+                    .filter(|value| *value != EntryChoiceValue::Declined)
             {
                 let source = next.reference(m.before.id);
                 let origin = next.ability_origin(source.card);
@@ -2716,12 +2721,9 @@ impl Game {
                     .expect("pending entry-copy choice");
                 if let Some(object) = object {
                     let movement = &mut batch.moves[index];
-                    let choice = entry_copies::chosen_blueprint(
-                        &world,
-                        movement.before.card,
-                        *object,
-                        || entry_copies::blueprint_in_world(&world, object.card),
-                    );
+                    let choice = entry_copies::chosen_blueprint(&world, movement, *object, || {
+                        entry_copies::blueprint_in_world(&world, object.card)
+                    });
                     entry_copies::apply_choice(movement, *object, choice);
                 } else {
                     batch.moves[index]
@@ -3650,10 +3652,9 @@ impl FundingState<'_> {
             .filter(|&id| entry_copies::candidate(self, movement, &moves, id))
             .map(|id| {
                 let object = self.reference(id);
-                let choice =
-                    entry_copies::chosen_blueprint(self, movement.before.card, object, || {
-                        entry_copies::blueprint_in_world(self, id)
-                    });
+                let choice = entry_copies::chosen_blueprint(self, movement, object, || {
+                    entry_copies::blueprint_in_world(self, id)
+                });
                 (object, choice)
             })
             .collect::<Vec<_>>();

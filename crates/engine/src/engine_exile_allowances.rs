@@ -1,9 +1,9 @@
-//! One successful cast from an exact cohort exiled by a single resolution.
+//! One committed play from an exact cohort exiled by a single resolution.
 use super::*;
 use crate::cards::CastFilter;
-use linked_source_casts::LinkedExilePaidCast;
+use linked_source_casts::{LinkedExilePaidCast, LinkedExilePaidUse};
 
-/// A source-independent right to commit one eligible spell from this exile batch.
+/// A source-independent right to commit one eligible spell or land from this exile batch.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PaidExileAllowance {
     pub id: u64,
@@ -13,10 +13,13 @@ pub struct PaidExileAllowance {
     /// The original public exile incarnations, including any that have since left exile.
     pub objects: Vec<ObjectRef>,
     pub expiry: ExilePlayExpiry,
+    /// Authorize all legal spell faces and land plays through this allowance.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub allow_all_card_types: bool,
 }
 
 impl Game {
-    pub(super) fn grant_remembered_exile_spell_allowance(&mut self, item: &SpellView) {
+    pub(super) fn grant_remembered_exile_allowance(&mut self, item: &SpellView, play: bool) {
         let Some(source) = item.source else {
             return;
         };
@@ -36,7 +39,12 @@ impl Game {
                 source: source.object,
                 player: item.controller,
                 objects,
-                expiry: ExilePlayExpiry::EndOfNextTurn,
+                expiry: if play {
+                    ExilePlayExpiry::StartOfNextEndStep(item.controller)
+                } else {
+                    ExilePlayExpiry::EndOfNextTurn
+                },
+                allow_all_card_types: play,
             });
     }
 
@@ -63,11 +71,6 @@ impl Game {
             return None;
         }
         let spell = face.definition(self.state.objects[object.card as usize].card)?;
-        if !CastFilter::InstantSorcery.matches(spell)
-            || matches!(spell.effect(), Effect::Unsupported)
-        {
-            return None;
-        }
         let grant = self
             .state
             .linked_choices
@@ -80,12 +83,18 @@ impl Game {
                     && grant.expiry.active(self.state.turn)
                     && grant.objects.contains(&object)
             })?;
+        if spell.is_land()
+            || !grant.allow_all_card_types && !CastFilter::InstantSorcery.matches(spell)
+            || matches!(spell.effect(), Effect::Unsupported)
+        {
+            return None;
+        }
         Some(LinkedExilePaidCast {
             source: grant.source,
             entry_counter: None,
             grants_flash: false,
             spend_any_mana: false,
-            allowance: Some(grant.id),
+            usage: Some(LinkedExilePaidUse::Allowance(grant.id)),
         })
     }
 
@@ -114,6 +123,12 @@ impl Game {
                 else {
                     continue;
                 };
+                if face == CastFace::Normal
+                    && self.exile_blitz_available(player, card, sorcery, receipt)
+                    && emit(Action::AnnounceExileAllowanceBlitz { object, allowance })
+                {
+                    return true;
+                }
                 if self.visit_exile_zero_face(
                     player,
                     object,
@@ -155,6 +170,46 @@ impl Game {
         false
     }
 
+    pub(super) fn visit_exile_allowance_lands(
+        &self,
+        player: Player,
+        card: CardId,
+        sorcery: bool,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let Some(data) = &self.state.linked_choices else {
+            return false;
+        };
+        if !sorcery
+            || !self.state.objects[card as usize].card.is_land()
+            || self.state.land_played
+                && self
+                    .continuous_land_plays(player)
+                    .checked_add(self.state.players[player.index()].extra_land_plays_granted)
+                    .capacity("land allowance exhausted")
+                    <= self.state.continuous_land_plays_used
+        {
+            return false;
+        }
+        let object = self.object_ref(card);
+        self.is_exact_face_up_exile_card(object)
+            && data
+                .paid_exile_allowances
+                .iter()
+                .filter(|grant| {
+                    grant.allow_all_card_types
+                        && grant.player == player
+                        && grant.expiry.active(self.state.turn)
+                        && grant.objects.contains(&object)
+                })
+                .any(|grant| {
+                    emit(Action::PlayExileAllowanceLand {
+                        object,
+                        allowance: grant.id,
+                    })
+                })
+    }
+
     pub(super) fn start_exile_allowance_cast(
         &mut self,
         player: Player,
@@ -167,6 +222,18 @@ impl Game {
             .exile_allowance_permission(player, object, face, allowance)
             .expect("approved exact exile allowance");
         self.start_selected_paid_exile_cast(player, object, face, flash_surcharge, receipt);
+    }
+
+    pub(super) fn start_exile_allowance_blitz(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        allowance: u64,
+    ) {
+        let receipt = self
+            .exile_allowance_permission(player, object, CastFace::Normal, allowance)
+            .expect("approved exact exile Blitz allowance");
+        self.start_blitz_cast(player, object.card, Some(receipt));
     }
 
     pub(super) fn use_exile_allowance(&mut self, allowance: u64, player: Player) {
@@ -197,6 +264,14 @@ impl Game {
         if let Some(data) = &mut self.state.linked_choices {
             data.paid_exile_allowances
                 .retain(|grant| !grant.expiry.ends_in_cleanup(self.state.turn));
+        }
+    }
+
+    pub(super) fn expire_exile_allowances_at_end_step(&mut self) {
+        if let Some(data) = &mut self.state.linked_choices {
+            let boundary = ExilePlayExpiry::StartOfNextEndStep(self.state.active);
+            data.paid_exile_allowances
+                .retain(|grant| grant.expiry != boundary);
         }
     }
 }

@@ -1,4 +1,4 @@
-//! Private looked-library free casts, with exact random remainder completion.
+//! Private looked-library cast and play offers with exact remainder handling.
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -49,6 +49,7 @@ impl Game {
             u128::from(amount),
             maximum_mana_value,
             greatest_power,
+            false,
         );
     }
 
@@ -60,7 +61,22 @@ impl Game {
         if amount == 0 || self.state.players[player.index()].library.is_empty() {
             return false;
         }
-        self.offer_library_cast_look(player, amount, u64::try_from(amount).ok(), 0);
+        self.offer_library_cast_look(player, amount, u64::try_from(amount).ok(), 0, false);
+        true
+    }
+
+    pub(super) fn look_library_top_play_free_else_hand(
+        &mut self,
+        player: Player,
+        maximum: u128,
+    ) -> bool {
+        if self.top_library_card(player).is_none() {
+            return false;
+        }
+        let exclusive_maximum = u64::try_from(maximum)
+            .ok()
+            .and_then(|amount| amount.checked_add(1));
+        self.offer_library_cast_look(player, 1, exclusive_maximum, 0, true);
         true
     }
 
@@ -70,6 +86,7 @@ impl Game {
         amount: u128,
         maximum_mana_value: Option<u64>,
         greatest_power: i128,
+        play_or_hand: bool,
     ) {
         let objects = exile::top_library_cards(self, player, amount)
             .into_iter()
@@ -87,7 +104,7 @@ impl Game {
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
-            uncast_to_hand: false,
+            uncast_to_hand: play_or_hand,
             siege_transformed: false,
             spell_kinds: 0,
             paid: None,
@@ -98,12 +115,51 @@ impl Game {
             maximum_mana_value,
             origin: Zone::Library,
             exile_on_graveyard: false,
-            allow_lands: false,
+            allow_lands: play_or_hand,
             player,
             remaining: objects,
         }));
         self.state.pending = Pending::ResolutionCasts { player };
     }
+    pub(super) fn finish_committed_library_top_play(&mut self) -> bool {
+        if self
+            .state
+            .resolution_free_casts
+            .as_ref()
+            .is_some_and(|offer| {
+                offer.origin == Zone::Library && offer.uncast_to_hand && offer.remaining.is_empty()
+            })
+        {
+            self.finish_resolution_free_casts();
+            true
+        } else {
+            false
+        }
+    }
+
+    pub(super) fn finish_private_library_cast_to_hand(
+        &mut self,
+        player: Player,
+        remaining: &[ObjectRef],
+    ) {
+        if let Some(choices) = &mut self.state.linked_choices {
+            choices.library_cast = None;
+        }
+        let ids: Vec<_> = remaining
+            .iter()
+            .filter(|&&object| {
+                self.object_ref(object.card) == object
+                    && self.state.objects[object.card as usize].zone == Zone::Library
+                    && self.state.objects[object.card as usize].owner == player
+            })
+            .map(|object| object.card)
+            .collect();
+        if !ids.is_empty() {
+            let events = self.move_objects_raw(&ids, Zone::Hand);
+            self.finish_zone_events(&events, &[]);
+        }
+    }
+
     pub(super) fn finish_library_cast_look(&mut self) {
         let Some(looked) = self
             .state
