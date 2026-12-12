@@ -3433,8 +3433,6 @@ pub enum Instruction {
         minimum_colored_symbols: u16,
         amount: u32,
     },
-    /// Privately learn the current top card while leaving it in place.
-    LookAtLibraryTop,
     RevealTopToHandLoseManaValue,
     RevealTopToHandLoseManaValueFor(PlayerSet),
     /// Both legal targets reveal their top cards, lose life from the other

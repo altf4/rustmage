@@ -6,7 +6,7 @@ const LOOK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::LookAtLibraryTop,
+            Instruction::LookAtLibraryTops(PlayerSet::Controller),
             Instruction::MayIfLibraryNotEmpty { skip: 1 },
             Instruction::RevealTopToHandLoseManaValue,
         ],
