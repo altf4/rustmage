@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "310c1d39e520106e53fcbf440684e6c340ba7cffe62c7d2c348be4233ba79e5a",
+  "catalogue_version": "82d3e4a50ee438c336123c477c7a861d7fb7272037436d59b81f495cecb02364",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7017,
+  "implemented_total": 7036,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -56162,8 +56162,8 @@
     {
       "name": "Careful Cultivation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/careful_cultivation.rs",
       "set": "neo"
     },
@@ -56210,8 +56210,8 @@
     {
       "name": "Favor of Jukai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/favor_of_jukai.rs",
       "set": "neo"
     },
@@ -56226,8 +56226,8 @@
     {
       "name": "Geothermal Kami",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/geothermal_kami.rs",
       "set": "neo"
     },
@@ -56242,8 +56242,8 @@
     {
       "name": "Grafted Growth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/grafted_growth.rs",
       "set": "neo"
     },
@@ -56322,16 +56322,16 @@
     {
       "name": "Kappa Tech-Wrecker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kappa_tech_wrecker.rs",
       "set": "neo"
     },
     {
       "name": "Kodama of the West Tree",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kodama_of_the_west_tree.rs",
       "set": "neo"
     },
@@ -56370,24 +56370,24 @@
     {
       "name": "Roaring Earth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/roaring_earth.rs",
       "set": "neo"
     },
     {
       "name": "Season of Renewal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/season_of_renewal.rs",
       "set": "neo"
     },
     {
       "name": "Shigeki, Jukai Visionary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/shigeki_jukai_visionary.rs",
       "set": "neo"
     },
@@ -56410,8 +56410,8 @@
     {
       "name": "Storyweave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/storyweave.rs",
       "set": "neo"
     },
@@ -56458,8 +56458,8 @@
     {
       "name": "Asari Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/asari_captain.rs",
       "set": "neo"
     },
@@ -56522,8 +56522,8 @@
     {
       "name": "Invigorating Hot Spring",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/invigorating_hot_spring.rs",
       "set": "neo"
     },
@@ -56578,32 +56578,32 @@
     {
       "name": "Oni-Cult Anvil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/oni_cult_anvil.rs",
       "set": "neo"
     },
     {
       "name": "Prodigy's Prototype",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/prodigy_s_prototype.rs",
       "set": "neo"
     },
     {
       "name": "Raiyuu, Storm's Edge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/raiyuu_storm_s_edge.rs",
       "set": "neo"
     },
     {
       "name": "Risona, Asari Commander",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/risona_asari_commander.rs",
       "set": "neo"
     },
@@ -56618,16 +56618,16 @@
     {
       "name": "Satsuki, the Living Lore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/satsuki_the_living_lore.rs",
       "set": "neo"
     },
     {
       "name": "Silver-Fur Master",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/silver_fur_master.rs",
       "set": "neo"
     },
@@ -56642,8 +56642,8 @@
     {
       "name": "Tamiyo, Compleated Sage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/tamiyo_compleated_sage.rs",
       "set": "neo"
     },
