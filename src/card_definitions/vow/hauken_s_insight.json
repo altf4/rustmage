@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "ff54086e563b2670e9f18c1b65136cb06cb59d1cee4cd8fd7d866185c5f35fba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JacobHaukenInspector.java",
   "java_sha256": "b603a42746781eccbbfadac0df58052be9ffb14183ad5913e319229fdb265c22",
@@ -176,7 +176,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::transformation::jacob_hauken_and_haukens_insight_share_hidden_cards_and_one_play",
   "scryfall_reference": {
     "scryfall_id": "6b4529c3-8edb-4909-b910-806450a39d2e",
     "set": "vow",

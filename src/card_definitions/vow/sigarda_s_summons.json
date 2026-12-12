@@ -4,7 +4,7 @@
   "oracle_id": "7fd06710-0721-4e3e-90ed-d0ccecb1919a",
   "facts_sha256": "3acbe67d35fdfec1818a4e63e96d898595d40ed157549f25e9585aeaf18462cb",
   "physical_metadata_sha256": "9abedeb2c355ca17d93b4bd92b5471a6a79b67db45863067f1dd7e9b6a778f47",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigardasSummons.java",
   "java_sha256": "40097e17f7657cddf5dc85b76a76c824915229781ae167df9cede7c0bf7fa104",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::table_effects::sigardas_summons_updates_base_flying_and_angel_subtype",
   "scryfall_reference": {
     "scryfall_id": "a27f647a-d48e-4f53-ae5b-64c76f4fc745",
     "set": "vow",

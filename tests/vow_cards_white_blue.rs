@@ -56,3 +56,9 @@ fn choose_trigger_target(g: &mut Game, target: Target) {
 
 #[path = "vow_cards_white_blue/spirits.rs"]
 mod spirits;
+
+#[path = "vow_cards_white_blue/table_effects.rs"]
+mod table_effects;
+
+#[path = "vow_cards_white_blue/transformation.rs"]
+mod transformation;

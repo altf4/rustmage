@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7f33d2e435007e81b03942efcd09142622b69a4c304bdeed59b6093ed9e02a6a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RadiantGrace.java",
   "java_sha256": "d5b78d8bf625cee03b5f38f4360ff112bfe714bff038d8598ce080da7a8f3e7d",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::transformation::radiant_grace_returns_as_a_curse_and_taps_its_players_creatures",
   "scryfall_reference": {
     "scryfall_id": "4a708243-42a1-4fa7-8b0b-9d5163da84bb",
     "set": "vow",

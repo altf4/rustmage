@@ -4,7 +4,7 @@
   "oracle_id": "9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee",
   "facts_sha256": "823b67e2bff6d58a17f3d8877f46e51385bc6af4759fd65850df394cdd309761",
   "physical_metadata_sha256": "c26bd71833b17d04177cbd8a6c8b6cc4e5ae96be64e12443767713f297eb0165",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThaliaGuardianOfThraben.java",
   "java_sha256": "bad2c7e8956f7a1be67b8890b5953b8a87578a27942d0ee7f98ebc5e315cf668",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::table_effects::thalia_taxes_both_players_noncreature_spells",
   "scryfall_reference": {
     "scryfall_id": "c9f8b8fb-1cd8-450e-a1fe-892e7a323479",
     "set": "vow",

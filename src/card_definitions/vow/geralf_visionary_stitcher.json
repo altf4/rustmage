@@ -4,7 +4,7 @@
   "oracle_id": "0a0743b0-07c2-4e11-8b30-6b1b8156bdd0",
   "facts_sha256": "a97488f91864d506002bdb52a37056383e7e66b11b213220529e1a849f4b8538",
   "physical_metadata_sha256": "837876cf8928d12f5d8c440ec7695df798c711fd61748173d2b93f4b482e6239",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GeralfVisionaryStitcher.java",
   "java_sha256": "f3a4740a8cca1f79adf026bde056e00d2c23592381cb28c1d32b255f0a0d4224",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::table_effects::geralf_grants_other_zombies_flying_and_uses_sacrificed_toughness",
   "scryfall_reference": {
     "scryfall_id": "69890076-9cc4-434f-8618-63b00fdf4515",
     "set": "vow",
