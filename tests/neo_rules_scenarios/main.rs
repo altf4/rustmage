@@ -35,6 +35,7 @@ mod group_target_x;
 mod hand_graveyard_casts;
 mod library_and_vehicle;
 mod limited_plays;
+mod live_kind_or_legendary;
 mod linked_equipment;
 mod loyalty_graveyard_copy;
 mod loyalty_timing;

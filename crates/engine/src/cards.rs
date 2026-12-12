@@ -569,6 +569,8 @@ pub enum ActivationManaCondition {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LiveTargetPredicate {
+    /// The permanent is legendary or has at least one of these card types.
+    KindsOrLegendary(u16),
     /// At least one color in the given mask is present.
     Colors(u8),
     /// At least one counter of any kind remains on the permanent.

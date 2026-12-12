@@ -7225,6 +7225,10 @@ impl Game {
                             return false;
                         }
                         match predicate {
+                            crate::cards::LiveTargetPredicate::KindsOrLegendary(kinds) => {
+                                self.current_kinds(id) & kinds != 0
+                                    || ability_world::CharacteristicWorld::legendary(self, id)
+                            }
                             crate::cards::LiveTargetPredicate::Colors(colors) => {
                                 ability_world::CharacteristicWorld::colors(self, id) & colors != 0
                             }
