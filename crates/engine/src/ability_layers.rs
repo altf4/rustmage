@@ -785,6 +785,11 @@ pub enum StaticAbilityFragment {
         value: StatValue,
         factor: Stats,
     },
+    /// Apply to an attached creature, using the attachment and its own controller.
+    AttachmentStatsBySourceStat {
+        value: StatValue,
+        factor: Stats,
+    },
     AttachmentTurnStats(Stats),
     AttachmentKeywords(Keywords),
     /// Evaluate the earlier-layer condition for the attachment and its controller.

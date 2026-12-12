@@ -670,10 +670,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .count() as i128;
             scale(value, count)
         };
-        let scale_for_recipient = |value, factor| {
+        let scale_for = |provider, value, factor| {
             scale(
                 factor,
-                self.stat_value(value, self.reference(id), self.object(id).controller),
+                self.stat_value(
+                    value,
+                    self.reference(provider),
+                    self.object(provider).controller,
+                ),
             )
         };
         for &source in self.attachment_sources() {
@@ -705,11 +709,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                     stats += scale_by_attachments(value);
                                 }
+                                StaticAbilityFragment::AttachmentStatsBySourceStat {
+                                    value,
+                                    factor,
+                                } if self.kinds(id) & 1 != 0 => {
+                                    stats += scale_for(source, value, factor);
+                                }
                                 StaticAbilityFragment::AttachmentStatsByRecipientStat {
                                     value,
                                     factor,
                                 } => {
-                                    stats += scale_for_recipient(value, factor);
+                                    stats += scale_for(id, value, factor);
                                 }
                                 StaticAbilityFragment::AttachmentTurnStats(value)
                                     if object.controller == self.state.active =>
@@ -748,11 +758,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                 stats += scale_by_attachments(value);
                             }
+                            StaticAbilityFragment::AttachmentStatsBySourceStat {
+                                value,
+                                factor,
+                            } if self.kinds(id) & 1 != 0 => {
+                                stats += scale_for(source, value, factor);
+                            }
                             StaticAbilityFragment::AttachmentStatsByRecipientStat {
                                 value,
                                 factor,
                             } => {
-                                stats += scale_for_recipient(value, factor);
+                                stats += scale_for(id, value, factor);
                             }
                             StaticAbilityFragment::AttachmentConditionalBonus {
                                 condition,

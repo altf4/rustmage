@@ -6797,6 +6797,13 @@ impl Game {
                 Instruction::Reflexive { ability } => {
                     self.queue_reflexive_objects(&item, ability, item.reflexive_action_objects());
                 }
+                Instruction::ReflexiveForEntering { ability } => {
+                    let queued_at = self.state.pending_triggers.len();
+                    self.queue_reflexive(&item, ability, None);
+                    if let Some(trigger) = self.state.pending_triggers.get_mut(queued_at) {
+                        trigger.entering_object = item.entering_object;
+                    }
+                }
                 Instruction::ReflexiveWithTargetLimit { ability, limit } => {
                     let limit = u32::try_from(self.item_amount(limit, &item))
                         .capacity("reflexive target limit exhausted");
@@ -8501,6 +8508,15 @@ impl Game {
                 }
                 Instruction::PhaseOutTargetWhileSourceControlled => {
                     self.phase_out_target_while_source_controlled(&item);
+                }
+                Instruction::ReturnOwnedGraveyardPermanentsOfKinds(kinds) => {
+                    self.return_owned_graveyard_permanents(
+                        &item,
+                        kinds & crate::cards::PERMANENT_KINDS,
+                        0,
+                        false,
+                        None,
+                    );
                 }
                 Instruction::ReturnOwnedGraveyardNonlandPermanents
                 | Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(_) => {

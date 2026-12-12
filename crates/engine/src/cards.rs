@@ -4962,6 +4962,10 @@ pub enum Instruction {
     Reflexive {
         ability: u16,
     },
+    /// The new ability explicitly refers to the permanent that initiated the parent trigger.
+    ReflexiveForEntering {
+        ability: u16,
+    },
     /// Freeze a resolving amount for the new reflexive trigger's target qualification.
     ReflexiveWithTargetLimit {
         ability: u16,
@@ -5250,6 +5254,8 @@ pub enum Instruction {
     /// Phase out one target. It cannot phase in while the resolving controller
     /// continues to control the exact source.
     PhaseOutTargetWhileSourceControlled,
+    /// Return the controller's graveyard permanent cards sharing any of the specified kinds.
+    ReturnOwnedGraveyardPermanentsOfKinds(u16),
     /// Simultaneously return the controller's nonland permanent cards.
     ReturnOwnedGraveyardNonlandPermanents,
     /// Simultaneously return the controller's nonland permanent cards up to this mana value.
@@ -8057,6 +8063,8 @@ pub enum StatValue {
     SourceAuraOrEquipmentCount,
     /// Number of Equipment attached to the creature this Equipment equips.
     EquippedCreatureEquipmentCount,
+    /// Count each controlled creature or permanent with the Vehicle subtype once.
+    ControlledCreaturesOrVehicles,
     LegendaryCreaturesYouControl,
     MulticoloredPermanentsYouControl,
     /// Live battlefield permanents owned by this player and controlled by the opponent.

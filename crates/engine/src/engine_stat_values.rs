@@ -379,6 +379,13 @@ impl Game {
             StatValue::SourceCounters(kind) => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| i128::from(counter_count(source.card, kind))),
+            StatValue::ControlledCreaturesOrVehicles => objects()
+                .filter(|&(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && (kinds(id, object) & 1 != 0 || subtypes(id).has(object.card, "Vehicle"))
+                })
+                .count() as i128,
             StatValue::LegendaryCreaturesYouControl
             | StatValue::OtherLegendaryCreaturesYouControl => objects()
                 .filter(|(id, object)| {
