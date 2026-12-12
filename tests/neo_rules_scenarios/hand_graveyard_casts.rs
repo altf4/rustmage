@@ -99,7 +99,6 @@ fn free_spells_share_the_budget_and_can_counter_each_other_before_either_resolve
             Err(Error::StaleRevision)
         );
         pay_child(&mut game);
-        let study_stack_id = game.state.stack.last().unwrap().id;
         assert_eq!(
             game.state.stack.last().unwrap().cast.unwrap().origin,
             Zone::Hand
@@ -131,7 +130,7 @@ fn free_spells_share_the_budget_and_can_counter_each_other_before_either_resolve
         act(
             &mut game,
             Action::ChooseTarget {
-                target: Target::Stack(study_stack_id),
+                target: Target::Spell(study),
             },
         );
         pay_child(&mut game);
