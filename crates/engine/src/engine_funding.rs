@@ -3074,8 +3074,11 @@ impl<'g> FundingState<'g> {
                                                     quality,
                                                     allocation: allocation.clone(),
                                                     external: None,
-                                                    frozen: template
-                                                        .map(|_| Box::new((definition, None))),
+                                                    frozen: template.map(|_| Box::new(FrozenFundingActivation {
+                                                        definition,
+                                                        borrowed_slot: None,
+                                                        began_as_artifact: self.is_exact_artifact_permanent(source),
+                                                    })),
                                                     output: {
                                                         (deferred.is_some()
                                                             || !matches!(
