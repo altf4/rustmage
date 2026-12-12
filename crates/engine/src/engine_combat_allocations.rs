@@ -441,6 +441,7 @@ impl Game {
             .as_mut()
             .and_then(|r| r.subtype_damage.take());
         if let Some(tracked) = tracked
+            && !tracked.recipients.is_empty()
             && tracked.source == self.program_damage_source(item).reference
         {
             self.destroy_objects_outcome(tracked.recipients);
