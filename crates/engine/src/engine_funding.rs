@@ -1244,6 +1244,14 @@ impl<'g> FundingState<'g> {
         }
     }
     fn from_game_with_convoke(game: &'g Game, goal: &FundingGoal, convoke: bool) -> Self {
+        Self::with_counter_bearers(game, goal, convoke, false)
+    }
+    fn with_counter_bearers(
+        game: &'g Game,
+        goal: &FundingGoal,
+        convoke: bool,
+        spell_counter_cost: bool,
+    ) -> Self {
         let activation_tap_payment =
             goal.source
                 .as_ref()
@@ -1257,12 +1265,18 @@ impl<'g> FundingState<'g> {
         // A prerequisite need not itself produce mana (e.g. a changeling for
         // Mox Jasper). Keep only relevant owned witnesses, including removable
         // mana sources, so virtual sacrifices invalidate later guarded moves.
-        let retain_permanent_counter_bearers =
-            goal.source.as_ref().is_some_and(|(_, index, _, card, ..)| {
+        let retain_permanent_counter_bearers = spell_counter_cost
+            || game
+                .state
+                .announcing
+                .as_ref()
+                .is_some_and(Announcement::flashback_counter_x)
+            || goal.source.as_ref().is_some_and(|(_, index, _, card, ..)| {
                 card.activation(*index).cost.additional.is_some_and(|cost| {
                     matches!(
                         cost.kind,
-                        EffectChoiceKind::RemovePermanentCounters { .. }
+                        EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
+                            | EffectChoiceKind::RemovePermanentCounters { .. }
                             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
                     )
                 })
@@ -6634,6 +6648,39 @@ impl Game {
         {
             return self.announcement_target_fundable(a, None, Some(cost), None, None, false);
         }
+        if a.flashback_counter_x() {
+            let (Some(x), Some(spec), Some(source)) =
+                (a.item.x, a.counter_cost_spec(), a.item.source)
+            else {
+                return false;
+            };
+            let Some(total) = self.scalar_x_total_with_symbols(
+                a.item.controller,
+                source.id,
+                cost,
+                x,
+                source.card,
+                0,
+                &a.item.targets,
+                Self::announcement_optional_reduction(a),
+            ) else {
+                return false;
+            };
+            return self.counter_cost_fundable(
+                FundingGoal {
+                    actor: a.item.controller,
+                    required: total.colored,
+                    generic: total.generic,
+                    reserve: None,
+                    source: None,
+                },
+                self.purpose_for_item(&a.item),
+                spec,
+                a.creature_counter_cost
+                    .as_deref()
+                    .map_or(&[], Vec::as_slice),
+            );
+        }
         if a.item
             .cast
             .is_some_and(|c| c.method == CastMethod::Flashback)
@@ -8239,7 +8286,7 @@ impl FundingState<'_> {
             kind: required_kind,
             ..
         } = requirement;
-        if selected.len() > usize::from(amount) {
+        if selected.len() > amount as usize {
             return false;
         }
         let mut after = self.clone();
@@ -8548,7 +8595,15 @@ impl Game {
             world.set_cost_counter_prefix(selected);
             return world.reachable(&goal, &mut HashSet::new());
         }
-        let mut world = FundingState::from_game_with_convoke(self, &goal, true);
+        let mut world = FundingState::with_counter_bearers(
+            self,
+            &goal,
+            true,
+            matches!(
+                spec.kind,
+                EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
+            ),
+        );
         world.convoke = false;
         world.set_purpose(purpose);
         if world.fixed_counter_cost_deficit(requirement, selected) {

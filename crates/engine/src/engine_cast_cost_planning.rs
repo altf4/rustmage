@@ -454,7 +454,8 @@ impl FundingState<'_> {
                 n == 0 || potential_graveyard > 0
             }
             EffectChoiceKind::RemoveCreatureCounters(n) => n == 0 || battlefield > 0,
-            EffectChoiceKind::RemovePermanentCounters { .. }
+            EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
+            | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. } => battlefield > 0,
             EffectChoiceKind::RemoveCreatureCounter(_) => battlefield > 0,
             EffectChoiceKind::Forage | EffectChoiceKind::ForageOrBlack => match c.forage {
@@ -2282,6 +2283,7 @@ impl FundingState<'_> {
             }
             EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. } => {
                 counters = spec.kind.counter_requirement(Some(c.source));
@@ -2561,7 +2563,7 @@ impl FundingState<'_> {
                 return false;
             }
         }
-        if c.counters.len() > usize::from(amount)
+        if c.counters.len() > amount as usize
             || (!c.source_counter_reservation.is_empty()
                 && !CharacteristicWorld::counter_amounts(&next, c.source.card)
                     .contains(&c.source_counter_reservation))
@@ -2617,7 +2619,7 @@ impl FundingState<'_> {
         }
         fill(
             &next,
-            usize::from(amount) - c.counters.len(),
+            amount as usize - c.counters.len(),
             later,
             remaining,
             0,

@@ -10376,12 +10376,13 @@ impl Game {
             Action::AnnounceFlashback { card } => {
                 let mut item = self.cast_item(actor, card, [0; 6]);
                 item.cast.as_mut().unwrap().method = CastMethod::Flashback;
-                if item
-                    .source
-                    .expect("cast or activated ability has a source")
-                    .card
-                    .x_symbols()
-                    > 0
+                if !item.source.unwrap().card.flashback_uses_counter_x()
+                    && item
+                        .source
+                        .expect("cast or activated ability has a source")
+                        .card
+                        .x_symbols()
+                        > 0
                 {
                     item.x = Some(0);
                 }

@@ -304,6 +304,15 @@ impl Announcement {
             _ => self.source_mana_alternative(),
         })
     }
+    pub(super) fn flashback_counter_x(&self) -> bool {
+        self.item
+            .cast
+            .is_some_and(|cast| cast.method == CastMethod::Flashback)
+            && self
+                .item
+                .source
+                .is_some_and(|source| source.card.flashback_uses_counter_x())
+    }
     pub(super) fn counter_cost_spec(&self) -> Option<AdditionalCost> {
         self.additional_cost()
             .filter(|cost| cost.kind.counter_requirement(None).is_some())
@@ -352,6 +361,11 @@ impl Announcement {
                 .card
                 .flashback_additional()
         {
+            let mut spec = spec;
+            if let EffectChoiceKind::RemoveChosenXPermanentCounters { amount, .. } = &mut spec.kind
+            {
+                *amount = self.item.x.and_then(std::num::NonZeroU32::new);
+            }
             return Some(spec);
         }
         if self

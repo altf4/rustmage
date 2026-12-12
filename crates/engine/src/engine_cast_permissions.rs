@@ -1115,6 +1115,8 @@ impl Game {
         } else {
             None
         };
+        let flashback_counter_x =
+            method == CastMethod::Flashback && definition.flashback_uses_counter_x();
         let fixed_x = source_alternative
             || cleave.is_some_and(|spec| spec.x_symbols == 0)
             || matches!(
@@ -1137,6 +1139,7 @@ impl Game {
                     | CastMethod::Madness
             );
         if fixed_x
+            && !flashback_counter_x
             && definition.x_symbols() > 0
             && (method != CastMethod::Harmonize || definition.harmonize_x_symbols() == 0)
         {
@@ -1175,7 +1178,8 @@ impl Game {
         );
         let waterbend_x =
             definition.waterbend_additional() == Some(crate::cards::WaterbendAdditional::RequiredX);
-        let scalar_x = waterbend_x
+        let scalar_x = flashback_counter_x
+            || waterbend_x
             || cleave.is_some_and(|spec| spec.x_symbols > 0)
             || cleave.is_none()
                 && (!source_alternative || matches!(method, CastMethod::BeamMeUpGranted(_)))
@@ -1237,6 +1241,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && !flashback_counter_x
             && cleave.is_none()
             && timing.maximum_x().is_none()
             && !definition.has_kicker()

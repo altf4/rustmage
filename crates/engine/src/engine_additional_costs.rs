@@ -391,6 +391,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHand
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::TapPermanents(_)
@@ -512,6 +513,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHand
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::TapPermanents(_)
@@ -1500,7 +1502,7 @@ impl Game {
             .counter_requirement(a.item.source.map(|source| source.object))
         {
             let selected = a.creature_counter_cost.as_ref().unwrap();
-            assert_eq!(selected.len(), usize::from(requirement.amount));
+            assert_eq!(selected.len(), requirement.amount as usize);
             assert!(selected.iter().all(|&(object, kind)| {
                 requirement.kind.is_none_or(|expected| expected == kind)
                     && counter_cost_bearer(self, a.item.controller, object, requirement)
@@ -1841,6 +1843,7 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemoveOnePermanentCounter { .. }
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::BeholdMany(_)

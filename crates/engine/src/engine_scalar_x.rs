@@ -188,7 +188,8 @@ impl Game {
         current: Option<&Announcement>,
     ) -> Vec<XInterval> {
         let symbols = u64::from(card.x_symbols());
-        if current.map_or(symbols, |a| u64::from(a.payment_x_symbols())) == 0 {
+        let counter_x = current.is_some_and(Announcement::flashback_counter_x);
+        if !counter_x && current.map_or(symbols, |a| u64::from(a.payment_x_symbols())) == 0 {
             return Vec::new();
         }
         let ordinary_library = current.map_or_else(
@@ -210,7 +211,7 @@ impl Game {
         else {
             return Vec::new();
         };
-        let minimum = u64::from(minimum);
+        let minimum = u64::from(minimum).max(u64::from(counter_x));
         let mut end = self.scalar_x_end(card);
         if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
             end = end.min(u64::from(maximum) + 1);

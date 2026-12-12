@@ -2218,6 +2218,12 @@ pub enum EffectChoiceKind {
     },
     /// Remove exactly this many counters of one kind from controlled permanents
     /// matching any bit in the live bearer-kind mask (zero means any kind).
+    RemoveChosenXPermanentCounters {
+        /// None before the spell announces X. This cost requires a positive X.
+        amount: Option<std::num::NonZeroU32>,
+        kind: CounterKind,
+        bearer_kinds: u16,
+    },
     RemovePermanentCounters {
         amount: std::num::NonZeroU16,
         kind: CounterKind,
@@ -2401,7 +2407,7 @@ pub enum EffectChoiceKind {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct CounterCostRequirement {
-    pub amount: u16,
+    pub amount: u32,
     pub kind: Option<CounterKind>,
     pub bearer_kinds: u16,
     pub excluded_source: Option<ObjectRef>,
@@ -2504,17 +2510,22 @@ impl EffectChoiceKind {
         source: Option<ObjectRef>,
     ) -> Option<CounterCostRequirement> {
         let (amount, kind, bearer_kinds, excluded_source) = match self {
-            Self::RemoveCreatureCounters(amount) => (amount, None, 1, None),
+            Self::RemoveCreatureCounters(amount) => (u32::from(amount), None, 1, None),
             Self::RemoveCreatureCounter(kind) => (1, Some(kind), 1, None),
             Self::RemovePermanentCounters {
                 amount,
                 kind,
                 bearer_kinds,
-            } => (amount.get(), Some(kind), bearer_kinds, None),
+            } => (u32::from(amount.get()), Some(kind), bearer_kinds, None),
+            Self::RemoveChosenXPermanentCounters {
+                amount,
+                kind,
+                bearer_kinds,
+            } => (amount?.get(), Some(kind), bearer_kinds, None),
             Self::RemoveOtherPermanentCounters {
                 amount,
                 bearer_kinds,
-            } => (amount.get(), None, bearer_kinds, source),
+            } => (u32::from(amount.get()), None, bearer_kinds, source),
             _ => return None,
         };
         Some(CounterCostRequirement {
@@ -12451,6 +12462,14 @@ impl Card {
     }
     pub(crate) fn flashback_additional(self) -> Option<AdditionalCost> {
         authored::rules(self).and_then(|r| r.extras.flashback_additional)
+    }
+    pub(crate) fn flashback_uses_counter_x(self) -> bool {
+        self.flashback_additional().is_some_and(|cost| {
+            matches!(
+                cost.kind,
+                EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
+            )
+        })
     }
     pub(crate) fn additional_cost(self) -> Option<AdditionalCost> {
         generated::additional_cost(self)

@@ -2308,6 +2308,8 @@ impl Game {
                 | CastMethod::GrantedFixedFlashback(_)
                 | CastMethod::Mayhem
         ) && item.source.expect("cast spell has source").card.x_symbols() > 0
+            && !(method == CastMethod::Flashback
+                && item.source.unwrap().card.flashback_uses_counter_x())
         {
             item.x = Some(0);
         }

@@ -859,7 +859,8 @@ impl Announcement {
     pub(super) fn has_x_cost(&self) -> bool {
         match self.item.kind {
             StackKind::Spell => {
-                self.blight_x_cost()
+                self.flashback_counter_x()
+                    || self.blight_x_cost()
                     || self.nonmana_x()
                     || self.payment_x_symbols() > 0
                     || self
