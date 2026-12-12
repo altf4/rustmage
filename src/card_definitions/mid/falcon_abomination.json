@@ -4,7 +4,7 @@
   "oracle_id": "21eea63f-72b2-4155-bfad-f9937a8f8614",
   "facts_sha256": "2946ac915adbb76a3a8fc3254942e91b45b4c53d9ae8dd94726b9433ef22d9f9",
   "physical_metadata_sha256": "da93e892ef3686530f8204606ad995a232d4f70acf767441410f045232ff20ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FalconAbomination.java",
   "java_sha256": "24b7454670c0f0c3b40bbe1c4b973373a54683f6fa6f3eb900a2a8b3f04d00a3",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::clarion_falcon_and_roost_create_their_distinct_creatures",
   "scryfall_reference": {
     "scryfall_id": "f0668413-859d-4ec4-a4d8-17ec7f5b1b8b",
     "set": "mid",

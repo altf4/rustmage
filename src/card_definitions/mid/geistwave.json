@@ -4,7 +4,7 @@
   "oracle_id": "14d5ed90-0aa7-48f0-9017-83912b9e89d1",
   "facts_sha256": "4af9a98bcc7c49b50fefdf65bee2bdc3da4caa3757d798d042ac8d99229f5eab",
   "physical_metadata_sha256": "32b830c52c671a8ba6187574616670632108e4aea036c8f4073c48c02b9bbce3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Geistwave.java",
   "java_sha256": "c58a8a6c9932021338c22c1da1444cb1fbb154342382128ce413104e3f329251",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::courage_barrage_and_geistwave_use_live_target_qualities",
   "scryfall_reference": {
     "scryfall_id": "f0e3d1ac-bec2-4bba-a6cf-a823996dde2d",
     "set": "mid",

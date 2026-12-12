@@ -4,7 +4,7 @@
   "oracle_id": "e26a08de-6108-4051-9c42-b5ce9dd8b533",
   "facts_sha256": "63850e018bc4a309482cb44165c05f4cddefa8a08c7e1c0b264eb11000cf0d60",
   "physical_metadata_sha256": "79d9ed0bf984a29590b4bc02cc6f7c66b44768cb816487698b121609c6335b12",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoulGuideGryff.java",
   "java_sha256": "92f924a03336a98b8853611904231fd01173f1670b15343fe743a423c29b63b4",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::gavony_and_soul_guide_choose_up_to_the_printed_number_of_targets",
   "scryfall_reference": {
     "scryfall_id": "be1031bb-af9f-4446-8b36-b0bb9aa5997a",
     "set": "mid",

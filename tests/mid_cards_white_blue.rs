@@ -57,3 +57,18 @@ fn disturb(g: &mut Game, card: CardId) {
 
 #[path = "mid_cards_white_blue/disturb.rs"]
 mod disturb;
+
+fn tokens(g: &Game, player: Player, kind: Card) -> Vec<CardId> {
+    g.state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, o)| {
+            o.zone == Zone::Battlefield && o.controller == player && o.is_token() && o.card == kind
+        })
+        .map(|(i, _)| i as CardId)
+        .collect()
+}
+
+#[path = "mid_cards_white_blue/commons.rs"]
+mod commons;

@@ -4,7 +4,7 @@
   "oracle_id": "05d0b904-a680-4f2f-aaa1-e227a7fe7e79",
   "facts_sha256": "032849dbdb7b309a35c6589ac8eea7a9fd8c880ed2fd985c72dbf405febfb6f9",
   "physical_metadata_sha256": "53b626158ff9b23709d88ea214085c06864bbfdb3bc845d0b7095083d6b88f03",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnrulyMob.java",
   "java_sha256": "8a2817c7474c2a3a691c846fefcb76e930131816e592a48b9b9369a25da9a097",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::odrics_outrider_and_the_mob_observe_the_right_deaths",
   "scryfall_reference": {
     "scryfall_id": "5f48622a-abf3-407f-921f-77c29d59ba8e",
     "set": "mid",

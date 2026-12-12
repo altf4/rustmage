@@ -4,7 +4,7 @@
   "oracle_id": "745fc118-ffab-45c6-b51a-7bef2f6931e8",
   "facts_sha256": "9fc8b328fa61361c0f21bd4dd22042bfab5f081839d7f2ca23662c324881ca09",
   "physical_metadata_sha256": "3624bd031518e15ecbe0506c8fe8e1e4bd554db5e973c60b53b4be2e1b99abd1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OminousRoost.java",
   "java_sha256": "9b3aa7c881631931458ed1b3fb746d595bf05eb0fb931e6401f017879942d9f2",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::clarion_falcon_and_roost_create_their_distinct_creatures",
   "scryfall_reference": {
     "scryfall_id": "daf2b49a-56f9-4093-960f-9ec7af8983b5",
     "set": "mid",

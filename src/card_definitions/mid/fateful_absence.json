@@ -4,7 +4,7 @@
   "oracle_id": "35bba442-1aec-4d33-b502-4c580d61644b",
   "facts_sha256": "b0ef33cbefe9b1f4cecadfd979e733322494567e04a4d5f8c4849a7a384c5497",
   "physical_metadata_sha256": "e93c89622a55b5a4034c925af0b2d8e59944caf16fce2ff2f4b40e33bc62249f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FatefulAbsence.java",
   "java_sha256": "07899ca9cce6860ca8758ea37db612d6d8668d29d050d5a5f8fde3adbfd27e98",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::investigations_belong_to_the_permanent_controller_and_repeat_on_flashback",
   "scryfall_reference": {
     "scryfall_id": "eca8d6f8-c6f1-437c-99e2-4281eae14a6f",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "2378d6fc-b6ba-4a44-b951-5698ed507e4c",
   "facts_sha256": "0d0b4c0dd866e533e61cdde12324489c1737a64aea8110bffa1bac439090ae45",
   "physical_metadata_sha256": "2617a8b802b2e1a0363c9ff61e1c83571f5b0197a3ad80becc132aaa2ea97548",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrownyardAmalgam.java",
   "java_sha256": "e09735bf8ba866bc468d463e2b04eb22c50278c5ab5725107ca5a740d0bc6af1",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::drownyard_targets_a_player_and_nebelgast_weakens_an_opposing_creature",
   "scryfall_reference": {
     "scryfall_id": "71b05d44-d987-45e1-bbd9-842dbe58c2b5",
     "set": "mid",

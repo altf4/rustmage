@@ -4,7 +4,7 @@
   "oracle_id": "a28eb946-c7f2-4c90-ab6c-b194e290e33d",
   "facts_sha256": "a513c26bbd94631537a35000c21b49be1b5413dbc1af074aadbd374a47f0937f",
   "physical_metadata_sha256": "2d509d4c71a4f0933b8389b8f8485f92254035332a7fa8ccaca5aae162536374",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlipTheSwitch.java",
   "java_sha256": "aa74ea59da2e7017e97b749ca27898b05bbbd8e5a43b79c2237ab46cee13657a",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::startle_revenge_and_flip_the_switch_each_make_a_decayed_zombie",
   "scryfall_reference": {
     "scryfall_id": "5cdbe4e3-f030-46fa-ae84-edf261b61706",
     "set": "mid",

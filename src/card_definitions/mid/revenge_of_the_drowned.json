@@ -4,7 +4,7 @@
   "oracle_id": "d5d869bc-8996-4d19-9e32-d1cfb968875c",
   "facts_sha256": "380ace385721a485e95f24729bd82ccbb3ced6d8ef9225ff3eb9878740d95f44",
   "physical_metadata_sha256": "c97909e9d6085a441ae37320cd81a71ded110e40b3254c7ef1be42f3d8c160df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RevengeOfTheDrowned.java",
   "java_sha256": "45b03b255237424eb8b4d232ca409a3b461f531b35043466e02aac8680ad47e5",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::startle_revenge_and_flip_the_switch_each_make_a_decayed_zombie",
   "scryfall_reference": {
     "scryfall_id": "93be7d72-927a-40ce-8de4-04a3f21c134b",
     "set": "mid",

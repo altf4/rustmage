@@ -4,7 +4,7 @@
   "oracle_id": "d4da20c7-ae4a-44c6-8f03-9e719ccee8c9",
   "facts_sha256": "61844b248d0aec14d964837dc788ae7dc183d548adf322960ae7313547471b28",
   "physical_metadata_sha256": "399c4719b42a8e66eb9a5888e12633eaaea5d3d09cb683930b3a993393fff7ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GavonyTrapper.java",
   "java_sha256": "0cb160463926ee8f0db7e642f9d8344714f22cf141efe2799783e080cbff6e67",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::gavony_trapper_and_stormrider_operate_during_opposing_turns",
   "scryfall_reference": {
     "scryfall_id": "5a1309ea-4411-4116-841f-5aef8611400c",
     "set": "mid",

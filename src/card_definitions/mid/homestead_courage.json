@@ -4,7 +4,7 @@
   "oracle_id": "203eb24c-f135-44e2-bdae-80b7b3d0fb15",
   "facts_sha256": "eef37ff8b87e0ed135a598d6649dc98227f04c4c1aa20ef82b51f64e45f9c5fe",
   "physical_metadata_sha256": "7c3de4f8c0adcce7afc548b48c69ec4cafe6fd6d729a332a7c7456c18398ec5a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HomesteadCourage.java",
   "java_sha256": "204041afc59aeef96a388733c28344213c1e4a7ed21e50e5d0955ebaa256e7f5",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::courage_barrage_and_geistwave_use_live_target_qualities",
   "scryfall_reference": {
     "scryfall_id": "73a9c49f-fcd3-4572-bac7-6eb06fdc0815",
     "set": "mid",

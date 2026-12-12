@@ -4,7 +4,7 @@
   "oracle_id": "a0ee4faa-1ab0-4b4f-a564-ee2358500daf",
   "facts_sha256": "60d05eec2b8e002d4e6da7318b9b17129dd61ec742d1ea3b9a22e948858cfb2a",
   "physical_metadata_sha256": "849ae13d2da439cdfa54f3765fb8dcbb568d040f6c5534c9323a703f8e559944",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GavonySilversmith.java",
   "java_sha256": "16bf71ab106f45678ae048c63ff5a6acdfc0b50ac9e0b6aff902ab8f9b6861db",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::gavony_and_soul_guide_choose_up_to_the_printed_number_of_targets",
   "scryfall_reference": {
     "scryfall_id": "2c53b007-96aa-4db6-8c3e-529d1e845b19",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "2a33d0ea-9b19-4fde-8e7a-2a9d17f716ea",
   "facts_sha256": "b2b58eece4d08b7e78391fb6cf8f51a6d22ae8b875ecd0474e5464ce16831cd2",
   "physical_metadata_sha256": "46b102907e9af6b63a78e712fc4bcb37d6def73cff83f131b8e55ba52e648704",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SungoldBarrage.java",
   "java_sha256": "e44f789f8e87985cdc2930d9384ae930f52c251edc9f4ed3764a0affdd906396",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::courage_barrage_and_geistwave_use_live_target_qualities",
   "scryfall_reference": {
     "scryfall_id": "ee507688-9890-47c4-bb04-43c51eb48e22",
     "set": "mid",

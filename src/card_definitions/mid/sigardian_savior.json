@@ -4,7 +4,7 @@
   "oracle_id": "14bc9e20-a6ad-4eca-8c5c-5459ce078d9a",
   "facts_sha256": "a3ea500b1bdd0a098aace8d2a6c7da50457f2b95d14d6e4bed8e0384c972f4fc",
   "physical_metadata_sha256": "770aa2747b17e80f0fd4277ada89bc0f63b5915d0a7203b47c74c9dd96239996",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigardianSavior.java",
   "java_sha256": "8c3c7bcb0fa29ff34d920346fc61053fad7814d4ccc34d925238ecbd0662e79c",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::commons::gavony_and_soul_guide_choose_up_to_the_printed_number_of_targets",
   "scryfall_reference": {
     "scryfall_id": "b1a2b41a-34b0-428e-80ec-3ffd601093a2",
     "set": "mid",
