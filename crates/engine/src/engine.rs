@@ -2239,6 +2239,10 @@ pub struct SpellView {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub exiled_trigger_cards: Option<Box<Vec<ObjectRef>>>,
+    /// Exact pre-stack exile links retained only through this casting proposal (CR 601.2i).
+    #[serde(skip)]
+    #[allow(clippy::box_collection)]
+    pub(crate) proposed_play_links: Option<Box<Vec<LinkedExileView>>>,
     /// Allocated only after a targeted permanent departs; these are public facts.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
@@ -2563,6 +2567,8 @@ impl SpellView {
             std::mem::size_of::<Vec<ObjectRef>>() + r.len() * std::mem::size_of::<ObjectRef>()
         }) + self.exiled_symbol_cards.as_ref().map_or(0, |r| {
             std::mem::size_of::<Vec<ObjectRef>>() + r.len() * std::mem::size_of::<ObjectRef>()
+        }) + self.proposed_play_links.as_ref().map_or(0, |links| {
+            std::mem::size_of::<Vec<LinkedExileView>>() + std::mem::size_of_val(links.as_slice())
         }) + self.craft_materials.as_ref().map_or(0, |r| {
             std::mem::size_of::<Vec<ObjectRef>>() + r.len() * std::mem::size_of::<ObjectRef>()
         }) + self

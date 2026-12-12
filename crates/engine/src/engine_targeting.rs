@@ -3748,6 +3748,7 @@ impl Game {
         let modifiers = self.exile_cast_modifiers(actor, card);
         let origin = self.state.objects[card as usize].zone;
         let before = self.object_view(card);
+        let play_links = self.links_before_play(&before);
         let event = self.transition_object_under_control(
             before,
             Zone::Stack,
@@ -3772,6 +3773,9 @@ impl Game {
         self.advance_prepared_copy(event.before.reference, event.after);
         let id = self.next_stack_id();
         let mut item = self.cast_preview(actor, card, origin, object, id, [0; 6]);
+        if !play_links.is_empty() && event.moved && event.destination == Zone::Stack {
+            item.proposed_play_links = Some(Box::new(play_links));
+        }
         if let Some(mut counter) = library_counter {
             counter.spell = id;
             self.state
@@ -3949,6 +3953,7 @@ impl Game {
             craft_materials: None,
             paid_additional_cost: None,
             exiled_trigger_cards: None,
+            proposed_play_links: None,
             source_counter_lki: None,
             source_quantity_lki: None,
             event_player: None,

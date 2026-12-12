@@ -1868,6 +1868,7 @@ impl Game {
                     event.after,
                     event.before.zone,
                     event.before.owner,
+                    self.links_before_play(&event.before),
                 ));
             }
             events.push(event);
@@ -2107,7 +2108,8 @@ impl Game {
         } else {
             self.finish_zone_events(&events, &[]);
         }
-        for (player, land, zone, owner) in played_lands {
+        for (player, land, zone, owner, links) in played_lands {
+            self.linked_card_play_triggers(player, land, &links);
             self.land_play_triggers(player, land, zone, owner);
         }
         // "Loses all abilities" follows the return event; it does not describe

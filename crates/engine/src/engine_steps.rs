@@ -316,6 +316,7 @@ impl Game {
             craft_materials: None,
             paid_additional_cost: None,
             exiled_trigger_cards: None,
+            proposed_play_links: None,
             source_counter_lki: None,
             source_quantity_lki: None,
             event_object: None,

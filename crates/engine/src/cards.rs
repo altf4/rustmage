@@ -3647,6 +3647,11 @@ pub enum Instruction {
         players: PlayerSet,
         amount: AmountValue,
     },
+    /// Also link the successful exiles to this exact source and ability acquisition.
+    ExileTopLibraryRememberLinked {
+        players: PlayerSet,
+        amount: AmountValue,
+    },
     /// Branch on the first exact remembered exile's card types in exile.
     IfRememberedExileCardKind {
         kinds: u16,
@@ -10568,6 +10573,8 @@ pub enum TriggerCondition {
     SpellCastOrLandPlayedBy(CastRelation),
     /// Intervening-if condition on the played land or cast spell and this source’s linked cards.
     SpellCastOrLandPlayedSharingLinkedType(CastRelation),
+    /// A land played or spell cast by you was exiled with this linked ability.
+    PlayCardExiledWithSource,
     /// The controller spends their Nth unit of mana casting spells this turn.
     Expend(u64),
     /// Capture the number of modes chosen for the controller's committed spell.

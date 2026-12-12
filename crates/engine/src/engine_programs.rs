@@ -1592,6 +1592,7 @@ impl Game {
                     | TriggerCondition::SpellCastOrLandPlayed
                     | TriggerCondition::SpellCastOrLandPlayedBy(_)
                     | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
+                    | TriggerCondition::PlayCardExiledWithSource
                     | TriggerCondition::ModalSpellCastByYou
                     | TriggerCondition::FaceDilemma(_)
                     | TriggerCondition::ManaSpentForSpell
@@ -2234,6 +2235,7 @@ impl Game {
             craft_materials: None,
             paid_additional_cost: None,
             exiled_trigger_cards: None,
+            proposed_play_links: None,
             source_counter_lki: {
                 let mut facts = card_quantities::counter_quantity_facts(
                     definition.triggers()[index].program,
@@ -2943,6 +2945,13 @@ impl Game {
                     .as_mut()
                     .expect("committed spell has a cast record")
                     .controlled_subtype_at_cast = controlled;
+            }
+            if let Some(links) = self.state.stack[index].proposed_play_links.take() {
+                let played = self.state.stack[index]
+                    .source
+                    .expect("committed spell")
+                    .object;
+                self.linked_card_play_triggers(caster, played, &links);
             }
             let item = self.state.stack[index].clone();
             self.state.void_active_this_turn |= item
@@ -13269,14 +13278,18 @@ impl Game {
                     self.exile_each_top_with_collection_counter(item.controller);
                 }
                 Instruction::ExileTopLibrary { players, amount }
-                | Instruction::ExileTopLibraryRemember { players, amount } => {
+                | Instruction::ExileTopLibraryRemember { players, amount }
+                | Instruction::ExileTopLibraryRememberLinked { players, amount } => {
                     let count = self.item_amount(amount, &item);
                     let ids = self
                         .program_players(players, &item)
                         .flat_map(|player| exile::top_library_cards(self, player, count))
                         .collect::<Vec<_>>();
                     let events = self.move_objects_raw(&ids, Zone::Exile);
-                    if matches!(instruction, Instruction::ExileTopLibraryRemember { .. }) {
+                    if matches!(instruction, Instruction::ExileTopLibraryRememberLinked { .. }) {
+                        self.remember_linked_exile_events(&item, &events);
+                    }
+                    if !matches!(instruction, Instruction::ExileTopLibrary { .. }) {
                         let resolution = self.state.resolving.as_mut().unwrap();
                         let actual = events
                             .iter()
