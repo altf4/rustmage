@@ -8513,6 +8513,9 @@ impl Game {
                 Instruction::ReduceSpellCostsOfKindsThisTurn { kinds, amount } => {
                     self.grant_kind_spell_reduction(item.controller, kinds, amount)
                 }
+                Instruction::ReduceNextSpellCostThisTurn(amount) => {
+                    self.reduce_next_spell_cost(item.controller, amount)
+                }
                 Instruction::ReduceArtifactSpellCostsThisTurn(amount) => {
                     self.grant_artifact_spell_reduction(item.controller, amount)
                 }

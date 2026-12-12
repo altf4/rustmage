@@ -3827,6 +3827,8 @@ pub enum Instruction {
     GrantDepartedAdventureUntilNextTurn,
     GrantCreatureGraveyardCast,
     SolveSource,
+    /// Accumulate a generic discount on the controller's next spell through cleanup.
+    ReduceNextSpellCostThisTurn(u32),
     ReduceArtifactSpellCostsThisTurn(u32),
     ReduceSpellCostsOfKindsThisTurn {
         kinds: u16,
