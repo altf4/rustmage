@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::AnimateTargets(AnimationSpec {
                 artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Spirit"]),
+                creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
                 base: Some((0, 0)),
                 keywords: Keywords::HASTE,
                 duration: AnimationDuration::Permanent,
