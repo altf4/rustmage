@@ -30,6 +30,7 @@ mod destruction_auras;
 mod entrant_keyword_counters;
 mod entrant_reflexive_x;
 mod equipment_combat_actors;
+mod equipment_recipient;
 mod graveyard_type_history;
 mod group_target_x;
 mod hand_graveyard_casts;

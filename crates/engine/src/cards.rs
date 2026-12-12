@@ -5828,6 +5828,8 @@ pub enum Instruction {
         group: u16,
     },
     TapAttached,
+    /// Tap the exact recipient of the triggering attachment even after detachment.
+    TapAttachmentEventRecipient,
     /// Untap the exact current enchanted/equipped permanent, using source LKI after departure.
     UntapAttached,
     PutGrantorCounter(CounterKind),

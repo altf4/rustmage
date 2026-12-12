@@ -9752,6 +9752,14 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::TapAttachmentEventRecipient => {
+                    if let Some(event) = item.attachment_trigger.as_ref()
+                        && self.on_battlefield(event.recipient.card)
+                        && self.object_ref(event.recipient.card) == event.recipient
+                    {
+                        self.tap_objects_as(item.controller, &[event.recipient.card]);
+                    }
+                }
                 Instruction::TapAttached | Instruction::UntapAttached => {
                     if let Some(id) = self.attached_permanent(&item) {
                         if instruction == Instruction::UntapAttached {
