@@ -1106,7 +1106,8 @@ impl Game {
             return None;
         };
         Some(
-            if self.on_battlefield(event.object.card)
+            if (self.on_battlefield(event.object.card)
+                || self.state.objects[event.object.card as usize].zone == Zone::Stack)
                 && self.object_ref(event.object.card) == event.object
             {
                 self.damage_source(event.object.card)

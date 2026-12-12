@@ -6918,6 +6918,8 @@ pub enum Instruction {
     DamagePlayers(PlayerSet, i32),
     /// A bound untargeted event object, independently of the ability source.
     EventObjectDamagePlayers(PlayerSet, i32),
+    /// The spell that caused this cast trigger deals damage using its live or last-known characteristics.
+    CastSpellDamagePlayersScaled(PlayerSet, AmountValue),
     EventObjectDamageReceivedPlayers(PlayerSet),
     /// The resolving ability’s source damages the current or last-known controller of its event object.
     DamageEventObjectController(i32),

@@ -166,8 +166,11 @@ impl Game {
             return Vec::new();
         }
         let mut order = ReductionOrder::default();
-        self.target_proposal_with_order(a, base, a.plan, None, true, extra, Some(&mut order));
-        order.alternatives
+        match self.target_proposal_with_order(a, base, a.plan, None, true, extra, Some(&mut order))
+        {
+            Some(_) => order.alternatives,
+            None => Vec::new(),
+        }
     }
 
     /// Compute the wide pre-reduction generic increase from active sources.

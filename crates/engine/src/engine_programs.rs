@@ -3377,8 +3377,22 @@ impl Game {
                             targets,
                             spell_traits,
                         );
+                        let damage = ability
+                            .program
+                            .iter()
+                            .any(|op| matches!(op, Instruction::CastSpellDamagePlayersScaled(..)))
+                            .then(|| self.damage_source(event.object.card));
                         let packet = self.state.pending_triggers.last_mut().unwrap();
                         packet.refer_objects(std::iter::once(event.object).chain(objects));
+                        if let Some(source) = damage {
+                            packet.set_event_object(EventObjectView {
+                                object: event.object,
+                                facts: EventObjectFacts::DamageActor(source),
+                                semantic_objects: None,
+                                conniver_creature: None,
+                                subtype_lki: None,
+                            });
+                        }
                         if ability.program.contains(&Instruction::CounterRelated) {
                             packet.related_stack = Some(StackLink {
                                 id: event.stack_id,
@@ -12755,6 +12769,11 @@ impl Game {
                 }
                 Instruction::EventObjectDamagePlayers(players, amount) => {
                     self.event_object_damage_players(&item, players, i128::from(amount));
+                }
+                Instruction::CastSpellDamagePlayersScaled(players, value) => {
+                    let amount = i128::try_from(self.item_amount(value, &item))
+                        .capacity("spell damage amount exhausted");
+                    self.event_object_damage_players(&item, players, amount);
                 }
                 Instruction::EventObjectDamageReceivedPlayers(players) => {
                     let amount =

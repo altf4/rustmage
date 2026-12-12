@@ -4,6 +4,70 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
+const SPELL_DAMAGE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::InstantSorcery,
+            ordinal: None,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CastSpellDamagePlayersScaled(
+            PlayerSet::Opponent,
+            AmountValue::Stat(StatValue::InstantSorcerySpellsCastThisTurn),
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+const QUIET_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn triggering_spells_deal_their_own_damage_at_resolution_and_keep_departure_keywords() {
+    let class = Card::from_name("Blacksmith's Talent").unwrap();
+    let _fixture = fixture_rules::activate(&[
+        (class, &SPELL_DAMAGE),
+        (Card::Shock, &QUIET_SPELL),
+        (Card::Opt, &QUIET_SPELL),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut g = scenario(player);
+        let source = spawn(&mut g, player, class, Zone::Battlefield);
+        let first = put(&mut g, player, "Shock", Zone::Hand);
+        let second = put(&mut g, player, "Opt", Zone::Hand);
+        cast(&mut g, first, None);
+        let first_ref = g.object_ref(first);
+        cast(&mut g, second, None);
+        let second_ref = g.object_ref(second);
+        let lifelink = put(
+            &mut g,
+            player,
+            "Heartflame Duelist // Heartflame Slash",
+            Zone::Battlefield,
+        );
+        let id = g
+            .state
+            .stack
+            .iter()
+            .find(|spell| {
+                spell.kind == StackKind::Spell
+                    && spell.source.is_some_and(|s| s.object == second_ref)
+            })
+            .unwrap()
+            .id;
+        assert!(g.counter_stack_item(id, false));
+        g.move_object(lifelink, Zone::Graveyard);
+        g.move_object(source, Zone::Graveyard);
+        settle(&mut g);
+        assert_eq!(g.damage_to_player_this_turn(first_ref, player.other()), 2);
+        assert_eq!(g.damage_to_player_this_turn(second_ref, player.other()), 2);
+        assert_eq!(g.state.players[player.other().index()].life, 16);
+        assert_eq!(g.state.players[player.index()].life, 22);
+    }
+}
 const LEVEL: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::ClassLevelExactly(1),
@@ -422,9 +486,6 @@ fn a_multiple_color_reduction_is_one_effect_in_the_casters_chosen_order() {
         assert_eq!(indexed.snapshot(), game.snapshot());
         assert_eq!(game.mana_payment_domain().unwrap().generic, payable);
         pay(&mut game);
-        assert_eq!(
-            game.state.players[owner.index()].mana[5],
-            2 - payable
-        );
+        assert_eq!(game.state.players[owner.index()].mana[5], 2 - payable);
     }
 }
