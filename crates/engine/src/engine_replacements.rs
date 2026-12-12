@@ -4266,9 +4266,7 @@ impl Game {
                                 && let Target::Card(id) = bound.target
                             {
                                 let player = self.state.objects[id as usize].controller;
-                                if !self.effect_destruction_prevented(id) {
-                                    self.move_target_batch(&[bound], Zone::Graveyard);
-                                }
+                                self.destroy_targets_outcome(&[bound]);
                                 state.work.push_front(Work::Tokens(TokenBatch {
                                     first_this_turn: None,
                                     optional: None,

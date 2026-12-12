@@ -528,6 +528,8 @@ pub enum StaticAbilityFragment {
     ControlledOtherCounteredCreatureKeywords(Keywords),
     /// Replace destruction of another controlled creature with a +1/+1 counter.
     SaveOtherPlusOneCreatureFromDestruction,
+    /// Replace destruction of the attached permanent with sacrificing this Aura and granting indestructible.
+    SacrificeToProtectAttached,
     /// Live grant to equipped creatures, independent of the Equipment controller.
     ControlledEquippedCreatureKeywords(Keywords),
     ConditionalEquippedCreatureKeywords {

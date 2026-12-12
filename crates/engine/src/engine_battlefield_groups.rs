@@ -510,19 +510,20 @@ impl Game {
         self.move_battlefield_ids(ids, false);
     }
 
-    fn move_battlefield_ids(&mut self, mut ids: Vec<CardId>, exile: bool) {
-        if !exile {
-            ids.retain(|&id| !self.effect_destruction_prevented(id));
-        }
-        let sources = if exile || ids.is_empty() {
-            Vec::new()
+    fn move_battlefield_ids(&mut self, ids: Vec<CardId>, exile: bool) {
+        let (events, sources) = if exile {
+            (self.move_objects_raw(&ids, Zone::Exile), Vec::new())
         } else {
-            self.death_trigger_sources()
+            self.destroy_ids_batch(ids)
         };
-        let events = self.move_objects_raw(&ids, if exile { Zone::Exile } else { Zone::Graveyard });
         self.state.resolving.as_mut().unwrap().moved_count = Some(
-            u64::try_from(events.iter().filter(|e| e.moved).count())
-                .capacity("group result count exhausted"),
+            u64::try_from(
+                events
+                    .iter()
+                    .filter(|e| e.moved && e.sacrificed_by.is_none())
+                    .count(),
+            )
+            .capacity("group result count exhausted"),
         );
         // Returns caused by the frozen departure event may suspend for entry
         // choices. The result count survives that pause before later instructions.

@@ -435,10 +435,9 @@ impl Game {
                 bound.object == Some(tracked.target)
                     && self.same_target_object(*bound)
                     && self.on_battlefield(tracked.target.card)
-                    && !self.effect_destruction_prevented(tracked.target.card)
             })
             .collect();
-        self.move_target_batch(&targets, Zone::Graveyard);
+        self.destroy_targets_outcome(&targets);
     }
     pub(super) fn record_combat_and_excess_damage(&mut self, events: &[DamageEvent]) {
         for event in events.iter().filter(|e| e.amount > 0) {
@@ -765,7 +764,7 @@ impl Game {
             }
         }
         let x = u64::from(item.x.expect("announced X"));
-        let mut ids: Vec<_> = self
+        let ids: Vec<_> = self
             .state
             .objects
             .iter()
@@ -780,9 +779,7 @@ impl Game {
                 .then_some(id)
             })
             .collect();
-        ids.retain(|&id| !self.effect_destruction_prevented(id));
-        let sources = self.death_trigger_sources();
-        let events = self.move_objects_raw(&ids, Zone::Graveyard);
+        let (events, sources) = self.destroy_ids_batch(ids);
         self.finish_zone_events(&events, &sources);
     }
 }

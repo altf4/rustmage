@@ -463,7 +463,7 @@ impl Game {
             .as_ref()
             .expect("delayed sacrifice context");
         if d.destroy {
-            let mut ids: Vec<_> = d
+            let ids: Vec<_> = d
                 .tokens
                 .iter()
                 .filter(|r| {
@@ -473,9 +473,7 @@ impl Game {
                 })
                 .map(|r| r.card)
                 .collect();
-            ids.retain(|&id| !self.effect_destruction_prevented(id));
-            let sources = self.death_trigger_sources();
-            let events = self.move_objects_raw(&ids, Zone::Graveyard);
+            let (events, sources) = self.destroy_ids_batch(ids);
             self.finish_zone_events(&events, &sources);
             return;
         }

@@ -6741,7 +6741,7 @@ impl Game {
                 Instruction::DestroyOthersIfSourcePowerTwenty => {
                     let power = self.item_amount(AmountValue::SourcePower, &item);
                     if power == 20 {
-                        let mut ids: Vec<_> = (0..self.state.objects.len())
+                        let ids: Vec<_> = (0..self.state.objects.len())
                             .map(|id| id as CardId)
                             .filter(|&id| {
                                 self.on_battlefield(id)
@@ -6754,13 +6754,7 @@ impl Game {
                                     && !self.keywords(id).contains(Keywords::INDESTRUCTIBLE)
                             })
                             .collect();
-                        ids.retain(|&id| !self.effect_destruction_prevented(id));
-                        let sources = if ids.is_empty() {
-                            Vec::new()
-                        } else {
-                            self.death_trigger_sources()
-                        };
-                        let events = self.move_objects_raw(&ids, Zone::Graveyard);
+                        let (events, sources) = self.destroy_ids_batch(ids);
                         self.finish_zone_events(&events, &sources);
                     }
                 }
@@ -9534,16 +9528,7 @@ impl Game {
                             }
                         })
                         .sum();
-                    let destroy: Vec<_> = item
-                        .targets
-                        .iter()
-                        .copied()
-                        .filter(|bound| match bound.target {
-                            Target::Card(id) => !self.effect_destruction_prevented(id),
-                            _ => false,
-                        })
-                        .collect();
-                    self.move_target_batch(&destroy, Zone::Graveyard);
+                    self.destroy_targets_outcome(&item.targets);
                     self.lose_life(item.controller, i128::from(loss));
                 }
                 Instruction::RecoverMilled(filter)
@@ -11285,10 +11270,8 @@ impl Game {
                     }
                 }
                 Instruction::DestroyEntering => {
-                    if let Some(id) = self.entering_subject(&item)
-                        && !self.effect_destruction_prevented(id)
-                    {
-                        self.move_object(id, Zone::Graveyard);
+                    if let Some(id) = self.entering_subject(&item) {
+                        self.destroy_objects_outcome([self.object_ref(id)]);
                     }
                 }
                 Instruction::DestroyEventPermanent => {
@@ -11297,11 +11280,8 @@ impl Game {
                         .as_ref()
                         .map(|event| event.recipient)
                         .or_else(|| item.event_object.as_ref().map(|event| event.object));
-                    if let Some(object) = recipient
-                        && self.object_ref(object.card) == object
-                        && !self.effect_destruction_prevented(object.card)
-                    {
-                        self.move_object(object.card, Zone::Graveyard);
+                    if let Some(object) = recipient {
+                        self.destroy_objects_outcome([object]);
                     }
                 }
                 Instruction::PutColorCountersAndWin { subtype } => {
@@ -16986,33 +16966,21 @@ impl Game {
                                 && self.on_battlefield(id)
                                 && self.is_creature(id)
                                 && self.stats(id).power <= i128::from(maximum)
-                                && !self.effect_destruction_prevented(id)
                         })
                         .collect();
-                    self.move_target_batch(&targets, Zone::Graveyard);
+                    self.destroy_targets_outcome(&targets);
                 }
                 Instruction::DestroyCounted { kinds } => {
-                    let ids: Vec<_> = item
-                        .targets
-                        .iter()
-                        .filter_map(|&bound| match bound.target {
-                            Target::Card(id)
-                                if self.same_target_object(bound)
-                                    && self.on_battlefield(id)
-                                    && !self.effect_destruction_prevented(id) =>
-                            {
-                                Some(id)
-                            }
-                            _ => None,
-                        })
-                        .collect();
-                    let events = self.move_objects_raw(&ids, Zone::Graveyard);
+                    let (events, observers) =
+                        self.destroy_objects_batch(Self::destruction_targets(&item.targets));
                     let count = events
                         .iter()
-                        .filter(|e| e.moved && e.before.kinds & kinds != 0)
+                        .filter(|e| {
+                            e.moved && e.sacrificed_by.is_none() && e.before.kinds & kinds != 0
+                        })
                         .count();
                     self.state.resolving.as_mut().unwrap().moved_count = Some(count as u64);
-                    self.finish_zone_events(&events, &[]);
+                    self.finish_zone_events(&events, &observers);
                 }
                 Instruction::DestroyThenRememberControlledOrToken => {
                     let events = self.destroy_targets_outcome(&item.targets);
@@ -17072,16 +17040,7 @@ impl Game {
                         Zone::Graveyard
                     };
                     if instruction == Instruction::Destroy {
-                        let targets: Vec<_> = item
-                            .targets
-                            .iter()
-                            .copied()
-                            .filter(|bound| match bound.target {
-                                Target::Card(id) => !self.effect_destruction_prevented(id),
-                                _ => true,
-                            })
-                            .collect();
-                        self.move_target_batch(&targets, zone);
+                        self.destroy_targets_outcome(&item.targets);
                     } else {
                         self.move_target_batch(&item.targets, zone);
                     }

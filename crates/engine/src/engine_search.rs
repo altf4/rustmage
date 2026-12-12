@@ -644,9 +644,7 @@ impl Game {
                 land_controller_only,
                 tapped: false,
             }));
-        if !self.effect_destruction_prevented(id) {
-            self.move_target_batch(&[bound], Zone::Graveyard);
-        }
+        self.destroy_targets_outcome(&[bound]);
     }
     pub(super) fn nonbasic_land_choice(&self, object: ObjectRef) -> bool {
         self.state

@@ -456,17 +456,8 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
     pub(super) fn destroy_target_name_group(&mut self, item: &SpellView) {
-        let mut ids = self.target_name_group(item, |_, _| true);
-        ids.retain(|&id| {
-            !self.keywords(id).contains(Keywords::INDESTRUCTIBLE)
-                && !self.effect_destruction_prevented(id)
-        });
-        let sources = if ids.is_empty() {
-            Vec::new()
-        } else {
-            self.death_trigger_sources()
-        };
-        let events = self.move_objects_raw(&ids, Zone::Graveyard);
+        let ids = self.target_name_group(item, |_, _| true);
+        let (events, sources) = self.destroy_ids_batch(ids);
         self.finish_zone_events(&events, &sources);
     }
 }

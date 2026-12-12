@@ -666,12 +666,7 @@ impl Game {
             })
             .collect();
         self.remove_target_abilities_until_end_of_turn(&removal);
-        let ids: Vec<_> = ids
-            .into_iter()
-            .filter(|&id| !self.effect_destruction_prevented(id))
-            .collect();
-        let sources = self.death_trigger_sources();
-        let events = self.move_objects_raw(&ids, Zone::Graveyard);
+        let (events, sources) = self.destroy_ids_batch(ids);
         self.finish_zone_events(&events, &sources);
     }
     pub(super) fn source_land_until_next_turn(&mut self, item: &SpellView) {
