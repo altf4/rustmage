@@ -124,6 +124,7 @@ impl Game {
                             | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                             | TriggerCondition::CombatDamageToController
                             | TriggerCondition::CreatureDamaged { .. }
+                            | TriggerCondition::PermanentDamaged { .. }
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                             | TriggerCondition::SelfDamaged
                             | TriggerCondition::SelfDamagedAtLeast(_)
