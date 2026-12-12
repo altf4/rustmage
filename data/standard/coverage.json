@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b6eab687ee669a64b180df72feed1e7e8c668008cf81ba2beefaa2825c299c64",
+  "catalogue_version": "bf9ce6e56a891717893c32343033105343c4f36a3aaf163162f1230ea2271de1",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7592,
+  "implemented_total": 7594,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -59866,8 +59866,8 @@
     {
       "name": "Vengeful Strangler // Strangling Grasp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/vengeful_strangler_strangling_grasp.rs",
       "set": "mid"
     },
@@ -60530,8 +60530,8 @@
     {
       "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/arlinn_the_pack_s_hope_arlinn_the_moon_s_fury.rs",
       "set": "mid"
     },
