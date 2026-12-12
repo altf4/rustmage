@@ -92,6 +92,78 @@ fn modal_spells_and_creatures_obey_the_selected_modes_and_relation() {
 }
 
 #[test]
+fn soul_transfers_single_and_combined_choices_determine_rikus_available_modes() {
+    let p = Player::P1;
+    let mut base = scenario(p);
+    let riku = put(&mut base, p, "Riku of Many Paths", Zone::Battlefield);
+    let spell = put(&mut base, p, "Soul Transfer", Zone::Hand);
+    let victim = put(&mut base, p.other(), "Bear Cub", Zone::Battlefield);
+    let grave = put(&mut base, p, "Dokuchi Silencer", Zone::Graveyard);
+    put(&mut base, p, "Swiftfoot Boots", Zone::Battlefield);
+    put(&mut base, p, "Tempered in Solitude", Zone::Battlefield);
+    act(&mut base, Action::AnnounceCast { card: spell });
+    for selected in [0, 1, 2] {
+        let mut g = base.clone();
+        mode(&mut g, selected);
+        if selected != 1 {
+            act(
+                &mut g,
+                Action::ChooseTarget {
+                    target: Target::Card(victim),
+                },
+            );
+        }
+        if selected != 0 {
+            act(
+                &mut g,
+                Action::ChooseTarget {
+                    target: Target::Card(grave),
+                },
+            );
+        }
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
+        pay(&mut g);
+        while matches!(g.state.pending, Pending::Priority) && !g.state.stack.is_empty() {
+            act(&mut g, Action::Pass);
+        }
+        let double = Action::ChooseMode { mode: 6 };
+        if selected == 2 {
+            act(&mut g, double);
+        } else {
+            reject(&mut g, double);
+            mode(&mut g, 2);
+        }
+        settle(&mut g);
+        assert_eq!(g.counter_count(riku, CounterKind::PlusOne), 1);
+        assert!(g.keywords(riku).contains(Keywords::TRAMPLE));
+        assert_eq!(
+            g.controlled_token_ids(p)
+                .filter(|id| g.has_subtype(*id, "Bird"))
+                .count(),
+            usize::from(selected == 2)
+        );
+        assert_eq!(
+            g.object_view(victim).zone,
+            if selected == 1 {
+                Zone::Battlefield
+            } else {
+                Zone::Exile
+            }
+        );
+        assert_eq!(
+            g.object_view(grave).zone,
+            if selected == 0 {
+                Zone::Graveyard
+            } else {
+                Zone::Hand
+            }
+        );
+    }
+}
+
+#[test]
 fn opponents_choose_sacrifices_discards_and_replacements() {
     let p = Player::P1;
     let mut g = scenario(p);

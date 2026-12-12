@@ -41,6 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ]),
+    mode_counts: Some(&[1, 1, 2]),
     extras: &CardExtras {
         cast_mode_requirements: &[(2, StatValue::ControlsEachPermanentType(16 | 32))],
         ..CardExtras::EMPTY
