@@ -349,18 +349,21 @@ fn illicit_shipment_requires_a_pick_and_dig_up_the_body_recovers_a_newly_milled_
     act(&mut game, Action::AnnounceCast { card: dig });
     casualty(&mut game, payer, 1, None);
     find_action(&mut game, |action| {
-        matches!(action, Action::ChooseEffectObject { .. })
+        matches!(action, Action::SelectGraveyardReturn { .. })
     });
     assert_eq!(game.object_view(newest).zone, Zone::Graveyard);
     let object = game.object_ref(newest);
-    act(&mut game, Action::ChooseEffectObject { object });
-    if game.legal_actions().contains(&Action::FinishEffectChoice) {
-        act(&mut game, Action::FinishEffectChoice);
+    act(&mut game, Action::SelectGraveyardReturn { object });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishGraveyardReturn)
+    {
+        act(&mut game, Action::FinishGraveyardReturn);
     }
     find_action(&mut game, |action| {
-        matches!(action, Action::FinishEffectChoice)
+        matches!(action, Action::FinishGraveyardReturn)
     });
-    act(&mut game, Action::FinishEffectChoice);
+    act(&mut game, Action::FinishGraveyardReturn);
     drain(&mut game);
     assert_eq!(game.object_view(newest).zone, Zone::Hand);
     assert_eq!(game.state.players[p.index()].library.len(), 5);
@@ -652,8 +655,7 @@ fn the_readied_cost_reductions_respect_life_total_and_effective_target_color() {
     act(&mut game, target(blue));
     pay_if_pending(&mut game);
     act(&mut game, Action::Pass);
-    let id = game.state.stack.last().unwrap().id;
-    cast(&mut game, counter, Some(Target::Stack(id)));
+    cast(&mut game, counter, Some(Target::Spell(spell)));
     drain(&mut game);
     assert_eq!(game.object_view(blue).zone, Zone::Graveyard);
     assert_eq!(game.object_view(nonblue).zone, Zone::Battlefield);
@@ -754,10 +756,7 @@ fn sanguine_spy_surveillance_and_paid_draw_recheck_the_graveyard() {
         below_threshold.state.players[p.index()].cards_drawn_this_turn,
         0
     );
-    find_action(&mut game, |action| {
-        matches!(action, Action::PayResolutionLife)
-    });
-    act(&mut game, Action::PayResolutionLife);
+    choose_optional(&mut game, true);
     drain(&mut game);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
     assert_eq!(game.state.players[p.index()].life, 18);
@@ -912,7 +911,7 @@ fn pugilist_creates_a_selected_attacking_devil_that_deals_damage_when_it_dies() 
     game.add_counter(walker, CounterKind::Loyalty, 3);
     attack(&mut game, pugilist);
     let defender = CombatDefender::Planeswalker(game.object_ref(walker));
-    let action = Action::ChooseEntryAttackingDefender { defender };
+    let action = Action::ChooseMobilizeDefender { defender };
     find_action(&mut game, |candidate| *candidate == action);
     act(&mut game, action);
     let devils = tokens(&game, p, "Devil");
@@ -979,12 +978,9 @@ fn big_score_pays_a_discard_and_exhibition_magician_offers_its_two_distinct_toke
     reject(&mut game, Action::AnnounceCast { card: score });
     let discardable = put(&mut game, p, "Forest", Zone::Hand);
     act(&mut game, Action::AnnounceCast { card: score });
-    act(&mut game, Action::BeginOrderedCosts);
-    choose_clause(&mut game, CastCostClause::Additional);
     let object = game.object_ref(discardable);
     act(&mut game, Action::ChooseAdditionalCost { object });
-    choose_clause(&mut game, CastCostClause::Mana);
-    pay(&mut game);
+    pay_if_pending(&mut game);
     drain(&mut game);
     assert_eq!(game.object_view(discardable).zone, Zone::Graveyard);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
@@ -1369,11 +1365,11 @@ fn widespread_thieving_can_spend_the_treasure_just_created_for_its_linked_hideaw
     cast(&mut game, multicolor, None);
     game.state.players[p.index()].mana = [1, 1, 1, 0, 1, 0];
     find_action(&mut game, |action| {
-        matches!(action, Action::DeclineEffectPayment)
+        matches!(action, Action::DeclineResolutionMana)
     });
     let treasure = tokens(&game, p, "Treasure")[0];
     let mut decline = game.clone();
-    act(&mut decline, Action::DeclineEffectPayment);
+    act(&mut decline, Action::DeclineResolutionMana);
     drain(&mut decline);
     assert_eq!(decline.object_view(hidden).zone, Zone::Exile);
     assert!(decline.on_battlefield(treasure));
@@ -1493,9 +1489,8 @@ fn urabrask_exiles_on_own_upkeep_and_replaces_only_one_opposing_draw() {
         game.object_ref(own)
     );
     game.finish_cleanup();
-    game.state.active = p.other();
-    game.state.priority = p.other();
-    game.begin_step(Step::Upkeep);
+    assert_eq!(game.state.active, p.other());
+    assert_eq!(game.state.step, Step::Upkeep);
     drain(&mut game);
     game.move_object(urabrask, Zone::Graveyard);
     game.draw_many_interruptible(p.other(), 2);
