@@ -4810,6 +4810,8 @@ impl Game {
                 recipe.exceptions.retained_activation.is_some()
                     || recipe.exceptions.equip_generic_reduction != 0
                     || recipe.exceptions.add_keywords != Keywords::NONE
+                    || (recipe.exceptions.construct_bonuses != 0
+                        && self.printed_abilities_available(id))
             })
         {
             return true;

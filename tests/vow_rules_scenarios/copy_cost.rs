@@ -138,6 +138,24 @@ fn copied_cost_card_retains_its_types_and_scaling_while_only_the_original_token_
         }
     );
     assert!(!g.object_view(second).keywords.contains(Keywords::HASTE));
+    assert!(g.object_search_filter_matches(SearchFilter::NoAbilities, creature));
+    assert!(!g.object_search_filter_matches(SearchFilter::NoAbilities, second));
+    g.finish_cleanup();
+    for token in [first, second] {
+        assert!(!g.keywords(token).contains(Keywords::HASTE));
+        assert!(g.object_has_rules_abilities(token));
+        assert!(!g.object_search_filter_matches(SearchFilter::NoAbilities, token));
+    }
+    let mut blanked = g.clone();
+    blanked.state.step = Step::Main1;
+    blanked.state.active = p;
+    blanked.state.priority = p;
+    blanked.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    let aura = put(&mut blanked, p, "Witness Protection", Zone::Hand);
+    cast(&mut blanked, aura, Some(Target::Card(second)));
+    settle(&mut blanked);
+    assert!(blanked.object_search_filter_matches(SearchFilter::NoAbilities, second));
+    assert!(!blanked.object_search_filter_matches(SearchFilter::NoAbilities, first));
     g.move_object(first, Zone::Exile);
     assert_eq!(
         g.stats(second),
