@@ -23,6 +23,7 @@ mod gg_day_night;
 mod gg_delayed_and_cost_results;
 mod gg_destroy_search;
 mod gg_granted_mana_and_death;
+mod gg_self_cast_x;
 mod gg_spell_damage;
 mod gg_target_and_zone_batches;
 mod gg_wolf_transforms;

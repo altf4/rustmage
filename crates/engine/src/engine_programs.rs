@@ -3407,6 +3407,7 @@ impl Game {
         if let Some(index) = stack {
             let item = &self.state.stack[index];
             if !item.is_copy {
+                let chosen_x = item.x;
                 let source = self.object_view(item.source.expect("cast spell has source").id);
                 for (ability, trigger) in source.trigger_templates() {
                     if matches!(
@@ -3414,8 +3415,9 @@ impl Game {
                         TriggerCondition::SelfCast | TriggerCondition::SelfCastOrAttacks
                     ) && self.queue_trigger(&source, ability)
                     {
-                        self.state.pending_triggers.last_mut().unwrap().cast_event =
-                            cast_event.map(Box::new);
+                        let pending = self.state.pending_triggers.last_mut().unwrap();
+                        pending.cast_event = cast_event.map(Box::new);
+                        pending.x = chosen_x;
                     }
                 }
             }
