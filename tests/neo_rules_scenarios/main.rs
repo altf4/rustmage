@@ -1,6 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod attached_protection;
 mod crew;
 mod modified_counts;
 mod names;

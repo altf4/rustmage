@@ -11178,6 +11178,8 @@ impl Keywords {
     pub const PROTECTION_MULTICOLORED: Self = Self(1u64 << 54);
     /// Contributes two additional power to a Vehicle crew cost.
     pub const CREW_VEHICLES_PLUS_TWO: Self = Self(1u64 << 55);
+    /// An effective ability of the recipient permanent, including an attachment grant.
+    pub const CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN: Self = Self(1u64 << 56);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(
