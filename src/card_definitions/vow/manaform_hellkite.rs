@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::CreateSquareTokenThenCleanup {
                 token: Card::from_catalogue_id(7803),
                 size: AmountValue::ManaSpent,
-                cleanup: temporary_tokens::TokenCleanup::NextEndStepExile { ability: 1 },
+                cleanup: crate::engine::temporary_tokens::TokenCleanup::NextEndStepExile { ability: 1 },
             }],
         },
         TriggeredAbility {

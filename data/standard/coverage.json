@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f047c93e1e3398af5e042e22f24709e22d379e9337d658fce7adaf68fb9df308",
+  "catalogue_version": "870a08a0f084135c3d35d320239a8836834663baa7dd000f0c4f2d3d996014e6",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7269,
+  "implemented_total": 7286,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -58314,8 +58314,8 @@
     {
       "name": "Ascendant Packleader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/ascendant_packleader.rs",
       "set": "vow"
     },
@@ -58330,8 +58330,8 @@
     {
       "name": "Bramble Armor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/bramble_armor.rs",
       "set": "vow"
     },
@@ -58370,16 +58370,16 @@
     {
       "name": "Crawling Infestation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/crawling_infestation.rs",
       "set": "vow"
     },
     {
       "name": "Crushing Canopy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/crushing_canopy.rs",
       "set": "vow"
     },
@@ -58426,16 +58426,16 @@
     {
       "name": "Glorious Sunrise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/glorious_sunrise.rs",
       "set": "vow"
     },
     {
       "name": "Hamlet Vanguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/hamlet_vanguard.rs",
       "set": "vow"
     },
@@ -58458,8 +58458,8 @@
     {
       "name": "Howling Moon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/howling_moon.rs",
       "set": "vow"
     },
@@ -58514,8 +58514,8 @@
     {
       "name": "Nature's Embrace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/nature_s_embrace.rs",
       "set": "vow"
     },
@@ -58530,24 +58530,24 @@
     {
       "name": "Packsong Pup",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/packsong_pup.rs",
       "set": "vow"
     },
     {
       "name": "Reclusive Taxidermist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/reclusive_taxidermist.rs",
       "set": "vow"
     },
     {
       "name": "Retrieve",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/retrieve.rs",
       "set": "vow"
     },
@@ -58562,16 +58562,16 @@
     {
       "name": "Sawblade Slinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/sawblade_slinger.rs",
       "set": "vow"
     },
     {
       "name": "Sheltering Boughs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/sheltering_boughs.rs",
       "set": "vow"
     },
@@ -58586,8 +58586,8 @@
     {
       "name": "Spiked Ripsaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/spiked_ripsaw.rs",
       "set": "vow"
     },
@@ -58706,16 +58706,16 @@
     {
       "name": "Dorothea, Vengeful Victim // Dorothea's Retribution",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dorothea_vengeful_victim_dorothea_s_retribution.rs",
       "set": "vow"
     },
     {
       "name": "Edgar, Charmed Groom // Edgar Markov's Coffin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/edgar_charmed_groom_edgar_markov_s_coffin.rs",
       "set": "vow"
     },
@@ -58738,8 +58738,8 @@
     {
       "name": "Kaya, Geist Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/kaya_geist_hunter.rs",
       "set": "vow"
     },
