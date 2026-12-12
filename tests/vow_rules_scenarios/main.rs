@@ -28,5 +28,6 @@ mod wu_costs;
 mod wu_disturb;
 mod wu_layers;
 mod wu_linked_events;
+mod wu_linked_play;
 mod wu_selections;
 mod wu_transformed;
