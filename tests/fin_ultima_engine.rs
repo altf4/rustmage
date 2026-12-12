@@ -416,16 +416,14 @@ fn funding_cannot_revive_an_expired_blight_effect_by_replacing_the_counter() {
     let saved = game.snapshot();
     assert!(game.can_fund(goal.clone()));
     let mut projected = FundingState::from_game(&game, &goal);
-    assert!(projected.remove_cost_counter(
-        exact,
-        CounterKind::Blight,
-        CounterCostRequirement {
-            amount: 1,
-            kind: Some(CounterKind::Blight),
-            bearer_kinds: 1,
-            excluded_source: None,
-        },
-    ));
+    let bearer = projected
+        .resources
+        .iter()
+        .position(|resource| resource.id == exact.card)
+        .unwrap();
+    assert_eq!(projected.reference(land), exact);
+    assert_eq!(projected.counter_count(land, CounterKind::Blight), 1);
+    projected.project_counter_cost_removal(bearer, CounterKind::Blight, 1);
     assert_eq!(projected.intrinsic_mana_color(land), Some(4));
     assert!(projected.visit_mana_source_counter_placement(
         exact,
