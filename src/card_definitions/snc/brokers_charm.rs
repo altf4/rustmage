@@ -48,6 +48,6 @@ const MODES: &[SpellMode] = &[
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Modal(MODES)]),
+    effect: Effect::Modal(MODES),
     ..CardRules::EMPTY
 };

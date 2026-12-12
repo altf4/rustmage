@@ -9,6 +9,7 @@ const ALL: SacrificeFilter = SacrificeFilter {
     other: false,
     tokens: None,
     artifact_enchantment_or_token: false,
+    subtype: None,
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

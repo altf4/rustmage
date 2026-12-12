@@ -45,7 +45,7 @@ fn token_ids(game: &Game, player: Player, name: &str) -> Vec<CardId> {
             object
                 .card
                 .token_info()
-                .filter(|token| token.name == name)
+                .filter(|token| token.subtypes == name)
                 .map(|_| id as CardId)
         })
         .collect()
@@ -170,6 +170,7 @@ fn most_wanted_pays_its_aura_controller_when_an_opponents_creature_dies() {
     cast(&mut game, wanted, Some(Target::Card(victim)));
     settle(&mut game);
     assert_eq!(stats(&game, victim), (4, 3));
+    act(&mut game, Action::Pass);
     let kill = put(&mut game, owner, "Murder", Zone::Hand);
     cast(&mut game, kill, Some(Target::Card(victim)));
     settle(&mut game);
@@ -432,8 +433,8 @@ fn warm_welcome_privately_looks_and_always_creates_a_citizen() {
     let welcome = put(&mut game, owner, "Warm Welcome", Zone::Hand);
     cast(&mut game, welcome, None);
     pass_pair(&mut game);
-    assert!(game.observe(owner).library_choice.is_some());
-    assert!(game.observe(owner.other()).library_choice.is_none());
+    assert!(game.observe(owner).library_selection.is_some());
+    assert!(game.observe(owner.other()).library_selection.is_none());
     reject(&mut game, Action::SelectLibrary { card: land });
     let mut declined = game.clone();
     act(&mut declined, Action::FinishLibrarySelection);

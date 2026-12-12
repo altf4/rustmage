@@ -69,6 +69,16 @@ impl Mechanics for SncMechanics {
                 }))
             });
         }
+        if let Some(look) = &view.library_selection
+            && look.destination == "hideaway"
+            && let Some(index) = actions.iter().position(|action| {
+                matches!(action, Action::SelectLibrary { card } if look.remaining.iter().any(
+                    |object| object.id == *card && object.kinds & 1 != 0,
+                ))
+            })
+        {
+            return Some(index);
+        }
         actions.iter().position(|action| {
             matches!(
                 action,
@@ -201,14 +211,32 @@ impl Mechanics for SncMechanics {
             {
                 self.note(coverage, BLITZ, json!({"creature": prior.reference}));
             }
-            if prior.is_token()
-                && prior.has_subtype("Treasure")
-                && after
-                    .mana_lots
+        }
+        if let Action::ActivateMana {
+            card, production, ..
+        } = action
+            && production.iter().any(|&amount| amount != 0)
+            && let Some(treasure) = before.objects.iter().find(|object| {
+                object.id == *card
+                    && object.zone == Zone::Battlefield
+                    && object.has_subtype("Treasure")
+            })
+            && battlefield(after, treasure.reference).is_none()
+        {
+            let treasure_mana = |view: &Observation| {
+                view.mana_lots
                     .iter()
-                    .any(|lot| lot.treasure_source && lot.producer == Some(prior.reference))
-            {
-                self.note(coverage, TREASURE, json!({"treasure": prior.reference}));
+                    .filter(|lot| lot.player == before.viewer && lot.treasure_source)
+                    .flat_map(|lot| lot.amounts)
+                    .map(u64::from)
+                    .sum::<u64>()
+            };
+            if treasure_mana(after) > treasure_mana(before) {
+                self.note(
+                    coverage,
+                    TREASURE,
+                    json!({"treasure": treasure.reference, "mana": production}),
+                );
             }
         }
     }

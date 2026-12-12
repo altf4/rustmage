@@ -2,6 +2,7 @@
 use crate::support::*;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
+use rustmage_core::rng::Rng;
 
 fn find_action(game: &mut Game, predicate: impl Fn(&Action) -> bool) {
     for _ in 0..24 {
