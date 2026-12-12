@@ -37,7 +37,10 @@ impl Game {
         }
         if triggers.iter().any(|a| {
             a.condition.origin() == Some(TargetZone::Graveyard)
-                && matches!(a.condition.event(), TriggerCondition::AtStep { .. })
+                && matches!(
+                    a.condition.event(),
+                    TriggerCondition::AtStep { .. } | TriggerCondition::DayNightChanged
+                )
         }) {
             self.state.step_sources.push(id);
         }
@@ -405,6 +408,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::AtStep { .. }
+                        | TriggerCondition::DayNightChanged
                         | TriggerCondition::Chapter { .. }
                         | TriggerCondition::OwnUntapStepUntaps
                 )

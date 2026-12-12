@@ -4136,6 +4136,7 @@ impl ObjectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 struct EntryIdentity {
+    establishes_day: bool,
     controller: Option<Player>,
     face: Option<Card>,
     copy: Option<CopyRecipe>,
@@ -12042,7 +12043,13 @@ impl Game {
                     BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
                 };
                 let tapped = destination == Zone::Battlefield && self.enters_tapped(id);
-                (view, destination, rules, (tapped, counters))
+                let establishes_day = self.raw_entry_establishes_day(&view, destination, None);
+                (
+                    view,
+                    destination,
+                    rules,
+                    (tapped, counters, establishes_day),
+                )
             })
             .collect();
         self.capture_event_object_facts(before.iter().map(|(view, _, _, _)| view));
@@ -12065,13 +12072,16 @@ impl Game {
         let control_watch = self.freeze_control_watch();
         let events = planned
             .into_iter()
-            .map(|(before, plan, (tapped, counters))| {
+            .map(|(before, plan, (tapped, counters, establishes_day))| {
                 self.commit_planned_zone_move(
                     before,
                     plan,
                     tapped,
                     counters,
-                    EntryIdentity::default(),
+                    EntryIdentity {
+                        establishes_day,
+                        ..Default::default()
+                    },
                     ZoneObservers {
                         graveyard: graveyard_observers.clone(),
                         battlefield_departure: battlefield_departure.clone(),
@@ -12392,6 +12402,23 @@ impl Game {
         )
     }
 
+    fn raw_entry_establishes_day(
+        &self,
+        before: &ObjectView,
+        destination: Zone,
+        controller: Option<Player>,
+    ) -> bool {
+        if self.state.day_night.is_some()
+            || destination != Zone::Battlefield
+            || !before.card.establishes_day_as_enters()
+        {
+            return false;
+        }
+        let mut entry = entries::EntryMove::from_view(before.clone(), destination, false);
+        entry.controller = controller.unwrap_or(before.controller);
+        entry.establishes_day_on_entry(|entry| self.ghost_entry_preview(entry))
+    }
+
     fn transition_object_configured(
         &mut self,
         before: ObjectView,
@@ -12422,12 +12449,15 @@ impl Game {
         let battlefield_departure = (before.zone == Zone::Battlefield)
             .then(|| self.freeze_battlefield_departure_observers([before.reference]))
             .flatten();
+        let establishes_day =
+            self.raw_entry_establishes_day(&before, plan.destination, entry_controller);
         self.commit_planned_zone_move(
             before,
             plan,
             tapped,
             counters,
             EntryIdentity {
+                establishes_day,
                 controller: entry_controller,
                 face: None,
                 copy: None,
@@ -12453,6 +12483,7 @@ impl Game {
     ) -> ZoneChange {
         let EntryIdentity {
             controller: entry_controller,
+            establishes_day,
             face: entering_face,
             copy: entering_copy,
             choice: entering_choice,
@@ -13181,6 +13212,9 @@ impl Game {
             }
             life
         });
+        if destination == Zone::Battlefield && establishes_day && self.state.day_night.is_none() {
+            self.state.day_night = Some(crate::cards::DayNight::Day);
+        }
         self.copy_characteristic_zone_commit(&before, self.object_ref(id), destination);
         // A Siege's protector must be an opponent; this library is two-player.
         if destination == Zone::Battlefield

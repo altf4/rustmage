@@ -22,6 +22,7 @@ impl EquipmentAttachment {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EntryMove {
     pub token_creation: bool,
+    pub establishes_day: bool,
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
@@ -475,6 +476,7 @@ impl EntryMove {
     pub(super) fn from_view(before: ObjectView, destination: Zone, tapped: bool) -> Self {
         EntryMove {
             token_creation: false,
+            establishes_day: false,
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
@@ -1411,6 +1413,8 @@ impl Game {
     pub(super) fn commit_entries(&mut self, mut batch: EntryBatch) {
         for movement in &mut batch.moves {
             self.validate_specified_aura_attachment(movement);
+            movement.establishes_day = self.state.day_night.is_none()
+                && movement.establishes_day_on_entry(|entry| self.ghost_entry_preview(entry));
             if movement.skipped
                 && let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin)
             {
@@ -1581,6 +1585,7 @@ impl Game {
                 counters,
                 EntryIdentity {
                     controller: Some(movement.controller),
+                    establishes_day: movement.establishes_day,
                     face: entering_face,
                     copy: movement
                         .copy_preparation

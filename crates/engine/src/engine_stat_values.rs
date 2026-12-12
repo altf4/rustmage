@@ -884,7 +884,7 @@ impl Game {
                     }),
             ),
             StatValue::IsDayNight(designation) => {
-                i128::from(self.state.day_night == Some(designation))
+                i128::from(world.day_night() == Some(designation))
             }
             StatValue::ControllerSpeed => i128::from(self.state.players[owner.index()].speed),
             StatValue::NonbasicLands(relation) => {

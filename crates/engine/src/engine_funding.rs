@@ -131,6 +131,7 @@ pub(super) struct FundingState<'g> {
     artifact_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
     void_active_this_turn: bool,
+    day_night: Option<crate::cards::DayNight>,
     active: Player,
     mana: [u128; 6],
     lots: Vec<mana_lots::Lot>,
@@ -418,6 +419,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             })
             .or_else(|| self.game.battle_protector(object))
     }
+    fn day_night(&self) -> Option<crate::cards::DayNight> {
+        self.day_night
+    }
     fn game(&self) -> &Game {
         self.game
     }
@@ -604,6 +608,7 @@ struct FundingKey {
     artifact_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
     void_active_this_turn: bool,
+    day_night: Option<crate::cards::DayNight>,
     payment_departures: Vec<PaymentDeparture>,
     source_linked_effects: Vec<SourceLinkedEffectView>,
     resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
@@ -1641,6 +1646,7 @@ impl<'g> FundingState<'g> {
                 .each_ref()
                 .map(|p| p.life_gained_this_turn),
             active: game.state.active,
+            day_night: game.state.day_night,
             mana: game.state.players[goal.actor.index()].mana.map(u128::from),
             lots: game.mana_lots(goal.actor).to_vec(),
             spell_lot_demand: Some(
@@ -3987,6 +3993,7 @@ impl<'g> FundingState<'g> {
             artifact_activated: self.artifact_activated,
             permanent_left_battlefield: self.permanent_left_battlefield,
             void_active_this_turn: self.void_active_this_turn,
+            day_night: self.day_night,
             payment_departures: self.payment_departures.clone(),
             resolved_ability_modifications: self
                 .roles()

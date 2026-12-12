@@ -4943,6 +4943,8 @@ pub enum Instruction {
     TransformSource,
     /// Set the game designation immediately, including all corresponding face changes.
     BecomeDayNight(DayNight),
+    /// Become day at night, or become night otherwise.
+    ToggleDayNight,
     /// Transform the legal permanent target, if possible.
     TransformTarget,
     /// Choose one matching permanent that can transform, if any.
@@ -10642,6 +10644,8 @@ pub enum TriggerCondition {
     /// None of the qualifying entrants were cast using mana.
     CreaturesEnterYouWithoutManaSpent,
     SelfTransforms,
+    /// An existing public day or night designation changed to the other one.
+    DayNightChanged,
     /// Each controlled permanent that transforms and has the specified resulting subtype, if any.
     ControlledPermanentTransforms {
         subtype: Option<&'static str>,
@@ -12100,6 +12104,9 @@ impl Card {
     }
     pub(crate) fn bound_face(self) -> Option<DayNight> {
         authored::rules(self).and_then(|rules| rules.extras.bound_face)
+    }
+    pub(crate) fn establishes_day_as_enters(self) -> bool {
+        authored::rules(self).is_some_and(|rules| rules.extras.establishes_day_as_enters)
     }
     pub(crate) fn as_transform_effect(self) -> Option<AsTransformEffect> {
         authored::rules(self).and_then(|rules| rules.extras.as_transform)

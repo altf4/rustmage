@@ -1151,13 +1151,15 @@ impl FundingState<'_> {
         }
         for movement in &mut moves {
             movement.apply_daybound_entry(
-                self.game.state.day_night,
+                self.day_night,
                 self.object(movement.before.id).is_card(),
                 |entry| {
                     self.preview_entry_view(&entry.replacement_preview())
                         .is_none_or(|view| view.printed_abilities_available())
                 },
             );
+            movement.establishes_day = self.day_night.is_none()
+                && movement.establishes_day_on_entry(|entry| self.preview_entry_view(entry));
         }
         if moves.iter().any(entry_exiles::needs_exile) {
             return self.visit_entry_exile_choices(moves, &mut |world, moves| {
@@ -1888,6 +1890,13 @@ impl FundingState<'_> {
     ) -> bool {
         let mut next = self.clone();
         next.prepare_entry_projection();
+        if next.day_night.is_none()
+            && moves
+                .iter()
+                .any(|m| !m.skipped && m.destination == Zone::Battlefield && m.establishes_day)
+        {
+            next.day_night = Some(crate::cards::DayNight::Day);
+        }
         for m in &moves {
             if !m.skipped {
                 next.remember_payment_departure(m.before.id);

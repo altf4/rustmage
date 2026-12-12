@@ -28,8 +28,18 @@ impl Game {
     }
 
     pub(super) fn become_day_night(&mut self, designation: DayNight) {
-        self.state.day_night = Some(designation);
+        let previous = self.state.day_night.replace(designation);
         self.sync_bound_faces();
+        if previous.is_some_and(|old| old != designation) {
+            let observers = self.indexed_trigger_sources(&self.state.step_sources);
+            for (source, grant) in observers {
+                for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                    if ability.condition.event() == TriggerCondition::DayNightChanged {
+                        self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    }
+                }
+            }
+        }
     }
 
     pub(super) fn update_day_night_at_untap(&mut self, previous_active_casts: Option<u64>) {
@@ -90,6 +100,20 @@ impl Game {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl entries::EntryMove {
+    pub(super) fn establishes_day_on_entry(
+        &self,
+        preview: impl FnOnce(&Self) -> Option<ObjectView>,
+    ) -> bool {
+        !self.skipped
+            && self.destination == Zone::Battlefield
+            && self.face_down.is_none()
+            && self
+                .intrinsic_entry_card()
+                .is_some_and(Card::establishes_day_as_enters)
+            && preview(&self.replacement_preview())
+                .is_none_or(|view| view.printed_abilities_available())
+    }
+
     pub(super) fn apply_daybound_entry(
         &mut self,
         designation: Option<DayNight>,

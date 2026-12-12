@@ -1633,6 +1633,7 @@ impl Game {
                     | TriggerCondition::FaceDilemma(_)
                     | TriggerCondition::ManaSpentForSpell
                     | TriggerCondition::Expend(_)
+                    | TriggerCondition::DayNightChanged
                     | TriggerCondition::AtStep { .. } => false,
                     TriggerCondition::PermanentEntersYou {
                         kinds,
@@ -11802,6 +11803,14 @@ impl Game {
                     power_up_prohibited,
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
                 Instruction::BecomeDayNight(designation) => self.become_day_night(designation),
+                Instruction::ToggleDayNight => {
+                    use crate::cards::DayNight;
+                    self.become_day_night(if self.state.day_night == Some(DayNight::Night) {
+                        DayNight::Day
+                    } else {
+                        DayNight::Night
+                    });
+                }
                 Instruction::ExtraTurnWithoutDamagePrevention { end_trigger } => {
                     self.add_unpreventable_damage_turn(&item, end_trigger);
                 }

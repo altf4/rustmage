@@ -81,6 +81,9 @@ pub(super) trait CharacteristicWorld {
         own.is_some() && own >= greatest[player.other().index()]
     }
     fn game(&self) -> &Game;
+    fn day_night(&self) -> Option<crate::cards::DayNight> {
+        self.game().state.day_night
+    }
     fn projected_craft_materials(&self, _source: ObjectRef) -> &[ObjectRef] {
         &[]
     }
@@ -2746,6 +2749,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn game(&self) -> &Game {
         self.parent.game()
+    }
+    fn day_night(&self) -> Option<crate::cards::DayNight> {
+        self.parent.day_night()
     }
     fn projected_craft_materials(&self, source: ObjectRef) -> &[ObjectRef] {
         self.parent.projected_craft_materials(source)
