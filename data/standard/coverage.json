@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "843754447cc67e23037ec267062600e68504ea057b92d7a3bc1b14b0bbe270d8",
+  "catalogue_version": "0148da6e73de2d11fc5497e51eee907d23d8eec1cc56e427f8ba684f57906293",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7090,
+  "implemented_total": 7132,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -56930,8 +56930,8 @@
     {
       "name": "By Invitation Only",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/by_invitation_only.rs",
       "set": "vow"
     },
@@ -56962,16 +56962,16 @@
     {
       "name": "Distracting Geist // Clever Distraction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/distracting_geist_clever_distraction.rs",
       "set": "vow"
     },
     {
       "name": "Drogskol Infantry // Drogskol Armaments",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/drogskol_infantry_drogskol_armaments.rs",
       "set": "vow"
     },
@@ -57066,8 +57066,8 @@
     {
       "name": "Kindly Ancestor // Ancestor's Embrace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/kindly_ancestor_ancestor_s_embrace.rs",
       "set": "vow"
     },
@@ -57138,8 +57138,8 @@
     {
       "name": "Radiant Grace // Radiant Restraints",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/radiant_grace_radiant_restraints.rs",
       "set": "vow"
     },
@@ -57178,8 +57178,8 @@
     {
       "name": "Sigarda's Summons",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/sigarda_s_summons.rs",
       "set": "vow"
     },
@@ -57194,8 +57194,8 @@
     {
       "name": "Thalia, Guardian of Thraben",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/thalia_guardian_of_thraben.rs",
       "set": "vow"
     },
@@ -57210,8 +57210,8 @@
     {
       "name": "Twinblade Geist // Twinblade Invocation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/twinblade_geist_twinblade_invocation.rs",
       "set": "vow"
     },
@@ -57266,8 +57266,8 @@
     {
       "name": "Binding Geist // Spectral Binding",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/binding_geist_spectral_binding.rs",
       "set": "vow"
     },
@@ -57306,8 +57306,8 @@
     {
       "name": "Consuming Tide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/consuming_tide.rs",
       "set": "vow"
     },
@@ -57370,8 +57370,8 @@
     {
       "name": "Geralf, Visionary Stitcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/geralf_visionary_stitcher.rs",
       "set": "vow"
     },
@@ -57402,16 +57402,16 @@
     {
       "name": "Jacob Hauken, Inspector // Hauken's Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/jacob_hauken_inspector_hauken_s_insight.rs",
       "set": "vow"
     },
     {
       "name": "Lantern Bearer // Lanterns' Lift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/lantern_bearer_lanterns_lift.rs",
       "set": "vow"
     },
@@ -57434,8 +57434,8 @@
     {
       "name": "Mischievous Catgeist // Catlike Curiosity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/mischievous_catgeist_catlike_curiosity.rs",
       "set": "vow"
     },
@@ -57642,8 +57642,8 @@
     {
       "name": "Bloodcrazed Socialite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/bloodcrazed_socialite.rs",
       "set": "vow"
     },
@@ -57730,8 +57730,8 @@
     {
       "name": "Dread Fugue",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dread_fugue.rs",
       "set": "vow"
     },
@@ -57770,8 +57770,8 @@
     {
       "name": "Fell Stinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/fell_stinger.rs",
       "set": "vow"
     },
@@ -57786,24 +57786,24 @@
     {
       "name": "Gluttonous Guest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/gluttonous_guest.rs",
       "set": "vow"
     },
     {
       "name": "Graf Reaver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/graf_reaver.rs",
       "set": "vow"
     },
     {
       "name": "Grisly Ritual",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/grisly_ritual.rs",
       "set": "vow"
     },
@@ -57842,24 +57842,24 @@
     {
       "name": "Mindleech Ghoul",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/mindleech_ghoul.rs",
       "set": "vow"
     },
     {
       "name": "Parasitic Grasp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/parasitic_grasp.rs",
       "set": "vow"
     },
     {
       "name": "Path of Peril",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/path_of_peril.rs",
       "set": "vow"
     },
@@ -57874,8 +57874,8 @@
     {
       "name": "Pointed Discussion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/pointed_discussion.rs",
       "set": "vow"
     },
@@ -57898,8 +57898,8 @@
     {
       "name": "Rot-Tide Gargantua",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/rot_tide_gargantua.rs",
       "set": "vow"
     },
@@ -57946,8 +57946,8 @@
     {
       "name": "Vampire's Kiss",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/vampire_s_kiss.rs",
       "set": "vow"
     },
@@ -57962,16 +57962,16 @@
     {
       "name": "Wedding Security",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/wedding_security.rs",
       "set": "vow"
     },
     {
       "name": "Alchemist's Gambit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/alchemist_s_gambit.rs",
       "set": "vow"
     },
@@ -57994,8 +57994,8 @@
     {
       "name": "Belligerent Guest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/belligerent_guest.rs",
       "set": "vow"
     },
@@ -58018,8 +58018,8 @@
     {
       "name": "Bloody Betrayal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/bloody_betrayal.rs",
       "set": "vow"
     },
@@ -58090,8 +58090,8 @@
     {
       "name": "Falkenrath Celebrants",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/falkenrath_celebrants.rs",
       "set": "vow"
     },
@@ -58266,8 +58266,8 @@
     {
       "name": "Vampires' Vengeance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/vampires_vengeance.rs",
       "set": "vow"
     },
@@ -58282,8 +58282,8 @@
     {
       "name": "Voldaren Epicure",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/voldaren_epicure.rs",
       "set": "vow"
     },
@@ -58298,16 +58298,16 @@
     {
       "name": "Weary Prisoner // Wrathful Jailbreaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/weary_prisoner_wrathful_jailbreaker.rs",
       "set": "vow"
     },
     {
       "name": "Apprentice Sharpshooter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/apprentice_sharpshooter.rs",
       "set": "vow"
     },
@@ -58450,8 +58450,8 @@
     {
       "name": "Hookhand Mariner // Riphook Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/hookhand_mariner_riphook_raider.rs",
       "set": "vow"
     },
@@ -58474,8 +58474,8 @@
     {
       "name": "Infestation Expert // Infested Werewolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/infestation_expert_infested_werewolf.rs",
       "set": "vow"
     },
@@ -58522,8 +58522,8 @@
     {
       "name": "Oakshade Stalker // Moonlit Ambusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/oakshade_stalker_moonlit_ambusher.rs",
       "set": "vow"
     },
@@ -58554,8 +58554,8 @@
     {
       "name": "Rural Recruit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/rural_recruit.rs",
       "set": "vow"
     },
@@ -58602,8 +58602,8 @@
     {
       "name": "Spore Crawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/spore_crawler.rs",
       "set": "vow"
     },
@@ -58618,8 +58618,8 @@
     {
       "name": "Toxic Scorpion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/toxic_scorpion.rs",
       "set": "vow"
     },
@@ -58634,8 +58634,8 @@
     {
       "name": "Weaver of Blossoms // Blossom-Clad Werewolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/weaver_of_blossoms_blossom_clad_werewolf.rs",
       "set": "vow"
     },
