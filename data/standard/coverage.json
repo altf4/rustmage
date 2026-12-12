@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "a95381abef474b9afc6c685570a703097f51f11399c1ddec68241dfbfad84049",
+  "catalogue_version": "342bf2bade5b2cadbe6510e2a843dcd29cecb6bd0a7f31694bb6e46c5d731431",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7542,
+  "implemented_total": 7566,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -58962,8 +58962,8 @@
     {
       "name": "Brutal Cathar // Moonrage Brute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/brutal_cathar_moonrage_brute.rs",
       "set": "mid"
     },
@@ -58994,8 +58994,8 @@
     {
       "name": "Celestus Sanctifier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/celestus_sanctifier.rs",
       "set": "mid"
     },
@@ -59058,8 +59058,8 @@
     {
       "name": "Gavony Dawnguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/gavony_dawnguard.rs",
       "set": "mid"
     },
@@ -59242,16 +59242,16 @@
     {
       "name": "Component Collector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/component_collector.rs",
       "set": "mid"
     },
     {
       "name": "Consider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/consider.rs",
       "set": "mid"
     },
@@ -59274,24 +59274,24 @@
     {
       "name": "Delver of Secrets // Insectile Aberration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/delver_of_secrets_insectile_aberration.rs",
       "set": "mid"
     },
     {
       "name": "Devious Cover-Up",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/devious_cover_up.rs",
       "set": "mid"
     },
     {
       "name": "Dissipate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/dissipate.rs",
       "set": "mid"
     },
@@ -59306,8 +59306,8 @@
     {
       "name": "Fading Hope",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/fading_hope.rs",
       "set": "mid"
     },
@@ -59322,8 +59322,8 @@
     {
       "name": "Firmament Sage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/firmament_sage.rs",
       "set": "mid"
     },
@@ -59394,8 +59394,8 @@
     {
       "name": "Memory Deluge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/memory_deluge.rs",
       "set": "mid"
     },
@@ -59426,16 +59426,16 @@
     {
       "name": "Organ Hoarder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/organ_hoarder.rs",
       "set": "mid"
     },
     {
       "name": "Otherworldly Gaze",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/otherworldly_gaze.rs",
       "set": "mid"
     },
@@ -59458,8 +59458,8 @@
     {
       "name": "Phantom Carriage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/phantom_carriage.rs",
       "set": "mid"
     },
@@ -59490,8 +59490,8 @@
     {
       "name": "Shipwreck Sifters",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/shipwreck_sifters.rs",
       "set": "mid"
     },
@@ -59674,8 +59674,8 @@
     {
       "name": "Ecstatic Awakener // Awoken Demon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/ecstatic_awakener_awoken_demon.rs",
       "set": "mid"
     },
@@ -59714,8 +59714,8 @@
     {
       "name": "Heirloom Mirror // Inherited Fiend",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/heirloom_mirror_inherited_fiend.rs",
       "set": "mid"
     },
@@ -59746,8 +59746,8 @@
     {
       "name": "Jerren, Corrupted Bishop // Ormendahl, the Corrupter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/jerren_corrupted_bishop_ormendahl_the_corrupter.rs",
       "set": "mid"
     },
@@ -59762,16 +59762,16 @@
     {
       "name": "Mask of Griselbrand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/mask_of_griselbrand.rs",
       "set": "mid"
     },
     {
       "name": "The Meathook Massacre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/the_meathook_massacre.rs",
       "set": "mid"
     },
@@ -59794,8 +59794,8 @@
     {
       "name": "Necrosynthesis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/necrosynthesis.rs",
       "set": "mid"
     },
@@ -59986,16 +59986,16 @@
     {
       "name": "Flame Channeler // Embodiment of Flame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/flame_channeler_embodiment_of_flame.rs",
       "set": "mid"
     },
     {
       "name": "Geistflame Reservoir",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/geistflame_reservoir.rs",
       "set": "mid"
     },
@@ -60130,8 +60130,8 @@
     {
       "name": "Smoldering Egg // Ashmouth Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/smoldering_egg_ashmouth_dragon.rs",
       "set": "mid"
     },
