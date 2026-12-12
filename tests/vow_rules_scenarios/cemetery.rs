@@ -146,3 +146,126 @@ fn linked_card_types_are_counted_once_and_filter_privately_selected_spell_faces(
     act(&mut g, Action::Pass);
     assert_eq!(g.state.players[p.index()].life, 18);
 }
+
+const OTHER_GRAVE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfDies,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter {
+                        kinds: 0,
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        nonland: false,
+                        other: true,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                    amount: 1,
+                    optional_skip: None,
+                },
+                Instruction::ReflexiveForChosenGraveyardExile { ability: 1 },
+            ],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Modal(&[
+                SpellMode {
+                    text: "Remove counters.",
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                    program: &[Instruction::RemoveTargetCountersEqualToReflexiveValue],
+                },
+                SpellMode {
+                    text: "Give a creature -X/-X.",
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                    program: &[Instruction::GrowScaled {
+                        subject: Subject::Targets,
+                        amount: AmountValue::ReflexiveTargetLimit,
+                        power: -1,
+                        toughness: -1,
+                    }],
+                },
+            ])],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn death_excludes_its_own_graveyard_arrival_and_requires_the_exact_number_of_counters() {
+    let p = Player::P1;
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &OTHER_GRAVE)]);
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let grave = put(&mut g, p.other(), "Goblin Piker", Zone::Graveyard);
+    let creature = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    g.add_counter(creature, CounterKind::Shield, 1);
+    g.add_counter(creature, CounterKind::PlusOne, 2);
+    g.move_object(source, Zone::Graveyard);
+    g.prepare_triggers();
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let own = g.object_ref(source);
+    reject(&mut g, Action::ChooseEffectObject { object: own });
+    let exiled = g.object_ref(grave);
+    act(&mut g, Action::ChooseEffectObject { object: exiled });
+    let branch = g.snapshot();
+    for mode in 0..2 {
+        g.restore(&branch).unwrap();
+        act(&mut g, Action::ChooseMode { mode });
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(creature),
+            },
+        );
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
+        g.move_object(grave, Zone::Hand);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        if mode == 1 {
+            assert_eq!(
+                g.stats(creature),
+                Stats {
+                    power: 3,
+                    toughness: 3
+                }
+            );
+            continue;
+        }
+        let domain = g.counter_removal_domain().unwrap();
+        assert_eq!((domain.minimum, domain.maximum), (2, Some(2)));
+        reject(&mut g, Action::FinishTargetCounterRemoval);
+        reject(
+            &mut g,
+            Action::ChooseCounterRemoval {
+                counters: Counters::of(CounterKind::PlusOne, 1),
+            },
+        );
+        act(
+            &mut g,
+            Action::SelectTargetCounter {
+                counter: CounterKind::Shield,
+            },
+        );
+        reject(&mut g, Action::FinishTargetCounterRemoval);
+        act(
+            &mut g,
+            Action::SelectTargetCounter {
+                counter: CounterKind::PlusOne,
+            },
+        );
+        act(&mut g, Action::FinishTargetCounterRemoval);
+        assert_eq!(g.counter_count(creature, CounterKind::Shield), 0);
+        assert_eq!(g.counter_count(creature, CounterKind::PlusOne), 1);
+    }
+}
