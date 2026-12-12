@@ -20,26 +20,34 @@ fn activate(game: &mut Game, card: CardId, ability: u16) {
 }
 
 fn mana_outputs(game: &Game, card: CardId) -> Vec<(usize, Action)> {
+    let player = game.actor().unwrap();
     let mut outputs: Vec<_> = game
         .legal_actions()
         .into_iter()
         .filter_map(|action| {
-            let Action::ActivateMana {
-                card: source,
-                production,
-                ..
-            } = action
-            else {
-                return None;
+            let production = match action {
+                Action::ActivateMana {
+                    card: source,
+                    production,
+                    ..
+                }
+                | Action::TapGrantedMana {
+                    card: source,
+                    production,
+                    ..
+                } if source == card => production,
+                Action::TapMana { card: source } if source == card => {
+                    let mut branch = game.clone();
+                    act(&mut branch, action.clone());
+                    let before = game.state.players[player.index()].mana;
+                    let after = branch.state.players[player.index()].mana;
+                    std::array::from_fn(|index| after[index] - before[index])
+                }
+                _ => return None,
             };
-            if source != card {
-                return None;
-            }
             assert_eq!(production.iter().sum::<u32>(), 1);
-            Some((
-                production.iter().position(|amount| *amount == 1).unwrap(),
-                action,
-            ))
+            let color = production.iter().position(|amount| *amount == 1).unwrap();
+            Some((color, action))
         })
         .collect();
     outputs.sort_by_key(|(color, _)| *color);
@@ -255,7 +263,12 @@ fn arc_spitter_uses_the_equipped_creatures_actual_blocker() {
     let second = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
     let blocker = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
     let unrelated = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let mountain = put(&mut game, p, "Mountain", Zone::Battlefield);
     equip(&mut game, arc, 1, bearer);
+    assert_eq!(
+        game.object_view(arc).attached_to,
+        Some(game.object_ref(bearer))
+    );
     let grantor = game.object_ref(arc);
     let damage = Action::AnnounceAttachedAbility {
         grantor,
@@ -283,6 +296,7 @@ fn arc_spitter_uses_the_equipped_creatures_actual_blocker() {
         },
     );
     act(&mut game, Action::FinishBlockers);
+    act(&mut game, Action::TapMana { card: mountain });
     act(&mut game, damage);
     reject(&mut game, target(unrelated));
     act(&mut game, target(blocker));
@@ -1109,9 +1123,8 @@ fn obscura_charm_returns_multicolor_tapped_counters_a_spell_and_destroys_a_small
     let charm = put(&mut response, p, "Obscura Charm", Zone::Hand);
     let spell = put(&mut response, p.other(), "Shock", Zone::Hand);
     cast(&mut response, spell, Some(Target::Player(p)));
-    let packet = response.state.stack.last().unwrap().id;
     act(&mut response, Action::Pass);
-    cast_mode(&mut response, charm, 1, Some(Target::Stack(packet)));
+    cast_mode(&mut response, charm, 1, Some(Target::Spell(spell)));
     settle(&mut response);
     assert_eq!(response.object_view(spell).zone, Zone::Graveyard);
     assert_eq!(response.state.players[p.index()].life, 20);
@@ -1125,7 +1138,6 @@ fn interceptor_connives_before_choosing_the_spell_and_toluz_links_discarded_card
     let spell = put(&mut game, p.other(), "Shock", Zone::Hand);
     let discard = put(&mut game, p, "Opt", Zone::Hand);
     cast(&mut game, spell, Some(Target::Player(p)));
-    let packet = game.state.stack.last().unwrap().id;
     act(&mut game, Action::Pass);
     cast(&mut game, interceptor, None);
     pass_pair(&mut game);
@@ -1133,7 +1145,7 @@ fn interceptor_connives_before_choosing_the_spell_and_toluz_links_discarded_card
     assert!(game.keywords(interceptor).contains(Keywords::LIFELINK));
     act(&mut game, Action::Discard { card: discard });
     assert_eq!(game.counter_count(interceptor, CounterKind::PlusOne), 1);
-    choose_target(&mut game, Target::Stack(packet));
+    choose_target(&mut game, Target::Spell(spell));
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Hand);
     assert_eq!(game.state.players[p.index()].life, 20);
@@ -1505,9 +1517,8 @@ fn unleash_carries_the_excess_limit_and_void_rend_ignores_a_counterspell() {
     reject(&mut game, target(land));
     act(&mut game, target(too_expensive));
     pay(&mut game);
-    let packet = game.state.stack.last().unwrap().id;
     act(&mut game, Action::Pass);
-    cast(&mut game, counter, Some(Target::Stack(packet)));
+    cast(&mut game, counter, Some(Target::Spell(rend)));
     settle(&mut game);
     assert_eq!(game.object_view(too_expensive).zone, Zone::Graveyard);
 }

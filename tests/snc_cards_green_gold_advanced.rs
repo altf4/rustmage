@@ -540,9 +540,8 @@ fn endless_detour_lets_the_owner_choose_for_grave_cards_permanents_and_spells() 
         let choice = if mode == 2 {
             let creature = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
             cast(&mut game, id, Some(Target::Card(creature)));
-            let stack = game.state.stack.last().unwrap().id;
             act(&mut game, Action::Pass);
-            Target::Stack(stack)
+            Target::Spell(id)
         } else {
             Target::Card(id)
         };
