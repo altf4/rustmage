@@ -31,6 +31,8 @@ fn resolved_small_blocker_prohibition_follows_exact_attacker_and_live_blocker_po
     let small = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
     let big = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
     let strip = put(&mut g, p, "Shock", Zone::Hand);
+    let red = put(&mut g, p, "Mountain", Zone::Battlefield);
+    let green = put(&mut g, p, "Forest", Zone::Battlefield);
     let growth = put(&mut g, p, "Giant Growth", Zone::Hand);
     g.begin_step(Step::BeginCombat);
     act(&mut g, Action::Pass);
@@ -38,6 +40,7 @@ fn resolved_small_blocker_prohibition_follows_exact_attacker_and_live_blocker_po
     act(&mut g, Action::Attack { card: attacker });
     act(&mut g, Action::FinishAttackers);
     settle(&mut g);
+    act(&mut g, Action::TapMana { card: red });
     cast(&mut g, strip, Some(Target::Card(attacker)));
     settle(&mut g);
     assert!(!g.can_block_pair(small, attacker));
@@ -46,6 +49,7 @@ fn resolved_small_blocker_prohibition_follows_exact_attacker_and_live_blocker_po
     blink.move_object(attacker, Zone::Exile);
     blink.move_object(attacker, Zone::Battlefield);
     assert!(blink.observe(p).blocker_power_ceilings.is_empty());
+    act(&mut g, Action::TapMana { card: green });
     cast(&mut g, growth, Some(Target::Card(small)));
     settle(&mut g);
     assert!(g.can_block_pair(small, attacker));
@@ -128,6 +132,7 @@ fn conditional_entry_counters_check_prior_opposing_life_loss_and_controller() {
     let shock = put(&mut g, p, "Shock", Zone::Hand);
     cast(&mut g, shock, Some(Target::Player(p.other())));
     settle(&mut g);
+    assert!(g.state.players[p.other().index()].life_lost_this_turn > 0);
     for (owner, name, count) in [
         (p.other(), "Vampire Interloper", 0),
         (p, "Bear Cub", 0),
@@ -135,7 +140,8 @@ fn conditional_entry_counters_check_prior_opposing_life_loss_and_controller() {
         (p, "Vampire Interloper", 2),
     ] {
         let card = put(&mut g, owner, name, Zone::Hand);
-        g.move_object(card, Zone::Battlefield);
+        let movement = g.entry_move(card, Zone::Battlefield, false);
+        g.stage_entries(vec![movement], None);
         g.prepare_triggers();
         settle(&mut g);
         assert_eq!(g.counter_count(card, CounterKind::PlusOne), count);

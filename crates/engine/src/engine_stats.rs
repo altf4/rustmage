@@ -505,6 +505,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GrantGraveyardBeamMeUp
                             | crate::cards::StaticAbilityFragment::AttachedCannotBeBeamedUp
                             | crate::cards::StaticAbilityFragment::SpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
