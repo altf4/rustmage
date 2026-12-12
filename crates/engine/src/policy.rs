@@ -830,6 +830,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::SelectLibrary { .. }
             | Action::ChooseSharedCreature { .. }
             | Action::ChooseEntryBatchCopy { .. }
+            | Action::ChooseTransformCopy { .. }
             | Action::ChooseCounterRemoval { .. } => 60,
             Action::FinishLibrarySelection | Action::OrderLibraryBottom { .. } => 50,
             Action::ArrangeLibrary { destination, .. } => {

@@ -303,7 +303,7 @@ pub(super) fn add_library_spell_value_cuts<W: ability_world::CharacteristicWorld
             if let StaticAbilityFragment::CastFromLibraryTop(filter)
                 | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. } = fragment
                 && library_cast_guard(world, player, id, fragment)
-                && world.fragment_available(id, |f| f == fragment)
+                && world.fragment_available(id, |candidate| std::ptr::eq(candidate, fragment))
             {
                 filter.add_scalar_x_cuts(definition, cuts);
             }
