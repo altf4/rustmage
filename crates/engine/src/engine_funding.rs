@@ -993,7 +993,10 @@ impl<'g> FundingState<'g> {
                     production,
                     ..
                 }
-                | crate::cards::StaticAbilityFragment::SourceConditionalTapMana { production, .. }
+                | crate::cards::StaticAbilityFragment::SourceConditionalTapMana {
+                    production,
+                    ..
+                }
                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana {
                     production, ..
                 }
