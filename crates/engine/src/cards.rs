@@ -10823,6 +10823,8 @@ pub enum TriggerCondition {
         subtype: Option<&'static str>,
         include_source: bool,
     },
+    /// One event for each token this player creates with this effective subtype.
+    YouCreateTokenWithSubtype(&'static str),
     OtherFilteredEntersYou(EntryPredicate),
     FilteredEntersYou(EntryPredicate),
     FilteredEntersOpponent(EntryPredicate),

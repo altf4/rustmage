@@ -21,6 +21,7 @@ impl EquipmentAttachment {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EntryMove {
+    pub token_creation: bool,
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
@@ -473,6 +474,7 @@ impl EntryMove {
     }
     pub(super) fn from_view(before: ObjectView, destination: Zone, tapped: bool) -> Self {
         EntryMove {
+            token_creation: false,
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
@@ -1593,6 +1595,8 @@ impl Game {
                     battlefield_departure: battlefield_departure.clone(),
                 },
             );
+            event.token_created =
+                movement.token_creation && event.moved && event.destination == Zone::Battlefield;
             if let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin) {
                 self.finish_hidden_card_identity(
                     origin,

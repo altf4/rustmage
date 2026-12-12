@@ -4161,6 +4161,8 @@ pub struct ZoneChange {
     pub(super) linked_exile_life: Option<(Player, u8)>,
     /// Physical result cards of one battlefield object, in chosen zone order.
     pub(super) melded_after: Option<[ObjectRef; 2]>,
+    /// Only an actual token-creation instruction marks this event (CR 701.6).
+    pub(super) token_created: bool,
     /// An attempted library departure was replaced by revealing and shuffling
     /// the same card into that library; no zone change occurred.
     pub(super) shuffled_in_place: bool,
@@ -12439,6 +12441,7 @@ impl Game {
                 granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
+                token_created: false,
                 shuffled_in_place: false,
                 revealed_by_move: false,
                 cast_event: None,
@@ -12500,6 +12503,7 @@ impl Game {
                 granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
+                token_created: false,
                 shuffled_in_place: false,
                 revealed_by_move: false,
                 cast_event: None,
@@ -12536,6 +12540,7 @@ impl Game {
                 granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
+                token_created: false,
                 shuffled_in_place: true,
                 revealed_by_move: shuffle == zone_replacements::ZoneShuffle::Reveal,
                 cast_event: None,
@@ -13163,6 +13168,7 @@ impl Game {
             granted_departure_mana_value,
             linked_exile_life,
             melded_after,
+            token_created: false,
             shuffled_in_place: false,
             revealed_by_move: plan.shuffle == Some(zone_replacements::ZoneShuffle::Reveal),
             cast_event: None,

@@ -1222,6 +1222,28 @@ impl Game {
         }
         // All entries in a simultaneous batch see the same post-event sources.
         let entered = self.object_view(event.after.card);
+        if event.token_created {
+            // A token's creator is its owner. An entry replacement can give a different
+            // player control, and a permanent spell copy becoming a token wasn't created.
+            for source in sources
+                .iter()
+                .filter(|s| s.zone == Zone::Battlefield && s.controller == event.before.owner)
+            {
+                for (index, ability) in source.trigger_templates() {
+                    if let TriggerCondition::YouCreateTokenWithSubtype(subtype) =
+                        ability.condition.event()
+                        && self.has_subtype(entered.id, subtype)
+                        && self.queue_trigger(source, index)
+                    {
+                        self.state
+                            .pending_triggers
+                            .last_mut()
+                            .unwrap()
+                            .entering_object = Some(entered.reference);
+                    }
+                }
+            }
+        }
         if entry_rules.suppresses_entrant(&entered) {
             return;
         }
@@ -1235,6 +1257,7 @@ impl Game {
             for (index, ability) in source.trigger_templates() {
                 let matched = match ability.condition.event() {
                     TriggerCondition::SelfDiesWithCounters
+                    | TriggerCondition::YouCreateTokenWithSubtype(_)
                     | TriggerCondition::InZone { .. }
                     | TriggerCondition::ManaSpentAboveSourcePower(_)
                     | TriggerCondition::ManaSpentBelowValue(_)
