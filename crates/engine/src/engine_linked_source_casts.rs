@@ -5,6 +5,7 @@ use crate::cards::StaticAbilityFragment;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum LinkedExilePaidUse {
     Allowance(u64),
+    ControlledAllowance(u64),
     Collection { ability_origin: Option<u64> },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -528,6 +529,14 @@ impl Game {
                 Some(CastColorPaymentSource {
                     object: grant.source,
                     ability_origin,
+                    allowance: None,
+                })
+            }
+            Some(LinkedExilePaidUse::ControlledAllowance(allowance)) => {
+                Some(CastColorPaymentSource {
+                    object: grant.source,
+                    ability_origin: None,
+                    allowance: Some(allowance),
                 })
             }
             _ => None,

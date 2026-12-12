@@ -392,8 +392,24 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                 if object.zone != Zone::Battlefield
                     || object.controller != player
                     || world.reference(id) != provider.object
-                    || world.ability_origin(id) != provider.ability_origin
                 {
+                    return false;
+                }
+                if let Some(allowance) = provider.allowance {
+                    return world
+                        .game()
+                        .state
+                        .linked_choices
+                        .as_ref()
+                        .is_some_and(|state| {
+                            state.paid_exile_allowances.iter().any(|grant| {
+                                grant.id == allowance
+                                    && grant.player == player
+                                    && grant.source == provider.object
+                            })
+                        });
+                }
+                if world.ability_origin(id) != provider.ability_origin {
                     return false;
                 }
                 let query = characteristic_query::CharacteristicQuery::in_world(world);

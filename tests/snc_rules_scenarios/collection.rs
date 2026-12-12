@@ -149,6 +149,7 @@ fn an_older_ability_acquisition_keeps_its_player_and_requires_an_exact_counter()
         assert_eq!(
             receipt.color_payment_source,
             Some(CastColorPaymentSource {
+                allowance: None,
                 object: provider,
                 ability_origin: None,
             })
@@ -258,6 +259,7 @@ fn a_new_copy_ability_gets_a_fresh_use_and_its_own_color_payment_receipt() {
     game.state.players[player.index()].mana = red;
     act(&mut game, study_cast);
     let receipt = CastColorPaymentSource {
+        allowance: None,
         object: provider,
         ability_origin: Some(copied_origin),
     };

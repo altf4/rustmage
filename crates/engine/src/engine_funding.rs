@@ -6459,7 +6459,7 @@ impl Game {
                 a.limited_cast_permission.as_deref(),
                 Some(LimitedCastPermission::LinkedExilePaid(grant))
                     if grant.spend_any_mana || matches!(grant.usage,
-                        Some(linked_source_casts::LinkedExilePaidUse::Collection { .. }))
+                        Some(linked_source_casts::LinkedExilePaidUse::Collection { .. } | linked_source_casts::LinkedExilePaidUse::ControlledAllowance(_)))
             )
             || a.item.cast.is_some_and(|cast| {
                 cast.method.is_mayhem()

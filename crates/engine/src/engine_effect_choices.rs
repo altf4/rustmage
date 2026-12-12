@@ -520,7 +520,7 @@ impl Game {
                 && outside_names::matches(o.card, name)
                 && !choice.selected[player.index()].contains(&object);
         }
-        if let EffectChoiceKind::CoverUpSearch { owner, name } = choice.kind.payment_kind() {
+        if let EffectChoiceKind::CoverUpSearch { owner, name, .. } = choice.kind.payment_kind() {
             return o.owner == owner
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
@@ -2851,7 +2851,11 @@ impl Game {
                     .choice
                     .as_mut()
                     .unwrap();
-                choice.kind = EffectChoiceKind::CoverUpSearch { owner, name };
+                choice.kind = EffectChoiceKind::CoverUpSearch {
+                    owner,
+                    name,
+                    remember_exiles: false,
+                };
                 choice.selected[player.index()].clear();
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
@@ -4098,20 +4102,39 @@ impl Game {
         self.run_program();
     }
 
-    pub(super) fn exile_then_search_same_name(&mut self, item: &SpellView) {
+    pub(super) fn exile_then_search_same_name(&mut self, item: &SpellView, remember_exiles: bool) {
         let [bound] = item.targets.as_slice() else {
             return;
         };
         let Target::Card(id) = bound.target else {
             return;
         };
-        if !self.same_target_object(*bound) || !self.on_battlefield(id) {
+        let object = &self.state.objects[id as usize];
+        let expected_zone = if remember_exiles {
+            Zone::Graveyard
+        } else {
+            Zone::Battlefield
+        };
+        if !self.same_target_object(*bound) || object.zone != expected_zone {
             return;
         }
-        let owner = self.state.objects[id as usize].controller;
+        let owner = if remember_exiles {
+            object.owner
+        } else {
+            object.controller
+        };
         let name = self.object_name(id);
-        self.state.resolving.as_mut().unwrap().exile_name_search = Some(Box::new((owner, name)));
-        self.move_target_batch(&item.targets, Zone::Exile);
+        self.state.resolving.as_mut().unwrap().exile_name_search =
+            Some(Box::new((owner, name, remember_exiles)));
+        let events = self.move_objects_raw(&[id], Zone::Exile);
+        if remember_exiles {
+            self.state.resolving.as_mut().unwrap().milled = events
+                .iter()
+                .filter(|event| event.moved && event.destination == Zone::Exile)
+                .map(|event| event.after)
+                .collect();
+        }
+        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn resume_exile_name_search(&mut self) -> bool {
@@ -4119,11 +4142,15 @@ impl Game {
         let Some(search) = resolution.exile_name_search.take() else {
             return false;
         };
-        let (owner, name) = *search;
+        let (owner, name, remember_exiles) = *search;
         let item = resolution.item.clone();
         self.start_effect_choice(
             &item,
-            EffectChoiceKind::CoverUpSearch { owner, name },
+            EffectChoiceKind::CoverUpSearch {
+                owner,
+                name,
+                remember_exiles,
+            },
             PlayerSet::Controller,
             evidence::cost(0).filter,
             0,
@@ -4175,7 +4202,11 @@ impl Game {
             .take()
             .unwrap();
         let (owner, draws_for_hand) = match choice.kind.payment_kind() {
-            EffectChoiceKind::CoverUpSearch { owner, .. } => (owner, true),
+            EffectChoiceKind::CoverUpSearch {
+                owner,
+                remember_exiles,
+                ..
+            } => (owner, !remember_exiles),
             EffectChoiceKind::NamedSearch {
                 owner,
                 draw_for_hand,
@@ -4192,6 +4223,20 @@ impl Game {
             .map(|reference| reference.card)
             .collect();
         let events = self.move_objects_raw(&ids, Zone::Exile);
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::CoverUpSearch {
+                remember_exiles: true,
+                ..
+            }
+        ) {
+            self.state.resolving.as_mut().unwrap().milled.extend(
+                events
+                    .iter()
+                    .filter(|event| event.moved && event.destination == Zone::Exile)
+                    .map(|event| event.after),
+            );
+        }
         let hand_count = events
             .iter()
             .filter(|event| {

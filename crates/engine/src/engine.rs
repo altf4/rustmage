@@ -1930,6 +1930,9 @@ impl CastFace {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub struct CastColorPaymentSource {
     pub object: ObjectRef,
+    /// A resolution-created allowance has no continuing dependency on the printed ability.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allowance: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ability_origin: Option<u64>,
 }
@@ -15228,9 +15231,10 @@ impl Game {
                 match announcement.limited_cast_permission.as_deref() {
                     Some(LimitedCastPermission::LinkedExilePaid(permission)) => {
                         match permission.usage {
-                            Some(linked_source_casts::LinkedExilePaidUse::Allowance(id)) => {
-                                Some(id)
-                            }
+                            Some(
+                                linked_source_casts::LinkedExilePaidUse::Allowance(id)
+                                | linked_source_casts::LinkedExilePaidUse::ControlledAllowance(id),
+                            ) => Some(id),
                             _ => None,
                         }
                     }

@@ -36,7 +36,13 @@ impl Game {
         };
         let mut objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
         objects.retain(|&object| self.is_exact_face_up_exile_card(object));
-        if objects.is_empty() || remaining == 0 {
+        if objects.is_empty()
+            || remaining == 0
+            || expiry == ExilePlayExpiry::WhileSourceControlled
+                && !(self.object_ref(source.id) == source.object
+                    && self.on_battlefield(source.id)
+                    && self.state.objects[source.id as usize].controller == item.controller)
+        {
             return;
         }
         let id = self.next_stack_id();
@@ -104,7 +110,11 @@ impl Game {
             grants_flash: false,
             spend_any_mana: false,
             life_instead_of_mana: grant.life_instead_of_mana,
-            usage: Some(LinkedExilePaidUse::Allowance(grant.id)),
+            usage: Some(if grant.expiry == ExilePlayExpiry::WhileSourceControlled {
+                LinkedExilePaidUse::ControlledAllowance(grant.id)
+            } else {
+                LinkedExilePaidUse::Allowance(grant.id)
+            }),
         })
     }
 
@@ -264,6 +274,15 @@ impl Game {
         grant.remaining -= 1;
         if grant.remaining == 0 {
             grants.remove(index);
+        }
+    }
+
+    pub(super) fn end_controlled_exile_allowances(&mut self, sources: &[ObjectRef]) {
+        if let Some(data) = &mut self.state.linked_choices {
+            data.paid_exile_allowances.retain(|grant| {
+                grant.expiry != ExilePlayExpiry::WhileSourceControlled
+                    || !sources.contains(&grant.source)
+            });
         }
     }
 

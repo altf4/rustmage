@@ -2058,6 +2058,8 @@ pub enum EffectChoiceKind {
     CoverUpSearch {
         owner: Player,
         name: &'static str,
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        remember_exiles: bool,
     },
     /// Optionally choose a creature card captured by an exile-batch trigger.
     CopyExiledTriggerCreature,
@@ -3454,6 +3456,10 @@ pub enum Instruction {
     },
     /// Exile the exact target, then search its controller's zones by its prior rules name.
     ExileTargetAndSearchItsController,
+    /// Exile an opponent's graveyard target, then optionally exile other cards with that name.
+    ExileGraveTargetAndRememberSameNameSearch,
+    /// Share a single play, with any color of mana, until the controller loses the source.
+    GrantRememberedPlayWhileSourceControlled,
     Prepare {
         subject: Subject,
     },

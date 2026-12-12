@@ -68,6 +68,7 @@ impl Game {
             .collect();
         // CR 702.26f ends durations that require the phased source to exist.
         self.forget_phased_source_effects(&phased_defenders);
+        self.end_controlled_exile_allowances(&phased_defenders);
         self.end_waiting_source_control(&phased_defenders, None);
         self.end_phased_source_animations(&phased_defenders);
         self.end_linked_hand_size_effects(&phased_defenders);

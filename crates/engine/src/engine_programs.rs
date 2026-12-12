@@ -132,7 +132,7 @@ pub(super) struct Resolution {
     pub deferred_search_shuffle: bool,
     pub search_result: Option<Box<super::search::SearchResult>>,
     /// The target's controller and name before exile, awaiting any linked entries.
-    pub exile_name_search: Option<Box<(Player, &'static str)>>,
+    pub exile_name_search: Option<Box<(Player, &'static str, bool)>>,
     pub optional_searches: Option<Box<super::search::OptionalSearchSequence>>,
     pub choice: Option<Box<super::effect_choices::EffectChoice>>,
 }
@@ -5532,8 +5532,15 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::ExileTargetAndSearchItsController => {
-                    self.exile_then_search_same_name(&item);
+                Instruction::ExileTargetAndSearchItsController
+                | Instruction::ExileGraveTargetAndRememberSameNameSearch => {
+                    self.exile_then_search_same_name(
+                        &item,
+                        matches!(
+                            instruction,
+                            Instruction::ExileGraveTargetAndRememberSameNameSearch
+                        ),
+                    );
                 }
                 Instruction::ChooseLandCardName => {
                     self.state.pending = Pending::LandCardName {
@@ -8626,6 +8633,15 @@ impl Game {
                         ExilePlayExpiry::EndOfNextTurn
                     };
                     self.grant_remembered_exile_allowance(&item, play, expiry, 1, false);
+                }
+                Instruction::GrantRememberedPlayWhileSourceControlled => {
+                    self.grant_remembered_exile_allowance(
+                        &item,
+                        true,
+                        ExilePlayExpiry::WhileSourceControlled,
+                        1,
+                        false,
+                    );
                 }
                 Instruction::GrantLimitedExilePlays {
                     limit,

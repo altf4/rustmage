@@ -4696,6 +4696,19 @@ impl Game {
                             Some(linked_source_casts::LinkedExilePaidUse::Allowance(allowance)) => {
                                 self.use_exile_allowance(allowance, player);
                             }
+                            Some(linked_source_casts::LinkedExilePaidUse::ControlledAllowance(
+                                allowance,
+                            )) => {
+                                // Already-announced spells can finish even if a mana ability ended this duration.
+                                if self.state.linked_choices.as_ref().is_some_and(|state| {
+                                    state
+                                        .paid_exile_allowances
+                                        .iter()
+                                        .any(|g| g.id == allowance)
+                                }) {
+                                    self.use_exile_allowance(allowance, player);
+                                }
+                            }
                             Some(linked_source_casts::LinkedExilePaidUse::Collection {
                                 ability_origin,
                             }) => {
