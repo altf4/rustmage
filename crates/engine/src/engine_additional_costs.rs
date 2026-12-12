@@ -1968,6 +1968,7 @@ impl Game {
                             Instruction::SearchSacrificedManaValue { .. }
                             | Instruction::IfSearchedCardCheaperThanSacrificed { .. } => true,
                             Instruction::DamageScaled(amount)
+                            | Instruction::DamageAllTargetsScaled(amount)
                             | Instruction::GainLifeScaled(_, amount)
                             | Instruction::ExileTopPlayScaled { amount, .. } => {
                                 amount.any_leaf(|leaf| {
@@ -1997,6 +1998,7 @@ impl Game {
                 if a.item.program().is_some_and(|(_, program)| {
                     program.iter().any(|instruction| match instruction {
                         Instruction::DamageScaled(amount)
+                        | Instruction::DamageAllTargetsScaled(amount)
                         | Instruction::DamagePlayersScaled(_, amount)
                         | Instruction::DrawScaled(_, amount) => {
                             amount.any_leaf(|leaf| leaf == AmountValue::SacrificeCostPower)

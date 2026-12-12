@@ -73,3 +73,5 @@ mod targeted_distribution;
 mod targeted_group_damage;
 
 mod other_kind_bonus;
+
+mod multiple_damage_recipients;

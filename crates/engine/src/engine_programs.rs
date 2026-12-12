@@ -3152,6 +3152,9 @@ impl Game {
                                         | Instruction::DamageScaled(
                                             AmountValue::CastSpellManaValue
                                         )
+                                        | Instruction::DamageAllTargetsScaled(
+                                            AmountValue::CastSpellManaValue
+                                        )
                                         | Instruction::DamageRememberPlayersScaled(
                                             AmountValue::CastSpellManaValue
                                         )
@@ -4871,6 +4874,7 @@ impl Game {
                 Instruction::DamageByTargetPower { .. } => true,
                 Instruction::AmassGoblinsScaled { amount, .. }
                 | Instruction::DamageScaled(amount)
+                | Instruction::DamageAllTargetsScaled(amount)
                 | Instruction::DamageToEventObjectScaled(amount)
                 | Instruction::DamagePlayersAndPermanents { amount, .. }
                 | Instruction::GainLifeScaled(_, amount)
@@ -5482,6 +5486,7 @@ impl Game {
                     | Instruction::CopyTargetSpellOrAbility { .. }
                     | Instruction::CopyTargetAbilityX { .. }
                     | Instruction::DamageByGroup { .. }
+                    | Instruction::DamageAllTargetsScaled(_)
                     | Instruction::DamageTargetAndTargetPlayersCreatures { .. }
                     | Instruction::GrantKeywordsToUnchosenTargets { .. }
                     | Instruction::LoyaltyDamage { .. }
@@ -15249,6 +15254,7 @@ impl Game {
                 | Instruction::DamageRememberPlayers(_)
                 | Instruction::DamageRememberPlayersScaled(_)
                 | Instruction::DamageScaled(_)
+                | Instruction::DamageAllTargetsScaled(_)
                 | Instruction::DamageByEnteringPower
                 | Instruction::DamagePlayers(_, _)
                 | Instruction::DamagePlayersScaled(_, _)
@@ -15258,6 +15264,7 @@ impl Game {
                         | Instruction::DamageRememberPlayers(amount)
                         | Instruction::DamagePlayers(_, amount) => i128::from(amount),
                         Instruction::DamageScaled(value)
+                        | Instruction::DamageAllTargetsScaled(value)
                         | Instruction::DamageRememberPlayersScaled(value)
                         | Instruction::DamagePlayersScaled(_, value) => {
                             i128::try_from(self.item_amount(value, &item))

@@ -6423,6 +6423,8 @@ pub enum Instruction {
         keywords: Keywords,
     },
     DamageScaled(AmountValue),
+    /// Sample the amount once and deal one simultaneous hit to each surviving target occurrence across all groups.
+    DamageAllTargetsScaled(AmountValue),
     /// The resolving ability's source deals damage equal to the entrant's current or last power.
     DamageByEnteringPower,
     DamagePlayerCreatures {
