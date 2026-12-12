@@ -488,3 +488,118 @@ fn workshop_warchief_makes_a_rhino_on_both_routes_and_only_blitz_draws() {
         );
     }
 }
+
+#[test]
+fn falco_and_girder_goons_combine_a_library_counter_with_printed_blitz() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let falco = put(&mut game, player, "Falco Spara, Pactweaver", Zone::Hand);
+    let goons = put(&mut game, player, "Girder Goons", Zone::Library);
+    cast(&mut game, falco, None);
+    settle(&mut game);
+    let source = game.object_ref(falco);
+    let object = game.object_ref(goons);
+    let permission = LibraryTopCastPermission {
+        source,
+        definition: Card::from_name("Falco Spara, Pactweaver").unwrap(),
+        ability: 1,
+        copy_origin: None,
+    };
+    game.state.players[player.index()].mana = [0, 0, 1, 0, 0, 3];
+    reject(
+        &mut game,
+        Action::AnnounceLibraryTop {
+            object,
+            face: CastFace::Normal,
+            method: CastMethod::Normal,
+            flash_surcharge: false,
+            permission,
+        },
+    );
+    act(
+        &mut game,
+        Action::AnnounceLibraryTop {
+            object,
+            face: CastFace::Normal,
+            method: CastMethod::Blitz,
+            flash_surcharge: false,
+            permission,
+        },
+    );
+    act(&mut game, Action::BeginOrderedCosts);
+    for wanted in [CastCostClause::OriginCounters(1), CastCostClause::Mana] {
+        let clause = game
+            .observe(player)
+            .cast_costs
+            .unwrap()
+            .clauses
+            .iter()
+            .position(|row| !row.paid && row.clause == wanted)
+            .unwrap() as u16;
+        act(&mut game, Action::ChooseCastCost { clause });
+        if wanted == CastCostClause::Mana {
+            pay(&mut game);
+        } else {
+            act(
+                &mut game,
+                Action::ChooseCreatureCounterCost {
+                    object: source,
+                    counter: CounterKind::Shield,
+                },
+            );
+        }
+    }
+    assert_eq!(game.counter_count(falco, CounterKind::Shield), 0);
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().method,
+        CastMethod::Blitz
+    );
+    settle(&mut game);
+    assert!(game.keywords(goons).contains(Keywords::HASTE));
+    assert!(
+        game.observe(player)
+            .delayed_sacrifices
+            .iter()
+            .any(|batch| batch.tokens.contains(&game.object_ref(goons)))
+    );
+}
+
+#[test]
+fn evolving_door_can_cast_the_found_card_for_blitz_during_its_resolution() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let door = put(&mut game, player, "Evolving Door", Zone::Battlefield);
+    let donor = put(&mut game, player, "Chrome Cat", Zone::Battlefield);
+    let goons = put(&mut game, player, "Girder Goons", Zone::Library);
+    game.state.players[player.index()].mana = [0, 0, 1, 0, 0, 4];
+    activate(&mut game, door, 0);
+    let object = game.object_ref(donor);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    pass_pair(&mut game);
+    act(&mut game, Action::ChooseSearch { card: goons });
+    act(&mut game, Action::FinishSearch);
+    let object = game.object_ref(goons);
+    reject(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    act(&mut game, Action::AnnounceBlitz { object });
+    pay(&mut game);
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().method,
+        CastMethod::Blitz
+    );
+    settle(&mut game);
+    assert!(game.keywords(goons).contains(Keywords::HASTE));
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+}
