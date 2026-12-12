@@ -16,7 +16,7 @@ const CLUE: &str = "An investigated Clue was sacrificed and its ability drew a c
 const NIGHT: &str = "A day/night transition transformed a bound permanent in place";
 const TRANSITION_PAYOFF: &str = "A day/night observer resolved its printed payoff";
 const ADVERSARY: &str =
-    "An Adversary’s separate paid trigger placed counters for the chosen number of payments";
+    "Tainted Adversary’s paid trigger placed counters and created two decayed Zombies per payment";
 const VAMPIRE: &str = "A Vampire payoff resolved after an opponent had lost life this turn";
 
 #[derive(Default)]
@@ -274,7 +274,7 @@ impl Mechanics for MidMechanics {
         }
         if matches!(packet.kind, StackKind::TriggeredAbility { .. })
             && let Some(count) = packet.x.filter(|&n| n > 0)
-            && matches!(card.name(), "Tainted Adversary" | "Primal Adversary")
+            && card.name() == "Tainted Adversary"
             && let Some((old, new)) = permanent(before, source).zip(permanent(after, source))
             && new
                 .counters
@@ -282,11 +282,26 @@ impl Mechanics for MidMechanics {
                 .checked_sub(old.counters.get(CounterKind::PlusOne))
                 == Some(u64::from(count))
         {
-            self.note(
-                coverage,
-                ADVERSARY,
-                json!([packet.id, card.name(), source, count]),
-            );
+            let zombies: Vec<_> = after
+                .objects
+                .iter()
+                .filter(|object| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == controller
+                        && object.is_token()
+                        && object.has_subtype("Zombie")
+                        && object.keywords.contains(Keywords::DECAYED)
+                        && permanent(before, object.reference).is_none()
+                })
+                .map(|object| object.reference)
+                .collect();
+            if zombies.len() as u64 == u64::from(count) * 2 {
+                self.note(
+                    coverage,
+                    ADVERSARY,
+                    json!([packet.id, card.name(), source, count, zombies]),
+                );
+            }
         }
         if matches!(packet.kind, StackKind::TriggeredAbility { .. }) {
             let changed = match card.name() {
@@ -408,11 +423,11 @@ fn coven_and_spirits() {
 }
 #[test]
 fn spirits_and_decayed() {
-    matchup(1, 1 | 2, &[DISTURB, DISTURB_EXILE, DECAYED]);
+    matchup(1, 1 | 2, &[DISTURB, DISTURB_EXILE, DECAYED, ADVERSARY]);
 }
 #[test]
 fn decayed_and_flashback() {
-    matchup(2, 2 | 4, &[DECAYED, FLASHBACK, CLUE, ADVERSARY]);
+    matchup(2, 2 | 4, &[DECAYED, FLASHBACK, CLUE]);
 }
 #[test]
 fn flashback_and_werewolves() {
