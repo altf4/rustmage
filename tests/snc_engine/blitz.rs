@@ -21,7 +21,7 @@ const BLITZ_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         },
     ],
 }];
-const BLITZ: CardRules = CardRules {
+pub(super) const BLITZ: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),

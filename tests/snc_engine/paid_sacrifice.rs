@@ -70,7 +70,6 @@ const SEARCH_ARTIFACT: CardRules = CardRules {
 
 const BLITZ_MANA: Mana = [0, 0, 1, 0, 0, 0];
 const BLITZ_CREATURE: CardRules = CardRules {
-    effect: Effect::Creature(2, 2),
     extras: &CardExtras {
         x_symbols: 1,
         blitz: Some(&BlitzSpec {
@@ -83,7 +82,7 @@ const BLITZ_CREATURE: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    ..CardRules::EMPTY
+    ..super::blitz::BLITZ
 };
 
 const PAID_INSTANT: CardRules = CardRules {
