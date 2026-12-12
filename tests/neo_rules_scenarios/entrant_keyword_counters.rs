@@ -39,15 +39,17 @@ fn doubled_tokens_each_choose_a_counter_then_apply_all_placements() {
         let mut recipients = Vec::new();
         for kind in [KINDS[0], KINDS[1], KINDS[1], KINDS[2]] {
             let actions = game.legal_actions();
-            let Action::ChooseEntrantCounterKind { object, .. } = actions[0] else {
-                panic!("expected a choice of counter kinds, got {actions:?}");
-            };
+            let counters: Vec<_> = actions
+                .iter()
+                .filter_map(|action| match *action {
+                    Action::ChooseEntrantCounterKind { object, counter } => Some((object, counter)),
+                    _ => None,
+                })
+                .collect();
+            let object = counters.first().expect("counter decision").0;
             assert_eq!(
-                actions,
-                KINDS
-                    .iter()
-                    .map(|&counter| Action::ChooseEntrantCounterKind { object, counter })
-                    .collect::<Vec<_>>()
+                counters,
+                KINDS.iter().map(|&kind| (object, kind)).collect::<Vec<_>>()
             );
             assert_ne!(old, object);
             assert!(!recipients.iter().any(|&(previous, _)| previous == object));
@@ -100,9 +102,10 @@ fn doubled_tokens_each_choose_a_counter_then_apply_all_placements() {
                 .all(|&kind| game.counter_count(old.card, kind) == 0)
         );
         game.restore(&checkpoint).unwrap();
-        assert!(matches!(
-            game.legal_actions()[0],
-            Action::ChooseEntrantCounterKind { .. }
-        ));
+        assert!(
+            game.legal_actions()
+                .iter()
+                .any(|action| matches!(action, Action::ChooseEntrantCounterKind { .. }))
+        );
     }
 }

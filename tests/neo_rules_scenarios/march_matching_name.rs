@@ -63,10 +63,19 @@ fn strict_x_enforces_the_smallest_legal_cost_and_the_search_uses_the_current_nam
     pay(&mut game);
     let exact = game.object_ref(target);
     let mut invalid = game.clone();
-    invalid.set_copy_recipe(exact, CopyRecipe::new(Card::HillGiant));
+    invalid.apply_temporary_copy(
+        exact,
+        CopyRecipe::new(Card::HillGiant),
+        CopyDeadline::EndOfTurn,
+    );
+    assert_eq!(invalid.object_mana_value(target), 4);
     settle(&mut invalid);
     assert_eq!(invalid.object_view(found).zone, Zone::Library);
-    game.set_copy_recipe(exact, CopyRecipe::new(Card::GrizzlyBears));
+    game.apply_temporary_copy(
+        exact,
+        CopyRecipe::new(Card::GrizzlyBears),
+        CopyDeadline::EndOfTurn,
+    );
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     assert!(game.observe(p.other()).search_choice.is_none());
