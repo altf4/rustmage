@@ -24,19 +24,23 @@ impl Game {
                 {
                     return 0;
                 }
-                let count = obj
-                    .card
+                obj.card
                     .static_ability_groups()
                     .iter()
-                    .filter(|group| group.fragments.contains(&DrawDuringOtherDrawSteps))
-                    .count();
-                if count > 0
-                    && self.continuous_fragment_available(id, |f| *f == DrawDuringOtherDrawSteps)
-                {
-                    count
-                } else {
-                    0
-                }
+                    .enumerate()
+                    .filter(|(index, group)| {
+                        group
+                            .fragments
+                            .iter()
+                            .any(|f| matches!(f, DrawDuringOtherDrawSteps))
+                            && (obj.zone == Zone::Command
+                                || self.characteristic_query().continuous_group_available(
+                                    self.object_ref(id),
+                                    *index,
+                                    group,
+                                ))
+                    })
+                    .count()
             })
             .sum::<usize>();
         // Each ability contributes its own draw event. The draw queue preserves

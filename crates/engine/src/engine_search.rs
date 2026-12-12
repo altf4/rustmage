@@ -403,6 +403,41 @@ impl Game {
             .search
             .take()
             .unwrap();
+        if self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .optional_searches
+            .as_ref()
+            .is_some_and(|sequence| sequence.simultaneous.is_some())
+        {
+            let found = choice.selected.first().map(|&id| self.object_ref(id));
+            let sequence = self
+                .state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .optional_searches
+                .as_mut()
+                .unwrap();
+            let selected = sequence.simultaneous.as_mut().unwrap();
+            selected[player.index()] = found;
+            if sequence.next == sequence.players.len() {
+                let ordered = sequence.players.map(|p| (p, selected[p.index()]));
+                let moves = ordered
+                    .into_iter()
+                    .filter_map(|(p, object)| {
+                        let object =
+                            object.filter(|&object| self.exact_search_shuffle_card(p, object))?;
+                        Some(self.entry_move(object.card, Zone::Battlefield, false))
+                    })
+                    .collect();
+                self.stage_entries(moves, None);
+            }
+            self.run_program();
+            return;
+        }
         let found = self
             .state
             .resolving
@@ -666,6 +701,10 @@ pub struct OptionalSearchSequence {
     pub next: usize,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub land_controller_only: bool,
+    /// Private selections until both searches finish. Observations retain
+    /// only those visible to the requesting player.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub simultaneous: Option<[Option<ObjectRef>; 2]>,
     #[serde(skip)]
     pub tapped: bool,
 }
@@ -689,6 +728,7 @@ impl Game {
                 players: [affected, item.controller],
                 next: 0,
                 land_controller_only,
+                simultaneous: None,
                 tapped: false,
             }));
         self.destroy_targets_outcome(&[bound]);
@@ -737,6 +777,7 @@ impl Game {
                     players: [first, second.unwrap_or(first)],
                     next: 0,
                     land_controller_only: second.is_none(),
+                    simultaneous: None,
                     tapped: true,
                 }));
         }
@@ -756,10 +797,22 @@ impl Game {
             sequence.players.len()
         };
         if let Some(&player) = sequence.players[..participants].get(sequence.next) {
-            self.state.pending = Pending::OptionalSearch(player);
+            if sequence.simultaneous.is_some() {
+                self.choose_optional_search(player, true);
+            } else {
+                self.state.pending = Pending::OptionalSearch(player);
+            }
             true
         } else {
-            resolution.optional_searches = None;
+            let sequence = resolution.optional_searches.take().unwrap();
+            if sequence.simultaneous.is_some() {
+                for player in sequence.players {
+                    if self.library_card_count(player) > 1 {
+                        self.forget_library_top(player);
+                    }
+                    self.shuffle_library_cards(player);
+                }
+            }
             false
         }
     }

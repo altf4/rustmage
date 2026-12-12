@@ -1,3 +1,4 @@
+mod basic_searches;
 mod br_death_and_arrival;
 mod br_event_values;
 mod br_graveyard_copies;

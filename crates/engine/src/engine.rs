@@ -15704,7 +15704,17 @@ impl Game {
                 .resolving
                 .as_ref()
                 .and_then(|r| r.optional_searches.as_deref())
-                .cloned(),
+                .cloned()
+                .map(|mut sequence| {
+                    if let Some(selected) = sequence.simultaneous.as_mut() {
+                        for player in sequence.players {
+                            if !self.shares_information(viewer, player) {
+                                selected[player.index()] = None;
+                            }
+                        }
+                    }
+                    sequence
+                }),
             search_choice: if owns_choice && matches!(s.pending, Pending::EffectSearch { .. }) {
                 s.resolving
                     .as_ref()

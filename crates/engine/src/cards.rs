@@ -6517,6 +6517,8 @@ pub enum Instruction {
     ExileAndGainLifeEqualPower,
     /// Capture the destroyed land's controller, then offer both optional basic searches.
     DestroyLandAndSearch,
+    /// Each player searches for a basic, puts it onto the battlefield, then shuffles.
+    EachPlayerSearchesForBasicLand,
     /// Only the targeted land's controller may search for a basic.
     DestroyLandThenControllerMaySearch,
     /// Unqualified search: find the maximum, or every remaining card if fewer.

@@ -12652,6 +12652,17 @@ impl Game {
                 Instruction::AnimateSourceIfNoncreature { spec, ability } => {
                     self.animate_source_if_noncreature(&item, spec, ability)
                 }
+                Instruction::EachPlayerSearchesForBasicLand => {
+                    let active = self.state.active;
+                    self.state.resolving.as_mut().unwrap().optional_searches =
+                        Some(Box::new(super::search::OptionalSearchSequence {
+                            players: [active, active.other()],
+                            next: 0,
+                            land_controller_only: false,
+                            tapped: false,
+                            simultaneous: Some([None; 2]),
+                        }));
+                }
                 Instruction::DestroyLandAndSearch
                 | Instruction::DestroyLandThenControllerMaySearch => self.destroy_land_and_search(
                     &item,
