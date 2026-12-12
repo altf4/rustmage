@@ -1,11 +1,15 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod artifact_activations;
+mod artifact_effects;
 mod attached_protection;
 mod composite_exile;
 mod counter_adjustments;
 mod crew;
+mod damage_death_exile;
 mod damage_from_grantor;
+mod destruction_auras;
 mod graveyard_type_history;
 mod hand_graveyard_casts;
 mod library_and_vehicle;
@@ -24,5 +28,6 @@ mod resolution_count;
 mod shared_type_sacrifice;
 mod shrine_targets;
 mod solo_subtypes;
+mod source_player_damage;
 mod tap_discount;
 mod target_costs;
