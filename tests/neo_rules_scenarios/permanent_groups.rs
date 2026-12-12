@@ -116,9 +116,7 @@ fn control_batch_includes_own_and_opposing_rat_tokens_and_excludes_other_objects
     let own = game.create_token_batch_capture(player, rat_token, 1, false, None, true)[0];
     let opposing =
         game.create_token_batch_capture(player.other(), rat_token, 1, false, None, true)[0];
-    let bear =
-        game.create_token_batch_capture(player.other(), Card::GrizzlyBears, 1, false, None, true)
-            [0];
+    let treasure = game.create_token_batch_capture(player.other(), Card(5302), 1, false, None, true)[0];
     let card = put(&mut game, player, "Divination", Zone::Hand);
     cast(&mut game, card, None);
     settle(&mut game);
@@ -127,7 +125,7 @@ fn control_batch_includes_own_and_opposing_rat_tokens_and_excludes_other_objects
     for object in [own, opposing] {
         assert_eq!(game.object_view(object.card).controller, player);
     }
-    for id in [nontoken, bear.card, later.card] {
+    for id in [nontoken, treasure.card, later.card] {
         assert_eq!(game.object_view(id).controller, player.other());
     }
 }

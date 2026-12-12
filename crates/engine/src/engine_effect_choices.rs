@@ -313,6 +313,12 @@ impl Game {
         ) {
             return false;
         }
+        if choice.kind == EffectChoiceKind::SacrificeCombatDamageDealer
+            && self.live_combat_damage_dealer(&self.state.resolving.as_ref().unwrap().item)
+                != Some(object.card)
+        {
+            return false;
+        }
         let excluded = match choice.kind {
             EffectChoiceKind::SacrificeExceptAttackingAttachment => self
                 .state
@@ -3650,7 +3656,10 @@ impl Game {
                         .map(move |object| (p, object.card))
                 })
                 .collect();
-            if choice.kind == EffectChoiceKind::SacrificeAsCost {
+            if matches!(
+                choice.kind,
+                EffectChoiceKind::SacrificeAsCost | EffectChoiceKind::SacrificeCombatDamageDealer
+            ) {
                 let exact = choice
                     .selected
                     .iter()
@@ -3661,6 +3670,8 @@ impl Game {
                     let paid = u64::try_from(sacrifices.len())
                         .capacity("sacrifice payment count exhausted");
                     self.state.resolving.as_mut().unwrap().moved_count = Some(paid);
+                } else if let Some(skip_to) = choice.skip_to {
+                    self.state.resolving.as_mut().unwrap().pc = skip_to;
                 }
                 return false;
             }

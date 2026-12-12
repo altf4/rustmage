@@ -2228,6 +2228,8 @@ pub enum EffectChoiceKind {
     /// Require a fixed, nonempty sacrifice payment during resolution.
     /// MovedCount records the number paid, including replacement-modified payments.
     SacrificeAsCost,
+    /// Optionally pay by sacrificing the exact creature that dealt the trigger's combat damage.
+    SacrificeCombatDamageDealer,
     /// An unbounded resolution selection followed by one sacrifice batch.
     SacrificeSelection,
     /// An unbounded selection whose actual sacrifices supply their total power.
@@ -2493,6 +2495,7 @@ impl EffectChoiceKind {
             Self::ExileCardFromAnyGraveyardRemember
             | Self::ExileNoncreatureNonlandFromGraveyard { .. } => Self::ExileCardFromAnyGraveyard,
             Self::SacrificeAsCost
+            | Self::SacrificeCombatDamageDealer
             | Self::SacrificeMatchingCardTypes(_)
             | Self::SacrificeAmongTargetGroup(_)
             | Self::SacrificeSelection
@@ -9684,6 +9687,8 @@ pub enum DamageSubject {
     /// Damage from this permanent, with an intervening threshold for this individual player.
     SourceWithTurnDamageToPlayerAtLeast(u128),
     SourceOrControlledEnchantedCreature,
+    /// The exact dealer is this source or the creature it equips.
+    SourceOrEquippedCreature,
     Attached,
     Creatures {
         filter: CreatureFilter,
@@ -10379,6 +10384,8 @@ pub enum TriggerCondition {
     SelfBecomesBlockedByCreature,
     /// One trigger when this attacker becomes blocked, regardless of blocker count.
     SelfBecomesBlocked,
+    /// Once for each newly blocked attacker that is this source or the creature it equips.
+    SourceOrEquippedCreatureBecomesBlocked,
     /// One event for each controlled attacker of this subtype newly blocked.
     ControlledSubtypeBecomesBlocked(&'static str),
     ControlledCreatureBecomesBlocked,

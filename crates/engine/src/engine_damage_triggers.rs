@@ -108,6 +108,12 @@ impl Game {
                 dealer.reference == source.reference
                     && self.damage_to_player_this_turn(source.reference, player) >= minimum
             }
+            DamageSubject::SourceOrEquippedCreature => {
+                dealer.reference == source.reference
+                    || source.has_subtype("Equipment")
+                        && source.attached_to == Some(dealer.reference)
+                        && dealer.facts.is_creature()
+            }
             DamageSubject::SourceOrControlledEnchantedCreature => {
                 dealer.reference == source.reference
                     || dealer.controller == source.controller

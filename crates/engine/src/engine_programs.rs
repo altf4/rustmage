@@ -1503,6 +1503,7 @@ impl Game {
                     | TriggerCondition::SelfBlocksOrBecomesBlockedByCreature
                     | TriggerCondition::SelfBecomesBlockedByCreature
                     | TriggerCondition::SelfBecomesBlocked
+                    | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledCreatureAttacks
@@ -4150,7 +4151,8 @@ impl Game {
                     && self.has_trigger(id, |ability| {
                         matches!(
                             ability.condition.event(),
-                            TriggerCondition::ControlledSubtypeBecomesBlocked(_)
+                            TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
+                                | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                                 | TriggerCondition::ControlledCreatureBecomesBlocked
                         )
                     })
@@ -4159,6 +4161,25 @@ impl Game {
             .collect();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
+                if ability.condition.event()
+                    == TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
+                {
+                    for &id in newly_blocked {
+                        let object = self.object_ref(id);
+                        if (object == source.reference
+                            || source.has_subtype("Equipment")
+                                && source.attached_to == Some(object))
+                            && self.queue_trigger(&source, index)
+                        {
+                            self.bind_trigger_damage_actor(object);
+                            let trigger = self.state.pending_triggers.last_mut().unwrap();
+                            // The opponent of the attacking player defends players, planeswalkers, and battles.
+                            trigger.event_player = Some(self.state.active.other());
+                            trigger.refer_objects([object]);
+                        }
+                    }
+                    continue;
+                }
                 let subtype = match ability.condition.event() {
                     TriggerCondition::ControlledSubtypeBecomesBlocked(subtype) => Some(subtype),
                     TriggerCondition::ControlledCreatureBecomesBlocked => None,
@@ -5426,6 +5447,7 @@ impl Game {
                     | Instruction::CopyTargetSpellOrAbility { .. }
                     | Instruction::CopyTargetAbilityX { .. }
                     | Instruction::DamageByGroup { .. }
+                    | Instruction::DamageTargetAndTargetPlayersCreatures { .. }
                     | Instruction::GrantKeywordsToUnchosenTargets { .. }
                     | Instruction::LoyaltyDamage { .. }
                     | Instruction::PowerDamage { .. }

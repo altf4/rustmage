@@ -1734,6 +1734,7 @@ impl Game {
             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
             | EffectChoiceKind::LinkedCreature { .. }
             | EffectChoiceKind::SacrificeAsCost
+            | EffectChoiceKind::SacrificeCombatDamageDealer
             | EffectChoiceKind::SacrificeSelection
             | EffectChoiceKind::SacrificeSelectionForPower
             | EffectChoiceKind::SacrificeExceptAttackingAttachment
