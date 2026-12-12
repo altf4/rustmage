@@ -133,3 +133,44 @@ fn soulcipher_board_mills_a_chosen_card_then_transforms_as_its_omens_run_out() {
     assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
     assert_eq!(g.object_view(discard).zone, Zone::Graveyard);
 }
+
+#[test]
+fn both_bystander_faces_see_themselves_die_as_noncreature_treasures() {
+    let p = Player::P1;
+    for transformed in [false, true] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Vraska, the Silencer", Zone::Battlefield);
+        let source = put(&mut g, p.other(), "Panicked Bystander", Zone::Battlefield);
+        let kill = put(&mut g, p, "Murder", Zone::Hand);
+        cast(&mut g, kill, Some(Target::Card(source)));
+        finish(&mut g, |a| matches!(a, Action::PayResolutionMana { .. }));
+        let treasure = g.object_view(source);
+        assert_eq!((treasure.kinds, treasure.controller), (16, p));
+        assert_eq!(g.state.players[p.other().index()].life, 21);
+        if transformed {
+            g.transform_permanents(&[treasure.reference]);
+            assert_eq!(g.object_view(source).name, "Cackling Culprit");
+        }
+        g.state.objects[source as usize].tapped = false;
+        act(
+            &mut g,
+            Action::TapGrantedMana {
+                card: source,
+                grantor: treasure.reference,
+                production: [1, 0, 0, 0, 0, 0],
+            },
+        );
+        if matches!(g.state.pending, Pending::EffectMana { .. }) {
+            act(
+                &mut g,
+                Action::ChooseMana {
+                    production: [1, 0, 0, 0, 0, 0],
+                },
+            );
+        }
+        g.prepare_triggers();
+        finish(&mut g, |_| false);
+        assert_eq!(g.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(g.state.players[p.index()].life, 21);
+    }
+}

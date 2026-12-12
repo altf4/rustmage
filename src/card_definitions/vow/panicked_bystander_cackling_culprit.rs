@@ -6,12 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+            condition: TriggerCondition::SelfOrControlledPermanentDies(1),
             targets: TargetPlan::NONE,
             program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
         },

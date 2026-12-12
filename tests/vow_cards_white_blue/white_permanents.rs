@@ -242,3 +242,16 @@ fn sanctify_gains_three_and_the_slayer_destroys_the_damaged_vampire() {
         assert_eq!(g.state.players[p.index()].life, life + 3);
     }
 }
+
+#[test]
+fn a_counterless_trainee_still_targets_heartfire_hero_on_death() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Parish-Blade Trainee", Zone::Battlefield);
+    let hero = put(&mut g, p, "Heartfire Hero", Zone::Battlefield);
+    g.move_object(source, Zone::Graveyard);
+    g.prepare_triggers();
+    choose_trigger_target(&mut g, Target::Card(hero));
+    settle(&mut g);
+    assert_eq!(g.counter_count(hero, CounterKind::PlusOne), 1);
+}
