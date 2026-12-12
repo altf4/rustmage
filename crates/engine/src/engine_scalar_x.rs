@@ -732,6 +732,9 @@ impl Game {
                     )
                 })
             }
+            AmountValue::ModifiedCreaturesAtCast => item
+                .cast
+                .map_or(0, |cast| u128::from(cast.modified_creatures_at_cast)),
             AmountValue::CastCardTypeCount => u128::from(
                 self.state.players[item.controller.index()]
                     .turn_facts

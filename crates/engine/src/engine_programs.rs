@@ -2767,6 +2767,22 @@ impl Game {
             .and_then(|i| self.state.stack[i].source.map(|source| source.card))
             .unwrap_or(card);
         if let Some(index) = stack {
+            if card.records_modified_creatures_at_cast() {
+                let source = self.state.stack[index]
+                    .source
+                    .expect("committed spell source");
+                let count = self.stat_value(
+                    crate::cards::StatValue::ControlledModifiedCreatures,
+                    source.object,
+                    caster,
+                );
+                self.state.stack[index]
+                    .cast
+                    .as_mut()
+                    .expect("committed spell has a cast record")
+                    .modified_creatures_at_cast =
+                    u32::try_from(count).expect("creature count fits object arena");
+            }
             if let Some(subtype) = card.cast_controlled_subtype() {
                 let controlled = self.state.objects.iter().enumerate().any(|(id, object)| {
                     object.zone == Zone::Battlefield

@@ -693,7 +693,10 @@ impl Game {
                         })
                 })
                 .count() as i128,
-            StatValue::SourceModified | StatValue::ControlledModifiedCreatures => {
+            StatValue::SourceModified
+            | StatValue::ControlledModifiedCreatures
+            | StatValue::OtherControlledModifiedCreatures
+            | StatValue::ControlledAttackingModifiedCreatures => {
                 let modified = |id, object: &Object| {
                     Self::object_modified_with(
                         ObjectRef {
@@ -725,7 +728,13 @@ impl Game {
                 } else {
                     objects()
                         .filter(|&(id, object)| {
-                            object.controller == owner && modified_creature(id, object)
+                            object.controller == owner
+                                && (value != StatValue::OtherControlledModifiedCreatures
+                                    || id != source.card
+                                    || object.generation != source.generation)
+                                && (value != StatValue::ControlledAttackingModifiedCreatures
+                                    || world.attacking(id))
+                                && modified_creature(id, object)
                         })
                         .count() as i128
                 }
@@ -1312,6 +1321,7 @@ impl Game {
             | AmountValue::ReflexiveTargetLimit
             | AmountValue::ManaSpentOfColor(_)
             | AmountValue::ManaSpent
+            | AmountValue::ModifiedCreaturesAtCast
             | AmountValue::CastCardTypeCount
             | AmountValue::CastSpellManaValue
             | AmountValue::OtherSpellsCastThisTurn

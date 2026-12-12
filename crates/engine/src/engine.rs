@@ -1968,6 +1968,9 @@ pub struct CastInfo {
     /// Whether the caster controlled a permanent of the requested subtype after costs.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub controlled_subtype_at_cast: bool,
+    /// Count at completion of the original cast; it is not a copied casting choice.
+    #[serde(skip_serializing_if = "is_zero_u32")]
+    pub modified_creatures_at_cast: u32,
     pub origin: Zone,
     /// Counter qualification captured before the exile-to-stack transition.
     pub stash_origin: bool,

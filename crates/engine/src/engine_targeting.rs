@@ -3813,6 +3813,7 @@ impl Game {
                 treasure_mana_spent: false,
                 treasure_mana_only: false,
                 controlled_subtype_at_cast: false,
+                modified_creatures_at_cast: 0,
                 origin,
                 stash_origin: self.foreign_stash(actor, card),
                 method: CastMethod::Normal,

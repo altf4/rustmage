@@ -7523,6 +7523,8 @@ pub enum AmountValue {
     /// The value of the most recent discovery minus its found card's mana value.
     /// If no card was found, the shortfall is zero.
     DiscoverManaValueShortfall,
+    /// Controlled modified creatures after this spell completed casting, zero for uncast copies.
+    ModifiedCreaturesAtCast,
     CastCardTypeCount,
     CastSpellManaSymbols(ChoiceColor),
     SourcePower,
@@ -7835,6 +7837,8 @@ pub enum StatValue {
     SourceEnteredThisTurn,
     SourceModified,
     ControlledModifiedCreatures,
+    OtherControlledModifiedCreatures,
+    ControlledAttackingModifiedCreatures,
     /// Largest number of controlled creatures with any one effective creature type.
     LargestControlledCreatureTypeGroup,
     /// Distinct effective creature types among controlled creatures without this subtype.
@@ -11587,6 +11591,9 @@ impl Card {
     }
     pub(crate) fn spell_cannot_be_copied(self) -> bool {
         authored::rules(self).is_some_and(|r| r.extras.spell_cannot_be_copied)
+    }
+    pub(crate) fn records_modified_creatures_at_cast(self) -> bool {
+        authored::rules(self).is_some_and(|rules| rules.extras.record_modified_creatures_at_cast)
     }
     pub(crate) fn cast_controlled_subtype(self) -> Option<&'static str> {
         authored::rules(self).and_then(|rules| rules.extras.cast_controlled_subtype)
