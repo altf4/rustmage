@@ -5191,6 +5191,10 @@ impl Game {
                             event.cast_event = item.actual_cast_event().map(Box::new);
                             event.convokers = item.convokers().cloned();
                             event.was_cast = item.cast.is_some() && !item.is_copy;
+                            if event.moved && event.destination == Zone::Battlefield {
+                                self.state.objects[event.after.card as usize]
+                                    .entered_from_cast_spell = event.was_cast;
+                            }
                             event.cast_origin =
                                 item.cast.filter(|_| !item.is_copy).map(|cast| cast.origin);
                             self.finish_zone_events(std::slice::from_ref(&event), &[]);
