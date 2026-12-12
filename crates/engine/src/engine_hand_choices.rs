@@ -42,6 +42,7 @@ pub enum HandChoiceKind {
     },
     /// Mandatory permanent unlinked exile of a card with no land type.
     ExileRevealedNonland,
+    ExileRevealedNonlandRemember,
     LookMayExileNonlandWithPlaySurcharge(std::num::NonZeroU32),
     LookMayExileNonlandThenVictimDraw,
     ExileRevealedNonlandCast,
@@ -733,6 +734,7 @@ impl Game {
                     && self.current_kinds(reference.card) & kinds != 0
             }
             HandChoiceKind::ExileRevealedNonland
+            | HandChoiceKind::ExileRevealedNonlandRemember
             | HandChoiceKind::MayDiscardRevealedNonland
             | HandChoiceKind::ExileRevealedNonlandCast
             | HandChoiceKind::ExileRevealedNonlandReward { .. } => {
@@ -956,6 +958,17 @@ impl Game {
                 | HandChoiceKind::ExileOwn
                 | HandChoiceKind::ExileRevealedNonland => {
                     self.move_object(object.card, Zone::Exile);
+                }
+                HandChoiceKind::ExileRevealedNonlandRemember => {
+                    let event = self.move_object(object.card, Zone::Exile);
+                    if event.moved && event.destination == Zone::Exile {
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .unwrap()
+                            .milled
+                            .extend(event.objects_after());
+                    }
                 }
                 HandChoiceKind::LookMayExileNonlandWithPlaySurcharge(surcharge) => {
                     let event = self.move_object(object.card, Zone::Exile);

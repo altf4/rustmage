@@ -473,6 +473,8 @@ pub enum TargetRule {
     LinkedExileCard {
         ability_origin: Option<Option<u64>>,
     },
+    /// A creature card held by this source's exact exile-until-leaves ability.
+    CreatureExiledUntilSourceLeaves,
     /// A physical face-up card in exile with the specified ownership relation.
     FaceUpExiledCard {
         owner: CastRelation,
@@ -1613,6 +1615,7 @@ pub enum LibrarySelectionFilter {
     ExcludingKinds(u16),
     Subtype(&'static str),
     NonSubtype(&'static str),
+    Keyword(Keywords),
     ColorCount(ColorCount),
     AnyOf(&'static [LibrarySelectionFilter]),
     AllOf(&'static [LibrarySelectionFilter]),
@@ -2872,6 +2875,8 @@ pub enum MilledDestination {
     },
     /// Ordinary play of the selected exact exile card for as long as it stays exiled.
     PlayPermissionWhileExiled,
+    /// Ordinary play with mana of any color through the end of the chooser's next turn.
+    AnyColorPlayThroughNextTurn,
     Hand,
     /// Record how many selected cards actually entered their owner's hand.
     HandAndCount,
@@ -3762,6 +3767,15 @@ pub enum Instruction {
     ExileTopLibraryRemember {
         players: PlayerSet,
         amount: AmountValue,
+    },
+    /// Append the actual top-card exiles to the earlier exact exiles of this resolution.
+    AppendTopLibraryToRememberedExile {
+        players: PlayerSet,
+        amount: AmountValue,
+    },
+    /// Choose one of these public exiles to play with color flexibility through the end of your next turn.
+    ChooseExileForAnyColorPlayThroughNextTurn {
+        owner: PlayerSet,
     },
     /// Also link the successful exiles to this exact source and ability acquisition.
     ExileTopLibraryRememberLinked {
@@ -6094,6 +6108,8 @@ pub enum Instruction {
     /// Reveal the targeted player's entire hand, then exile one nonland if able.
     /// The packet controller chooses; any land type excludes a card from selection.
     RevealTargetHandExileNonland,
+    /// Reveal the targeted hand, exile a nonland if able, and retain its exact successful movement.
+    RevealTargetHandExileNonlandRemember,
     /// Reveal the hand of the player in the original damage event and exile a chosen nonland.
     RevealDamagedPlayerHandExileNonland,
     /// Private look; choose up to one nonland, then its owner may play it with a tax.
@@ -7322,6 +7338,10 @@ pub enum Instruction {
     ExileUntilSourceLeavesRememberPowerAtMost(i32),
     /// Exile the exact graveyard incarnation captured by this source's death trigger.
     ExileDepartedSource,
+    /// Remember the actual exiled objects from this death, or skip the following block.
+    ExileDepartedSourceRememberOrSkip(usize),
+    /// Put the exact targeted exile cards in their owners' graveyards.
+    PutExileTargetsIntoGraveyards,
     MayExileDepartedSource {
         skip: usize,
     },

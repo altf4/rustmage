@@ -1391,6 +1391,7 @@ struct TargetSourceCharacteristics<'a> {
     damaged_player: Option<Player>,
     event_player: Option<Player>,
     defending_player: Option<Player>,
+    ability_origin: Option<u64>,
     acquired_link_cohort: Option<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1409,6 +1410,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             damaged_player: None,
             event_player: None,
             defending_player: None,
+            ability_origin: None,
             acquired_link_cohort: None,
         }
     }
@@ -1438,6 +1440,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .map_or(item.event_player, |event| {
                     Some(event.defender.unwrap_or(item.controller.other()))
                 }),
+            ability_origin: item.source_ability_origin,
             acquired_link_cohort: item.linked_activation_cohort(),
         }
     }
@@ -3209,9 +3212,16 @@ impl Game {
                     && (!matches!(rule, TargetRule::LinkedExileCreature { .. }) || world.kinds(id) & 1 != 0)
                     && self.linked_exile_for_cohort(
                         source,
-                        ability_origin.unwrap_or_else(||self.copy_ability_origin(source)),
+                        ability_origin.or_else(||qualification.map(|q| q.ability_origin)).unwrap_or_else(|| self.copy_ability_origin(source)),
                         qualification.and_then(|source| source.acquired_link_cohort),
                     ).contains(&world.reference(id))));
+            }
+            TargetRule::CreatureExiledUntilSourceLeaves => {
+                let origin = qualification
+                    .map_or_else(|| self.copy_ability_origin(source), |q| q.ability_origin);
+                return matches!(target, Target::Card(id) if lookup(id).is_some_and(|card|
+                    card.zone == Zone::Exile && card.is_card() && world.kinds(id) & 1 != 0
+                ) && self.state.exile_links.iter().any(|link| link.source == source && link.ability_origin == origin && link.exiled == world.reference(id)));
             }
             TargetRule::FaceUpExiledCard { owner } => {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|object|

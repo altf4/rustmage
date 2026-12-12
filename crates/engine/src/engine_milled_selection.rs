@@ -264,6 +264,19 @@ impl Game {
             }
             return;
         }
+        if destination == MilledDestination::AnyColorPlayThroughNextTurn {
+            for &object in selected {
+                if let Some(permission) = self.grant_exile_play_permission_with_expiry(
+                    player,
+                    object,
+                    None,
+                    ExilePlayExpiry::EndOfNextTurn,
+                ) {
+                    permission.spend_any_color = true;
+                }
+            }
+            return;
+        }
         if destination == MilledDestination::PlayPermissionWhileExiled {
             for &object in selected {
                 self.grant_exile_play_permission_with_expiry(
@@ -298,6 +311,7 @@ impl Game {
         };
         let destination = match destination {
             MilledDestination::PlayPermission { .. }
+            | MilledDestination::AnyColorPlayThroughNextTurn
             | MilledDestination::PlayPermissionWhileExiled => {
                 unreachable!("handled permission without movement")
             }

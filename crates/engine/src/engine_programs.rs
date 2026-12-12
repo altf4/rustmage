@@ -179,12 +179,23 @@ impl Game {
             })
             .map(|object| object.card)
     }
-    fn exile_departed_source(&mut self, item: &SpellView) -> bool {
+    fn exile_departed_source(&mut self, item: &SpellView, remember: bool) -> bool {
         let ids = self.departed_source_in_graveyard(item).collect::<Vec<_>>();
+        if remember {
+            self.state.resolving.as_mut().unwrap().milled.clear();
+        }
         if ids.is_empty() {
             return false;
         }
         let events = self.move_objects_raw(&ids, Zone::Exile);
+        if remember {
+            self.state.resolving.as_mut().unwrap().milled.extend(
+                events
+                    .iter()
+                    .filter(|e| e.moved && e.destination == Zone::Exile)
+                    .flat_map(|e| e.objects_after()),
+            );
+        }
         let moved = events
             .iter()
             .any(|event| event.moved && event.destination == Zone::Exile);
@@ -10207,11 +10218,16 @@ impl Game {
                     }
                 }
                 Instruction::RevealTargetHandExileNonland
+                | Instruction::RevealTargetHandExileNonlandRemember
                 | Instruction::RevealTargetHandMayDiscardNonland { .. }
                 | Instruction::RevealDamagedPlayerHandExileNonland
                 | Instruction::RevealTargetHandExileNonlandCastIfGift
                 | Instruction::RevealTargetHandExileNonlandReward { .. } => {
                     let kind = match instruction {
+                        Instruction::RevealTargetHandExileNonlandRemember => {
+                            self.state.resolving.as_mut().unwrap().milled.clear();
+                            hand_choices::HandChoiceKind::ExileRevealedNonlandRemember
+                        }
                         Instruction::RevealTargetHandExileNonlandReward { maximum, token } => {
                             hand_choices::HandChoiceKind::ExileRevealedNonlandReward {
                                 maximum,
@@ -13739,6 +13755,7 @@ impl Game {
                     self.exile_each_top_with_collection_counter(item.controller);
                 }
                 Instruction::ExileTopLibrary { players, amount }
+                | Instruction::AppendTopLibraryToRememberedExile { players, amount }
                 | Instruction::ExileTopLibraryRemember { players, amount }
                 | Instruction::ExileTopLibraryRememberLinked { players, amount } => {
                     let count = self.item_amount(amount, &item);
@@ -13762,9 +13779,35 @@ impl Game {
                             actual.clone().any(|event| event.before.kinds & 2 != 0);
                         resolution.exiled_library_nonland =
                             actual.clone().any(|event| event.before.kinds & 2 == 0);
-                        resolution.milled = actual.map(|event| event.after).collect();
+                        if !matches!(
+                            instruction,
+                            Instruction::AppendTopLibraryToRememberedExile { .. }
+                        ) {
+                            resolution.milled.clear();
+                        }
+                        resolution
+                            .milled
+                            .extend(actual.flat_map(|event| event.objects_after()));
                     }
                     self.finish_zone_events(&events, &[]);
+                }
+                Instruction::ChooseExileForAnyColorPlayThroughNextTurn { owner } => {
+                    if let Some(owner) = self.program_players(owner, &item).next()
+                        && self.start_milled_selection_for_chooser(
+                            owner,
+                            item.controller,
+                            MilledSelectionSpec {
+                                filter: MilledFilter::Any,
+                                count: MilledCount::Range {
+                                    minimum: 1,
+                                    maximum: 1,
+                                },
+                                destination: MilledDestination::AnyColorPlayThroughNextTurn,
+                            },
+                        )
+                    {
+                        return;
+                    }
                 }
                 Instruction::IfExiledLibraryCard { land, skip } => {
                     let resolution = self.state.resolving.as_mut().unwrap();
@@ -15152,7 +15195,23 @@ impl Game {
                         false,
                     ),
                 Instruction::ExileDepartedSource => {
-                    self.exile_departed_source(&item);
+                    self.exile_departed_source(&item, false);
+                }
+                Instruction::ExileDepartedSourceRememberOrSkip(skip) => {
+                    if !self.exile_departed_source(&item, true) {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
+                Instruction::PutExileTargetsIntoGraveyards => {
+                    let ids = item
+                        .targets
+                        .iter()
+                        .filter_map(|target| target.object)
+                        .filter(|&object| self.is_exact_face_up_exile_card(object))
+                        .map(|object| object.card)
+                        .collect::<Vec<_>>();
+                    let events = self.move_objects_raw(&ids, Zone::Graveyard);
+                    self.finish_zone_events(&events, &[]);
                 }
                 Instruction::MayExileDepartedSource { skip } => {
                     let skip_to = resolution.pc.checked_add(skip).expect("program offset");
@@ -15166,7 +15225,7 @@ impl Game {
                     self.state.resolving.as_mut().unwrap().pc = skip_to;
                 }
                 Instruction::ExileDepartedSourceReflexive { ability } => {
-                    if self.exile_departed_source(&item) {
+                    if self.exile_departed_source(&item, false) {
                         self.queue_reflexive(&item, ability, None);
                     }
                 }
