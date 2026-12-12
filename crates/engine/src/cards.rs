@@ -4845,6 +4845,11 @@ pub enum Instruction {
     ExtraTurn {
         power_up_prohibited: bool,
     },
+    /// Damage cannot be prevented during this exact additional turn. A specified
+    /// trigger fires only if that turn reaches the beginning of an end step.
+    ExtraTurnWithoutDamagePrevention {
+        end_trigger: Option<u16>,
+    },
     TransformSource,
     /// Set the game designation immediately, including all corresponding face changes.
     BecomeDayNight(DayNight),

@@ -11586,6 +11586,9 @@ impl Game {
                     power_up_prohibited,
                 } => self.add_extra_turn(item.controller, power_up_prohibited),
                 Instruction::BecomeDayNight(designation) => self.become_day_night(designation),
+                Instruction::ExtraTurnWithoutDamagePrevention { end_trigger } => {
+                    self.add_unpreventable_damage_turn(&item, end_trigger);
+                }
                 Instruction::TransformSource => self.transform_source(&item),
                 Instruction::TransformTarget => self.transform_target(&item),
                 Instruction::ChoosePermanentToTransform(filter)

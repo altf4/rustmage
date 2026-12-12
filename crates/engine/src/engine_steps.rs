@@ -128,6 +128,7 @@ impl Game {
         }
         if step == Step::End {
             self.expire_next_end_step_copies();
+            self.queue_extra_turn_end_trigger();
         }
         self.queue_delayed_steps(step);
         if step == Step::Upkeep {

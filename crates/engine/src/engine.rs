@@ -13752,6 +13752,7 @@ impl Game {
             _ => false,
         };
         self.state.damage_prevention_prohibited
+            || self.scheduled_damage_prevention_prohibited()
             || self.state.static_sources.iter().any(|&id| {
                 self.state.objects[id as usize]
                     .card

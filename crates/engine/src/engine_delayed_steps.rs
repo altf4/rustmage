@@ -37,6 +37,25 @@ impl Game {
             CastRelation::Opponent => Some(item.controller.other()),
             CastRelation::Any => None,
         };
+        let packet = self.delayed_step_packet(item, ability, objects);
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .delayed_steps
+            .push(DelayedStep {
+                steps,
+                active_player,
+                expires_turn,
+                item: packet,
+            });
+    }
+
+    pub(super) fn delayed_step_packet(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+        objects: impl IntoIterator<Item = ObjectRef>,
+    ) -> SpellView {
         let mut packet = item.clone();
         packet.id = self.next_stack_id();
         packet.kind = StackKind::TriggeredAbility { ability };
@@ -49,16 +68,7 @@ impl Game {
         packet.cast = None;
         packet.is_copy = false;
         self.capture_delayed_transform_serial(&mut packet);
-        self.state
-            .linked_choices
-            .get_or_insert_default()
-            .delayed_steps
-            .push(DelayedStep {
-                steps,
-                active_player,
-                expires_turn,
-                item: packet,
-            });
+        packet
     }
 
     pub(super) fn queue_delayed_steps(&mut self, step: Step) {
