@@ -25,6 +25,7 @@ impl Card {
                     StaticAbilityFragment::HandMiracle { .. }
                         | StaticAbilityFragment::CascadeFromHand { .. }
                         | StaticAbilityFragment::LookAtLibraryTop
+                        | StaticAbilityFragment::LookAtLibraryTopIf(_)
                         | StaticAbilityFragment::CastCreatureFromLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
                         | StaticAbilityFragment::CastFromLibraryTopIf { .. }
@@ -589,11 +590,16 @@ impl Game {
     }
     pub(super) fn can_look_library_top(&self, player: Player) -> bool {
         let state = &self.state.players[player.index()];
+        let permits_look = |id, fragment: &StaticAbilityFragment| match *fragment {
+            StaticAbilityFragment::LookAtLibraryTop => true,
+            StaticAbilityFragment::LookAtLibraryTopIf(condition) => {
+                self.stat_value(condition, self.object_ref(id), player) != 0
+            }
+            _ => false,
+        };
         state.library_top_life_play
             || state.library_top_play
-            || has_fragment(self, player, |f| {
-                matches!(f, StaticAbilityFragment::LookAtLibraryTop)
-            })
+            || has_fragment_from(self, Some(player), permits_look)
             || self.state.copy_recipes.as_ref().is_some_and(|rows| {
                 rows.iter().any(|row| {
                     let id = row.object.card;
@@ -609,9 +615,11 @@ impl Game {
                             .static_ability_groups()
                             .iter()
                             .any(|group| {
-                                group.fragments.iter().any(|fragment| {
-                                    matches!(fragment, StaticAbilityFragment::LookAtLibraryTop)
-                                }) && entry_modes::group_enabled(self, row.object, group)
+                                group
+                                    .fragments
+                                    .iter()
+                                    .any(|fragment| permits_look(id, fragment))
+                                    && entry_modes::group_enabled(self, row.object, group)
                             })
                 })
             })

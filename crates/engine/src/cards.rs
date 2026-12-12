@@ -1267,6 +1267,8 @@ pub enum ManaRestriction {
     InstantSorceryOrKickedSpell,
     /// Only an instant, sorcery, or spell cast using its disturb cost.
     InstantSorceryOrDisturb,
+    /// Cast an instant or sorcery spell, or activate a Class level bar (CR 716.2c).
+    InstantSorceryOrClassLevel,
     /// Only a spell cast from the caster’s own graveyard.
     CastFromOwnGraveyard,
     /// Only the cost of casting a noncreature spell.
@@ -9145,11 +9147,13 @@ pub enum CounterKind {
     Ritual,
     Flame,
     Ember,
+    Enlightened,
+    Void,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 78] = [
+    pub const ALL: [Self; 80] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -9228,6 +9232,8 @@ impl CounterKind {
         Self::Ritual,
         Self::Flame,
         Self::Ember,
+        Self::Enlightened,
+        Self::Void,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -9309,6 +9315,8 @@ impl CounterKind {
                 | Self::Ritual
                 | Self::Flame
                 | Self::Ember
+                | Self::Enlightened
+                | Self::Void
         )
     }
 }

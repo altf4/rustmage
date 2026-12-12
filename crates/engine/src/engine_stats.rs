@@ -471,6 +471,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
                             | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)
                             | crate::cards::StaticAbilityFragment::OtherEquipActivationReduction(_)
+                            | crate::cards::StaticAbilityFragment::EquipActivationReductionIf { .. }
                             | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerHexproof
                             | crate::cards::StaticAbilityFragment::ChosenPlaneswalkerDamageLoyaltyFloor
                             | crate::cards::StaticAbilityFragment::LoyaltyPlaneswalkerCreature
@@ -497,6 +498,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::OpponentSpellTaxDuringOwnTurn(_)
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerNamedSpellTax(_)

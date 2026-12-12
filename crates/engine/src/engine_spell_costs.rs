@@ -41,6 +41,7 @@ impl Game {
         use crate::cards::StaticAbilityFragment::{
             ChosenCardTypeSpellTax, EnchantedPlayerNamedSpellTax, NoncreatureSpellTax,
             OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax, OpponentNoncreatureSpellTax,
+            OpponentSpellTaxDuringOwnTurn,
         };
 
         let object = self.object_ref(card);
@@ -55,9 +56,10 @@ impl Game {
                 .and_then(|recipe| recipe.overrides?.name)
                 .unwrap_or_else(|| definition.name())
         };
-        // A creature cast from neither taxed zone needs a matching entry choice
-        // to have any applicable generic increase.
-        if !graveyard_or_exile
+        // On the caster's turn a creature from neither taxed zone needs a
+        // matching entry choice to have any additional provider-based tax.
+        if self.state.active == actor
+            && !graveyard_or_exile
             && kinds & 1 != 0
             && !self.state.entry_values.as_ref().is_some_and(|rows| {
                 rows.iter().any(|row| match row.value {
@@ -82,6 +84,11 @@ impl Game {
                     .iter()
                     .filter_map(|fragment| match *fragment {
                         NoncreatureSpellTax(amount) if kinds & 1 == 0 => Some(amount),
+                        OpponentSpellTaxDuringOwnTurn(amount)
+                            if object.controller == self.state.active && object.controller != actor =>
+                        {
+                            Some(amount)
+                        }
                         OpponentNoncreatureSpellTax(amount)
                             if kinds & 1 == 0 && object.controller != actor =>
                         {

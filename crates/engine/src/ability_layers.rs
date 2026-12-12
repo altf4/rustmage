@@ -303,6 +303,8 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Increase opposing spell costs during the source controller’s turn.
+    OpponentSpellTaxDuringOwnTurn(u32),
     /// Increase the cost of every noncreature spell independently of its controller.
     NoncreatureSpellTax(u32),
     /// Generic increase for opposing spells with the source's chosen name.
@@ -368,6 +370,7 @@ pub enum StaticAbilityFragment {
         ability: u16,
     },
     LookAtLibraryTop,
+    LookAtLibraryTopIf(StatValue),
     /// Nonland cards on top of this controller's library may be plotted, including for their mana cost.
     PlotFromLibraryTop,
     CastCreatureFromLibraryTop,
@@ -1104,6 +1107,11 @@ pub enum StaticAbilityFragment {
     EquipmentAbilityTargetReduction(u32),
     /// Generic reduction for equip activations of other Equipment by this source's controller.
     OtherEquipActivationReduction(u32),
+    /// Reduce the generic equip cost while this provider meets its condition.
+    EquipActivationReductionIf {
+        amount: u32,
+        condition: StatValue,
+    },
     /// Optional replacement of the first equip activation's whole cost.
     FirstEquipZeroCost {
         condition: StatValue,

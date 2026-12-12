@@ -33,6 +33,8 @@ pub enum ManaRestrictionView {
     InstantSorcery,
     InstantSorceryOrKickedSpell,
     InstantSorceryOrDisturb,
+    /// Cast an instant or sorcery spell, or activate a Class level bar (CR 716.2c).
+    InstantSorceryOrClassLevel,
     CastFromOwnGraveyard,
     NoncreatureSpell,
     CreatureSpells,
@@ -266,6 +268,9 @@ impl Quality {
                     ManaRestrictionView::SubtypeSpellOrActivation(subtype)
                 }
                 ManaRestriction::InstantSorcery => ManaRestrictionView::InstantSorcery,
+                ManaRestriction::InstantSorceryOrClassLevel => {
+                    ManaRestrictionView::InstantSorceryOrClassLevel
+                }
                 ManaRestriction::InstantSorceryOrDisturb => {
                     ManaRestrictionView::InstantSorceryOrDisturb
                 }
@@ -437,6 +442,11 @@ impl Quality {
             ManaRestrictionView::CastFromOwnGraveyard => {
                 matches!(purpose, Purpose::Spell(source) if source.cast_from_own_graveyard)
             }
+            ManaRestrictionView::InstantSorceryOrClassLevel => match purpose {
+                Purpose::Spell(facts) => facts.kinds & (4 | 8) != 0,
+                Purpose::Activation(facts) => facts.gains_class_level,
+                _ => false,
+            },
             ManaRestrictionView::InstantSorceryOrDisturb => {
                 matches!(purpose, Purpose::Spell(source) if source.kinds & (4 | 8) != 0 || source.disturbed)
             }
@@ -559,11 +569,14 @@ pub(super) struct Source {
     pub activation_slot: Option<u64>,
     pub on_battlefield: bool,
     pub equip: bool,
+    pub gains_class_level: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Source {
     pub(super) fn with_activation(mut self, ability: &ActivatedAbility) -> Self {
         self.equip = ability.is_equip();
+        self.gains_class_level = matches!(ability.guard, ActivationGuard::ClassLevelExactly(_))
+            && matches!(ability.program, [Instruction::GainClassLevel(_)]);
         self
     }
     pub(super) fn with_activation_slot(mut self, slot: Option<u64>) -> Self {
@@ -595,6 +608,7 @@ impl Source {
             activation_slot: None,
             on_battlefield: world.object(id).zone == Zone::Battlefield,
             equip: false,
+            gains_class_level: false,
         }
     }
     fn has_subtype(self, subtype: &str) -> bool {
@@ -622,6 +636,7 @@ impl Source {
             activation_slot: None,
             on_battlefield: false,
             equip: false,
+            gains_class_level: false,
         }
     }
 }
@@ -649,6 +664,7 @@ impl From<DamageFacts> for Source {
             activation_slot: None,
             on_battlefield: facts.battlefield,
             equip: false,
+            gains_class_level: false,
         }
     }
 }

@@ -648,6 +648,7 @@ impl FundingState<'_> {
                                 | CostReduction(..)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
+                                | OpponentSpellTaxDuringOwnTurn(_)
                                 | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)
                                 | EnchantedPlayerNamedSpellTax(_)

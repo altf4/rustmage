@@ -385,7 +385,7 @@ pub(super) trait CharacteristicWorld {
             && self.object(source).zone == Zone::Battlefield
             && self.is_equipment(source)
         {
-            self.other_equip_activation_reduction(actor, source)
+            self.equip_activation_reduction(actor, source)
         } else {
             0
         };
@@ -426,14 +426,14 @@ pub(super) trait CharacteristicWorld {
         self.controlled_activation_discounts(actor, source)
             .with_ordinary(u64::from(ordinary))
     }
-    fn other_equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
+    fn equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
         let query = std::cell::OnceCell::new();
         self.static_sources()
             .iter()
             .copied()
             .filter(|&id| {
                 let provider = self.object(id);
-                id != source && provider.zone == Zone::Battlefield && provider.controller == actor
+                provider.zone == Zone::Battlefield && provider.controller == actor
             })
             .flat_map(|id| {
                 self.definition(id)
@@ -444,8 +444,23 @@ pub(super) trait CharacteristicWorld {
                     })
             })
             .filter_map(|(id, fragment)| {
-                let StaticAbilityFragment::OtherEquipActivationReduction(amount) = *fragment else {
-                    return None;
+                let amount = match *fragment {
+                    StaticAbilityFragment::OtherEquipActivationReduction(amount)
+                        if id != source =>
+                    {
+                        amount
+                    }
+                    StaticAbilityFragment::EquipActivationReductionIf { amount, condition }
+                        if self.game().stat_value_in_world(
+                            self,
+                            condition,
+                            self.reference(id),
+                            actor,
+                        ) != 0 =>
+                    {
+                        amount
+                    }
+                    _ => return None,
                 };
                 query
                     .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
