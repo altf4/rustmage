@@ -705,7 +705,7 @@ fn cast_hidden(game: &mut Game, hidden: CardId) {
     let object = game.object_ref(hidden);
     act(
         game,
-        Action::CastFreeDuringResolution {
+        Action::CastExiledDuringResolution {
             object,
             face: CastFace::Normal,
         },
