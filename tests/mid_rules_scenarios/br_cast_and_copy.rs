@@ -57,10 +57,9 @@ fn copying_a_permanent_spell_is_a_separate_event_even_when_the_copy_spell_was_th
     settle(&mut g);
     let creature = put(&mut g, p, "Grizzly Bears", Zone::Hand);
     cast(&mut g, creature, None);
-    let original = g.state.stack.last().unwrap().id;
     act(&mut g, Action::Pass);
     let copier = spawn(&mut g, p.other(), fork, Zone::Hand);
-    cast(&mut g, copier, Some(Target::Stack(original)));
+    cast(&mut g, copier, Some(Target::Spell(creature)));
     assert_eq!(g.state.stack.len(), 2);
     act(&mut g, Action::Pass);
     act(&mut g, Action::Pass);
