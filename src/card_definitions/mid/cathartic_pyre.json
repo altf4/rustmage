@@ -4,7 +4,7 @@
   "oracle_id": "f7e55117-69fb-412e-b16e-d92e0f95f629",
   "facts_sha256": "35ed7b9a5293c6bb0cfb7351bd24fe2fc55f8eb83c8242a4656af7733bd8c5ff",
   "physical_metadata_sha256": "bd40d4e1687f98d79a6837bef4a6dbb05987a6644ca9f65bac6e04d3dc5775f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CatharticPyre.java",
   "java_sha256": "ba93b353809f22cfed5e966292388d8f5047dcdff5789848de8ebb0d91dde453",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::pyre_and_raze_offer_only_targets_and_effects_from_the_chosen_mode",
   "scryfall_reference": {
     "scryfall_id": "b045c28a-39f9-4cd9-8f3a-a626b697f409",
     "set": "mid",

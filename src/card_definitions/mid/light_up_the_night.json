@@ -4,7 +4,7 @@
   "oracle_id": "4669926b-93f9-4d80-aee3-492fbf8e0a0a",
   "facts_sha256": "442e95762ba8c30147392c530632f6977485ffbc7ddd9d4e418844a3e37808ce",
   "physical_metadata_sha256": "fd57784a89498d8bd97cd4fc3b220ca696458d42c515d21e24142c380f9c1eb5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LightUpTheNight.java",
   "java_sha256": "28283ff0e11416a89943cb937b6bee5aa60847ceab9a5bd690e33b7d030085b0",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::light_up_the_night_spends_loyalty_and_bonuses_only_creatures_and_walkers",
   "scryfall_reference": {
     "scryfall_id": "7de68154-3b82-4a94-98a6-cfc49d359e4e",
     "set": "mid",

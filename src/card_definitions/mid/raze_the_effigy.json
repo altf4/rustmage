@@ -4,7 +4,7 @@
   "oracle_id": "9286ddc5-8151-4129-aaf6-2a2abe7047e5",
   "facts_sha256": "1b1f61d228a722305fd53b36be92cbd9efb617a34597bed71b3cec8ba2c3b9d9",
   "physical_metadata_sha256": "63c67ec2a9fa64275f28f569e497121da97330af37d6d44e091db3a97a6854e2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RazeTheEffigy.java",
   "java_sha256": "422e6f141cf859b8acbffef25f160cbc33513cddfbbfd8ab14ff93ae55a6b841",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::pyre_and_raze_offer_only_targets_and_effects_from_the_chosen_mode",
   "scryfall_reference": {
     "scryfall_id": "e0dd378c-5050-48c9-9a16-6d91afa62d21",
     "set": "mid",

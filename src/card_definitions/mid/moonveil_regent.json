@@ -4,7 +4,7 @@
   "oracle_id": "61c2a2cb-6424-4a20-81fb-f8e15a8f95ce",
   "facts_sha256": "effa5e60122cd3298ea29605c325ab6c404ce0cf253b9eaf2c32d6489f2510a2",
   "physical_metadata_sha256": "70394280176abb8012d562f741e57b85899cfaec9ecc0d5315af4b7b7e87926a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoonveilRegent.java",
   "java_sha256": "34d899e2b0c66b9f13fc792eaabcaa63789399fa4fc1f0c0eaaa4f73175f21d3",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::moonveil_regent_draws_for_spell_colors_and_dies_using_current_permanent_colors",
   "scryfall_reference": {
     "scryfall_id": "f9fc55fd-161a-4d77-82f0-27075210e7e7",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "0ec54683-a65c-461d-862e-585b6499d6a5",
   "facts_sha256": "00b559c8c7fb1a404e9e305c6dc8fe0a8849cfb125ecac8fd02f5234bec4692e",
   "physical_metadata_sha256": "28d0f9ce4d3c744d28ee0b062919799b629cd91bf03a32c37ba3c1c38f20c1b8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurnDownTheHouse.java",
   "java_sha256": "e11079677f67b33d4a9e070d2452a1bdf9f23d168b8bea7cfb59cd83c1cf201b",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::burn_down_the_house_damages_both_sides_or_creates_hasty_devils",
   "scryfall_reference": {
     "scryfall_id": "20ded7af-8086-465e-a980-3099217d324c",
     "set": "mid",

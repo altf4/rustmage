@@ -136,3 +136,6 @@ mod day_and_night;
 
 #[path = "mid_cards_black_red/graveyard_and_hand.rs"]
 mod graveyard_and_hand;
+
+#[path = "mid_cards_black_red/fire_and_combat.rs"]
+mod fire_and_combat;

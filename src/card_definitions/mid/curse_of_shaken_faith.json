@@ -4,7 +4,7 @@
   "oracle_id": "297494f0-1f79-4f77-b68b-6ed858e21f4e",
   "facts_sha256": "cc0fd2c162e4082e38b8c02570e46cee9f698ddeff6b3dd51980281b06138f1c",
   "physical_metadata_sha256": "f4e2a875aa26e780b1f48fe7a875971c8b0bcd21a27a7f3cdb20be930771aa4d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CurseOfShakenFaith.java",
   "java_sha256": "f9c09572db4ad58303597415f835e2cbe26c1e9e90de33347e0d4ffb8320c282",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::shaken_faith_counts_casts_and_copies_by_the_enchanted_player",
   "scryfall_reference": {
     "scryfall_id": "371b7795-5cfc-4e2b-b26c-2def52c61dbf",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "5ffc1e77-152b-4a82-8ea8-2c79cc31d5ef",
   "facts_sha256": "6ffbe68030636ccdd52e93982bae247564a29282fafbbcc3b5302f07a1baa51b",
   "physical_metadata_sha256": "ddb0a2195e1eb9060b359c2e45895ce16b3e3a3e0548baded417583127bc375c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlayWithFire.java",
   "java_sha256": "267de79ee7bfb4cd6a9eebe7d10a38cdb983ef41af071d16a8dc5e06743891b9",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::packs_betrayal_and_play_with_fire_scry_only_after_their_qualifying_effect",
   "scryfall_reference": {
     "scryfall_id": "6f1a6c60-a8c4-44c2-b1ea-d3befbabdf43",
     "set": "mid",

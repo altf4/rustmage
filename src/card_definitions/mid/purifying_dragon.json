@@ -4,7 +4,7 @@
   "oracle_id": "a45762af-4aac-40b3-a983-ea441b04c5ee",
   "facts_sha256": "1a142b60bffa21ba5c6c1f55d3b7da8a583868b0850a0d393f4f17e19197fffe",
   "physical_metadata_sha256": "0efe8992e4ffa41bd6a64c115a4e251669063fcd8a80d452968c44568cd4fb80",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PurifyingDragon.java",
   "java_sha256": "83afed3a69c0e9fb40caa500c81ee60562b0e9c0e8a42b58faf57fa8a99d9271",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::purifying_dragon_burns_only_a_defending_creature_and_checks_its_zombie_type",
   "scryfall_reference": {
     "scryfall_id": "f9db384e-9555-4ccc-a305-ee448252e685",
     "set": "mid",

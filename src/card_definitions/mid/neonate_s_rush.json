@@ -4,7 +4,7 @@
   "oracle_id": "721aeedc-1de5-40d0-a04c-a2ebc056d06a",
   "facts_sha256": "486bd73da80186fa694ed786c4ffb70fe74073ef204f4642935838a47166fbff",
   "physical_metadata_sha256": "bfb3e4773378ab02149bbbbf6a546803ddb0c410c9ff7d423c5ed04141b91806",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NeonatesRush.java",
   "java_sha256": "ad0b9520c79b71ee2d5ded1d8c5cdd6b5fb3ded859d89892283fe591402a7f00",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::burn_the_accursed_and_neonates_rush_use_the_targets_controller",
   "scryfall_reference": {
     "scryfall_id": "dee17e12-e08f-4449-9f49-05f20e0d1670",
     "set": "mid",

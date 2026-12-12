@@ -4,7 +4,7 @@
   "oracle_id": "40a41774-fe50-438d-85e4-7f2beb29fb82",
   "facts_sha256": "5d6179c685556884d5f7b9640fa44f7ad7ef6d5f1c3a25c179ac9d85cb55c215",
   "physical_metadata_sha256": "3fa69cbc20a30b9c0d5e95319c1a6520041319f2388f6b5c66fc1b3122b90bbf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoonragersSlash.java",
   "java_sha256": "2fd696af05979172312ecc855f18500bcdcb063b60437b72f614fcb6c8ef4272",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::lunar_frenzy_and_moonragers_slash_report_the_paid_amount_and_night_discount",
   "scryfall_reference": {
     "scryfall_id": "eb4f266b-c41c-4047-ae6f-b2226c7459e8",
     "set": "mid",

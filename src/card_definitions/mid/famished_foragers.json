@@ -4,7 +4,7 @@
   "oracle_id": "e95f22dd-b89a-4836-86ad-5a9a1627af38",
   "facts_sha256": "1ec8eae924962b0b77e4b880559cae99bfb5e56bab7e29748645d698fd7b378c",
   "physical_metadata_sha256": "ee42d014dfd0fc7a5451ac74fd5569e5175d8d4e7723275156efefc1831e7204",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FamishedForagers.java",
   "java_sha256": "72792d9d4845160a0db3128445d75d9d1cca9f07b7aace9b8d6813adcd519800",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::pit_fighter_and_foragers_pay_discard_costs_and_check_opposing_life_loss",
   "scryfall_reference": {
     "scryfall_id": "fdbe6937-ceda-4367-a101-562fd5e0e09d",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "b5aae42b-3fde-4f10-b85e-882c528badef",
   "facts_sha256": "62653fc87c3b1fab11f660e4847b008d839013916b8a01ca620b385bcd329f7f",
   "physical_metadata_sha256": "9582da916e448b5846239bdac6d4bc60bb44d5a7eb04ac00f4eea7a2cfd7803c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurnTheAccursed.java",
   "java_sha256": "f077ea0b7a0e27d530419810aaf940af933d8c5e2d5d003cab933d24234e1f88",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::burn_the_accursed_and_neonates_rush_use_the_targets_controller",
   "scryfall_reference": {
     "scryfall_id": "ff4d4e6b-564d-46da-8e32-09ed08c8ddc5",
     "set": "mid",

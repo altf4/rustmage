@@ -4,7 +4,7 @@
   "oracle_id": "a3b8a08b-5409-4d5f-9bab-8a7a6376a5b9",
   "facts_sha256": "b9ecab10c1980a51983f109c4078fa13bb40274f7f13abed3a9c0936275e6f7a",
   "physical_metadata_sha256": "a37423354d913d8e53d5eedeb770c10e34ab7f35008ecc8a23f127811b4f25a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OliviasMidnightAmbush.java",
   "java_sha256": "9217492868c4ca0a5ede193b38e8b4d04f1bcbcfb69355edab8890cfdd8e7d41",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::bloodline_culling_and_olivias_ambush_apply_their_exact_modifiers",
   "scryfall_reference": {
     "scryfall_id": "9c1adede-22ad-4c1c-9501-ad731fbe1742",
     "set": "mid",

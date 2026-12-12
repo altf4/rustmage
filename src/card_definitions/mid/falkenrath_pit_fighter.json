@@ -4,7 +4,7 @@
   "oracle_id": "46d6bc30-9a21-4476-947b-87951cd9c882",
   "facts_sha256": "088d869bd61fb88b08d6b694bc57b6b51f6c7cde7ca7e421f5c0d8d6384cd153",
   "physical_metadata_sha256": "f7b8f2045f89bda8dff9947c9f65546f8d85baf472d6c5ad55db36295c828039",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FalkenrathPitFighter.java",
   "java_sha256": "a7828b9be6f3d4c962d7b722c4850923d348e2cfd9c4b4522b4af78123b1d72b",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/fire_and_combat.rs::pit_fighter_and_foragers_pay_discard_costs_and_check_opposing_life_loss",
   "scryfall_reference": {
     "scryfall_id": "a743a3b6-3278-4644-a2d5-acf495c273ed",
     "set": "mid",
