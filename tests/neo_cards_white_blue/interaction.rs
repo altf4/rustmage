@@ -1,5 +1,22 @@
 use super::*;
 
+fn select_clause(g: &mut Game, wanted: CastCostClause) {
+    let index = g
+        .observe(g.actor().unwrap())
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|row| row.clause == wanted && !row.paid)
+        .unwrap();
+    act(
+        g,
+        Action::ChooseCastCost {
+            clause: index as u16,
+        },
+    );
+}
+
 fn pair(g: &mut Game) {
     act(g, Action::Pass);
     act(g, Action::Pass);
@@ -40,8 +57,11 @@ fn a_white_march_checks_the_objects_mana_value_and_blue_march_phases_multiple_co
         if g.legal_actions().contains(&Action::FinishTargets) {
             act(&mut g, Action::FinishTargets);
         }
+        act(&mut g, Action::BeginOrderedCosts);
+        select_clause(&mut g, CastCostClause::Additional);
         let object = g.object_ref(discarded);
         act(&mut g, Action::ChooseAdditionalCost { object });
+        select_clause(&mut g, CastCostClause::Mana);
         pay(&mut g);
         assert_eq!(g.object_view(discarded).zone, Zone::Exile);
         settle(&mut g);

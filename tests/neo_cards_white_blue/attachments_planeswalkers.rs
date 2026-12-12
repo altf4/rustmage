@@ -68,11 +68,14 @@ fn intercessors_arrest_stops_attacking_blocking_and_nonmana_activations() {
     cast(&mut g, aura, Some(Target::Card(host)));
     settle(&mut g);
     assert!(!g.can_declare_attacker(p, host));
-    assert!(!g.can_block_pair(host, other));
+    let mut defense = g.clone();
+    defense.state.active = p.other();
+    assert!(!defense.can_block_pair(host, other));
     reject(&mut g, activate(host, 0));
     g.move_object(aura, Zone::Hand);
     assert!(g.can_declare_attacker(p, host));
-    assert!(g.can_block_pair(host, other));
+    defense.move_object(aura, Zone::Hand);
+    assert!(defense.can_block_pair(host, other));
 }
 #[test]
 fn touch_the_spirit_realm_has_distinct_battlefield_and_channel_return_deadlines() {

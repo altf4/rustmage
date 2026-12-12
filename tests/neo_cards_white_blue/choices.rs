@@ -67,7 +67,7 @@ fn farewell_all_fifteen_mode_combinations_move_only_the_selected_zones() {
 fn repelling_exile_and_light_the_way_offer_distinct_permanent_targets() {
     let p = Player::P0;
     for (name, mode, host) in [
-        ("Repel the Vile", 0, "Colossal Dreadmaw"),
+        ("Repel the Vile", 0, "Shivan Dragon"),
         ("Repel the Vile", 1, "Doubling Season"),
         ("Light the Way", 0, "Dragonfly Suit"),
         ("Light the Way", 1, "Island"),
@@ -104,6 +104,7 @@ fn both_neon_dragons_choose_a_death_mode_and_resolve_it_after_departure() {
         let cheap = put(&mut g, p, "Swiftfoot Boots", Zone::Library);
         let vehicle = put(&mut g, p, "Dragonfly Suit", Zone::Battlefield);
         let victim = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        let prior = put(&mut g, p, "Opt", Zone::Graveyard);
         let kill = put(&mut g, p, "Murder", Zone::Hand);
         cast(&mut g, kill, Some(Target::Card(id)));
         let pick = Action::ChooseMode { mode };
@@ -130,11 +131,15 @@ fn both_neon_dragons_choose_a_death_mode_and_resolve_it_after_departure() {
             pair(&mut g);
             assert_eq!(g.object_view(cheap).zone, Zone::Graveyard);
             assert_eq!(g.object_view(land).zone, Zone::Graveyard);
-            assert!(
-                g.legal_actions()
-                    .iter()
-                    .any(|a| matches!(a, Action::ChooseEffectObject { .. }))
-            );
+            for card in [prior, kill] {
+                let object = g.object_ref(card);
+                act(&mut g, Action::SelectGraveyardReturn { object });
+            }
+            if g.legal_actions().contains(&Action::FinishGraveyardReturn) {
+                act(&mut g, Action::FinishGraveyardReturn);
+            }
+            assert_eq!(g.object_view(prior).zone, Zone::Hand);
+            assert_eq!(g.object_view(kill).zone, Zone::Hand);
         }
     }
 }
