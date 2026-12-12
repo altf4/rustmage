@@ -68,6 +68,7 @@ fn hand_entry_requires_attacking_at_both_times_and_the_permanent_copy_chooses_it
     act(&mut g, Action::FinishAttackers);
     pass_pair(&mut g);
     act(&mut g, Action::FinishBlockers);
+    g.state.players[p.index()].mana = [0, 2, 0, 0, 0, 2];
     act(
         &mut g,
         Action::AnnounceActivate {
