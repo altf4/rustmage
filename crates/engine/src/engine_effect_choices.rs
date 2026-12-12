@@ -3744,12 +3744,7 @@ impl Game {
                     .unwrap()
                     .program
                     .iter()
-                    .any(|i| {
-                        matches!(
-                            i,
-                            Instruction::GainLifeScaled(_, AmountValue::SacrificedToughness)
-                        )
-                    })
+                    .any(Instruction::reads_sacrificed_toughness)
                 {
                     let toughness = sacrifices
                         .iter()

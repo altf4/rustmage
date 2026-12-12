@@ -912,6 +912,11 @@ impl Game {
             StepValue::TappedCreatures => {
                 Some(creatures().filter(|(_, o)| o.tapped).count() as i128)
             }
+            StepValue::CardsDiscardedThisTurn => Some(i128::from(p.cards_discarded_this_turn)),
+            StepValue::ControlledCreaturesWithToughnessGreaterThanPower => Some(
+                characteristic_query::CharacteristicQuery::in_world(world)
+                    .creatures_with_toughness_above_power(player) as i128,
+            ),
             StepValue::ControlledCreaturePowerAtMost { maximum, other } => Some(
                 characteristic_query::CharacteristicQuery::in_world(world)
                     .controlled_creature_power_count(

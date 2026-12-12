@@ -1986,12 +1986,7 @@ impl Game {
                     }
                 }
                 if a.item.program().is_some_and(|(_, program)| {
-                    program.iter().any(|i| {
-                        matches!(
-                            i,
-                            Instruction::GainLifeScaled(_, AmountValue::SacrificedToughness)
-                        )
-                    })
+                    program.iter().any(Instruction::reads_sacrificed_toughness)
                 }) {
                     a.item.sacrificed_toughness = Some(Box::new(self.stats(object.card).toughness));
                 }

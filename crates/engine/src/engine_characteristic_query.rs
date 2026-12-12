@@ -142,6 +142,22 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             )
             && (filter.keyword == Keywords::NONE || self.keywords(id).contains(filter.keyword))
     }
+    pub(super) fn creatures_with_toughness_above_power(&self, player: Player) -> usize {
+        (0..self.state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| {
+                let object = self.object(id);
+                if object.zone != Zone::Battlefield
+                    || object.controller != player
+                    || !self.is_creature(id)
+                {
+                    return false;
+                }
+                let stats = self.stats(id);
+                stats.toughness > stats.power
+            })
+            .count()
+    }
     pub(super) fn controlled_creature_power_count(
         &self,
         player: Player,

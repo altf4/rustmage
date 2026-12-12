@@ -7597,6 +7597,11 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    pub(crate) fn reads_sacrificed_toughness(&self) -> bool {
+        matches!(self, Self::GainLifeScaled(_, value) | Self::LoseLifeScaled(_, value)
+            if value.any_leaf(|amount| amount == AmountValue::SacrificedToughness))
+    }
+
     pub(crate) fn can_transform_source(self) -> bool {
         matches!(
             self,
@@ -9640,6 +9645,8 @@ pub enum StepValue {
     Creatures,
     TappedCreatures,
     ControlledCreaturePowerAtMost { maximum: i32, other: bool },
+    ControlledCreaturesWithToughnessGreaterThanPower,
+    CardsDiscardedThisTurn,
     Lands,
     GreatestCreaturePower,
     GreatestOtherCreaturePower,

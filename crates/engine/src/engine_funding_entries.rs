@@ -763,6 +763,14 @@ impl FundingState<'_> {
                     StepValue::TappedCreatures => {
                         Some(creatures().filter(|r| r.object.tapped).count() as i128)
                     }
+                    StepValue::CardsDiscardedThisTurn => {
+                        Some(i128::from(state.cards_discarded_this_turn))
+                    }
+                    StepValue::ControlledCreaturesWithToughnessGreaterThanPower => Some(
+                        characteristic_query::CharacteristicQuery::in_world(self)
+                            .creatures_with_toughness_above_power(player)
+                            as i128,
+                    ),
                     StepValue::ControlledCreaturePowerAtMost { maximum, other } => Some(
                         characteristic_query::CharacteristicQuery::in_world(self)
                             .controlled_creature_power_count(
