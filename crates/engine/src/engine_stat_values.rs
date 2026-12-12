@@ -937,6 +937,15 @@ impl Game {
                 .capacity("life gain count representation exhausted"),
             StatValue::ControllerLife => life,
             StatValue::ControllerHasMostLife => i128::from(life >= opponent_life),
+            StatValue::PlacedPlusOneOnCreatureThisTurn => i128::from(
+                world
+                    .counter_placements_this_turn()
+                    .as_ref()
+                    .is_some_and(|rows| {
+                        rows.iter()
+                            .any(|row| row.placed_by == owner && row.plus_one_on_creature)
+                    }),
+            ),
             StatValue::IsDayNight(designation) => {
                 i128::from(self.state.day_night == Some(designation))
             }

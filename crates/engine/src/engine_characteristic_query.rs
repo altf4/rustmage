@@ -1843,8 +1843,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn lands_entered_this_turn(&self, player: Player) -> u64 {
         self.world.lands_entered_this_turn(player)
     }
-    fn plus_one_placed_this_turn(&self, object: ObjectRef, player: Player) -> bool {
-        self.world.plus_one_placed_this_turn(object, player)
+    fn counter_placements_this_turn(&self) -> &counter_placement_history::Rows {
+        self.world.counter_placements_this_turn()
     }
     fn named_counter_rows(&self) -> &[live_counters::NamedCounterRow] {
         self.world.named_counter_rows()

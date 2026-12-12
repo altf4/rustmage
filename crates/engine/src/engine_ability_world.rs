@@ -1326,9 +1326,12 @@ pub(super) trait CharacteristicWorld {
         self.object(id).is_token()
     }
 
+    fn counter_placements_this_turn(&self) -> &counter_placement_history::Rows {
+        &self.game().state.counter_placement_history
+    }
     fn plus_one_placed_this_turn(&self, object: ObjectRef, player: Player) -> bool {
         counter_placement_history::plus_one_placed(
-            &self.game().state.counter_placement_history,
+            self.counter_placements_this_turn(),
             object,
             player,
         )
@@ -2816,8 +2819,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
         self.parent.zone_change_turn_history()
     }
-    fn plus_one_placed_this_turn(&self, object: ObjectRef, p: Player) -> bool {
-        self.parent.plus_one_placed_this_turn(object, p)
+    fn counter_placements_this_turn(&self) -> &counter_placement_history::Rows {
+        self.parent.counter_placements_this_turn()
     }
     fn graveyard_borrowing_state(&self) -> &graveyard_borrowing::Rows {
         self.parent.graveyard_borrowing_state()

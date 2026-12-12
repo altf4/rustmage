@@ -12,6 +12,9 @@ pub struct CounterPlacementHistoryView {
     /// The recipient was a creature when at least one counter was placed.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub on_creature: bool,
+    /// Both facts apply to the same placement, even if this object changed type later.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub plus_one_on_creature: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl std::hash::Hash for CounterPlacementHistoryView {
@@ -22,6 +25,7 @@ impl std::hash::Hash for CounterPlacementHistoryView {
             self.plus_one,
             self.lore,
             self.on_creature,
+            self.plus_one_on_creature,
         )
             .hash(state);
     }
@@ -52,11 +56,13 @@ pub(super) fn record(
         if (plus_one && !prior.plus_one)
             || (lore && !prior.lore)
             || (on_creature && !prior.on_creature)
+            || (plus_one && on_creature && !prior.plus_one_on_creature)
         {
             let row = &mut rows.as_mut().unwrap()[index];
             row.plus_one |= plus_one;
             row.lore |= lore;
             row.on_creature |= on_creature;
+            row.plus_one_on_creature |= plus_one && on_creature;
         }
         return;
     }
@@ -67,6 +73,7 @@ pub(super) fn record(
             plus_one,
             lore,
             on_creature,
+            plus_one_on_creature: plus_one && on_creature,
         });
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -89,6 +96,7 @@ pub(super) fn mark_creature_entry(rows: &mut Rows, object: ObjectRef) {
             .filter(|row| row.object == object)
         {
             row.on_creature = true;
+            row.plus_one_on_creature |= row.plus_one;
         }
     }
 }

@@ -7974,6 +7974,7 @@ pub enum SourceCharacteristicFilter {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
     IsDayNight(DayNight),
+    PlacedPlusOneOnCreatureThisTurn,
     /// One if the exact attachment recipient is currently legendary; otherwise zero.
     AttachedPermanentIsLegendary,
     /// One while the exact attachment recipient has the creature type in layer four.
@@ -10269,6 +10270,12 @@ pub enum TriggerCondition {
     /// `first_only` freezes whether this was its first placement event this turn.
     ControlledCreatureCountersPlaced {
         first_only: bool,
+    },
+    /// One event per simultaneous positive placement of this kind on one or more
+    /// controlled permanents with the given subtype, regardless of who placed it.
+    CounterBatchOnControlledSubtype {
+        kind: CounterKind,
+        subtype: &'static str,
     },
     CounterBatchPlacedByYou {
         kind: CounterKind,

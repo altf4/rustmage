@@ -429,8 +429,8 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
                 &resource.object
             })
     }
-    fn plus_one_placed_this_turn(&self, object: ObjectRef, player: Player) -> bool {
-        counter_placement_history::plus_one_placed(&self.counter_placement_history, object, player)
+    fn counter_placements_this_turn(&self) -> &counter_placement_history::Rows {
+        &self.counter_placement_history
     }
     fn named_counter_rows(&self) -> &[live_counters::NamedCounterRow] {
         self.named_counters

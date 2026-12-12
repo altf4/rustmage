@@ -568,7 +568,8 @@ impl Game {
             self.has_trigger(id, |a| {
                 matches!(
                     a.condition.event(),
-                    TriggerCondition::CounterBatchPlacedByYou { .. }
+                    TriggerCondition::CounterBatchOnControlledSubtype { .. }
+                        | TriggerCondition::CounterBatchPlacedByYou { .. }
                         | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                         | TriggerCondition::CountersPlacedOnRecipientByYou
                         | TriggerCondition::CreatureCountersPutByYou
@@ -594,7 +595,8 @@ impl Game {
                 self.has_trigger(id, |a| {
                     matches!(
                         a.condition.event(),
-                        TriggerCondition::CounterBatchPlacedByYou { .. }
+                        TriggerCondition::CounterBatchOnControlledSubtype { .. }
+                            | TriggerCondition::CounterBatchPlacedByYou { .. }
                             | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                             | TriggerCondition::CountersPlacedOnRecipientByYou
                             | TriggerCondition::CreatureCountersPutByYou
@@ -641,6 +643,18 @@ impl Game {
                                     .unwrap()
                                     .refer_objects([object]);
                             }
+                        }
+                    }
+                    TriggerCondition::CounterBatchOnControlledSubtype { kind, subtype } => {
+                        if placements.clone().any(|(object, amount, _)| {
+                            amount.get(kind) != 0
+                                && self.on_battlefield(object.card)
+                                && self.object_ref(object.card) == object
+                                && self.state.objects[object.card as usize].controller
+                                    == source.controller
+                                && self.has_subtype(object.card, subtype)
+                        }) {
+                            self.queue_trigger(&source, index);
                         }
                     }
                     TriggerCondition::CountersPlacedOnRecipientByYou => {
