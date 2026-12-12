@@ -2845,7 +2845,7 @@
         }
       ],
       "baseline_obligations": "Back Aura spec kinds creature|planeswalker opponent, SelfDies on front. Existing ReturnDepartedSourceTransformedAttachedToTargetPlayer handles a player and ReturnSourceAuraAttached is a different front/zone/recipient route.",
-      "engine_dependencies": "Return exact departed source transformed under ability-controller control and attached to the legal targeted opposing permanent. On upkeep freeze the enchanted permanent's controller for both the sacrifice and subsequent life loss, even if that bearer is sacrificed; retain Aura LKI if it leaves.",
+      "engine_dependencies": "Return exact departed source transformed under ability-controller control and attached to the legal targeted opposing permanent. On upkeep freeze the enchanted permanent's controller for both the sacrifice and subsequent life loss, even if that bearer is sacrificed; retain Aura LKI if it leaves. Resolve the bearer from the current or last-known attachment. Phasing the bearer with Spectral Adversary also phases out the Aura. The waiting ability still needs the bearer’s last controller, including after reattachment.",
       "scenarios": "Die stolen, attach to an opposing planeswalker under the trigger controller, not owner. Remove target or blink the corpse before resolving. On upkeep choose the enchanted permanent to sacrifice then same player loses 1. Test Aura attachment legality if control changes, and no nonland remains."
     },
     {
@@ -3965,7 +3965,9 @@
         "At the beginning of your upkeep, you may exile a card from a graveyard. If a creature card was exiled this way, put a +1/+1 counter on this creature.",
         "Front always mills one then counts own creature cards and transforms the same incarnation. Back chooses any single graveyard card at resolution with no targeting and uses the exact successful exile receipt before growing. Use ExileCardFromAnyGraveyardRemember then IfRememberedExileCardKind. Check choose-zero support for the optional selection."
       ],
-      "engine_dependencies": [],
+      "engine_dependencies": [
+        "The untargeted graveyard chooser must record the exact cards actually exiled by this choice for the conditional counter. Clear the previous choice result when a new choice begins, including when it is declined or the exile is prohibited."
+      ],
       "scenarios": [
         "Mill third creature in upkeep to transform. Branch back upkeep across opponent creature, own noncreature, zero cards, and prohibited exile. Only successful creature exile adds a counter."
       ],
@@ -5225,7 +5227,7 @@
         "Front loyalty +1 grants player creature flash and extra entry counters until their next turn, independently of Arlinn. -3 makes two Wolves. Back +2 adds RG on resolution as a loyalty ability, 0 makes source a 5/5 Werewolf, with trample/indestructible/haste, replacing the planeswalker card type until cleanup."
       ],
       "engine_dependencies": [
-        "Source-independent dual permission and entry replacement, including noncast creature entries and projected payment rules. Reuse AnimateSource with exact type overwrite."
+        "Source-independent dual permission and entry replacement, including noncast creature entries and projected payment rules. Replace the exact source’s card types with creature through cleanup. Preserve its abilities and counters. A return to the battlefield creates a new object."
       ],
       "scenarios": [
         "Remove Arlinn after +1 and flash a creature during enemy turn; put another in by effect and check both receive counters. Check affected expiry, natural transforms retaining loyalty, stack response to +2, combat as a creature-only walker."
