@@ -155,6 +155,14 @@ fn exact_loyalty_only_offers_payable_target_values_and_copies_the_printed_perman
         stale.move_object(boots, Zone::Graveyard);
         settle(&mut stale);
         assert!(copies(&stale, "Swiftfoot Boots").is_empty());
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(matches!(game.state.pending, Pending::EntryTimestamp { .. }));
+        while matches!(game.state.pending, Pending::EntryTimestamp { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::ChooseEntryTimestamp { .. })
+            });
+        }
         settle(&mut game);
         assert_eq!(game.object_view(boots).zone, Zone::Exile);
         let created = copies(&game, "Swiftfoot Boots");
