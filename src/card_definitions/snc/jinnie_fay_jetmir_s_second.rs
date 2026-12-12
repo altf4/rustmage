@@ -11,6 +11,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Replacement(0, WHOLE_BATCH)],
     }],
     extras: &CardExtras {
+        cost_alternatives: &[
+            ManaCost {
+                generic: 0,
+                colored: [0, 0, 0, 1, 2, 0],
+            },
+            ManaCost {
+                generic: 0,
+                colored: [1, 0, 0, 1, 1, 0],
+            },
+            ManaCost {
+                generic: 0,
+                colored: [0, 0, 0, 0, 3, 0],
+            },
+        ],
         replacement_effects: &[WHOLE_BATCH],
         ..CardExtras::EMPTY
     },

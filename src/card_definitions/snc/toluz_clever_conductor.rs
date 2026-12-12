@@ -23,5 +23,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ReturnLinkedExileToHand],
         },
     ],
+    extras: &CardExtras {
+        cost_alternatives: &[
+            ManaCost {
+                generic: 0,
+                colored: [1, 2, 0, 0, 0, 0],
+            },
+            ManaCost {
+                generic: 0,
+                colored: [1, 1, 1, 0, 0, 0],
+            },
+            ManaCost {
+                generic: 0,
+                colored: [0, 3, 0, 0, 0, 0],
+            },
+        ],
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };

@@ -10,5 +10,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
         }],
     }],
+    extras: &CardExtras {
+        cost_alternatives: &[
+            ManaCost {
+                generic: 1,
+                colored: [0, 0, 1, 2, 0, 0],
+            },
+            ManaCost {
+                generic: 1,
+                colored: [0, 0, 1, 1, 1, 0],
+            },
+            ManaCost {
+                generic: 1,
+                colored: [0, 0, 0, 3, 0, 0],
+            },
+        ],
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };

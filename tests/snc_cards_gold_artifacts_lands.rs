@@ -883,7 +883,8 @@ fn metropolis_and_rigo_draw_once_for_their_matching_attack_groups_and_orfeo_targ
     let mut game = scenario(p);
     let angel = put(&mut game, p, "Metropolis Angel", Zone::Battlefield);
     let rigo = put(&mut game, p, "Rigo, Streetwise Mentor", Zone::Hand);
-    cast(&mut game, rigo, None);
+    announce_hybrid(&mut game, rigo);
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.counter_count(rigo, CounterKind::Shield), 1);
     assert!(game.keywords(angel).contains(Keywords::FLYING));
@@ -1153,7 +1154,8 @@ fn interceptor_connives_before_choosing_the_spell_and_toluz_links_discarded_card
     let mut clone = scenario(p);
     let toluz = put(&mut clone, p, "Toluz, Clever Conductor", Zone::Hand);
     let discard = put(&mut clone, p, "Opt", Zone::Hand);
-    cast(&mut clone, toluz, None);
+    announce_hybrid(&mut clone, toluz);
+    pay(&mut clone);
     pass_pair(&mut clone);
     pass_pair(&mut clone);
     act(&mut clone, Action::Discard { card: discard });
@@ -1577,4 +1579,129 @@ fn ziatora_uses_sacrificed_power_and_envoy_keeps_a_declined_private_top_card() {
     assert!(free.observe(p.other()).library_cast_look.is_none());
     act(&mut free, Action::FinishResolutionCasts);
     assert_eq!(free.object_view(top).zone, Zone::Hand);
+}
+
+fn announce_hybrid(game: &mut Game, card: CardId) {
+    act(game, Action::AnnounceCast { card });
+    if matches!(game.state.pending, Pending::SpellCost { .. }) {
+        choose(game, |action| {
+            matches!(action, Action::ChooseSpellCost { .. })
+        });
+    }
+}
+
+#[test]
+fn each_printed_hybrid_payment_can_fund_its_spell() {
+    let p = Player::P0;
+    for (name, payments) in [
+        (
+            "Jinnie Fay, Jetmir's Second",
+            [
+                [1, 0, 0, 0, 2, 0],
+                [0, 0, 0, 1, 2, 0],
+                [1, 0, 0, 1, 1, 0],
+                [0, 0, 0, 0, 3, 0],
+            ],
+        ),
+        (
+            "Ognis, the Dragon's Lash",
+            [
+                [0, 0, 0, 2, 1, 1],
+                [0, 0, 1, 2, 0, 1],
+                [0, 0, 1, 1, 1, 1],
+                [0, 0, 0, 3, 0, 1],
+            ],
+        ),
+        (
+            "Rigo, Streetwise Mentor",
+            [
+                [2, 1, 0, 0, 0, 0],
+                [2, 0, 0, 0, 1, 0],
+                [1, 1, 0, 0, 1, 0],
+                [3, 0, 0, 0, 0, 0],
+            ],
+        ),
+        (
+            "Toluz, Clever Conductor",
+            [
+                [0, 2, 1, 0, 0, 0],
+                [1, 2, 0, 0, 0, 0],
+                [1, 1, 1, 0, 0, 0],
+                [0, 3, 0, 0, 0, 0],
+            ],
+        ),
+    ] {
+        for payment in payments {
+            let mut game = scenario(p);
+            let card = put(&mut game, p, name, Zone::Hand);
+            let announce = Action::AnnounceCast { card };
+            game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 4];
+            reject(&mut game, announce.clone());
+            game.state.players[p.index()].mana = payment;
+            announce_hybrid(&mut game, card);
+            act(&mut game, Action::PayCosts { payment });
+            assert_eq!(
+                game.state.stack.last().unwrap().cast.unwrap().payment,
+                payment,
+                "{name}"
+            );
+            assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+            pass_pair(&mut game);
+            assert!(game.on_battlefield(card), "{name}");
+        }
+    }
+}
+
+#[test]
+fn ziatoras_envoy_gets_haste_and_a_death_draw_only_after_printed_blitz_payment() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let envoy = put(&mut game, p, "Ziatora's Envoy", Zone::Hand);
+    let top = put(&mut game, p, "Opt", Zone::Library);
+    let blitz = Action::AnnounceBlitz {
+        object: game.object_ref(envoy),
+    };
+    game.state.players[p.index()].mana = [0, 0, 1, 1, 1, 1];
+    reject(&mut game, blitz.clone());
+    let mut normal = game.clone();
+    cast(&mut normal, envoy, None);
+    settle(&mut normal);
+    assert!(!normal.keywords(envoy).contains(Keywords::HASTE));
+    assert!(normal.observe(p).delayed_sacrifices.is_empty());
+    normal.move_object(envoy, Zone::Graveyard);
+    normal.prepare_triggers();
+    settle(&mut normal);
+    assert_eq!(normal.object_view(top).zone, Zone::Library);
+
+    let blitz_payment = [0, 0, 1, 1, 1, 2];
+    game.state.players[p.index()].mana = blitz_payment;
+    act(&mut game, blitz);
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: blitz_payment,
+        },
+    );
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().method,
+        CastMethod::Blitz
+    );
+    settle(&mut game);
+    assert!(
+        game.keywords(envoy)
+            .contains(Keywords::TRAMPLE.union(Keywords::HASTE))
+    );
+    assert_eq!(
+        game.observe(p).delayed_sacrifices[0].tokens,
+        [game.object_ref(envoy)]
+    );
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    assert_eq!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::DelayedSacrifice
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(envoy).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
 }
