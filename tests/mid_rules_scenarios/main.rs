@@ -1,5 +1,6 @@
 mod basic_searches;
 mod br_as_transform;
+mod br_cast_and_copy;
 mod br_combat_departures;
 mod br_damage_and_life;
 mod br_death_and_arrival;
@@ -12,6 +13,7 @@ mod br_transform_attachment;
 mod emblem_steps;
 mod gg_arrivals;
 mod gg_combat_and_entry;
+mod gg_composite_activation;
 mod gg_creature_copy;
 mod gg_creature_flash;
 mod gg_day_night;
