@@ -35,6 +35,29 @@ fn both(raw: &mut Game, indexed: &mut Game, action: Action) {
     assert_eq!(raw.snapshot(), indexed.snapshot());
 }
 
+fn choose_unpaid_clause(raw: &mut Game, indexed: &mut Game, kind: CastCostClause) {
+    let costs = raw
+        .state
+        .announcing
+        .as_ref()
+        .unwrap()
+        .cast_costs
+        .as_ref()
+        .unwrap();
+    let slot = costs
+        .clauses
+        .iter()
+        .position(|row| row.clause == kind && !row.paid)
+        .unwrap();
+    both(
+        raw,
+        indexed,
+        Action::ChooseCastCost {
+            clause: u16::try_from(slot).unwrap(),
+        },
+    );
+}
+
 fn resolve_feed(
     game: &mut Game,
     feed: CardId,
@@ -224,6 +247,8 @@ fn goldhound_can_fund_harmonize_then_be_exiled_as_the_third_forage_card() {
     assert_eq!(game.object_view(hound).zone, Zone::Graveyard);
     let payment = [0, 0, 1, 1, 0, 0];
     assert_eq!(game.state.players[p.index()].mana, payment);
+    both(&mut game, &mut indexed, Action::BeginOrderedCosts);
+    choose_unpaid_clause(&mut game, &mut indexed, CastCostClause::Additional);
     reject(
         &mut game,
         Action::ChooseForage {
@@ -234,6 +259,7 @@ fn goldhound_can_fund_harmonize_then_be_exiled_as_the_third_forage_card() {
         let object = game.object_ref(id);
         both(&mut game, &mut indexed, Action::ChooseForage { object });
     }
+    choose_unpaid_clause(&mut game, &mut indexed, CastCostClause::Mana);
     both(&mut game, &mut indexed, Action::PayCosts { payment });
     let packet = game.state.stack.last().unwrap();
     assert_eq!(packet.source.unwrap().id, feed);
