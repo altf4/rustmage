@@ -431,27 +431,34 @@ impl Game {
             .into_iter()
             .flatten()
             .copied()
-            .filter(|grant| {
-                (grant.permanent || grant.expires_turn == self.state.turn)
-                    && self.on_battlefield(grant.recipient.card)
-                    && self.object_ref(grant.recipient.card) == grant.recipient
-                    && self.state.objects[grant.recipient.card as usize].controller == actor
-                    && declared.iter().any(|attack| {
-                        attack.card == grant.recipient.card
-                            && match grant.granting_card.triggers()[usize::from(grant.ability)]
-                                .condition
-                                .event()
-                            {
-                                TriggerCondition::SelfAttacks => true,
-                                TriggerCondition::SelfAttacksBattle => {
-                                    self.is_battle_defender(attack.defender)
-                                }
-                                _ => false,
-                            }
-                    })
+            .filter_map(|grant| {
+                if !(grant.permanent || grant.expires_turn == self.state.turn)
+                    || !self.on_battlefield(grant.recipient.card)
+                    || self.object_ref(grant.recipient.card) != grant.recipient
+                    || self.state.objects[grant.recipient.card as usize].controller != actor
+                {
+                    return None;
+                }
+                let attack = declared
+                    .iter()
+                    .find(|attack| attack.card == grant.recipient.card)?;
+                let event = grant.granting_card.triggers()[usize::from(grant.ability)]
+                    .condition
+                    .event();
+                match event {
+                    TriggerCondition::SelfAttacks
+                    | TriggerCondition::SelfAttacksDefendingPlayer => (),
+                    TriggerCondition::SelfAttacksBattle
+                        if self.is_battle_defender(attack.defender) =>
+                    {
+                        ()
+                    }
+                    _ => return None,
+                }
+                Some((grant, self.defending_player_for_attack(attack.defender)))
             })
             .collect::<Vec<_>>();
-        for grant in grants {
+        for (grant, defender) in grants {
             let source = self.object_view(grant.recipient.card);
             if !source.grant_available(
                 grant.grantor,
@@ -468,7 +475,7 @@ impl Game {
                     grantor: grant.grantor,
                     granting_card: grant.granting_card,
                     recipient: grant.recipient,
-                    defender: Some(actor.other()),
+                    defender: Some(defender),
                     granted: true,
                     origin: grant.origin,
                 })),

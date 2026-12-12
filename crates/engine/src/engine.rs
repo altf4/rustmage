@@ -14594,6 +14594,19 @@ impl Game {
             && self.current_kinds(object.card) & crate::cards::BATTLE_KIND != 0
     }
 
+    pub(super) fn defending_player_for_attack(&self, defender: Option<CombatDefender>) -> Player {
+        match defender {
+            Some(CombatDefender::Player(player)) => player,
+            Some(CombatDefender::Planeswalker(object)) => {
+                self.state.objects[object.card as usize].controller
+            }
+            Some(CombatDefender::Battle(object)) => self
+                .battle_protector(object)
+                .unwrap_or(self.state.active.other()),
+            None => self.state.active.other(),
+        }
+    }
+
     fn combat_defender_target(&self, defender: Option<CombatDefender>) -> Option<Target> {
         match defender? {
             CombatDefender::Player(player) => Some(Target::Player(player)),

@@ -3731,6 +3731,12 @@ impl Game {
                             && qualification.and_then(|facts| facts.defending_player)
                                 == Some(obj.controller)
                     }
+                    TargetRule::DefendingGraveyardCard => {
+                        obj.zone == Zone::Graveyard
+                            && obj.is_card()
+                            && qualification.and_then(|facts| facts.defending_player)
+                                == Some(obj.owner)
+                    }
                     TargetRule::Any => {
                         obj.zone == Zone::Battlefield
                             && (world.kinds(id) & 1 != 0

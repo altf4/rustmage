@@ -6,6 +6,7 @@ mod black_red_triggers;
 mod class_rules;
 mod combat_and_lands;
 mod copy_triggers;
+mod creature_lands;
 mod death_permissions;
 mod dice;
 mod die_outcomes;

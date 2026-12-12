@@ -496,6 +496,8 @@ pub enum TargetRule {
     DefendingCreature,
     /// Permanent of one of the indicated kinds controlled by the attack’s original defender.
     DefendingPermanent(u16),
+    /// A card in the original defending player's graveyard.
+    DefendingGraveyardCard,
     DamagedPlayerPermanent {
         kinds: u8,
     },
@@ -6460,6 +6462,12 @@ pub enum Instruction {
         toughness: i32,
     },
     AnimateSourceColored(AnimationSpec, u8),
+    /// Set both base stats of the colored animated source to the resolving amount.
+    AnimateSourceColoredWithBase {
+        spec: &'static AnimationSpec,
+        colors: u8,
+        value: AmountValue,
+    },
     /// Animate and give the same incarnation a separate ability for that duration.
     AnimateSourceColoredWithAbility {
         spec: &'static AnimationSpec,

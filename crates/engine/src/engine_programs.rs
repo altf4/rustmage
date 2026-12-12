@@ -4778,16 +4778,7 @@ impl Game {
             }
         }
         self.conditional_self_attack_triggers(source);
-        let defending_player = match defender {
-            Some(CombatDefender::Player(player)) => player,
-            Some(CombatDefender::Planeswalker(object)) => {
-                self.state.objects[object.card as usize].controller
-            }
-            Some(CombatDefender::Battle(object)) => self
-                .battle_protector(object)
-                .unwrap_or(self.state.active.other()),
-            None => self.state.active.other(),
-        };
+        let defending_player = self.defending_player_for_attack(defender);
         for (index, ability) in source.trigger_templates() {
             let condition = ability.condition.event();
             let matches = match condition {
@@ -12829,6 +12820,19 @@ impl Game {
                 } => self.become_legendary_equipment(&item, name, equip, power, toughness),
                 Instruction::AnimateSourceColored(spec, colors) => {
                     let _ = self.animate_source_colored(&item, spec, colors);
+                }
+                Instruction::AnimateSourceColoredWithBase {
+                    spec,
+                    colors,
+                    value,
+                } => {
+                    let base = i128::try_from(self.item_amount(value, &item))
+                        .capacity("animated base power and toughness exhausted");
+                    let spec = crate::cards::AnimationSpec {
+                        base: Some((base, base)),
+                        ..*spec
+                    };
+                    self.animate_source_colored(&item, spec, colors);
                 }
                 Instruction::AnimateSourceColoredWithAbility { spec, colors, kind } => {
                     if let Some(form) = self.animate_source_colored(&item, *spec, colors) {
