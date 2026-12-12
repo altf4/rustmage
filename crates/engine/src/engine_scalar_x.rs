@@ -389,21 +389,20 @@ impl Game {
         let definition = source.card.activation(ability);
         let minimum = definition.minimum_x();
         let counted_objects = definition.counted_object_x_cost();
+        let ceiling = definition.targets.chosen_x_mana_ceiling();
         let fundable = |value: u32| {
             let mut probe = a.clone();
             probe.item.x = Some(value);
-            if counted_objects
-                && !self.item_targets_available(&probe.item, self.target_spec(&probe.item))
-            {
-                return false;
+            if counted_objects || ceiling.is_some() {
+                probe.plan = self.target_spec(&probe.item);
+                if !self.item_targets_available(&probe.item, probe.plan) {
+                    return false;
+                }
             }
             probe
                 .cost_options()
                 .any(|cost| self.announcement_cost_fundable(&probe, cost))
         };
-        if !fundable(minimum) {
-            return Vec::new();
-        }
         // Each contributor to a grouped tap or discard cost is a distinct object,
         // including cards that could enter during an intervening mana ability.
         let upper = if counted_objects {
@@ -411,19 +410,54 @@ impl Game {
         } else {
             u32::MAX
         };
-        let (mut low, mut high) = (minimum, upper);
-        while low < high {
-            let mid = low + (high - low).div_ceil(2);
-            if fundable(mid) {
-                low = mid;
+        if minimum > upper {
+            return Vec::new();
+        }
+        let end = u64::from(upper) + 1;
+        let mut boundaries = vec![u64::from(minimum), end];
+        if let Some((spec, base)) = ceiling {
+            // A newly legal target can change the achievable price, so funding is
+            // monotone only between mana values at which the target set changes.
+            let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
+            self.visit_item_targets(&a.item, *base, |target| {
+                if let Target::Card(card) = target {
+                    let bound = self.object_mana_value(card).saturating_add(strict);
+                    if u64::from(minimum) < bound && bound < end {
+                        boundaries.push(bound);
+                    }
+                }
+                false
+            });
+            boundaries.sort_unstable();
+            boundaries.dedup();
+        }
+        let mut intervals: Vec<XInterval> = Vec::new();
+        for pair in boundaries.windows(2) {
+            let low = pair[0] as u32;
+            if !fundable(low) {
+                continue;
+            }
+            let (mut payable, mut high) = (low, (pair[1] - 1) as u32);
+            while payable < high {
+                let mid = payable + (high - payable).div_ceil(2);
+                if fundable(mid) {
+                    payable = mid;
+                } else {
+                    high = mid - 1;
+                }
+            }
+            if let Some(last) = intervals.last_mut()
+                && last.maximum.checked_add(1) == Some(low)
+            {
+                last.maximum = payable;
             } else {
-                high = mid - 1;
+                intervals.push(XInterval {
+                    minimum: low,
+                    maximum: payable,
+                });
             }
         }
-        vec![XInterval {
-            minimum,
-            maximum: low,
-        }]
+        intervals
     }
     fn life_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         let goal = self.funding_goal(a);
