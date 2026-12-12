@@ -797,6 +797,13 @@ impl Game {
                     })
             }
             AmountValue::DiscoverManaValueShortfall => self.discover_mana_value_shortfall(),
+            AmountValue::TreasureManaSpent => u128::from(
+                item.cast_event
+                    .as_ref()
+                    .map(|event| event.treasure_mana_units)
+                    .or_else(|| item.cast.map(|cast| cast.treasure_mana_units))
+                    .unwrap_or(item.activation_mana_payment.treasure_units),
+            ),
             AmountValue::CaveManaSpent => item
                 .cast_event
                 .as_ref()

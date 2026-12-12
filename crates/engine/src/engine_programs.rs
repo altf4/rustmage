@@ -1585,6 +1585,7 @@ impl Game {
                     | TriggerCondition::SelfAttacksAlone
                     | TriggerCondition::SelfAttacksWithOthers
                     | TriggerCondition::SelfAttacksWithGreaterPower
+                    | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::SelfTrains
                     | TriggerCondition::SelfAttacksWithCreatureToken
@@ -1755,6 +1756,11 @@ impl Game {
                     }
                 };
                 if matched
+                    && (!ability.condition.requires_treasure_mana()
+                        || event
+                            .cast_event
+                            .as_ref()
+                            .is_some_and(|cast| cast.treasure_mana_spent))
                     && self.queue_zone_trigger_from(source, index, event, grant.map(Box::new))
                 {
                     self.add_entry_trigger_multiplicity(
@@ -1776,6 +1782,7 @@ impl Game {
                         self.bind_creature_comparison(source, &entered);
                     }
                     if same
+                        || ability.condition.requires_treasure_mana()
                         || matches!(
                             ability.condition.event(),
                             TriggerCondition::ControlledSubtypeEntersIfCastByController(_)
@@ -4672,7 +4679,7 @@ impl Game {
         defender: Option<CombatDefender>,
         declared_count: usize,
         declared_creature_tokens: usize,
-        greatest_attacker: Option<i128>,
+        power_event: turn_facts::AttackPowerEvent,
         first_attack: bool,
     ) {
         let borrowed_decayed = source
@@ -4734,8 +4741,11 @@ impl Game {
                 }
                 TriggerCondition::SelfAttacksAlone => declared_count == 1,
                 TriggerCondition::SelfAttacksWithOthers => declared_count > 1,
-                TriggerCondition::SelfAttacksWithGreaterPower => {
-                    greatest_attacker.is_some_and(|power| power > source.power)
+                TriggerCondition::SelfAttacksWithGreaterPower => power_event
+                    .greatest_attacker
+                    .is_some_and(|power| power > source.power),
+                TriggerCondition::SelfAttacksWithTotalPowerAtLeast(minimum) => {
+                    power_event.total >= i128::from(minimum)
                 }
                 TriggerCondition::SelfAttacksWithCreatureToken => {
                     declared_creature_tokens > usize::from(source.is_token())

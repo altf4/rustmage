@@ -573,6 +573,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                             | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
+                            | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
                             | crate::cards::StaticAbilityFragment::BlocksEachCombat
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)

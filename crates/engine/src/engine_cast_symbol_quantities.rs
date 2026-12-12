@@ -5,6 +5,7 @@ fn amount(value: AmountValue, cave_only: bool) -> bool {
     value.any_leaf(|value| match value {
         AmountValue::CaveManaSpent => true,
         AmountValue::ManaSpent
+        | AmountValue::TreasureManaSpent
         | AmountValue::ManaSpentOfColor(_)
         | AmountValue::SpellColors
         | AmountValue::CastSpellManaValue
@@ -56,6 +57,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
             counters.any_leaf(|value| match value {
                 AmountValue::CaveManaSpent => true,
                 AmountValue::ManaSpent
+                | AmountValue::TreasureManaSpent
                 | AmountValue::ManaSpentOfColor(_)
                 | AmountValue::ColorsSpent
                 | AmountValue::SpellColors

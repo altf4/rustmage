@@ -517,6 +517,8 @@ pub enum StaticAbilityFragment {
     /// Controlled creatures enter with an additional +1/+1 counter per land
     /// that previously entered under this provider controller this turn.
     ControlledCreatureEntryCountersForLandsEntered,
+    /// Each other controlled creature enters with a +1/+1 counter for each Treasure mana spent to cast it.
+    OtherControlledCreatureEntryCountersForTreasureMana,
     /// Add a live quantity of counters to other controlled creatures as they enter.
     OtherControlledCreatureEntryCountersByStat {
         kind: CounterKind,

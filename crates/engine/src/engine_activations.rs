@@ -7,23 +7,26 @@ use crate::cards::ActivationManaCondition;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct ActivationManaPayment {
     colors: u8,
-    treasure: bool,
+    pub(super) treasure_units: u64,
 }
 
 impl ActivationManaPayment {
-    fn new(payment: Mana, treasure: bool) -> Self {
+    fn new(payment: Mana, treasure_units: u64) -> Self {
         let colors = payment[..5]
             .iter()
             .enumerate()
             .fold(0, |mask, (color, &amount)| {
                 mask | (u8::from(amount != 0) << color)
             });
-        Self { colors, treasure }
+        Self {
+            colors,
+            treasure_units,
+        }
     }
 
     pub(super) fn satisfies(self, condition: ActivationManaCondition) -> bool {
         match condition {
-            ActivationManaCondition::Treasure => self.treasure,
+            ActivationManaCondition::Treasure => self.treasure_units != 0,
             ActivationManaCondition::Colors(count) => count.matches(self.colors),
         }
     }
@@ -1351,13 +1354,14 @@ impl Game {
             .mode
             .and_then(|mode| definition.modes()?.get(usize::from(mode)))
             .map_or(definition.program, |mode| mode.program);
-        if payment != [0; 6]
-            && program
-                .iter()
-                .any(|op| matches!(op, Instruction::IfActivationManaSpent { .. }))
+        if spent.treasure_units != 0
+            || payment != [0; 6]
+                && program
+                    .iter()
+                    .any(|op| matches!(op, Instruction::IfActivationManaSpent { .. }))
         {
             item.activation_mana_payment =
-                ActivationManaPayment::new(payment, spent.treasure_spent);
+                ActivationManaPayment::new(payment, spent.treasure_units);
         }
         if matches!(
             definition.program.first(),

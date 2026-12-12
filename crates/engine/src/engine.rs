@@ -2010,6 +2010,9 @@ pub struct CastInfo {
     pub payment: Mana,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_mana_spent: bool,
+    /// Number of mana units actually paid from sources that were Treasures at production.
+    #[serde(skip_serializing_if = "mana_lots::is_zero")]
+    pub treasure_mana_units: u64,
     /// Whether the caster controlled a permanent of the requested subtype after costs.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub controlled_subtype_at_cast: bool,
@@ -10792,28 +10795,14 @@ impl Game {
                             Keywords::HASTE,
                         );
                     }
-                    self.state
-                        .stack
-                        .last_mut()
-                        .unwrap()
+                    let spell = self.state.stack.last_mut().unwrap();
+                    spell
                         .cast
                         .as_mut()
                         .unwrap()
-                        .treasure_mana_spent |= outcome.treasure_spent;
-                    self.state.stack.last_mut().unwrap().mana_copy_sources = outcome.copies;
-                    self.state
-                        .stack
-                        .last_mut()
-                        .unwrap()
-                        .record_mana_provenance(outcome.provenance);
-                    self.state
-                        .stack
-                        .last_mut()
-                        .unwrap()
-                        .cast
-                        .as_mut()
-                        .unwrap()
-                        .payment = payment;
+                        .record_payment(payment, outcome.treasure_units);
+                    spell.mana_copy_sources = outcome.copies;
+                    spell.record_mana_provenance(outcome.provenance);
                     self.record_cast(
                         actor,
                         self.state.objects[card as usize].card,
@@ -13480,7 +13469,7 @@ impl Game {
                 attack.defender,
                 declared_count,
                 declared_creature_tokens,
-                power_event.greatest_attacker,
+                power_event,
                 first_attacks.contains(&attack.card),
             );
         });

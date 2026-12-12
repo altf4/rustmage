@@ -145,7 +145,7 @@ impl SpellManaProvenance {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SpendOutcome {
-    pub treasure_spent: bool,
+    pub treasure_units: u64,
     pub haste: bool,
     pub uncounterable: bool,
     #[allow(clippy::box_collection)]
@@ -2007,8 +2007,9 @@ impl Game {
                     });
                 }
             }
-            if allocation != [0; 6] && original.quality.treasure_source {
-                outcome.treasure_spent = true;
+            if original.quality.treasure_source {
+                let units = allocation.into_iter().map(u64::from).sum::<u64>();
+                outcome.treasure_units += units;
             }
             if allocation != [0; 6]
                 && original.quality.spell_bonus == ManaSpellBonusView::Uncounterable

@@ -1,0 +1,416 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::{cards::*, engine::*};
+
+const GREEN_TWO: Mana = [0, 0, 0, 0, 2, 0];
+const ABILITY: ActivatedAbility = ActivatedAbility {
+    origin: ActivationOrigin::Battlefield,
+    guard: ActivationGuard::Always,
+    cost: ActivationCost::ZERO,
+    targets: TargetPlan::NONE,
+    program: &[],
+    cycling: false,
+    sorcery: false,
+    exhaust: false,
+    once_per_turn: false,
+};
+const TREASURE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            tap: true,
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN_TWO))],
+        ..ABILITY
+    }],
+    ..CardRules::EMPTY
+};
+const PROVIDER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana],
+    }],
+    ..CardRules::EMPTY
+};
+const ENTRANT: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::TreasureManaSpent(&TriggerCondition::SelfEnters),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLifeScaled(
+            PlayerSet::Controller,
+            AmountValue::TreasureManaSpent,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn produce_treasure_mana(game: &mut Game, player: Player) {
+    let source = put(game, player, "Buried Treasure", Zone::Battlefield);
+    choose(
+        game,
+        |action| matches!(action, Action::ActivateMana { card, production: GREEN_TWO, .. } if *card == source),
+    );
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+}
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn selected_units_from_one_treasure_follow_the_cast_and_exact_entry() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Buried Treasure").unwrap(), &TREASURE),
+        (Card::HillGiant, &PROVIDER),
+        (Card::GrizzlyBears, &ENTRANT),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        for controller in [player, player.other()] {
+            put(&mut game, controller, "Hill Giant", Zone::Battlefield);
+        }
+        let bears = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        game.state.players[player.index()].mana = GREEN_TWO;
+        produce_treasure_mana(&mut game, player);
+        act(
+            &mut game,
+            Action::Cast {
+                card: bears,
+                target: None,
+                payment: GREEN_TWO,
+            },
+        );
+        assert_eq!(game.state.pending, Pending::ManaLotSpend { player });
+        reject(&mut game, Action::ChooseManaLotSpend { amount: 3 });
+        let checkpoint = game.snapshot();
+        for units in 0..=2 {
+            game.restore(&checkpoint).unwrap();
+            let mut indexed = game.clone();
+            let action = Action::ChooseManaLotSpend { amount: units };
+            let index = indexed
+                .legal_actions()
+                .iter()
+                .position(|a| *a == action)
+                .unwrap();
+            indexed
+                .apply_index(player, indexed.revision(), index)
+                .unwrap();
+            act(&mut game, action);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            let cast = game.state.stack.last().unwrap().cast.unwrap();
+            assert_eq!(cast.treasure_mana_units, u64::from(units));
+            assert_eq!(cast.treasure_mana_spent, units != 0);
+            assert_eq!(cast.payment, GREEN_TWO);
+            pass_pair(&mut game);
+            assert_eq!(
+                game.counter_count(bears, CounterKind::PlusOne),
+                u64::from(units)
+            );
+            assert_eq!(game.state.stack.len(), usize::from(units != 0));
+            if units > 0 {
+                let event = game
+                    .state
+                    .stack
+                    .last()
+                    .unwrap()
+                    .cast_event
+                    .as_ref()
+                    .unwrap();
+                assert_eq!(event.treasure_mana_units, u64::from(units));
+            }
+            settle(&mut game);
+            assert_eq!(
+                game.state.players[player.index()].life,
+                20 + i128::from(units)
+            );
+            game.move_object(bears, Zone::Exile);
+            game.move_object(bears, Zone::Battlefield);
+            assert_eq!(game.counter_count(bears, CounterKind::PlusOne), 0);
+            assert!(game.state.stack.is_empty() && game.state.pending_triggers.is_empty());
+        }
+    }
+}
+
+#[test]
+fn copied_permanent_keeps_chosen_x_and_only_the_original_receives_treasure_counters() {
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            &[Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: false,
+                exceptions: CopyExceptions::NONE,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Buried Treasure").unwrap(), &TREASURE),
+        (Card::HillGiant, &PROVIDER),
+        (Card::from_name("Opt").unwrap(), &COPY),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let original = put(&mut game, player, "Pterafractyl", Zone::Hand);
+    let copier = put(&mut game, player, "Opt", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 2, 0, 0, 0, 0];
+    produce_treasure_mana(&mut game, player);
+    act(&mut game, Action::AnnounceCast { card: original });
+    act(&mut game, Action::ChooseX { value: 1 });
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: [0, 1, 0, 0, 2, 0],
+        },
+    );
+    let original_id = game.state.stack.last().unwrap().id;
+    assert_eq!(
+        game.state
+            .stack
+            .last()
+            .unwrap()
+            .cast
+            .unwrap()
+            .treasure_mana_units,
+        2
+    );
+    cast(&mut game, copier, Some(Target::Stack(original_id)));
+    pass_pair(&mut game);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.x, Some(1));
+    assert_eq!(copy.cast.unwrap().payment, [0; 6]);
+    assert_eq!(copy.cast.unwrap().treasure_mana_units, 0);
+    assert!(!copy.cast.unwrap().treasure_mana_spent);
+    settle(&mut game);
+    let token = game
+        .state
+        .objects
+        .iter()
+        .position(|obj| obj.is_token() && obj.card == Card::from_name("Pterafractyl").unwrap())
+        .unwrap() as CardId;
+    assert_eq!(game.counter_count(token, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(original, CounterKind::PlusOne), 3);
+}
+
+#[test]
+fn paid_growth_applies_to_the_first_creature_before_it_deals_damage() {
+    const SPOILS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[
+                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::Creature),
+            ]),
+            &[
+                Instruction::GrowScaled {
+                    subject: Subject::Targets,
+                    amount: AmountValue::TreasureManaSpent,
+                    power: 1,
+                    toughness: 0,
+                },
+                Instruction::GroupPowerDamage {
+                    source: 0,
+                    recipient: 1,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const DEFENDER: CardRules = CardRules {
+        effect: Effect::Creature(6, 6),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Buried Treasure").unwrap(), &TREASURE),
+        (Card::from_name("Clear Shot").unwrap(), &SPOILS),
+        (Card::HillGiant, &DEFENDER),
+    ]);
+    let player = Player::P1;
+    for units in [0, 2] {
+        let mut game = scenario(player);
+        let first = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let second = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        let spell = put(&mut game, player, "Clear Shot", Zone::Hand);
+        game.state.players[player.index()].mana = [0, 0, 0, 0, 3 - units, 0];
+        if units > 0 {
+            produce_treasure_mana(&mut game, player);
+        }
+        announce(
+            &mut game,
+            spell,
+            &[Target::Card(first), Target::Card(second)],
+        );
+        settle(&mut game);
+        assert_eq!(stats(&game, first), (2 + i128::from(units), 2));
+        assert_eq!(stats(&game, second), (6, 6));
+        assert_eq!(game.object_view(second).damage, 2 + i128::from(units));
+    }
+}
+
+#[test]
+fn activated_ability_spends_treasure_and_the_copy_uses_zero_units() {
+    const ACTIVATOR: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                generic: 2,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::GainLifeScaled(
+                PlayerSet::Controller,
+                AmountValue::TreasureManaSpent,
+            )],
+            ..ABILITY
+        }],
+        ..CardRules::EMPTY
+    };
+    const COPY_ABILITY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            &[Instruction::CopyTargetAbility { group: 0 }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Buried Treasure").unwrap(), &TREASURE),
+        (Card::GrizzlyBears, &ACTIVATOR),
+        (Card::from_name("Opt").unwrap(), &COPY_ABILITY),
+    ]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let copier = put(&mut game, player, "Opt", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
+    produce_treasure_mana(&mut game, player);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut game, Action::PayCosts { payment: GREEN_TWO });
+    let id = game.state.stack.last().unwrap().id;
+    cast(&mut game, copier, Some(Target::Stack(id)));
+    pass_pair(&mut game);
+    assert!(game.state.stack.last().unwrap().is_copy);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+}
+
+const PACK: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    keywords: Keywords::VIGILANCE,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacksWithTotalPowerAtLeast(6),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn reach_attackers(game: &mut Game) {
+    for _ in 0..96 {
+        match game.state.pending {
+            Pending::Attackers => return,
+            Pending::Priority => act(game, Action::Pass),
+            Pending::Blockers => act(game, Action::FinishBlockers),
+            Pending::Damage => {
+                let range = game.damage_assignment_range().unwrap();
+                act(
+                    game,
+                    Action::AssignDamage {
+                        target: range.target,
+                        amount: range.maximum,
+                    },
+                );
+            }
+            _ => panic!(
+                "unexpected decision before declaring attackers: {:?}",
+                game.state.pending
+            ),
+        }
+    }
+    panic!("declare attackers step not reached");
+}
+
+fn declare(game: &mut Game, attackers: &[CardId]) {
+    for &card in attackers {
+        act(game, Action::Attack { card });
+    }
+    act(game, Action::FinishAttackers);
+}
+
+#[test]
+fn pack_tactics_uses_declared_sources_and_signed_total_power_at_attack_time() {
+    const NEGATIVE: CardRules = CardRules {
+        effect: Effect::Creature(-1, 2),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &PACK),
+        (Card::from_name("Savannah Lions").unwrap(), &NEGATIVE),
+    ]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let pack = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let mate = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let third = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let negative = put(&mut game, player, "Savannah Lions", Zone::Battlefield);
+    reach_attackers(&mut game);
+    let checkpoint = game.snapshot();
+    for attackers in [&[mate, third][..], &[pack, mate, negative], &[pack]] {
+        game.restore(&checkpoint).unwrap();
+        declare(&mut game, attackers);
+        assert!(game.state.stack.is_empty());
+    }
+    game.restore(&checkpoint).unwrap();
+    declare(&mut game, &[pack, mate]);
+    assert_eq!(game.state.stack.len(), 1);
+    game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
+    let bounce = put(&mut game, player, "Unsummon", Zone::Hand);
+    cast(&mut game, bounce, Some(Target::Card(mate)));
+    settle(&mut game);
+    assert_eq!(game.object_view(mate).zone, Zone::Hand);
+    assert_eq!(game.state.players[player.index()].life, 21);
+}
+
+#[test]
+fn the_same_pack_tactics_creature_can_trigger_again_in_an_extra_combat() {
+    const EXTRA: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::AdditionalCombatsAfterCurrentMain(1)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &PACK), (Card::Divination, &EXTRA)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let pack = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let next = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let extra = put(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, extra, None);
+    settle(&mut game);
+    for (mate, life) in [(first, 21), (next, 22)] {
+        reach_attackers(&mut game);
+        assert_eq!(game.state.turn, 3);
+        declare(&mut game, &[pack, mate]);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, life);
+    }
+}

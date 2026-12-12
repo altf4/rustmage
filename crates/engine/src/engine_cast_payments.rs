@@ -69,6 +69,12 @@ impl ManaPaymentDomain {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CastInfo {
+    pub(super) fn record_payment(&mut self, payment: Mana, treasure_units: u64) {
+        self.payment = payment;
+        self.treasure_mana_units = treasure_units;
+        self.treasure_mana_spent = treasure_units != 0;
+    }
+
     pub fn mana_spent(self) -> u64 {
         self.payment.into_iter().map(u64::from).sum()
     }
@@ -94,6 +100,8 @@ pub struct CastPaymentEvent {
     pub payment: Mana,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_mana_spent: bool,
+    #[serde(skip_serializing_if = "mana_lots::is_zero")]
+    pub treasure_mana_units: u64,
     /// Number of actual paid units produced by Cave sources.
     #[serde(skip_serializing_if = "mana_lots::is_zero")]
     pub cave_mana_spent: u64,
@@ -165,6 +173,7 @@ impl SpellView {
                 controller: cast.caster,
                 payment: cast.payment,
                 treasure_mana_spent: cast.treasure_mana_spent,
+                treasure_mana_units: cast.treasure_mana_units,
                 cave_mana_spent: self.cave_mana_spent(),
                 creature_mana_spent: self
                     .mana_provenance

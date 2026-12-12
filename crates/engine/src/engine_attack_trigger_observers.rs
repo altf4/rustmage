@@ -100,6 +100,7 @@ impl Game {
             | TriggerCondition::SelfAttacksWithOneCompanion
             | TriggerCondition::SelfAttacksWithOthers
             | TriggerCondition::SelfAttacksWithGreaterPower
+            | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
             | TriggerCondition::SelfAttacksWithCreatureToken
             | TriggerCondition::SelfAttacksWhileSaddled
             | TriggerCondition::SelfEntersOrAttacksWhileSaddled

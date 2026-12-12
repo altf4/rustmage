@@ -1674,6 +1674,12 @@ impl FundingState<'_> {
                                 }
                             }
                         }
+                        if matches!(fragment, StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana)
+                            && self.fragment_available(id, |f| std::ptr::eq(f, fragment))
+                        {
+                            entries::add_treasure_mana_entry_counters(&mut moves, self.reference(id), provider.controller,
+                                |movement| self.preview_entry_view(movement));
+                        }
                         if let StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat {
                             kind,
                             amount,

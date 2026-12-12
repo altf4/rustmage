@@ -174,6 +174,34 @@ pub(super) fn apply_player_entry_counter_grants<W: ability_world::Characteristic
     }
 }
 
+/// Use the incoming spell's actual payment, even if the permanent's controller or
+/// copiable characteristics changed before entry. Uncast copies have no cast event.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn add_treasure_mana_entry_counters(
+    moves: &mut [EntryMove],
+    provider: ObjectRef,
+    controller: Player,
+    preview: impl Fn(&EntryMove) -> Option<ObjectView>,
+) {
+    for movement in moves {
+        if movement.skipped
+            || movement.destination != Zone::Battlefield
+            || movement.before.reference == provider
+        {
+            continue;
+        }
+        if let Some(event) = &movement.cast_event
+            && event.treasure_mana_units > 0
+            && preview(&movement.replacement_preview())
+                .is_some_and(|view| view.controller == controller && view.is_creature())
+        {
+            movement
+                .counters
+                .add(CounterKind::PlusOne, event.treasure_mana_units);
+        }
+    }
+}
+
 /// Test the full library for eligibility, then skip cards already entering
 /// from it while collecting as much of the replaced payment as possible.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2935,6 +2963,7 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
+                                    | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
                             )
                         })
                     })
@@ -2980,6 +3009,18 @@ impl Game {
                                 movement.counters.add(kind, amount);
                             }
                         }
+                    }
+                    if matches!(
+                        fragment,
+                        StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                    ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                    {
+                        add_treasure_mana_entry_counters(
+                            moves,
+                            self.object_ref(id),
+                            source.controller,
+                            |movement| self.ghost_entry_preview(movement),
+                        );
                     }
                     if let StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat {
                         kind,

@@ -8100,6 +8100,8 @@ pub enum AmountValue {
     NoncreatureSpellsCastByCastingPlayer,
     /// Actual mana from Cave sources paid for this cast, including additional mana.
     CaveManaSpent,
+    /// Actual units of Treasure-produced mana spent on this cast or activation.
+    TreasureManaSpent,
     /// Count actual creatures tapped for the event's cast.
     ConvokingCreatures,
     /// The value of the completed discovery that caused this trigger.
@@ -10965,6 +10967,8 @@ pub enum TriggerCondition {
     SelfAttacksWithOthers,
     /// At declaration, another declared attacker had strictly greater power.
     SelfAttacksWithGreaterPower,
+    /// This source was declared with attackers whose combined signed power reached the bound.
+    SelfAttacksWithTotalPowerAtLeast(u16),
     /// A training ability just put at least one +1/+1 counter on this exact permanent.
     SelfTrains,
     /// Capture the exact other attacker when this creature attacks with one companion.

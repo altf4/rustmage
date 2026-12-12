@@ -797,7 +797,7 @@ impl Game {
         copy.controller = controller;
         copy.is_copy = true;
         if let Some(cast) = &mut copy.cast {
-            cast.payment = [0; 6];
+            cast.record_payment([0; 6], 0);
             cast.first_spell_cast_this_game = false;
             cast.cast_during_casters_main_phase = false;
             cast.controlled_subtype_at_cast = false;

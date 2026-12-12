@@ -3886,8 +3886,7 @@ impl Game {
             self.mark_spell_uncounterable(item.id);
         }
         let cast = item.cast.as_mut().expect("paid spell metadata");
-        cast.payment = payment;
-        cast.treasure_mana_spent |= outcome.treasure_spent;
+        cast.record_payment(payment, outcome.treasure_units);
         item.mana_copy_sources = outcome.copies;
         item.record_mana_provenance(outcome.provenance);
     }
@@ -3965,6 +3964,7 @@ impl Game {
                 face: CastFace::Normal,
                 payment,
                 treasure_mana_spent: false,
+                treasure_mana_units: 0,
                 treasure_mana_only: false,
                 controlled_subtype_at_cast: false,
                 modified_creatures_at_cast: 0,
@@ -4652,11 +4652,14 @@ impl Game {
                         Keywords::HASTE,
                     );
                 }
-                announcement.item.cast.as_mut().unwrap().treasure_mana_spent =
-                    outcome.treasure_spent;
+                announcement
+                    .item
+                    .cast
+                    .as_mut()
+                    .unwrap()
+                    .record_payment(payment, outcome.treasure_units);
                 announcement.item.mana_copy_sources = outcome.copies;
                 announcement.item.record_mana_provenance(outcome.provenance);
-                announcement.item.cast.as_mut().unwrap().payment = payment;
                 if announcement.cast_costs.is_none() {
                     self.record_spell_waterbend_costs(&announcement);
                 }
