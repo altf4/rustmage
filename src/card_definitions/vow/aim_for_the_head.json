@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_blue_tail.rs",
+  "rules_tests": "tests/vow_cards_blue_tail.rs::aim_for_the_head_has_independent_modes_and_the_opponent_chooses_their_exiles",
   "scryfall_reference": {
     "scryfall_id": "1174e8e1-2e8e-4070-9871-7d5d93e0dd56",
     "set": "vow",

@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_blue_tail.rs",
+  "rules_tests": "tests/vow_cards_blue_tail.rs::defenders_gain_attack_permission_only_from_their_own_enchantment_and_spirits_block_only_fliers",
   "scryfall_reference": {
     "scryfall_id": "7bb3ce5d-330d-427e-a053-8cc4eeb2941b",
     "set": "vow",

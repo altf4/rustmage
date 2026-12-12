@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_blue_tail.rs",
+  "rules_tests": "tests/vow_cards_blue_tail.rs::the_wizard_observes_the_first_noncreature_spell_and_the_drake_only_its_controllers_targeting_spell",
   "scryfall_reference": {
     "scryfall_id": "3dd5c860-9d27-40d9-af38-aaf40bd52423",
     "set": "vow",

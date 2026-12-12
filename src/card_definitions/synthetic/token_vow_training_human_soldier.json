@@ -36,7 +36,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_factories.rs",
+  "rules_tests": "tests/vow_cards_factories.rs::the_soldier_trains_and_the_emblem_counts_mana_including_kicker",
   "scryfall_reference": {
     "scryfall_id": "5f3c4810-7359-42b7-905f-4845f6d1daf6",
     "set": "tvow",

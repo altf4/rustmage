@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_blue_tail.rs",
+  "rules_tests": "tests/vow_cards_blue_tail.rs::syphon_counters_a_creature_or_planeswalker_and_makes_blood_only_if_it_resolves",
   "scryfall_reference": {
     "scryfall_id": "435a2d31-ac2c-45aa-8369-6c2d6fbba4e4",
     "set": "vow",

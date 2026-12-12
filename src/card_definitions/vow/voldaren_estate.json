@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/creatures.rs::the_estate_pays_life_only_for_vampire_mana_and_uses_all_controlled_vampires_for_blood",
   "scryfall_reference": {
     "scryfall_id": "2577e5fd-903a-44ce-989a-d53d56511ad3",
     "set": "vow",

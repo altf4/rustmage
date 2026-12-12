@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/artifacts.rs::journal_draws_for_a_tap_and_counter_or_sacrifices_without_tapping",
   "scryfall_reference": {
     "scryfall_id": "f8a606e5-7a90-4a89-b51a-7f4e68705f97",
     "set": "vow",

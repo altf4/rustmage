@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/artifacts.rs::heirloom_and_lantern_choose_either_graveyard_and_lantern_then_empties_both",
   "scryfall_reference": {
     "scryfall_id": "d3390e4d-9137-40ff-b998-bdb19c90b7d5",
     "set": "vow",

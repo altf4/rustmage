@@ -146,7 +146,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/artifacts.rs::copied_cost_card_retains_its_types_and_scaling_while_only_the_original_token_gains_haste",
   "scryfall_reference": {
     "scryfall_id": "396abc9e-a738-430d-85cc-448ace2548f9",
     "set": "vow",

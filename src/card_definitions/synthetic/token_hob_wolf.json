@@ -8,5 +8,38 @@
   "physical_metadata_sha256": "b5685252d5afbe36af34c474008fa449041aa15dffa25920c0edd16bdf11e489",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/WolfToken.java",
-  "java_sha256": "727ed5c2489fcc65ad9cbd39410559d7480ebf646dc5942ccea6469c9c98bbb4"
+  "java_sha256": "727ed5c2489fcc65ad9cbd39410559d7480ebf646dc5942ccea6469c9c98bbb4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "scryfall_reference": {
+    "scryfall_id": "d5f1e139-3054-4273-8a4d-faaaa9c383a8",
+    "set": "tvow",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/tvow/14/wolf?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d5f1e139-3054-4273-8a4d-faaaa9c383a8",
+    "type_line": "Token Creature — Wolf",
+    "response_sha256": "5beb8898434115ee64073d97498b2d0821c9ebb04ba70efb05da9dda201263c0"
+  },
+  "rules_tests": "tests/vow_cards_factories.rs::printed_token_recipes_have_their_own_colors_types_stats_and_abilities"
 }

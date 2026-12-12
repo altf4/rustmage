@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_blue_tail.rs",
+  "rules_tests": "tests/vow_cards_blue_tail.rs::archghoul_offers_zombies_for_hand_and_all_unselected_cards_for_the_graveyard",
   "scryfall_reference": {
     "scryfall_id": "0cf81c9d-ddb2-470e-8a4a-590049713e95",
     "set": "vow",

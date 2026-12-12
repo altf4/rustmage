@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/artifacts.rs::knife_grants_the_creature_its_damage_trigger_and_counts_one_simultaneous_batch",
   "scryfall_reference": {
     "scryfall_id": "9ccb4b1e-ef8f-4c5f-8b5b-6148455442f7",
     "set": "vow",

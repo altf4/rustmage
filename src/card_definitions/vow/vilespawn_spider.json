@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/creatures.rs::spider_counts_its_own_sacrifice_and_milled_creature_and_servitor_makes_blood",
   "scryfall_reference": {
     "scryfall_id": "6ad9ae64-6526-4747-9b0c-77d113f58c33",
     "set": "vow",

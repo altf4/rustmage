@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/creatures.rs::statue_adds_colored_mana_and_an_omen_then_untaps_transforms_and_supplies_its_first_main",
   "scryfall_reference": {
     "scryfall_id": "a27b9d82-f613-4789-9e8b-f37db5597027",
     "set": "vow",

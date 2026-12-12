@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_blue_tail.rs",
+  "rules_tests": "tests/vow_cards_blue_tail.rs::bleed_dry_replaces_a_later_death_and_a_fountain_sacrifices_for_up_to_two_own_creatures",
   "scryfall_reference": {
     "scryfall_id": "dd03651e-ada0-41dc-8722-0eba476943e3",
     "set": "vow",

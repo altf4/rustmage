@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/creatures.rs::skull_skaab_only_rewards_nontoken_exploitation_and_torens_gives_the_soldier_training",
   "scryfall_reference": {
     "scryfall_id": "268fd7e7-0105-4c39-a3ea-77ed32214ff3",
     "set": "vow",

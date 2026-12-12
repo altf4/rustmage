@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_artifacts_lands.rs",
+  "rules_tests": "tests/vow_cards_artifacts_lands/artifacts.rs::invitation_grants_evasion_to_either_player_and_lifelink_only_to_vampires",
   "scryfall_reference": {
     "scryfall_id": "ddc22ff6-4081-47ce-bc8a-e063f5f4d044",
     "set": "vow",

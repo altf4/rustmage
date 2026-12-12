@@ -31,7 +31,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_factories.rs",
+  "rules_tests": "tests/vow_cards_factories.rs::sampled_tokens_keep_their_size_while_the_spirit_cleric_tracks_all_its_controllers_spirits",
   "scryfall_reference": {
     "scryfall_id": "539f4b60-667b-469d-9191-eacaad5c0db1",
     "set": "tvow",
