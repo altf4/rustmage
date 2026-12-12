@@ -4,7 +4,7 @@
   "oracle_id": "660ff9fa-1e9b-4697-a3f5-b12238703161",
   "facts_sha256": "72765728bea8e22f8986e03e91eaf44d81e36fcea23d57dcd8f120c12d3e72d9",
   "physical_metadata_sha256": "dc3b409b7db5a6559e51180c190cdf51d4a2ea96388d3357482ec42cef783174",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpikedRipsaw.java",
   "java_sha256": "e4b0354c9131588ac4f7bf85540bcec0a3f4cfb3fb7392dd0b01b14a5e48d39e",

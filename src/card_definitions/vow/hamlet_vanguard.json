@@ -4,7 +4,7 @@
   "oracle_id": "fa0bff4f-af97-4733-b9d3-a0bc9ef1e2ca",
   "facts_sha256": "186a1565b5811ecc3440abd38ea31208b99dfd90728b72d3d654c5d3c3122db6",
   "physical_metadata_sha256": "88c02d21ae53d3e0946adf3330d9185ef5940c05cca7a4e41912c4fc0c4f409e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HamletVanguard.java",
   "java_sha256": "a9aa5bb3ca94567ea1ae739e3a99c93113e158b248bbb611d730a15add9e2b7b",

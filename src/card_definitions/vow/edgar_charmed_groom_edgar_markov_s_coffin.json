@@ -4,7 +4,7 @@
   "oracle_id": "96cb97ca-4ce0-4d33-86fb-4db4ce1956be",
   "facts_sha256": "ce908d04c05a035472d353e3a0b9bba65434035d9335769e038307e5d6916901",
   "physical_metadata_sha256": "d7cbf27c8dca51a7531d873579de74383086c72618ac3e84120e15c6a1d0632f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EdgarCharmedGroom.java",
   "java_sha256": "5a61028370a362c1a3c1b538b0201fd91d41e8f38884a4c22f23e2b9daeb8193",

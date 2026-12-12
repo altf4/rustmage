@@ -4,7 +4,7 @@
   "oracle_id": "e0edb2fc-2533-407c-85e5-4337f4233f05",
   "facts_sha256": "f3e6d3193a62ef2fae2b71dae131405bc3dfafd0b0e2fadb2a2fc731b1ddacb1",
   "physical_metadata_sha256": "8da1a90166ab510d428443b1e7de2b62ed53d7499423edecdcb265f68f4a5573",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KayaGeistHunter.java",
   "java_sha256": "5052673bc3f49edb1a117e3b0e40ee94512ac0812ef4691cd62372cfd9605b17",

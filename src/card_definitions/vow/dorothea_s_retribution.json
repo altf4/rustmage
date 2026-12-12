@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "a590f8124fa6ce7b25035dbeaf3892141dcadaa1db0463ab5dabb1a94aa51375",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DorotheaVengefulVictim.java",
   "java_sha256": "978deb104fd7d5a5e35a017a65837cbb1d82ebb5ee699a1e29ee5230c96ae019",

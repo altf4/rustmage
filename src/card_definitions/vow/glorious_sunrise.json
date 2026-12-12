@@ -4,7 +4,7 @@
   "oracle_id": "844c1024-db80-4287-9770-3b10e53d0fc8",
   "facts_sha256": "018e37d80e3a55d87a59727060a6e8d9332b8deae2db336edc63c1d2316f2d24",
   "physical_metadata_sha256": "eae8eaac460df51ba13bf91e77a7dcafc18f5620581b0cbf6b4207625825c6ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GloriousSunrise.java",
   "java_sha256": "dd916770292b76c124c31088d996730bbe6ade6d73ed46c4f261fde16ee0baa4",

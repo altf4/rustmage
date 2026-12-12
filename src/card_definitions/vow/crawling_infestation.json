@@ -4,7 +4,7 @@
   "oracle_id": "a42262b8-8a26-4570-a6ee-24b239d095fc",
   "facts_sha256": "0f22d9871565fa8f3db800799959eb8cd251d29984d6b66787864c4c7de17dc3",
   "physical_metadata_sha256": "7f49de1ddea612c616f94f1c1c846ecee5cfe5e6b48f7df66247ed12daf9cf70",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrawlingInfestation.java",
   "java_sha256": "da89d7d6bceef6375f36a9c3b55e7bd9fccb2f2893653eb3a0b76b79b8d4af38",

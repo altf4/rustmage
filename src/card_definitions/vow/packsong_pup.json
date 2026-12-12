@@ -4,7 +4,7 @@
   "oracle_id": "cd796e12-c422-4869-8d59-794600425381",
   "facts_sha256": "31c939e539f5e420ce67711190c878b04bff3a88b7356a5aa761f091083a0b9c",
   "physical_metadata_sha256": "207f5b3c6407353e93a2e93a02af64243f7edb43b20450feb93ecfc0b81e32cc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PacksongPup.java",
   "java_sha256": "1becc5e49dad76eb5b5aca8f27a04de9ee24c79b341eb90d4f788b744d9c174d",

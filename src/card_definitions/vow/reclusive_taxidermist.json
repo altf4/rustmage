@@ -4,7 +4,7 @@
   "oracle_id": "7a0168c5-e258-4c50-96aa-95deb2198e6f",
   "facts_sha256": "0d06bb11c8be3dbd9d7e707d2f7c9cf7d4fc5756ba908c3eee4c97060f2d09b4",
   "physical_metadata_sha256": "229490aa265543c8b976199b0a2c39a6a58c76e02d99c4c2a0f45b994c2b9781",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReclusiveTaxidermist.java",
   "java_sha256": "783329a6214fcc0d2a773200e2f80a6b2ee5edc4cd6a5969f496e80960f0480b",

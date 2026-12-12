@@ -1,7 +1,9 @@
 mod bound_creatures;
+mod combat_and_equipment;
 mod common;
 mod gold_triggers;
 mod green_transforms;
 mod library_and_lands;
+mod modes_and_legendary_faces;
 mod spells_and_creatures;
 mod spirits_and_legends;

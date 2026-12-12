@@ -10,6 +10,11 @@ fn survey_selects_two_tapped_lands_while_mulch_reveals_every_card_and_keeps_all_
     let bear = put(&mut g, p, "Bear Cub", Zone::Library);
     let opt = put(&mut g, p, "Opt", Zone::Library);
     cast_card(&mut g, "Mulch", None);
+    resolve_one(&mut g);
+    for card in [forest, pool] {
+        if_legal(&mut g, Action::SelectLibrary { card });
+    }
+    if_legal(&mut g, Action::FinishLibrarySelection);
     finish(&mut g);
     for id in [forest, pool] {
         assert_eq!(g.object_view(id).zone, Zone::Hand);

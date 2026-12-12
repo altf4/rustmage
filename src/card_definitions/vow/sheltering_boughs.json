@@ -4,7 +4,7 @@
   "oracle_id": "b6bde4eb-15f0-4e6e-9d25-459a2f75ccf2",
   "facts_sha256": "1fceda7d52f57ac03424516ef1bdcec35e13b3d9afcdee7a786e87b742f83eb7",
   "physical_metadata_sha256": "b137f8d26dc7bb57631cf5e710c6250e0b399796a28d7c5e5c0423ccf76c66bc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShelteringBoughs.java",
   "java_sha256": "85dcbe725fcb0ffcd5aea1c9ed0d1be2b57276f470de3c011129ba0666b4b72d",

@@ -4,7 +4,7 @@
   "oracle_id": "618cd1bc-4422-441b-906f-1a209277be93",
   "facts_sha256": "30ea2935717325a6d3993e41ae2d696a5a1559f021e39405b19ad39eab2348eb",
   "physical_metadata_sha256": "3c5767720a1462975f0bf48c8836483537ed6ec5c2fc48a50026f136689b3b33",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrushingCanopy.java",
   "java_sha256": "44751d3d3aaf99f3fa70a69943e858b1c1087f0da7c78603d5119f9f0031e2c9",

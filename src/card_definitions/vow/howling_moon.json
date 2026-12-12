@@ -4,7 +4,7 @@
   "oracle_id": "a814d4c7-2ec0-4278-8704-23b39dcead4e",
   "facts_sha256": "90587d99b2e8904f403eddc91d032fcc80629cb2b63a9b7d721c81875d4a2cef",
   "physical_metadata_sha256": "92a4a115a8b782b324aeb0e30d9e0886457679e2e47a36a71cdc8d3d64747991",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HowlingMoon.java",
   "java_sha256": "a03f98ed3314c314d9c21774b26667d29c3ae86a00fb0d90a936dadbc958be2a",

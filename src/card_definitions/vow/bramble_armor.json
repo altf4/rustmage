@@ -4,7 +4,7 @@
   "oracle_id": "25328cab-c7c0-4c55-99bb-a4149f6c511a",
   "facts_sha256": "d88d42ff4abb93e94495106e9d1df7a1334d565461ec4ec67536e1eceb6d884a",
   "physical_metadata_sha256": "7d63f1630b34ff0c6f7a5da1e1bec84c978773854e9aebdbbd088d6d9755f167",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrambleArmor.java",
   "java_sha256": "90e5c8e94877cd7f1647264346d47d9bb6bad5d55d5cd74191573ef6d4b951a7",

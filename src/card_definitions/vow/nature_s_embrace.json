@@ -4,7 +4,7 @@
   "oracle_id": "9ab101c2-215b-4736-873a-4a1ef6666b6d",
   "facts_sha256": "20d8a6a36a82cfb5aee219e7cefe673ea232d41395e65c9d286687bdc6688301",
   "physical_metadata_sha256": "dfcca96196ac102ba4fc41e12a8dacc824989a5656e334bcaeca5a14c8288e92",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NaturesEmbrace.java",
   "java_sha256": "fbda7112d114506771d94b5a3b12b7c67bbf3e9701820dda3a74f54518a4ee99",

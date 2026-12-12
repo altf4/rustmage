@@ -4,7 +4,7 @@
   "oracle_id": "df7397b6-9a37-4012-8677-ae8e3b7c4bc3",
   "facts_sha256": "d77ad726a2423e7de0e28b841af65114f432a684c095f462835a75ea6da81117",
   "physical_metadata_sha256": "311fa7dee5791ffd96681254e9ab13a37dc0285631c5b665e09518e430f8dee3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SawbladeSlinger.java",
   "java_sha256": "3825751c6b567c520d11864ac60fd895cc7c34bc435ebf78d12e21b1b2222d16",
