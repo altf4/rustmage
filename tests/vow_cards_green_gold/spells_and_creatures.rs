@@ -167,7 +167,12 @@ fn lumberknot_changes_combat_assignment_for_its_controllers_creatures() {
     let mut g = scenario(p);
     let knot = enter(&mut g, "Ancient Lumberknot");
     let own = put(&mut g, p, "Apprentice Sharpshooter", Zone::Battlefield);
-    let foe = put(&mut g, p.other(), "Apprentice Sharpshooter", Zone::Battlefield);
+    let foe = put(
+        &mut g,
+        p.other(),
+        "Apprentice Sharpshooter",
+        Zone::Battlefield,
+    );
     assert_eq!(g.combat_assignment_amount(knot, g.keywords(knot)), 4);
     assert_eq!(g.combat_assignment_amount(own, g.keywords(own)), 4);
     assert_eq!(g.combat_assignment_amount(foe, g.keywords(foe)), 1);
