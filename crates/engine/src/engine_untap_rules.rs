@@ -325,10 +325,20 @@ impl Game {
             )
         };
         let mut other = Vec::new();
+        let also_untap_permanents = |fragment: &StaticAbilityFragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::UntapControlledPermanentsDuringOtherUntapSteps
+            )
+        };
         let mut other_creatures = false;
+        let mut other_permanents = false;
         for &id in &self.state.static_sources {
             let object = &self.state.objects[id as usize];
-            if object.zone != Zone::Battlefield || object.controller == active {
+            if object.controller == active
+                || !(object.zone == Zone::Battlefield
+                    || object.zone == Zone::Command && object.card.is_emblem())
+            {
                 continue;
             }
             let groups = object.card.static_ability_groups();
@@ -340,6 +350,14 @@ impl Game {
             {
                 other.push(id);
             }
+            if !other_permanents
+                && groups
+                    .iter()
+                    .any(|group| group.fragments.iter().any(also_untap_permanents))
+                && self.continuous_fragment_available(id, also_untap_permanents)
+            {
+                other_permanents = true;
+            }
             if !other_creatures
                 && groups
                     .iter()
@@ -349,7 +367,7 @@ impl Game {
                 other_creatures = true;
             }
         }
-        if other_creatures {
+        if other_permanents || other_creatures {
             other.extend(
                 self.state
                     .objects
@@ -360,7 +378,7 @@ impl Game {
                         (object.zone == Zone::Battlefield
                             && object.controller != active
                             && object.tapped
-                            && self.is_creature(id))
+                            && (other_permanents || self.is_creature(id)))
                         .then_some(id)
                     }),
             );

@@ -739,6 +739,8 @@ pub enum StaticAbilityFragment {
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.
     UntapControlledCreaturesDuringOtherUntapSteps,
+    UntapControlledPermanentsDuringOtherUntapSteps,
+    DrawDuringOtherDrawSteps,
     /// Uses exact-object +1/+1 placement history for the source's current controller.
     SourcePlusOnePlacedKeywords(Keywords),
     /// Source-only ability grant whose earlier-layer condition remains live.

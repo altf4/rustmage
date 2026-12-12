@@ -13580,7 +13580,7 @@ impl Game {
                     self.begin_step(Step::Main1);
                 } else {
                     self.begin_step(Step::Draw);
-                    self.draw(self.state.active);
+                    self.draw_for_turn();
                 }
                 self.give_priority();
             }

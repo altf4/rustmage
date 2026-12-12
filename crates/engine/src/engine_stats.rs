@@ -603,6 +603,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::MaySkipOwnUntap
                             | crate::cards::StaticAbilityFragment::UntapDuringOtherUntapSteps
                             | crate::cards::StaticAbilityFragment::UntapControlledCreaturesDuringOtherUntapSteps
+                            | crate::cards::StaticAbilityFragment::UntapControlledPermanentsDuringOtherUntapSteps
+                            | crate::cards::StaticAbilityFragment::DrawDuringOtherDrawSteps
                             | crate::cards::StaticAbilityFragment::CounterProhibition(_)
                             | crate::cards::StaticAbilityFragment::PlayerCounterProhibition { .. }
                             | crate::cards::StaticAbilityFragment::LifeGainAdditional(_)
