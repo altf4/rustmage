@@ -48,6 +48,7 @@ mod next_spell_discount;
 mod ninja_reflexives;
 mod ninjutsu;
 mod permanent_groups;
+mod phase_targets;
 mod private_exile;
 mod reconfigure;
 mod replication;

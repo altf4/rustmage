@@ -8514,6 +8514,10 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::PhaseOutTargets => {
+                    let targets = self.keyword_subjects(&item, Subject::Targets);
+                    self.phase_out_batch(&targets);
+                }
                 Instruction::PhaseOutTargetWhileSourceControlled => {
                     self.phase_out_target_while_source_controlled(&item);
                 }
