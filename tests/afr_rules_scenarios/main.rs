@@ -8,4 +8,5 @@ mod death_permissions;
 mod dice;
 mod dungeons;
 mod payment_combat;
+mod spellbook;
 mod target_budgets;
