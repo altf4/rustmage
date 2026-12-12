@@ -11160,7 +11160,12 @@ impl Game {
                     }
                 }
                 Instruction::DamageByGroup { first, other } => {
-                    self.damage_by_group(&item, first, other)
+                    self.damage_by_group(&item, i128::from(first), i128::from(other))
+                }
+                Instruction::DamageAllTargetsScaled(amount) => {
+                    let damage = i128::try_from(self.item_amount(amount, &item))
+                        .capacity("damage amount representation exhausted");
+                    self.damage_by_group(&item, damage, damage)
                 }
                 Instruction::DamageForExcess(amount) => self.damage_for_excess(&item, amount),
                 Instruction::RememberExcessDamage => {
@@ -15254,7 +15259,6 @@ impl Game {
                 | Instruction::DamageRememberPlayers(_)
                 | Instruction::DamageRememberPlayersScaled(_)
                 | Instruction::DamageScaled(_)
-                | Instruction::DamageAllTargetsScaled(_)
                 | Instruction::DamageByEnteringPower
                 | Instruction::DamagePlayers(_, _)
                 | Instruction::DamagePlayersScaled(_, _)
@@ -15264,7 +15268,6 @@ impl Game {
                         | Instruction::DamageRememberPlayers(amount)
                         | Instruction::DamagePlayers(_, amount) => i128::from(amount),
                         Instruction::DamageScaled(value)
-                        | Instruction::DamageAllTargetsScaled(value)
                         | Instruction::DamageRememberPlayersScaled(value)
                         | Instruction::DamagePlayersScaled(_, value) => {
                             i128::try_from(self.item_amount(value, &item))

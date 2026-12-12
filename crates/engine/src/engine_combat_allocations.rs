@@ -156,7 +156,7 @@ impl Game {
             .collect();
         self.effect_counters(changes, replacements::ResumeMode::Program);
     }
-    pub(super) fn damage_by_group(&mut self, item: &SpellView, first: i32, other: i32) {
+    pub(super) fn damage_by_group(&mut self, item: &SpellView, first: i128, other: i128) {
         let source = self.program_damage_source(item);
         let mut events: Vec<DamageEvent> = Vec::new();
         for bound in item
@@ -171,13 +171,13 @@ impl Game {
             if let Some(event) = events.iter_mut().find(|event| event.target == bound.target) {
                 event.amount = event
                     .amount
-                    .checked_add(i128::from(amount))
+                    .checked_add(amount)
                     .capacity("damage quantity exhausted");
             } else {
                 events.push(DamageEvent {
                     source,
                     target: bound.target,
-                    amount: i128::from(amount),
+                    amount,
                     combat: false,
                     preventable: true,
                 });

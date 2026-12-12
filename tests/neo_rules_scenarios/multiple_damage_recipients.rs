@@ -119,10 +119,55 @@ fn sacrifice_damage_to_two_recipients_gains_life_once_and_rechecks_each_target()
             base.state.players[p.other().index()].life,
             20 - 2 * i128::from(player_hit)
         );
-        assert_eq!(base.object_view(victim).damage, 2 * i128::from(creature_hit));
+        assert_eq!(
+            base.object_view(victim).damage,
+            2 * i128::from(creature_hit)
+        );
         assert_eq!(
             base.counter_count(witness, CounterKind::PlusOne),
             u64::from(player_hit || creature_hit)
         );
+    }
+}
+
+const SAME_CREATURE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::Creature),
+        ]),
+        &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(2))],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_repeated_recipient_takes_the_sum_as_one_preventable_event() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &SAME_CREATURE)]);
+    let p = Player::P0;
+    let mut base = scenario(p);
+    let victim = put(&mut base, p.other(), "Shivan Dragon", Zone::Battlefield);
+    let spell = put(&mut base, p, "Shock", Zone::Hand);
+    act(&mut base, Action::AnnounceCast { card: spell });
+    for _ in 0..2 {
+        act(
+            &mut base,
+            Action::ChooseTarget {
+                target: Target::Card(victim),
+            },
+        );
+    }
+    if base.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut base, Action::FinishTargets);
+    }
+    pay(&mut base);
+    for shield in [false, true] {
+        let mut g = base.clone();
+        if shield {
+            g.add_counter(victim, CounterKind::Shield, 1);
+        }
+        settle(&mut g);
+        assert_eq!(g.counter_count(victim, CounterKind::Shield), 0);
+        assert_eq!(g.object_view(victim).damage, if shield { 0 } else { 4 });
     }
 }
