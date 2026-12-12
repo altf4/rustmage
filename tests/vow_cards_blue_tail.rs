@@ -227,8 +227,17 @@ fn wash_away_checks_the_cast_origin_and_cleave_can_counter_a_spell_from_hand() {
         );
         if !from_hand {
             g.grant_graveyard_permission(p, g.object_ref(id), GraveyardCastKind::FlashbackZero);
+            act(
+                &mut g,
+                Action::AnnounceGrantedZeroFlashback {
+                    card: id,
+                    flash_surcharge: false,
+                },
+            );
+            pay(&mut g);
+        } else {
+            cast(&mut g, id, None);
         }
-        cast(&mut g, id, None);
         let wash = put(&mut g, p, "Wash Away", Zone::Hand);
         if from_hand {
             reject(&mut g, Action::AnnounceCast { card: wash });
