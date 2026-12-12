@@ -315,6 +315,17 @@ impl Game {
             for face in CastFace::choices(self.state.objects[card as usize].card) {
                 if let Some(permission) = self.linked_paid_permission(player, source, object, face)
                 {
+                    if face == CastFace::Normal
+                        && matches!(permission.usage, Some(LinkedExilePaidUse::Collection { .. }))
+                        && self.exile_blitz_available(player, card, sorcery, permission)
+                        && emit(Action::AnnounceLinkedAlternative {
+                            object,
+                            source,
+                            method: CastMethod::Blitz,
+                        })
+                    {
+                        return true;
+                    }
                     if self.visit_exile_zero_face(
                         player,
                         object,
@@ -468,6 +479,14 @@ impl Game {
         source: ObjectRef,
         method: CastMethod,
     ) {
+        if method == CastMethod::Blitz {
+            let permission = self
+                .linked_paid_permission(player, source, object, CastFace::Normal)
+                .filter(|grant| matches!(grant.usage, Some(LinkedExilePaidUse::Collection { .. })))
+                .expect("approved collection Blitz");
+            self.start_blitz_cast(player, object.card, Some(permission));
+            return;
+        }
         let permission = self
             .linked_alternative_permission(player, object, source, method)
             .expect("approved linked casting permission");

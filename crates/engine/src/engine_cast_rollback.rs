@@ -333,6 +333,7 @@ impl Game {
             | Action::AnnounceCastWithEvidenceAlternative { object, .. }
             | Action::AnnounceLinkedPaid { object, .. }
             | Action::AnnounceExileAllowance { object, .. }
+            | Action::AnnounceExileAllowanceBlitz { object, .. }
             | Action::AnnounceLinkedWaterbend { object, .. }
             | Action::AnnounceGraveyardPaid { object, .. }
             | Action::AnnounceJumpStart { object, .. }

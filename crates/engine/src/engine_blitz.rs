@@ -1,6 +1,7 @@
 //! Printed Blitz pays an alternative mana cost and can additionally cost life.
 use super::*;
 use crate::cards::{BlitzSpec, GraveyardCastKind};
+use linked_source_casts::LinkedExilePaidCast;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Card {
@@ -41,24 +42,59 @@ impl Game {
             _ => false,
         };
         authorized
-            && self.permitted_cast_with_origin_rules(
-                actor,
-                card,
-                CastMethod::Blitz,
-                CastFace::Normal,
-                sorcery,
-                false,
-                None,
-                None,
-                (spec.life > 0).then_some(spec.life),
-                false,
-            )
+            && self.blitz_cast_fundable(actor, card, sorcery, spec, None)
             && emit(Action::AnnounceBlitz {
                 object: self.object_ref(card),
             })
     }
 
-    pub(super) fn start_blitz_cast(&mut self, actor: Player, card: CardId) {
+    pub(super) fn exile_blitz_available(
+        &self,
+        actor: Player,
+        card: CardId,
+        sorcery: bool,
+        approval: LinkedExilePaidCast,
+    ) -> bool {
+        self.state.objects[card as usize]
+            .card
+            .blitz_spec()
+            .is_some_and(|spec| {
+                self.blitz_cast_fundable(actor, card, sorcery, spec, Some(approval))
+            })
+    }
+
+    fn blitz_cast_fundable(
+        &self,
+        actor: Player,
+        card: CardId,
+        sorcery: bool,
+        spec: BlitzSpec,
+        approval: Option<LinkedExilePaidCast>,
+    ) -> bool {
+        self.permitted_cast_with_alternative(
+            actor,
+            card,
+            CastMethod::Blitz,
+            CastFace::Normal,
+            sorcery,
+            false,
+            None,
+            None,
+            (spec.life > 0).then_some(spec.life),
+            false,
+            cast_permissions::OriginAlternative {
+                linked_exile_paid: approval,
+                ..Default::default()
+            },
+        )
+    }
+
+    pub(super) fn start_blitz_cast(
+        &mut self,
+        actor: Player,
+        card: CardId,
+        approval: Option<LinkedExilePaidCast>,
+    ) {
         let spec = self.state.objects[card as usize]
             .card
             .blitz_spec()
@@ -68,13 +104,15 @@ impl Game {
         if item.source.expect("Blitz source").card.x_symbols() > 0 {
             item.x = Some(0);
         }
-        self.open_payment_announcement_with_origin_rules(
-            item,
-            Counters::default(),
-            None,
-            None,
-            None,
-            (spec.life > 0).then_some(spec.life),
-        );
+        if let Some(approval) = approval {
+            self.select_linked_paid_cast(&mut item, Some(approval));
+        }
+        self.open_payment_announcement_configured(item, Counters::default(), None, None, |a| {
+            if spec.life > 0 {
+                a.add_origin_life_cost(spec.life);
+            }
+            a.limited_cast_permission =
+                approval.map(|receipt| Box::new(LimitedCastPermission::LinkedExilePaid(receipt)));
+        });
     }
 }

@@ -1144,6 +1144,7 @@ define_actions! {
     AnnounceLinkedFree { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedPaid { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceExileAllowance { object: ObjectRef, allowance: u64, face: CastFace, flash_surcharge: bool },
+    AnnounceExileAllowanceBlitz { object: ObjectRef, allowance: u64 },
     PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
     PlayCollectedExileLand { object: ObjectRef, source: ObjectRef },
     AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
@@ -9117,6 +9118,9 @@ impl Game {
                 face,
                 flash_surcharge,
             } => self.start_exile_allowance_cast(actor, object, allowance, face, flash_surcharge),
+            Action::AnnounceExileAllowanceBlitz { object, allowance } => {
+                self.start_exile_allowance_blitz(actor, object, allowance);
+            }
             Action::AnnounceLinkedWaterbend {
                 object,
                 source,
@@ -9848,7 +9852,7 @@ impl Game {
             } => {
                 self.start_linked_alternative(actor, object, source, method);
             }
-            Action::AnnounceBlitz { object } => self.start_blitz_cast(actor, object.card),
+            Action::AnnounceBlitz { object } => self.start_blitz_cast(actor, object.card, None),
             Action::AnnounceWarp { card } => {
                 self.start_warp_cast(actor, card, CastFace::Normal, false, None);
             }

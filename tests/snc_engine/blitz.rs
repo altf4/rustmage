@@ -55,6 +55,30 @@ const COUNTER_ABILITY: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const COLLECTION: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::PlayCollectedExileOnceEachTurn],
+    }],
+    ..CardRules::EMPTY
+};
+const ONE_PLAY: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfDies,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ExileTopLibraryRemember {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(2),
+            },
+            Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
 
 fn blitz(game: &mut Game, card: CardId) {
     let object = game.object_ref(card);
@@ -100,6 +124,112 @@ fn choose_cost(game: &mut Game, wanted: CastCostClause) {
             clause: index.try_into().unwrap(),
         },
     );
+}
+
+fn finish_exile_blitz_costs(game: &mut Game) {
+    act(game, Action::BeginOrderedCosts);
+    choose_cost(game, CastCostClause::Life(2));
+    choose_cost(game, CastCostClause::Mana);
+    pay(game);
+}
+
+#[test]
+fn both_ordinary_exile_grants_can_pay_blitz_using_the_chosen_exact_permission() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &BLITZ_FROM_GRAVEYARD),
+        (Card::HillGiant, &COLLECTION),
+        (Card::LlanowarElves, &ONE_PLAY),
+    ]);
+    for (player, collection) in [(Player::P0, true), (Player::P1, false)] {
+        let mut game = scenario(player);
+        let owner = if collection { player.other() } else { player };
+        let creature = spawn(&mut game, owner, Card::GrizzlyBears, Zone::Library);
+        let selected = if collection {
+            let provider = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+            game.exile_each_top_with_collection_counter(player);
+            Action::AnnounceLinkedAlternative {
+                object: game.object_ref(creature),
+                source: game.object_ref(provider),
+                method: CastMethod::Blitz,
+            }
+        } else {
+            let source = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+            game.move_object(source, Zone::Graveyard);
+            game.prepare_triggers();
+            settle(&mut game);
+            Action::AnnounceExileAllowanceBlitz {
+                object: game.object_ref(creature),
+                allowance: game.observe(player).paid_exile_allowances[0].id,
+            }
+        };
+        assert_eq!(game.object_view(creature).zone, Zone::Exile);
+        let ordinary = Action::AnnounceBlitz {
+            object: game.object_ref(creature),
+        };
+        reject(&mut game, ordinary.clone());
+        let actual_mana = if collection {
+            [0, 0, 0, 1, 0, 0]
+        } else {
+            MANA.colored
+        };
+        game.state.players[player.index()].mana = [0; 6];
+        reject(&mut game, selected.clone());
+        game.state.players[player.index()].mana = actual_mana;
+        game.state.players[player.index()].life = 1;
+        reject(&mut game, selected.clone());
+        game.state.players[player.index()].life = STARTING_LIFE;
+
+        let mut independent = game.clone();
+        independent.grant_exile_play_permission(player, game.object_ref(creature), false);
+        independent.state.players[player.index()].mana = MANA.colored;
+        act(&mut independent, ordinary);
+        finish_exile_blitz_costs(&mut independent);
+        let independently_paid = independent.observe(player);
+        assert!(independently_paid.source_play_uses.is_empty());
+        assert_eq!(
+            independently_paid.paid_exile_allowances.len(),
+            usize::from(!collection)
+        );
+
+        let mut aborted = game.clone();
+        let linker = put(&mut aborted, player, "Banishing Light", Zone::Battlefield);
+        let returned = put(&mut aborted, player.other(), "Bear Cub", Zone::Exile);
+        aborted.state.exile_links.push(ExileLink {
+            source: aborted.object_ref(linker),
+            exiled: aborted.object_ref(returned),
+            return_zone: Zone::Battlefield,
+            ability_origin: None,
+        });
+        act(&mut aborted, selected.clone());
+        assert!(aborted.state.cast_rollback.is_some());
+        aborted.finish_cast_rollback(false);
+        assert_eq!(aborted.object_view(creature).zone, Zone::Exile);
+        assert!(aborted.legal_actions().contains(&selected));
+
+        act(&mut game, selected);
+        assert!(game.observe(player).source_play_uses.is_empty());
+        assert_eq!(
+            game.observe(player).paid_exile_allowances.len(),
+            usize::from(!collection)
+        );
+        finish_exile_blitz_costs(&mut game);
+        let packet = game.state.stack.last().unwrap();
+        let cast = packet.cast.unwrap();
+        assert_eq!((cast.origin, cast.method), (Zone::Exile, CastMethod::Blitz));
+        assert_eq!(cast.payment, actual_mana);
+        assert_eq!(game.state.players[player.index()].life, STARTING_LIFE - 2);
+        assert_eq!(
+            game.observe(player).source_play_uses.len(),
+            usize::from(collection)
+        );
+        assert!(game.observe(player).paid_exile_allowances.is_empty());
+        settle(&mut game);
+        assert!(game.keywords(creature).contains(Keywords::HASTE));
+        advance_to_end_step_trigger(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    }
 }
 
 #[test]

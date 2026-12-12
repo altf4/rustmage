@@ -123,6 +123,12 @@ impl Game {
                 else {
                     continue;
                 };
+                if face == CastFace::Normal
+                    && self.exile_blitz_available(player, card, sorcery, receipt)
+                    && emit(Action::AnnounceExileAllowanceBlitz { object, allowance })
+                {
+                    return true;
+                }
                 if self.visit_exile_zero_face(
                     player,
                     object,
@@ -216,6 +222,18 @@ impl Game {
             .exile_allowance_permission(player, object, face, allowance)
             .expect("approved exact exile allowance");
         self.start_selected_paid_exile_cast(player, object, face, flash_surcharge, receipt);
+    }
+
+    pub(super) fn start_exile_allowance_blitz(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        allowance: u64,
+    ) {
+        let receipt = self
+            .exile_allowance_permission(player, object, CastFace::Normal, allowance)
+            .expect("approved exact exile Blitz allowance");
+        self.start_blitz_cast(player, object.card, Some(receipt));
     }
 
     pub(super) fn use_exile_allowance(&mut self, allowance: u64, player: Player) {
