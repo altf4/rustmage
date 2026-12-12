@@ -230,7 +230,8 @@ impl CardRules {
                             "artifact grant needs a battlefield activation slot"
                         );
                     }
-                    StaticAbilityFragment::GraveyardArtifactActivation(ability) => {
+                    grant @ (StaticAbilityFragment::GraveyardArtifactActivation(ability)
+                    | StaticAbilityFragment::HandCreatureActivation(ability)) => {
                         assert!(matches!(
                             self.static_groups[group].first_layer,
                             AbilityLayer::Ability
@@ -238,8 +239,14 @@ impl CardRules {
                         assert!(
                             (ability as usize) < self.activated.len()
                                 && matches!(
-                                    self.activated[ability as usize].origin,
-                                    ActivationOrigin::Graveyard
+                                    (grant, self.activated[ability as usize].origin),
+                                    (
+                                        StaticAbilityFragment::GraveyardArtifactActivation(_),
+                                        ActivationOrigin::Graveyard
+                                    ) | (
+                                        StaticAbilityFragment::HandCreatureActivation(_),
+                                        ActivationOrigin::Hand
+                                    )
                                 )
                         );
                     }

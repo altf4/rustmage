@@ -432,7 +432,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::Storied
                             | crate::cards::StaticAbilityFragment::StartYourEngines
                             | crate::cards::StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
-                            | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
+                            | crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(_) | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
                             | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
                             | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)
@@ -502,6 +502,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledLandActivation(_)
                             | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | crate::cards::StaticAbilityFragment::HandCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)

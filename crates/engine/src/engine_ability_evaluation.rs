@@ -92,6 +92,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     let provider = world.object(source.card);
     let target = world.object(id);
     let required_zone = match fragment {
+        StaticAbilityFragment::HandCreatureActivation(_) => Zone::Hand,
         StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
         _ => Zone::Battlefield,
     };
@@ -529,20 +530,20 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::ControlledArtifactActivation(ability)
         | StaticAbilityFragment::ControlledLandActivation(ability)
         | StaticAbilityFragment::GraveyardArtifactActivation(ability)
+        | StaticAbilityFragment::HandCreatureActivation(ability)
         | StaticAbilityFragment::ControlledCreatureActivation(ability)
         | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
-            if matches!(
-                fragment,
-                StaticAbilityFragment::GraveyardArtifactActivation(_)
-            ) && (!target.is_card() || target.owner != provider.controller)
+            if required_zone != Zone::Battlefield
+                && (!target.is_card() || target.owner != provider.controller)
             {
                 return None;
             }
             let kinds = match fragment {
                 StaticAbilityFragment::ControlledPlaneswalkerActivation(_) => 64,
                 StaticAbilityFragment::ControlledLandActivation(_) => 2,
-                StaticAbilityFragment::ControlledCreatureActivation(_) => 1,
+                StaticAbilityFragment::ControlledCreatureActivation(_)
+                | StaticAbilityFragment::HandCreatureActivation(_) => 1,
                 StaticAbilityFragment::ControlledNontokenCreatureActivation(_) => {
                     if target.is_token() {
                         return None;
@@ -891,6 +892,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
@@ -1204,6 +1206,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledArtifactActivation(_)
                         | StaticAbilityFragment::ControlledLandActivation(_)
                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                        | StaticAbilityFragment::HandCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)

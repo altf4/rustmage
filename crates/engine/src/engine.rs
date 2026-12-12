@@ -7210,7 +7210,7 @@ impl Game {
                     {
                         return true;
                     }
-                    if matches!(obj.zone, Zone::Battlefield | Zone::Graveyard)
+                    if matches!(obj.zone, Zone::Battlefield | Zone::Hand | Zone::Graveyard)
                         && !controlled_activation_grantors.is_empty()
                         && !self.nonmana_actions_prohibited()
                         && self.visit_controlled_activation_grants(

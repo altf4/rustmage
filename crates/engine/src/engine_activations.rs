@@ -1430,6 +1430,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledLandActivation(index)
                         | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(index)
+                        | crate::cards::StaticAbilityFragment::HandCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { ability: index, .. }
                         | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(index)

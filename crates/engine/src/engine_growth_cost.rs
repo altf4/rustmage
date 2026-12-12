@@ -129,6 +129,7 @@ impl Game {
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
@@ -153,7 +154,7 @@ impl Game {
         let kinds = self.current_kinds(card);
         let nontoken_creature = kinds & 1 != 0 && !self.state.objects[card as usize].is_token();
         let source = self.object_ref(card);
-        let graveyard = self.state.objects[card as usize].zone == Zone::Graveyard;
+        let zone = self.state.objects[card as usize].zone;
         let mut view = None;
         for &provider in grantors {
             let giver = &self.state.objects[provider as usize];
@@ -164,15 +165,29 @@ impl Game {
                 .iter()
                 .flat_map(|g| g.fragments)
             {
-                if graveyard
-                    != matches!(
-                        fragment,
-                        StaticAbilityFragment::GraveyardArtifactActivation(_)
-                    )
-                {
+                let required_zone = match fragment {
+                    StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
+                    StaticAbilityFragment::HandCreatureActivation(_) => Zone::Hand,
+                    _ => Zone::Battlefield,
+                };
+                if zone != required_zone {
                     continue;
                 }
                 let (index, action) = match *fragment {
+                    StaticAbilityFragment::HandCreatureActivation(index)
+                        if giver.controller == actor
+                            && nontoken_creature
+                            && self.state.objects[card as usize].is_card() =>
+                    {
+                        (
+                            index,
+                            Action::AnnounceCreatureGrant {
+                                source,
+                                grantor,
+                                ability: index,
+                            },
+                        )
+                    }
                     StaticAbilityFragment::GraveyardArtifactActivation(index)
                         if giver.controller == actor
                             && kinds & 16 != 0
@@ -286,7 +301,7 @@ impl Game {
                     continue;
                 };
                 let recipient = view.get_or_insert_with(|| self.object_view(card));
-                let needs_visible_grant = graveyard
+                let needs_visible_grant = zone != Zone::Battlefield
                     || matches!(
                         fragment,
                         StaticAbilityFragment::ControlledSubtypeActivation { .. }

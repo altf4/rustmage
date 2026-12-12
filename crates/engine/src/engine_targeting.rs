@@ -4053,11 +4053,9 @@ impl Game {
         configure: impl FnOnce(&mut Announcement),
     ) {
         let source = item.source.expect("payment announcement has object source");
-        if matches!(item.kind, StackKind::ActivatedAbility { .. })
+        if let StackKind::ActivatedAbility { ability } = item.kind
             && self.state.objects[source.id as usize].zone == Zone::Hand
-            && item
-                .program()
-                .is_some_and(|(_, program)| program.contains(&Instruction::PutHandSourceAttacking))
+            && source.card.activation(ability).is_ninjutsu()
         {
             // Ninjutsu reveals its exact hand object while the ability is announced.
             // Public knowledge persists until this incarnation leaves the hand.

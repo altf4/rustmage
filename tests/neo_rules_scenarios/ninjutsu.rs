@@ -1,0 +1,182 @@
+//! Hand-origin grants retain the creature card as the source of ninjutsu.
+use crate::support::*;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::{cards::*, engine::*};
+
+const NINJUTSU: ActivatedAbility = ActivatedAbility::ninjutsu(ManaCost {
+    generic: 2,
+    colored: [0, 1, 1, 0, 0, 0],
+});
+
+const GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[StaticAbilityFragment::HandCreatureActivation(0)],
+}];
+const GRANTOR: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    activated: &[NINJUTSU],
+    static_groups: GRANTS,
+    extras: &CardExtras {
+        static_ability_groups: GRANTS,
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OncePerTurn(&TriggerCondition::NinjutsuActivated),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    }],
+    ..CardRules::EMPTY
+};
+const DISCOUNTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::NinjutsuActivationReduction(1)],
+}];
+const DISCOUNT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: DISCOUNTS,
+    extras: &CardExtras {
+        static_ability_groups: DISCOUNTS,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn grant(game: &Game, source: CardId, giver: CardId) -> Action {
+    Action::AnnounceCreatureGrant {
+        source: game.object_ref(source),
+        grantor: game.object_ref(giver),
+        ability: 0,
+    }
+}
+
+fn unblocked_attack(game: &mut Game, attacker: CardId) {
+    game.begin_step(Step::BeginCombat);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    act(game, Action::Attack { card: attacker });
+    act(game, Action::FinishAttackers);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    act(game, Action::FinishBlockers);
+}
+
+fn pay_return(game: &mut Game, returned: CardId) {
+    let object = game.object_ref(returned);
+    act(game, Action::ChooseAdditionalCost { object });
+    pay(game);
+}
+
+#[test]
+fn granted_ninjutsu_qualifies_its_owner_and_reveals_only_the_announced_card() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GoblinPiker, &GRANTOR), (Card::HillGiant, &DISCOUNT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let giver = put(&mut game, player, "Goblin Piker", Zone::Battlefield);
+        let hand = put(&mut game, player, "Bear Cub", Zone::Hand);
+        let instant = put(&mut game, player, "Shock", Zone::Hand);
+        let foreign = put(&mut game, player.other(), "Bear Cub", Zone::Hand);
+        let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let action = grant(&game, hand, giver);
+        reject(&mut game, action.clone());
+        unblocked_attack(&mut game, attacker);
+        game.state.players[player.index()].mana = [0, 1, 1, 0, 0, 1];
+        reject(&mut game, action.clone());
+        put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        for other in [instant, foreign, attacker] {
+            let illegal = grant(&game, other, giver);
+            reject(&mut game, illegal);
+        }
+        assert!(
+            !game
+                .observe(player.other())
+                .known_hand
+                .contains(&game.object_ref(hand))
+        );
+        assert!(
+            !game
+                .observe(player.other())
+                .objects
+                .iter()
+                .any(|o| o.id == hand)
+        );
+        let start = game.snapshot();
+        let mut indexed = game.clone();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|a| a == &action)
+            .unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, action.clone());
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        assert!(
+            game.observe(player.other())
+                .known_hand
+                .contains(&game.object_ref(hand))
+        );
+        pay_return(&mut game, attacker);
+        assert_eq!(game.object_view(attacker).zone, Zone::Hand);
+        assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+        assert_eq!(game.state.stack.len(), 2);
+        game.move_object(giver, Zone::Exile);
+        settle(&mut game);
+        assert_eq!(game.object_view(hand).zone, Zone::Battlefield);
+        assert!(game.object_view(hand).tapped);
+        assert!(game.state.attackers.iter().any(|a| a.card == hand));
+        assert_eq!(game.state.players[player.index()].life, 23);
+        indexed.restore(&start).unwrap();
+        assert!(
+            !indexed
+                .observe(player.other())
+                .known_hand
+                .contains(&indexed.object_ref(hand))
+        );
+        indexed.move_object(giver, Zone::Hand);
+        reject(&mut indexed, action.clone());
+    }
+}
+
+#[test]
+fn printed_and_granted_ninjutsu_share_the_discount_and_per_incarnation_turn_limit() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GoblinPiker, &GRANTOR), (Card::HillGiant, &DISCOUNT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let giver = put(&mut game, player, "Goblin Piker", Zone::Battlefield);
+    put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let kaito = put(&mut game, player, "Kaito, Bane of Nightmares", Zone::Hand);
+    unblocked_attack(&mut game, attacker);
+    game.state.players[player.index()].mana = [0, 1, 1, 0, 0, 0];
+    let planeswalker_grant = grant(&game, kaito, giver);
+    reject(&mut game, planeswalker_grant);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: kaito,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay_return(&mut game, attacker);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    let action = grant(&game, attacker, giver);
+    game.state.players[player.index()].mana = [0, 1, 1, 0, 0, 1];
+    act(&mut game, action);
+    pay_return(&mut game, kaito);
+    assert_eq!(
+        game.state.stack.len(),
+        1,
+        "second activation in the same turn"
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 23);
+    assert_eq!(game.object_view(attacker).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(kaito).zone, Zone::Hand);
+}

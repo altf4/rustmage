@@ -11,6 +11,7 @@ impl Game {
                 TriggerCondition::CreatureAbilityActivated
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
+                    | TriggerCondition::NinjutsuActivated
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
@@ -276,6 +277,9 @@ impl Game {
             for source in observers {
                 for (index, ability) in source.trigger_templates() {
                     let qualifies = match ability.condition.event() {
+                        TriggerCondition::NinjutsuActivated => {
+                            identity.card.activation(ability_index).is_ninjutsu()
+                        }
                         TriggerCondition::NonmanaAbilityActivated => true,
                         TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer => {
                             item.targets.iter().any(|bound| match bound.target {

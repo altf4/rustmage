@@ -151,6 +151,8 @@ pub enum StaticAbilityFragment {
     ReuseExhaustBeforeFirstActivationOwnTurn,
     /// Generic reduction for exhaust abilities of other controlled permanents.
     OtherControlledExhaustGenericReduction(u32),
+    /// Reduce the generic portion of ninjutsu abilities activated by this controller.
+    NinjutsuActivationReduction(u32),
     ArtifactTokenActivationReduction(u32),
     /// Reduce mana for activations of matching battlefield permanents you control.
     ControlledActivationReduction {
@@ -899,6 +901,8 @@ pub enum StaticAbilityFragment {
     ControlledLandActivation(u16),
     /// The provider's controller owns the artifact card in their graveyard.
     GraveyardArtifactActivation(u16),
+    /// Grant a hand-origin activated ability to creature cards in your hand.
+    HandCreatureActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
     ControlledCreatureActivation(u16),
     /// Layer six gives each controlled permanent of this subtype a nonmana activation.

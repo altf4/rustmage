@@ -334,7 +334,25 @@ pub(super) trait CharacteristicWorld {
         } else {
             0
         };
+        let ninjutsu = if definition.activation(ability).is_ninjutsu() {
+            self.static_sources().iter().copied().filter(|&id| {
+                let provider = self.object(id);
+                provider.zone == Zone::Battlefield && provider.controller == actor
+            }).flat_map(|id| {
+                self.definition(id).static_ability_groups().iter().flat_map(move |group| {
+                    group.fragments.iter().filter_map(move |fragment| {
+                        let crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(amount) = *fragment else {
+                            return None;
+                        };
+                        self.fragment_available(id, |candidate| std::ptr::eq(candidate, fragment)).then_some(amount)
+                    })
+                })
+            }).fold(0u32, u32::saturating_add)
+        } else {
+            0
+        };
         let ordinary = exhaust::generic_discount(self, source, definition, ability)
+            .saturating_add(ninjutsu)
             .saturating_add(authored)
             .saturating_add(equip)
             .saturating_add(other_equip)

@@ -2528,6 +2528,20 @@ pub struct AdditionalCost {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AdditionalCost {
+    pub(crate) const RETURN_UNBLOCKED_ATTACKER: Self = Self {
+        kind: EffectChoiceKind::ReturnUnblockedAttacker,
+        filter: SacrificeFilter {
+            keywords: Keywords::NONE,
+            source_only: false,
+            kinds: 1,
+            nonland: false,
+            other: false,
+            tokens: None,
+            artifact_enchantment_or_token: false,
+            subtype: None,
+        },
+    };
+
     /// A union cost selects exactly one route using the selected object's zone.
     /// The hand route has its own printed restriction; the permanent filter
     /// applies only to the sacrifice route.
@@ -9658,6 +9672,8 @@ pub enum TriggerCondition {
     ManaAbilityResolved,
     /// Once per actual activation with at least one creature or player target.
     AbilityActivatedTargetingCreatureOrPlayer,
+    /// The controller completed a ninjutsu activation from hand.
+    NinjutsuActivated,
     /// The controller activated a nonmana ability.
     NonmanaAbilityActivated,
     /// An opposing cast or activation whose effective source name matches the
@@ -10872,6 +10888,35 @@ impl ActivatedAbility {
         [attach, unattach]
     }
 
+    pub const fn ninjutsu(mana: ManaCost) -> Self {
+        Self {
+            origin: ActivationOrigin::Hand,
+            cost: ActivationCost {
+                generic: mana.generic,
+                colored: mana.colored,
+                mana_component: true,
+                additional: Some(AdditionalCost::RETURN_UNBLOCKED_ATTACKER),
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::PutHandSourceAttacking],
+            sorcery: false,
+            once_per_turn: false,
+            exhaust: false,
+            cycling: false,
+            guard: ActivationGuard::Always,
+        }
+    }
+
+    pub(crate) fn is_ninjutsu(&self) -> bool {
+        self.origin == ActivationOrigin::Hand
+            && self
+                .cost
+                .additional
+                .is_some_and(|cost| cost.kind == EffectChoiceKind::ReturnUnblockedAttacker)
+            && self.program.contains(&Instruction::PutHandSourceAttacking)
+    }
+
     pub const fn unearth(mana: ManaCost) -> Self {
         Self {
             origin: ActivationOrigin::Graveyard,
@@ -11913,6 +11958,7 @@ impl Card {
                         | F::ControlledArtifactActivation(ability)
                         | F::ControlledLandActivation(ability)
                         | F::GraveyardArtifactActivation(ability)
+                        | F::HandCreatureActivation(ability)
                         | F::ControlledCreatureActivation(ability)
                         | F::ControlledSubtypeActivation { ability, .. }
                         | F::ControlledNontokenCreatureActivation(ability)

@@ -1326,6 +1326,7 @@ impl Game {
                     | TriggerCondition::TokensEnterOpponent
                     | TriggerCondition::CreatureAbilityActivated
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
+                    | TriggerCondition::NinjutsuActivated
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
