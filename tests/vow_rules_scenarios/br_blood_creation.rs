@@ -89,11 +89,58 @@ fn created_token_occurrences_see_the_whole_batch_recheck_the_threshold_and_exclu
     order(&mut root);
     assert!(root.state.stack.is_empty());
     let mut returned = root.clone();
-    let independent = spawn(&mut returned, p, BLOOD, Zone::Stack);
-    returned.state.objects[independent as usize].copy_kind = CopyKind::Token;
-    returned.move_object(independent, Zone::Battlefield);
-    order(&mut returned);
-    assert!(returned.state.stack.is_empty());
+    // CR 111.12. Drafna copies a permanent spell, and that copy can enter
+    // as a Blood token without its controller creating a Blood token.
+    let drafna = put(
+        &mut returned,
+        p,
+        "Drafna, Founder of Lat-Nam",
+        Zone::Battlefield,
+    );
+    let metamorph = put(&mut returned, p, "Hulking Metamorph", Zone::Hand);
+    cast(&mut returned, metamorph, None);
+    act(
+        &mut returned,
+        Action::AnnounceActivate {
+            card: drafna,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut returned,
+        Action::ChooseTarget {
+            target: Target::Spell(metamorph),
+        },
+    );
+    if returned.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut returned, Action::FinishTargets);
+    }
+    pay(&mut returned);
+    act(&mut returned, Action::Pass);
+    act(&mut returned, Action::Pass);
+    let copy = returned.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    let copy = copy.source.unwrap().id;
+    act(&mut returned, Action::Pass);
+    act(&mut returned, Action::Pass);
+    let blood = returned.object_ref(prior[0]);
+    act(
+        &mut returned,
+        Action::ChooseEntryCopy {
+            object: Some(blood),
+        },
+    );
+    assert!(returned.object_view(copy).is_token());
+    assert!(returned.has_subtype(copy, "Blood"));
+    assert_eq!(returned.object_view(copy).zone, Zone::Battlefield);
+    assert_eq!(returned.state.stack.len(), 1);
+    assert_eq!(returned.state.stack[0].source.unwrap().id, metamorph);
+    act(&mut returned, Action::Pass);
+    act(&mut returned, Action::Pass);
+    act(&mut returned, Action::ChooseEntryCopy { object: None });
+    settle(&mut returned);
+    assert_eq!(returned.state.players[p.index()].life, 20);
 
     put(&mut root, p, "Doubling Season", Zone::Battlefield);
     root.create_tokens(p, BLOOD, 1, false);
