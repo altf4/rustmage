@@ -35,6 +35,7 @@ mod hand_graveyard_casts;
 mod library_and_vehicle;
 mod limited_plays;
 mod linked_equipment;
+mod loyalty_graveyard_copy;
 mod loyalty_timing;
 mod march;
 mod march_matching_name;
