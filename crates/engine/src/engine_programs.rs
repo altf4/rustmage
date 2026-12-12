@@ -15654,6 +15654,14 @@ impl Game {
                         .collect();
                     self.apply_damage_batch(&events);
                 }
+                Instruction::IfDealtDamageToPlayer { skip } => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let batch = resolution.facts.as_mut().and_then(|facts| facts.damage.take())
+                        .expect("remembered damage must precede its continuation");
+                    if batch.players == 0 {
+                        resolution.pc += skip;
+                    }
+                }
                 Instruction::DiscardDamagedPlayers(_)
                 | Instruction::DamagedPlayersCannotGainLifeForGame => {
                     let resolution = self.state.resolving.as_mut().unwrap();

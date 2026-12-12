@@ -3116,10 +3116,7 @@ impl Game {
             }
             TargetRule::OwnedExileWithFlashback => {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|o|
-                    o.zone == Zone::Exile && o.is_card() && o.owner == controller
-                    && !self.exiled_face_down(world.reference(id))
-                    && o.card.flashback_cost().is_some()
-                    && o.card.flashback_condition().is_none()));
+                    self.owned_exile_with_flashback(controller, world.reference(id), o)));
             }
             TargetRule::ExileWithWarp => {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|o|

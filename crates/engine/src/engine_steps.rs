@@ -931,6 +931,10 @@ impl Game {
             StepValue::Hand => Some(hand_count(player) as i128),
             StepValue::SpellsCast => Some(i128::from(p.spells_cast_this_turn)),
             StepValue::Creatures => Some(creatures().count() as i128),
+            StepValue::ControlledCreaturesWithKeyword(keyword) => {
+                let query = characteristic_query::CharacteristicQuery::in_world(world);
+                Some(creatures().filter(|(id, _)| query.keywords(*id as CardId).contains(keyword)).count() as i128)
+            }
             StepValue::EnchantedCreatures => Some(
                 creatures()
                     .filter(|(id, _)| self.is_enchanted(*id as CardId))

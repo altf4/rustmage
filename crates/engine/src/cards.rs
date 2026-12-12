@@ -6661,6 +6661,8 @@ pub enum Instruction {
     DamageRememberPlayersScaled(AmountValue),
     /// Only players actually damaged by the preceding remembered batch discard.
     DiscardDamagedPlayers(u16),
+    /// Skip the next instructions unless a player received positive damage in the saved batch.
+    IfDealtDamageToPlayer { skip: usize },
     /// A lasting prohibition for actual player recipients of the remembered batch.
     DamagedPlayersCannotGainLifeForGame,
     DamagePlayers(PlayerSet, i32),
@@ -8212,6 +8214,7 @@ pub enum StatValue {
     CommittedCrimeThisTurn,
     /// Whether the controller owns a face-up adventurer card in exile.
     OwnExiledAdventurerCard,
+    OwnedExileCardsWithFlashback,
     /// Physical cards currently in your graveyard.
     GraveyardCards,
     /// Number of physical cards in the largest graveyard.
@@ -9830,6 +9833,7 @@ pub enum StepValue {
     TappedCreatures,
     ControlledCreaturePowerAtMost { maximum: i32, other: bool },
     ControlledCreaturesWithToughnessGreaterThanPower,
+    ControlledCreaturesWithKeyword(Keywords),
     CardsDiscardedThisTurn,
     Lands,
     GreatestCreaturePower,

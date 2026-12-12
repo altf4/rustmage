@@ -760,6 +760,10 @@ impl FundingState<'_> {
                     StepValue::Hand => Some(count(Zone::Hand, player) as i128),
                     StepValue::SpellsCast => Some(i128::from(state.spells_cast_this_turn)),
                     StepValue::Creatures => Some(creatures().count() as i128),
+                    StepValue::ControlledCreaturesWithKeyword(keyword) => {
+                        let query = characteristic_query::CharacteristicQuery::in_world(self);
+                        Some(creatures().filter(|r| query.keywords(r.id).contains(keyword)).count() as i128)
+                    }
                     StepValue::TappedCreatures => {
                         Some(creatures().filter(|r| r.object.tapped).count() as i128)
                     }
