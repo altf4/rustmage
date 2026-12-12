@@ -5059,6 +5059,16 @@ impl<'g> FundingState<'g> {
         if self.inheritance_possible {
             return true;
         }
+        // Paying a mana cost can restore a suppressed bound ability and expose
+        // an opposite face whose mana production is absent from this bound.
+        if self.game.state.bound_sources.iter().flat_map(|ids| ids.iter()).any(|&id| {
+            let object = self.object(id);
+            object.zone == Zone::Battlefield && object.card.bound_face().is_some()
+                && object.card.bound_face() != self.day_night
+                && !self.printed_abilities_available(id)
+        }) {
+            return true;
+        }
         // Removing Time counters can enable guarded mana abilities that are
         // absent from the current readiness bounds. Use exact search in that case.
         if self.named_counters.as_ref().is_some_and(|rows| {

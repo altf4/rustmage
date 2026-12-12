@@ -142,3 +142,113 @@ fn materialized_funding_events_retain_the_projected_day_or_night_designation() {
         );
     }
 }
+
+#[test]
+fn an_ordinary_return_of_a_daybound_creature_establishes_day_for_the_projected_mana_window() {
+    const BOUND: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        extras: &CardExtras {
+            bound_face: Some(DayNight::Day),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let p = Player::P1;
+    let druid = Card::from_name("Druid of the Cowl").unwrap();
+    let _f = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &BOUND),
+        (Card::LlanowarElves, &RETURN),
+        (druid, &DRUID),
+    ]);
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Llanowar Elves", Zone::Battlefield);
+    let producer = spawn(&mut g, p, druid, Zone::Battlefield);
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Exile);
+    let spell = put(&mut g, p, "Chart a Course", Zone::Hand);
+    g.state.exile_links.push(ExileLink {
+        ability_origin: None,
+        source: g.object_ref(source),
+        exiled: g.object_ref(bear),
+        return_zone: Zone::Battlefield,
+    });
+    g.state.players[p.index()].mana = [0; 6];
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, mana(source, [0, 0, 0, 0, 0, 1]));
+    assert_eq!(g.observe(p).day_night, Some(DayNight::Day));
+    act(&mut g, mana(producer, [0, 1, 0, 0, 0, 0]));
+    pay(&mut g);
+    assert_eq!(g.state.stack.last().unwrap().source.unwrap().id, spell);
+}
+
+#[test]
+fn sacrificing_the_aura_that_suppresses_daybound_unlocks_the_night_faces_mana() {
+    const FRONT: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        extras: &CardExtras {
+            bound_face: Some(DayNight::Day),
+            transforming_double_face: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const BACK: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        extras: &CardExtras {
+            bound_face: Some(DayNight::Night),
+            ..CardExtras::EMPTY
+        },
+        activated: &[ActivatedAbility {
+            program: &[Instruction::AddMana(ManaProduction::Fixed([
+                0, 1, 0, 0, 0, 0,
+            ]))],
+            ..MANA
+        }],
+        ..CardRules::EMPTY
+    };
+    const BLANK: CardRules = CardRules {
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        aura: Some(AuraSpec {
+            kinds: 1,
+            relation: -1,
+            bonus: EquipmentSpec {
+                stats: Stats {
+                    power: 0,
+                    toughness: 0,
+                },
+                keywords: Keywords::NONE,
+            },
+        }),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::RemoveAttachedAbilities],
+        }],
+        activated: RETURN.activated,
+        ..CardRules::EMPTY
+    };
+    let p = Player::P1;
+    let aura = Card::from_name("Witness Protection").unwrap();
+    let rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &FRONT),
+        (Card::HillGiant, &BACK),
+        (aura, &BLANK),
+    ]);
+    rules.pair_faces(Card::GrizzlyBears, Card::HillGiant);
+    let mut g = scenario(p);
+    let wolf = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    g.move_object(wolf, Zone::Battlefield);
+    g.state.objects[wolf as usize].summoning_sick = false;
+    let suppression = spawn(&mut g, p, aura, Zone::Hand);
+    cast(&mut g, suppression, Some(Target::Card(wolf)));
+    settle(&mut g);
+    g.become_day_night(DayNight::Night);
+    assert_eq!(g.object_view(wolf).card, Card::GrizzlyBears);
+    let spell = put(&mut g, p, "Chart a Course", Zone::Hand);
+    g.state.players[p.index()].mana = [0; 6];
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, mana(suppression, [0, 0, 0, 0, 0, 1]));
+    assert_eq!(g.object_view(wolf).card, Card::HillGiant);
+    act(&mut g, mana(wolf, [0, 1, 0, 0, 0, 0]));
+    pay(&mut g);
+    assert_eq!(g.state.stack.last().unwrap().source.unwrap().id, spell);
+}

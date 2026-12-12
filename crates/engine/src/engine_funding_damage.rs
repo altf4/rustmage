@@ -127,9 +127,10 @@ impl FundingState<'_> {
         game
     }
 
-    pub(super) fn after_life_event(&self, result: &Game) -> Self {
+    pub(super) fn after_projected_event(&self, result: &Game) -> Self {
         let mut next = self.clone();
         next.prepare_entry_projection();
+        next.day_night = result.state.day_night;
         for r in &mut next.resources {
             r.object = result.state.objects[r.id as usize].clone();
         }
@@ -162,6 +163,42 @@ impl FundingState<'_> {
             .each_ref()
             .map(|p| p.life_gained_this_turn);
         next
+    }
+
+    /// A zone change can expose a previously suppressed bound ability, even
+    /// when the entrant or departing permanent had no bound ability itself.
+    pub(super) fn visit_synced_bound_faces(&self, emit: &mut dyn FnMut(&Self) -> bool) -> bool {
+        let sources = || {
+            self.game
+                .state
+                .bound_sources
+                .iter()
+                .flat_map(|ids| ids.iter().copied())
+                .chain(
+                    self.entry_projection
+                        .iter()
+                        .flat_map(|entry| entry.entered.iter().map(|e| e.object.card)),
+                )
+                .filter(|&id| {
+                    self.object(id).zone == Zone::Battlefield
+                        && self.object(id).card.bound_face().is_some()
+                })
+        };
+        if !sources().any(|id| {
+            self.object(id).card.bound_face() != self.day_night
+                && self.printed_abilities_available(id)
+        }) {
+            return emit(self);
+        }
+        let mut sources: Vec<_> = sources().collect();
+        sources.sort_unstable();
+        sources.dedup();
+        let mut game = self.projected_event_game();
+        game.state.bound_sources = Some(sources.into());
+        game.sync_bound_faces();
+        visit_choices(&game, &mut |result| {
+            emit(&self.after_projected_event(result))
+        })
     }
 
     pub(super) fn visit_mana_damage(
@@ -246,7 +283,7 @@ impl FundingState<'_> {
                     if result.outcome().is_some() {
                         return false;
                     }
-                    let mut next = self.after_life_event(result);
+                    let mut next = self.after_projected_event(result);
                     next.damage_history = Some(Rc::new(DamageHistory::from_game(result)));
                     emit(&next)
                 })
@@ -257,6 +294,17 @@ impl FundingState<'_> {
 
 fn visit_choices(game: &Game, emit: &mut dyn FnMut(&Game) -> bool) -> bool {
     if game.state.replacements.is_none() {
+        if game.state.transform_choices.is_some() {
+            let mut ready = game.clone();
+            if ready.advance_transform_choices() {
+                return ready.visit_transform_actions(&mut |action| {
+                    let mut branch = ready.clone();
+                    branch.finish_transform_choice(action);
+                    visit_choices(&branch, emit)
+                });
+            }
+            return emit(&ready);
+        }
         return emit(game);
     }
     let actor = game.semantic_actor().expect("affected player");

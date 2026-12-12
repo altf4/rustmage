@@ -328,6 +328,9 @@ impl FundingState<'_> {
     /// Current links are immutable rules records. Exact virtual incarnations decide
     /// whether each immediate zone-change effect still has an object to return.
     pub(super) fn visit_linked_returns(&self, emit: &mut dyn FnMut(&Self) -> bool) -> bool {
+        self.visit_synced_bound_faces(&mut |world| world.visit_linked_returns_after_sync(emit))
+    }
+    fn visit_linked_returns_after_sync(&self, emit: &mut dyn FnMut(&Self) -> bool) -> bool {
         if self.game.state.exile_links.is_empty() {
             return emit(self);
         }
@@ -1359,7 +1362,7 @@ impl FundingState<'_> {
             let game = self.projected_event_game();
             return game.visit_projected_event(
                 &|branch| branch.lose_life(player, amount),
-                &mut |branch| branch.outcome().is_none() && emit(&self.after_life_event(branch)),
+                &mut |branch| branch.outcome().is_none() && emit(&self.after_projected_event(branch)),
             );
         }
         let mut world = self.clone();
@@ -2550,14 +2553,13 @@ impl FundingState<'_> {
                 on_creature,
             );
         }
-        if moves
-            .iter()
-            .any(|movement| movement.post_entry_counters.is_some())
-        {
-            next.visit_post_entry_counter_events(&moves, 0, &mut Vec::new(), emit)
-        } else {
-            emit(&next)
-        }
+        next.visit_synced_bound_faces(&mut |world| {
+            if moves.iter().any(|movement| movement.post_entry_counters.is_some()) {
+                world.visit_post_entry_counter_events(&moves, 0, &mut Vec::new(), emit)
+            } else {
+                emit(world)
+            }
+        })
     }
     fn visit_post_entry_counter_events(
         &self,
