@@ -4,7 +4,7 @@
   "oracle_id": "94f0a572-e91c-4b56-a5d1-6cbbeabd210d",
   "facts_sha256": "0094ba1ded05c1d74f63c04763b713ce208731cf2877c1423d279ecdf9f51bd2",
   "physical_metadata_sha256": "fcc2df0368b126c463d0d1c8c8a7fcf3c1e6d6ec9b58319152d267c211bef7c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfernalGrasp.java",
   "java_sha256": "a2ef32061f4628b231ee17b8ff7d40234e001d9a86134f11d8b89c4ba8433440",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::targeted_spells_apply_to_the_chosen_creature_or_player",
   "scryfall_reference": {
     "scryfall_id": "17824929-f131-4b8d-addb-66c25323155e",
     "set": "mid",

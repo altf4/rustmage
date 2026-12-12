@@ -4,7 +4,7 @@
   "oracle_id": "b9cf9f1e-0280-43b6-9d58-262052dcb8a8",
   "facts_sha256": "24229ff1c66c47b3a4c8707aac12fe7f5afaec8d84b1efb15ef9ee4599fe8424",
   "physical_metadata_sha256": "86c9157c4982ef003f9f12dc4c83c52d4ab535476be1c2b0dc12f9db53e75f69",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/Bladebrand.java",
   "java_sha256": "a780ec5f98a1b4321e852a28efe5f46132fa0ec5cbf0ebceca18251757f67737",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::targeted_spells_apply_to_the_chosen_creature_or_player",
   "scryfall_reference": {
     "scryfall_id": "64d4713d-321a-447f-a318-88b552ec5d0c",
     "set": "mid",

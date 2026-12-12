@@ -4,7 +4,7 @@
   "oracle_id": "fb3defc0-c93a-4423-9ff9-c399f8a8ef1f",
   "facts_sha256": "6b5726854ba53da568d849e4277fc3001097cb8b764a485408f3a928c4cf4bea",
   "physical_metadata_sha256": "d21f86bc0ede8d4832c4ad069c068f6c86be96134207a5e82ef07b30cf9fd37d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JadarGhoulcallerOfNephalia.java",
   "java_sha256": "3e772912a2f63597f570b4c29e7bcae9aad2d86e5486f776a3d0d88363d62f2e",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::zombie_entries_and_the_decayed_end_step_use_their_own_controller",
   "scryfall_reference": {
     "scryfall_id": "ff971ba7-68b8-482a-9cb1-741f6893550c",
     "set": "mid",

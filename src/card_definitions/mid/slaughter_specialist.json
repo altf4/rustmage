@@ -4,7 +4,7 @@
   "oracle_id": "ab431f93-73bb-49d9-9321-a0712f096ed7",
   "facts_sha256": "30a4de8601db58a3b2b0c3522abd2aa114acdcf1395e81bfe8ce865ca12698d4",
   "physical_metadata_sha256": "1d235ee29427e26b08178af6d2abd7091d7bc99f10eb7182fdeb854032c06390",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SlaughterSpecialist.java",
   "java_sha256": "d86f85dcdca790d01b0fd7f10b40c4a142748845a30866e8a72d1a0d53840089",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::slaughter_specialist_gives_the_opponent_a_human_and_grows_for_its_death",
   "scryfall_reference": {
     "scryfall_id": "cb83e33c-810e-4de3-800d-2038f38a1eda",
     "set": "mid",

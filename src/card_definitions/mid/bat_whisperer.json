@@ -4,7 +4,7 @@
   "oracle_id": "f20f6da9-d678-486b-99f9-7121669fef81",
   "facts_sha256": "07bf18a0c2dd6c560a00c2110ad34a387e0ed44d4a05809a9be0ee761def5a12",
   "physical_metadata_sha256": "6fbff438712829e776950b71bcdd0296ad218d6cc20dc6f13473649c94dc853f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BatWhisperer.java",
   "java_sha256": "79f45a3ed16143fcac8ec1c8e5bbae4028ffe0696331c437cd96b4178051e3a8",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::vampires_check_the_opponents_actual_life_loss",
   "scryfall_reference": {
     "scryfall_id": "4412c901-0ec8-437a-9d1e-ce318bbe2b03",
     "set": "mid",

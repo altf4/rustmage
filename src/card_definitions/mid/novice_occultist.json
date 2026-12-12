@@ -4,7 +4,7 @@
   "oracle_id": "e51f5b41-5465-4b1d-b96a-544762657ca5",
   "facts_sha256": "9def89286622d52f0e8abaa544b84a7d443af8a0993354d643a67b0f19ff7bb2",
   "physical_metadata_sha256": "b1b1ea024dd43ce05d3aa99f5b8ca74936f20aa6ad59e564dd4980d4b6552657",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NoviceOccultist.java",
   "java_sha256": "b5857d7dd5600d6f51d28c626f7f0e723fecd3a0e55b8f0e29d872a5cad3d336",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::dreadhound_and_occultist_distinguish_creature_mills_and_deaths",
   "scryfall_reference": {
     "scryfall_id": "a541ac79-a969-42b4-b989-f6e37572ec90",
     "set": "mid",

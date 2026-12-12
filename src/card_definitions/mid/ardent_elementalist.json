@@ -4,7 +4,7 @@
   "oracle_id": "1edd4f50-05ee-43e0-a288-c26666910c8b",
   "facts_sha256": "0882cc0616e8a1adb43e96dbb813873c558831b7478d86ad3d798f828af5a235",
   "physical_metadata_sha256": "3066c20cbb073877eadbe7b8ccab897597fe87e4a45bb59d3eda815c50a3911b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArdentElementalist.java",
   "java_sha256": "33f0b78699b4cabc1c6825d8079140c96ecb550d96fedf90b03c654ab4929523",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::elementalist_recovers_only_its_owners_spells",
   "scryfall_reference": {
     "scryfall_id": "f58592f7-1df5-428d-9dde-e6acd9a5d1d5",
     "set": "mid",

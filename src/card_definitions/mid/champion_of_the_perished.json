@@ -4,7 +4,7 @@
   "oracle_id": "f3654fbd-16a5-4953-84ac-534e8421032f",
   "facts_sha256": "3daafbc6d967fc9c8099b0157135f22e866a0c4a85a6771496b7a1e8684e03b8",
   "physical_metadata_sha256": "ba8906372e42808f181ef40c19d5ceb0e3befd9a1b3b910f1bdb6b03cbab6039",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChampionOfThePerished.java",
   "java_sha256": "02d09e2f22970003fb9c59c5fc051230a376cbb4eb051334bfd0216f346d9b96",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::zombie_entries_and_the_decayed_end_step_use_their_own_controller",
   "scryfall_reference": {
     "scryfall_id": "8d8e6941-ad6e-4d2f-93c0-be79e75bdf06",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "e6ddea98-b23f-44de-a63d-5d5dfad60e71",
   "facts_sha256": "b3bd19700b4e3978ebc9a69726cb1e240456e792255d972347d1a22804f3f2c1",
   "physical_metadata_sha256": "b46190e33e9562cad75def45b2d1011bf4740078fa5f312da2fbf671415793af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FestivalCrasher.java",
   "java_sha256": "c1828764ec7be317d1620a500bd17543ebffe8b5b66dd0599d9064ee933f8aa7",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::perforator_damages_the_defender_and_festival_crasher_pumps_for_spells",
   "scryfall_reference": {
     "scryfall_id": "626b0477-6165-443a-8a75-dfeac26ac9f9",
     "set": "mid",

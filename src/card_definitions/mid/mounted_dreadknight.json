@@ -4,7 +4,7 @@
   "oracle_id": "b5e42be3-6bfc-4905-9237-cb8d53e2349e",
   "facts_sha256": "c5244bd1059fb0e1db5e337a8c600c5b1f6ba9d5f822550cb40b2d915bf30f37",
   "physical_metadata_sha256": "1250f0ffe0028fd718f7768acc9e9737ed29a115b8dfd59424bf7cf12f280549",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MountedDreadknight.java",
   "java_sha256": "3e01d4cd05dc8a70a3a369ebf40a686890543374b06df2bd297a9bfaa08a4f88",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::vampires_check_the_opponents_actual_life_loss",
   "scryfall_reference": {
     "scryfall_id": "d1814fc8-011f-4cd4-825b-f00ae6ec0fe0",
     "set": "mid",

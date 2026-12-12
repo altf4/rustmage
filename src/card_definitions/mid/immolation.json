@@ -4,7 +4,7 @@
   "oracle_id": "9f40ad89-3767-4837-a078-f2dcfaf368df",
   "facts_sha256": "3d42db6d8cf0a46a71819b7ce8cbbfc6d098ec83466de3c1a4329b7860fb2d0c",
   "physical_metadata_sha256": "a8ee2a3e9f146474959fe4aebe1dcb60ad915c0dabb91788ec3005804a770c2b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/Immolation.java",
   "java_sha256": "a2a10278bdf7737854eefa97dd6e388ebc84caa54c1e438c0edb4dd312f4941a",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::immolation_changes_the_enchanted_creature_and_harrier_prevents_a_block",
   "scryfall_reference": {
     "scryfall_id": "606b1148-4aa6-4d78-bedd-e31573282921",
     "set": "mid",

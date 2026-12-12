@@ -4,7 +4,7 @@
   "oracle_id": "46f78c42-85d1-4cd4-9fc3-d5fdec04a4c8",
   "facts_sha256": "bf4e07b16add1ed682410c0956dbc66ea5f83479b72dd877fdac9a055e765257",
   "physical_metadata_sha256": "bad9e8cfac9fd6e02893009831cada9339c040139cab69b4db39bf8c429cbe29",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/Vivisection.java",
   "java_sha256": "7452011752facb26bd334c1cefb4b4f1c81100965cb94cd55ab6c06564283573",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::vivisection_and_siege_zombie_pay_their_creature_costs",
   "scryfall_reference": {
     "scryfall_id": "91be6a06-9c36-45a3-a591-183cb5c0f800",
     "set": "mid",

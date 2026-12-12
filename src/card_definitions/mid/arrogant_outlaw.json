@@ -4,7 +4,7 @@
   "oracle_id": "f202712d-7cd1-47aa-9664-526a884a1be2",
   "facts_sha256": "761c9f5554f1b5a6007345a14bd159658f3c599992dd60ead9b916df3996b06c",
   "physical_metadata_sha256": "5806cfe4af1a34759e45fc7bfd310d3b62bd06e26842827df3ea98e7a4e79fbf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArrogantOutlaw.java",
   "java_sha256": "08a06f6c75914c50c89c8389439ec55cd339e208d2920fc52f5c0ba6444b60ad",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::vampires_check_the_opponents_actual_life_loss",
   "scryfall_reference": {
     "scryfall_id": "496a9d45-6197-44b6-b0fc-17aeae281b2f",
     "set": "mid",

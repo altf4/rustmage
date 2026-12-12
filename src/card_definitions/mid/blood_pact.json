@@ -4,7 +4,7 @@
   "oracle_id": "cfc5a284-7238-4c98-9d2f-7e5c3329be7b",
   "facts_sha256": "11f6d7b7f093cb55a73391636697b9097c85e2807ed5b9a0aca96938f88420b8",
   "physical_metadata_sha256": "4a68be804c05edbed3df21c8df896c6864d9d2b2d7d9378a6ba83bc72e3811c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodPact.java",
   "java_sha256": "13ec0452b84965b8a52a8c05f93d7ccb3658ef3ed8855bb0aae6871e6852bf16",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::targeted_spells_apply_to_the_chosen_creature_or_player",
   "scryfall_reference": {
     "scryfall_id": "607b1066-1ca0-45e1-a55c-30aed77cc8dc",
     "set": "mid",

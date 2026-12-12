@@ -4,7 +4,7 @@
   "oracle_id": "a7756bc2-26ce-4044-a322-a898af8a393d",
   "facts_sha256": "7367c97745300b82e073f1c9edf996d938e46afa0372dedad5139905c84a7fb6",
   "physical_metadata_sha256": "a56b37ddae6d5ebccb63cfdd97740c9fe4fb40ee9b4b203568353336a7827a5b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SiegeZombie.java",
   "java_sha256": "31c1ef7413c1a2a0629c50691d29970dc25ec202e3bcc3c82d8cdca1767c67d2",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::vivisection_and_siege_zombie_pay_their_creature_costs",
   "scryfall_reference": {
     "scryfall_id": "d94b5270-840b-4905-815a-057029d7352f",
     "set": "mid",

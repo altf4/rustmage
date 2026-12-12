@@ -4,7 +4,7 @@
   "oracle_id": "9d1c3ec1-00a4-4890-93a3-e3cf137ca7e4",
   "facts_sha256": "609ffac159e3e624ef6f068f0c5cb1c27a691798cce35f00587918b35ba58cd7",
   "physical_metadata_sha256": "d17966a4b890bd606094eae0a9bb4d07c9ace8e1df7dc31c4624fc45be9dac76",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HobblingZombie.java",
   "java_sha256": "59f637ac866649ae987bbddc3e5fe7bb1c40d04d29ee73ff632ed5ca913ae431",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::zombie_entries_and_the_decayed_end_step_use_their_own_controller",
   "scryfall_reference": {
     "scryfall_id": "68284193-a38e-40d2-8d15-92d223756751",
     "set": "mid",
