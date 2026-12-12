@@ -225,9 +225,10 @@ fn a_granted_end_step_trigger_belongs_to_the_wearer_and_outlives_detachment() {
     assert!(game.object_view(creature).tapped);
     assert!(!game.untap_active_player());
     assert!(game.object_view(creature).tapped);
+    // Effect untaps do not contribute to the turn-based untap receipt.
     assert_eq!(
         game.untap_objects(&[creature], untap_rules::UntapCause::Effect),
-        1
+        0
     );
     assert!(!game.object_view(creature).tapped);
 }
