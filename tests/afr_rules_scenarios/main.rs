@@ -3,6 +3,7 @@ mod support;
 
 mod black_red_exile;
 mod black_red_triggers;
+mod bound_exile;
 mod class_rules;
 mod combat_and_lands;
 mod copy_triggers;

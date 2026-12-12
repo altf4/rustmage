@@ -116,6 +116,9 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DestroyNonlandsAtMostManaValue(value)
+            | Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards {
+                maximum: value, ..
+            }
             | Instruction::DiscardScaled(_, value)
             | Instruction::AddCastEntryCounters { amount: value, .. }
             | Instruction::SearchScaled { maximum: value, .. }

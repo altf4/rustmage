@@ -27,6 +27,8 @@ pub struct DrawReplacementView {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub persistent_exile_sources: Vec<(ObjectRef, u16)>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub face_down_exile_sources: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skip_empty_sources: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -67,6 +69,7 @@ struct Protection {
 pub(super) enum DrawExileOffer {
     Next(ObjectRef),
     Each { source: ObjectRef, amount: u16 },
+    LinkedFaceDown(ObjectRef),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -177,22 +180,25 @@ impl Game {
                 .iter()
                 .flat_map(|group| group.fragments)
             {
-                let StaticAbilityFragment::ReplaceDrawWithTopExilePlay(amount) = *fragment else {
-                    continue;
+                let source = self.object_ref(id);
+                let offer = match *fragment {
+                    StaticAbilityFragment::ReplaceDrawWithTopExilePlay(amount) => {
+                        DrawExileOffer::Each { source, amount }
+                    }
+                    StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile => {
+                        DrawExileOffer::LinkedFaceDown(source)
+                    }
+                    _ => continue,
                 };
                 let active = if definition == object.card {
-                    self.continuous_fragment_available(id, |f| matches!(f, StaticAbilityFragment::ReplaceDrawWithTopExilePlay(n) if *n == amount))
+                    self.continuous_fragment_available(id, |candidate| {
+                        std::ptr::eq(candidate, fragment)
+                    })
                 } else {
                     self.characteristic_query().printed_abilities_available(id)
                 };
-                if active {
-                    let offer = DrawExileOffer::Each {
-                        source: self.object_ref(id),
-                        amount,
-                    };
-                    if !sources.contains(&offer) {
-                        sources.push(offer);
-                    }
+                if active && !sources.contains(&offer) {
+                    sources.push(offer);
                 }
             }
         }
@@ -201,6 +207,19 @@ impl Game {
     fn replace_draw_by_exiling(&mut self, player: Player, effect: DrawExileOffer) {
         let amount = match effect {
             DrawExileOffer::Each { amount, .. } => amount,
+            DrawExileOffer::LinkedFaceDown(source) => {
+                if let Some(card) = self.top_library_card(player) {
+                    let origin = self.copy_ability_origin(source);
+                    let events = self.move_objects_raw(&[card], Zone::Exile);
+                    for event in &events {
+                        if event.moved && event.destination == Zone::Exile {
+                            self.remember_linked_face_down_exile(source, origin, event.after);
+                        }
+                    }
+                    self.finish_zone_events(&events, &[]);
+                }
+                return;
+            }
             DrawExileOffer::Next(source) => {
                 let effects = &mut self.state.miracle.as_mut().unwrap().exile_replacements;
                 let index = effects
@@ -418,7 +437,9 @@ impl Game {
                     self.replace_draw_by_exiling(player, source);
                     continue;
                 }
-                let remaining = attempts - index - 1;
+                // Competing persistent replacements require a new choice for each draw,
+                // including when neither can exile a card from an empty library.
+                let remaining = request.amount - index - 1;
                 if remaining > 0 {
                     self.state
                         .miracle
@@ -533,6 +554,14 @@ impl Game {
                 .iter()
                 .filter_map(|offer| match offer {
                     DrawExileOffer::Each { source, amount } => Some((*source, *amount)),
+                    _ => None,
+                })
+                .collect(),
+            face_down_exile_sources: order
+                .exilers
+                .iter()
+                .filter_map(|offer| match offer {
+                    DrawExileOffer::LinkedFaceDown(source) => Some(*source),
                     _ => None,
                 })
                 .collect(),

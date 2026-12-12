@@ -134,6 +134,8 @@ pub enum StaticAbilityFragment {
     SkipEmptyLibraryDraws,
     /// Each individual draw becomes a public batch exile with ordinary play rights this turn.
     ReplaceDrawWithTopExilePlay(u16),
+    /// Replace each individual draw by exiling the library top face down, linked to this exact source.
+    ReplaceDrawWithLinkedFaceDownExile,
     LinkedExileFreeCastBySubtypeUnion(&'static [&'static str]),
     LinkedExileCreatureCounterCasting(u16),
     /// This permanent has the activated and triggered abilities of its chosen linked card.

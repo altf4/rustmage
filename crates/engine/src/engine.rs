@@ -958,6 +958,7 @@ define_actions! {
     ChooseDrawReplacement { source: ObjectRef },
     ChooseDrawExileReplacement { source: ObjectRef },
     ChoosePersistentDrawExile { source: ObjectRef, amount: u16 },
+    ChooseFaceDownDrawExile { source: ObjectRef },
     ChooseSkipEmptyDrawReplacement { source: ObjectRef },
     ChooseSelfCounterReplacement { effect: u16 },
     ChooseDamagePrevention { source: ObjectRef, prevention: DamagePreventionKind },
@@ -4641,6 +4642,14 @@ pub struct ExileLink {
     pub return_zone: Zone,
 }
 
+/// Public pile identity for a face-down card exiled by a linked replacement.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct FaceDownExileLinkView {
+    pub marker: u64,
+    pub source: ObjectRef,
+    pub owner: Player,
+}
+
 /// Public counters on a face-down card without disclosure of its physical identity.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct FaceDownExileCountersView {
@@ -4872,6 +4881,8 @@ pub struct Observation {
     /// Public counter markers on face-down exiled cards, without their card identities.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub face_down_exile_counters: Vec<FaceDownExileCountersView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub face_down_exile_links: Vec<FaceDownExileLinkView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub chosen_creature_links: Vec<ChosenCreatureLinkView>,
     pub dream_exiles: Vec<DreamExileView>,
@@ -7332,6 +7343,11 @@ impl Game {
                             return true;
                         }
                     }
+                    for source in order.face_down_exile_sources {
+                        if emit(Action::ChooseFaceDownDrawExile { source }) {
+                            return true;
+                        }
+                    }
                     for source in order.skip_empty_sources {
                         if emit(Action::ChooseSkipEmptyDrawReplacement { source }) {
                             return true;
@@ -9251,6 +9267,9 @@ impl Game {
                     source,
                     amount,
                 });
+            }
+            Action::ChooseFaceDownDrawExile { source } => {
+                self.choose_draw_exile_replacement(miracle::DrawExileOffer::LinkedFaceDown(source));
             }
             Action::ChooseSkipEmptyDrawReplacement { .. } => {
                 self.choose_skip_empty_draw_replacement();
@@ -14893,6 +14912,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |s| s.free_cast_approvals.clone()),
             face_down_exile_counters: self.face_down_exile_counters(viewer),
+            face_down_exile_links: self.face_down_exile_links(),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()

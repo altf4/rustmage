@@ -3833,6 +3833,8 @@ pub enum Instruction {
     RememberOwnSacrifice,
     RecoverAnotherPermanent,
     ReturnLinkedExileToHand,
+    /// Return the linked cards and record actual hand arrivals for the following instruction.
+    ReturnLinkedExileToHandRememberCount,
     /// Return every exact still-exiled permanent card under its owner's control.
     /// Return the exact other cards exiled as this activation's cost, tapped to their owners.
     ReturnPaidExiledPermanentsTapped,
@@ -5564,6 +5566,11 @@ pub enum Instruction {
         maximum: AmountValue,
     },
     DestroyNonlandsAtMostManaValue(AmountValue),
+    /// Exile the exact battlefield source and all matching permanents and graveyard cards in one event.
+    ExileSourceAndMatchingBattlefieldAndGraveyards {
+        kinds: u16,
+        maximum: AmountValue,
+    },
     /// Simultaneously destroy permanents of these kinds at exactly this mana value.
     DestroyManaValueExactly {
         kinds: u16,

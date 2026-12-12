@@ -6028,7 +6028,12 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::ReturnLinkedExileToHand => self.return_linked_exile(&item, Zone::Hand),
+                Instruction::ReturnLinkedExileToHand
+                | Instruction::ReturnLinkedExileToHandRememberCount => self.return_linked_exile(
+                    &item,
+                    Zone::Hand,
+                    instruction == Instruction::ReturnLinkedExileToHandRememberCount,
+                ),
                 Instruction::ReturnPaidExiledPermanentsTapped => {
                     self.return_paid_exiled_permanents(&item)
                 }
@@ -6036,7 +6041,7 @@ impl Game {
                     self.delay_entrants_leaving(&item, ability)
                 }
                 Instruction::ReturnLinkedExileToBattlefield => {
-                    self.return_linked_exile(&item, Zone::Battlefield);
+                    self.return_linked_exile(&item, Zone::Battlefield, false);
                 }
                 Instruction::IfLinkedExileSharesCardType { skip } => {
                     if !self.linked_exiles_share_card_type(&item) {
@@ -8347,7 +8352,7 @@ impl Game {
                 }
                 Instruction::BottomDepartedSourceAndReturnLinkedExile => {
                     if self.put_departed_source_on_library_bottom(&item) {
-                        self.return_linked_exile(&item, Zone::Hand);
+                        self.return_linked_exile(&item, Zone::Hand, false);
                     }
                 }
                 Instruction::ReturnEventCardToBattlefieldTapped
@@ -15310,6 +15315,27 @@ impl Game {
                 }
                 Instruction::ExileBattlefieldUntilSourceLeaves { filters } => {
                     self.exile_battlefield_until_source_leaves(&item, filters)
+                }
+                Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards { kinds, maximum } => {
+                    let maximum = self.item_amount(maximum, &item);
+                    let source = item.source.map(|source| source.object);
+                    let moves = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(index, object)| {
+                            let id = index as CardId;
+                            let eligible = self.on_battlefield(id)
+                                || object.zone == Zone::Graveyard && object.is_card();
+                            (eligible
+                                && (self.on_battlefield(id) && Some(self.object_ref(id)) == source
+                                    || self.current_kinds(id) & kinds != 0
+                                        && u128::from(self.object_mana_value(id)) <= maximum))
+                                .then(|| self.entry_move(id, Zone::Exile, false))
+                        })
+                        .collect();
+                    self.stage_entries(moves, None);
                 }
                 Instruction::LinkedExileToGraveyardTokens { token } => {
                     self.linked_exile_to_graveyard_tokens(&item, token)
