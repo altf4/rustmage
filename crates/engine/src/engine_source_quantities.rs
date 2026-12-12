@@ -89,6 +89,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             }
             Instruction::DestroyOthersIfSourcePowerTwenty => result.power = true,
             Instruction::GainControlTargetsWhileSourceControlled
+            | Instruction::GrantKeywordsWhileSourceControlled(_)
             | Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled => {
                 result.source_control = true;
             }

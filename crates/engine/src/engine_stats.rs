@@ -716,6 +716,7 @@ impl Game {
             || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group|
                 group.fragments.iter().any(|fragment| matches!(fragment,
                     crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender
+                    | crate::cards::StaticAbilityFragment::ControlledModifiedAttackWithoutDefender
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageAsUnblocked { .. }
                     | crate::cards::StaticAbilityFragment::ControlledStationWithGreaterToughness

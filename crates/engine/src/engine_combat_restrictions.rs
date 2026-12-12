@@ -318,13 +318,13 @@ impl Game {
             && (!keywords.contains(Keywords::DEFENDER)
                 || self.state.combat_rules.as_ref().is_some_and(|rules| rules.attack_without_defender.contains(&self.object_ref(id)))
                 || self.state.static_sources.iter().copied().any(|source| {
-                    self.on_battlefield(source)
-                        && self.state.objects[source as usize].controller == actor
-                        && self.state.objects[source as usize].card.static_ability_groups().iter()
-                            .any(|group| group.fragments.iter().any(|fragment| matches!(fragment,
-                                crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender)))
-                        && self.continuous_fragment_available(source, |fragment| matches!(fragment,
-                            crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender))
+                    self.state.objects[source as usize].controller == actor
+                        && self.active_rule_fragment(source,|fragment| match fragment {
+                            crate::cards::StaticAbilityFragment::ControlledAttackWithoutDefender => true,
+                            crate::cards::StaticAbilityFragment::ControlledModifiedAttackWithoutDefender =>
+                                ability_world::CharacteristicWorld::has_modification(self,id),
+                            _=>false,
+                        })
                 })
                 || self.source_ignores_defender(actor, id))
             && !self.combat_restricted(id, true)

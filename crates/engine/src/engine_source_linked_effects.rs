@@ -21,6 +21,7 @@ pub enum SourceLinkedEffectKind {
     /// Lose all land subtypes and abilities, then gain a colorless mana ability.
     BlankLandWhileBlighted,
     GrantHexproof,
+    GrantKeywordsWhileSourceControlled(Keywords),
     /// Independent land grant, ending when the captured exile incarnation is cast.
     GrantTwoColorlessUntilSourceCast,
     /// Independent choice of one mana, ending on the same exact exile cast.
@@ -102,6 +103,7 @@ impl SourceLinkedEffectKind {
         matches!(
             self,
             Self::PreventUntap
+                | Self::GrantKeywordsWhileSourceControlled(_)
                 | Self::PreventPhaseIn
                 | Self::ControlWhileSourceControlled
                 | Self::ControlAndCombatLockWhileControlled

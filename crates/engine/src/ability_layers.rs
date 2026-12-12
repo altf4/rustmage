@@ -262,6 +262,7 @@ pub enum StaticAbilityFragment {
     AttackWithoutDefenderWhen(StepGuard),
     /// Controlled creatures may attack despite defender.
     ControlledAttackWithoutDefender,
+    ControlledModifiedAttackWithoutDefender,
     /// This source cannot be attacked while attached to a creature.
     AttachedCreaturePreventsSourceAttack,
     /// Creatures attack the attached creature’s controller each combat if able.

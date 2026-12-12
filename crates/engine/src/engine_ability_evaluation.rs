@@ -960,7 +960,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             })
                         })
             }) || r.source_linked_effects.iter().any(|row| {
-                row.kind == SourceLinkedEffectKind::GrantHexproof && source_linked_effects::active(world, row)
+                matches!(row.kind, SourceLinkedEffectKind::GrantHexproof | SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(_)) && source_linked_effects::active(world, row)
             }) || r.keyword_effects.iter().any(|row| {
                 (matches!(
                     world.object(row.recipient.card).zone,
@@ -1434,6 +1434,12 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             origin: Some(ManaGrantOrigin::Resolved(row.timestamp)),
                         }],
                     }])
+                }
+                SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(keywords) => {
+                    LayerSixAction::Grant {
+                        keywords,
+                        abilities: Vec::new(),
+                    }
                 }
                 SourceLinkedEffectKind::GrantHexproof => LayerSixAction::Grant {
                     keywords: Keywords::HEXPROOF,

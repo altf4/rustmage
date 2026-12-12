@@ -16495,6 +16495,26 @@ impl Game {
                         SourceLinkedEffectKind::BlockLockUntilCleanup,
                     );
                 }
+                Instruction::OwnersGainControlOfOwnedPermanents => {
+                    let recipients: Vec<_> = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(i, object)| {
+                            let id = i as CardId;
+                            self.on_battlefield(id)
+                                .then(|| (self.object_ref(id), object.owner))
+                        })
+                        .collect();
+                    self.record_fixed_control_batch(recipients);
+                }
+                Instruction::GrantKeywordsWhileSourceControlled(keywords) => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(keywords),
+                    );
+                }
                 Instruction::GainControlTargetsWhileSourceControlled => {
                     self.resolve_source_linked_effect(
                         &item,

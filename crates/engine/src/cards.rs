@@ -6958,6 +6958,9 @@ pub enum Instruction {
     GainControlTargetsUntilSourceLeaves,
     /// The resolving controller gains control until they cease to control the source.
     GainControlTargetsWhileSourceControlled,
+    /// All owners gain control simultaneously, including of permanents they already control.
+    OwnersGainControlOfOwnedPermanents,
+    GrantKeywordsWhileSourceControlled(Keywords),
     /// Take the untargeted event permanent while the exact event Aura remains attached.
     GainControlWhileEventAuraAttached,
     /// Linked control plus combat prohibition, ending irreversibly when source control is lost.
