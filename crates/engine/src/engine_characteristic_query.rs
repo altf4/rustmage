@@ -391,11 +391,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
             for group in object.card.static_ability_groups() {
                 for fragment in group.fragments {
-                    if let StaticAbilityFragment::ControlledCreatureScaling {
-                        subtype,
-                        value,
-                        stats: scale,
-                    } = *fragment
+                    let scaling = match *fragment {
+                        StaticAbilityFragment::ControlledCreatureScaling {
+                            subtype,
+                            value,
+                            stats,
+                        } => Some((source, subtype, value, stats)),
+                        StaticAbilityFragment::ControlledCreatureRecipientScaling {
+                            value,
+                            stats,
+                        } => Some((id, None, value, stats)),
+                        _ => None,
+                    };
+                    if let Some((subject, subtype, value, scale)) = scaling
                         && object.controller == self.object(id).controller
                         && subtype.is_none_or(|typ| self.subtypes(id).has(self.definition(id), typ))
                         && self.continuous_fragment_available(source, |candidate| {
@@ -403,7 +411,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         })
                     {
                         let value =
-                            self.stat_value(value, self.object_ref(source), object.controller);
+                            self.stat_value(value, self.object_ref(subject), object.controller);
                         stats += Stats {
                             power: scale
                                 .power

@@ -1658,6 +1658,17 @@ impl FundingState<'_> {
                 }
                 for group in provider.card.static_ability_groups() {
                     for fragment in group.fragments {
+                        if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
+                            *fragment
+                            && self.fragment_available(id, |f| std::ptr::eq(f, fragment))
+                        {
+                            entries::add_legendary_creature_entry_counter(
+                                &mut moves,
+                                provider.controller,
+                                kind,
+                                |m| self.preview_entry_view(m),
+                            );
+                        }
                         if let crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue {
                             filter, kind, maximum, at_most, above,
                         } = *fragment

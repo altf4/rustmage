@@ -574,6 +574,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                             | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                            | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
                             | crate::cards::StaticAbilityFragment::BlocksEachCombat
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
@@ -656,6 +657,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentBonus(_)
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
                             | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
                             | crate::cards::StaticAbilityFragment::CreatureCounterScaling { .. }

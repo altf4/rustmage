@@ -519,6 +519,8 @@ pub enum StaticAbilityFragment {
     ControlledCreatureEntryCountersForLandsEntered,
     /// Each other controlled creature enters with a +1/+1 counter for each Treasure mana spent to cast it.
     OtherControlledCreatureEntryCountersForTreasureMana,
+    /// One additional counter on each controlled creature entering as legendary.
+    ControlledLegendaryCreatureEntryCounter(CounterKind),
     /// Add a live quantity of counters to other controlled creatures as they enter.
     OtherControlledCreatureEntryCountersByStat {
         kind: CounterKind,
@@ -542,6 +544,11 @@ pub enum StaticAbilityFragment {
     /// Sample an earlier-layer quantity for each controlled creature's modifier.
     ControlledCreatureScaling {
         subtype: Option<&'static str>,
+        value: StatValue,
+        stats: Stats,
+    },
+    /// Evaluate the scaling quantity on each controlled creature receiving the bonus.
+    ControlledCreatureRecipientScaling {
         value: StatValue,
         stats: Stats,
     },

@@ -202,6 +202,25 @@ pub(super) fn add_treasure_mana_entry_counters(
     }
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn add_legendary_creature_entry_counter(
+    moves: &mut [EntryMove],
+    controller: Player,
+    kind: CounterKind,
+    preview: impl Fn(&EntryMove) -> Option<ObjectView>,
+) {
+    for movement in moves {
+        if !movement.skipped
+            && movement.destination == Zone::Battlefield
+            && preview(&movement.replacement_preview()).is_some_and(|view| {
+                view.controller == controller && view.is_creature() && view.is_legendary()
+            })
+        {
+            movement.counters.add(kind, 1);
+        }
+    }
+}
+
 /// Test the full library for eligibility, then skip cards already entering
 /// from it while collecting as much of the replaced payment as possible.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2964,6 +2983,7 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                                    | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             )
                         })
                     })
@@ -2994,6 +3014,14 @@ impl Game {
             }
             for group in source.card.static_ability_groups() {
                 for fragment in group.fragments {
+                    if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
+                        *fragment
+                        && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                    {
+                        add_legendary_creature_entry_counter(moves, source.controller, kind, |m| {
+                            self.ghost_entry_preview(m)
+                        });
+                    }
                     if let crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue {
                         filter, kind, maximum, at_most, above,
                     } = *fragment

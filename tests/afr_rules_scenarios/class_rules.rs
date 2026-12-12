@@ -194,3 +194,105 @@ fn active_player_tax_affects_opposing_creatures_as_well_as_other_spells() {
         }
     }
 }
+
+const BARDS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(CounterKind::PlusOne),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const SMITH: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::ControlledCreatureRecipientScaling {
+            value: StatValue::SourceEquipmentCount,
+            stats: Stats {
+                power: 2,
+                toughness: 0,
+            },
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn prospective_legendary_status_controls_entry_counters_on_token_copies() {
+    let class = Card::from_name("Blacksmith's Talent").unwrap();
+    let _fixture = fixture_rules::activate(&[(class, &BARDS)]);
+    let owner = Player::P1;
+    let mut game = scenario(owner);
+    spawn(&mut game, owner, class, Zone::Battlefield);
+    spawn(&mut game, owner, class, Zone::Battlefield);
+    spawn(&mut game, owner.other(), class, Zone::Battlefield);
+    for (controller, legendary, expected) in [
+        (owner, true, 2),
+        (owner, false, 0),
+        (owner.other(), true, 1),
+    ] {
+        let token = game.state.objects.len() as CardId;
+        game.stage_copy_creation(
+            controller,
+            CopyRecipe {
+                overrides: Some(CopyOverrides {
+                    legendary: Some(legendary),
+                    ..CopyOverrides::NONE
+                }),
+                ..CopyRecipe::new(Card::GrizzlyBears)
+            },
+            1,
+        );
+        assert!(!game.advance_entries());
+        let view = game.object_view(token);
+        assert_eq!(view.is_legendary(), legendary);
+        assert_eq!(view.counters.get(CounterKind::PlusOne), expected);
+        assert_eq!(
+            stats(&game, token),
+            (2 + i128::from(expected), 2 + i128::from(expected))
+        );
+    }
+}
+
+#[test]
+fn each_recipient_counts_its_own_equipment_regardless_of_who_owns_it() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &SMITH)]);
+    let owner = Player::P0;
+    let mut game = scenario(owner);
+    let smith = put(&mut game, owner, "Grizzly Bears", Zone::Battlefield);
+    let recipient = put(&mut game, owner, "Bear Cub", Zone::Battlefield);
+    let opponent = put(&mut game, owner.other(), "Bear Cub", Zone::Battlefield);
+    let boots = put(&mut game, owner, "Swiftfoot Boots", Zone::Battlefield);
+    let foreign_boots = put(
+        &mut game,
+        owner.other(),
+        "Swiftfoot Boots",
+        Zone::Battlefield,
+    );
+    for equipment in [boots, foreign_boots] {
+        game.state.objects[equipment as usize].attached_to = Some(game.object_ref(recipient));
+    }
+    assert_eq!(stats(&game, recipient), (6, 2));
+    assert_eq!(stats(&game, smith), (2, 2));
+    game.state.objects[foreign_boots as usize].attached_to = Some(game.object_ref(opponent));
+    assert_eq!(stats(&game, opponent), (2, 2));
+    assert_eq!(stats(&game, recipient), (4, 2));
+    act(&mut game, activate(boots, 0));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(smith),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, recipient), (2, 2));
+    assert_eq!(stats(&game, smith), (4, 2));
+    game.move_object(boots, Zone::Exile);
+    assert_eq!(stats(&game, smith), (2, 2));
+}
