@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "e5730ac981acd1c61423ec5a876f0fcc4f41dfb68dc96a66fef14333e4dcd559",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MalevolentHermit.java",
   "java_sha256": "31104aacd77fa2feca36fb86b1f2b1b78f051a7185bf89becaaea918889b5c99",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::hermit_counters_noncreatures_and_its_reverse_face_protects_them",
   "scryfall_reference": {
     "scryfall_id": "e79269af-63eb-43d2-afee-c38fa14a0c5b",
     "set": "mid",

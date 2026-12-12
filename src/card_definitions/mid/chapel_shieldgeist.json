@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "e21bd29582ba8592af4695b025f5670555b61cc953a81dd420f6c76d467d645c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChaplainOfAlms.java",
   "java_sha256": "e0283d7516396bf70dacda17cb378a6f95c20b0b20458ac1933b4a61899d44cd",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::chaplain_wards_itself_and_the_shieldgeist_wards_each_creature",
   "scryfall_reference": {
     "scryfall_id": "20e94e17-2e4c-41cd-8cc5-39ab41037287",
     "set": "mid",

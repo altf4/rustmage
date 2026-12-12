@@ -4,7 +4,7 @@
   "oracle_id": "600db821-4210-4996-a3f7-e05a143e50c2",
   "facts_sha256": "249148e3fa4077ee9b35ad73ef785b5b7628060d82684936dc3a007db2fd7fba",
   "physical_metadata_sha256": "fc1d059870b6537c966d4ef8a5897cc959136d3d0725033402536e7eb145448a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MourningPatrol.java",
   "java_sha256": "67f8d7bf6fed18bf90311cc86415b73afe08e0a302bbb3bc7c8f7aadc4e99d85",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::disturbed_creatures_use_their_printed_cost_face_and_exile_replacement",
   "scryfall_reference": {
     "scryfall_id": "2d3687e2-09e0-4753-aa02-88a19bde3330",
     "set": "mid",

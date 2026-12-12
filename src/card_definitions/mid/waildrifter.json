@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "0d027ca077920488a260744ae09dcb1bda3f329d591293f70f87ff032e772327",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Galedrifter.java",
   "java_sha256": "d9cfc00204522733fbba362d329161ab630777ce8138c5e84646b9a02463f249",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::disturbed_creatures_use_their_printed_cost_face_and_exile_replacement",
   "scryfall_reference": {
     "scryfall_id": "eb34c472-c6ff-4d83-ac8b-a8f279593f98",
     "set": "mid",

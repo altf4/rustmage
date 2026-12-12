@@ -4,7 +4,7 @@
   "oracle_id": "13c90d78-cfb1-4d40-a35e-1fd170450b45",
   "facts_sha256": "ce489d1f3e7c250f30fb793c6cb844d12efed4759d67f3cc56b343836c368635",
   "physical_metadata_sha256": "38137b07079e286380edb635954e762b222a940ee61acb68c6d46dc3ae73a084",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OverwhelmedArchivist.java",
   "java_sha256": "97cda72d747b960c946a007c402dbcf38eef36f205d5cf4963cb829cb4e5219b",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::archivist_loots_on_entry_and_its_haunt_loots_on_attack",
   "scryfall_reference": {
     "scryfall_id": "832288fd-8031-4c2b-ad3e-b1ec9f94d379",
     "set": "mid",

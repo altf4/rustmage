@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2347bb66dab6c5fbfaa7728430168e3ec20d3fff4fa47e18a1e5a1739202b262",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BaithookAngler.java",
   "java_sha256": "a0ad27ca5649af04fb0482bfd51a873179a2b250d75b1739201f454aec3d5083",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::disturbed_creatures_use_their_printed_cost_face_and_exile_replacement",
   "scryfall_reference": {
     "scryfall_id": "36e71d16-0964-489d-bea2-9cec7991fc99",
     "set": "mid",

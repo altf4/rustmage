@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "9d80297c58d107052769afb2cb4cc89e7fb7d2a70e4bc45d92991c4bf2dddd6d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LunarchVeteran.java",
   "java_sha256": "b332e53216603e01ab13b20a854d917a54d159dcf2f7f5c798a35893cf8bbc16",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::veteran_and_phantom_observe_opposite_zone_changes",
   "scryfall_reference": {
     "scryfall_id": "d2704743-2e23-40b9-a367-c73d2db45afc",
     "set": "mid",

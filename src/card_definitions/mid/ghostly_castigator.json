@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "0bde112a264c46c566e572900ed8a372a5cc9110dfac31c37ecc2e7317ed9b0b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CovetousCastaway.java",
   "java_sha256": "42b79c07920174b388863ec0ae2f52a3daef5aca0b2d3a5472c8918d8efcddec",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::castaway_mills_then_castigator_shuffles_its_chosen_cards",
   "scryfall_reference": {
     "scryfall_id": "03a3ea4b-d292-4602-985f-7a7971ca73ec",
     "set": "mid",

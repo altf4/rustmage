@@ -4,7 +4,7 @@
   "oracle_id": "74c9cc13-c03f-4322-82af-b7bce1f2a0d8",
   "facts_sha256": "6a327c57d0b50093f9e4ed33e897cabd2d3b5bf6f9a5590dfdbdf2d963444ab2",
   "physical_metadata_sha256": "8de17388012900463f4af3c4bccd6307118ef9938516f66c27e8e9c5e074455d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BelovedBeggar.java",
   "java_sha256": "e1214e607705dd156cb3ddc72831a7cfdd524e60a1190e5a07d1abaed4f5bc4d",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::disturb::disturbed_creatures_use_their_printed_cost_face_and_exile_replacement",
   "scryfall_reference": {
     "scryfall_id": "6109b54e-56c5-4014-9f6d-d5f7a0fd725d",
     "set": "mid",
