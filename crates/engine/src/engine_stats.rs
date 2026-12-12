@@ -347,6 +347,7 @@ impl Game {
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                     | TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
+                    | TriggerCondition::NoncreaturePermanentsReturnedToHand
                     | TriggerCondition::DamagedCreatureDies
                     | TriggerCondition::SelfDies
                     | TriggerCondition::SelfNontokenDies

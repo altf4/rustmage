@@ -186,7 +186,8 @@ fn only_an_eligible_instant_face_is_offered_and_an_uncast_card_stays_private_in_
         );
         assert_eq!(
             game.legal_actions().contains(&child(&game, card, face)),
-            eligible
+            eligible,
+            "{name} on {face:?}"
         );
         act(&mut game, Action::FinishResolutionCasts);
         settle(&mut game);

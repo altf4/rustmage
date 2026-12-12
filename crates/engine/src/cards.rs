@@ -9843,6 +9843,8 @@ pub enum TriggerCondition {
     PlayerAttacksWithAtLeast(u16),
     /// Pre-event observer and other permanent, with an actual owner-hand result.
     OtherControlledNonlandReturnedToOwnersHand,
+    /// One event per simultaneous batch, using types immediately before departure.
+    NoncreaturePermanentsReturnedToHand,
     /// Global target acquisition, not a cast-completion or self-target event.
     ControlledAbilityTargetsPlayerOrPermanent,
     ControlledCreatureTargetedByBackup,

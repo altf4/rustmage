@@ -1436,7 +1436,8 @@ impl Game {
         self.offer_exact_free_casts(player, objects, Zone::Exile, None, true);
         let offer = self.state.resolution_free_casts.as_mut().unwrap();
         offer.spell_kinds = spell_kinds;
-        offer.maximum_mana_value = Some(maximum);
+        // This instruction has an inclusive ceiling. The shared cast offer uses an exclusive bound.
+        offer.maximum_mana_value = maximum.checked_add(1);
     }
 
     pub(super) fn offer_repeated_exact_free_casts(

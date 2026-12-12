@@ -1317,6 +1317,7 @@ impl Game {
                     | TriggerCondition::SelfTransforms
                     | TriggerCondition::ControlledPermanentTransforms { .. }
                     | TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
+                    | TriggerCondition::NoncreaturePermanentsReturnedToHand
                     | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                     | TriggerCondition::OpponentTargetsControlledCreature
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
