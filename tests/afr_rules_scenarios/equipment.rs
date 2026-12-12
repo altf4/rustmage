@@ -65,6 +65,93 @@ const FREE: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+
+const ATTACK_GRANT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
+    }],
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::MaySacrificeAttachmentGrantor { skip_if_unpaid: 1 },
+                Instruction::Reflexive { ability: 1 },
+            ],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            program: &[Instruction::Damage(1)],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn offering_equipment_on_attack_creates_a_targeted_ability_from_the_attacker() {
+    let gear = Card::from_name("Short Bow").unwrap();
+    let _fixture = fixture_rules::activate(&[(gear, &ATTACK_GRANT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut g = scenario(player);
+        let attacker = put(&mut g, player, "Healer's Hawk", Zone::Battlefield);
+        let original = g.object_ref(attacker);
+        let a = spawn(&mut g, player, gear, Zone::Battlefield);
+        let b = spawn(&mut g, player, gear, Zone::Battlefield);
+        for id in [a, b] {
+            assert!(g.attach_equipment(g.object_ref(id), original));
+        }
+        g.state.step = Step::Attackers;
+        g.state.pending = Pending::Attackers;
+        act(&mut g, Action::Attack { card: attacker });
+        act(&mut g, Action::FinishAttackers);
+        while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut g, |action| matches!(action, Action::PutTrigger { .. }));
+        }
+        assert_eq!(g.state.stack.len(), 2);
+        let offered = g
+            .state
+            .stack
+            .last()
+            .unwrap()
+            .attachment_trigger
+            .as_ref()
+            .unwrap()
+            .grantor;
+        let other = if offered.card == a { b } else { a };
+        g.move_object(attacker, Zone::Graveyard);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        let unoffered = g.object_ref(other);
+        reject(&mut g, Action::Sacrifice { object: unoffered });
+        act(&mut g, Action::Sacrifice { object: offered });
+        assert_eq!(g.state.players[player.other().index()].life, 20);
+        assert_eq!(g.object_view(offered.card).zone, Zone::Graveyard);
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Player(player.other()),
+            },
+        );
+        let reflexive = g.state.stack.last().unwrap();
+        assert_eq!(reflexive.source.unwrap().object, original);
+        assert_eq!(reflexive.targets.len(), 1);
+        for _ in 0..2 {
+            act(&mut g, Action::Pass);
+        }
+        assert_eq!(g.state.players[player.other().index()].life, 19);
+        assert_eq!(g.state.players[player.index()].life, 21);
+        for _ in 0..2 {
+            act(&mut g, Action::Pass);
+        }
+        act(&mut g, Action::DeclineEffectPayment);
+        assert!(g.on_battlefield(other));
+        assert!(g.state.stack.is_empty());
+    }
+}
 fn activate(card: CardId, ability: u16) -> Action {
     Action::AnnounceActivate {
         card,
