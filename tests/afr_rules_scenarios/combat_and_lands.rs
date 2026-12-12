@@ -97,20 +97,21 @@ const MENACE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const STRIP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn intrinsic_block_requirement_respects_evasion_and_ability_loss() {
-    let strip: &'static CardRules = &CardRules {
-        effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
-        ),
-        ..CardRules::EMPTY
-    };
     let bear = Card::from_name("Bear Cub").unwrap();
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &BLOCKER),
         (bear, &MENACE),
-        (Card::Shock, strip),
+        (Card::Shock, &STRIP),
     ]);
     let active = Player::P0;
     let defending = active.other();
