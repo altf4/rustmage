@@ -2466,7 +2466,7 @@ impl FundingState<'_> {
             if m.skipped || m.destination != Zone::Battlefield {
                 continue;
             }
-            let Some(attachment) = m.attach_equipment_to else {
+            let Some(attachment) = m.equipment_attachment() else {
                 continue;
             };
             let recipient = attachment.recipient();

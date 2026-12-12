@@ -2929,10 +2929,9 @@ impl Game {
             entry.controller = player;
             if let EffectChoiceKind::DeployFromHandOrGraveyard { counter, .. } = kind {
                 entry.effect_counter = Some((counter, 1));
-            } else if self.has_subtype(object.card, "Aura") {
-                entry.specified_aura_attachment = Some(source);
             } else {
-                entry.attach_equipment_to = Some(entries::EquipmentAttachment::AsEnters(source));
+                entry.specified_attachment =
+                    Some(entries::EntryAttachmentTarget::Permanent(source));
             }
             self.stage_entries(vec![entry], None);
             return false;

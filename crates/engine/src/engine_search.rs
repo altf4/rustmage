@@ -621,16 +621,17 @@ impl Game {
                     destination == Zone::Battlefield && choice.spec.tapped,
                 );
                 if choice.spec.destination == SearchDestination::BattlefieldAttachedToSource {
-                    movement.specified_aura_attachment = Some(
-                        self.state
-                            .resolving
-                            .as_ref()
-                            .unwrap()
-                            .item
-                            .source
-                            .expect("Aura search requires source")
-                            .object,
-                    );
+                    movement.specified_attachment =
+                        Some(entries::EntryAttachmentTarget::Permanent(
+                            self.state
+                                .resolving
+                                .as_ref()
+                                .unwrap()
+                                .item
+                                .source
+                                .expect("attachment search requires a source")
+                                .object,
+                        ));
                 }
                 movement.effect_counters = choice.entry_counters;
                 movement.reveal_hand = choice.spec.reveal;

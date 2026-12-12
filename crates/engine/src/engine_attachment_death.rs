@@ -79,22 +79,15 @@ impl Game {
                     true,
                     Some(item.controller),
                 )?;
-                match (to_player, target.target) {
-                    (true, Target::Player(player))
-                        if ability_world::player_aura_can_enchant(
-                            self,
-                            entry.before.card,
-                            item.controller,
-                            player,
-                        ) =>
-                    {
-                        entry.player_attachment = Some(player)
+                entry.specified_attachment = Some(match (to_player, target.target) {
+                    (true, Target::Player(player)) => {
+                        entries::EntryAttachmentTarget::Player(player)
                     }
                     (false, Target::Card(_)) if movement.destination == Zone::Graveyard => {
-                        entry.specified_aura_attachment = Some(target.object?);
+                        entries::EntryAttachmentTarget::Permanent(target.object?)
                     }
                     _ => return None,
-                }
+                });
                 Some(entry)
             })
             .collect();

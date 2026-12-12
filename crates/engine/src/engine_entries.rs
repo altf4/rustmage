@@ -5,6 +5,13 @@ use crate::cards::{AnimationSpec, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum EntryAttachmentTarget {
+    Permanent(ObjectRef),
+    Player(Player),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum EquipmentAttachment {
     AsEnters(ObjectRef),
     AfterEntry(ObjectRef),
@@ -57,7 +64,7 @@ pub(super) struct EntryMove {
     pub tapped: bool,
     pub attachment: Option<ObjectRef>,
     /// An effect specified this exact recipient. An Aura may not choose another.
-    pub specified_aura_attachment: Option<ObjectRef>,
+    pub specified_attachment: Option<EntryAttachmentTarget>,
     pub player_attachment: Option<Player>,
     /// Owned completion tied to this move's actual successful public result.
     pub role_after: Option<(Card, Player)>,
@@ -314,9 +321,23 @@ impl EntryMove {
     pub(super) fn needs_aura_attachment(&self) -> bool {
         !self.artifact_return
             && !self.enchantment_return
-            && self.specified_aura_attachment.is_none()
+            && self.specified_attachment.is_none()
             && (self.before.card.aura().is_some() && self.attachment.is_none()
                 || self.before.card.enchants_player() && self.player_attachment.is_none())
+    }
+    pub(super) fn equipment_attachment(&self) -> Option<EquipmentAttachment> {
+        match (
+            self.attach_equipment_to,
+            self.specified_attachment,
+            self.attachment,
+        ) {
+            // The entering face may be Equipment. The shared attachment rules check
+            // its actual characteristics, protection and the bearer before entry triggers.
+            (None, Some(EntryAttachmentTarget::Permanent(target)), None) => {
+                Some(EquipmentAttachment::AsEnters(target))
+            }
+            (equipment, _, _) => equipment,
+        }
     }
     pub(super) fn apply_entry_prohibitions<W: ability_world::CharacteristicWorld + ?Sized>(
         &mut self,
@@ -506,7 +527,7 @@ impl EntryMove {
             destination,
             tapped,
             attachment: None,
-            specified_aura_attachment: None,
+            specified_attachment: None,
             player_attachment: None,
             role_after: None,
             suspect_after: false,
@@ -954,32 +975,49 @@ impl Game {
         }
     }
     fn validate_specified_aura_attachment(&self, movement: &mut EntryMove) {
-        let Some(recipient) = movement.specified_aura_attachment else {
+        let Some(recipient) = movement.specified_attachment else {
             return;
         };
         if movement.destination != Zone::Battlefield || movement.skipped {
             return;
         }
         movement.attachment = None;
+        movement.player_attachment = None;
         let preview = self.ghost_entry_preview(&movement.replacement_preview());
         let entrant = preview.as_ref().unwrap_or(&movement.before);
         if entrant.kinds & 32 == 0 || !entrant.has_subtype("Aura") {
             return;
         }
-        if entrant.kinds & (1 | crate::cards::BATTLE_KIND) == 0
-            && ability_world::aura_can_enchant(
-                self,
-                entrant.card,
-                movement.controller,
-                entrant.colors,
-                || entrant.granted_subtypes,
-                recipient,
-            )
-        {
-            movement.attachment = Some(recipient);
-        } else {
-            movement.reject_aura_entry();
+        if entrant.kinds & (1 | crate::cards::BATTLE_KIND) == 0 {
+            match recipient {
+                EntryAttachmentTarget::Permanent(target)
+                    if ability_world::aura_can_enchant(
+                        self,
+                        entrant.card,
+                        movement.controller,
+                        entrant.colors,
+                        || entrant.granted_subtypes,
+                        target,
+                    ) =>
+                {
+                    movement.attachment = Some(target);
+                    return;
+                }
+                EntryAttachmentTarget::Player(player)
+                    if ability_world::player_aura_can_enchant(
+                        self,
+                        entrant.card,
+                        movement.controller,
+                        player,
+                    ) =>
+                {
+                    movement.player_attachment = Some(player);
+                    return;
+                }
+                _ => {}
+            }
         }
+        movement.reject_aura_entry();
     }
 
     fn initialize_entry_batch(&mut self, mut batch: EntryBatch) {
@@ -1804,7 +1842,7 @@ impl Game {
                     ability_results.push((event.after, source));
                 }
                 if event.destination == Zone::Battlefield
-                    && let Some(attachment) = movement.attach_equipment_to
+                    && let Some(attachment) = movement.equipment_attachment()
                 {
                     match attachment {
                         EquipmentAttachment::AsEnters(recipient) => {
