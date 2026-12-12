@@ -123,6 +123,8 @@ impl Game {
         let Some(links) = self.state.linked_choices.as_ref() else {
             return false;
         };
+        let mut proposal = None;
+        let mut public_play_available = None;
         for link in &links.links {
             let source = link.source;
             let object = link.exiled;
@@ -145,16 +147,45 @@ impl Game {
                 continue;
             }
             if self.can_view_hideaway(player, object) {
-                if self.visit_revealed_linked_play(player, source, object, emit) {
+                let mut visit =
+                    |game: &Game| game.visit_revealed_linked_play(player, source, object, emit);
+                let offered = if self.exiled_face_down(object) {
+                    proposal
+                        .get_or_insert_with(|| self.clone())
+                        .with_exile_face_up(object, visit)
+                } else {
+                    visit(self)
+                };
+                if offered {
                     return true;
                 }
-            } else if let Some(marker) = self.face_down_exile_marker(object)
+            } else if *public_play_available.get_or_insert_with(|| {
+                self.can_play_linked_land_now(player)
+                    || (!self.casting_prohibited_for(player)
+                        && !self.nonhand_cast_prohibited(player))
+            }) && let Some(marker) = self.face_down_exile_marker(object)
                 && emit(Action::AttemptHiddenLinkedPlay { source, marker })
             {
                 return true;
             }
         }
         false
+    }
+
+    fn linked_play_sorcery_timing(&self, player: Player) -> bool {
+        player == self.state.active
+            && matches!(self.state.step, Step::Main1 | Step::Main2)
+            && self.state.stack.is_empty()
+    }
+
+    fn can_play_linked_land_now(&self, player: Player) -> bool {
+        self.linked_play_sorcery_timing(player)
+            && (!self.state.land_played
+                || self
+                    .continuous_land_plays(player)
+                    .checked_add(self.state.players[player.index()].extra_land_plays_granted)
+                    .capacity("land allowance exhausted")
+                    > self.state.continuous_land_plays_used)
     }
 
     pub(super) fn visit_revealed_linked_play(
@@ -164,15 +195,7 @@ impl Game {
         object: ObjectRef,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        if self.exiled_face_down(object) {
-            // CR 406.3a evaluates the proposed spell after turning the card face up.
-            let mut proposal = self.clone();
-            proposal.reveal_hideaway_object(object);
-            return proposal.visit_revealed_linked_play(player, source, object, emit);
-        }
-        let sorcery = player == self.state.active
-            && matches!(self.state.step, Step::Main1 | Step::Main2)
-            && self.state.stack.is_empty();
+        let sorcery = self.linked_play_sorcery_timing(player);
         let card = object.card;
         let physical = self.state.objects[card as usize].card;
         for face in CastFace::choices(physical) {
@@ -180,17 +203,9 @@ impl Game {
                 continue;
             };
             if definition.is_land() {
-                if sorcery
+                if self.can_play_linked_land_now(player)
                     && (face == CastFace::Normal
                         || face == CastFace::Back && !physical.transforming_double_face())
-                    && (!self.state.land_played
-                        || self
-                            .continuous_land_plays(player)
-                            .checked_add(
-                                self.state.players[player.index()].extra_land_plays_granted,
-                            )
-                            .capacity("land allowance exhausted")
-                            > self.state.continuous_land_plays_used)
                     && emit(Action::PlayLinkedFreeLand {
                         object,
                         source,
@@ -244,7 +259,9 @@ impl Game {
             })
             .unwrap()
             .exiled;
-        if self.visit_revealed_linked_play(player, source, object, &mut |_| true) {
+        if self.with_exile_face_up(object, |game| {
+            game.visit_revealed_linked_play(player, source, object, &mut |_| true)
+        }) {
             self.reveal_hideaway_object(object);
             self.state.pending = Pending::RevealedLinkedPlay {
                 player,

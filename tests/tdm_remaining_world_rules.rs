@@ -1869,8 +1869,8 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 #[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
     assert_eq!(std::mem::size_of::<Object>(), 160);
-    // Neon Dynasty adds 48 inline bytes for shared decisions and history.
-    assert_eq!(std::mem::size_of::<State>(), 5968);
+    // Crimson Vow adds 64 inline bytes for shared turn history, day/night and play state.
+    assert_eq!(std::mem::size_of::<State>(), 6032);
     if let Ok(path) = std::env::var("RUSTMAGE_TDM_WORLD_LAYOUT") {
         let layout = serde_json::json!({
             "Object":std::mem::size_of::<Object>(),"ObjectView":std::mem::size_of::<ObjectView>(),

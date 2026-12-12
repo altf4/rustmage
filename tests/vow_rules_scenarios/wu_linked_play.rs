@@ -176,6 +176,33 @@ fn a_new_controller_uses_an_opaque_pile_marker_before_learning_the_kind_of_play(
             .collect();
         assert_eq!(attempts.len(), 1);
         selections.push(attempts[0].clone());
+        // With no possible land or spell play, a face-down card cannot be
+        // revealed merely by attempting its otherwise opaque marker.
+        let mut locked = g.clone();
+        locked
+            .state
+            .roles
+            .get_or_insert_default()
+            .prohibit_opponent_nonhand_casts[p.index()] = true;
+        locked.state.step = Step::Upkeep;
+        let marker = attempts[0].clone();
+        assert!(!locked.legal_actions().contains(&marker));
+        reject(&mut locked, marker.clone());
+        assert!(!locked.can_view_hideaway(p.other(), locked.object_ref(card)));
+        assert!(locked.can_view_hideaway(p, locked.object_ref(card)));
+        locked.state.step = Step::Main1;
+        assert!(locked.legal_actions().contains(&marker));
+        locked.state.land_played = true;
+        assert!(!locked.legal_actions().contains(&marker));
+        reject(&mut locked, marker.clone());
+        let mut limited = g.clone();
+        put(&mut limited, p, "High Noon", Zone::Battlefield);
+        limited.state.step = Step::BeginCombat;
+        assert!(limited.legal_actions().contains(&marker));
+        limited.state.players[p.other().index()].spells_cast_this_turn = 1;
+        assert!(!limited.legal_actions().contains(&marker));
+        reject(&mut limited, marker);
+        assert!(!limited.can_view_hideaway(p.other(), limited.object_ref(card)));
         reject(&mut g, free(card, source));
         act(&mut g, attempts[0].clone());
         reject(&mut g, Action::Pass);

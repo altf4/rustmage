@@ -162,6 +162,9 @@ fn an_explicit_colorless_symbol_still_needs_colorless_mana() {
     reject(&mut g, Action::AnnounceExile { card: spell });
     g.state.players[p.index()].mana = [2, 0, 0, 0, 0, 1];
     act(&mut g, Action::AnnounceExile { card: spell });
+    if matches!(g.state.pending, Pending::SpellCost { .. }) {
+        choose(&mut g, |a| matches!(a, Action::ChooseSpellCost { .. }));
+    }
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.object_view(spell).zone, Zone::Graveyard);

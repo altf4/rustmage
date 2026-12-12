@@ -750,6 +750,29 @@ impl Game {
             self.record_hidden_exile(to, hidden.viewers, hidden.hideaway_source);
         }
     }
+    /// Evaluate a proposed play with only this card turned face up (CR 406.3a).
+    /// Restore its exact pile marker, viewers and link after querying legality.
+    pub(super) fn with_exile_face_up<R>(
+        &mut self,
+        object: ObjectRef,
+        query: impl FnOnce(&Game) -> R,
+    ) -> R {
+        let hidden = self
+            .state
+            .linked_choices
+            .as_mut()
+            .and_then(|choices| choices.hidden.remove(&object));
+        let result = query(self);
+        if let Some(hidden) = hidden {
+            self.state
+                .linked_choices
+                .as_mut()
+                .unwrap()
+                .hidden
+                .insert(object, hidden);
+        }
+        result
+    }
     pub(super) fn reveal_hideaway_object(&mut self, object: ObjectRef) {
         if let Some(data) = self.state.linked_choices.as_mut() {
             data.hidden.remove(&object);
