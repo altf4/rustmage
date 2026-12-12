@@ -72,3 +72,6 @@ fn tokens(g: &Game, player: Player, kind: Card) -> Vec<CardId> {
 
 #[path = "mid_cards_white_blue/commons.rs"]
 mod commons;
+
+#[path = "mid_cards_white_blue/rares.rs"]
+mod rares;

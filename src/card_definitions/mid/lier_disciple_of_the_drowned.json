@@ -4,7 +4,7 @@
   "oracle_id": "f224db3d-cdd2-43f2-b625-4b861efa6449",
   "facts_sha256": "775dade38207103f5dfdcb17e364ead8054f8afaca167d9e4ba1129c8582d592",
   "physical_metadata_sha256": "3a3eaac19a85992abd935ed984834ed495b709cb46fa44c9535ed0b2df86101b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LierDiscipleOfTheDrowned.java",
   "java_sha256": "44fa42d776e968e1d0d6eeb780c423a4c8e3e3090d87d46243b7cc07f763af3e",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::rares::lier_opens_printed_flashback_and_excludes_abilities_from_counter_protection",
   "scryfall_reference": {
     "scryfall_id": "78fb8900-d28d-4e33-96a7-66fcbc117adf",
     "set": "mid",

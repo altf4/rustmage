@@ -4,7 +4,7 @@
   "oracle_id": "b72fde5e-862a-45e8-9880-f2c16975a9ac",
   "facts_sha256": "a34ed9ce1020f5d1e0d913787ed984a6581fa028c4e202909f0ab2b7799d05ee",
   "physical_metadata_sha256": "cc261c4fd62031b463fbbbce90a63da441d5d635e950c844e97bdeb73b93e4a0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntrepidAdversary.java",
   "java_sha256": "cb04844f6235d5c35a3fa2784466a6ba4abb9d8a9dff8743e92621d23df81254",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::rares::intrepid_adversary_uses_paid_valor_counters_as_a_live_team_bonus",
   "scryfall_reference": {
     "scryfall_id": "773199f9-c83b-4a77-8342-9f1552ecf595",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "71a3d0ce-052b-41eb-a70f-0c716149a55f",
   "facts_sha256": "8cf1629fec1ff07a18dde810bc0aa8f20814f264c699248bda17c135eeaa3d0c",
   "physical_metadata_sha256": "127974962c0040c118d7aaf58ad12e27fe1bbb2fd9d233b122faf70165d1beeb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigardasSplendor.java",
   "java_sha256": "10696968783e468a1e4c5d2bbd6d7a111d938a2ba65da59b00ec2427deb3fe2e",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::rares::sigardas_splendor_compares_then_replaces_its_life_note",
   "scryfall_reference": {
     "scryfall_id": "bb22626d-84ef-40d1-a4f2-771b45198eaa",
     "set": "mid",

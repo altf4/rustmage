@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "a4381bcc804f4e3d93f4101c64f6d9dbdedc82463c2adc20506eefe460dc6629",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnduringAngel.java",
   "java_sha256": "bc83c3fc39830d2ddff39ba4920a1e03d9281ee989727fd1cdf69d00515e4ee7",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::rares::enduring_angel_replaces_lethal_life_loss_and_enforcer_doubles_life",
   "scryfall_reference": {
     "scryfall_id": "a204c2a3-a899-4b70-8825-7e085b655ed0",
     "set": "mid",

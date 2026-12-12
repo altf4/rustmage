@@ -4,7 +4,7 @@
   "oracle_id": "38515f89-348b-4cf3-b7bd-1f6fe4ce2fba",
   "facts_sha256": "2ba86899e32fe09a421d4c3497c516a4b2796665e5a8723e0d1b7c9e7e614389",
   "physical_metadata_sha256": "3cc218799553d345303278cffde9d889ced0c9e440607db282544b414f1902a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AdelineResplendentCathar.java",
   "java_sha256": "3dbd2500eb13655b451ad52ce8f27078fd07b8ad3e2b192de1042063f10b4fe6",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::rares::adeline_counts_its_army_and_creates_one_attacking_human",
   "scryfall_reference": {
     "scryfall_id": "18092f68-b96e-4084-9eba-b240d2195d81",
     "set": "mid",

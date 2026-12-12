@@ -4,7 +4,7 @@
   "oracle_id": "4fd061f2-7269-4eea-bc7c-95a123893efa",
   "facts_sha256": "94716669e68bbb396e7da7ff8b49b762f1ecfbb42a49e10b779ffe2bac39e58d",
   "physical_metadata_sha256": "04aaebd68f7a8cdcd90117f70b1cfaec167915d77d012defea9af908336e9ccf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CurseOfSurveillance.java",
   "java_sha256": "e5a09af3ceab63427e7ff078c2af9ca1ab90709d45ff75f84154d4471cc805d4",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::rares::surveillance_excludes_the_enchanted_player_and_counts_curses_on_resolution",
   "scryfall_reference": {
     "scryfall_id": "d6a5b3b2-4f27-4c97-9d87-d7bdcc06d36a",
     "set": "mid",

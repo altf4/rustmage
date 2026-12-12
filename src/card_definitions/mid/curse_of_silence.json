@@ -4,7 +4,7 @@
   "oracle_id": "36e267c5-ea98-4e26-b2b4-3faa05493eb4",
   "facts_sha256": "771d76b16e0c0f13257580a2f47b15bd4599755f5d9f16e3f7b4b9538daa7b09",
   "physical_metadata_sha256": "ce14dc59bbe5e793a9ae0b69c15e2c345187fde775714f3bffedf38138e7d8bd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CurseOfSilence.java",
   "java_sha256": "2505c85a28a39db85780f763436866ac3f310c046d98eafa94df6de99bcec7e4",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::rares::silence_names_taxes_and_may_sacrifice_for_a_draw",
   "scryfall_reference": {
     "scryfall_id": "9e7819d5-12a9-4719-91b2-8dd1ba6f3800",
     "set": "mid",

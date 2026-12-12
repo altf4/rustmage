@@ -4,7 +4,7 @@
   "oracle_id": "0de4171e-5908-408e-9852-25f148d0fb47",
   "facts_sha256": "92f3f2dcaeea89837e396e36c20dac9e7b1d68779eea4ee7c534b2bb897ea530",
   "physical_metadata_sha256": "d07578a065fcbb57f93ab92cc47931c2aa48bf290caa0f3ef01654538fada290",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpectralAdversary.java",
   "java_sha256": "43b42213578c91dafa08f835d2e24e309ae22a762a9ee39a905066fca7d04245",
@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::rares::spectral_adversary_can_phase_out_fewer_than_its_paid_count",
   "scryfall_reference": {
     "scryfall_id": "7c67fe04-814f-4051-bd13-7c8ee40a6c08",
     "set": "mid",
