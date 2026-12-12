@@ -6840,12 +6840,13 @@ impl Game {
             return false;
         }
         if a.item.kind == StackKind::Spell
-            && a.item
-                .source
-                .expect("cost announcement has object source")
-                .card
-                .x_symbols()
-                > 0
+            && (a.payment_x_symbols() > 0
+                || a.item
+                    .source
+                    .expect("spell cost has a source")
+                    .card
+                    .x_symbols()
+                    > 0)
         {
             return a.item.x.is_some_and(|x| {
                 let mut proposal = a.clone();

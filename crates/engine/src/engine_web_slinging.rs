@@ -486,7 +486,9 @@ impl Game {
         let cleave = definition.cleave().filter(|_| {
             !matches!(
                 origin,
-                PaidCastOrigin::BeamMeUp | PaidCastOrigin::BeamMeUpGranted(_)
+                PaidCastOrigin::BeamMeUp
+                    | PaidCastOrigin::BeamMeUpGranted(_)
+                    | PaidCastOrigin::LibraryTop { .. }
             ) && (origin != PaidCastOrigin::GraveyardAdditional
                 || physical.self_graveyard_alternative_mana().is_none())
                 && (origin != PaidCastOrigin::PaidResolution

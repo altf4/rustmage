@@ -9710,6 +9710,9 @@ impl Game {
                 cast.method = method;
                 cast.flash_surcharge = flash_surcharge;
                 let definition = item.source.unwrap().card;
+                if method == CastMethod::Cleave {
+                    Self::set_fixed_alternative_x(&mut item);
+                }
                 if matches!(method, CastMethod::Free | CastMethod::Blitz)
                     && definition.x_symbols() > 0
                 {

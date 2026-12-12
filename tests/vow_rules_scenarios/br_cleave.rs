@@ -113,7 +113,7 @@ fn free_resolution_offer_uses_the_printed_program_and_excludes_cleave() {
     assert_eq!(game.state.pending, Pending::ResolutionCasts { player: p });
     reject(&mut game, cleave(spell, PaidCastOrigin::PaidResolution));
     choose(&mut game, |action| {
-        matches!(action, Action::CastFreeDuringResolution { .. })
+        matches!(action, Action::CastExiledDuringResolution { .. })
     });
     reject(
         &mut game,
@@ -136,4 +136,61 @@ fn free_resolution_offer_uses_the_printed_program_and_excludes_cleave() {
     }
     settle(&mut game);
     assert_eq!(game.object_view(creature).damage, 1);
+}
+
+#[test]
+fn cleave_spends_a_specific_once_per_turn_library_top_permission_on_commit() {
+    const TOP: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::LookAtLibraryTop,
+                StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn,
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::Divination, &CLEAVABLE), (provider, &TOP)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    spawn(&mut game, p, provider, Zone::Battlefield);
+    let next = put(&mut game, p, "Divination", Zone::Library);
+    let first = put(&mut game, p, "Divination", Zone::Library);
+    game.state.players[p.index()].mana = [2, 0, 0, 0, 0, 2];
+    let cast_top = |action: &Action| {
+        matches!(
+            action,
+            Action::AnnounceLibraryTop {
+                method: CastMethod::Cleave,
+                ..
+            }
+        )
+    };
+    let available: Vec<_> = game.legal_actions().into_iter().filter(cast_top).collect();
+    assert_eq!(available.len(), 1);
+    assert!(
+        matches!(available[0], Action::AnnounceLibraryTop { object, .. } if object == game.object_ref(first))
+    );
+    let saved = game.snapshot();
+    act(&mut game, available[0].clone());
+    act(&mut game, Action::ChooseX { value: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 18);
+    assert_eq!(game.object_view(next).zone, Zone::Library);
+    assert!(!game.legal_actions().iter().any(cast_top));
+    game.restore(&saved).unwrap();
+    assert!(game.legal_actions().contains(&available[0]));
 }

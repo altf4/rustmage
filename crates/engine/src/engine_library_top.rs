@@ -216,7 +216,12 @@ impl Game {
                     let methods: &[CastMethod] = if disguised {
                         &[CastMethod::Disguise]
                     } else {
-                        &[CastMethod::Normal, CastMethod::Free, CastMethod::Blitz]
+                        &[
+                            CastMethod::Normal,
+                            CastMethod::Free,
+                            CastMethod::Blitz,
+                            CastMethod::Cleave,
+                        ]
                     };
                     let blitz = (face == CastFace::Normal)
                         .then(|| definition.blitz_spec())
@@ -229,6 +234,7 @@ impl Game {
                                 self.filtered_free_cast_available(actor, definition)
                             }
                             CastMethod::Blitz => blitz.is_some(),
+                            CastMethod::Cleave => definition.cleave().is_some(),
                             _ => unreachable!("library-top casting method"),
                         };
                         if !method_available {
