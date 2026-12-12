@@ -7,7 +7,10 @@ impl Game {
         if program.iter().any(|i| {
             matches!(
                 i,
-                Instruction::CopyEnteringPermanentThenAnimate(_)
+                Instruction::CreateCopyToken {
+                    subject: Subject::Entering,
+                    ..
+                } | Instruction::CopyEnteringPermanentThenAnimate(_)
                     | Instruction::CopyEnteringWithEquipDiscount(_)
                     | Instruction::CopyEnteringOnSourceUntilEndKeepingName
             )
