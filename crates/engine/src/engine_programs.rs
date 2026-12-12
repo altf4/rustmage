@@ -1244,6 +1244,15 @@ impl Game {
                                 .as_ref()
                                 .is_some_and(|cast| cast.controller == source.controller)
                     }
+                    TriggerCondition::ControlledSubtypeEntersIfCastByController(subtype) => {
+                        yours
+                            && entered.has_subtype(subtype)
+                            && event.was_cast
+                            && event
+                                .cast_event
+                                .as_ref()
+                                .is_some_and(|cast| cast.controller == source.controller)
+                    }
                     TriggerCondition::ControlledPermanentEntersFrom(zone) => {
                         yours && event.before.zone == zone
                     }
@@ -1671,9 +1680,16 @@ impl Game {
                     {
                         self.bind_creature_comparison(source, &entered);
                     }
-                    if same {
+                    if same
+                        || matches!(
+                            ability.condition.event(),
+                            TriggerCondition::ControlledSubtypeEntersIfCastByController(_)
+                        )
+                    {
                         self.state.pending_triggers.last_mut().unwrap().cast_event =
                             event.cast_event.clone();
+                    }
+                    if same {
                         if let Some(convokers) = &event.convokers {
                             self.state
                                 .pending_triggers
@@ -1805,6 +1821,9 @@ impl Game {
             .unwrap()
             .triggered_ability();
         if ability.targets.reads_event_mana_value()
+            || ability
+                .program
+                .contains(&Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue)
             || ability.condition.event()
                 == TriggerCondition::ControlledCreatureAttacksOrEntersAttacking
         {
@@ -12100,25 +12119,47 @@ impl Game {
                     self.start_named_hand_library_search(item.controller, names);
                     return;
                 }
-                Instruction::SearchCreatureManaValue {
-                    maximum,
-                    destination,
-                } => {
-                    let maximum =
-                        u64::try_from(self.item_amount(maximum, &item)).unwrap_or(u64::MAX);
-                    self.state.resolving.as_mut().unwrap().search =
-                        Some(Box::new(search::SearchChoice {
-                            defer_shuffle: false,
-                            spec: SearchSpec {
-                                filter: crate::SearchFilter::KindsManaValue {
+                Instruction::SearchCreatureManaValue { .. }
+                | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue => {
+                    let (filter, destination, reveal) = match instruction {
+                        Instruction::SearchCreatureManaValue {
+                            maximum,
+                            destination,
+                        } => {
+                            let maximum =
+                                u64::try_from(self.item_amount(maximum, &item)).unwrap_or(u64::MAX);
+                            (
+                                crate::SearchFilter::KindsManaValue {
                                     kinds: 1,
                                     minimum: 0,
                                     maximum,
                                 },
+                                destination,
+                                true,
+                            )
+                        }
+                        _ => {
+                            let maximum = item
+                                .event_object
+                                .as_ref()
+                                .and_then(|event| event.target_mana_value(self))
+                                .expect("Aura entry mana value");
+                            (
+                                crate::SearchFilter::AuraWithoutSharedNameAtMost(maximum),
+                                crate::SearchDestination::BattlefieldAttachedToSource,
+                                false,
+                            )
+                        }
+                    };
+                    self.state.resolving.as_mut().unwrap().search =
+                        Some(Box::new(search::SearchChoice {
+                            defer_shuffle: false,
+                            spec: SearchSpec {
+                                filter,
                                 maximum: 1,
                                 destination,
                                 tapped: false,
-                                reveal: true,
+                                reveal,
                             },
                             entry_counters: &[],
                             minimum: 0,

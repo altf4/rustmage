@@ -445,11 +445,14 @@ impl Game {
         {
             return false;
         }
-        if condition.event() == TriggerCondition::SelfEntersIfCastByController
-            && !item
-                .cast_event
-                .as_ref()
-                .is_some_and(|cast| cast.controller == item.controller)
+        if matches!(
+            condition.event(),
+            TriggerCondition::SelfEntersIfCastByController
+                | TriggerCondition::ControlledSubtypeEntersIfCastByController(_)
+        ) && !item
+            .cast_event
+            .as_ref()
+            .is_some_and(|cast| cast.controller == item.controller)
         {
             return false;
         }

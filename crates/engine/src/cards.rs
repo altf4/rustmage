@@ -1680,6 +1680,8 @@ pub enum SearchFilter {
     Any,
     /// Room sharing no effective name with any Room controlled by the searcher.
     RoomWithoutSharedName,
+    /// An Aura sharing no name with the searcher's controlled Auras.
+    AuraWithoutSharedNameAtMost(u64),
     NoAbilities,
     Colorless,
     /// Cards containing at least one requested WUBRG color.
@@ -1751,6 +1753,9 @@ impl SearchFilter {
             // Dynamic outside-battlefield ability grants remain gated.
             Self::Keyword(keyword) => card.keywords().contains(keyword),
             Self::RoomWithoutSharedName => card.has_subtype("Room"),
+            Self::AuraWithoutSharedNameAtMost(maximum) => {
+                card.has_subtype("Aura") && card.fixed_mana_value() <= maximum
+            }
             Self::BasicLand => kinds() & 2 != 0 && card.is_basic_land(),
             Self::Land => kinds() & 2 != 0,
             Self::Creature => kinds() & 1 != 0,
@@ -1800,6 +1805,8 @@ pub enum SearchDestination {
     },
     BattlefieldIfManaValueAtMostElseHand(u64),
     BattlefieldIfLandElseHand,
+    /// An Aura may enter only attached to the effect's exact source.
+    BattlefieldAttachedToSource,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -6157,6 +6164,7 @@ pub enum Instruction {
     /// Choose a nonempty subset of the two zones and deploy one matching card
     /// with mana value at most the cost's frozen X.
     SearchLibraryAndOrGraveyardToBattlefieldUpToX(SearchFilter),
+    SearchUniquelyNamedAuraForSourceAtMostEventManaValue,
     SearchCreatureManaValue {
         maximum: AmountValue,
         destination: SearchDestination,
@@ -9978,6 +9986,7 @@ pub enum TriggerCondition {
     SelfEntersIfCast,
     /// This entrant was actually cast by the trigger's controller.
     SelfEntersIfCastByController,
+    ControlledSubtypeEntersIfCastByController(&'static str),
     /// The incoming object itself moved from a graveyard.
     SelfEntersFromGraveyard,
     /// The incoming permanent’s controller owned the card in its former graveyard.

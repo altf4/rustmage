@@ -120,14 +120,22 @@ impl Game {
     ) -> bool {
         use crate::cards::SearchFilter;
         match filter {
-            SearchFilter::RoomWithoutSharedName => {
+            SearchFilter::RoomWithoutSharedName | SearchFilter::AuraWithoutSharedNameAtMost(_) => {
+                let subtype = if let SearchFilter::AuraWithoutSharedNameAtMost(maximum) = filter {
+                    if self.object_mana_value(id) > maximum {
+                        return false;
+                    }
+                    "Aura"
+                } else {
+                    "Room"
+                };
                 let card = self.state.objects[id as usize].card;
-                card.has_subtype("Room")
+                self.has_subtype(id, subtype)
                     && !self.state.objects.iter().enumerate().any(|(id, object)| {
                         let id = id as CardId;
                         object.zone == Zone::Battlefield
                             && object.controller == player
-                            && self.has_subtype(id, "Room")
+                            && self.has_subtype(id, subtype)
                             && crate::card_names::same_name(card.name(), self.object_name(id))
                     })
             }
@@ -517,7 +525,8 @@ impl Game {
                         }
                     }
                     SearchDestination::Graveyard => Zone::Graveyard,
-                    SearchDestination::Battlefield => Zone::Battlefield,
+                    SearchDestination::Battlefield
+                    | SearchDestination::BattlefieldAttachedToSource => Zone::Battlefield,
                     SearchDestination::BattlefieldIfLandElseHand => {
                         if self.current_kinds(id) & 2 != 0 {
                             Zone::Battlefield
@@ -560,6 +569,18 @@ impl Game {
                     destination,
                     destination == Zone::Battlefield && choice.spec.tapped,
                 );
+                if choice.spec.destination == SearchDestination::BattlefieldAttachedToSource {
+                    movement.specified_aura_attachment = Some(
+                        self.state
+                            .resolving
+                            .as_ref()
+                            .unwrap()
+                            .item
+                            .source
+                            .expect("Aura search requires source")
+                            .object,
+                    );
+                }
                 movement.effect_counters = choice.entry_counters;
                 movement.reveal_hand = choice.spec.reveal;
                 movement.public_origin = choice.spec.reveal;
