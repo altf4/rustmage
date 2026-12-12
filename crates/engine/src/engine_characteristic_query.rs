@@ -502,8 +502,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     }
                     if let StaticAbilityFragment::ControlledCreatureKindBonus {
                         kinds,
+                        other,
                         stats: bonus,
                     } = *fragment
+                        && (!other || source != id)
                         && object.controller == self.object(id).controller
                         && self.current_kinds(id) & kinds == kinds
                         && self.continuous_fragment_available(source, |candidate| {

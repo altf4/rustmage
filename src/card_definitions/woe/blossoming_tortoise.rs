@@ -23,6 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
+                other: false,
                 kinds: 2,
                 stats: Stats {
                     power: 1,

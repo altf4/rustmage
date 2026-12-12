@@ -984,8 +984,10 @@ pub enum StaticAbilityFragment {
         stats: Stats,
     },
     /// A layer-7c bonus to controlled creatures with every listed card type.
+    /// With `other`, the provider is excluded even when it has all required types.
     ControlledCreatureKindBonus {
         kinds: u16,
+        other: bool,
         stats: Stats,
     },
     /// Live earlier-layer predicate gates an ordinary creature-group bonus.

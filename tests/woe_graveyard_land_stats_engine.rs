@@ -13,6 +13,7 @@ const BONUSES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
     fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
+        other: false,
         kinds: 2,
         stats: Stats {
             power: 1,

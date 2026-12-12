@@ -71,3 +71,5 @@ mod tapped_form;
 mod target_costs;
 mod targeted_distribution;
 mod targeted_group_damage;
+
+mod other_kind_bonus;
