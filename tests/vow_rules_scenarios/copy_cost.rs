@@ -90,6 +90,36 @@ fn copied_cost_card_retains_its_types_and_scaling_while_only_the_original_token_
     assert!(first_view.has_subtype("Construct") && first_view.has_subtype("Bear"));
     assert_eq!(first_view.kinds & 17, 17);
     assert_eq!((first_view.power, first_view.toughness), (1, 1));
+    {
+        let mut branch = g.clone();
+        let mimic = put(
+            &mut branch,
+            p,
+            "Taskmaster, Mercenary Mimic",
+            Zone::Battlefield,
+        );
+        branch.begin_step(Step::Main1);
+        branch.prepare_triggers();
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(first),
+            },
+        );
+        if branch.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut branch, Action::FinishTargets);
+        }
+        settle(&mut branch);
+        let copy = branch.object_view(mimic);
+        assert!(
+            copy.has_subtype("Human")
+                && copy.has_subtype("Mercenary")
+                && copy.has_subtype("Villain")
+        );
+        assert!(!copy.has_subtype("Bear") && !copy.has_subtype("Construct"));
+        assert_eq!((copy.power, copy.toughness), (1, 1));
+        assert_eq!(stats(&branch, first), (1, 1));
+    }
     let recipe = g.copiable_recipe(g.object_ref(first));
     g.stage_copy_creation(p, recipe, 1);
     let second = tokens(&g)[1];
