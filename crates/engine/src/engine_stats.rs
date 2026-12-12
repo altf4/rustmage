@@ -233,6 +233,8 @@ impl Game {
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
                     | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::ControlledCreatureAttacksAlone
+                    | TriggerCondition::ControlledAttackWithExactly(_)
+                    | TriggerCondition::SelfAttacksWithOneCompanion
                     | TriggerCondition::ControlledSubtypeAttacksAlone(_)
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::ControlledCreatureAttacks

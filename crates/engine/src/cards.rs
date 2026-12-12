@@ -10629,6 +10629,10 @@ pub enum TriggerCondition {
     SelfAttacksWithGreaterPower,
     /// A training ability just put at least one +1/+1 counter on this exact permanent.
     SelfTrains,
+    /// Capture the exact other attacker when this creature attacks with one companion.
+    SelfAttacksWithOneCompanion,
+    /// One event for the controller's entire declaration, with its exact attackers.
+    ControlledAttackWithExactly(u16),
     /// This creature and at least one distinct creature token were declared as attackers.
     SelfAttacksWithCreatureToken,
     /// A completed declaration with exactly one controlled creature, whether this source attacked or not.

@@ -1,4 +1,5 @@
 mod artifact_conditions;
+mod br_attack_pairs;
 mod br_cleave;
 mod br_exploit;
 mod br_extra_turns;

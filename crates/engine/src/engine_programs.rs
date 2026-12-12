@@ -1533,6 +1533,8 @@ impl Game {
                     | TriggerCondition::SelfTrains
                     | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
+                    | TriggerCondition::ControlledAttackWithExactly(_)
+                    | TriggerCondition::SelfAttacksWithOneCompanion
                     | TriggerCondition::ControlledSubtypeAttacksAlone(_)
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::DelayedCreatureAttacksAlone
@@ -3692,7 +3694,27 @@ impl Game {
                         .refer_objects(objects);
                 }
                 let condition = ability.condition.event();
-                let solo_attacker = match condition {
+                if let TriggerCondition::ControlledAttackWithExactly(count) = condition
+                    && !declared.is_empty()
+                    && declared.len() == usize::from(count)
+                    && self.queue_attack_trigger(&source, index)
+                {
+                    let attackers: Vec<_> = declared
+                        .iter()
+                        .map(|attack| self.object_ref(attack.card))
+                        .collect();
+                    self.state
+                        .pending_triggers
+                        .last_mut()
+                        .unwrap()
+                        .refer_objects(attackers);
+                }
+                let event_subject = match condition {
+                    TriggerCondition::SelfAttacksWithOneCompanion => match declared {
+                        [a, b] if a.card == source.id => Some(self.object_ref(b.card)),
+                        [a, b] if b.card == source.id => Some(self.object_ref(a.card)),
+                        _ => None,
+                    },
                     TriggerCondition::ControlledCreatureAttacksAlone => alone,
                     TriggerCondition::ControlledSubtypeAttacksAlone(subtypes) => {
                         alone.filter(|attacker| {
@@ -3703,7 +3725,7 @@ impl Game {
                     }
                     _ => None,
                 };
-                if let Some(attacker) = solo_attacker
+                if let Some(attacker) = event_subject
                     && self.queue_attack_trigger(&source, index)
                 {
                     // This existing field holds a generic exact event object.

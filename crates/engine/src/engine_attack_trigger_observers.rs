@@ -34,6 +34,7 @@ impl SpellView {
             self.trigger_event(),
             Some(
                 TriggerCondition::CreaturesAttackDeclared { .. }
+                    | TriggerCondition::ControlledAttackWithExactly(_)
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
                     | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
             )
@@ -96,6 +97,7 @@ impl Game {
             | TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(_)
             | TriggerCondition::SelfAttacksPlayerWithMostLife
             | TriggerCondition::SelfAttacksAlone
+            | TriggerCondition::SelfAttacksWithOneCompanion
             | TriggerCondition::SelfAttacksWithOthers
             | TriggerCondition::SelfAttacksWithGreaterPower
             | TriggerCondition::SelfAttacksWithCreatureToken
@@ -120,6 +122,7 @@ impl Game {
             | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
             | TriggerCondition::ControlledSuspectedCreaturesAttack
             | TriggerCondition::ControlledCreatureAttacksAlone
+            | TriggerCondition::ControlledAttackWithExactly(_)
             | TriggerCondition::ControlledSubtypeAttacksAlone(_)
             | TriggerCondition::ControlledCreatureAttacksPlayerAlone
             | TriggerCondition::ControlledEquippedCreatureAttacks
