@@ -27,6 +27,7 @@ impl Card {
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::CastCreatureFromLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
+                        | StaticAbilityFragment::CastFromLibraryTopIf { .. }
                         | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
                         | StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
                             | StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn
@@ -206,6 +207,17 @@ fn is_library_top<W: ability_world::CharacteristicWorld + ?Sized>(
             == Some(card)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn library_cast_guard<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W, player: Player, id: CardId, fragment: &StaticAbilityFragment,
+) -> bool {
+    match *fragment {
+        StaticAbilityFragment::CastFromLibraryTopIf { value, minimum, .. } =>
+            world.game().stat_value_in_world(world, value, world.reference(id), player) >= minimum,
+        _ => true,
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn ordinary_library_spell_permission<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
@@ -218,7 +230,9 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
         && (world.game().state.players[player.index()].library_top_play
             || has_fragment_from(world, Some(player), |id, fragment| match fragment {
                 StaticAbilityFragment::CastCreatureFromLibraryTop => definition.is_creature(),
-                StaticAbilityFragment::CastFromLibraryTop(filter) => filter
+                f @ (StaticAbilityFragment::CastFromLibraryTop(filter)
+                    | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. }) => {
+                    library_cast_guard(world, player, id, f) && filter
                     .matches_characteristics(
                         definition,
                         mana_value,
@@ -237,7 +251,8 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
                                     })
                                     .intersects(wanted)
                         },
-                    ),
+                    )
+                }
                 StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature => {
                     attached_to_creature(world, id)
                 }
@@ -285,10 +300,10 @@ pub(super) fn add_library_spell_value_cuts<W: ability_world::CharacteristicWorld
             .iter()
             .flat_map(|group| group.fragments)
         {
-            if let StaticAbilityFragment::CastFromLibraryTop(filter) = fragment
-                && world.fragment_available(id, |f| {
-                    matches!(f, StaticAbilityFragment::CastFromLibraryTop(current) if current == filter)
-                })
+            if let StaticAbilityFragment::CastFromLibraryTop(filter)
+                | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. } = fragment
+                && library_cast_guard(world, player, id, fragment)
+                && world.fragment_available(id, |f| f == fragment)
             {
                 filter.add_scalar_x_cuts(definition, cuts);
             }
