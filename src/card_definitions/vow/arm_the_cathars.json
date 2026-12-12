@@ -4,7 +4,7 @@
   "oracle_id": "c6a1a91f-46b9-4e41-a3d3-3423b02c42a5",
   "facts_sha256": "d18d62107fec6f8f170839bdf7440e227b101ef38a79d12bc355bb838b6c6f79",
   "physical_metadata_sha256": "f697d15446c7a5cda542816642b81635a7756a67fc75596733fc13e155f82af9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArmTheCathars.java",
   "java_sha256": "6df78b67e3d9f7a58feee217e5fe69972776011eae8bf07fde407998be77d384",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spells::arm_the_cathars_assigns_three_distinct_bonuses_and_vigilance",
   "scryfall_reference": {
     "scryfall_id": "2004a20c-e434-4691-8ef2-740846ce6a51",
     "set": "vow",

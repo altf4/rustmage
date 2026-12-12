@@ -4,7 +4,7 @@
   "oracle_id": "d2f693d9-f338-41d6-b7e2-ddaa5f4bcc3b",
   "facts_sha256": "dcb655b9b28507d0597e5f58cdce0fdc18d1c07345a2141c5b8c2b913caec59b",
   "physical_metadata_sha256": "87a3ec1bd569a000f63045e2387f4879e33578028acbd4a873b3b34b51396ea0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LunarRejection.java",
   "java_sha256": "eddbb2b45b74902dcebc60cc719e2acc3fb591093cd6b55233a27ab5c7766528",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spells::lunar_rejection_bounces_a_wolf_or_a_werewolf_and_draws",
   "scryfall_reference": {
     "scryfall_id": "0f66511c-355f-4e8a-96fc-3afc7a315231",
     "set": "vow",

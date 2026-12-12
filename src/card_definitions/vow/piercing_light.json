@@ -4,7 +4,7 @@
   "oracle_id": "2a6c7826-dcfe-4029-894e-6c82c4dd84b7",
   "facts_sha256": "8744380fa079f4b90eefa2c635eb8eaefbb31da6f716a309a88eec94cc34665d",
   "physical_metadata_sha256": "98b18a8d239b82a0883fbc2174839cfc792c36ff46b5657cb6d6600aba4d9354",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PiercingLight.java",
   "java_sha256": "e672e1345b06e58b333739a4a71dc03a67d3f9b3214eb71d6dbc46b6717c8463",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spells::piercing_light_damages_a_combatant_and_scries",
   "scryfall_reference": {
     "scryfall_id": "54cc4e2b-1497-4788-afb4-9e42b7683b5a",
     "set": "vow",

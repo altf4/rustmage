@@ -4,7 +4,7 @@
   "oracle_id": "8651da8e-9b2c-4530-a521-aea490ad88d4",
   "facts_sha256": "07ee465ee08bb9f3730fcbb5958d34bfdbc9952dc0aa82e4f5c5e25f68d2e153",
   "physical_metadata_sha256": "11551341706bf37a0be4bc467d2c06267d6f322bf29c709935cb3ca98f5c28ae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlchemistsRetrieval.java",
   "java_sha256": "0b73751484119e46a26992aec3bd2381841d85cc947da08d7cd77b25c4ab58ca",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spells::cleaved_retribution_and_alchemists_retrieval_expand_their_legal_targets",
   "scryfall_reference": {
     "scryfall_id": "edbf9d4f-6027-40b8-81c1-7f001a9119dd",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "06a1c404-d76f-4206-8740-7ad7488fac33",
   "facts_sha256": "1d820e182542e23f000b73ee3c59741951c60acfb27b5c26408476df50a90462",
   "physical_metadata_sha256": "6e25062c751154aa8bf105567ce7a58587686a374cc02ffd49755e1c339090d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LanternFlare.java",
   "java_sha256": "fc9f44300fd6cda41f2393e1f5fb7a013294cb4d1972e7423db8a0b888333721",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::spells::lantern_flare_counts_creatures_or_uses_the_paid_x_on_both_instructions",
   "scryfall_reference": {
     "scryfall_id": "dfd59300-7b5c-4263-a7fd-775c9fcb05ad",
     "set": "vow",

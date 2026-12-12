@@ -65,3 +65,6 @@ mod transformation;
 
 #[path = "vow_cards_white_blue/white_permanents.rs"]
 mod white_permanents;
+
+#[path = "vow_cards_white_blue/spells.rs"]
+mod spells;
