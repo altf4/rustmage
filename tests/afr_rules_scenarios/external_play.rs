@@ -218,7 +218,11 @@ fn target_opponent_must_still_be_legal_to_grant_any_library_rights() {
 
 fn outside_game(player: Player) -> Game {
     let mut pools = [Vec::new(), Vec::new()];
-    pools[player.index()] = vec![Card::Shock, Card::Forest, Card::GrizzlyBears];
+    pools[player.index()] = vec![
+        Card::Shock,
+        Card::Forest,
+        Card::from_name("Bear Cub").unwrap(),
+    ];
     let configured = Game::new_with_outside(
         Config {
             decks: [vec![Card::Forest; 60], vec![Card::Forest; 60]],
@@ -396,13 +400,13 @@ fn modal_land_back_uses_the_same_land_allowance_from_outside_and_a_foreign_libra
     let outside_grant = Card::from_name("Opt").unwrap();
     let back = Card::from_name("Rogue's Passage").unwrap();
     let scope = fixture_rules::activate(&[(Card::Divination, &XANATHAR), (outside_grant, &WISH)]);
-    scope.pair_faces(Card::GrizzlyBears, back);
+    scope.pair_faces(Card::from_name("Bear Cub").unwrap(), back);
     let p = Player::P0;
     let mut game = outside_game(p);
     let grant = put(&mut game, p, "Opt", Zone::Hand);
     cast(&mut game, grant, None);
     settle(&mut game);
-    let foreign = put(&mut game, p.other(), "Grizzly Bears", Zone::Library);
+    let foreign = put(&mut game, p.other(), "Bear Cub", Zone::Library);
     let target_grant = put(&mut game, p, "Divination", Zone::Hand);
     cast(&mut game, target_grant, Some(Target::Player(p.other())));
     settle(&mut game);
@@ -476,12 +480,21 @@ fn class_level_and_controller_gate_play_while_original_look_and_hidden_markers_p
         branch.restore(&before).unwrap();
         branch.record_control(source, p.other(), None);
         main_phase(&mut branch, p.other());
+        branch.state.players[p.other().index()].mana = [2, 0, 0, 0, 0, 0];
         assert!(branch.can_view_hideaway(p, object));
         assert!(!branch.can_view_hideaway(p.other(), object));
         reject(&mut branch, announce.clone());
         choose(
             &mut branch,
             |action| matches!(action, Action::AttemptHiddenLinkedPlay { source: s, .. } if *s == source),
+        );
+        assert_eq!(
+            branch.state.pending,
+            Pending::RevealedLinkedPlay {
+                player: p.other(),
+                source,
+                object
+            }
         );
         act(&mut branch, announce.clone());
         pay(&mut branch);
@@ -514,7 +527,7 @@ fn conditional_exile_cast_uses_the_current_turn_and_exact_incarnation_without_au
     game.finish_cleanup();
     main_phase(&mut game, player);
     game.state.players[player.index()].mana = [8; 6];
-    reject(&mut game, Action::AnnounceCast { card });
+    reject(&mut game, Action::AnnounceExile { card });
     let other = put(&mut game, player, "Hill Giant", Zone::Hand);
     cast(&mut game, other, None);
     settle(&mut game);
@@ -522,8 +535,9 @@ fn conditional_exile_cast_uses_the_current_turn_and_exact_incarnation_without_au
     let mut blink = game.clone();
     blink.move_object(card, Zone::Hand);
     blink.move_object(card, Zone::Exile);
-    reject(&mut blink, Action::AnnounceCast { card });
-    cast(&mut game, card, None);
+    reject(&mut blink, Action::AnnounceExile { card });
+    act(&mut game, Action::AnnounceExile { card });
+    pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(card).zone, Zone::Battlefield);
 }
