@@ -96,3 +96,106 @@ fn opponent_chooses_a_surviving_graveyard_target_and_only_the_other_gains_haste(
         }
     }
 }
+
+const EXILE_AND_CHECK: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ExileTopLibraryRemember {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(1),
+            },
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter {
+                    kinds: 0,
+                    other: false,
+                    source_only: false,
+                    nonland: false,
+                    keywords: Keywords::NONE,
+                    subtype: None,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                },
+                amount: 1,
+                optional_skip: Some(0),
+            },
+            Instruction::IfRememberedExileCardKind { kinds: 1, skip: 1 },
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const PROHIBIT_EXILE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::GraveyardCardsCannotBeExiled],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn optional_graveyard_exile_supersedes_an_earlier_receipt_only_with_real_selected_cards() {
+    let _r = fixture_rules::activate(&[
+        (Card::Shock, &EXILE_AND_CHECK),
+        (Card::HillGiant, &PROHIBIT_EXILE),
+    ]);
+    let p = Player::P0;
+    let mut base = scenario(p);
+    let library_creature = put(&mut base, p, "Bear Cub", Zone::Library);
+    let opponent_creature = put(&mut base, p.other(), "Bear Cub", Zone::Graveyard);
+    let land = put(&mut base, p, "Forest", Zone::Graveyard);
+    for (choice, prohibited) in [
+        (Some(opponent_creature), false),
+        (Some(land), false),
+        (None, false),
+        (None, true),
+    ] {
+        let mut g = base.clone();
+        if prohibited {
+            put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        }
+        let spell = put(&mut g, p, "Shock", Zone::Hand);
+        cast(&mut g, spell, None);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        if let Some(id) = choice {
+            let object = g.object_ref(id);
+            act(&mut g, Action::SelectResolutionExile { object });
+        } else if g
+            .legal_actions()
+            .contains(&Action::ChooseOptional { accept: false })
+        {
+            act(&mut g, Action::ChooseOptional { accept: false });
+        }
+        settle(&mut g);
+        assert_eq!(g.object_view(library_creature).zone, Zone::Exile);
+        assert_eq!(
+            g.object_view(opponent_creature).zone,
+            if choice == Some(opponent_creature) {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            }
+        );
+        assert_eq!(
+            g.object_view(land).zone,
+            if choice == Some(land) {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            }
+        );
+        assert_eq!(
+            g.state.players[p.index()].life,
+            if choice == Some(opponent_creature) {
+                21
+            } else {
+                20
+            }
+        );
+    }
+}

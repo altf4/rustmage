@@ -2140,6 +2140,9 @@ impl Game {
         ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
         }
+        if kind == EffectChoiceKind::ExileCardFromAnyGraveyardRemember {
+            self.state.resolving.as_mut().unwrap().milled.clear();
+        }
         if kind == EffectChoiceKind::ReturnRememberedCreature {
             assert_eq!(amount, 1, "one remembered creature return");
             assert_eq!(players, PlayerSet::Controller, "captured return controller");
@@ -3698,8 +3701,11 @@ impl Game {
                         .map(|event| event.after)
                         .collect();
                     actual.sort_unstable();
-                    self.state.resolving.as_mut().unwrap().remembered_objects =
-                        (!actual.is_empty()).then(|| actual.into());
+                    let resolving = self.state.resolving.as_mut().unwrap();
+                    // Both conditional exile instructions and linked-object instructions
+                    // can follow this choice. Remember only completed moves.
+                    resolving.milled.clone_from(&actual);
+                    resolving.remembered_objects = (!actual.is_empty()).then(|| actual.into());
                 }
                 if let EffectChoiceKind::ExileFromHandWithPlaySurcharge(surcharge) = choice.kind {
                     for event in &events {
