@@ -5,6 +5,7 @@ mod br_combat_departures;
 mod br_damage_and_life;
 mod br_death_and_arrival;
 mod br_event_values;
+mod br_flashback_loyalty;
 mod br_graveyard_copies;
 mod br_library_coven;
 mod br_linked_deaths;
