@@ -605,7 +605,6 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedByPower { .. }
                             | crate::cards::StaticAbilityFragment::SourceConditionalWard { .. }
                             | crate::cards::StaticAbilityFragment::ConditionalWard { .. }
-                            | crate::cards::StaticAbilityFragment::SourceConditionalWard { .. }
                             | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }
                             | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
