@@ -2,6 +2,7 @@
 mod support;
 
 mod crew;
+mod modified_counts;
 mod names;
 mod next_spell_discount;
 mod ninjutsu;
