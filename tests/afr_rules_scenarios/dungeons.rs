@@ -283,7 +283,7 @@ fn late_venture_restriction_counts_actual_ventures_per_player_per_turn() {
     act(&mut g, Action::Pass);
     venture(&mut g, enemy);
     act(&mut g, Action::ChooseDungeon { dungeon: ONE_ROOM });
-    choose(&mut g, |action| matches!(action, Action::PutTrigger { .. }));
+    assert_eq!(g.state.pending, Pending::Targets { player: p.other() });
     act(
         &mut g,
         Action::ChooseTarget {
