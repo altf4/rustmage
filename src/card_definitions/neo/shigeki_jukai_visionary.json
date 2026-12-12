@@ -4,7 +4,7 @@
   "oracle_id": "cbad3570-5417-42e6-b3ef-f42194098314",
   "facts_sha256": "b1a343050665fd691b9e9bc3406700434646f8a829555b7a56f54608dfaca3b4",
   "physical_metadata_sha256": "9293e36a2e44056468aede1ba4c9bedf724227ae20a9f818ea57435dc951e1c9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShigekiJukaiVisionary.java",
   "java_sha256": "9f6710875e506b55e0475199efa4684e9691339e38c2059e312c06b752c7ec66",

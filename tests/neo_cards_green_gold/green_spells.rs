@@ -40,3 +40,60 @@ fn safekeeping_rescues_an_enchantment_creature_from_fade() {
     assert_eq!(g.object_view(target).zone, Zone::Battlefield);
     assert_eq!(g.state.players[p.other().index()].life, 22);
 }
+
+#[test]
+fn the_masters_anthem_applies_once_to_each_other_ninja_or_rogue() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let master = put(&mut g, p, "Silver-Fur Master", Zone::Battlefield);
+    let ninja = put(&mut g, p, "Kappa Tech-Wrecker", Zone::Battlefield);
+    let enemy = put(&mut g, p.other(), "Kappa Tech-Wrecker", Zone::Battlefield);
+    assert_eq!(
+        g.stats(master),
+        Stats {
+            power: 2,
+            toughness: 2
+        }
+    );
+    assert_eq!(
+        g.stats(ninja),
+        Stats {
+            power: 2,
+            toughness: 4
+        }
+    );
+    assert_eq!(
+        g.stats(enemy),
+        Stats {
+            power: 1,
+            toughness: 3
+        }
+    );
+    g.move_object(master, Zone::Hand);
+    assert_eq!(
+        g.stats(ninja),
+        Stats {
+            power: 1,
+            toughness: 3
+        }
+    );
+}
+
+#[test]
+fn kodama_and_hot_spring_track_the_same_modified_creatures() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let ally = put(&mut g, p, "Fang of Shigeki", Zone::Battlefield);
+    let enemy = put(&mut g, p.other(), "Fang of Shigeki", Zone::Battlefield);
+    let kodama = put(&mut g, p, "Kodama of the West Tree", Zone::Battlefield);
+    put(&mut g, p, "Invigorating Hot Spring", Zone::Battlefield);
+    let gifts = Keywords::TRAMPLE.union(Keywords::HASTE);
+    assert!(!g.keywords(ally).contains(gifts));
+    g.add_counter(ally, CounterKind::Shield, 1);
+    g.add_counter(enemy, CounterKind::Shield, 1);
+    assert!(g.keywords(ally).contains(gifts));
+    assert!(!g.keywords(enemy).contains(gifts));
+    g.move_object(kodama, Zone::Graveyard);
+    assert!(g.keywords(ally).contains(Keywords::HASTE));
+    assert!(!g.keywords(ally).contains(Keywords::TRAMPLE));
+}

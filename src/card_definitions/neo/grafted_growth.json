@@ -4,7 +4,7 @@
   "oracle_id": "c4525b1c-5c3d-494e-b660-ba5a5a28f621",
   "facts_sha256": "c1fb717cdcd8a27804b83e09f1913f60012401e91b8fda5fbad78fa3ce8bf345",
   "physical_metadata_sha256": "76d59995e35c74216cfd5ca1f22f3819d77a75ed1fce3f33257f87e0767aa9a4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GraftedGrowth.java",
   "java_sha256": "e238eb386513bbe5e9e014788b13d379a89bb7ef82fcbc75462e4ff6b1d7821f",

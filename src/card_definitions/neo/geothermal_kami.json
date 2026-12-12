@@ -4,7 +4,7 @@
   "oracle_id": "fbf8fdf5-0d7d-41a3-a6b9-27bb7a644c20",
   "facts_sha256": "2a980e2347d2112d88763767fb5fa937c34f19dafe9edfc3457f278066fb625e",
   "physical_metadata_sha256": "448cd54b9be17f8973af3a4a9ac0788bd5793ac72558676b6cca22181999f1c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GeothermalKami.java",
   "java_sha256": "6a1f08a45f9c840f03c9721b0f3fe640a4d2ade84602e85ac610e3cb9d2cabd7",

@@ -4,7 +4,7 @@
   "oracle_id": "08af6fdc-4068-4652-b1fc-cda5309c7b71",
   "facts_sha256": "bb985a2db5d06be30ef19c43ee4a5aa5a24217ff8757a675baf9563ebb40325f",
   "physical_metadata_sha256": "b39898a4ac89f155e7cc0c780b99daaa95f2611d1f58dcd86f7c0a5126e4a2b5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FavorOfJukai.java",
   "java_sha256": "5938a95a422d09746e818e9ec39c1e358b460170290c6e72adc2d9d0d66b026e",

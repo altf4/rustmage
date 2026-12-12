@@ -4,7 +4,7 @@
   "oracle_id": "43abfce5-b1dd-4784-bb91-d57b2c28f6a6",
   "facts_sha256": "104a9cb1191670dae0d412ccf35665487b2efa77324131f3549f78a94ac7b44e",
   "physical_metadata_sha256": "5b41c562a19934fc84783694da2374a0e79c72713475b10be39b80d5f0b43129",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoaringEarth.java",
   "java_sha256": "924fc7212610e5fbb5c369be163500aa9d551430dc2a2fa6c048399fa5c85a41",

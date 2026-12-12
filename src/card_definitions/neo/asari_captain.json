@@ -4,7 +4,7 @@
   "oracle_id": "32e7385e-525e-4925-8cfd-bfea21fcd1bf",
   "facts_sha256": "ef67e53868757cab2c541a9ce64b9530b1a5f21564f6997dba6bdfa1d22c271f",
   "physical_metadata_sha256": "2e513c683eef7e028f89b1effc0df8bb4e0fbd1b6f3d3a3128606a6cd4085171",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AsariCaptain.java",
   "java_sha256": "1e9541358568a04266fd1febfea6ef8abd9fc1c62d3d18b3ca4fd479bfbb785e",

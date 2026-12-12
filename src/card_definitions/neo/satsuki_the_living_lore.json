@@ -4,7 +4,7 @@
   "oracle_id": "e41be9ad-3717-4f25-a8e0-c9947a2a0227",
   "facts_sha256": "91272daf5974c6f3e0837307b66e9f35b1560ff90b471cf88b7caf14cda2ab08",
   "physical_metadata_sha256": "bff93717fb1c8882a67e25a628cf9d863c683c2430d169c6f942fc3ea1e2a247",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SatsukiTheLivingLore.java",
   "java_sha256": "40b210c9b1602423a1160944358136cf7097e5ceffc8039b7e073b8a9e633020",

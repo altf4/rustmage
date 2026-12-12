@@ -4,7 +4,7 @@
   "oracle_id": "83959c3d-053c-4d95-a1b0-fe92f2b906db",
   "facts_sha256": "82652c45f368cf14b2d2614daa0f7550acb404add1bf13f4a960c48bd7bee627",
   "physical_metadata_sha256": "baf2bacadb491ba873fce69b17e55733bce789d5aae2d74103450fa527b9dc8a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CarefulCultivation.java",
   "java_sha256": "204dccb447c0ffa08f5bb26d90b11132ebfb870088c610f5616f361864231abb",

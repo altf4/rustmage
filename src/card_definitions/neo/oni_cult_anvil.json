@@ -4,7 +4,7 @@
   "oracle_id": "c018f072-8f6d-4835-a717-ed4ecba70d97",
   "facts_sha256": "0f6794740f4ac5e7837038452268bcfc508425ef031cf6219115416742159232",
   "physical_metadata_sha256": "3a3adae41ad9b856fa7433358a7c7894e2b55b29753323a33cab81af1ef027e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OniCultAnvil.java",
   "java_sha256": "4f2fb556c9472178212ce49bb6ad8787113ef762aea2a221e6ce1e44e2708cb2",

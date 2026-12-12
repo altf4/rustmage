@@ -4,7 +4,7 @@
   "oracle_id": "9028f726-50c7-49f3-8386-e584415dcba2",
   "facts_sha256": "c14d3b14c03d72e589a621b7610d016b1f2bbbb9f184b0af23420d44f3b7154c",
   "physical_metadata_sha256": "3d3cd5d23a5e860342bfffddf6a555263849fb46e2dceb787b68185d3c5f3853",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RaiyuuStormsEdge.java",
   "java_sha256": "fff68bda0ac720418285b5e0e16b900d398c19ded1625c92281c38d8467855ef",

@@ -4,7 +4,7 @@
   "oracle_id": "410ce48e-d907-4bc5-ad90-2067161a0e04",
   "facts_sha256": "577013895fe57d2ad3d083ca466bc2e12e74aa3ce863ba21e7d8ad1f2784c2b4",
   "physical_metadata_sha256": "3b83ee28e0f537db3e8eeac607aaadc7dfbb19110d27c93fa8f7ecb2679379bc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeasonOfRenewal.java",
   "java_sha256": "520065cb0fabc662823a8d8c3340e575ea1d5a19e33a9673617877e345589049",

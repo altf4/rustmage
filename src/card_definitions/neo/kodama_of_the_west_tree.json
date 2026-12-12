@@ -4,7 +4,7 @@
   "oracle_id": "d69b1e68-8d8e-460b-9eb4-6a68be886197",
   "facts_sha256": "0d4a26af1c712f58e7ab0c49d5ce8d37b426944fff62813f9787f7547fb1fe07",
   "physical_metadata_sha256": "903b95b5d2460c52a98b7c88630add50a368cfed45bf0ba97fb69eb2b4469a34",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KodamaOfTheWestTree.java",
   "java_sha256": "f2e74bb58901c03da21714b1f31912c8710f6949dbd41e2a62180b72f560a38b",

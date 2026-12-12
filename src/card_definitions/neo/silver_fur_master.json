@@ -4,7 +4,7 @@
   "oracle_id": "60ec735d-c9be-4776-beb7-f603ae22edbf",
   "facts_sha256": "e69af3381a6cbc7a4767863469d6284691eccd070718bcdc33028f4f0284ac93",
   "physical_metadata_sha256": "e958a0f09741e2747bfc8170b9117c90e5498ee72583688898aadd166e6afa81",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverFurMaster.java",
   "java_sha256": "0740aaf2ccf0aac4557c35d3068f45aedc4337c66b9138eb2865582a8e2bfed6",

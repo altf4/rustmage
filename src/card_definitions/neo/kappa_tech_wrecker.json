@@ -4,7 +4,7 @@
   "oracle_id": "2bc92c16-cd1e-4c32-9102-4593d77a9a9f",
   "facts_sha256": "52b11484f2f342f6cd0eee219a9d97fdfb0337d8ffe337296f8b0eb1399b3a2b",
   "physical_metadata_sha256": "a141f88496d1ee5e8f07256dc67e4c245b8e6a5205a7de382d960709f5e25c90",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KappaTechWrecker.java",
   "java_sha256": "fa40770e8ff5cac69e397097b13aa48ee23bfa5a23fddae026dfef4877c1ea9d",

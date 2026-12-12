@@ -4,7 +4,7 @@
   "oracle_id": "44c4839f-c92a-4535-817b-1838c47fcb5e",
   "facts_sha256": "4a2d3fcc59163c794d3604c20a0854399538c575c0d5449fec1a4031e685e182",
   "physical_metadata_sha256": "d5772870afa80a2a3bb87a2e5447d929473637a6fcc1780aeef6fc70e2df872e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RisonaAsariCommander.java",
   "java_sha256": "c74c518195a845d9878e8ea04c730cc064f0f99c6a7169c34a50dbc375b718b1",

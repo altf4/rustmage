@@ -4,7 +4,7 @@
   "oracle_id": "a972630e-651e-439d-9412-5be50da9b934",
   "facts_sha256": "d8cc437cc62e326b80ca0ad5bac174fc085a7b91263302435da036733e5b29b3",
   "physical_metadata_sha256": "fb43669f3cb2f31a03031bb418aad33061e69b9d3887419eab4d8ec541ec0fe6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvigoratingHotSpring.java",
   "java_sha256": "4f3c49178efbca7e2190cae982d64a616bb7671a885d8318f0d638f2a4787b13",
