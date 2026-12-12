@@ -2480,8 +2480,9 @@ impl SpellView {
         let source = self.source?.object;
         if let Some(live) = objects.get(source.card as usize)
             && live.generation == source.generation
-            && live.zone == Zone::Battlefield
+            && matches!(live.zone, Zone::Battlefield | Zone::PhasedOut)
         {
+            // Phasing preserves both the incarnation and its last attachment.
             live.attached_to
         } else {
             self.source_attachment

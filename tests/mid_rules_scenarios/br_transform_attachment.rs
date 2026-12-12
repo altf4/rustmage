@@ -221,3 +221,50 @@ fn reattached_and_departed_auras_identify_the_exact_bearer_through_concurrent_de
     assert_eq!(simultaneous.state.players[p.index()].life, 19);
     assert_eq!(simultaneous.state.players[p.other().index()].life, 20);
 }
+
+#[test]
+fn phasing_retains_the_attachment_and_controller_until_a_later_live_or_departure_value() {
+    let _rules = tax_fixture();
+    let p = Player::P0;
+    let (mut g, aura, first) = tax_game(p);
+    let second = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let own = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let bearer = g.object_ref(second);
+    assert!(g.battlefield_aura_can_enchant(aura, bearer));
+    g.commit_equipment_attachment(g.object_ref(aura), bearer, true);
+    // Spectral Adversary phases its target and any attached Auras together.
+    g.phase_out_batch(&[second]);
+    assert_eq!(
+        (g.object_view(aura).zone, g.object_view(second).zone),
+        (Zone::PhasedOut, Zone::PhasedOut)
+    );
+    let mut returned = g.clone();
+    resolve_to_sacrifice(&mut g);
+    let victim = g.object_ref(first);
+    act(&mut g, Action::Sacrifice { object: victim });
+    settle(&mut g);
+    assert_eq!(g.state.players[p.other().index()].life, 19);
+
+    returned.phase_in_for_untap(p.other());
+    assert_eq!(returned.object_ref(second), bearer);
+    assert_eq!(returned.object_view(aura).attached_to, Some(bearer));
+    returned.record_control(bearer, p, None);
+    let mut departed = returned.clone();
+    departed.move_object(second, Zone::Graveyard);
+    departed.move_object(second, Zone::Battlefield);
+    for game in [&mut returned, &mut departed] {
+        game.state_based_actions();
+        resolve_to_sacrifice(game);
+        assert_eq!(game.actor(), Some(p));
+        let victim = game.object_ref(own);
+        act(game, Action::Sacrifice { object: victim });
+        settle(game);
+        assert_eq!(
+            (
+                game.state.players[p.index()].life,
+                game.state.players[p.other().index()].life
+            ),
+            (19, 20)
+        );
+    }
+}

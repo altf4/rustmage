@@ -1208,17 +1208,20 @@ impl Game {
             EventObjectFacts::DamageActorAtEvent(source) => return Some(source.controller),
             _ => return None,
         };
-        let current = self
-            .state
-            .objects
-            .get(event.object.card as usize)
-            .filter(|object| object.generation == event.object.generation)
-            .and_then(|object| match object.zone {
-                Zone::Battlefield | Zone::Stack => Some(object.controller),
-                Zone::PhasedOut => object.phased_out_under,
-                _ => None,
-            });
-        Some(current.unwrap_or(saved))
+        self.current_or_phased_controller(event.object)
+            .or(Some(saved))
+    }
+
+    pub(super) fn current_or_phased_controller(&self, reference: ObjectRef) -> Option<Player> {
+        let object = self.state.objects.get(reference.card as usize)?;
+        if object.generation != reference.generation {
+            return None;
+        }
+        match object.zone {
+            Zone::Battlefield | Zone::Stack => Some(object.controller),
+            Zone::PhasedOut => object.phased_out_under,
+            _ => None,
+        }
     }
     pub(super) fn damage_to_event_object(&mut self, item: &SpellView, amount: i128) {
         let Some(event) = item.event_object.as_ref() else {
