@@ -15,15 +15,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
-            DepartureRule {
-                subject: DepartureSubject::SelfOnly,
-                destinations: &[crate::engine::Zone::Graveyard],
-                ..DepartureRule::ANY
-            },
-        )),
+        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToBattlefieldTapped],
+        program: &[Instruction::ReturnGrantedSource {
+            counter: None,
+            role: None,
+        }],
     }],
     ..CardRules::EMPTY
 };

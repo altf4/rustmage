@@ -232,6 +232,13 @@ fn legendary_triggers_use_exact_exiles_deaths_and_token_names() {
         .unwrap() as CardId;
     g.state.players[p.index()].mana = [0, 0, 0, 0, 1, 1];
     act(&mut g, activate(rider, 0));
+    let green = g
+        .observe(p)
+        .cost_choices
+        .into_iter()
+        .find(|option| option.cost.colored[4] == 1)
+        .unwrap();
+    act(&mut g, Action::ChooseActivationCost { cost: green.index });
     choose_target(&mut g, Target::Card(frog));
     pay(&mut g);
     settle(&mut g);
@@ -302,7 +309,13 @@ fn artifact_entries_sacrifices_and_delayed_returns() {
     settle(&mut g);
     assert_eq!(stats(&g, victim), (4, 3));
     assert!(g.keywords(victim).contains(Keywords::LIFELINK));
+    g.change_controller(g.object_ref(victim), p);
     die(&mut g, victim);
+    let mut changed = g.clone();
+    changed.move_object(victim, Zone::Exile);
+    changed.move_object(victim, Zone::Graveyard);
+    settle(&mut changed);
+    assert_eq!(changed.object_view(victim).zone, Zone::Graveyard);
     settle(&mut g);
     assert!(g.object_view(victim).tapped && g.on_battlefield(victim));
     assert_eq!(g.object_view(victim).controller, p.other());
