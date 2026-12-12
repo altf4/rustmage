@@ -207,6 +207,7 @@ fn color(g: &mut Game, card: CardId, mask: u8) {
             additional_creature_types: false,
             base: None,
             mana_value_base: false,
+            base_except_subtype: None,
             keywords: Keywords::NONE,
             expires_turn: None,
             expires_at_next_turn_of: None,

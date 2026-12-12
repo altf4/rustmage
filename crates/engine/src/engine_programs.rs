@@ -1529,6 +1529,7 @@ impl Game {
                     | TriggerCondition::AttachedBecomesUntapped
                     | TriggerCondition::SelfBecomesTapped
                     | TriggerCondition::ControlledCreaturesBecomeTapped
+                    | TriggerCondition::ControlledPermanentBecomesTapped { .. }
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped { .. }
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
@@ -3249,12 +3250,32 @@ impl Game {
             .tap_sources
             .iter()
             .copied()
-            .filter(|&id| self.on_battlefield(id))
+            .filter(|&id| {
+                self.on_battlefield(id) || {
+                    let object = &self.state.objects[id as usize];
+                    object.zone == Zone::Command && object.card.is_emblem()
+                }
+            })
             .map(|id| self.object_view(id))
             .collect();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 match ability.condition.event() {
+                    TriggerCondition::ControlledPermanentBecomesTapped { kinds } => {
+                        for &(_, id) in changed {
+                            if self.state.objects[id as usize].controller == source.controller
+                                && (kinds == 0 || self.current_kinds(id) & kinds != 0)
+                                && self.queue_trigger(&source, index)
+                            {
+                                let object = self.object_ref(id);
+                                self.state
+                                    .pending_triggers
+                                    .last_mut()
+                                    .unwrap()
+                                    .refer_objects([object]);
+                            }
+                        }
+                    }
                     condition @ (TriggerCondition::ControlledCreaturesBecomeTapped
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped {
                         ..
@@ -11727,6 +11748,14 @@ impl Game {
                     spec,
                     characteristic_layers::AnimationTypeMode::AddCreature,
                 ),
+                Instruction::AnimateTargetsWithBaseExceptSubtype { spec, subtype } => self
+                    .change_targets_form(
+                        &item,
+                        spec,
+                        characteristic_layers::AnimationTypeMode::AddCreatureWithBaseExceptSubtype(
+                            subtype,
+                        ),
+                    ),
                 Instruction::AnimateTargetsWithManaValueBase => self.change_targets_form(
                     &item,
                     crate::cards::AnimationSpec {

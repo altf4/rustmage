@@ -54,6 +54,8 @@ pub struct AnimationView {
     pub base: Option<(i128, i128)>,
     #[serde(skip_serializing_if = "is_false")]
     pub mana_value_base: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub base_except_subtype: Option<&'static str>,
     pub keywords: Keywords,
     pub expires_turn: Option<u32>,
     /// Expire at the beginning of this player's next actual turn.
@@ -78,6 +80,7 @@ fn is_zero_u16(value: &u16) -> bool {
 pub(super) enum AnimationTypeMode {
     AddCreature,
     AddCreatureWithManaValueBase,
+    AddCreatureWithBaseExceptSubtype(&'static str),
     AddCreatureAndLand,
     PreserveCardTypes,
     ReplaceWithCreature,
@@ -1018,6 +1021,12 @@ fn changed_base<W: CharacteristicWorld + ?Sized>(
     .filter_map(|(t, s)| s.base.map(|b| (t, b)))
     .collect();
     changes.extend(animations(world, id).filter_map(|row| {
+        if row
+            .base_except_subtype
+            .is_some_and(|subtype| world.subtypes(id).has(world.definition(id), subtype))
+        {
+            return None;
+        }
         let base = if row.mana_value_base {
             let value = i128::from(world.mana_value(id));
             Some((value, value))
@@ -1762,6 +1771,13 @@ pub(super) fn animation_view(
         ),
         base: spec.base,
         mana_value_base: matches!(type_mode, AnimationTypeMode::AddCreatureWithManaValueBase),
+        base_except_subtype: if let AnimationTypeMode::AddCreatureWithBaseExceptSubtype(subtype) =
+            type_mode
+        {
+            Some(subtype)
+        } else {
+            None
+        },
         keywords: spec.keywords,
         expires_turn: match spec.duration {
             AnimationDuration::EndOfTurn => Some(turn),
@@ -1798,6 +1814,7 @@ pub(super) fn food_form(object: ObjectRef, timestamp: u64) -> AnimationView {
         additional_creature_types: false,
         base: None,
         mana_value_base: false,
+        base_except_subtype: None,
         keywords: Keywords::NONE,
         expires_turn: None,
         expires_at_next_turn_of: None,
@@ -1940,6 +1957,7 @@ impl AnimationView {
             additional_creature_types: false,
             base: None,
             mana_value_base: false,
+            base_except_subtype: None,
             keywords: Keywords::NONE,
             expires_turn,
             expires_at_next_turn_of: None,

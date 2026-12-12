@@ -190,6 +190,7 @@ impl Game {
                 a.condition.event(),
                 TriggerCondition::AttachedCreatureBecomesTapped
                     | TriggerCondition::ControlledCreaturesBecomeTapped
+                    | TriggerCondition::ControlledPermanentBecomesTapped { .. }
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped { .. }
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }

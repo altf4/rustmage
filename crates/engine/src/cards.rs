@@ -5955,6 +5955,11 @@ pub enum Instruction {
         kind: crate::engine::SelfGrantedAbilityKind,
     },
     AnimateTargets(AnimationSpec),
+    /// The type change always applies. The base-setting effect checks this subtype in layer 7b.
+    AnimateTargetsWithBaseExceptSubtype {
+        spec: AnimationSpec,
+        subtype: &'static str,
+    },
     /// Permanently add creature and set its base stats to its live mana value.
     AnimateTargetsWithManaValueBase,
     /// Sample the source's signed power and toughness (or LKI) as the animation's base.
@@ -10348,6 +10353,10 @@ pub enum TriggerCondition {
     OwnUntapStepUntaps,
     /// One event after the complete simultaneous tap group, using post-event types.
     ControlledCreaturesBecomeTapped,
+    /// One trigger per actual tap of a matching permanent, even for a simultaneous group.
+    ControlledPermanentBecomesTapped {
+        kinds: u16,
+    },
     /// One actual simultaneous tap group, including noncreature permanents of the subtype.
     ControlledPermanentsOfSubtypeTapped {
         subtype: &'static str,
