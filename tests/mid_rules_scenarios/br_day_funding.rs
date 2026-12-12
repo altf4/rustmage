@@ -1,0 +1,144 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::engine::funding::{FundingGoal, FundingState};
+use rustmage_core::{cards::*, engine::*};
+
+const MANA: ActivatedAbility = ActivatedAbility {
+    exhaust: false,
+    guard: ActivationGuard::Always,
+    origin: ActivationOrigin::Battlefield,
+    cycling: false,
+    cost: ActivationCost {
+        tap: true,
+        ..ActivationCost::ZERO
+    },
+    targets: TargetPlan::NONE,
+    program: &[],
+    sorcery: false,
+    once_per_turn: false,
+};
+const RETURN: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::AddMana(ManaProduction::Fixed([
+            0, 0, 0, 0, 0, 1,
+        ]))],
+        ..MANA
+    }],
+    ..CardRules::EMPTY
+};
+const DAY: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &CardExtras {
+        establishes_day_as_enters: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const DAY_POWER: DynamicStats = DynamicStats {
+    power: Some(StatExpr {
+        value: StatValue::IsDayNight(DayNight::Day),
+        multiplier: 1,
+        offset: 0,
+    }),
+    toughness: None,
+};
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Cda,
+    fragments: &[StaticAbilityFragment::DynamicStats(0, DAY_POWER)],
+}];
+const DRUID: CardRules = CardRules {
+    effect: Effect::Creature(0, 3),
+    static_groups: GROUPS,
+    extras: &CardExtras {
+        dynamic_stats: Some(DAY_POWER),
+        static_ability_groups: GROUPS,
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility {
+        program: &[Instruction::AddMana(ManaProduction::TapSourcePowerChoice {
+            mask: 2,
+        })],
+        ..MANA
+    }],
+    ..CardRules::EMPTY
+};
+fn mana(source: CardId, production: Mana) -> Action {
+    Action::ActivateMana {
+        card: source,
+        ability: 0,
+        counter_payment: Counters::default(),
+        payment: [0; 6],
+        production,
+    }
+}
+#[test]
+fn an_entry_during_mana_payment_establishes_day_for_a_later_power_based_producer() {
+    let p = Player::P0;
+    let druid = Card::from_name("Druid of the Cowl").unwrap();
+    let _f = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &DAY),
+        (druid, &DRUID),
+        (Card::LlanowarElves, &RETURN),
+    ]);
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Llanowar Elves", Zone::Battlefield);
+    let producer = spawn(&mut g, p, druid, Zone::Battlefield);
+    let returned = put(&mut g, p, "Grizzly Bears", Zone::Exile);
+    let spell = put(&mut g, p, "Chart a Course", Zone::Hand);
+    g.state.players[p.index()].mana = [0; 6];
+    let cast = Action::AnnounceCast { card: spell };
+    assert!(!g.legal_actions().contains(&cast));
+    g.state.exile_links.push(ExileLink {
+        ability_origin: None,
+        source: g.object_ref(source),
+        exiled: g.object_ref(returned),
+        return_zone: Zone::Battlefield,
+    });
+    let entered = g.snapshot();
+    let i = g
+        .legal_actions()
+        .iter()
+        .position(|a| a == &cast)
+        .expect("day-producing entry funds the spell");
+    let mut indexed = g.clone();
+    indexed.apply_index(p, indexed.revision(), i).unwrap();
+    act(&mut g, cast.clone());
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    g.restore(&entered).unwrap();
+    act(&mut g, cast);
+    act(&mut g, mana(source, [0, 0, 0, 0, 0, 1]));
+    assert_eq!(g.observe(p).day_night, Some(DayNight::Day));
+    assert_eq!(g.object_view(returned).zone, Zone::Battlefield);
+    assert_eq!(stats(&g, producer).0, 1);
+    act(&mut g, mana(producer, [0, 1, 0, 0, 0, 0]));
+    pay(&mut g);
+    assert_eq!(g.state.stack.last().unwrap().source.unwrap().id, spell);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+}
+#[test]
+fn materialized_funding_events_retain_the_projected_day_or_night_designation() {
+    let p = Player::P1;
+    let g = scenario(p);
+    let goal = FundingGoal {
+        actor: p,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let mut world = FundingState::from_game(&g, &goal);
+    for designation in [Some(DayNight::Day), Some(DayNight::Night), None] {
+        world.day_night = designation;
+        assert_eq!(
+            world.projected_event_game().observe(p).day_night,
+            designation
+        );
+    }
+}

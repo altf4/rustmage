@@ -74,6 +74,7 @@ impl FundingState<'_> {
 
     pub(super) fn projected_event_game(&self) -> Game {
         let mut game = self.game.clone();
+        game.state.day_night = self.day_night;
         if let Some(history) = &self.damage_history {
             history.write_to(&mut game);
         }

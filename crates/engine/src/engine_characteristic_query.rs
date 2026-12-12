@@ -1827,6 +1827,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn game(&self) -> &Game {
         self.game
     }
+    fn day_night(&self) -> Option<crate::cards::DayNight> {
+        self.world.day_night()
+    }
     fn projected_craft_materials(&self, source: ObjectRef) -> &[ObjectRef] {
         self.world.projected_craft_materials(source)
     }
