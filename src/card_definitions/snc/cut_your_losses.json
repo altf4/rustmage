@@ -1,0 +1,54 @@
+{
+  "name": "Cut Your Losses",
+  "catalogue_id": 7276,
+  "oracle_id": "54530a84-8278-4c93-a2cb-f5c86619a053",
+  "facts_sha256": "7913d37f6c7a0189a7b4410ea9f0c102e38f3dabbcc14d521bf96736ebcbb95d",
+  "physical_metadata_sha256": "c89ac25911a47ed94e92e614d28fa45984fa86087dc2bf0cbbabccff0b8f3726",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CutYourLosses.java",
+  "java_sha256": "637b7c2e5e9131c997ffa6afa771c9e11ceddd6fea43a3432220bb5da21d510a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillHalfLibraryTargetEffect.java",
+      "sha256": "22432759f3250caf0b63402e5b048ad2cd75f78e25531c47e8d85a2771bc0c26"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CasualtyAbility.java",
+      "sha256": "ecbf1546eec8ff4af7f2894c6057b468a4fd9eadd2fce5fae741d9a90ca625f3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/streets-new-capenna-release-notes-2022-04-20",
+  "rules_tests": "tests/snc_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "31184dd0-4080-44c1-a3e0-f6d10a4d1fcb",
+    "set": "snc",
+    "collector_number": "38",
+    "uri": "https://scryfall.com/card/snc/38/cut-your-losses?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/31184dd0-4080-44c1-a3e0-f6d10a4d1fcb",
+    "type_line": "Sorcery",
+    "response_sha256": "69201649fe49a73e9a0b0be2579f680b8cd4411c4dcf1f59d3162a66961e4479"
+  }
+}
