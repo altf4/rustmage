@@ -374,6 +374,14 @@ impl Game {
         {
             return;
         }
+        // Announcement and stack copies retain the chosen face rather than the physical front.
+        let aura_spell = item.kind == StackKind::Spell
+            && item
+                .source
+                .is_some_and(|source| source.card.has_subtype("Aura"));
+        if aura_spell {
+            self.enchanted_creature_targeted_by_aura(item, reference);
+        }
         let bit = 1 << item.controller.index();
         let history = &mut self.state.objects[id as usize].targeted_this_turn_by;
         let first_for_controller = *history & bit == 0;
@@ -390,6 +398,9 @@ impl Game {
             let event = ability.condition.event();
             let matched = match event {
                 TriggerCondition::Ward => ward_triggers(self),
+                TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+                    enchanted_creature: false,
+                } => aura_spell,
                 TriggerCondition::FirstTargetedByController => {
                     first_for_controller && source.controller == item.controller
                 }

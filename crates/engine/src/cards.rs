@@ -1854,7 +1854,10 @@ pub enum CostMatch {
     Kinds(u16),
     /// Require every listed live card-type bit on one cost object.
     AllKinds(u16),
+    /// Any listed current card type, excluding the exact paying source.
+    OtherKinds(u16),
     Token,
+    TokenWithSubtype(&'static str),
     Subtype(&'static str),
     Legendary,
     Suspected,
@@ -2592,6 +2595,7 @@ impl EffectChoiceKind {
         kinds: u16,
         subtypes: GrantedSubtypes,
         token: bool,
+        is_source: bool,
         dealt_damage_this_turn: bool,
         legendary: impl Fn() -> bool,
         suspected: impl Fn() -> bool,
@@ -2604,7 +2608,9 @@ impl EffectChoiceKind {
                 any.iter().any(|predicate| match predicate {
                     CostMatch::Kinds(mask) => kinds & mask != 0,
                     CostMatch::AllKinds(mask) => kinds & mask == *mask,
+                    CostMatch::OtherKinds(mask) => !is_source && kinds & mask != 0,
                     CostMatch::Token => token,
+                    CostMatch::TokenWithSubtype(name) => token && subtypes.has(card, name),
                     CostMatch::Subtype(name) => subtypes.has(card, name),
                     CostMatch::Legendary => legendary(),
                     CostMatch::Suspected => suspected(),
@@ -10047,6 +10053,11 @@ impl DepartureRule {
 pub enum TriggerCondition {
     /// One printed ability observing either entry or an actual untapped-to-tapped change.
     SelfEntersOrBecomesTapped,
+    /// One triggered ability on this permanent's entry or a new Aura spell targeting
+    /// this permanent (front) or its enchanted creature (back).
+    SelfEntersOrTargetedByAuraSpell {
+        enchanted_creature: bool,
+    },
     /// One packet for each controlled creature declared attacking or blocking.
     ControlledCreatureAttacksOrBlocks,
     /// The controller completed a positive scry or surveil instruction.

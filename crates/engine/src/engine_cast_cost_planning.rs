@@ -901,6 +901,7 @@ impl FundingState<'_> {
                 spec,
                 self.actor,
                 o,
+                r == source,
                 CharacteristicWorld::kinds(self, r.card),
                 CharacteristicWorld::mana_value(self, r.card),
                 self.keywords_for_cost(r.card),

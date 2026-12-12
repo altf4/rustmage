@@ -1337,6 +1337,7 @@ impl Game {
                     TriggerCondition::SelfEnters
                     | TriggerCondition::Backup
                     | TriggerCondition::SelfEntersOrBecomesTapped
+                    | TriggerCondition::SelfEntersOrTargetedByAuraSpell { .. }
                     | TriggerCondition::SelfEntersOrTransforms
                     | TriggerCondition::SelfEntersOrTurnsFaceUp
                     | TriggerCondition::SelfEntersOrAttacks

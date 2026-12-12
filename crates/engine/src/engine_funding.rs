@@ -805,6 +805,9 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
                     spec,
                     goal.actor,
                     o,
+                    goal.source
+                        .as_ref()
+                        .is_some_and(|(source, ..)| *source == reference),
                     world.kinds(reference.card),
                     world.mana_value(reference.card),
                     keywords(reference.card),
@@ -1794,6 +1797,7 @@ impl<'g> FundingState<'g> {
                             *spec,
                             goal.actor,
                             o,
+                            goal.source.as_ref().is_some_and(|(source, ..)| source == r),
                             ability_world::CharacteristicWorld::kinds(self, r.card),
                             ability_world::CharacteristicWorld::mana_value(self, r.card),
                             self.keywords(&Resource {
