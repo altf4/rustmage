@@ -8631,6 +8631,21 @@ impl Game {
                     self.offer_paid_graveyard_cast(&item, kinds, exile_instants_sorceries);
                     return;
                 }
+                Instruction::CastHandOrGraveyardFree {
+                    spell_kinds,
+                    maximum_casts,
+                    total_mana_value,
+                    exile_on_graveyard,
+                } => {
+                    self.offer_hand_or_graveyard_free_casts(
+                        item.controller,
+                        spell_kinds,
+                        maximum_casts,
+                        total_mana_value,
+                        exile_on_graveyard,
+                    );
+                    return;
+                }
                 Instruction::CastOpponentGraveyardFreeThenExile => {
                     if self.offer_graveyard_free_cast_then_exile(
                         item.controller,

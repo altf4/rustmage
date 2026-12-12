@@ -3958,6 +3958,13 @@ pub enum Instruction {
     },
     CastTargetedGraveyardFree,
     CastOpponentGraveyardFreeThenExile,
+    /// Offer spells from the controller's hand and graveyard under one count and mana-value budget.
+    CastHandOrGraveyardFree {
+        spell_kinds: u8,
+        maximum_casts: u16,
+        total_mana_value: u64,
+        exile_on_graveyard: bool,
+    },
     /// Offer one free cast from the specified graveyards, using the chosen spell face.
     CastOneGraveyardFreeThenExile {
         players: PlayerSet,

@@ -880,6 +880,9 @@ pub struct ResolutionFreeCasts {
     #[serde(skip_serializing_if = "is_false")]
     pub permanent_spell_only: bool,
     pub origin: Zone,
+    /// Additional source zone if this single casting permission spans two zones.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub additional_origin: Option<Zone>,
     pub exile_on_graveyard: bool,
     pub allow_lands: bool,
     pub player: Player,
@@ -1213,6 +1216,7 @@ impl Game {
     pub(super) fn exile_nonland_life_free_cast(&mut self, player: Player) -> bool {
         if let Some(object) = self.exile_until_first_nonland(player) {
             self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+                additional_origin: None,
                 discard_instead_of_mana: false,
                 permanent_type: None,
                 permanent_spell_only: false,
@@ -1282,6 +1286,7 @@ impl Game {
         paid: ResolutionPaidCast,
     ) {
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1377,6 +1382,7 @@ impl Game {
         uncast_to_hand: bool,
     ) {
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1405,9 +1411,10 @@ impl Game {
         permanent_type: Option<PermanentType>,
         permanent_spell_only: bool,
     ) {
-        let remaining = self.resolution_hand_cards(player);
+        let remaining = self.resolution_owned_cards(player, Zone::Hand, None);
         // An empty choice still uses the same public resolution step.
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type,
             permanent_spell_only,
@@ -1429,16 +1436,45 @@ impl Game {
         self.state.pending = Pending::ResolutionCasts { player };
     }
 
-    fn resolution_hand_cards(&self, player: Player) -> Vec<ObjectRef> {
+    fn resolution_owned_cards(
+        &self,
+        player: Player,
+        origin: Zone,
+        additional_origin: Option<Zone>,
+    ) -> Vec<ObjectRef> {
         self.state
             .objects
             .iter()
             .enumerate()
             .filter(|(_, object)| {
-                object.zone == Zone::Hand && object.owner == player && object.is_card()
+                (object.zone == origin || Some(object.zone) == additional_origin)
+                    && object.owner == player
+                    && object.is_card()
             })
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect()
+    }
+
+    pub(super) fn offer_hand_or_graveyard_free_casts(
+        &mut self,
+        player: Player,
+        spell_kinds: u8,
+        maximum_casts: u16,
+        total_mana_value: u64,
+        exile_on_graveyard: bool,
+    ) {
+        self.offer_exact_free_casts(
+            player,
+            Vec::new(),
+            Zone::Hand,
+            Some(total_mana_value),
+            false,
+        );
+        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        offer.additional_origin = Some(Zone::Graveyard);
+        offer.spell_kinds = spell_kinds;
+        offer.casts_remaining = Some(maximum_casts);
+        offer.exile_on_graveyard = exile_on_graveyard;
     }
 
     pub(super) fn offer_any_number_from_hand_free(&mut self, player: Player) {
@@ -1455,10 +1491,16 @@ impl Game {
         offer: &'a ResolutionFreeCasts,
     ) -> std::borrow::Cow<'a, [ObjectRef]> {
         if offer.origin == Zone::Hand
-            && self.resolution_cast_instruction() == Some(Instruction::CastAnyNumberFromHandFree)
+            && (offer.additional_origin.is_some()
+                || self.resolution_cast_instruction()
+                    == Some(Instruction::CastAnyNumberFromHandFree))
         {
-            // Casting costs and mana abilities can change this hand between choices.
-            std::borrow::Cow::Owned(self.resolution_hand_cards(offer.player))
+            // Additional costs and mana abilities may change either zone between spells.
+            std::borrow::Cow::Owned(self.resolution_owned_cards(
+                offer.player,
+                offer.origin,
+                offer.additional_origin,
+            ))
         } else {
             std::borrow::Cow::Borrowed(&offer.remaining)
         }
@@ -1528,6 +1570,7 @@ impl Game {
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect();
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1616,6 +1659,7 @@ impl Game {
             return false;
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1652,6 +1696,7 @@ impl Game {
             .collect();
         self.finish_zone_events(&events, &[]);
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1803,8 +1848,9 @@ impl Game {
             Vec::new()
         };
         for &object in self.resolution_cast_candidates(free).iter() {
+            let origin = self.state.objects[object.card as usize].zone;
             if self.object_ref(object.card) != object
-                || self.state.objects[object.card as usize].zone != free.origin
+                || (origin != free.origin && Some(origin) != free.additional_origin)
             {
                 continue;
             }
@@ -1826,8 +1872,7 @@ impl Game {
             {
                 return true;
             }
-            if casting_prohibited
-                || (free.origin != Zone::Hand && self.nonhand_cast_prohibited(player))
+            if casting_prohibited || (origin != Zone::Hand && self.nonhand_cast_prohibited(player))
             {
                 continue;
             }
@@ -1920,8 +1965,7 @@ impl Game {
                         },
                     )
                     && emit(
-                        if free.origin == Zone::Hand
-                            || (free.origin == Zone::Library && free.uncast_to_hand)
+                        if origin == Zone::Hand || (origin == Zone::Library && free.uncast_to_hand)
                         {
                             Action::CastFreeDuringResolution { object, face }
                         } else {
@@ -2261,6 +2305,7 @@ impl Game {
             return false;
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -2315,6 +2360,7 @@ impl Game {
             .collect();
         self.finish_zone_events(&events, &[]);
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
