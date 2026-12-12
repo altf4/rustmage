@@ -5620,6 +5620,8 @@ pub enum Instruction {
     /// Reveal the targeted player's entire hand, then exile one nonland if able.
     /// The packet controller chooses; any land type excludes a card from selection.
     RevealTargetHandExileNonland,
+    /// Reveal the hand of the player in the original damage event and exile a chosen nonland.
+    RevealDamagedPlayerHandExileNonland,
     /// Private look; choose up to one nonland, then its owner may play it with a tax.
     LookTargetHandMayExileNonlandWithPlaySurcharge(std::num::NonZeroU32),
     /// Private optional choice; only a successful exile lets that hand's owner draw.

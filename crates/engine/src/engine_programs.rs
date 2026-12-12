@@ -9483,6 +9483,7 @@ impl Game {
                     }
                 }
                 Instruction::RevealTargetHandExileNonland
+                | Instruction::RevealDamagedPlayerHandExileNonland
                 | Instruction::RevealTargetHandExileNonlandCastIfGift
                 | Instruction::RevealTargetHandExileNonlandReward { .. } => {
                     let kind = match instruction {
@@ -9499,7 +9500,16 @@ impl Game {
                         }
                         _ => hand_choices::HandChoiceKind::ExileRevealedNonland,
                     };
-                    if self.start_revealed_hand_exile_nonland(&item, kind) {
+                    let players = if instruction == Instruction::RevealDamagedPlayerHandExileNonland
+                    {
+                        PlayerSet::DamagedPlayer
+                    } else {
+                        PlayerSet::Targeted
+                    };
+                    let victim = self.program_players(players, &item).next();
+                    if let Some(victim) = victim
+                        && self.start_revealed_hand_exile_nonland(&item, victim, kind)
+                    {
                         return;
                     }
                 }

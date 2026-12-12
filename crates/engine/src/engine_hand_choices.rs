@@ -649,11 +649,9 @@ impl Game {
     pub(super) fn start_revealed_hand_exile_nonland(
         &mut self,
         item: &SpellView,
+        victim: Player,
         kind: HandChoiceKind,
     ) -> bool {
-        let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
-            return false;
-        };
         let hand = self.exact_hand(victim);
         // A hand containing only lands must still be revealed in its entirety.
         self.reveal_hand_refs(&hand);
