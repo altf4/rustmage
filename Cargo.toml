@@ -89,6 +89,10 @@ incremental = false
 lto = "thin"
 codegen-units = 1
 
+# Split the engine's LLVM work to fit the guarded release build.
+[profile.release.package.rustmage-core]
+codegen-units = 4
+
 
 [dev-dependencies]
 rustmage-cards-synthetic = { path = "crates/cards/synthetic", version = "=0.1.0", features = ["test-support"] }
