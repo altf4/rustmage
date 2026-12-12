@@ -176,16 +176,15 @@ fn the_monk_taps_for_green_and_the_notebook_discounts_spells_and_draws() {
     };
     reject(&mut g, ability.clone());
     g.state.objects[monk as usize].summoning_sick = false;
-    g.state.players[p.index()].mana = [0; 6];
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
     act(&mut g, ability);
-    assert_eq!(g.state.players[p.index()].mana, [0, 0, 0, 0, 1, 0]);
+    assert_eq!(g.state.players[p.index()].mana, [0, 0, 0, 1, 1, 0]);
     let notebook = make(&mut g, p, "tamiyos-notebook");
     let view = g.object_view(notebook);
     assert!(view.card.is_legendary() && view.has_subtype("Book"));
     assert_eq!(view.colors, 0);
     assert_eq!(view.name(), "Tamiyo's Notebook");
     let giant = put(&mut g, p, "Hill Giant", Zone::Hand);
-    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 1];
     cast(&mut g, giant, None);
     settle(&mut g);
     assert!(g.on_battlefield(giant));
@@ -255,7 +254,7 @@ fn the_emblems_trigger_for_their_controllers_creatures_and_artifacts() {
     let count = g.hand_count(p);
     settle(&mut g);
     assert_eq!(g.hand_count(p), count + 1);
-    let good = put(&mut g, p, "Walking Corpse", Zone::Library);
+    let good = put(&mut g, p, "Vampire Nighthawk", Zone::Library);
     let wrong = put(&mut g, p, "Hill Giant", Zone::Library);
     g.apply_damage_batch(&[DamageEvent {
         source: g.damage_source(attacker),
