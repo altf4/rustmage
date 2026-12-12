@@ -9450,6 +9450,7 @@ pub enum StepGuard {
     AttachedControllerTurn,
     /// The source is attached to an exact creature with positive effective toxic.
     AttachedCreatureHasToxic,
+    AttachedCreatureHasGreatestPower,
     /// At trigger time, another controlled creature has a permanent of this subtype attached.
     OtherControlledCreatureWithAttachedSubtype(&'static str),
     PermanentLeftBattlefieldThisTurn,

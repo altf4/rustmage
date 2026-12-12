@@ -590,6 +590,9 @@ impl FundingState<'_> {
             StepGuard::AttachedCreatureHasToxic => {
                 steps::attached_creature_has_toxic(self, source, movement.attachment)
             }
+            StepGuard::AttachedCreatureHasGreatestPower => {
+                steps::attached_creature_has_greatest_power(self, source, movement.attachment)
+            }
             StepGuard::OtherControlledCreatureWithAttachedSubtype(subtype) => {
                 steps::other_controlled_creature_with_attached_subtype(
                     self, source, player, subtype,
