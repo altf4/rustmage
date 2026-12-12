@@ -1595,6 +1595,7 @@ impl Game {
         let mut played_lands = Vec::new();
         for (movement, counters) in moves {
             let chosen_riot_haste = movement.has_riot_haste();
+            let equipment_attachment = movement.equipment_attachment();
             let entering_face = movement
                 .copy_preparation
                 .as_ref()
@@ -1842,7 +1843,7 @@ impl Game {
                     ability_results.push((event.after, source));
                 }
                 if event.destination == Zone::Battlefield
-                    && let Some(attachment) = movement.equipment_attachment()
+                    && let Some(attachment) = equipment_attachment
                 {
                     match attachment {
                         EquipmentAttachment::AsEnters(recipient) => {
