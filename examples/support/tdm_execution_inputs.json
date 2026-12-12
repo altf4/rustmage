@@ -328,7 +328,7 @@
     "crates/engine/src/engine_source_quantities.rs": "237a2ca1b7601fa5a81bc7efcde70a024ba2bf6e9b464a32da092b5cd6b1256a",
     "crates/engine/src/engine_spell_costs.rs": "6f2c6584a966305fd6f2d213752f46f8b5eabbc5f9dc805a7e910a21c5024a91",
     "crates/engine/src/engine_stack_copies.rs": "d54c9cf2ddd790c69e879e3a027fa44edb82aa2f28bf0ae8d44fb2f9d598af01",
-    "crates/engine/src/engine_stat_values.rs": "892d46a6cde6cec9685288790059873b2817e12d77b63e142f981bd7bbb9e750",
+    "crates/engine/src/engine_stat_values.rs": "201e56afb083e6452e227470aa8deb4ea34873115851739d033e7f8f8701c1ee",
     "crates/engine/src/engine_stats.rs": "04efaaa35f0d524d4634d9f192327114c64242d4ad271b41ae3414ec50d6f081",
     "crates/engine/src/engine_steps.rs": "37ff1edc23073a317ec5b887faffb6a9a42fcee957287c99306847139c848b4e",
     "crates/engine/src/engine_storied.rs": "38a1453d3a0ad614b33e946d791e7375c1a6bafe7958727f182f6c8fdac509e8",
