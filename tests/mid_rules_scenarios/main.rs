@@ -33,6 +33,7 @@ mod named_activations;
 mod payments_and_powers;
 #[path = "../support/mod.rs"]
 mod support;
+mod wu_cast_color_receipts;
 mod wu_combat;
 mod wu_curses;
 mod wu_graveyard;
