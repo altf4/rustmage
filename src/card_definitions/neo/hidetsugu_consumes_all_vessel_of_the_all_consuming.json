@@ -4,7 +4,7 @@
   "oracle_id": "5b8be856-c08d-4356-925d-fce843565189",
   "facts_sha256": "8f07a857444c12aaf8f54f6bb9af939852fec0b5c7cc2663ef68eee1a7b629ea",
   "physical_metadata_sha256": "eacf39b76b2cd08537cfcd4319f39b465d9ce6121045df1414d6f1b43d902d8c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HidetsuguConsumesAll.java",
   "java_sha256": "475260284b79ba7f40fe9d8839cbd6e44903f5db6e5954a9e35bcf2297d809cf",

@@ -4,7 +4,7 @@
   "oracle_id": "ec08aeb3-bba7-4982-9160-68d25bd411d6",
   "facts_sha256": "720a463f8d3270856e1fadadaa31252d571d75490ce40e754fcc6e2d5758f30b",
   "physical_metadata_sha256": "3b8cf59184b92383d3c643437fa794bc98c9d71bfa74973d2d14ae492ac2d861",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoseijuReachesSkyward.java",
   "java_sha256": "c8b27d74514b584cf890f9d4cdd1c8a57e79cc41e260bd9809be4ff598a50a1c",

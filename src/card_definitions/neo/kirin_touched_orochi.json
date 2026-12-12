@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7b3f14999560ffdbdf77c9d3fbb7868902d36901d397f76794ac213e725e6607",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeachingsOfTheKirin.java",
   "java_sha256": "a93d79c3e5668e3912b924ef53cee12b881c70edd65f5970f4e2bda055dcaa5e",

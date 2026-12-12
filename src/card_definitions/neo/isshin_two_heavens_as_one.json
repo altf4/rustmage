@@ -4,7 +4,7 @@
   "oracle_id": "65114758-9a75-43a7-96e8-0aa68faa6b24",
   "facts_sha256": "55c71a51efc4544a7a2f46ba4485285396227b4da484148d732ae70137f1ac97",
   "physical_metadata_sha256": "3e86044d07d606ceddaaf6f672d85f8519b25345fc93a68d661c80aef18c5dab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IsshinTwoHeavensAsOne.java",
   "java_sha256": "f387995abe0ec72e411aff9149634a78206f881b97e3dc08bb27dbb341728a00",

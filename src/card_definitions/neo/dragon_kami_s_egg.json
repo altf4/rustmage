@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "8ba0807ac89fc75efdcf70f9b4c5cbd8460dc5d0e59ad6bf244f72e5ae016174",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheDragonKamiReborn.java",
   "java_sha256": "acfd5162012596a32d07b0a265741000ff305c5f062e4e9c06e870652d984229",

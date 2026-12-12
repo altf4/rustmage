@@ -4,7 +4,7 @@
   "oracle_id": "183cfd35-c18a-4838-94e5-1ad66e6bd325",
   "facts_sha256": "75d6b5eb4dd5079cce9351e21f7988c2bc36d56e7802f3b550b7b31ff583ce8e",
   "physical_metadata_sha256": "21d2e2174a7541d7f42d549fb3a538fcfd42df603d197eedabc408c6068ec48b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoShintaiOfBoundlessVigor.java",
   "java_sha256": "5fb04415ed0b5f8ae2d9f21b6e16cbbac26b38407d8e14e09e0322a567daf0e1",

@@ -4,7 +4,7 @@
   "oracle_id": "cd6018de-5791-4c13-b134-38c410f04872",
   "facts_sha256": "fd93532d7feeb351242f64571abf6883e2c5b767448f67e30d8f5bab148d68cb",
   "physical_metadata_sha256": "8d6818d539eba63f6c3bdb63b461044e56f13b0382c906fea8e15b09830c9448",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NaomiPillarOfOrder.java",
   "java_sha256": "03ec4d6929d76d9e74b849e49c2b602c8b1b5d11fc8370f562d34d7df1478c63",

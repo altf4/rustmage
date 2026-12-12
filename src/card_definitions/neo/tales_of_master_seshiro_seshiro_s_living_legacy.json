@@ -4,7 +4,7 @@
   "oracle_id": "096fbb51-be73-4edc-a051-770a12c09005",
   "facts_sha256": "9361caf2fad690995f0c9dd988f78797647fb9adaad94abd9c12695879147ff1",
   "physical_metadata_sha256": "b6f8408a7bea547928ce2781dc52d597640f0b56462b3e5052c6d525c8e99a91",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TalesOfMasterSeshiro.java",
   "java_sha256": "7cddceb10b69ed007cc04a98af2a5cf85f1dbdbc4feae728a79d91d504184b7c",

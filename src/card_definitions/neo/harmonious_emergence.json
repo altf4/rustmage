@@ -4,7 +4,7 @@
   "oracle_id": "ad8fd4e9-f6ae-4f24-b806-4509c8f4ee47",
   "facts_sha256": "a245967692d2c10964ffaa6db87901fefd845e955609e1d2d33c711e65dac164",
   "physical_metadata_sha256": "dea9bb0e303398c7cc201d7ccb6a00a40091be8e41c8a3ad7afdbdf9c56d43a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HarmoniousEmergence.java",
   "java_sha256": "5343ea5b68388624219d09dee9a1952f71228f4c2b0065f6ecae0b5adc5c9f60",

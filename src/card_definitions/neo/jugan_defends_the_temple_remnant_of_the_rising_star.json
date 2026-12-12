@@ -4,7 +4,7 @@
   "oracle_id": "e70ac420-8540-4a69-820f-ae3e0274ca1a",
   "facts_sha256": "8311175e8927ef22823463cd10b2a9e864080bec3f39583a26e2a8f5d5ffb29f",
   "physical_metadata_sha256": "8373d70887a469c2504c55fd32e8e77e48a7b1e2866f702dd988cc8a2d9ebbbc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JuganDefendsTheTemple.java",
   "java_sha256": "a64bda176dcb748ab683ced6e20d4401c8541f9d25128f4640c33399e97a7150",

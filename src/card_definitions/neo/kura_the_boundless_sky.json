@@ -4,7 +4,7 @@
   "oracle_id": "6426e73a-7e11-48ab-ac5c-15647c6cf9ba",
   "facts_sha256": "e8545b8e31c6c2a28f5f1d6d774777f49002c9c13f0695169fe082a088167868",
   "physical_metadata_sha256": "3db975fb618dc1e0b1d4510c80f37dc3e477312ffe79eddf100a12d2b278e342",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KuraTheBoundlessSky.java",
   "java_sha256": "c1a99ffe79a3a2570e7581afff2aa4b9d87fae3eff7618f546945c242eda0550",

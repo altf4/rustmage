@@ -4,7 +4,7 @@
   "oracle_id": "6bcdbded-46f0-44b9-86ad-edd6414e7ef6",
   "facts_sha256": "aa397b050b24c63bb61b22472ba2739e218b09e7349311bbc87f7b8217e6e0f3",
   "physical_metadata_sha256": "ee858a48efb37ff02167f92d021918dfaac0532a9b55173d19f99ef4c590be0f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeirOfTheAncientFang.java",
   "java_sha256": "026b52b49ebf2a0c51477737c8b97ca8ff992e63d79d8bf686909c17e53f6b4c",

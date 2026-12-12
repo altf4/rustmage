@@ -4,7 +4,7 @@
   "oracle_id": "4d23b22b-31a5-4eec-b894-2dd5a7138c5a",
   "facts_sha256": "6f1249fc93f836feb6354e11a8f3b7c6a798d4ece60d40b9f4aed47b2a6e37b9",
   "physical_metadata_sha256": "54d6e9c782c8913aa88176edf875abe4d768aacc0ba5915ada807ab7f56ca2ee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheKamiWar.java",
   "java_sha256": "bd2010abaab3b6e09d9d78c2d52ef7c53874d9d650d97c6d0dd22607d12ea21e",

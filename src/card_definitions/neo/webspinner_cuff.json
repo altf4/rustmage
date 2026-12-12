@@ -4,7 +4,7 @@
   "oracle_id": "7826f3f5-c8f2-43f5-a837-ff016da625e6",
   "facts_sha256": "469a47b6a258b8ccab52927e14319eb2474caa4f6cadd40c8c4a7ff5f8f6b013",
   "physical_metadata_sha256": "af8fc0a6478b746c6e95b1556703f2ca72cc2c47f8e3018ec4099292e106f057",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WebspinnerCuff.java",
   "java_sha256": "535dfdf75a3ed56b237e7d8a235d6b2b4e4f5f8bca1d307f45dbe1489b95b928",
