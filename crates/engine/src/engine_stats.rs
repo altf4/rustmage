@@ -63,7 +63,7 @@ impl Game {
                     TriggerCondition::PlayerDamaged { .. }
                         | TriggerCondition::CombatDamageToController
                         | TriggerCondition::ControlledSpellDealsDamage
-                    | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                        | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                 )
         }) {
             self.state.damage_sources.push(id);

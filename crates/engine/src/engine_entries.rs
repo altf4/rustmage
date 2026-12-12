@@ -2478,7 +2478,12 @@ impl Game {
                 };
                 return self.advance_transform_choices();
             }
-            if self.resume_after_entry(completes_manifest, resume_entry, replacement_resume, resume_program) {
+            if self.resume_after_entry(
+                completes_manifest,
+                resume_entry,
+                replacement_resume,
+                resume_program,
+            ) {
                 return true;
             }
         }

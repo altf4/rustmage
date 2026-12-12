@@ -951,7 +951,11 @@ impl Game {
             StepValue::Creatures => Some(creatures().count() as i128),
             StepValue::ControlledCreaturesWithKeyword(keyword) => {
                 let query = characteristic_query::CharacteristicQuery::in_world(world);
-                Some(creatures().filter(|(id, _)| query.keywords(*id as CardId).contains(keyword)).count() as i128)
+                Some(
+                    creatures()
+                        .filter(|(id, _)| query.keywords(*id as CardId).contains(keyword))
+                        .count() as i128,
+                )
             }
             StepValue::EnchantedCreatures => Some(
                 creatures()

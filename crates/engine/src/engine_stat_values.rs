@@ -22,8 +22,15 @@ fn nonbasic_lands_in_world<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn owned_exile_with_flashback(&self, player: Player, reference: ObjectRef, card: &Object) -> bool {
-        card.zone == Zone::Exile && card.is_card() && card.owner == player
+    pub(super) fn owned_exile_with_flashback(
+        &self,
+        player: Player,
+        reference: ObjectRef,
+        card: &Object,
+    ) -> bool {
+        card.zone == Zone::Exile
+            && card.is_card()
+            && card.owner == player
             && !self.exiled_face_down(reference)
             && card.card.flashback_cost().is_some()
             && card.card.flashback_condition().is_none()
@@ -600,7 +607,9 @@ impl Game {
                 world.damage_turn(owner).sources.len() as i128
             }
             StatValue::OwnedExileCardsWithFlashback => objects()
-                .filter(|&(id, card)| self.owned_exile_with_flashback(owner, world.reference(id), card))
+                .filter(|&(id, card)| {
+                    self.owned_exile_with_flashback(owner, world.reference(id), card)
+                })
                 .count() as i128,
             StatValue::OwnExiledAdventurerCard => i128::from(objects().any(|(id, object)| {
                 object.zone == Zone::Exile

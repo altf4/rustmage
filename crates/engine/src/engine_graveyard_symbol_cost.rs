@@ -6,7 +6,11 @@ impl Game {
     /// The target list was filtered at resolution. Commit one frozen zone batch,
     /// then copy the specified public cards. The copy belongs to
     /// the resolving ability's controller, regardless of its owner's identity.
-    fn exile_graveyard_targets_and_copy(&mut self, item: &SpellView, only_exiled: bool) -> Vec<ObjectRef> {
+    fn exile_graveyard_targets_and_copy(
+        &mut self,
+        item: &SpellView,
+        only_exiled: bool,
+    ) -> Vec<ObjectRef> {
         let ids: Vec<_> = item
             .targets
             .iter()
@@ -54,7 +58,11 @@ impl Game {
             return false;
         }
         self.offer_exact_free_casts(item.controller, copies, Zone::Exile, None, false);
-        self.state.resolution_free_casts.as_mut().unwrap().casts_remaining = None;
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .casts_remaining = None;
         true
     }
 

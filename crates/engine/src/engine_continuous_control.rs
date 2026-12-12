@@ -45,7 +45,11 @@ pub(super) struct ControlWatch {
 impl ControlWatch {
     pub(super) fn owned_bytes(&self) -> usize {
         self.sources.len() * std::mem::size_of::<ObjectView>()
-            + self.sources.iter().map(ObjectView::owned_bytes).sum::<usize>()
+            + self
+                .sources
+                .iter()
+                .map(ObjectView::owned_bytes)
+                .sum::<usize>()
             + self.attached.len() * std::mem::size_of::<(ObjectRef, Player)>()
     }
 }

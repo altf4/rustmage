@@ -71,24 +71,48 @@ enum CombatDamageRecipient {
 impl Game {
     pub(super) fn controlled_spell_damage_triggers(&mut self, events: &[DamageEvent]) {
         let condition = TriggerCondition::ControlledSpellDealsDamage;
-        if !self.state.damage_sources.iter().any(|&id| self.has_trigger(id, |a| a.condition.event() == condition)) {
+        if !self
+            .state
+            .damage_sources
+            .iter()
+            .any(|&id| self.has_trigger(id, |a| a.condition.event() == condition))
+        {
             return;
         }
-        let dealers: Vec<_> = self.state.stack.iter()
-            .chain(self.state.resolving.iter().map(|resolution| &resolution.item))
+        let dealers: Vec<_> = self
+            .state
+            .stack
+            .iter()
+            .chain(
+                self.state
+                    .resolving
+                    .iter()
+                    .map(|resolution| &resolution.item),
+            )
             .filter(|spell| spell.kind == StackKind::Spell)
             .filter_map(|spell| {
                 let source = spell.source?;
-                events.iter().any(|event| event.amount > 0 && event.source.reference == source.object)
+                events
+                    .iter()
+                    .any(|event| event.amount > 0 && event.source.reference == source.object)
                     .then_some((spell.controller, source.object))
-            }).collect();
-        if dealers.is_empty() { return; }
+            })
+            .collect();
+        if dealers.is_empty() {
+            return;
+        }
         for (observer, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
             for (index, ability) in observer.trigger_templates_from(grant.as_ref()) {
                 if ability.condition.event() == condition {
                     for &(controller, dealer) in &dealers {
-                        if observer.controller == controller && self.queue_trigger_from(&observer, index, grant.map(Box::new)) {
-                            self.state.pending_triggers.last_mut().unwrap().refer_objects([dealer]);
+                        if observer.controller == controller
+                            && self.queue_trigger_from(&observer, index, grant.map(Box::new))
+                        {
+                            self.state
+                                .pending_triggers
+                                .last_mut()
+                                .unwrap()
+                                .refer_objects([dealer]);
                         }
                     }
                 }

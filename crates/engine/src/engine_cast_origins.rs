@@ -208,11 +208,18 @@ fn is_library_top<W: ability_world::CharacteristicWorld + ?Sized>(
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn library_cast_guard<W: ability_world::CharacteristicWorld + ?Sized>(
-    world: &W, player: Player, id: CardId, fragment: &StaticAbilityFragment,
+    world: &W,
+    player: Player,
+    id: CardId,
+    fragment: &StaticAbilityFragment,
 ) -> bool {
     match *fragment {
-        StaticAbilityFragment::CastFromLibraryTopIf { value, minimum, .. } =>
-            world.game().stat_value_in_world(world, value, world.reference(id), player) >= minimum,
+        StaticAbilityFragment::CastFromLibraryTopIf { value, minimum, .. } => {
+            world
+                .game()
+                .stat_value_in_world(world, value, world.reference(id), player)
+                >= minimum
+        }
         _ => true,
     }
 }
@@ -231,27 +238,29 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
             || has_fragment_from(world, Some(player), |id, fragment| match fragment {
                 StaticAbilityFragment::CastCreatureFromLibraryTop => definition.is_creature(),
                 f @ (StaticAbilityFragment::CastFromLibraryTop(filter)
-                    | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. }) => {
-                    library_cast_guard(world, player, id, f) && filter
-                    .matches_characteristics(
-                        definition,
-                        mana_value,
-                        characteristic_layers::add_nonland_permanent_artifact(
-                            world,
-                            player,
-                            definition.kind_mask(),
-                        ),
-                        |subtype| subtypes.has(definition, subtype),
-                        |wanted| {
-                            definition.keywords().intersects(wanted)
-                                || keywords
-                                    .get_or_init(|| {
-                                        characteristic_query::CharacteristicQuery::in_world(world)
+                | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. }) => {
+                    library_cast_guard(world, player, id, f)
+                        && filter.matches_characteristics(
+                            definition,
+                            mana_value,
+                            characteristic_layers::add_nonland_permanent_artifact(
+                                world,
+                                player,
+                                definition.kind_mask(),
+                            ),
+                            |subtype| subtypes.has(definition, subtype),
+                            |wanted| {
+                                definition.keywords().intersects(wanted)
+                                    || keywords
+                                        .get_or_init(|| {
+                                            characteristic_query::CharacteristicQuery::in_world(
+                                                world,
+                                            )
                                             .proposed_spell_keywords(player, definition, subtypes)
-                                    })
-                                    .intersects(wanted)
-                        },
-                    )
+                                        })
+                                        .intersects(wanted)
+                            },
+                        )
                 }
                 StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature => {
                     attached_to_creature(world, id)
@@ -301,7 +310,7 @@ pub(super) fn add_library_spell_value_cuts<W: ability_world::CharacteristicWorld
             .flat_map(|group| group.fragments)
         {
             if let StaticAbilityFragment::CastFromLibraryTop(filter)
-                | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. } = fragment
+            | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. } = fragment
                 && library_cast_guard(world, player, id, fragment)
                 && world.fragment_available(id, |candidate| std::ptr::eq(candidate, fragment))
             {

@@ -266,7 +266,9 @@ impl Quality {
                     ManaRestrictionView::SubtypeSpellOrActivation(subtype)
                 }
                 ManaRestriction::InstantSorcery => ManaRestrictionView::InstantSorcery,
-                ManaRestriction::InstantSorceryOrDisturb => ManaRestrictionView::InstantSorceryOrDisturb,
+                ManaRestriction::InstantSorceryOrDisturb => {
+                    ManaRestrictionView::InstantSorceryOrDisturb
+                }
                 ManaRestriction::CastFromOwnGraveyard => ManaRestrictionView::CastFromOwnGraveyard,
                 ManaRestriction::InstantSorceryOrKickedSpell => {
                     ManaRestrictionView::InstantSorceryOrKickedSpell
@@ -1823,7 +1825,10 @@ impl Game {
                 .facts
                 .granted_subtypes;
         }
-        let cast = self.state.announcing.as_ref()
+        let cast = self
+            .state
+            .announcing
+            .as_ref()
             .filter(|a| a.item.source.is_some_and(|source| source.id == card))
             .and_then(|a| a.item.cast);
         let object = &self.state.objects[card as usize];

@@ -146,7 +146,7 @@ impl Game {
                             | TriggerCondition::CreatureCardEntersYourGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
                             | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
-                    | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
+                            | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::SpellCast { .. }
                             | TriggerCondition::SpellCastUsingSourceMana(_)
@@ -154,8 +154,8 @@ impl Game {
                             | TriggerCondition::SpellCastOrLandPlayedBy(_)
                             | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                             | TriggerCondition::EnchantedPlayerCastsChosenName
-                        | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
-                        | TriggerCondition::OpponentCastsOrActivatesChosenName
+                            | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
+                            | TriggerCondition::OpponentCastsOrActivatesChosenName
                             | TriggerCondition::ModalSpellCastByYou
                             | TriggerCondition::FaceDilemma(_)
                             | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
@@ -179,7 +179,7 @@ impl Game {
                             | TriggerCondition::AttachedCreatureDamaged
                             | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
                             | TriggerCondition::ControlledSpellDealsDamage
-                    | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
+                            | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::DayNightChanged
                             | TriggerCondition::AtStep { .. }

@@ -1404,8 +1404,8 @@ impl Game {
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::EnchantedPlayerCastsChosenName
-                        | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
-                        | TriggerCondition::OpponentCastsOrActivatesChosenName
+                    | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
+                    | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::DelayedExhaustAbilityActivated
                     | TriggerCondition::DelayedTargetEvent
@@ -3145,20 +3145,29 @@ impl Game {
                     continue;
                 }
                 if condition == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell {
-                    if ordinal > 1 && source.attached_to_player == Some(caster)
+                    if ordinal > 1
+                        && source.attached_to_player == Some(caster)
                         && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     {
                         self.state.pending_triggers.last_mut().unwrap().event_player = Some(caster);
                     }
                     continue;
                 }
-                if matches!(condition, TriggerCondition::OpponentCastsOrActivatesChosenName | TriggerCondition::EnchantedPlayerCastsChosenName) {
+                if matches!(
+                    condition,
+                    TriggerCondition::OpponentCastsOrActivatesChosenName
+                        | TriggerCondition::EnchantedPlayerCastsChosenName
+                ) {
                     let spell_name = stack
                         .and_then(|position| self.state.stack[position].source)
                         .and_then(|spell| self.copy_recipe(spell.object))
                         .and_then(|recipe| recipe.overrides?.name)
                         .unwrap_or_else(|| card.name());
-                    let related = if condition == TriggerCondition::EnchantedPlayerCastsChosenName { source.attached_to_player == Some(caster) } else { source.controller != caster };
+                    let related = if condition == TriggerCondition::EnchantedPlayerCastsChosenName {
+                        source.attached_to_player == Some(caster)
+                    } else {
+                        source.controller != caster
+                    };
                     if related
                         && matches!(source.entry_choice,
                             Some(EntryChoiceValue::CardName(name)) if name.matches(spell_name))
@@ -6064,7 +6073,8 @@ impl Game {
                         let blockers = self.live_blockers_of(source.card);
                         for id in blockers {
                             self.state.objects[id as usize].growth += Stats {
-                                power: i128::from(power), toughness: i128::from(toughness),
+                                power: i128::from(power),
+                                toughness: i128::from(toughness),
                             };
                         }
                     }
@@ -7263,8 +7273,14 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
-                Instruction::ManifestDreadWhenTargetDies => self.register_target_death(&item, StackKind::DelayedManifestDread),
-                Instruction::CreateTokenWhenTargetDiesThisTurn(token) => self.register_target_death(&item, StackKind::DelayedTokenCreation { token, amount: 1 }),
+                Instruction::ManifestDreadWhenTargetDies => {
+                    self.register_target_death(&item, StackKind::DelayedManifestDread)
+                }
+                Instruction::CreateTokenWhenTargetDiesThisTurn(token) => self
+                    .register_target_death(
+                        &item,
+                        StackKind::DelayedTokenCreation { token, amount: 1 },
+                    ),
                 Instruction::CloakShuffledRememberedExile => {
                     self.cloak_shuffled_remembered_exile(item.controller);
                 }
@@ -7959,8 +7975,11 @@ impl Game {
                     return;
                 }
                 Instruction::MayPayControllerLifeScaled { amount, skip } => {
-                    let cost = i128::try_from(self.item_amount(amount, &item)).capacity("life cost exceeds capacity");
-                    if self.start_optional_resolution_life(item.controller, cost, skip) { return; }
+                    let cost = i128::try_from(self.item_amount(amount, &item))
+                        .capacity("life cost exceeds capacity");
+                    if self.start_optional_resolution_life(item.controller, cost, skip) {
+                        return;
+                    }
                     self.state.resolving.as_mut().unwrap().pc += skip;
                 }
                 Instruction::MayPayEventPlayerLife { amount, skip }
@@ -10986,7 +11005,9 @@ impl Game {
                     // Rustmage has two opposing seats. Restrict each replacement-produced token's defender.
                     let completion = if self.attacking_return_combat(item.controller) {
                         replacements::TokenCompletion::AttackingOpponentOrPlaneswalker
-                    } else { replacements::TokenCompletion::None };
+                    } else {
+                        replacements::TokenCompletion::None
+                    };
                     self.stage_token_creation(item.controller, token, 1, true, completion);
                 }
                 Instruction::CreateTokensAttacking { token, .. }
@@ -15406,15 +15427,24 @@ impl Game {
                     }
                 }
                 Instruction::DrawIfLifeAtLeastSourceNote => {
-                    let noted=item.source.and_then(|source|self.source_life_note(source.object))
-                        .or_else(|| item.source_quantity_lki.as_ref().and_then(|facts|facts.noted_life));
+                    let noted = item
+                        .source
+                        .and_then(|source| self.source_life_note(source.object))
+                        .or_else(|| {
+                            item.source_quantity_lki
+                                .as_ref()
+                                .and_then(|facts| facts.noted_life)
+                        });
                     if self.state.players[item.controller.index()].life >= noted.unwrap_or(0) {
-                        self.draw_many(item.controller,1);
+                        self.draw_many(item.controller, 1);
                     }
                 }
                 Instruction::NoteControllerLife => {
-                    if let Some(source)=item.source {
-                        self.set_source_life_note(source.object,self.state.players[item.controller.index()].life);
+                    if let Some(source) = item.source {
+                        self.set_source_life_note(
+                            source.object,
+                            self.state.players[item.controller.index()].life,
+                        );
                     }
                 }
                 Instruction::DoubleControllerLifeTotal => {
@@ -15829,7 +15859,10 @@ impl Game {
                 }
                 Instruction::IfDealtDamageToPlayer { skip } => {
                     let resolution = self.state.resolving.as_mut().unwrap();
-                    let batch = resolution.facts.as_mut().and_then(|facts| facts.damage.take())
+                    let batch = resolution
+                        .facts
+                        .as_mut()
+                        .and_then(|facts| facts.damage.take())
                         .expect("remembered damage must precede its continuation");
                     if batch.players == 0 {
                         resolution.pc += skip;

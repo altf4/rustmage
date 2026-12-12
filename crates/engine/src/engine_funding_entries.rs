@@ -769,7 +769,11 @@ impl FundingState<'_> {
                     StepValue::Creatures => Some(creatures().count() as i128),
                     StepValue::ControlledCreaturesWithKeyword(keyword) => {
                         let query = characteristic_query::CharacteristicQuery::in_world(self);
-                        Some(creatures().filter(|r| query.keywords(r.id).contains(keyword)).count() as i128)
+                        Some(
+                            creatures()
+                                .filter(|r| query.keywords(r.id).contains(keyword))
+                                .count() as i128,
+                        )
                     }
                     StepValue::TappedCreatures => {
                         Some(creatures().filter(|r| r.object.tapped).count() as i128)

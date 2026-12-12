@@ -19,9 +19,15 @@ impl TransformBatch {
             + self.watch.owned_bytes()
             + self.previous.as_ref().map_or(0, Pending::owned_bytes)
             + match &self.resume {
-                TransformResume::Entry { enclosing_entry, enclosing_replacement, .. } => {
+                TransformResume::Entry {
+                    enclosing_entry,
+                    enclosing_replacement,
+                    ..
+                } => {
                     enclosing_entry.as_ref().map_or(0, |entry| entry.bytes())
-                        + enclosing_replacement.as_ref().map_or(0, |replacement| replacement.bytes())
+                        + enclosing_replacement
+                            .as_ref()
+                            .map_or(0, |replacement| replacement.bytes())
                 }
                 _ => 0,
             }
@@ -731,8 +737,17 @@ impl Game {
             self.day_night_changed_triggers();
         }
         match b.resume {
-            TransformResume::Entry { completes_manifest, enclosing_entry, enclosing_replacement } => {
-                if self.resume_after_entry(completes_manifest, enclosing_entry, enclosing_replacement, true) {
+            TransformResume::Entry {
+                completes_manifest,
+                enclosing_entry,
+                enclosing_replacement,
+            } => {
+                if self.resume_after_entry(
+                    completes_manifest,
+                    enclosing_entry,
+                    enclosing_replacement,
+                    true,
+                ) {
                     return true;
                 }
             }
