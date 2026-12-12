@@ -6879,23 +6879,28 @@ impl Game {
                     self.forget_library_top(item.controller);
                     self.shuffle_library_cards(item.controller);
                 }
-                Instruction::DoubleTargetPower | Instruction::DoubleSourcePower => {
-                    let subject = if instruction == Instruction::DoubleSourcePower {
-                        Subject::Source
-                    } else {
-                        Subject::Targets
+                Instruction::DoubleTargetPower
+                | Instruction::DoubleSourcePower
+                | Instruction::DoublePowerAndToughness(_) => {
+                    let subject = match instruction {
+                        Instruction::DoublePowerAndToughness(subject) => subject,
+                        Instruction::DoubleSourcePower => Subject::Source,
+                        _ => Subject::Targets,
                     };
                     let affected: Vec<_> = self
                         .keyword_subjects(&item, subject)
                         .into_iter()
                         .filter(|&id| self.is_creature(id))
-                        .map(|id| (id, self.stats(id).power))
+                        .map(|id| {
+                            let mut bonus = self.stats(id);
+                            if !matches!(instruction, Instruction::DoublePowerAndToughness(_)) {
+                                bonus.toughness = 0;
+                            }
+                            (id, bonus)
+                        })
                         .collect();
-                    for (id, power) in affected {
-                        self.state.objects[id as usize].growth += Stats {
-                            power,
-                            toughness: 0,
-                        };
+                    for (id, bonus) in affected {
+                        self.state.objects[id as usize].growth += bonus;
                     }
                 }
                 Instruction::DrawAndProtectCounterCreatures => {

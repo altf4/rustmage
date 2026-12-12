@@ -7311,6 +7311,8 @@ pub enum Instruction {
     },
     DoubleTargetPower,
     DoubleSourcePower,
+    /// CR 701.10b. Sample both signed characteristics before applying the bonus.
+    DoublePowerAndToughness(Subject),
     DrawAndProtectCounterCreatures,
     MultiplyTargetStats {
         factor: u8,
@@ -12048,6 +12050,8 @@ pub enum EntryTapped {
     DuringFirstThreeTurns,
     UnlessBasic,
     UnlessAtMostTwo,
+    /// Count other lands already controlled before this entry batch.
+    IfOtherLandsAtLeast(u16),
     UnlessAtLeastTwo,
     UnlessLowLife,
     UnlessPlaneswalker,

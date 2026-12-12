@@ -12340,7 +12340,9 @@ impl Game {
                     && self.current_kinds(id as CardId) & 2 != 0
                     && o.card.is_basic_land()
             }),
-            EntryTapped::UnlessAtMostTwo | EntryTapped::UnlessAtLeastTwo => {
+            entry @ (EntryTapped::UnlessAtMostTwo
+            | EntryTapped::UnlessAtLeastTwo
+            | EntryTapped::IfOtherLandsAtLeast(_)) => {
                 let lands = self
                     .state
                     .objects
@@ -12353,8 +12355,9 @@ impl Game {
                             && self.current_kinds(*other as CardId) & 2 != 0
                     })
                     .count();
-                match card.entry_tapped() {
+                match entry {
                     EntryTapped::UnlessAtMostTwo => lands > 2,
+                    EntryTapped::IfOtherLandsAtLeast(minimum) => lands >= usize::from(minimum),
                     _ => lands < 2,
                 }
             }

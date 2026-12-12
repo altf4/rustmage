@@ -569,6 +569,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                             | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
+                            | crate::cards::StaticAbilityFragment::BlocksEachCombat
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
                             | crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
                             | crate::cards::StaticAbilityFragment::CantAttackAlone

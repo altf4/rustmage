@@ -1116,6 +1116,7 @@ pub enum StaticAbilityFragment {
     CantAttackAlone,
     /// Source attacks every combat when independently able to attack.
     AttacksEachCombat,
+    BlocksEachCombat,
     ControlledSubtypeAttacksEachCombat(&'static str),
     /// Flying creatures cannot attack this controller or block their creatures.
     FlyingCombatRestriction,

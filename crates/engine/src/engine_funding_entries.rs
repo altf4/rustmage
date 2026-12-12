@@ -1013,6 +1013,7 @@ impl FundingState<'_> {
                 .into_iter()
                 .all(|p| self.life(p) > 13),
             EntryTapped::UnlessAtMostTwo => land_count() > 2,
+            EntryTapped::IfOtherLandsAtLeast(minimum) => land_count() >= usize::from(minimum),
             EntryTapped::UnlessAtLeastTwo => land_count() < 2,
             EntryTapped::UnlessBasic => !self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
