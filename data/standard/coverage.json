@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "9e189900d59d13b69969db07ddd771c52ed25f36afe3da2f3020b87a23b35e6c",
+  "catalogue_version": "050da51ba2e1fd61bacdd5c648bcbd0757e71c9f9aaed5bbf983c62a59e2fa19",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7082,
+  "implemented_total": 7083,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -55834,8 +55834,8 @@
     {
       "name": "Crackling Emergence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/crackling_emergence.rs",
       "set": "neo"
     },
