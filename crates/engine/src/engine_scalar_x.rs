@@ -632,6 +632,15 @@ impl Game {
                 .reflexive_subject
                 .as_ref()
                 .map_or(0, |row| 1 + row.additional_objects.len() as u128),
+            AmountValue::LinkedExileCardsOfKinds(kinds) => self
+                .linked_exile_for_item(item)
+                .into_iter()
+                .filter(|&object| {
+                    self.state.objects[object.card as usize].is_card()
+                        && !self.exiled_face_down(object)
+                        && self.current_kinds(object.card) & kinds != 0
+                })
+                .count() as u128,
             AmountValue::MovedCount | AmountValue::RememberedCount => u128::from(
                 self.state
                     .resolving

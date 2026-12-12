@@ -8127,6 +8127,8 @@ pub enum AmountValue {
     ReflexiveSubjectCount,
     /// Actual result of the preceding remembered zone-move instruction.
     MovedCount,
+    /// Count cards of the given kinds still in exile with the resolving ability's exact source.
+    LinkedExileCardsOfKinds(u16),
     /// Positive difference between this threshold and the saved move count.
     MovedCountShortfall(u16),
     /// Whether CaptureEntryResult recorded an actual battlefield entry.

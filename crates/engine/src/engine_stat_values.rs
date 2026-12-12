@@ -1320,6 +1320,7 @@ impl Game {
             | AmountValue::MilledCardKinds { .. }
             | AmountValue::MilledSubtypeCount(_)
             | AmountValue::MovedCount
+            | AmountValue::LinkedExileCardsOfKinds(_)
             | AmountValue::MovedCountShortfall(_)
             | AmountValue::CapturedEntryResultCount
             | AmountValue::RememberedCount
