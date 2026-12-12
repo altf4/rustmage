@@ -915,8 +915,19 @@ impl Game {
         if let Some(life) = life.filter(|&life| life > 0) {
             // As in the shared payment projection, life paid before another
             // component can change which objects satisfy its live filter.
-            let world = self.project_resolution_life(payer, life);
-            self.resolution_cost_objects_in_world(&world, payer, source.object, required.cost)
+            let mut choices = Vec::new();
+            self.visit_resolution_life(payer, life, &mut |world| {
+                choices.extend(self.resolution_cost_objects_in_world(
+                    world,
+                    payer,
+                    source.object,
+                    required.cost,
+                ));
+                false
+            });
+            choices.sort_unstable_by_key(|r| (r.card, r.generation));
+            choices.dedup();
+            choices
         } else {
             self.resolution_cost_objects_in_world(self, payer, source.object, required.cost)
         }

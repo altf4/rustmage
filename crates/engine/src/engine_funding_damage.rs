@@ -72,6 +72,97 @@ impl FundingState<'_> {
         death_exile::controller_damage_exile(self, history, object)
     }
 
+    pub(super) fn projected_event_game(&self) -> Game {
+        let mut game = self.game.clone();
+        if let Some(history) = &self.damage_history {
+            history.write_to(&mut game);
+        }
+        game.state.cast_rollback = None;
+        game.state.replacements = None;
+        game.state.resolving = None;
+        game.state.announcing = None;
+        game.state.pending = Pending::Priority;
+        game.state.named_counters = self.named_counters.clone();
+        game.state.copy_recipes = self.copy_recipes.clone();
+        game.state.counter_placement_history = self.counter_placement_history.clone();
+        game.state.static_sources = self.static_sources().to_vec();
+        game.state.attachment_sources = self.attachment_sources().to_vec();
+        game.state.roles = self.roles().cloned().map(Box::new);
+        game.state.controls = self.controls().cloned().map(Box::new);
+        if let Some(p) = &self.entry_projection {
+            game.state.entry_values = Some(p.entry_values.clone().into());
+            game.state.temporary_copies = p.temporary_copies.clone();
+            game.state.entered_this_turn = Some(p.entered.clone().into());
+            game.state.battle_protectors = Some(p.battle_protectors.clone().into());
+        }
+        game.state.creatures_died_this_turn = self.creatures_died;
+        game.state.non_zombie_creature_died_this_turn = self.non_zombie_creature_died;
+        game.state.void_active_this_turn = self.void_active_this_turn;
+        game.turn_event_history_mut().set_projected_cost_events(
+            self.zone_change_turn_history,
+            self.plus_one_counter_recipients,
+        );
+        for r in &self.resources {
+            game.state.objects[r.id as usize] = r.object.clone();
+        }
+        for player in [self.actor, self.actor.other()] {
+            let state = &mut game.state.players[player.index()];
+            state.life = self.life(player);
+            state.controlled_creatures_died_this_turn =
+                self.controlled_creatures_died[player.index()];
+            state.cards_left_graveyard_this_turn = self.graveyard_left[player.index()];
+            state.food_sacrificed_this_turn = self.food_sacrificed[player.index()];
+            state.enduring_story = self.enduring_story[player.index()];
+            state.turn_facts.exhaust_activated_this_turn = self.exhaust_activated[player.index()];
+            state.turn_facts.artifact_activated_this_turn = self.artifact_activated[player.index()];
+            state.turn_facts.permanent_left_battlefield =
+                self.permanent_left_battlefield[player.index()];
+            state.life_lost_this_turn = self.life_lost[player.index()];
+            state.life_gained_this_turn = self.life_gained[player.index()];
+            state
+                .library
+                .retain(|&id| self.object(id).zone == Zone::Library);
+        }
+        game
+    }
+
+    pub(super) fn after_life_event(&self, result: &Game) -> Self {
+        let mut next = self.clone();
+        next.prepare_entry_projection();
+        for r in &mut next.resources {
+            r.object = result.state.objects[r.id as usize].clone();
+        }
+
+        next.named_counters = result.state.named_counters.clone();
+        next.plus_one_counter_recipients = result.plus_one_counter_recipients();
+        next.counter_placement_history = result.state.counter_placement_history.clone();
+        let projected = next.entry_projection.as_mut().unwrap();
+        next.copy_recipes = result.state.copy_recipes.clone();
+        projected.static_sources = result.state.static_sources.clone();
+        projected.attachment_sources = result.state.attachment_sources.clone();
+        projected.temporary_copies = result.state.temporary_copies.clone();
+        projected.controls = result
+            .state
+            .controls
+            .as_deref()
+            .cloned()
+            .unwrap_or_default();
+        projected.roles = result.state.roles.as_deref().cloned().unwrap_or_default();
+        next.life = result.state.players[next.actor.index()].life;
+        next.other_life = result.state.players[next.actor.other().index()].life;
+        next.life_lost = result
+            .state
+            .players
+            .each_ref()
+            .map(|p| p.life_lost_this_turn);
+        next.life_gained = result
+            .state
+            .players
+            .each_ref()
+            .map(|p| p.life_gained_this_turn);
+        next
+    }
+
     pub(super) fn visit_mana_damage(
         mut self,
         source: ObjectRef,
@@ -132,56 +223,7 @@ impl FundingState<'_> {
 
         // Rare replacement interactions use the same damage, redirection, shield
         // and lifelink routines as a committed action. SBAs wait for priority.
-        let mut game = self.game.clone();
-        if let Some(history) = &self.damage_history {
-            history.write_to(&mut game);
-        }
-        game.state.cast_rollback = None;
-        game.state.replacements = None;
-        game.state.resolving = None;
-        game.state.announcing = None;
-        game.state.pending = Pending::Priority;
-        game.state.named_counters = self.named_counters.clone();
-        game.state.copy_recipes = self.copy_recipes.clone();
-        game.state.counter_placement_history = self.counter_placement_history.clone();
-        game.state.static_sources = self.static_sources().to_vec();
-        game.state.attachment_sources = self.attachment_sources().to_vec();
-        game.state.roles = self.roles().cloned().map(Box::new);
-        game.state.controls = self.controls().cloned().map(Box::new);
-        if let Some(p) = &self.entry_projection {
-            game.state.entry_values = Some(p.entry_values.clone().into());
-            game.state.temporary_copies = p.temporary_copies.clone();
-            game.state.entered_this_turn = Some(p.entered.clone().into());
-            game.state.battle_protectors = Some(p.battle_protectors.clone().into());
-        }
-        game.state.creatures_died_this_turn = self.creatures_died;
-        game.state.non_zombie_creature_died_this_turn = self.non_zombie_creature_died;
-        game.state.void_active_this_turn = self.void_active_this_turn;
-        game.turn_event_history_mut().set_projected_cost_events(
-            self.zone_change_turn_history,
-            self.plus_one_counter_recipients,
-        );
-        for r in &self.resources {
-            game.state.objects[r.id as usize] = r.object.clone();
-        }
-        for player in [self.actor, self.actor.other()] {
-            let state = &mut game.state.players[player.index()];
-            state.life = self.life(player);
-            state.controlled_creatures_died_this_turn =
-                self.controlled_creatures_died[player.index()];
-            state.cards_left_graveyard_this_turn = self.graveyard_left[player.index()];
-            state.food_sacrificed_this_turn = self.food_sacrificed[player.index()];
-            state.enduring_story = self.enduring_story[player.index()];
-            state.turn_facts.exhaust_activated_this_turn = self.exhaust_activated[player.index()];
-            state.turn_facts.artifact_activated_this_turn = self.artifact_activated[player.index()];
-            state.turn_facts.permanent_left_battlefield =
-                self.permanent_left_battlefield[player.index()];
-            state.life_lost_this_turn = self.life_lost[player.index()];
-            state.life_gained_this_turn = self.life_gained[player.index()];
-            state
-                .library
-                .retain(|&id| self.object(id).zone == Zone::Library);
-        }
+        let game = self.projected_event_game();
         let event = DamageEvent {
             source: if game.object_ref(source.card) == source {
                 game.damage_source(source.card)
@@ -200,29 +242,11 @@ impl FundingState<'_> {
             },
             &mut |branch| {
                 visit_choices(branch, &mut |result| {
-                    let mut next = self.clone();
-                    next.prepare_entry_projection();
-                    for r in &mut next.resources {
-                        r.object = result.state.objects[r.id as usize].clone();
+                    if result.outcome().is_some() {
+                        return false;
                     }
+                    let mut next = self.after_life_event(result);
                     next.damage_history = Some(Rc::new(DamageHistory::from_game(result)));
-                    next.named_counters = result.state.named_counters.clone();
-                    next.plus_one_counter_recipients = result.plus_one_counter_recipients();
-                    next.counter_placement_history = result.state.counter_placement_history.clone();
-                    let projected = next.entry_projection.as_mut().unwrap();
-                    projected.roles = result.state.roles.as_deref().cloned().unwrap_or_default();
-                    next.life = result.state.players[next.actor.index()].life;
-                    next.other_life = result.state.players[next.actor.other().index()].life;
-                    next.life_lost = result
-                        .state
-                        .players
-                        .each_ref()
-                        .map(|p| p.life_lost_this_turn);
-                    next.life_gained = result
-                        .state
-                        .players
-                        .each_ref()
-                        .map(|p| p.life_gained_this_turn);
                     emit(&next)
                 })
             },

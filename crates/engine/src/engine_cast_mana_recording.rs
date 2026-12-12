@@ -377,7 +377,7 @@ impl Game {
         &mut self,
         player: Player,
         amount: i128,
-        lost: i128,
+        loss: life_loss::LossPlan,
         exiled: Option<Vec<ObjectRef>>,
     ) {
         let is_entry = self.state.entry_batch.is_some();
@@ -391,7 +391,7 @@ impl Game {
             capture.event.life_payments.push(LifePaymentReceipt {
                 player,
                 amount,
-                lost,
+                loss,
                 entry_index,
                 exiled,
             });

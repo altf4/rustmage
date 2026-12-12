@@ -405,21 +405,23 @@ impl Game {
     }
 
     pub(super) fn lose_life(&mut self, player: Player, amount: i128) {
-        let amount = life_loss::replacement_amount(self, player, amount);
-        self.lose_life_unobserved(player, amount);
-        self.life_lost_event(player, amount);
+        let plan = self.plan_life_loss(player, amount, 0);
+        self.apply_single_loss_plan(player, plan);
     }
 
     pub(super) fn lose_life_simultaneously(&mut self, amounts: [i128; 2]) {
-        let amounts = [Player::P0, Player::P1]
-            .map(|player| life_loss::replacement_amount(self, player, amounts[player.index()]));
+        let mut plans = [
+            life_loss::LossPlan::default(),
+            life_loss::LossPlan::default(),
+        ];
         let order = [self.state.active, self.state.active.other()];
         for player in order {
-            self.lose_life_unobserved(player, amounts[player.index()]);
+            plans[player.index()] = self.plan_life_loss(player, amounts[player.index()], 0);
         }
         for player in order {
-            self.life_lost_event(player, amounts[player.index()]);
+            self.commit_loss_plan(player, &plans[player.index()]);
         }
+        self.observe_loss_plans(&plans);
     }
 
     /// Pay a life cost, as distinct from an instruction that causes life loss.
@@ -437,8 +439,11 @@ impl Game {
                 return;
             }
             if receipt.exiled.is_none() {
-                self.lose_life_unobserved(player, receipt.lost);
-                self.life_lost_event(player, receipt.lost);
+                if !self.retained_loss_possible(&receipt.loss) {
+                    self.fail_frozen_mana_replay();
+                    return;
+                }
+                self.apply_single_loss_plan(player, receipt.loss.clone());
                 return;
             }
         }
@@ -479,7 +484,12 @@ impl Game {
             }
             if let Some(cards) = cards {
                 let ids: Vec<_> = cards.iter().map(|object| object.card).collect();
-                self.record_cast_mana_life_payment(player, amount, 0, Some(cards));
+                self.record_cast_mana_life_payment(
+                    player,
+                    amount,
+                    life_loss::LossPlan::default(),
+                    Some(cards),
+                );
                 if !ids.is_empty() {
                     let events = self.move_objects_raw(&ids, Zone::Exile);
                     self.finish_zone_events(&events, &[]);
@@ -487,10 +497,9 @@ impl Game {
                 return;
             }
         }
-        let lost = life_loss::replacement_amount(self, player, amount);
-        self.record_cast_mana_life_payment(player, amount, lost, None);
-        self.lose_life_unobserved(player, lost);
-        self.life_lost_event(player, lost);
+        let plan = self.plan_life_loss(player, amount, 0);
+        self.record_cast_mana_life_payment(player, amount, plan.clone(), None);
+        self.apply_single_loss_plan(player, plan);
     }
 
     pub(super) fn lose_life_unobserved(&mut self, player: Player, amount: i128) {
@@ -5493,6 +5502,11 @@ impl Game {
             return;
         }
         loop {
+            if self.state.outcome.is_some() {
+                self.state.resolving = None;
+                self.state.pending = Pending::Terminal;
+                return;
+            }
             self.sync_bound_faces();
             // Type transitions remove combatants before the next instruction.
             self.refresh_combat_battle_types();

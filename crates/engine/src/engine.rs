@@ -144,6 +144,7 @@ pub mod linked_choices;
 #[path = "engine_linked_exile_effects.rs"]
 pub mod linked_exile_effects;
 pub use life_gain::{LifeGainReplacement, LifeGainReplacementChoice, LifeGainReplacementEffect};
+pub use life_loss::{LifeLossChoice, LifeLossEffect, LifeLossReplacement};
 #[doc(hidden)]
 #[path = "engine_zone_replacements.rs"]
 pub mod zone_replacements;
@@ -3336,6 +3337,9 @@ enum Pending {
     ZoneReplacement {
         player: Player,
     },
+    LifeLossReplacement {
+        player: Player,
+    },
     LifeGainReplacement {
         player: Player,
     },
@@ -4857,6 +4861,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub life_gain_replacement_choice: Option<LifeGainReplacementChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub life_loss_replacement_choice: Option<LifeLossChoice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub meld_ordering_choice: Option<MeldOrderingChoice>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub melded_permanents: Vec<MeldedPermanentView>,
@@ -5625,6 +5631,7 @@ impl Game {
             Pending::MiracleReveal { player }
             | Pending::ResolutionCasts { player }
             | Pending::ZoneReplacement { player }
+            | Pending::LifeLossReplacement { player }
             | Pending::LifeGainReplacement { player }
             | Pending::ManaExpiryReplacement { player }
             | Pending::MeldOrdering { player }
@@ -6022,6 +6029,10 @@ impl Game {
             // Resolution is atomic with respect to SBAs and priority, even when
             // a program is suspended for an optional effect or discard choice.
             loop {
+                if self.state.outcome.is_some() {
+                    self.state.pending = Pending::Terminal;
+                    break;
+                }
                 if self.miracle_choice_pending() {
                     break;
                 }
@@ -6243,6 +6254,7 @@ impl Game {
             Pending::HandLibrarySearch { .. } => return self.visit_hand_library_search(&mut emit),
             Pending::LibraryGraveyardSearch { .. } => return self.visit_zone_search(&mut emit),
             Pending::ZoneReplacement { .. }
+            | Pending::LifeLossReplacement { .. }
             | Pending::LifeGainReplacement { .. }
             | Pending::ManaExpiryReplacement { .. }
             | Pending::MeldOrdering { .. } => {
@@ -9063,8 +9075,11 @@ impl Game {
                 self.choose_skip_empty_draw_replacement();
             }
             Action::ChooseReplacement { source, ability } => {
-                if matches!(self.state.pending, Pending::LifeGainReplacement { .. }) {
-                    self.choose_life_gain_replacement(source, ability);
+                if matches!(
+                    self.state.pending,
+                    Pending::LifeGainReplacement { .. } | Pending::LifeLossReplacement { .. }
+                ) {
+                    self.choose_life_replacement(source, ability);
                 } else {
                     self.choose_replacement(source, ability);
                 }
@@ -14056,8 +14071,19 @@ impl Game {
                     .capacity("damage life-loss batch exhausted");
             }
         }
-        let losses = [Player::P0, Player::P1]
-            .map(|player| life_loss::replacement_amount(self, player, losses[player.index()]));
+        let mut plans = [
+            life_loss::LossPlan::default(),
+            life_loss::LossPlan::default(),
+        ];
+        for player in [self.state.active, self.state.active.other()] {
+            let gain = results
+                .gains
+                .iter()
+                .filter(|e| e.player == player)
+                .try_fold(0i128, |n, e| n.checked_add(e.amount))
+                .capacity("simultaneous life gains exhausted");
+            plans[player.index()] = self.plan_life_loss(player, losses[player.index()], gain);
+        }
         let capture_damage = self
             .state
             .cast_rollback
@@ -14118,16 +14144,14 @@ impl Game {
         }
         if capture_damage && (losses != [0; 2] || !results.gains.is_empty()) {
             self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::LifeTotals {
-                losses,
+                losses: plans.clone(),
                 lifelink_events: results.gains.len(),
             });
         }
         for player in [Player::P0, Player::P1] {
-            self.lose_life_unobserved(player, losses[player.index()]);
+            self.commit_loss_plan(player, &plans[player.index()]);
         }
-        for player in [Player::P0, Player::P1] {
-            self.life_lost_event(player, losses[player.index()]);
-        }
+        self.observe_loss_plans(&plans);
         for gain in &results.gains {
             self.commit_life_gain(gain.player, gain.amount);
         }
@@ -14657,6 +14681,7 @@ impl Game {
             life_gain_prohibited: s.life_gain_prohibited,
             replacement_choice: self.replacement_choice(viewer),
             zone_replacement_choice: self.zone_choice_view(viewer),
+            life_loss_replacement_choice: self.life_loss_choice_view(viewer),
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),
             meld_ordering_choice: self.meld_ordering_view(viewer),
             melded_permanents: self.melded_views(),
@@ -15043,6 +15068,7 @@ impl Game {
                 Pending::ResolutionCasts { .. } => "resolution_casts",
                 Pending::ManaLotSpend { .. } => "mana_lot_spend",
                 Pending::ZoneReplacement { .. } => "zone_replacement",
+                Pending::LifeLossReplacement { .. } => "life_loss_replacement",
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",

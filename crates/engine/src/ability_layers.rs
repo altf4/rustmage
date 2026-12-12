@@ -697,6 +697,11 @@ pub enum StaticAbilityFragment {
     LifeGainAdditional(u16),
     LifeGainDouble,
     OpponentLifeLossDoubleOnOwnTurn,
+    /// Replace a reduction to zero or less by transforming this source and
+    /// setting its controller's life total. A failed transform loses the game.
+    TransformOnLethalLifeLoss {
+        life: u16,
+    },
     /// Add to an opponent's positive mill event.
     OpponentMillAdditional(u16),
     /// The controller's first positive batch of coin flips comes up heads and is won.

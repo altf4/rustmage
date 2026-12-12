@@ -1513,9 +1513,12 @@ impl FundingState<'_> {
                             i128::from(amount),
                         )
                     {
-                        let mut next = self.clone();
-                        next.pay_projected_life(next.actor, amount, &[]);
-                        if next.complete_cost_rows(&later, &rest) {
+                        if self.visit_life_payment(
+                            self.actor,
+                            i128::from(amount),
+                            &[],
+                            &mut |next| next.complete_cost_rows(&later, &rest),
+                        ) {
                             return true;
                         }
                     }
@@ -2209,9 +2212,9 @@ impl FundingState<'_> {
                 && (life == 0 || self.life >= i128::from(life))
                 && life_loss::cost_payment_allowed(self, c.restrict_life_payment, i128::from(life))
             {
-                let mut next = self.clone();
-                next.pay_projected_life(next.actor, life, &[]);
-                if next.complete_cost_rows(later, remaining) {
+                if self.visit_life_payment(self.actor, i128::from(life), &[], &mut |next| {
+                    next.complete_cost_rows(later, remaining)
+                }) {
                     return true;
                 }
             }

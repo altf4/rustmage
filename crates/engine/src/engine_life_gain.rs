@@ -179,10 +179,16 @@ impl Game {
         if gain == 0 {
             return;
         }
-        let actual_loss = life_loss::replacement_amount(self, loser, loss);
-        self.lose_life_unobserved(loser, actual_loss);
+        let plan = self.plan_life_loss(loser, loss, 0);
+        let actual_loss = plan.lost;
+        self.commit_loss_plan(loser, &plan);
         self.commit_life_gain(gainer, gain);
-        self.life_lost_event(loser, actual_loss);
+        let mut plans = [
+            life_loss::LossPlan::default(),
+            life_loss::LossPlan::default(),
+        ];
+        plans[loser.index()] = plan;
+        self.observe_loss_plans(&plans);
 
         if loser == controller && draw_controller_loss {
             self.draw_many(controller, actual_loss as u128);
@@ -203,9 +209,13 @@ impl Game {
         if let Some(amount) = self.take_frozen_mana_life_gain(player, base) {
             return amount;
         }
+        let amount = self.choose_life_gain_amount(player, base);
+        self.record_cast_mana_life_gain(player, base, amount);
+        amount
+    }
+    pub(super) fn choose_life_gain_amount(&mut self, player: Player, base: i128) -> i128 {
         // A prohibition takes precedence and produces no life-gain event.
         let Some(mut effects) = replacements(self, player) else {
-            self.record_cast_mana_life_gain(player, base, 0);
             return 0;
         };
         let mut amount = base;
@@ -223,7 +233,6 @@ impl Game {
         for effect in effects {
             amount = effect.replacement.apply(amount);
         }
-        self.record_cast_mana_life_gain(player, base, amount);
         amount
     }
 }

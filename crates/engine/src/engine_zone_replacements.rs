@@ -151,6 +151,7 @@ struct ZonePick {
 pub(super) enum Request {
     Zone(ZoneRequest),
     LifeGain(LifeGainReplacementChoice),
+    LifeLoss(LifeLossChoice),
     MeldOrder(MeldOrderingChoice),
     ManaExpiry { player: Player, mask: u8 },
 }
@@ -168,7 +169,7 @@ enum Pick {
         destination: Zone,
         first: ObjectRef,
     },
-    LifeGain {
+    Life {
         player: Player,
         amount: i128,
         source: ObjectRef,
@@ -180,7 +181,7 @@ enum Pick {
 enum Selection {
     Zone(ZoneReplacementKind),
     ManaExpiry(ChoiceColor),
-    LifeGain { source: ObjectRef, ability: u16 },
+    Life { source: ObjectRef, ability: u16 },
     MeldOrder { first: ObjectRef },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -391,6 +392,9 @@ impl ZoneState {
                         Request::Zone(request) => {
                             request.view.choices.len() * std::mem::size_of::<ZoneReplacementKind>()
                         }
+                        Request::LifeLoss(request) => {
+                            request.effects.len() * std::mem::size_of::<LifeLossEffect>()
+                        }
                         Request::LifeGain(request) => {
                             request.effects.len() * std::mem::size_of::<LifeGainReplacementEffect>()
                         }
@@ -525,6 +529,7 @@ impl Game {
         if card.zone_replacement().is_some()
             || card_provides_prevention(card)
             || life_gain::can_double(card)
+            || life_loss::provides_transform(card)
         {
             self.state.zone_rules.get_or_insert_default();
         }
@@ -589,6 +594,17 @@ impl Game {
         self.shares_information(viewer, request.player)
             .then(|| request.clone())
     }
+    pub(super) fn life_loss_choice_view(&self, viewer: Player) -> Option<LifeLossChoice> {
+        if !matches!(self.state.pending, Pending::LifeLossReplacement { .. }) {
+            return None;
+        }
+        let choice = self.state.zone_rules.as_ref()?.choice.as_ref()?;
+        let Request::LifeLoss(request) = &choice.request else {
+            return None;
+        };
+        self.shares_information(viewer, request.player)
+            .then(|| request.clone())
+    }
     pub(super) fn meld_ordering_view(&self, viewer: Player) -> Option<MeldOrderingChoice> {
         if !matches!(self.state.pending, Pending::MeldOrdering { .. }) {
             return None;
@@ -625,6 +641,12 @@ impl Game {
             Request::ManaExpiry { mask, .. } => ChoiceColor::ALL.into_iter().any(|color| {
                 mask & (1 << color.index()) != 0
                     && emit(Action::ChooseManaExpiryReplacement { color })
+            }),
+            Request::LifeLoss(request) => request.effects.iter().any(|effect| {
+                emit(Action::ChooseReplacement {
+                    source: effect.source,
+                    ability: effect.ability,
+                })
             }),
             Request::LifeGain(request) => request.effects.iter().any(|effect| {
                 emit(Action::ChooseReplacement {
@@ -677,9 +699,19 @@ impl Game {
                         pending.push(next);
                     };
                     match request {
+                        Request::LifeLoss(r) => {
+                            for effect in r.effects {
+                                add(Pick::Life {
+                                    player: r.player,
+                                    amount: r.amount,
+                                    source: effect.source,
+                                    ability: effect.ability,
+                                });
+                            }
+                        }
                         Request::LifeGain(r) => {
                             for effect in r.effects {
-                                add(Pick::LifeGain {
+                                add(Pick::Life {
                                     player: r.player,
                                     amount: r.amount,
                                     source: effect.source,
@@ -772,27 +804,44 @@ impl Game {
         std::panic::resume_unwind(Box::new(Request::ManaExpiry { player, mask }));
     }
 
+    pub(super) fn select_life_loss_replacement(
+        &mut self,
+        player: Player,
+        amount: i128,
+        effects: &[LifeLossEffect],
+    ) -> usize {
+        if let Some((source, ability)) = self.replay_life_effect(player, amount) {
+            return effects
+                .iter()
+                .position(|e| (e.source, e.ability) == (source, ability))
+                .expect("live life loss replacement");
+        }
+        std::panic::resume_unwind(Box::new(Request::LifeLoss(LifeLossChoice {
+            player,
+            amount,
+            effects: effects.to_vec(),
+        })));
+    }
+    fn replay_life_effect(&mut self, player: Player, amount: i128) -> Option<(ObjectRef, u16)> {
+        let Pick::Life {
+            player: chooser,
+            amount: before,
+            source,
+            ability,
+        } = self.next_ordered_pick()?
+        else {
+            unreachable!("exact life event replay prefix")
+        };
+        assert_eq!((chooser, before), (player, amount));
+        Some((source, ability))
+    }
     pub(super) fn select_life_gain_replacement(
         &mut self,
         player: Player,
         amount: i128,
         effects: &[LifeGainReplacementEffect],
     ) -> usize {
-        if let Some(pick) = self.next_ordered_pick() {
-            let Pick::LifeGain {
-                player: chooser,
-                amount: before,
-                source,
-                ability,
-            } = pick
-            else {
-                unreachable!("exact life gain replay prefix");
-            };
-            assert_eq!(
-                (chooser, before),
-                (player, amount),
-                "exact life gain replay prefix"
-            );
+        if let Some((source, ability)) = self.replay_life_effect(player, amount) {
             return effects
                 .iter()
                 .position(|effect| effect.source == source && effect.ability == ability)
@@ -1375,6 +1424,9 @@ impl Game {
             Request::Zone(zone) => Pending::ZoneReplacement {
                 player: zone.affected,
             },
+            Request::LifeLoss(life) => Pending::LifeLossReplacement {
+                player: life.player,
+            },
             Request::LifeGain(life) => Pending::LifeGainReplacement {
                 player: life.player,
             },
@@ -1396,8 +1448,8 @@ impl Game {
     pub(super) fn choose_zone_replacement(&mut self, effect: ZoneReplacementKind) {
         self.choose_ordered_event(Selection::Zone(effect));
     }
-    pub(super) fn choose_life_gain_replacement(&mut self, source: ObjectRef, ability: u16) {
-        self.choose_ordered_event(Selection::LifeGain { source, ability });
+    pub(super) fn choose_life_replacement(&mut self, source: ObjectRef, ability: u16) {
+        self.choose_ordered_event(Selection::Life { source, ability });
     }
     pub(super) fn choose_meld_order(&mut self, first: ObjectRef) {
         self.choose_ordered_event(Selection::MeldOrder { first });
@@ -1421,14 +1473,18 @@ impl Game {
                 player: request.affected,
                 public: request.public,
             }),
-            (Request::LifeGain(request), Selection::LifeGain { source, ability }) => {
-                Pick::LifeGain {
-                    player: request.player,
-                    amount: request.amount,
-                    source,
-                    ability,
-                }
-            }
+            (Request::LifeLoss(request), Selection::Life { source, ability }) => Pick::Life {
+                player: request.player,
+                amount: request.amount,
+                source,
+                ability,
+            },
+            (Request::LifeGain(request), Selection::Life { source, ability }) => Pick::Life {
+                player: request.player,
+                amount: request.amount,
+                source,
+                ability,
+            },
             (Request::ManaExpiry { player, mask }, Selection::ManaExpiry(color)) => {
                 Pick::ManaExpiry {
                     player,

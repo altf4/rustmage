@@ -1371,6 +1371,7 @@ impl<'g> FundingState<'g> {
                     matches!(
                         fragment,
                         StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
+                            | StaticAbilityFragment::TransformOnLethalLifeLoss { .. }
                     )
                 })
             })
@@ -3280,6 +3281,7 @@ impl<'g> FundingState<'g> {
         &mut self,
         step: &FundingMove,
         preserve_departure_counters: bool,
+        paid_life: Option<&Self>,
     ) -> (ManaTapBonus, Option<ObjectRef>) {
         for (lot, allocation) in self.lots.iter_mut().zip(&step.allocation) {
             for (held, paid) in lot.amounts.iter_mut().zip(allocation) {
@@ -3346,7 +3348,22 @@ impl<'g> FundingState<'g> {
         });
         let life_cost = cost.map_or(0, |cost| i128::from(cost.life))
             + i128::from(step.mana_activation_life_increase);
-        self.pay_projected_life(self.actor, life_cost, &[]);
+        if let Some(paid) = paid_life {
+            // Keep mana already spent and the activation history fixed before costs.
+            let (mana, lots, artifact, exhaust) = (
+                self.mana,
+                std::mem::take(&mut self.lots),
+                self.artifact_activated,
+                self.exhaust_activated,
+            );
+            self.clone_from(paid);
+            self.mana = mana;
+            self.lots = lots;
+            self.artifact_activated = artifact;
+            self.exhaust_activated = exhaust;
+        } else {
+            self.pay_ordinary_projected_life(self.actor, life_cost);
+        }
         if step.output.as_ref().is_some_and(|o| {
             self.reference(id) != o.instance.source
                 || self.object(id).zone
@@ -7852,7 +7869,12 @@ impl Game {
             emit,
         )
     }
-    pub(super) fn project_resolution_life(&self, payer: Player, amount: i128) -> FundingState<'_> {
+    pub(super) fn visit_resolution_life(
+        &self,
+        payer: Player,
+        amount: i128,
+        emit: &mut dyn FnMut(&FundingState<'_>) -> bool,
+    ) -> bool {
         let goal = FundingGoal {
             actor: payer,
             required: [0; 6],
@@ -7860,9 +7882,7 @@ impl Game {
             reserve: None,
             source: None,
         };
-        let mut world = FundingState::from_game(self, &goal);
-        world.pay_projected_life(payer, amount, &[]);
-        world
+        FundingState::from_game(self, &goal).visit_life_payment(payer, amount, &[], emit)
     }
 
     pub(super) fn visit_resolution_payment(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {

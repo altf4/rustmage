@@ -622,6 +622,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::PlayerCounterProhibition { .. }
                             | crate::cards::StaticAbilityFragment::LifeGainAdditional(_)
                             | crate::cards::StaticAbilityFragment::LifeGainDouble
+                            | crate::cards::StaticAbilityFragment::TransformOnLethalLifeLoss { .. }
                             | crate::cards::StaticAbilityFragment::OpponentLifeLossDoubleOnOwnTurn
                             | crate::cards::StaticAbilityFragment::OpponentMillAdditional(_)
                             | crate::cards::StaticAbilityFragment::FirstCoinFlipsHeads
