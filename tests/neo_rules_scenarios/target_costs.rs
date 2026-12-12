@@ -281,3 +281,66 @@ fn target_discounts_allow_positive_x_islands_and_stop_at_target_saturation() {
         }
     }
 }
+
+#[test]
+fn adventures_use_their_spell_faces_target_discounts_and_commit_the_chosen_x() {
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &PROVIDER)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let recipient = put(&mut game, player, "Goblin Piker", Zone::Battlefield);
+    put(&mut game, player, "Goblin Piker", Zone::Battlefield);
+    put(
+        &mut game,
+        player.other(),
+        "Thalia, the Survivor",
+        Zone::Battlefield,
+    );
+    let spell = put(
+        &mut game,
+        player,
+        "Elusive Otter // Grove's Bounty",
+        Zone::Hand,
+    );
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 0];
+    let announce = Action::AnnounceAdventure { card: spell };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|legal| *legal == announce)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, announce);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 1,
+            maximum: 3
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 0 });
+    let choose = Action::ChooseX { value: 1 };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|legal| *legal == choose)
+        .unwrap();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, choose);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    act(&mut game, target(recipient));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().x, Some(1));
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    settle(&mut game);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+}

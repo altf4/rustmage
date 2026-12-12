@@ -253,7 +253,9 @@ impl Game {
         if object.zone != Zone::Hand && !generic_exile {
             return false;
         }
-        if definition.explicit_additional_mana().is_some()
+        if self.cast_requires_target_payment(actor, definition)
+            || definition.has_target_cost_modifier()
+            || definition.explicit_additional_mana().is_some()
             || definition.has_kicker()
             || !sorcery && definition.as_though_flash_maximum_x().is_some()
         {
