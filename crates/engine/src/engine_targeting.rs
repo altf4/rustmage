@@ -459,13 +459,13 @@ impl Announcement {
                             cost.kind = EffectChoiceKind::BeholdMany(amount);
                             cost.filter.subtype = Some(kind.name());
                         }
-                        if cost.kind == EffectChoiceKind::SacrificeForGenericReduction
-                            && let Some(count) = self.sacrifice_discount_count()
+                        if cost.kind.generic_reduction_per_card().is_some()
+                            && let Some(count) = self.cost_discount_count()
                         {
-                            return (count != 0).then_some(AdditionalCost {
-                                kind: EffectChoiceKind::SacrificePermanents(count),
-                                ..cost
-                            });
+                            return cost
+                                .kind
+                                .declared_discount_cost(count)
+                                .map(|kind| AdditionalCost { kind, ..cost });
                         }
                         if cost.kind == EffectChoiceKind::BlightXCost {
                             cost.kind = EffectChoiceKind::BlightCost(self.item.x.unwrap_or(0));
@@ -1199,21 +1199,41 @@ impl Announcement {
                 .is_some()
             && self.item.cast.is_some_and(|c| c.evidence.is_none())
     }
-    pub(super) fn sacrifice_discount_count(&self) -> Option<u32> {
-        self.cast_costs.as_ref()?.sacrifice_discount_count
+    pub(super) fn cost_discount_count(&self) -> Option<u32> {
+        let costs = self.cast_costs.as_ref()?;
+        costs
+            .sacrifice_discount_count
+            .or(costs.exile_discount_count)
+            .or(costs.tap_discount_count)
     }
-    pub(super) fn declare_sacrifice_discount_count(&mut self, count: u32) {
-        self.cast_costs
-            .get_or_insert_with(Default::default)
-            .sacrifice_discount_count = Some(count);
+    pub(super) fn declare_cost_discount_count(&mut self, count: u32) {
+        let kind = self
+            .item
+            .source
+            .expect("spell source")
+            .card
+            .additional_cost()
+            .expect("printed discount cost")
+            .kind;
+        let costs = self.cast_costs.get_or_insert_with(Default::default);
+        match kind {
+            EffectChoiceKind::SacrificeForGenericReduction => {
+                costs.sacrifice_discount_count = Some(count)
+            }
+            EffectChoiceKind::ExileHandForGenericReduction(_) => {
+                costs.exile_discount_count = Some(count)
+            }
+            EffectChoiceKind::TapForGenericReduction => costs.tap_discount_count = Some(count),
+            _ => unreachable!("declared discount cost"),
+        }
     }
-    pub(super) fn needs_sacrifice_discount_count(&self) -> bool {
+    pub(super) fn needs_cost_discount_count(&self) -> bool {
         self.item.kind == StackKind::Spell
-            && self.sacrifice_discount_count().is_none()
+            && self.cost_discount_count().is_none()
             && (!self.has_x_cost() || self.item.x.is_some())
             && self
                 .printed_additional_cost()
-                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeForGenericReduction)
+                .is_some_and(|spec| spec.kind.generic_reduction_per_card().is_some())
     }
     pub(super) fn needs_bargain(&self) -> bool {
         self.pay_window
@@ -1468,6 +1488,11 @@ impl Game {
             };
             return TargetPlan::Single(spec);
         }
+        if let TargetPlan::Single(spec) = plan
+            && matches!(spec.rule, TargetRule::ManaValueLessThanX { .. })
+        {
+            return plan.bind_chosen_x_mana_ceiling(item.x.unwrap_or(0));
+        }
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueAtMost { base, amount, .. } = spec.rule
         {
@@ -1499,10 +1524,23 @@ impl Game {
         }
     }
 
-    pub(super) fn exact_x_targets(&self, item: &SpellView) -> Option<usize> {
-        item.program()
-            .filter(|(_, program)| program.contains(&Instruction::TargetsExactlyX))
-            .map(|_| usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity"))
+    pub(super) fn exact_x_target_group(&self, item: &SpellView) -> Option<(u16, usize)> {
+        let (_, program) = item.program()?;
+        let group = program.iter().find_map(|instruction| match instruction {
+            Instruction::TargetsExactlyX => Some(0),
+            Instruction::TargetGroupExactlyX(group) => Some(*group),
+            _ => None,
+        })?;
+        Some((
+            group,
+            usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity"),
+        ))
+    }
+
+    pub(super) fn exact_x_targets(&self, item: &SpellView, group: u16) -> Option<usize> {
+        self.exact_x_target_group(item)
+            .filter(|&(bounded, _)| bounded == group)
+            .map(|(_, required)| required)
     }
 
     pub(super) fn exact_x_targets_fundable(
@@ -1511,24 +1549,36 @@ impl Game {
         extra: Option<Target>,
         finished: bool,
     ) -> bool {
-        let Some(required) = self.exact_x_targets(&a.item) else {
+        let Some((group, required)) = self.exact_x_target_group(&a.item) else {
             return true;
         };
-        let count = a.item.targets.len() + usize::from(extra.is_some());
-        if count > required || finished && count != required {
-            return false;
+        let extra = extra.filter(|_| a.group == group);
+        let mut count = a
+            .item
+            .targets
+            .iter()
+            .filter(|bound| bound.group == group)
+            .count()
+            + usize::from(extra.is_some());
+        if count >= required || a.group > group || a.group == group && finished {
+            return count == required;
         }
-        let TargetPlan::Single(spec) = self.target_spec(&a.item) else {
-            panic!("exact X target group");
-        };
-        let mut available = 0usize;
+        let spec = self
+            .target_spec(&a.item)
+            .group(group)
+            .expect("exact X group exists");
         self.visit_item_targets(&a.item, spec.rule, |target| {
-            if extra != Some(target) && !a.item.targets.iter().any(|b| b.target == target) {
-                available += 1;
+            if extra != Some(target)
+                && !a
+                    .item
+                    .targets
+                    .iter()
+                    .any(|b| b.group == group && b.target == target)
+            {
+                count += 1;
             }
-            false
-        });
-        count + available >= required
+            count == required
+        })
     }
 
     // A spell will leave its origin before targets are chosen (CR601.2a/c).
@@ -1581,7 +1631,7 @@ impl Game {
                     amount: AmountValue::ChosenX,
                     maximum: None,
                     ..
-                }
+                } | TargetRule::ManaValueLessThanX { x: None, .. }
             )
         }) {
             plan.bind_chosen_x_mana_ceiling(u32::MAX)
@@ -1613,11 +1663,15 @@ impl Game {
         }
         let minimum = usize::from(spec.min);
         let qualification = TargetSourceCharacteristics::for_spell(source, definition);
-        if let Some(world) = self.cast_departure(source, actor) {
+        let minimum_value = if let Some(world) = self.cast_departure(source, actor) {
             self.minimum_target_x_in_world(&world, *base, minimum, actor, source, qualification)
         } else {
             self.minimum_target_x_in_world(self, *base, minimum, actor, source, qualification)
-        }
+        }?;
+        minimum_value.checked_add(u32::from(matches!(
+            spec.rule,
+            TargetRule::ManaValueLessThanX { .. }
+        )))
     }
 
     fn minimum_target_x_in_world<W: CharacteristicWorld>(
@@ -1656,17 +1710,16 @@ impl Game {
             // abilities with targets need a source-optional target query.
             return plan == TargetPlan::NONE;
         }
-        if let Some(required) = self.exact_x_targets(item)
-            && required != 0
+        if let Some((group, mut remaining)) = self.exact_x_target_group(item)
+            && remaining > 0
         {
-            let TargetPlan::Single(spec) = plan else {
-                panic!("exact X requires one homogeneous target group");
-            };
-            let mut remaining = required;
-            return self.visit_item_targets(item, spec.rule, |_| {
+            let spec = plan.group(group).expect("exact X group exists");
+            if !self.visit_item_targets(item, spec.rule, |_| {
                 remaining -= 1;
                 remaining == 0
-            });
+            }) {
+                return false;
+            }
         }
         self.targets_available_with(
             plan,
@@ -2494,7 +2547,7 @@ impl Game {
             } else {
                 Pending::ActivationCost { player }
             };
-        } else if a.needs_sacrifice_discount_count() || a.needs_casualty_x() {
+        } else if a.needs_cost_discount_count() || a.needs_casualty_x() {
             self.state.pending = Pending::X { player };
         } else if a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none() {
             self.state.pending = Pending::ForageMethod { player };
@@ -2549,11 +2602,15 @@ impl Game {
     fn advance_target_groups(&mut self) {
         loop {
             let announcement = self.state.announcing.as_ref().unwrap();
-            let Some(spec) = announcement.plan.group(announcement.group) else {
+            let Some(mut spec) = announcement.plan.group(announcement.group) else {
                 self.finish_announcement();
                 return;
             };
             let item = &announcement.item;
+            if let Some(required) = self.exact_x_targets(item, announcement.group) {
+                assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
+                spec.max = required;
+            }
             if spec.max > 0 && self.visit_item_targets(item, spec.rule, |_| true) {
                 let player = item.controller;
                 self.state.announcing.as_mut().unwrap().spec = spec;
@@ -3005,6 +3062,10 @@ impl Game {
                 return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)))
                     && self.target_matches_in_world(world, *base, controller, source, target, qualification);
             }
+            TargetRule::ManaValueLessThanX { base, x, .. } => {
+                return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.mana_value(id) < u64::from(x))))
+                    && self.target_matches_in_world(world, *base, controller, source, target, qualification);
+            }
             TargetRule::ManaValueAtMost { base, maximum, .. } => {
                 return maximum.is_some_and(|maximum| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) <= maximum)))
                     && self.target_matches_in_world(world, *base, controller, source, target, qualification);
@@ -3332,6 +3393,7 @@ impl Game {
                     TargetPredicate::Damaged => object.damaged_this_turn,
                     TargetPredicate::DealtDamage => object.dealt_damage_this_turn,
                     TargetPredicate::HasCounter(kind) => world.counter_count(id, kind) > 0,
+                    TargetPredicate::WithoutCounter(kind) => world.counter_count(id, kind) == 0,
                     TargetPredicate::NoCounters => world.counter_amounts(id).total() == 0,
                     TargetPredicate::PowerAtLeast(n) => {
                         characteristics().stats(id).power >= i128::from(n)
@@ -3348,6 +3410,10 @@ impl Game {
                     }
                     TargetPredicate::ToughnessAtMost(n) => {
                         characteristics().stats(id).toughness <= i128::from(n)
+                    }
+                    TargetPredicate::ToughnessAtMostStat(value) => {
+                        characteristics().stats(id).toughness
+                            <= self.stat_value_in_world(world, value, source, controller)
                     }
                     TargetPredicate::PowerOrToughnessAtLeast(n) => {
                         let stats = characteristics().stats(id);
@@ -3783,6 +3849,7 @@ impl Game {
             mana_copy_sources: None,
             mana_provenance: None,
             activation_mana_payment: Default::default(),
+            activation_began_as_artifact: false,
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,
@@ -3809,6 +3876,7 @@ impl Game {
                 treasure_mana_spent: false,
                 treasure_mana_only: false,
                 controlled_subtype_at_cast: false,
+                modified_creatures_at_cast: 0,
                 origin,
                 stash_origin: self.foreign_stash(actor, card),
                 method: CastMethod::Normal,
@@ -4053,11 +4121,9 @@ impl Game {
         configure: impl FnOnce(&mut Announcement),
     ) {
         let source = item.source.expect("payment announcement has object source");
-        if matches!(item.kind, StackKind::ActivatedAbility { .. })
+        if let StackKind::ActivatedAbility { ability } = item.kind
             && self.state.objects[source.id as usize].zone == Zone::Hand
-            && item
-                .program()
-                .is_some_and(|(_, program)| program.contains(&Instruction::PutHandSourceAttacking))
+            && source.card.activation(ability).is_ninjutsu()
         {
             // Ninjutsu reveals its exact hand object while the ability is announced.
             // Public knowledge persists until this incarnation leaves the hand.
@@ -4620,6 +4686,19 @@ impl Game {
                         match permission.usage {
                             Some(linked_source_casts::LinkedExilePaidUse::Allowance(allowance)) => {
                                 self.use_exile_allowance(allowance, player);
+                            }
+                            Some(linked_source_casts::LinkedExilePaidUse::ControlledAllowance(
+                                allowance,
+                            )) => {
+                                // Already-announced spells can finish even if a mana ability ended this duration.
+                                if self.state.linked_choices.as_ref().is_some_and(|state| {
+                                    state
+                                        .paid_exile_allowances
+                                        .iter()
+                                        .any(|g| g.id == allowance)
+                                }) {
+                                    self.use_exile_allowance(allowance, player);
+                                }
                             }
                             Some(linked_source_casts::LinkedExilePaidUse::Collection {
                                 ability_origin,

@@ -86,6 +86,34 @@ pub(super) trait CharacteristicWorld {
             .as_ref()
             .map_or(&[], |rows| rows.as_slice())
     }
+    fn artifact_activated_this_turn(&self, player: Player) -> bool {
+        let state = &self.game().state;
+        if state.players[player.index()]
+            .turn_facts
+            .artifact_activated_this_turn
+        {
+            return true;
+        }
+        // A parent ability whose cost has been locked has already begun activation.
+        // It takes precedence over mana abilities activated in its payment window.
+        let reserves =
+            |a: &Announcement| a.item.controller == player && a.item.began_artifact_activation();
+        state
+            .announcing
+            .as_ref()
+            .is_some_and(|a| a.total_cost.is_some() && reserves(a))
+            || state
+                .mana_announcement_stack
+                .as_ref()
+                .is_some_and(|ancestors| {
+                    ancestors.iter().any(|frame| reserves(&frame.announcement))
+                })
+    }
+    fn is_exact_artifact_permanent(&self, object: ObjectRef) -> bool {
+        self.reference(object.card) == object
+            && self.object(object.card).zone == Zone::Battlefield
+            && self.kinds(object.card) & 16 != 0
+    }
     fn exhaust_activated_this_turn(&self, player: Player) -> bool {
         self.game().state.players[player.index()]
             .turn_facts
@@ -161,7 +189,11 @@ pub(super) trait CharacteristicWorld {
             || definition.activation_put_counter(index).is_some()
             || self.named_activation_generic_increase(source) != 0
     }
-    fn controlled_activation_discounts(&self, source: CardId) -> power_up::ActivationDiscounts {
+    fn controlled_activation_discounts(
+        &self,
+        actor: Player,
+        source: CardId,
+    ) -> power_up::ActivationDiscounts {
         let subject = self.object(source);
         let mut discounts = power_up::ActivationDiscounts::default();
         if subject.zone != Zone::Battlefield {
@@ -170,7 +202,9 @@ pub(super) trait CharacteristicWorld {
         let mut query = None;
         for &id in self.static_sources() {
             let provider = self.object(id);
-            if provider.zone != Zone::Battlefield || provider.controller != subject.controller {
+            if provider.zone != Zone::Battlefield
+                || (provider.controller != actor && provider.controller != subject.controller)
+            {
                 continue;
             }
             for fragment in self
@@ -187,6 +221,16 @@ pub(super) trait CharacteristicWorld {
                 else {
                     continue;
                 };
+                if let ActivationReductionAmount::FirstArtifactActivation(_) = amount {
+                    if provider.controller != actor
+                        || self.artifact_activated_this_turn(actor)
+                        || self.kinds(source) & 16 == 0
+                    {
+                        continue;
+                    }
+                } else if provider.controller != subject.controller {
+                    continue;
+                }
                 if kinds != 0 && self.kinds(source) & kinds == 0 {
                     continue;
                 }
@@ -199,7 +243,10 @@ pub(super) trait CharacteristicWorld {
                     continue;
                 }
                 let amount = match amount {
-                    ActivationReductionAmount::Fixed(amount) => u64::from(amount),
+                    ActivationReductionAmount::Fixed(amount)
+                    | ActivationReductionAmount::FirstArtifactActivation(amount) => {
+                        u64::from(amount)
+                    }
                     ActivationReductionAmount::ProviderPower => {
                         u64::try_from(query.stats(id).power.max(0)).unwrap_or(u64::MAX)
                     }
@@ -334,7 +381,25 @@ pub(super) trait CharacteristicWorld {
         } else {
             0
         };
+        let ninjutsu = if definition.activation(ability).is_ninjutsu() {
+            self.static_sources().iter().copied().filter(|&id| {
+                let provider = self.object(id);
+                provider.zone == Zone::Battlefield && provider.controller == actor
+            }).flat_map(|id| {
+                self.definition(id).static_ability_groups().iter().flat_map(move |group| {
+                    group.fragments.iter().filter_map(move |fragment| {
+                        let crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(amount) = *fragment else {
+                            return None;
+                        };
+                        self.fragment_available(id, |candidate| std::ptr::eq(candidate, fragment)).then_some(amount)
+                    })
+                })
+            }).fold(0u32, u32::saturating_add)
+        } else {
+            0
+        };
         let ordinary = exhaust::generic_discount(self, source, definition, ability)
+            .saturating_add(ninjutsu)
             .saturating_add(authored)
             .saturating_add(equip)
             .saturating_add(other_equip)
@@ -350,7 +415,7 @@ pub(super) trait CharacteristicWorld {
                             .unwrap_or(u32::MAX)
                     }),
             );
-        self.controlled_activation_discounts(source)
+        self.controlled_activation_discounts(actor, source)
             .with_ordinary(u64::from(ordinary))
     }
     fn other_equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
@@ -443,7 +508,13 @@ pub(super) trait CharacteristicWorld {
                 || rules.once_per_turn
                 || rules.exhaust && !exhaust::reuse_available(self, actor))
     }
-    fn crew_saddle_eligible(&self, source: ObjectRef, actor: Player, object: ObjectRef) -> bool {
+    fn crew_saddle_eligible(
+        &self,
+        source: ObjectRef,
+        actor: Player,
+        object: ObjectRef,
+        subject: crew::ContributorSubject,
+    ) -> bool {
         let o = self.object(object.card);
         object != source
             && self.reference(object.card) == object
@@ -451,6 +522,10 @@ pub(super) trait CharacteristicWorld {
             && o.controller == actor
             && !o.tapped
             && self.kinds(object.card) & 1 != 0
+            && (subject != crew::ContributorSubject::Vehicle
+                || !self.attachment_rule_applies(object.card, |f| {
+                    matches!(f, StaticAbilityFragment::AttachedCannotCrewVehicles)
+                }))
     }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.game()
@@ -475,19 +550,19 @@ pub(super) trait CharacteristicWorld {
     }
     #[cfg(feature = "test-support")]
     fn crew_saddle_contribution(&self, card: CardId, subject: CardId, subtype: &str) -> i128 {
-        self.crew_saddle_contribution_for(
-            card,
-            self.subtypes(subject)
-                .has(self.definition(subject), subtype),
-        )
-    }
-    #[cfg(feature = "test-support")]
-    fn crew_saddle_contribution_for(&self, card: CardId, subject_matches: bool) -> i128 {
-        let (base, bonus) = self.crew_saddle_contribution_terms(card, subject_matches);
+        let has_subtype = self
+            .subtypes(subject)
+            .has(self.definition(subject), subtype);
+        let subject = crew::ContributorSubject::for_cost(subtype == "Mount", has_subtype);
+        let (base, bonus) = self.crew_saddle_contribution_terms(card, subject);
         base.checked_add(bonus)
             .capacity("individual crew/saddle quantity representation exhausted")
     }
-    fn crew_saddle_contribution_terms(&self, card: CardId, subject_matches: bool) -> (i128, i128) {
+    fn crew_saddle_contribution_terms(
+        &self,
+        card: CardId,
+        subject: crew::ContributorSubject,
+    ) -> (i128, i128) {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let uses_toughness = |fragment: &crate::cards::StaticAbilityFragment| {
             matches!(
@@ -504,14 +579,15 @@ pub(super) trait CharacteristicWorld {
         {
             return (query.stats(card).toughness, 0);
         }
-        let bonus = if subject_matches
-            && query
-                .keywords(card)
-                .contains(Keywords::CREW_SADDLE_PLUS_TWO)
-        {
-            2
-        } else {
-            0
+        let bonus = match subject {
+            crew::ContributorSubject::Other => 0,
+            crew::ContributorSubject::Mount | crew::ContributorSubject::Vehicle => {
+                let keywords = query.keywords(card);
+                let both = keywords.contains(Keywords::CREW_SADDLE_PLUS_TWO);
+                let vehicles = subject == crew::ContributorSubject::Vehicle
+                    && keywords.contains(Keywords::CREW_VEHICLES_PLUS_TWO);
+                2 * (i128::from(both) + i128::from(vehicles))
+            }
         };
         (query.stats(card).power, bonus)
     }
@@ -1158,16 +1234,22 @@ pub(super) trait CharacteristicWorld {
         })
     }
     fn attached_nonmana_activation_prohibited(&self, id: CardId) -> bool {
+        self.attachment_rule_applies(id, |f| {
+            matches!(
+                f,
+                StaticAbilityFragment::AttachedNonmanaActivationsProhibited
+            )
+        })
+    }
+    fn attachment_rule_applies(
+        &self,
+        id: CardId,
+        fragment: fn(&StaticAbilityFragment) -> bool,
+    ) -> bool {
         let target = self.reference(id);
         self.object(id).zone == Zone::Battlefield
             && self.attachment_sources().iter().any(|&source| {
                 let provider = self.object(source);
-                let fragment = |fragment: &crate::cards::StaticAbilityFragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
-                    )
-                };
                 provider.attached_to == Some(target)
                     && provider
                         .card
@@ -1511,6 +1593,18 @@ pub(super) trait CharacteristicWorld {
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
                         .continuous_group_available(self.reference(target), index, group)
+            }) || self.game().state.linked_choices.as_ref().is_some_and(|state| {
+                state.links.iter().any(|link| {
+                    let source = link.source;
+                    self.reference(source.card) == source
+                        && self.object(source.card).zone == Zone::Battlefield
+                        && (source.card == target || self.object(source.card).attached_to == Some(self.reference(target)))
+                        && self.definition(source.card).static_ability_groups().iter()
+                            .flat_map(|group| group.fragments).any(|fragment| {
+                                matches!(fragment, StaticAbilityFragment::AttachedLinkedExileKeywords(mask) | StaticAbilityFragment::LinkedExileKeywords(mask) if mask.contains(Keywords::PROTECTION_ABILITIES))
+                            })
+                }) && query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                    .granted_subtype_protection(target, source_has_subtype)
             })
     }
     fn fragment_available(
@@ -1774,6 +1868,7 @@ pub(super) trait CharacteristicWorld {
             StaticAbilityFragment::LandMana { production, .. }
             | StaticAbilityFragment::OtherControlledPermanentTapMana(production)
             | StaticAbilityFragment::ControlledPermanentTapMana { production, .. }
+            | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
             | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
             | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
             | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. } => {
@@ -1803,6 +1898,9 @@ pub(super) trait CharacteristicWorld {
             StaticAbilityFragment::OtherControlledPermanentTapMana(_) => own && id != source.card,
             StaticAbilityFragment::ControlledPermanentTapMana { kinds, .. } => {
                 own && self.kinds(id) & kinds != 0
+            }
+            StaticAbilityFragment::SourceConditionalTapMana { condition, .. } => {
+                source.card == id && self.value(condition, id) != 0
             }
             StaticAbilityFragment::ControlledTokenTapMana { kinds, .. } => {
                 own && target.is_token() && self.kinds(id) & kinds != 0
@@ -1995,10 +2093,9 @@ pub(super) trait CharacteristicWorld {
             }
             for group in self.object(source).card.static_ability_groups() {
                 for fragment in group.fragments {
-                    if let crate::cards::StaticAbilityFragment::AttachmentMana(production)
-                    | crate::cards::StaticAbilityFragment::AttachmentSacrificeMana(
-                        production,
-                    ) = *fragment
+                    if let Some(production) = fragment.attachment_mana()
+                        && (!matches!(fragment, StaticAbilityFragment::AttachmentCreatureMana(_))
+                            || self.kinds(id) & 1 != 0)
                     {
                         result.push(ability_order::GrantedManaAbility {
                             source: reference,
@@ -2120,6 +2217,9 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::EquippedCreaturesYouControl => {
                 target.controller == provider.controller && self.equipped(id)
+            }
+            LiveStatRecipients::ModifiedCreaturesYouControl => {
+                target.controller == provider.controller && self.has_modification(id)
             }
             LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller
@@ -2638,6 +2738,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn unspent_mana(&self, player: Player) -> u128 {
         self.parent.unspent_mana(player)
+    }
+    fn artifact_activated_this_turn(&self, player: Player) -> bool {
+        self.parent.artifact_activated_this_turn(player)
     }
     fn exhaust_activated_this_turn(&self, player: Player) -> bool {
         self.parent.exhaust_activated_this_turn(player)

@@ -1,0 +1,79 @@
+{
+  "name": "March of Wretched Sorrow",
+  "catalogue_id": 7627,
+  "oracle_id": "6e638332-fba1-4e91-9237-fdff23826640",
+  "facts_sha256": "605dc6f14d79736e189d384017ed10b23c52477b2b5a52636f2f4402a1447cc0",
+  "physical_metadata_sha256": "0db0ff81a3fdb9cfe6a15ae043bbf048745dc0011f1aaf4f1ef00d2e69fd1e0c",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MarchOfWretchedSorrow.java",
+  "java_sha256": "f72badfd37289aecb1ce128cba3f018175430133ddccc4f4d02aa3ca42b8af76",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/ObjectColor.java",
+      "sha256": "4007f6c67ee8bc5323a9df1ab068a9877564922ef0e16e0cee636b010f79c7b7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/costadjusters/ExileCardsFromHandAdjuster.java",
+      "sha256": "c880175e1788a0e4ba9ffe3f5a46824f3c4ee0f4b270c019e40341ab9ec8ac5d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorPredicate.java",
+      "sha256": "b62ced1f121575b7737a20875425334d7bf61e018a809548805d14f38d71e82b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::marches_share_pitch_costs_and_keep_their_individual_resolution",
+  "scryfall_reference": {
+    "scryfall_id": "050a604e-6146-4e2e-88a5-863ecb3dfa1f",
+    "set": "neo",
+    "collector_number": "111",
+    "uri": "https://scryfall.com/card/neo/111/march-of-wretched-sorrow?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/050a604e-6146-4e2e-88a5-863ecb3dfa1f",
+    "type_line": "Instant",
+    "response_sha256": "84113709b81a54deb5ba0ca07c413810e67ed7881d4d5aeedf8ca14a5368acb9"
+  }
+}

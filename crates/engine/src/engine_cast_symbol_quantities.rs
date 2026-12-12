@@ -48,7 +48,8 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::GrantCastSpellHaste
         | Instruction::GrantCastSpellKeywords(_)
         | Instruction::GrantCastSpellTrigger(_)
-        | Instruction::GrantCastPlotOnResolution => !cave_only,
+        | Instruction::GrantCastPlotOnResolution
+        | Instruction::ProhibitOpponentCastEventManaValueUntilNextTurn => !cave_only,
         Instruction::CreateTokensEnteringWithCounters { counters, .. } => {
             counters.any_leaf(|value| match value {
                 AmountValue::CaveManaSpent => true,
@@ -92,6 +93,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::DrainLifeScaled(value)
         | Instruction::LoseOpponentGainSame(value)
         | Instruction::DamageScaled(value)
+        | Instruction::DamageAllTargetsScaled(value)
         | Instruction::DamageRememberPlayersScaled(value)
         | Instruction::DamageWithControllerScaled {
             controller_damage: value,
@@ -115,6 +117,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::GrowCreaturesScaled { amount: value, .. }
         | Instruction::GrowPermanentGroupScaled { amount: value, .. }
         | Instruction::CreateTokensScaled { amount: value, .. }
+        | Instruction::CreateTokensForScaled { amount: value, .. }
         | Instruction::CreateTokensRepeated { amount: value, .. }
         | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }
         | Instruction::EndureScaled { amount: value, .. }

@@ -1,6 +1,27 @@
 //! Real nonmana source quantities and untargeted resolution counter costs.
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl ActivatedAbility {
+    pub(super) fn loyalty_target_value_base(&self) -> Option<TargetRule> {
+        let spec = self.targets.single()?;
+        if self.cost.loyalty == Some(0)
+            && self.source_counter_cost() == Some(CounterKind::Loyalty)
+            && spec.min == 1
+            && spec.max == 1
+            && let TargetRule::ManaValueExactly {
+                base,
+                amount: AmountValue::ChosenX,
+                ..
+            } = spec.rule
+        {
+            Some(*base)
+        } else {
+            None
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
     pub(super) fn source_counter_cost(&self) -> Option<CounterKind> {
         match self.kind {
@@ -13,6 +34,41 @@ impl SpellView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// At most one amount per distinct eligible target mana value, even if the
+    /// source has billions of loyalty counters. Preserve ordinary activation
+    /// funding, including taxes and the exact counters reserved for payment.
+    pub(super) fn loyalty_target_amounts(&self, a: &Announcement, base: TargetRule) -> Vec<u64> {
+        let source = a.item.source.expect("loyalty activation source");
+        let available = self.counter_count(source.id, CounterKind::Loyalty);
+        let mut values = Vec::new();
+        self.visit_item_targets(&a.item, base, |target| {
+            if let Target::Card(card) = target {
+                let value = self.object_mana_value(card);
+                if value <= available {
+                    values.push(value);
+                }
+            }
+            false
+        });
+        values.sort_unstable();
+        values.dedup();
+        values.retain(|&amount| {
+            let mut candidate = a.clone();
+            candidate.item.loyalty_x = Some(amount);
+            candidate.item.x = u32::try_from(amount).ok();
+            candidate.counter_payment = Counters::of(CounterKind::Loyalty, amount);
+            candidate.item.source_counter_payment = Some(SourceCounterPaymentView {
+                kind: CounterKind::Loyalty,
+                amount,
+                paid: false,
+            });
+            candidate.plan = self.target_spec(&candidate.item);
+            candidate
+                .cost_options()
+                .any(|cost| self.announcement_cost_fundable(&candidate, cost))
+        });
+        values
+    }
     /// A compact u64 domain, independent of the mana-X grammar. Source tap and
     /// counter reservations remain owned by the enclosing announcement.
     pub fn source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
@@ -29,10 +85,23 @@ impl Game {
         {
             return None;
         }
+        let StackKind::ActivatedAbility { ability } = a.item.kind else {
+            return None;
+        };
+        let values = source
+            .card
+            .activation(ability)
+            .loyalty_target_value_base()
+            .map(|base| self.loyalty_target_amounts(a, base));
+        let maximum = match &values {
+            Some(values) => *values.last()?,
+            None => self.counter_count(source.id, kind),
+        };
         Some(SourceCounterChoiceView {
             source: source.object,
             kind,
-            maximum: self.counter_count(source.id, kind),
+            maximum,
+            values,
         })
     }
     pub(super) fn choose_source_counter_amount(&mut self, amount: u64) {
@@ -50,6 +119,10 @@ impl Game {
             amount,
             paid: false,
         });
+        if loyalty_ability {
+            let plan = self.target_spec(&self.state.announcing.as_ref().unwrap().item);
+            self.state.announcing.as_mut().unwrap().plan = plan;
+        }
         self.continue_announcement_choices(false);
     }
     pub(super) fn resolution_counter_candidate(

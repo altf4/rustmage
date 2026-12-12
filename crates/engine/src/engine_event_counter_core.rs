@@ -14,6 +14,41 @@ pub struct PermanentDamageHistoryView {
     pub source: ObjectRef,
     pub recipient: ObjectRef,
     pub amount: u128,
+    /// Seats that controlled this exact source when it dealt damage to this recipient.
+    pub source_controllers: u8,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
+pub struct PlayerDamageHistoryView {
+    pub source: ObjectRef,
+    pub recipient: Player,
+    pub amount: u128,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn add_player_damage(
+    rows: &mut Vec<PlayerDamageHistoryView>,
+    source: ObjectRef,
+    player: Player,
+    amount: u128,
+) {
+    match rows.binary_search_by_key(&(source, player), |row| (row.source, row.recipient)) {
+        Ok(i) => {
+            rows[i].amount = rows[i]
+                .amount
+                .checked_add(amount)
+                .capacity("player damage history exhausted")
+        }
+        Err(i) => rows.insert(
+            i,
+            PlayerDamageHistoryView {
+                source,
+                recipient: player,
+                amount,
+            },
+        ),
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -309,6 +344,7 @@ impl Game {
                             ability.condition.event(),
                             TriggerCondition::ControlledCombatDamageCohort(_)
                                 | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                                | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                         )
                     })
             })
@@ -335,19 +371,31 @@ impl Game {
         for id in observers {
             let source = self.object_view(id);
             for (index, ability) in source.trigger_templates() {
-                let subtype = match ability.condition.event() {
-                    TriggerCondition::ControlledCombatDamageCohort(subtype) => Some(subtype),
-                    TriggerCondition::ControlledCreatureCombatDamagePlayerCohort => None,
-                    _ => continue,
-                };
+                let condition = ability.condition.event();
+                if !matches!(
+                    condition,
+                    TriggerCondition::ControlledCombatDamageCohort(_)
+                        | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                        | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
+                ) {
+                    continue;
+                }
                 let mut cohorts = std::collections::BTreeMap::<_, (u128, Vec<_>)>::new();
                 for &(recipient, event) in &hits {
-                    if event.source.controller == source.controller
-                        && subtype.map_or(
-                            matches!(recipient, CombatDamageRecipient::Player(_)),
-                            |subtype| event.source.facts.has_subtype(subtype),
-                        )
-                    {
+                    let player_hit = matches!(recipient, CombatDamageRecipient::Player(_));
+                    let qualifies = match condition {
+                        TriggerCondition::ControlledCombatDamageCohort(subtype) => {
+                            event.source.facts.has_subtype(subtype)
+                        }
+                        TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(subtypes) => {
+                            player_hit
+                                && subtypes
+                                    .iter()
+                                    .any(|subtype| event.source.facts.has_subtype(subtype))
+                        }
+                        _ => player_hit,
+                    };
+                    if event.source.controller == source.controller && qualifies {
                         let (amount, contributors) = cohorts.entry(recipient).or_default();
                         *amount = amount
                             .checked_add(event.amount as u128)
@@ -438,6 +486,7 @@ impl Game {
                 .amount
                 .checked_add(view.amount)
                 .capacity("permanent damage amount exhausted");
+            row.view.source_controllers |= view.source_controllers;
             row.was_creature |= was_creature;
             row.noncombat |= noncombat;
         } else {

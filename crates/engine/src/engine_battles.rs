@@ -48,6 +48,7 @@ impl Game {
             mana_copy_sources: None,
             mana_provenance: None,
             activation_mana_payment: Default::default(),
+            activation_began_as_artifact: false,
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,
@@ -158,6 +159,7 @@ impl Game {
             return false;
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

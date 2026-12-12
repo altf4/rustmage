@@ -169,7 +169,7 @@ impl Game {
             )
             || keywords.contains(Keywords::NO_HUMAN_BLOCKERS) && self.has_subtype(blocker, "Human")
             || keywords.contains(Keywords::NO_TOKEN_BLOCKERS) && b.is_token()
-            || keywords.contains(Keywords::FLYING)
+            || keywords.intersects(Keywords::FLYING.union(Keywords::ONLY_FLYING_OR_REACH_BLOCKERS))
                 && !self
                     .keywords(blocker)
                     .intersects(Keywords::FLYING.union(Keywords::REACH))

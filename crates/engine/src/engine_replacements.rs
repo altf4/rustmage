@@ -3724,6 +3724,7 @@ impl Game {
         item: &SpellView,
         recipe: CopyRecipe,
         post_entry_counters_from_source: Option<CounterKind>,
+        cleanup: temporary_tokens::TokenCleanup,
     ) {
         self.stage_copy_token_batch(TokenBatch::copy(
             item.controller,
@@ -3736,7 +3737,7 @@ impl Game {
                 permanent_keywords: false,
                 death_trigger: None,
                 attack: temporary_tokens::TokenAttack::ChooseDefender,
-                cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                cleanup,
                 post_entry_counters_from_source,
             })),
         ));
@@ -4266,9 +4267,7 @@ impl Game {
                                 && let Target::Card(id) = bound.target
                             {
                                 let player = self.state.objects[id as usize].controller;
-                                if !self.effect_destruction_prevented(id) {
-                                    self.move_target_batch(&[bound], Zone::Graveyard);
-                                }
+                                self.destroy_targets_outcome(&[bound]);
                                 state.work.push_front(Work::Tokens(TokenBatch {
                                     first_this_turn: None,
                                     optional: None,

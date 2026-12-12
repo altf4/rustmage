@@ -251,7 +251,8 @@ impl Game {
             } else if object.attached_to_player.is_some() {
                 batch.detached.push(self.object_ref(id));
             } else if let Some(target) = object.attached_to
-                && !equipment::can_attach(self, self.object_ref(id), target)
+                && (self.is_creature(id)
+                    || !equipment::can_attach(self, self.object_ref(id), target))
             {
                 batch.detached.push(self.object_ref(id));
             }
@@ -260,11 +261,11 @@ impl Game {
                 && !self.state.static_sources.iter().any(|&source| {
                     self.state.objects[source as usize].controller == object.controller
                         && self.active_rule_fragment(source, |fragment| {
-                            matches!(
-                                fragment,
-                                crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(subtype)
-                                    if self.has_subtype(id, subtype)
-                            )
+                            match fragment {
+                                crate::cards::StaticAbilityFragment::ControlledPermanentsIgnoreLegendRule => true,
+                                crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(subtype) => self.has_subtype(id, subtype),
+                                _ => false,
+                            }
                         })
                 })
             {
@@ -548,8 +549,9 @@ impl Game {
         // Player loss looks back before all simultaneous state-based actions
         // (CR 603.10f), including death of the observing permanent.
         self.chosen_player_loss_triggers(batch.lost);
+        let mut protections = Vec::new();
         for id in batch.destruction_deaths {
-            if !self.sba_destruction_prevented(id) {
+            if !self.replace_destruction(id, false, &mut protections) {
                 batch.deaths.push(id);
             }
         }
@@ -573,7 +575,7 @@ impl Game {
         }
         batch.deaths.sort_unstable();
         batch.deaths.dedup();
-        let sources = if batch.deaths.is_empty() {
+        let sources = if batch.deaths.is_empty() && protections.is_empty() {
             Vec::new()
         } else {
             self.death_trigger_sources()
@@ -590,7 +592,7 @@ impl Game {
                 )
             })
             .collect();
-        let mut events = self.move_objects_raw(&batch.deaths, Zone::Graveyard);
+        let mut events = self.move_destruction_batch(batch.deaths, &protections);
         for event in &mut events {
             if let Some(&(actor, _, mana_value)) =
                 sacrifices.iter().find(|&&(_, id, _)| id == event.before.id)

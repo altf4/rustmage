@@ -130,14 +130,28 @@ impl Game {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct RememberedCounterDistribution {
-    remaining: Vec<CounterKind>,
+    remaining: RemainingCounterChoices,
     chosen: Vec<(ObjectRef, Counters)>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum RemainingCounterChoices {
+    RecipientsForKinds(Vec<CounterKind>),
+    KindsForRecipients {
+        next: usize,
+        kinds: &'static [CounterKind],
+    },
 }
 
 impl RememberedCounterDistribution {
     pub(super) fn owned_bytes(&self) -> usize {
-        std::mem::size_of_val(self.remaining.as_slice())
-            + std::mem::size_of_val(self.chosen.as_slice())
+        std::mem::size_of_val(self.chosen.as_slice())
+            + match &self.remaining {
+                RemainingCounterChoices::RecipientsForKinds(kinds) => {
+                    std::mem::size_of_val(kinds.as_slice())
+                }
+                RemainingCounterChoices::KindsForRecipients { .. } => 0,
+            }
             + self
                 .chosen
                 .iter()
@@ -179,6 +193,19 @@ impl Game {
             .filter_map(|(kind, present)| present.then_some(kind))
             .collect();
 
+        self.begin_counter_choices(RemainingCounterChoices::RecipientsForKinds(remaining));
+    }
+
+    pub(super) fn choose_counter_kinds_for_entrants(&mut self, kinds: &'static [CounterKind]) {
+        if !kinds.is_empty() {
+            self.begin_counter_choices(RemainingCounterChoices::KindsForRecipients {
+                next: 0,
+                kinds,
+            });
+        }
+    }
+
+    fn begin_counter_choices(&mut self, remaining: RemainingCounterChoices) {
         let facts = self
             .state
             .resolving
@@ -197,7 +224,7 @@ impl Game {
         kind: CounterKind,
         recipient: ObjectRef,
     ) {
-        let choices = &mut self
+        let distribution = self
             .state
             .resolving
             .as_mut()
@@ -207,13 +234,19 @@ impl Game {
             .unwrap()
             .remembered_counter_distribution
             .as_mut()
-            .unwrap()
-            .chosen;
-        if let Some((_, counters)) = choices.iter_mut().find(|(object, _)| *object == recipient) {
+            .unwrap();
+        if matches!(
+            distribution.remaining,
+            RemainingCounterChoices::RecipientsForKinds(_)
+        ) && let Some((_, counters)) = distribution
+            .chosen
+            .iter_mut()
+            .find(|(object, _)| *object == recipient)
+        {
             counters.add(kind, 1);
-        } else {
-            choices.push((recipient, Counters::of(kind, 1)));
+            return;
         }
+        distribution.chosen.push((recipient, Counters::of(kind, 1)));
     }
 
     pub(super) fn advance_remembered_counter_distribution(&mut self) -> bool {
@@ -227,19 +260,45 @@ impl Game {
             let Some(distribution) = facts.remembered_counter_distribution.as_mut() else {
                 return false;
             };
-            if let Some(kind) = distribution.remaining.pop() {
-                let item = resolution.item.clone();
-                if self.start_effect_choice(
-                    &item,
-                    EffectChoiceKind::RememberedEntrantCounter(kind),
-                    PlayerSet::Controller,
-                    evidence::cost(0).filter,
-                    1,
-                    None,
-                ) {
-                    return true;
+            match &mut distribution.remaining {
+                RemainingCounterChoices::RecipientsForKinds(kinds) => {
+                    if let Some(kind) = kinds.pop() {
+                        let item = resolution.item.clone();
+                        if self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::RememberedEntrantCounter(kind),
+                            PlayerSet::Controller,
+                            evidence::cost(0).filter,
+                            1,
+                            None,
+                        ) {
+                            return true;
+                        }
+                        continue;
+                    }
                 }
-                continue;
+                RemainingCounterChoices::KindsForRecipients { next, kinds } => {
+                    if let Some(&object) = resolution
+                        .remembered_objects
+                        .as_deref()
+                        .and_then(|entrants| entrants.get(*next))
+                    {
+                        *next += 1;
+                        let player = resolution.item.controller;
+                        let kinds = *kinds;
+                        if self.on_battlefield(object.card)
+                            && self.object_ref(object.card) == object
+                        {
+                            self.state.pending = Pending::EntrantCounterKind {
+                                player,
+                                object,
+                                kinds,
+                            };
+                            return true;
+                        }
+                        continue;
+                    }
+                }
             }
             let choices = facts.remembered_counter_distribution.take().unwrap().chosen;
             if choices.is_empty() {

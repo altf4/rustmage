@@ -88,11 +88,14 @@ impl Card {
                             | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                             | StaticAbilityFragment::LinkedExileKeywords(_)
+                        | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedAbilities
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
+                            | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. }
                             | StaticAbilityFragment::ControlAttached
                             | StaticAbilityFragment::AttachedCharacteristics(..)
+                            | StaticAbilityFragment::AttachedCreatureBase(..)
                             | StaticAbilityFragment::AttachedChosenColor
                             | StaticAbilityFragment::AttachmentManaBonus(..)
                             | StaticAbilityFragment::SourceCounterSubtype { .. }
@@ -106,6 +109,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
                             | StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
                             | StaticAbilityFragment::AttachedAllCreatureTypes
+                            | StaticAbilityFragment::SourceTappedCreatureTypes(_)
                             | StaticAbilityFragment::SourceGraveyardAllTypes { .. }
                             | StaticAbilityFragment::SourceConditionalKeywords { .. }
                             | StaticAbilityFragment::SourceCounterKeywords { .. }
@@ -142,6 +146,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
@@ -181,9 +186,11 @@ impl Card {
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop
                             | StaticAbilityFragment::AttachmentActivation { .. }
                             | StaticAbilityFragment::AttachmentMana(..)
+                            | StaticAbilityFragment::AttachmentCreatureMana(..)
                             | StaticAbilityFragment::AttachmentSacrificeMana(..)
                             | StaticAbilityFragment::LandMana { .. }
                             | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                            | StaticAbilityFragment::SourceConditionalTapMana { .. }
                             | StaticAbilityFragment::ControlledTokenTapMana { .. }
                             | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                             | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
@@ -244,6 +251,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::AttachedCharacteristics(..)
+                            | StaticAbilityFragment::AttachedCreatureBase(..)
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::AttachedChosenColor
                             | StaticAbilityFragment::ControlledArtifactFood(_)

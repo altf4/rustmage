@@ -247,7 +247,17 @@ impl Game {
                 .bargain_reduction()
         } else {
             0
-        }) + u64::from(a.sacrifice_discount_count().unwrap_or(0))
+        }) + a.cost_discount_count().map_or(0, |count| {
+            let unit = a
+                .item
+                .source
+                .expect("spell source")
+                .card
+                .additional_cost()
+                .and_then(|spec| spec.kind.generic_reduction_per_card())
+                .expect("declared discount cost");
+            u64::from(count) * u64::from(unit)
+        })
     }
     pub(super) fn announcement_base_cost(a: &Announcement) -> ManaCost {
         let mut base = a.cost.unwrap_or_else(|| {

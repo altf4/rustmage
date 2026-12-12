@@ -9,8 +9,11 @@ impl Game {
             .iter()
             .filter(|&&id| {
                 self.has_trigger(id, |a| {
-                    a.condition.event()
-                        == TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
+                    matches!(
+                        a.condition.event(),
+                        TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
+                            | TriggerCondition::NoncreaturePermanentsReturnedToHand
+                    )
                 })
             })
             .map(|&id| self.object_view(id))
@@ -18,11 +21,11 @@ impl Game {
         (!sources.is_empty()).then(|| sources.into())
     }
     pub(super) fn returned_hand_triggers(&mut self, events: &[ZoneChange]) {
+        let mut seen_batch = Vec::new();
         for event in events {
             if !event.moved
                 || event.before.zone != Zone::Battlefield
                 || event.destination != Zone::Hand
-                || event.before.kinds & 2 != 0
             {
                 continue;
             }
@@ -30,17 +33,24 @@ impl Game {
                 continue;
             };
             for source in sources.iter() {
-                if source.reference == event.before.reference
-                    || source.controller != event.before.controller
-                {
-                    continue;
-                }
                 for (index, ability) in source.trigger_templates() {
-                    if ability.condition.event()
-                        == TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
-                    {
-                        self.queue_zone_trigger_from(source, index, event, None);
+                    match ability.condition.event() {
+                        TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
+                            if event.before.kinds & 2 == 0
+                                && source.reference != event.before.reference
+                                && source.controller == event.before.controller => {}
+                        TriggerCondition::NoncreaturePermanentsReturnedToHand
+                            if event.before.kinds & 1 == 0 =>
+                        {
+                            let key = (source.reference, index);
+                            if seen_batch.contains(&key) {
+                                continue;
+                            }
+                            seen_batch.push(key);
+                        }
+                        _ => continue,
                     }
+                    self.queue_zone_trigger_from(source, index, event, None);
                 }
             }
         }

@@ -211,6 +211,7 @@ impl FundingState<'_> {
                                     | EffectChoiceKind::CollectEvidence(_)
                                     | EffectChoiceKind::ExileGraveyard
                                     | EffectChoiceKind::ExileGraveyardCards(_)
+                                    | EffectChoiceKind::ExileHandCardsOfColor { .. }
                                     | EffectChoiceKind::DiscardCards(_)
                                     | EffectChoiceKind::DiscardXCards(Some(_))
                                     | EffectChoiceKind::ExileGraveyardRange { .. }
@@ -414,6 +415,9 @@ impl FundingState<'_> {
             | EffectChoiceKind::DiscardXCards(Some(_))) => {
                 hand >= kind.discard_group_size().unwrap()
             }
+            EffectChoiceKind::ExileHandCardsOfColor { count, .. } => {
+                hand.saturating_add(self.game.state.exile_links.len()) >= count as usize
+            }
             EffectChoiceKind::DiscardOrLife(life) => hand > 0 || self.life >= i128::from(life),
             EffectChoiceKind::SacrificeDiscardOrLife(life) => {
                 battlefield > 0 || hand > 0 || self.life >= i128::from(life)
@@ -430,6 +434,9 @@ impl FundingState<'_> {
             | EffectChoiceKind::ReturnToHand => battlefield > 0,
             EffectChoiceKind::SacrificeRange { minimum: n }
             | EffectChoiceKind::SacrificeDifferentNames(n) => battlefield >= usize::from(n),
+            EffectChoiceKind::ExileSourceAndOtherPermanents { count, .. } => {
+                battlefield.saturating_add(self.game.state.exile_links.len()) > usize::from(count)
+            }
             EffectChoiceKind::SacrificePermanents(n) => {
                 battlefield.saturating_add(self.game.state.exile_links.len()) >= n as usize
             }
@@ -602,6 +609,7 @@ impl FundingState<'_> {
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
                                 | SpellCastLimitExceptCreatureType { .. }
+                                | SpellCostPerTarget { .. }
                                 | ChosenCardTypeSpellTax(_)
                                 | AdditionalTriggers { .. }
                                 | AttachedChosenColor
@@ -806,12 +814,29 @@ impl FundingState<'_> {
             return r != source
                 && additional_costs::graveyard_exile_card_matches(self, self.actor, r, None);
         }
+        if let EffectChoiceKind::ExileSourceAndOtherPermanents {
+            all_kinds,
+            or_subtype,
+            ..
+        } = spec.kind
+        {
+            return additional_costs::controlled_exile_group_candidate(
+                self, self.actor, source, r, all_kinds, or_subtype,
+            );
+        }
         if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
             return additional_costs::named_graveyard_exile_candidate(
                 self, self.actor, source, r, name,
             );
         }
         let o = self.object(r.card);
+        if let EffectChoiceKind::ExileHandCardsOfColor { color, .. } = spec.kind
+            && (r == source
+                || o.owner != self.actor
+                || self.colors(r.card) & (1 << color.index()) == 0)
+        {
+            return false;
+        }
         if spec.kind.payment_kind() == EffectChoiceKind::ExileFromHand && o.owner != self.actor {
             return false;
         }
@@ -948,7 +973,6 @@ impl FundingState<'_> {
                     && (o.zone != Zone::Battlefield || self.printed_abilities_available(r.card));
                 let exile_self = own == Some(ZoneReplacementRule::ExileSelfCreatureDeath)
                     && o.zone == Zone::Battlefield
-                    && kinds & 1 != 0
                     && self.printed_abilities_available(r.card);
                 let exile = self.static_sources().iter().any(|&id| {
                     let p = self.object(id);
@@ -983,6 +1007,7 @@ impl FundingState<'_> {
                 }) || (o.zone == Zone::Battlefield
                     && (self.counter_count(r.card, CounterKind::Finality) > 0
                         || self.game.opponent_death_exile_applies(o.controller, kinds)
+                        || (kinds & 1 != 0 && self.controller_damage_exile(*r))
                         || self
                             .game
                             .state
@@ -1070,8 +1095,8 @@ impl FundingState<'_> {
                     };
                     if before_zone == Zone::Battlefield && zone != Zone::Battlefield {
                         n.permanent_left_battlefield[controller.index()] = true;
-                        n.zone_change_turn_history.permanent_put_into_graveyard |=
-                            zone == Zone::Graveyard;
+                        n.zone_change_turn_history
+                            .record_battlefield_departure(owner, kinds, zone);
                         if zone == Zone::Graveyard {
                             n.zone_change_turn_history
                                 .graveyard_permanent_named_counters |=
@@ -2271,7 +2296,12 @@ impl FundingState<'_> {
                 destination = Zone::Exile;
                 amount = materials.minimum();
             }
-            EffectChoiceKind::ExileGraveyardCards(n) => {
+            EffectChoiceKind::ExileHandCardsOfColor { count, .. } => {
+                destination = Zone::Exile;
+                amount = count as usize;
+            }
+            EffectChoiceKind::ExileGraveyardCards(n)
+            | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => {
                 destination = Zone::Exile;
                 amount = usize::from(n);
             }
@@ -2437,7 +2467,11 @@ impl FundingState<'_> {
                     next.resources[i].object.tapped = true;
                 }
                 next.complete_cost_rows(later, remaining)
-            } else if matches!(spec.kind, EffectChoiceKind::ExileSourceAndNamed { .. }) {
+            } else if matches!(
+                spec.kind,
+                EffectChoiceKind::ExileSourceAndNamed { .. }
+                    | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+            ) {
                 let mut batch = selected.clone();
                 batch.push(c.source);
                 self.cost_departures(&batch, destination, &mut |w| {

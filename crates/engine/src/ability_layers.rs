@@ -37,6 +37,8 @@ pub struct StaticAbilityGroup {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationReductionAmount {
     Fixed(u32),
+    /// This player's first activation of an artifact permanent in the current turn.
+    FirstArtifactActivation(u32),
     /// Sample this discount provider's live power before the cost is locked.
     ProviderPower,
 }
@@ -128,6 +130,8 @@ pub enum StaticAbilityFragment {
     GrantChosenLinkedCreatureAbilities,
     /// This permanent has the specified abilities of its face-up linked exile cards.
     LinkedExileKeywords(Keywords),
+    /// The equipped creature inherits the specified keywords from cards exiled with this source.
+    AttachedLinkedExileKeywords(Keywords),
     /// Cast owned cards linked to this permanent using ordinary mana costs.
     LinkedExilePaidCast {
         filter: CastFilter,
@@ -151,6 +155,8 @@ pub enum StaticAbilityFragment {
     ReuseExhaustBeforeFirstActivationOwnTurn,
     /// Generic reduction for exhaust abilities of other controlled permanents.
     OtherControlledExhaustGenericReduction(u32),
+    /// Reduce the generic portion of ninjutsu abilities activated by this controller.
+    NinjutsuActivationReduction(u32),
     ArtifactTokenActivationReduction(u32),
     /// Reduce mana for activations of matching battlefield permanents you control.
     ControlledActivationReduction {
@@ -193,6 +199,8 @@ pub enum StaticAbilityFragment {
     EntryChosenPermanentActivationsProhibited,
     /// The exact attached permanent can still activate mana abilities.
     AttachedNonmanaActivationsProhibited,
+    /// The attached permanent cannot contribute to a Vehicle's crew cost.
+    AttachedCannotCrewVehicles,
     /// The exact attached permanent cannot be turned face up.
     AttachedFaceUpProhibited,
     /// During your turn, opposing permanents cannot be turned face up.
@@ -254,6 +262,7 @@ pub enum StaticAbilityFragment {
     AttackWithoutDefenderWhen(StepGuard),
     /// Controlled creatures may attack despite defender.
     ControlledAttackWithoutDefender,
+    ControlledModifiedAttackWithoutDefender,
     /// This source cannot be attacked while attached to a creature.
     AttachedCreaturePreventsSourceAttack,
     /// Creatures attack the attached creature’s controller each combat if able.
@@ -299,6 +308,11 @@ pub enum StaticAbilityFragment {
     },
     /// Each opponent spell targeting this permanent costs an additional life payment.
     OpponentSpellsTargetingSourceLifeCost(u32),
+    /// Signed change in the spell's generic cost for every distinct target chosen.
+    SpellCostPerTarget {
+        caster: CastRelation,
+        change: i32,
+    },
     /// Increase both players' spell costs for the type chosen as this source entered.
     ChosenCardTypeSpellTax(u32),
     /// Generic cost per creature declared attacking this source's controller.
@@ -357,6 +371,8 @@ pub enum StaticAbilityFragment {
     CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(i128),
     /// Ordinary land plays and spell casts after this exact source attacked.
     PlayFromLibraryTopAfterAttacking,
+    /// The source's controller may play lands and cast spells while the source is attached to a creature.
+    PlayFromLibraryTopWhileAttachedToCreature,
     CastSubtypesFromLibraryTopWithCounter(&'static [&'static str]),
     PlayLandFromLibraryTop,
     PlayLandFromGraveyard,
@@ -420,6 +436,8 @@ pub enum StaticAbilityFragment {
     ForeignStashPlay,
     ControlAttached,
     AttachedCharacteristics(&'static AttachedCharacteristics),
+    /// Set the attached permanent’s base stats only while it is a creature.
+    AttachedCreatureBase(i128, i128),
     ChosenCreatureType,
     /// Layer-four type grant supplied by an attached permanent.
     AttachedAllCreatureTypes,
@@ -515,6 +533,8 @@ pub enum StaticAbilityFragment {
     ControlledOtherCounteredCreatureKeywords(Keywords),
     /// Replace destruction of another controlled creature with a +1/+1 counter.
     SaveOtherPlusOneCreatureFromDestruction,
+    /// Replace destruction of the attached permanent with sacrificing this Aura and granting indestructible.
+    SacrificeToProtectAttached,
     /// Live grant to equipped creatures, independent of the Equipment controller.
     ControlledEquippedCreatureKeywords(Keywords),
     ConditionalEquippedCreatureKeywords {
@@ -549,6 +569,8 @@ pub enum StaticAbilityFragment {
     SourcePlaneswalkerAttackLimit,
     /// Its controller may activate loyalty abilities of this permanent twice each turn.
     SourceLoyaltyTwice,
+    /// Effective on this exact permanent from its most recent entry until the end of that turn.
+    SourceEntryTurnLoyaltyAtInstantSpeed,
     ControlledSubtypeKeywords {
         subtype: &'static str,
         keywords: Keywords,
@@ -671,6 +693,11 @@ pub enum StaticAbilityFragment {
     PredefinedRoleBase,
     RemoveAttachedAbilities,
     RemoveAttachedKeywords(Keywords),
+    /// Remove the listed abilities in layer six while an earlier-layer condition holds.
+    RemoveAttachedKeywordsIf {
+        condition: StatValue,
+        keywords: Keywords,
+    },
     AttachedUntap(UntapRestriction),
     /// Prevent counters on the enchanted/equipped permanent.
     AttachedCounterProhibition,
@@ -748,6 +775,8 @@ pub enum StaticAbilityFragment {
         kind: u16,
         minimum: u16,
     },
+    /// Replace creature subtypes while tapped, at this ability's existing timestamp.
+    SourceTappedCreatureTypes(&'static [&'static str]),
     SourceGraveyardBonus {
         kind: u16,
         minimum: u16,
@@ -760,6 +789,11 @@ pub enum StaticAbilityFragment {
     AttachmentStatsPerAttachment(Stats),
     /// Sample the stat using the exact attachment recipient and its controller.
     AttachmentStatsByRecipientStat {
+        value: StatValue,
+        factor: Stats,
+    },
+    /// Apply to an attached creature, using the attachment and its own controller.
+    AttachmentStatsBySourceStat {
         value: StatValue,
         factor: Stats,
     },
@@ -852,6 +886,8 @@ pub enum StaticAbilityFragment {
     },
     /// Grants an independent tap mana ability to the attached permanent.
     AttachmentMana(ManaProduction),
+    /// The attached permanent has this tap ability only while it is a creature.
+    AttachmentCreatureMana(ManaProduction),
     AttachmentSacrificeMana(ManaProduction),
     LandMana {
         recipients: LandManaRecipients,
@@ -862,6 +898,11 @@ pub enum StaticAbilityFragment {
     /// Grant a tap mana ability to controlled permanents of the indicated card types.
     ControlledPermanentTapMana {
         kinds: u16,
+        production: ManaProduction,
+    },
+    /// Grant this permanent a tap mana ability while the live statistic is nonzero.
+    SourceConditionalTapMana {
+        condition: StatValue,
         production: ManaProduction,
     },
     /// Grant a tap mana ability to controlled tokens of the indicated live card types.
@@ -897,6 +938,8 @@ pub enum StaticAbilityFragment {
     ControlledLandActivation(u16),
     /// The provider's controller owns the artifact card in their graveyard.
     GraveyardArtifactActivation(u16),
+    /// Grant a hand-origin activated ability to creature cards in your hand.
+    HandCreatureActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
     ControlledCreatureActivation(u16),
     /// Layer six gives each controlled permanent of this subtype a nonmana activation.
@@ -943,14 +986,18 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// Each controlled nontoken creature gets +1/+1 per other controlled creature sharing a name.
+    NontokenCreatureBonusPerSameName,
     /// A layer-7c bonus to controlled legendary creatures, scaled by a live quantity.
     ControlledLegendaryCreatureScaling {
         value: StatValue,
         stats: Stats,
     },
     /// A layer-7c bonus to controlled creatures with every listed card type.
+    /// With `other`, the provider is excluded even when it has all required types.
     ControlledCreatureKindBonus {
         kinds: u16,
+        other: bool,
         stats: Stats,
     },
     /// Live earlier-layer predicate gates an ordinary creature-group bonus.
@@ -1020,6 +1067,8 @@ pub enum StaticAbilityFragment {
         attacker: &'static str,
         blocker: &'static str,
     },
+    ControlledPermanentsIgnoreLegendRule,
+    /// The legend rule ignores controlled permanents with this subtype.
     ControlledSubtypeIgnoresLegendRule(&'static str),
     /// Rules restriction evaluated after all derived power modifications.
     CannotBeBlockedIfSourcePowerAtMost(i128),
@@ -1048,6 +1097,17 @@ pub enum StaticAbilityFragment {
     /// Controlled creatures enter tapped and attacking while you control an attacker.
     ControlledCreatureEntryTappedAttacking,
     StaticCastRestriction(u16, u8),
+}
+
+impl StaticAbilityFragment {
+    pub(crate) fn attachment_mana(self) -> Option<ManaProduction> {
+        match self {
+            Self::AttachmentMana(production)
+            | Self::AttachmentCreatureMana(production)
+            | Self::AttachmentSacrificeMana(production) => Some(production),
+            _ => None,
+        }
+    }
 }
 
 /// An immutable named creature subtype or the exact source’s as-entry choice.
@@ -1086,6 +1146,8 @@ pub enum PermanentForm {
     CreatureWithoutPlaneswalker,
     /// Add creature subtypes without changing card types or colors.
     AddCreatureSubtypes,
+    /// Add the listed creature subtypes and colors, preserving existing colors.
+    AddCreatureSubtypesAndColors,
     /// Add the given card types and the named creature subtypes.
     AddCardTypes(u16),
 }

@@ -221,6 +221,9 @@ impl Game {
         let source = packet.source.expect("activated packet source");
         let mut proposal =
             self.payment_announcement(packet.clone(), counter_payment.clone(), None, None);
+        if let Some(base) = source.card.activation(ability).loyalty_target_value_base() {
+            return !self.loyalty_target_amounts(&proposal, base).is_empty();
+        }
         if proposal.declares_target_value_x() {
             return !self.target_value_x_intervals(&proposal).is_empty();
         }
@@ -283,7 +286,8 @@ impl Game {
             unreachable!("activation source");
         };
         let ability = definition.activation(*index);
-        if ability.has_phyrexian_activation_cost()
+        if ability.loyalty_target_value_base().is_some()
+            || ability.has_phyrexian_activation_cost()
             || self.active_equipment_activation_target_reduction(*source, ability)
         {
             let mut packet = self.activation_packet(goal.actor, source.card, *index);

@@ -50,6 +50,8 @@ pub struct ExilePlayPermission {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum ExilePlayExpiry {
     WhileExiled,
+    /// A resolution-created allowance lasts only during uninterrupted control of its source.
+    WhileSourceControlled,
     Turn(u32),
     EndOfNextTurn,
     StartOfNextTurn(Player),
@@ -251,6 +253,7 @@ impl Game {
             })
     }
     pub(super) fn end_source_bound_exile_permissions(&mut self, source: ObjectRef) {
+        self.end_controlled_exile_allowances(&[source]);
         self.state.exile_permissions.retain(|row| {
             row.source != Some(source) || row.expiry == ExilePlayExpiry::SourceLoreTurns
         });

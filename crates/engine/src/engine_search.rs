@@ -6,6 +6,8 @@ use crate::SearchDestination;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SearchResult {
     pub origin: Option<ObjectRef>,
+    /// Mana value before the first selected library card moves.
+    pub found_mana_value: Option<u64>,
     pub entered: Option<ObjectRef>,
     pub exiled: Option<ObjectRef>,
     pub put_in_hand: bool,
@@ -118,14 +120,22 @@ impl Game {
     ) -> bool {
         use crate::cards::SearchFilter;
         match filter {
-            SearchFilter::RoomWithoutSharedName => {
+            SearchFilter::RoomWithoutSharedName | SearchFilter::AuraWithoutSharedNameAtMost(_) => {
+                let subtype = if let SearchFilter::AuraWithoutSharedNameAtMost(maximum) = filter {
+                    if self.object_mana_value(id) > maximum {
+                        return false;
+                    }
+                    "Aura"
+                } else {
+                    "Room"
+                };
                 let card = self.state.objects[id as usize].card;
-                card.has_subtype("Room")
+                self.has_subtype(id, subtype)
                     && !self.state.objects.iter().enumerate().any(|(id, object)| {
                         let id = id as CardId;
                         object.zone == Zone::Battlefield
                             && object.controller == player
-                            && self.has_subtype(id, "Room")
+                            && self.has_subtype(id, subtype)
                             && crate::card_names::same_name(card.name(), self.object_name(id))
                     })
             }
@@ -379,7 +389,17 @@ impl Game {
             .search
             .take()
             .unwrap();
-        let origin = choice.selected.first().map(|&id| self.object_ref(id));
+        let found = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .search_result
+            .as_ref()
+            .and_then(|_| {
+                let &id = choice.selected.first()?;
+                Some((self.object_ref(id), self.object_mana_value(id)))
+            });
         if choice.defer_shuffle {
             self.state
                 .resolving
@@ -395,7 +415,7 @@ impl Game {
             .search_result
             .as_mut()
         {
-            frame.origin = origin;
+            (frame.origin, frame.found_mana_value) = found.unzip();
             frame.exiled = None;
             frame.closed = false;
         }
@@ -505,7 +525,8 @@ impl Game {
                         }
                     }
                     SearchDestination::Graveyard => Zone::Graveyard,
-                    SearchDestination::Battlefield => Zone::Battlefield,
+                    SearchDestination::Battlefield
+                    | SearchDestination::BattlefieldAttachedToSource => Zone::Battlefield,
                     SearchDestination::BattlefieldIfLandElseHand => {
                         if self.current_kinds(id) & 2 != 0 {
                             Zone::Battlefield
@@ -548,6 +569,18 @@ impl Game {
                     destination,
                     destination == Zone::Battlefield && choice.spec.tapped,
                 );
+                if choice.spec.destination == SearchDestination::BattlefieldAttachedToSource {
+                    movement.specified_aura_attachment = Some(
+                        self.state
+                            .resolving
+                            .as_ref()
+                            .unwrap()
+                            .item
+                            .source
+                            .expect("Aura search requires source")
+                            .object,
+                    );
+                }
                 movement.effect_counters = choice.entry_counters;
                 movement.reveal_hand = choice.spec.reveal;
                 movement.public_origin = choice.spec.reveal;
@@ -644,9 +677,7 @@ impl Game {
                 land_controller_only,
                 tapped: false,
             }));
-        if !self.effect_destruction_prevented(id) {
-            self.move_target_batch(&[bound], Zone::Graveyard);
-        }
+        self.destroy_targets_outcome(&[bound]);
     }
     pub(super) fn nonbasic_land_choice(&self, object: ObjectRef) -> bool {
         self.state

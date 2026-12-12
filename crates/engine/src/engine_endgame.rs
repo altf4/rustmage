@@ -12,7 +12,20 @@ impl Game {
                         crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                     )
                 })
-        })
+        }) || {
+            let query = self.characteristic_query();
+            self.state
+                .objects
+                .iter()
+                .enumerate()
+                .any(|(index, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == player
+                        && query
+                            .keywords(index as CardId)
+                            .contains(Keywords::CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN)
+                })
+        }
     }
     pub(super) fn allowed_game_losses(&self, mut lost: [bool; 2]) -> [bool; 2] {
         for player in [Player::P0, Player::P1] {

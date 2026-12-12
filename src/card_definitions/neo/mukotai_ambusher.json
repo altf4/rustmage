@@ -1,0 +1,59 @@
+{
+  "name": "Mukotai Ambusher",
+  "catalogue_id": 7628,
+  "oracle_id": "3a3f0bf4-7a02-4a57-8a18-ff22f012e0ef",
+  "facts_sha256": "c546a453462bbba7778a1523d280aba2bf771ab89d6932682075fbe8869abefc",
+  "physical_metadata_sha256": "8ba1e25b95763aae9965d80ba62f034dd762177b91df23270e9d36a0cc307fd8",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MukotaiAmbusher.java",
+  "java_sha256": "3cc10028de07acf9926ee9041b78d79b763e169f25e93ab0988fe897db8e2372",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/NinjutsuAbility.java",
+      "sha256": "8e95e1e45baae1c3aca73cdf6259e4916d9d22d73d5fda4ec9c0cc44e08446f8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_black_red/ninjas.rs::each_ninja_returns_the_unblocked_attacker_and_charges_its_own_cost",
+  "scryfall_reference": {
+    "scryfall_id": "0adf3293-c1e0-447c-8231-26fa9476a262",
+    "set": "neo",
+    "collector_number": "112",
+    "uri": "https://scryfall.com/card/neo/112/mukotai-ambusher?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0adf3293-c1e0-447c-8231-26fa9476a262",
+    "type_line": "Artifact Creature — Rat Ninja",
+    "response_sha256": "84113709b81a54deb5ba0ca07c413810e67ed7881d4d5aeedf8ca14a5368acb9"
+  }
+}

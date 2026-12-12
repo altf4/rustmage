@@ -313,6 +313,12 @@ impl Game {
         ) {
             return false;
         }
+        if choice.kind == EffectChoiceKind::SacrificeCombatDamageDealer
+            && self.live_combat_damage_dealer(&self.state.resolving.as_ref().unwrap().item)
+                != Some(object.card)
+        {
+            return false;
+        }
         let excluded = match choice.kind {
             EffectChoiceKind::SacrificeExceptAttackingAttachment => self
                 .state
@@ -409,6 +415,18 @@ impl Game {
         if let EffectChoiceKind::CounterDistribution { filter, .. } = choice.kind {
             return self.object_ref(object.card) == object
                 && self.battlefield_filter_matches(filter, player, object.card);
+        }
+        if let EffectChoiceKind::CounterDistributionForPlayer {
+            player: subject,
+            filters,
+            ..
+        } = choice.kind
+        {
+            return self.object_ref(object.card) == object
+                && self.on_battlefield(object.card)
+                && filters
+                    .iter()
+                    .any(|&filter| self.battlefield_filter_matches(filter, subject, object.card));
         }
         if matches!(choice.kind, EffectChoiceKind::RememberedEntrantCounter(_)) {
             return self.on_battlefield(object.card)
@@ -508,7 +526,7 @@ impl Game {
                 && outside_names::matches(o.card, name)
                 && !choice.selected[player.index()].contains(&object);
         }
-        if let EffectChoiceKind::CoverUpSearch { owner, name } = choice.kind.payment_kind() {
+        if let EffectChoiceKind::CoverUpSearch { owner, name, .. } = choice.kind.payment_kind() {
             return o.owner == owner
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
@@ -542,12 +560,21 @@ impl Game {
                         })
                 });
         }
-        if let EffectChoiceKind::ReturnGraveyardToHandMatching(filter) = choice.kind {
+        if let EffectChoiceKind::ReturnGraveyardToHandMatching(filter)
+        | EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(filter) =
+            choice.kind
+        {
+            let owner = match choice.kind {
+                EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_) => {
+                    self.state.resolving.as_ref().unwrap().item.controller
+                }
+                _ => player,
+            };
             return o.zone == Zone::Graveyard
-                && o.owner == player
+                && o.owner == owner
                 && o.is_card()
                 && self.object_ref(object.card) == object
-                && self.card_search_filter_matches(filter, player, object.card)
+                && self.card_search_filter_matches(filter, owner, object.card)
                 && !choice.selected[player.index()].contains(&object);
         }
         let graveyard_filter = match choice.kind {
@@ -653,8 +680,13 @@ impl Game {
         {
             return false;
         }
-        if let EffectChoiceKind::UntapLands { maximum } = choice.kind.payment_kind() {
+        if let EffectChoiceKind::UntapLands {
+            maximum,
+            controlled_only,
+        } = choice.kind.payment_kind()
+        {
             return o.zone == Zone::Battlefield
+                && (!controlled_only || o.controller == player)
                 && self.untap_allowed(object.card, untap_rules::UntapCause::Effect)
                 && self.current_kinds(object.card) & 2 != 0
                 && self.object_ref(object.card) == object
@@ -1188,14 +1220,13 @@ impl Game {
         &mut self,
         item: &SpellView,
         amount: u32,
-        kind: CounterKind,
-        filter: BattlefieldFilter,
+        kind: EffectChoiceKind,
         allow_zero: bool,
     ) -> bool {
         amount != 0
             && self.start_effect_choice_inner(
                 item,
-                EffectChoiceKind::CounterDistribution { kind, filter },
+                kind,
                 PlayerSet::Controller,
                 evidence::cost(0).filter,
                 amount,
@@ -2017,7 +2048,9 @@ impl Game {
         }
         if matches!(
             kind,
-            EffectChoiceKind::RememberPermanents { .. } | EffectChoiceKind::RememberAnyPermanents
+            EffectChoiceKind::RememberPermanents { .. }
+                | EffectChoiceKind::RememberPermanentsMatching(_)
+                | EffectChoiceKind::RememberAnyPermanents
         ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
             if matches!(
@@ -2089,6 +2122,7 @@ impl Game {
                 | EffectChoiceKind::ReturnCombatDamageContributor
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
+                | EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_)
                 | EffectChoiceKind::TapAnyUntappedPermanents
                 | EffectChoiceKind::BottomHandRememberCount
                 | EffectChoiceKind::SacrificeAsCost
@@ -2228,7 +2262,11 @@ impl Game {
                     })
                     .count()
             };
-            if matches!(kind, EffectChoiceKind::CounterDistribution { .. }) {
+            if matches!(
+                kind,
+                EffectChoiceKind::CounterDistribution { .. }
+                    | EffectChoiceKind::CounterDistributionForPlayer { .. }
+            ) {
                 choice.required[player.index()] = if available == 0 { 0 } else { amount };
                 continue;
             }
@@ -2651,7 +2689,7 @@ impl Game {
             self.finish_graveyard_return_selection();
             return false;
         }
-        if let EffectChoiceKind::UntapLands { maximum } = choice.kind.payment_kind() {
+        if let EffectChoiceKind::UntapLands { maximum, .. } = choice.kind.payment_kind() {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[player.index()].len() >= usize::from(maximum) {
                 self.finish_land_selection();
@@ -2829,7 +2867,11 @@ impl Game {
                     .choice
                     .as_mut()
                     .unwrap();
-                choice.kind = EffectChoiceKind::CoverUpSearch { owner, name };
+                choice.kind = EffectChoiceKind::CoverUpSearch {
+                    owner,
+                    name,
+                    remember_exiles: false,
+                };
                 choice.selected[player.index()].clear();
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
@@ -3017,7 +3059,9 @@ impl Game {
         }
         if matches!(
             choice.kind,
-            EffectChoiceKind::RememberPermanents { .. } | EffectChoiceKind::RememberAnyPermanents
+            EffectChoiceKind::RememberPermanents { .. }
+                | EffectChoiceKind::RememberPermanentsMatching(_)
+                | EffectChoiceKind::RememberAnyPermanents
         ) {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
             selected.sort_unstable();
@@ -3168,19 +3212,28 @@ impl Game {
             return false;
         }
         match instruction.copied() {
-            Some(Instruction::MaySacrificeRememberCardTypes { .. }) => {
+            Some(
+                Instruction::MaySacrificeRememberCardTypes { .. }
+                | Instruction::MaySacrificeMatchingTargetCardType { .. },
+            ) => {
+                let remember = matches!(
+                    instruction,
+                    Some(Instruction::MaySacrificeRememberCardTypes { .. })
+                );
                 let player = resolution.item.controller;
                 let card_types = choice.selected[player.index()]
                     .first()
                     .and_then(|&object| self.paid_sacrifice_card_types(player, object));
                 let resolution = self.state.resolving.as_mut().unwrap();
-                if let Some(card_types) = card_types {
-                    resolution
-                        .facts
-                        .get_or_insert_with(Default::default)
-                        .sacrificed_card_types = Some(card_types);
-                } else {
-                    resolution.pc = choice.skip_to.expect("optional sacrifice");
+                match card_types {
+                    Some(kinds) if remember => {
+                        resolution
+                            .facts
+                            .get_or_insert_with(Default::default)
+                            .sacrificed_card_types = Some(kinds);
+                    }
+                    None => resolution.pc = choice.skip_to.expect("optional sacrifice"),
+                    _ => {}
                 }
                 return false;
             }
@@ -3276,7 +3329,9 @@ impl Game {
             self.effect_counters(changes, replacements::ResumeMode::Program);
             return false;
         }
-        if let EffectChoiceKind::CounterDistribution { kind, .. } = choice.kind {
+        if let EffectChoiceKind::CounterDistribution { kind, .. }
+        | EffectChoiceKind::CounterDistributionForPlayer { kind, .. } = choice.kind
+        {
             let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
             selected.sort_unstable();
             let changes = selected
@@ -3611,7 +3666,10 @@ impl Game {
                         .map(move |object| (p, object.card))
                 })
                 .collect();
-            if choice.kind == EffectChoiceKind::SacrificeAsCost {
+            if matches!(
+                choice.kind,
+                EffectChoiceKind::SacrificeAsCost | EffectChoiceKind::SacrificeCombatDamageDealer
+            ) {
                 let exact = choice
                     .selected
                     .iter()
@@ -3622,6 +3680,8 @@ impl Game {
                     let paid = u64::try_from(sacrifices.len())
                         .capacity("sacrifice payment count exhausted");
                     self.state.resolving.as_mut().unwrap().moved_count = Some(paid);
+                } else if let Some(skip_to) = choice.skip_to {
+                    self.state.resolving.as_mut().unwrap().pc = skip_to;
                 }
                 return false;
             }
@@ -3742,6 +3802,14 @@ impl Game {
                     .then_some(object.card)
             })
             .collect();
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_)
+        ) && let Some(&chosen) = ids.first()
+        {
+            let value = self.object_mana_value(chosen);
+            self.state.resolving.as_mut().unwrap().moved_count = Some(value);
+        }
         if !ids.is_empty() {
             let events = self.move_objects_raw(&ids, Zone::Hand);
             if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
@@ -3957,7 +4025,11 @@ impl Game {
             .choice
             .as_mut()
             .unwrap();
-        if matches!(choice.kind, EffectChoiceKind::CounterDistribution { .. }) {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::CounterDistribution { .. }
+                | EffectChoiceKind::CounterDistributionForPlayer { .. }
+        ) {
             choice.skip_to = None;
         }
         choice.selected[player.index()].push(object);
@@ -4059,20 +4131,39 @@ impl Game {
         self.run_program();
     }
 
-    pub(super) fn exile_then_search_same_name(&mut self, item: &SpellView) {
+    pub(super) fn exile_then_search_same_name(&mut self, item: &SpellView, remember_exiles: bool) {
         let [bound] = item.targets.as_slice() else {
             return;
         };
         let Target::Card(id) = bound.target else {
             return;
         };
-        if !self.same_target_object(*bound) || !self.on_battlefield(id) {
+        let object = &self.state.objects[id as usize];
+        let expected_zone = if remember_exiles {
+            Zone::Graveyard
+        } else {
+            Zone::Battlefield
+        };
+        if !self.same_target_object(*bound) || object.zone != expected_zone {
             return;
         }
-        let owner = self.state.objects[id as usize].controller;
+        let owner = if remember_exiles {
+            object.owner
+        } else {
+            object.controller
+        };
         let name = self.object_name(id);
-        self.state.resolving.as_mut().unwrap().exile_name_search = Some(Box::new((owner, name)));
-        self.move_target_batch(&item.targets, Zone::Exile);
+        self.state.resolving.as_mut().unwrap().exile_name_search =
+            Some(Box::new((owner, name, remember_exiles)));
+        let events = self.move_objects_raw(&[id], Zone::Exile);
+        if remember_exiles {
+            self.state.resolving.as_mut().unwrap().milled = events
+                .iter()
+                .filter(|event| event.moved && event.destination == Zone::Exile)
+                .map(|event| event.after)
+                .collect();
+        }
+        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn resume_exile_name_search(&mut self) -> bool {
@@ -4080,11 +4171,15 @@ impl Game {
         let Some(search) = resolution.exile_name_search.take() else {
             return false;
         };
-        let (owner, name) = *search;
+        let (owner, name, remember_exiles) = *search;
         let item = resolution.item.clone();
         self.start_effect_choice(
             &item,
-            EffectChoiceKind::CoverUpSearch { owner, name },
+            EffectChoiceKind::CoverUpSearch {
+                owner,
+                name,
+                remember_exiles,
+            },
             PlayerSet::Controller,
             evidence::cost(0).filter,
             0,
@@ -4136,7 +4231,11 @@ impl Game {
             .take()
             .unwrap();
         let (owner, draws_for_hand) = match choice.kind.payment_kind() {
-            EffectChoiceKind::CoverUpSearch { owner, .. } => (owner, true),
+            EffectChoiceKind::CoverUpSearch {
+                owner,
+                remember_exiles,
+                ..
+            } => (owner, !remember_exiles),
             EffectChoiceKind::NamedSearch {
                 owner,
                 draw_for_hand,
@@ -4153,6 +4252,20 @@ impl Game {
             .map(|reference| reference.card)
             .collect();
         let events = self.move_objects_raw(&ids, Zone::Exile);
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::CoverUpSearch {
+                remember_exiles: true,
+                ..
+            }
+        ) {
+            self.state.resolving.as_mut().unwrap().milled.extend(
+                events
+                    .iter()
+                    .filter(|event| event.moved && event.destination == Zone::Exile)
+                    .map(|event| event.after),
+            );
+        }
         let hand_count = events
             .iter()
             .filter(|event| {

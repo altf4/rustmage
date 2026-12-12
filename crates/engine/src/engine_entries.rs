@@ -28,6 +28,8 @@ pub(super) struct EntryMove {
     pub delayed_return_exile: Option<Box<SpellView>>,
     /// A resolved replacement effect on the exact entrant, independent of its abilities.
     pub exile_on_exit: bool,
+    /// Only a successful entry consumes the controller’s one-shot entry bonus.
+    pub uses_next_enchantment_creature_counters: bool,
     pub choice: Option<EntryChoiceValue>,
     pub gift: Option<Box<GiftContext>>,
     pub before: ObjectView,
@@ -121,6 +123,40 @@ pub(super) struct EntryMove {
     /// Frozen before replacement choices; payments in this event cannot enable it.
     pub counters: Counters,
 }
+/// Freeze membership before adding counters to any member of the simultaneous entry.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn apply_next_enchantment_creature_counters<
+    W: ability_world::CharacteristicWorld + ?Sized,
+>(
+    world: &W,
+    moves: &mut [EntryMove],
+    preview: impl Fn(&EntryMove) -> Option<ObjectView>,
+) {
+    let Some(amounts) = world
+        .roles()
+        .map(|r| r.next_enchantment_creature_entry_counters)
+        .filter(|a| *a != [0; 2])
+    else {
+        return;
+    };
+    for movement in moves {
+        let amount = amounts[movement.controller.index()];
+        if amount == 0 || movement.skipped || movement.destination != Zone::Battlefield {
+            continue;
+        }
+        let kinds = if movement.requires_characteristic_preview(world) {
+            preview(&movement.replacement_preview())
+                .map_or_else(|| movement.entry_kinds(), |v| v.kinds)
+        } else {
+            movement.entry_kinds()
+        };
+        if kinds & (1 | 32) == (1 | 32) {
+            movement.counters.add(CounterKind::PlusOne, amount);
+            movement.uses_next_enchantment_creature_counters = true;
+        }
+    }
+}
+
 /// Test the full library for eligibility, then skip cards already entering
 /// from it while collecting as much of the replaced payment as possible.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -443,6 +479,7 @@ impl EntryMove {
             copy_preparation: None,
             delayed_return_exile: None,
             exile_on_exit: false,
+            uses_next_enchantment_creature_counters: false,
             choice: None,
             gift: None,
             face_down: None,
@@ -1227,7 +1264,11 @@ impl Game {
         }
     }
     pub(super) fn has_entry_counter_replacements(&self, card: Card) -> bool {
-        self.has_entry_counter_provider()
+        self.state
+            .roles
+            .as_ref()
+            .is_some_and(|r| r.next_enchantment_creature_entry_counters != [0; 2])
+            || self.has_entry_counter_provider()
             || (card.enters_counters().total() > 0
                 || !card.entry_counter_rules().is_empty()
                 || card.x_complement_entry_counters().is_some()
@@ -1580,6 +1621,13 @@ impl Game {
                 }
                 if let Some(materials) = movement.craft_materials.as_deref() {
                     self.register_craft_materials(event.after, materials);
+                }
+                if movement.uses_next_enchantment_creature_counters {
+                    self.state
+                        .roles
+                        .as_mut()
+                        .expect("active entry bonus")
+                        .next_enchantment_creature_entry_counters[movement.controller.index()] = 0;
                 }
                 if movement.exile_on_exit {
                     self.mark_exile_on_exit(event.after);
@@ -2802,6 +2850,7 @@ impl Game {
             .sort_by_key(|&i| (batch.moves[i].controller != active, i));
     }
     fn add_entry_counter_bonuses(&self, moves: &mut [EntryMove]) {
+        apply_next_enchantment_creature_counters(self, moves, |m| self.ghost_entry_preview(m));
         // Only a live provider unlocks the battlefield count. Ordinary entry
         // batches never acquire an all-object scan from this mechanic.
         for &id in &self.state.static_sources {

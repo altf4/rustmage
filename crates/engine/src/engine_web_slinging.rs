@@ -431,8 +431,11 @@ impl Game {
                     Some(self.linked_paid_permission(actor, source, object, face)?);
             }
             PaidCastOrigin::ExileAllowance { object, allowance } if object.card == card => {
-                terms.alternative.linked_exile_paid =
-                    Some(self.exile_allowance_permission(actor, object, face, allowance)?);
+                let permission = self.exile_allowance_permission(actor, object, face, allowance)?;
+                if permission.life_instead_of_mana {
+                    return None;
+                }
+                terms.alternative.linked_exile_paid = Some(permission);
             }
             PaidCastOrigin::GraveyardPaid { object, permission } if object.card == card => {
                 terms.alternative.paid_graveyard = Some(self.paid_graveyard_permission(

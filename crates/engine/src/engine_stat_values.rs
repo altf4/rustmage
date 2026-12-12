@@ -156,6 +156,15 @@ impl Game {
                         world.attachment_link(source, recipient) && legendary(recipient.card)
                     }),
             ),
+            StatValue::AttachedPermanentIsCreature => i128::from(
+                world
+                    .object(source.card)
+                    .attached_to
+                    .is_some_and(|recipient| {
+                        world.attachment_link(source, recipient)
+                            && kinds(recipient.card, world.object(recipient.card)) & 1 != 0
+                    }),
+            ),
             StatValue::UnspentMana => {
                 i128::try_from(world.unspent_mana(owner)).unwrap_or(i128::MAX)
             }
@@ -245,6 +254,18 @@ impl Game {
                 })
                 .count()
                 as i128,
+            StatValue::ControlsEachPermanentType(required) => {
+                let mut found = 0;
+                for (id, object) in objects() {
+                    if object.zone == Zone::Battlefield && object.controller == owner {
+                        found |= kinds(id, object);
+                        if found & required == required {
+                            break;
+                        }
+                    }
+                }
+                i128::from(found & required == required)
+            }
             StatValue::ControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)
             | StatValue::ControlledPermanentsWithCounter(kind) => {
@@ -367,6 +388,13 @@ impl Game {
             StatValue::SourceCounters(kind) => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| i128::from(counter_count(source.card, kind))),
+            StatValue::ControlledCreaturesOrVehicles => objects()
+                .filter(|&(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && (kinds(id, object) & 1 != 0 || subtypes(id).has(object.card, "Vehicle"))
+                })
+                .count() as i128,
             StatValue::LegendaryCreaturesYouControl
             | StatValue::OtherLegendaryCreaturesYouControl => objects()
                 .filter(|(id, object)| {
@@ -693,7 +721,10 @@ impl Game {
                         })
                 })
                 .count() as i128,
-            StatValue::SourceModified | StatValue::ControlledModifiedCreatures => {
+            StatValue::SourceModified
+            | StatValue::ControlledModifiedCreatures
+            | StatValue::OtherControlledModifiedCreatures
+            | StatValue::ControlledAttackingModifiedCreatures => {
                 let modified = |id, object: &Object| {
                     Self::object_modified_with(
                         ObjectRef {
@@ -725,7 +756,13 @@ impl Game {
                 } else {
                     objects()
                         .filter(|&(id, object)| {
-                            object.controller == owner && modified_creature(id, object)
+                            object.controller == owner
+                                && (value != StatValue::OtherControlledModifiedCreatures
+                                    || id != source.card
+                                    || object.generation != source.generation)
+                                && (value != StatValue::ControlledAttackingModifiedCreatures
+                                    || world.attacking(id))
+                                && modified_creature(id, object)
                         })
                         .count() as i128
                 }
@@ -1312,6 +1349,7 @@ impl Game {
             | AmountValue::ReflexiveTargetLimit
             | AmountValue::ManaSpentOfColor(_)
             | AmountValue::ManaSpent
+            | AmountValue::ModifiedCreaturesAtCast
             | AmountValue::CastCardTypeCount
             | AmountValue::CastSpellManaValue
             | AmountValue::OtherSpellsCastThisTurn
@@ -1356,7 +1394,8 @@ impl Game {
             | AmountValue::DeathEventCounterTotal
             | AmountValue::DeathEventToughness
             | AmountValue::DamageReceivedAmount
-            | AmountValue::DamagedPlayerStat(_) => 0, // Off-stack expressions have no event packet.
+            | AmountValue::DamagedPlayerStat(_)
+            | AmountValue::EventPlayerStat(_) => 0, // Off-stack expressions have no event packet.
             AmountValue::Stat(value) => self.stat_value(value, source, owner).max(0) as u128,
             AmountValue::CardsDiscardedThisTurn => {
                 u128::from(self.state.players[owner.index()].cards_discarded_this_turn)

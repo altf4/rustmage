@@ -1,0 +1,54 @@
+{
+  "name": "Tempered in Solitude",
+  "catalogue_id": 7684,
+  "oracle_id": "f4aedfd3-4414-493c-bbba-75db301c0737",
+  "facts_sha256": "816fb88cb6600bef89351d9a1f028581594309620d24ade83fdcf0749f8bd725",
+  "physical_metadata_sha256": "20e109a4594afbd2c148c8e7b7e9b97453faa4773756dc1a23a381870cad84a0",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TemperedInSolitude.java",
+  "java_sha256": "e1fa1b62f0d7415af21dc33e67cb9558c59f60a32f27a1725415edf70a14cd4a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksAloneControlledTriggeredAbility.java",
+      "sha256": "0e4f4629c0db74cd882e9f1774afb20468981ae2d2249669d00c5156753ac384"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTopXMayPlayUntilEffect.java",
+      "sha256": "e270e72bca1be7a70a82daf5bad12b33eb41c8ed483af58249908ffb7a4890ae"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::a_single_qualifying_attack_generates_each_printed_reward",
+  "scryfall_reference": {
+    "scryfall_id": "2cfd0693-6dba-4c0d-8c42-859d7bf38c40",
+    "set": "neo",
+    "collector_number": "165",
+    "uri": "https://scryfall.com/card/neo/165/tempered-in-solitude?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2cfd0693-6dba-4c0d-8c42-859d7bf38c40",
+    "type_line": "Enchantment",
+    "response_sha256": "84113709b81a54deb5ba0ca07c413810e67ed7881d4d5aeedf8ca14a5368acb9"
+  }
+}

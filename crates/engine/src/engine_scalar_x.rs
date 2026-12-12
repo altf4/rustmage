@@ -1,5 +1,5 @@
 //! Explicit scalar declarations and complete interval domains. Work is bounded by
-//! immutable threshold breakpoints and at most 33 funding queries per segment, never X.
+//! immutable threshold breakpoints and logarithmic funding queries per segment, never X.
 use super::*;
 use crate::cards::CastFilter;
 
@@ -127,6 +127,8 @@ impl Game {
             return None;
         }
         let base = Self::with_additional_target_mana(base, card, targets.len())?;
+        let (per_target_increase, per_target_reduction) =
+            self.per_target_adjustments(actor, targets, None);
         let extra = (u64::from(payment_symbols) * u64::from(x))
             .checked_add(self.target_spell_increase(actor, id, card, targets))?;
         let mana_value = card.fixed_mana_value() + u64::from(card.x_symbols()) * u64::from(x);
@@ -152,7 +154,14 @@ impl Game {
                 |r| r.discount,
             );
         self.spell_total_with_reductions(
-            actor, id, base, card, mana_value, extra, discount, reduction,
+            actor,
+            id,
+            base,
+            card,
+            mana_value,
+            extra.checked_add(per_target_increase)?,
+            discount,
+            reduction.saturating_add(per_target_reduction),
         )
     }
     pub(super) fn scalar_x_intervals(&self, actor: Player, id: CardId) -> Vec<XInterval> {
@@ -220,6 +229,17 @@ impl Game {
             return Vec::new();
         }
         let mut cuts = vec![minimum, end];
+        let forbidden = self.prohibited_cast_values(actor);
+        if symbols != 0 {
+            for &value in forbidden {
+                if let Some(delta) = value.checked_sub(card.fixed_mana_value())
+                    && delta.is_multiple_of(symbols)
+                {
+                    let x = delta / symbols;
+                    cuts.extend([x, x.saturating_add(1)]);
+                }
+            }
+        }
         if ordinary_library {
             cast_origins::add_library_spell_value_cuts(self, actor, card, &mut cuts);
         }
@@ -264,6 +284,7 @@ impl Game {
                 }
             }
         }
+        let count_discount = current.is_some_and(|a| self.add_target_price_x_cuts(a, &mut cuts));
         cuts.retain(|&cut| (minimum..=end).contains(&cut));
         cuts.sort_unstable();
         cuts.dedup();
@@ -273,6 +294,17 @@ impl Game {
             if let Some(a) = current {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
+                if self.exact_x_target_group(&candidate.item).is_some()
+                    || card.targets_up_to_x()
+                    || candidate.item.program().is_some_and(|(_, program)| {
+                        matches!(
+                            program.first(),
+                            Some(Instruction::UpToTargets(AmountValue::ChosenX))
+                        )
+                    })
+                {
+                    candidate.plan = self.target_spec(&candidate.item);
+                }
                 candidate.plan = candidate.plan.bind_chosen_x_mana_ceiling(x);
                 return candidate
                     .cost_options()
@@ -304,21 +336,40 @@ impl Game {
             {
                 continue;
             }
-            if !fundable(lo) {
+            if forbidden.contains(&(card.fixed_mana_value() + symbols * u64::from(lo))) {
                 continue;
             }
-            let (mut left, mut right) = (u64::from(lo), u64::from(hi));
-            while left < right {
-                let mid = left + (right - left).div_ceil(2);
-                if fundable(mid as u32) {
-                    left = mid;
-                } else {
-                    right = mid - 1;
+            let (mut left, mut right) = (lo, hi);
+            let range = if fundable(lo) {
+                while left < right {
+                    let mid = left + (right - left).div_ceil(2);
+                    if fundable(mid) {
+                        left = mid;
+                    } else {
+                        right = mid - 1;
+                    }
                 }
-            }
-            let range = XInterval {
-                minimum: lo,
-                maximum: left as u32,
+                XInterval {
+                    minimum: lo,
+                    maximum: left,
+                }
+            } else if count_discount && lo < hi && fundable(hi) {
+                // Each newly available target can reduce the total by more than
+                // the next X symbol increases it. Locate the first payable value.
+                while left < right {
+                    let mid = left + (right - left) / 2;
+                    if fundable(mid) {
+                        right = mid;
+                    } else {
+                        left = mid + 1;
+                    }
+                }
+                XInterval {
+                    minimum: left,
+                    maximum: hi,
+                }
+            } else {
+                continue;
             };
             if let Some(last) = intervals.last_mut()
                 && u64::from(last.maximum) + 1 == u64::from(range.minimum)
@@ -338,21 +389,20 @@ impl Game {
         let definition = source.card.activation(ability);
         let minimum = definition.minimum_x();
         let counted_objects = definition.counted_object_x_cost();
+        let ceiling = definition.targets.chosen_x_mana_ceiling();
         let fundable = |value: u32| {
             let mut probe = a.clone();
             probe.item.x = Some(value);
-            if counted_objects
-                && !self.item_targets_available(&probe.item, self.target_spec(&probe.item))
-            {
-                return false;
+            if counted_objects || ceiling.is_some() {
+                probe.plan = self.target_spec(&probe.item);
+                if !self.item_targets_available(&probe.item, probe.plan) {
+                    return false;
+                }
             }
             probe
                 .cost_options()
                 .any(|cost| self.announcement_cost_fundable(&probe, cost))
         };
-        if !fundable(minimum) {
-            return Vec::new();
-        }
         // Each contributor to a grouped tap or discard cost is a distinct object,
         // including cards that could enter during an intervening mana ability.
         let upper = if counted_objects {
@@ -360,19 +410,54 @@ impl Game {
         } else {
             u32::MAX
         };
-        let (mut low, mut high) = (minimum, upper);
-        while low < high {
-            let mid = low + (high - low).div_ceil(2);
-            if fundable(mid) {
-                low = mid;
+        if minimum > upper {
+            return Vec::new();
+        }
+        let end = u64::from(upper) + 1;
+        let mut boundaries = vec![u64::from(minimum), end];
+        if let Some((spec, base)) = ceiling {
+            // A newly legal target can change the achievable price, so funding is
+            // monotone only between mana values at which the target set changes.
+            let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
+            self.visit_item_targets(&a.item, *base, |target| {
+                if let Target::Card(card) = target {
+                    let bound = self.object_mana_value(card).saturating_add(strict);
+                    if u64::from(minimum) < bound && bound < end {
+                        boundaries.push(bound);
+                    }
+                }
+                false
+            });
+            boundaries.sort_unstable();
+            boundaries.dedup();
+        }
+        let mut intervals: Vec<XInterval> = Vec::new();
+        for pair in boundaries.windows(2) {
+            let low = pair[0] as u32;
+            if !fundable(low) {
+                continue;
+            }
+            let (mut payable, mut high) = (low, (pair[1] - 1) as u32);
+            while payable < high {
+                let mid = payable + (high - payable).div_ceil(2);
+                if fundable(mid) {
+                    payable = mid;
+                } else {
+                    high = mid - 1;
+                }
+            }
+            if let Some(last) = intervals.last_mut()
+                && last.maximum.checked_add(1) == Some(low)
+            {
+                last.maximum = payable;
             } else {
-                high = mid - 1;
+                intervals.push(XInterval {
+                    minimum: low,
+                    maximum: payable,
+                });
             }
         }
-        vec![XInterval {
-            minimum,
-            maximum: low,
-        }]
+        intervals
     }
     fn life_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         let goal = self.funding_goal(a);
@@ -490,12 +575,12 @@ impl Game {
         let a = self.state.announcing.as_ref()?;
         let intervals = if a.needs_casualty_x() {
             self.casualty_x_intervals()
-        } else if a.needs_sacrifice_discount_count() {
-            self.sacrifice_discount_intervals(a)
+        } else if a.needs_cost_discount_count() {
+            self.cost_discount_intervals(a)
         } else if a.blight_x_cost() {
             self.blight_x_intervals(a)
         } else if a.spell_sacrifice_mana_value_x() {
-            self.spell_sacrifice_x_intervals(a)
+            self.sacrifice_value_x_intervals(a)
         } else if a.declares_target_value_x() {
             self.target_value_x_intervals(a)
         } else if a.item.kind == StackKind::Spell
@@ -732,6 +817,9 @@ impl Game {
                     )
                 })
             }
+            AmountValue::ModifiedCreaturesAtCast => item
+                .cast
+                .map_or(0, |cast| u128::from(cast.modified_creatures_at_cast)),
             AmountValue::CastCardTypeCount => u128::from(
                 self.state.players[item.controller.index()]
                     .turn_facts
@@ -911,6 +999,12 @@ impl Game {
                         self.stat_value(value, source.object, event.player).max(0) as u128
                     })
             }
+            AmountValue::EventPlayerStat(value) => item
+                .source
+                .zip(item.event_player)
+                .map_or(0, |(source, player)| {
+                    self.stat_value(value, source.object, player).max(0) as u128
+                }),
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(

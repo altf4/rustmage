@@ -58,6 +58,10 @@ pub struct CastCostTransaction {
     /// Declared sacrifice count, independent of spell X and final zone-move results.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) sacrifice_discount_count: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) exile_discount_count: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) tap_discount_count: Option<u32>,
     pub mana_closed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) target_mana_value: Option<u64>,
@@ -263,11 +267,7 @@ impl Announcement {
         }) {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }
-        if self.nonmana_x()
-            || self
-                .sacrifice_discount_count()
-                .is_some_and(|count| count != 0)
-        {
+        if self.nonmana_x() || self.cost_discount_count().is_some_and(|count| count != 0) {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }
         if self.item.cast.is_some_and(|cast| cast.beheld == Some(true)) {
@@ -372,7 +372,7 @@ impl Announcement {
         if self.cast_costs.is_some()
             && self
                 .additional_cost()
-                .is_some_and(|spec| spec.kind != EffectChoiceKind::SacrificeForGenericReduction)
+                .is_some_and(|spec| spec.kind.generic_reduction_per_card().is_none())
         {
             self.add_cast_cost_clause(CastCostClause::Additional);
         }

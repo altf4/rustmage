@@ -171,6 +171,7 @@ pub struct CollectedExile {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct HiddenExile {
+    public_marker: u64,
     viewers: u8,
     /// Only hideaway extends look permission to future controllers of the source.
     hideaway_source: Option<ObjectRef>,
@@ -208,6 +209,7 @@ pub(super) struct ChoiceState {
     pub null_cast_links: Vec<NullCastLink>,
     pub secret_creature_types: Vec<creature_type_tokens::SecretCreatureType>,
     hidden: BTreeMap<ObjectRef, HiddenExile>,
+    last_public_exile_marker: u64,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ChoiceState {
@@ -717,17 +719,69 @@ impl Game {
         };
         true
     }
+    fn record_hidden_exile(
+        &mut self,
+        object: ObjectRef,
+        viewers: u8,
+        hideaway_source: Option<ObjectRef>,
+    ) {
+        let data = self.state.linked_choices.get_or_insert_default();
+        let hidden = data.hidden.entry(object).or_insert_with(|| {
+            data.last_public_exile_marker = data
+                .last_public_exile_marker
+                .checked_add(1)
+                .capacity("face-down exile marker exhausted");
+            HiddenExile {
+                public_marker: data.last_public_exile_marker,
+                viewers: 0,
+                hideaway_source,
+            }
+        });
+        hidden.viewers |= viewers;
+    }
     pub(super) fn copy_face_down_exile_knowledge(&mut self, from: ObjectRef, to: ObjectRef) {
-        if let Some(data) = &mut self.state.linked_choices
-            && let Some(hidden) = data.hidden.get(&from).copied()
+        if let Some(hidden) = self
+            .state
+            .linked_choices
+            .as_ref()
+            .and_then(|data| data.hidden.get(&from))
+            .copied()
         {
-            data.hidden.insert(to, hidden);
+            self.record_hidden_exile(to, hidden.viewers, hidden.hideaway_source);
         }
     }
     pub(super) fn reveal_hideaway_object(&mut self, object: ObjectRef) {
         if let Some(data) = self.state.linked_choices.as_mut() {
             data.hidden.remove(&object);
         }
+    }
+    pub(super) fn face_down_exile_counters(
+        &self,
+        viewer: Player,
+    ) -> Vec<FaceDownExileCountersView> {
+        let mut markers: Vec<_> = self
+            .state
+            .linked_choices
+            .as_ref()
+            .into_iter()
+            .flat_map(|data| &data.hidden)
+            .filter_map(|(&object, hidden)| {
+                let card = &self.state.objects[object.card as usize];
+                if card.zone != Zone::Exile || self.object_ref(object.card) != object {
+                    return None;
+                }
+                let counters = self.counter_amounts(object.card);
+                counters.has_any().then(|| FaceDownExileCountersView {
+                    marker: hidden.public_marker,
+                    object: self.can_view_hideaway(viewer, object).then_some(object),
+                    owner: card.owner,
+                    counters: counters.to_owned(),
+                })
+            })
+            .collect();
+        // Physical arena order can identify a card publicly known before a shuffle.
+        markers.sort_unstable_by_key(|row| row.marker);
+        markers
     }
     pub(super) fn exiled_face_down(&self, object: ObjectRef) -> bool {
         self.state
@@ -760,17 +814,7 @@ impl Game {
             let controller = self.state.objects[source.card as usize].controller;
             viewers |= 1 << controller.index();
         }
-        self.state
-            .linked_choices
-            .get_or_insert_default()
-            .hidden
-            .insert(
-                object,
-                HiddenExile {
-                    viewers,
-                    hideaway_source,
-                },
-            );
+        self.record_hidden_exile(object, viewers, hideaway_source);
     }
     pub(super) fn remember_hideaway_controller(&mut self, source: ObjectRef, player: Player) {
         if let Some(data) = self
@@ -823,6 +867,7 @@ impl Game {
             return false;
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

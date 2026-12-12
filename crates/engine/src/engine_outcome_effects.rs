@@ -10,7 +10,9 @@ impl Game {
         self.destroy_objects_outcome(Self::destruction_targets(targets))
     }
 
-    fn destruction_targets(targets: &[BoundTarget]) -> impl Iterator<Item = ObjectRef> + '_ {
+    pub(super) fn destruction_targets(
+        targets: &[BoundTarget],
+    ) -> impl Iterator<Item = ObjectRef> + '_ {
         targets.iter().filter_map(|bound| {
             let (Target::Card(id), Some(object)) = (bound.target, bound.object) else {
                 return None;
@@ -23,28 +25,37 @@ impl Game {
         &mut self,
         objects: impl IntoIterator<Item = ObjectRef>,
     ) -> Vec<ZoneChange> {
-        let (events, observers) = self.destroy_objects_batch(objects);
+        let (mut events, observers) = self.destroy_objects_batch(objects);
         self.finish_zone_events(&events, &observers);
+        events.retain(|event| event.sacrificed_by.is_none());
         events
     }
 
-    fn destroy_objects_batch(
+    pub(super) fn destroy_objects_batch(
         &mut self,
         objects: impl IntoIterator<Item = ObjectRef>,
     ) -> (Vec<ZoneChange>, Vec<ObjectView>) {
         let mut ids = Vec::new();
         for object in objects {
             let id = object.card;
-            if self.on_battlefield(id)
-                && self.object_ref(id) == object
-                && !ids.contains(&id)
-                && !self.effect_destruction_prevented(id)
-            {
+            if self.on_battlefield(id) && self.object_ref(id) == object && !ids.contains(&id) {
                 ids.push(id);
             }
         }
+        self.destroy_ids_batch(ids)
+    }
+
+    pub(super) fn destroy_ids_batch(
+        &mut self,
+        mut ids: Vec<CardId>,
+    ) -> (Vec<ZoneChange>, Vec<ObjectView>) {
+        let mut protections = Vec::new();
+        ids.retain(|&id| !self.replace_destruction(id, true, &mut protections));
         let observers = self.death_trigger_sources();
-        let events = self.move_objects_raw(&ids, Zone::Graveyard);
+        let events = self.move_destruction_batch(ids, &protections);
+        if !protections.is_empty() {
+            self.food_sacrifice_triggers(&events, &observers);
+        }
         (events, observers)
     }
 
@@ -68,7 +79,7 @@ impl Game {
             self.destroy_objects_batch(Self::destruction_targets(&item.targets));
         let recipes: Vec<_> = events
             .iter()
-            .filter(|event| event.moved)
+            .filter(|event| event.moved && event.sacrificed_by.is_none())
             .filter_map(|event| copies.get(&event.before.reference).copied())
             .collect();
         // Linked returns can suspend resolution before the creation instruction.
@@ -118,7 +129,12 @@ impl Game {
             self.destroy_objects_batch(Self::destruction_targets(&item.targets));
         let cards: Vec<_> = events
             .iter()
-            .filter(|event| event.moved && event.destination == Zone::Graveyard && event.was_card)
+            .filter(|event| {
+                event.moved
+                    && event.sacrificed_by.is_none()
+                    && event.destination == Zone::Graveyard
+                    && event.was_card
+            })
             .flat_map(ZoneChange::objects_after)
             .filter(|object| self.current_kinds(object.card) & 1 != 0)
             .collect();
@@ -305,7 +321,7 @@ impl Game {
     ) {
         // Freeze the full group before any destruction changes derived toughness.
         let query = self.characteristic_query();
-        let mut ids = self
+        let ids = self
             .state
             .objects
             .iter()
@@ -318,14 +334,15 @@ impl Game {
                 .then_some(id)
             })
             .collect::<Vec<_>>();
-        ids.retain(|&id| !self.effect_destruction_prevented(id));
-        let observers = self.death_trigger_sources();
-        let events = self.move_objects_raw(&ids, Zone::Graveyard);
+        let (events, observers) = self.destroy_ids_batch(ids);
         if remember {
             let mut receipts: Vec<_> = events
                 .iter()
                 .filter(|event| {
-                    event.moved && event.was_card && event.destination == Zone::Graveyard
+                    event.moved
+                        && event.sacrificed_by.is_none()
+                        && event.was_card
+                        && event.destination == Zone::Graveyard
                 })
                 .flat_map(ZoneChange::objects_after)
                 .filter(|object| {
@@ -354,7 +371,10 @@ impl Game {
             .collect::<Vec<_>>();
         let (events, observers) = self.destroy_objects_batch(creatures);
         let mut counts = [0u64; 2];
-        for event in events.iter().filter(|event| event.moved) {
+        for event in events
+            .iter()
+            .filter(|event| event.moved && event.sacrificed_by.is_none())
+        {
             counts[event.before.controller.index()] += 1;
         }
         self.remember_controller_counts(counts);

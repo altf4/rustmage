@@ -347,6 +347,7 @@ impl Game {
             ActivationGuard::OncePerIncarnation(guard) => {
                 self.activation_guard_available(*guard, source, actor)
             }
+            ActivationGuard::AttachedToCreature => equipment::attached_to_creature(self, source),
             ActivationGuard::SourceLacksKeyword(keyword) => {
                 !self.keywords(source).contains(keyword)
             }
@@ -486,12 +487,22 @@ impl Game {
         actor: Player,
         sorcery: bool,
     ) -> bool {
-        sorcery
-            || (ability.cost.loyalty.is_some()
-                && self.state.players[actor.index()].jace_loyalty_anytime
-                && self.state.objects[card as usize].controller == actor
-                && self.current_kinds(card) & 64 != 0
-                && self.has_subtype(card, "Jace"))
+        if sorcery {
+            return true;
+        }
+        if ability.cost.loyalty.is_none() || self.state.objects[card as usize].controller != actor {
+            return false;
+        }
+        (self.state.players[actor.index()].jace_loyalty_anytime
+            && self.current_kinds(card) & 64 != 0
+            && self.has_subtype(card, "Jace"))
+            || (self.entered_this_turn(self.object_ref(card))
+                && self.active_rule_fragment(card, |fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::SourceEntryTurnLoyaltyAtInstantSpeed
+                    )
+                }))
     }
 
     pub(super) fn activation_cost_available(
@@ -1112,12 +1123,13 @@ impl Game {
     }
     /// An uncommitted header for legality/funding only; it never enters an event queue.
     pub(super) fn activation_packet(&self, actor: Player, card: CardId, ability: u16) -> SpellView {
+        let facts = self.damage_facts(card);
         let mut item = SpellView {
             source: Some(StackSourceView {
                 id: card,
                 object: self.object_ref(card),
                 card: self.state.objects[card as usize].card,
-                facts: self.damage_facts(card),
+                facts,
                 target_lki: None,
             }),
             source_less_rule: None,
@@ -1147,6 +1159,7 @@ impl Game {
             mana_copy_sources: None,
             mana_provenance: None,
             activation_mana_payment: Default::default(),
+            activation_began_as_artifact: facts.battlefield && facts.kinds & 16 != 0,
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,
@@ -1272,7 +1285,7 @@ impl Game {
             self.reveal_chosen_creature_type_for_payment(item);
         }
         if !self.start_activation_payment(item, payment, counter_payment, route, definition) {
-            self.pay_attachment_departure_cost(item);
+            self.pay_attachment_departure_cost(item, definition);
             return None;
         }
         self.pay_activation_loyalty(item, definition);
@@ -1429,6 +1442,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::ControlledArtifactActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledLandActivation(index)
                         | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(index)
+                        | crate::cards::StaticAbilityFragment::HandCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { ability: index, .. }
                         | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
@@ -1567,12 +1581,30 @@ impl Game {
         } else if cost.sacrifice {
             self.sacrifice_batch(&[(item.controller, source.id)]);
         }
-        self.pay_attachment_departure_cost(item);
+        self.pay_attachment_departure_cost(item, definition);
     }
 
-    fn pay_attachment_departure_cost(&mut self, item: &SpellView) {
+    fn pay_attachment_departure_cost(
+        &mut self,
+        item: &mut SpellView,
+        definition: &ActivatedAbility,
+    ) {
         if let Some(grantor) = item.attached_activation_sacrifice_cost() {
             assert_eq!(self.object_ref(grantor.card), grantor);
+            if definition.program.iter().any(|instruction| {
+                matches!(
+                    instruction,
+                    Instruction::EventObjectDamageTargets(_) | Instruction::EventObjectPowerDamage
+                )
+            }) {
+                item.set_event_object(EventObjectView {
+                    object: grantor,
+                    facts: EventObjectFacts::DamageActor(self.damage_source(grantor.card)),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
+            }
             assert!(self.sacrifice_cost_batch_atomic(&[(item.controller, grantor.card)]));
         } else if let Some(grantor) = item.attached_activation_exile_cost() {
             assert_eq!(self.object_ref(grantor.card), grantor);

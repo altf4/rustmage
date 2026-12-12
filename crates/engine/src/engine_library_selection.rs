@@ -1293,6 +1293,7 @@ impl Game {
             | LibraryPickDestination::ExileCastThisTurn
             | LibraryPickDestination::ExilePlayThisTurn
             | LibraryPickDestination::ExileCastFreeThisTurn
+            | LibraryPickDestination::ExileFaceDownRemember { .. }
             | LibraryPickDestination::ExileFaceDownPlay { .. } => {
                 self.move_objects_raw(&ids, Zone::Exile)
             }
@@ -1330,6 +1331,22 @@ impl Game {
                     self.grant_exile_free_permission_until_end(chooser, event.after);
                 }
             }
+        }
+        if let LibraryPickDestination::ExileFaceDownRemember { counter } = f.destination {
+            let mut exiled = Vec::new();
+            for event in &events {
+                if event.moved && event.destination == Zone::Exile {
+                    for card in event.objects_after() {
+                        self.remember_face_down_exile(card, 1 << chooser.index(), None);
+                        if let Some(kind) = counter {
+                            self.add_counter(card.card, kind, 1);
+                        }
+                        exiled.push(card);
+                    }
+                }
+            }
+            self.state.resolving.as_mut().unwrap().remembered_objects =
+                (!exiled.is_empty()).then(|| exiled.into());
         }
         if let LibraryPickDestination::ExileFaceDownPlay { spend_any_mana } = f.destination {
             for event in &events {
@@ -1842,6 +1859,7 @@ impl Game {
                 LibraryPickDestination::Hideaway => "hideaway",
                 LibraryPickDestination::Exile => "exile",
                 LibraryPickDestination::ExilePlotted => "exile_plotted",
+                LibraryPickDestination::ExileFaceDownRemember { .. } => "exile_face_down",
                 LibraryPickDestination::ExileCastThisTurn => "exile_cast_this_turn",
                 LibraryPickDestination::ExilePlayThisTurn => "exile_play_this_turn",
                 LibraryPickDestination::ExileCastFreeThisTurn => "exile_cast_free_this_turn",

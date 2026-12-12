@@ -1,0 +1,54 @@
+{
+  "name": "Hotshot Mechanic",
+  "catalogue_id": 7527,
+  "oracle_id": "8576201b-186d-4e28-97d4-deb344f14436",
+  "facts_sha256": "09660965b8a690ed9d62fca75dd0ce4dad7ed0998354dbfb9796ac1cab66c69e",
+  "physical_metadata_sha256": "8b8c9ef2bd1c445937000429aac7a3e38348aca2396f644def1901d86de7ccd0",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HotshotMechanic.java",
+  "java_sha256": "756f45b2508711b185405177c61d4ea982b770e5d76469cc1deb9389595e3a81",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CrewIncreasedPowerAbility.java",
+      "sha256": "2ec47115a4f7abf72fd4ded48f4e8923cd6befd4e568e2b58c12a307f30dfda0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "5a70e8fa-b71d-441e-b049-dacb09a9a7af",
+    "set": "neo",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/neo/16/hotshot-mechanic?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5a70e8fa-b71d-441e-b049-dacb09a9a7af",
+    "type_line": "Artifact Creature — Fox Pilot",
+    "response_sha256": "84113709b81a54deb5ba0ca07c413810e67ed7881d4d5aeedf8ca14a5368acb9"
+  }
+}

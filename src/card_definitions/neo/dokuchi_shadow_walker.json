@@ -1,0 +1,54 @@
+{
+  "name": "Dokuchi Shadow-Walker",
+  "catalogue_id": 7608,
+  "oracle_id": "1e79b7bf-8a2d-4585-81d0-755dce78a4ea",
+  "facts_sha256": "919627d804ac9cb3dd065646669275073aca76833d497b9aceb80f6c878e6934",
+  "physical_metadata_sha256": "581726fc286b5f98a438dcfc20c8173f31581a9f640abfc312fddbbc0090c106",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DokuchiShadowWalker.java",
+  "java_sha256": "df48ced7a52844fe629ab3a1398c601da5f78f31ed69de8b39f180177565e3ff",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/NinjutsuAbility.java",
+      "sha256": "8e95e1e45baae1c3aca73cdf6259e4916d9d22d73d5fda4ec9c0cc44e08446f8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_black_red/ninjas.rs::each_ninja_returns_the_unblocked_attacker_and_charges_its_own_cost",
+  "scryfall_reference": {
+    "scryfall_id": "81496a81-c986-4749-a28c-45341764e28f",
+    "set": "neo",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/neo/94/dokuchi-shadow-walker?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/81496a81-c986-4749-a28c-45341764e28f",
+    "type_line": "Creature — Ogre Ninja",
+    "response_sha256": "84113709b81a54deb5ba0ca07c413810e67ed7881d4d5aeedf8ca14a5368acb9"
+  }
+}

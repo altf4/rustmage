@@ -282,6 +282,7 @@ impl EntryProjection {
                     matches!(
                         f,
                         F::AttachedCharacteristics(_)
+                            | F::AttachedCreatureBase(..)
                             | F::LoyaltyPlaneswalkerCreature
                             | F::AttachedChosenColor
                             | F::ControlledArtifactFood(_)
@@ -544,6 +545,12 @@ impl FundingState<'_> {
             StepGuard::NoExtraTurnBegunThisGame => !state.has_begun_extra_turn_this_game,
             StepGuard::SecondMainPhase => self.game.second_main_phase(),
             StepGuard::SourceSneakedThisTurn => self.game.source_sneaked_this_turn(source),
+            StepGuard::OwnedPermanentTypePutIntoGraveyardThisTurn(kinds) => {
+                self.zone_change_turn_history
+                    .owned_permanent_graveyard_types[player.index()]
+                    & kinds
+                    != 0
+            }
             StepGuard::PermanentPutIntoGraveyardThisTurn => {
                 self.zone_change_turn_history.permanent_put_into_graveyard
             }
@@ -583,6 +590,9 @@ impl FundingState<'_> {
             }
             StepGuard::AttachedCreatureHasToxic => {
                 steps::attached_creature_has_toxic(self, source, movement.attachment)
+            }
+            StepGuard::AttachedCreatureHasGreatestPower => {
+                steps::attached_creature_has_greatest_power(self, source, movement.attachment)
             }
             StepGuard::OtherControlledCreatureWithAttachedSubtype(subtype) => {
                 steps::other_controlled_creature_with_attached_subtype(
@@ -1559,6 +1569,9 @@ impl FundingState<'_> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         if actual.is_none_or(|b| !b.entry_bonuses_ready) {
+            entries::apply_next_enchantment_creature_counters(self, &mut moves, |m| {
+                self.preview_entry_view(m)
+            });
             for &id in self.static_sources() {
                 let provider = self.object(id);
                 if provider.zone != Zone::Battlefield {
@@ -1861,8 +1874,11 @@ impl FundingState<'_> {
             }
             if m.before.zone == Zone::Battlefield && m.destination != Zone::Battlefield {
                 next.permanent_left_battlefield[m.before.controller.index()] = true;
-                next.zone_change_turn_history.permanent_put_into_graveyard |=
-                    m.destination == Zone::Graveyard;
+                next.zone_change_turn_history.record_battlefield_departure(
+                    m.before.owner,
+                    m.before.kinds,
+                    m.destination,
+                );
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
                 if m.destination == Zone::Graveyard && m.before.is_creature() {
                     next.zone_change_turn_history
@@ -1961,6 +1977,9 @@ impl FundingState<'_> {
                 generation: o.generation,
             };
             let projection = next.entry_projection.as_mut().unwrap();
+            if m.uses_next_enchantment_creature_counters && m.destination == Zone::Battlefield {
+                projection.roles.next_enchantment_creature_entry_counters[m.controller.index()] = 0;
+            }
             if m.destination == Zone::Battlefield
                 && let Some(entry) = entering_meld
             {
@@ -2368,6 +2387,7 @@ impl FundingState<'_> {
             if !equipment::can_attach(&next, source, recipient) {
                 continue;
             }
+            let reconfigure = equipment::has_reconfigure(&next, source.card);
             next.resources
                 .iter_mut()
                 .find(|r| r.id == source.card)
@@ -2376,6 +2396,11 @@ impl FundingState<'_> {
                 .attached_to = Some(recipient);
             let p = next.entry_projection.as_mut().unwrap();
             let timestamp = p.roles.next_timestamp();
+            if reconfigure {
+                p.roles
+                    .animations
+                    .push(characteristic_layers::reconfigure_form(source, timestamp));
+            }
             for row in &mut p.roles.live_static {
                 if row.source == source {
                     row.timestamp = timestamp;
@@ -2953,7 +2978,7 @@ impl<'g> FundingState<'g> {
                         |g| g.0,
                     )
                 },
-                |f| f.0,
+                |f| f.definition,
             );
             (definition, index)
         });
@@ -3009,6 +3034,7 @@ impl<'g> FundingState<'g> {
                 }
             }
             && self.game.state.death_exile_replacements.is_none()
+            && !self.controller_damage_exile(self.reference(self.resources[step.resource].id))
             && !self.game.state.players[self.actor.other().index()].exile_opposing_creature_deaths
             && self.counter_count(self.resources[step.resource].id, CounterKind::Finality) == 0
         {
@@ -3029,7 +3055,7 @@ impl<'g> FundingState<'g> {
             let source = &self.resources[step.resource];
             let card = step.frozen.as_ref().map_or_else(
                 || step.self_grant.map_or(source.object.card, |g| g.0),
-                |f| f.0,
+                |f| f.definition,
             );
             let ability = step
                 .borrowed
@@ -3445,13 +3471,15 @@ impl<'g> FundingState<'g> {
                         allocation: allocation.clone(),
                         external,
                         output: a.mana_output.clone(),
-                        frozen: Some(Box::new((
-                            a.item
+                        frozen: Some(Box::new(FrozenFundingActivation {
+                            definition: a
+                                .item
                                 .source
                                 .expect("cost announcement has object source")
                                 .card,
-                            a.item.borrowed_slot,
-                        ))),
+                            borrowed_slot: a.item.borrowed_slot,
+                            began_as_artifact: a.item.began_artifact_activation(),
+                        })),
                     };
                     // A visited-world memo answers one existential question, not
                     // every physical plan. Distinct allocations may converge on the

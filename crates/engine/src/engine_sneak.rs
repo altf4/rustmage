@@ -2,19 +2,7 @@
 use super::*;
 use crate::cards::StaticAbilityFragment;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) const COST: AdditionalCost = AdditionalCost {
-    kind: EffectChoiceKind::ReturnUnblockedAttacker,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
-};
+pub(super) const COST: AdditionalCost = AdditionalCost::RETURN_UNBLOCKED_ATTACKER;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn record_sneak_entry(&mut self, object: ObjectRef) {

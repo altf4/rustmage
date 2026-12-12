@@ -214,7 +214,12 @@ impl Game {
                 if let Some(&object) = chosen.first() {
                     let item = resolution.item.clone();
                     let recipe = self.copiable_recipe(object);
-                    self.stage_tapped_attacking_copy(&item, recipe, None);
+                    self.stage_tapped_attacking_copy(
+                        &item,
+                        recipe,
+                        None,
+                        temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                    );
                 }
             }
             SaddleRiderEffect::SacrificeOneForPower => {

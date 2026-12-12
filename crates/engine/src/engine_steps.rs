@@ -22,11 +22,11 @@ pub(super) fn attached_to_player_permanent<W: ability_world::CharacteristicWorld
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn attached_creature_has_toxic<W: CharacteristicWorld + ?Sized>(
+fn attached_creature<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
     attachment_lki: Option<ObjectRef>,
-) -> bool {
+) -> Option<CardId> {
     let attachment = world.object(source.card);
     let recipient =
         if attachment.zone == Zone::Battlefield && world.reference(source.card) == source {
@@ -34,15 +34,47 @@ pub(super) fn attached_creature_has_toxic<W: CharacteristicWorld + ?Sized>(
         } else {
             attachment_lki
         };
-    recipient.is_some_and(|recipient| {
-        world.reference(recipient.card) == recipient
-            && world.object(recipient.card).zone == Zone::Battlefield
-            && world.kinds(recipient.card) & 1 != 0
-            && characteristic_query::CharacteristicQuery::in_world(world)
-                .toxic_value(recipient.card)
-                != 0
+    recipient
+        .filter(|recipient| {
+            world.reference(recipient.card) == *recipient
+                && world.object(recipient.card).zone == Zone::Battlefield
+                && world.kinds(recipient.card) & 1 != 0
+        })
+        .map(|recipient| recipient.card)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn attached_creature_has_toxic<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    attachment_lki: Option<ObjectRef>,
+) -> bool {
+    attached_creature(world, source, attachment_lki).is_some_and(|id| {
+        characteristic_query::CharacteristicQuery::in_world(world).toxic_value(id) != 0
     })
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn attached_creature_has_greatest_power<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    attachment_lki: Option<ObjectRef>,
+) -> bool {
+    let Some(creature) = attached_creature(world, source, attachment_lki) else {
+        return false;
+    };
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    let power = query.stats(creature).power;
+    !(0..world.game().state.objects.len())
+        .map(|index| index as CardId)
+        .any(|id| {
+            id != creature
+                && world.object(id).zone == Zone::Battlefield
+                && world.kinds(id) & 1 != 0
+                && query.stats(id).power > power
+        })
+}
+
 /// Use the attacker's controller and exact attachment recipients. A grantor's
 /// controller need not be the controller of the creature it equips.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -244,6 +276,7 @@ impl Game {
             mana_copy_sources: None,
             mana_provenance: None,
             activation_mana_payment: Default::default(),
+            activation_began_as_artifact: false,
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,
@@ -337,6 +370,9 @@ impl Game {
             StepGuard::AttachedCreatureHasToxic => {
                 attached_creature_has_toxic(self, source, attachment_lki)
             }
+            StepGuard::AttachedCreatureHasGreatestPower => {
+                attached_creature_has_greatest_power(self, source, attachment_lki)
+            }
             _ => self.step_guard(guard, player, source, tapped),
         };
         match condition {
@@ -392,6 +428,16 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
+        if let TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::SourceWithTurnDamageToPlayerAtLeast(minimum),
+            ..
+        } = condition.event()
+            && item.damage_event.is_none_or(|event| {
+                self.damage_to_player_this_turn(source.object, event.player) < minimum
+            })
+        {
+            return false;
+        }
         if let TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) =
             condition.event()
             && item
@@ -400,11 +446,14 @@ impl Game {
         {
             return false;
         }
-        if condition.event() == TriggerCondition::SelfEntersIfCastByController
-            && !item
-                .cast_event
-                .as_ref()
-                .is_some_and(|cast| cast.controller == item.controller)
+        if matches!(
+            condition.event(),
+            TriggerCondition::SelfEntersIfCastByController
+                | TriggerCondition::ControlledSubtypeEntersIfCastByController(_)
+        ) && !item
+            .cast_event
+            .as_ref()
+            .is_some_and(|cast| cast.controller == item.controller)
         {
             return false;
         }
@@ -584,8 +633,17 @@ impl Game {
             }
             StepGuard::SecondMainPhase => return self.second_main_phase(),
             StepGuard::SourceSneakedThisTurn => return self.source_sneaked_this_turn(source),
+            StepGuard::OwnedPermanentTypePutIntoGraveyardThisTurn(kinds) => {
+                return world
+                    .zone_change_turn_history()
+                    .owned_permanent_graveyard_types[player.index()]
+                    & kinds
+                    != 0;
+            }
             StepGuard::PermanentPutIntoGraveyardThisTurn => {
-                return self.zone_change_turn_history().permanent_put_into_graveyard;
+                return world
+                    .zone_change_turn_history()
+                    .permanent_put_into_graveyard;
             }
             StepGuard::PermanentLeftBattlefieldThisTurn => {
                 return p.turn_facts.permanent_left_battlefield;
@@ -624,6 +682,9 @@ impl Game {
             }
             StepGuard::AttachedCreatureHasToxic => {
                 return attached_creature_has_toxic(world, source, None);
+            }
+            StepGuard::AttachedCreatureHasGreatestPower => {
+                return attached_creature_has_greatest_power(world, source, None);
             }
             StepGuard::OtherControlledCreatureWithAttachedSubtype(subtype) => {
                 return other_controlled_creature_with_attached_subtype(

@@ -83,6 +83,10 @@ pub enum ZoneReplacementKind {
     DestructionShield,
     /// Remove +1/+1 counters and heal damage instead of destruction.
     DestructionHeal,
+    /// Sacrifice this exact attached permanent and grant its host indestructible.
+    SacrificeAttachment {
+        source: ObjectRef,
+    },
     Exile,
     /// Distinct replacement identity; only the selected source creates a reflexive packet.
     ExileReflexive {
@@ -716,18 +720,19 @@ impl Game {
         replay.next += 1;
         Some(pick)
     }
-    pub(super) fn choose_destruction_replacement(&mut self, id: CardId) -> bool {
+    pub(super) fn choose_destruction_replacement(
+        &mut self,
+        id: CardId,
+        choices: Vec<ZoneReplacementKind>,
+    ) -> ZoneReplacementKind {
         let object = self.object_ref(id);
         if let Some(pick) = self.next_ordered_pick() {
             let Pick::Zone(pick) = pick else {
                 unreachable!("exact destruction replay prefix");
             };
             assert_eq!((pick.object, pick.requested), (object, Zone::Graveyard));
-            assert!(matches!(
-                pick.effect,
-                ZoneReplacementKind::DestructionShield | ZoneReplacementKind::DestructionHeal
-            ));
-            return pick.effect == ZoneReplacementKind::DestructionHeal;
+            assert!(choices.contains(&pick.effect));
+            return pick.effect;
         }
         let before = &self.state.objects[id as usize];
         let request = Request::Zone(ZoneRequest {
@@ -739,10 +744,7 @@ impl Game {
                 card: Some(before.card),
                 owner: before.owner,
                 from: Zone::Battlefield,
-                choices: vec![
-                    ZoneReplacementKind::DestructionShield,
-                    ZoneReplacementKind::DestructionHeal,
-                ],
+                choices,
                 prior_public_choices: Vec::new(),
             },
         });
@@ -902,10 +904,16 @@ impl Game {
             shuffle_self: own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf),
             exile_spell: self.turn_exiles_graveyard_card(object)
                 || (before.zone == Zone::Stack && self.stack_graveyard_exile(before.reference))
-                || (creature_departure
+                || (before.zone == Zone::Battlefield
                     && own_available
                     && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath))
-                || exile_from_providers,
+                || exile_from_providers
+                || (creature_departure
+                    && death_exile::controller_damage_exile(
+                        self,
+                        self.state.permanent_damage_history.as_ref(),
+                        before.reference,
+                    )),
             exile_on_battlefield_exit,
             madness: false,
             discard_to_battlefield: before.zone == Zone::Hand
@@ -1288,7 +1296,9 @@ impl Game {
                 | ZoneReplacementKind::ExileReflexive { .. }
                 | ZoneReplacementKind::ExileLinked { .. } => Zone::Exile,
                 ZoneReplacementKind::Battlefield => Zone::Battlefield,
-                ZoneReplacementKind::DestructionShield | ZoneReplacementKind::DestructionHeal => {
+                ZoneReplacementKind::DestructionShield
+                | ZoneReplacementKind::DestructionHeal
+                | ZoneReplacementKind::SacrificeAttachment { .. } => {
                     unreachable!("destruction replacement is not a zone-move plan")
                 }
             },

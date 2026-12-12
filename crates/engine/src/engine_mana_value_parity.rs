@@ -22,7 +22,7 @@ impl Game {
             == Instruction::ChooseManaValueParityDestroyOthers;
         // The source need not remain. Exclude only its captured incarnation,
         // then freeze eligibility and indestructibility before any departure.
-        let mut ids: Vec<_> = (0..self.state.objects.len())
+        let ids: Vec<_> = (0..self.state.objects.len())
             .map(|id| id as CardId)
             .filter(|&id| {
                 self.on_battlefield(id)
@@ -32,16 +32,15 @@ impl Game {
                     && !self.keywords(id).contains(Keywords::INDESTRUCTIBLE)
             })
             .collect();
-        ids.retain(|&id| !self.effect_destruction_prevented(id));
-        let sources = if ids.is_empty() {
-            Vec::new()
-        } else {
-            self.death_trigger_sources()
-        };
-        let events = self.move_objects_raw(&ids, Zone::Graveyard);
+        let (events, sources) = self.destroy_ids_batch(ids);
         self.state.resolving.as_mut().unwrap().moved_count = Some(
-            u64::try_from(events.iter().filter(|event| event.moved).count())
-                .capacity("parity destruction count exhausted"),
+            u64::try_from(
+                events
+                    .iter()
+                    .filter(|event| event.moved && event.sacrificed_by.is_none())
+                    .count(),
+            )
+            .capacity("parity destruction count exhausted"),
         );
         self.finish_zone_events(&events, &sources);
         self.run_program();

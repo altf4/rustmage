@@ -49,5 +49,6 @@
       "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
     }
   ],
-  "implementation": "Full DFT Oracle/main XMage and reusable bodies reviewed; working directly authored typed land behavior preserved. Every printed obligation has actual legal-action outcome evidence in docs/aetherdrift-audit/colorless-inherited-lands-authored.json; root validation is recorded there."
+  "implementation": "Full DFT Oracle/main XMage and reusable bodies reviewed; working directly authored typed land behavior preserved. Every printed obligation has actual legal-action outcome evidence in docs/aetherdrift-audit/colorless-inherited-lands-authored.json; root validation is recorded there.",
+  "rules_tests": "tests/neo_reprints.rs::fifteen_lands_have_their_printed_mana_and_the_entry_trigger_keeps_its_controller"
 }

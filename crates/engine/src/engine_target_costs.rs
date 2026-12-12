@@ -51,6 +51,62 @@ impl Game {
         false
     }
 
+    fn mana_change_per_target(&self, actor: Player) -> i64 {
+        use crate::cards::StaticAbilityFragment::SpellCostPerTarget;
+        let mut total = 0i64;
+        let mut query = None;
+        for &id in &self.state.static_sources {
+            let object = &self.state.objects[id as usize];
+            if object.zone != Zone::Battlefield {
+                continue;
+            }
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    if let SpellCostPerTarget { caster, change } = *fragment
+                        && caster.matches(object.controller, actor)
+                        && query
+                            .get_or_insert_with(|| self.characteristic_query())
+                            .continuous_group_available(self.object_ref(id), index, group)
+                    {
+                        total = total.saturating_add(i64::from(change));
+                    }
+                }
+            }
+        }
+        total
+    }
+
+    /// CR 115.9 counts one object or player once across target clauses. The
+    /// normal target visitor gives each stack object a single canonical target.
+    pub(super) fn per_target_adjustments(
+        &self,
+        actor: Player,
+        targets: &[BoundTarget],
+        extra: Option<Target>,
+    ) -> (u64, u64) {
+        if targets.is_empty() && extra.is_none() {
+            return (0, 0);
+        }
+        let rate = self.mana_change_per_target(actor);
+        if rate == 0 {
+            return (0, 0);
+        }
+        let mut count = 0u64;
+        for (index, bound) in targets.iter().enumerate() {
+            if !targets[..index]
+                .iter()
+                .any(|previous| previous.target == bound.target && previous.object == bound.object)
+            {
+                count += 1;
+            }
+        }
+        if extra.is_some_and(|target| !targets.iter().any(|bound| bound.target == target)) {
+            count += 1;
+        }
+        let generic = rate.unsigned_abs().saturating_mul(count);
+        if rate > 0 { (generic, 0) } else { (0, generic) }
+    }
+
     pub(super) fn cast_requires_target_payment(&self, actor: Player, card: Card) -> bool {
         if card.additional_target_mana().is_some()
             || card.additional_cost().is_some_and(|cost| {
@@ -76,7 +132,103 @@ impl Game {
                 .teamwork()
                 .and_then(|teamwork| teamwork.paid_targets)
                 .is_some_and(has_target);
-        can_target && self.visit_opposing_target_life_costs(actor, |_, _| true)
+        can_target
+            && (self.mana_change_per_target(actor) != 0
+                || self.visit_opposing_target_life_costs(actor, |_, _| true))
+    }
+
+    /// Isolate changes in the set or number of targets available at each X.
+    /// A homogeneous count-only discount is monotonic on each side of saturation.
+    pub(super) fn add_target_price_x_cuts(&self, a: &Announcement, cuts: &mut Vec<u64>) -> bool {
+        let card = a.item.source.expect("spell cost source").card;
+        if !self.cast_requires_target_payment(a.item.controller, card)
+            && !card.has_target_cost_modifier()
+        {
+            return false;
+        }
+        if a.item.mode.is_none()
+            && let Some(modes) = a.item.modes()
+        {
+            for index in 0..modes.len() {
+                let mut choice = a.clone();
+                choice.item.mode = Some(index as u16);
+                self.add_target_price_x_cuts_for_mode(&choice, cuts, false);
+            }
+            return false;
+        }
+        self.add_target_price_x_cuts_for_mode(a, cuts, true)
+    }
+
+    fn add_target_price_x_cuts_for_mode(
+        &self,
+        a: &Announcement,
+        cuts: &mut Vec<u64>,
+        allow_count_only: bool,
+    ) -> bool {
+        let Some((plan, program)) = a.item.program() else {
+            return false;
+        };
+        let card = a.item.source.expect("spell cost source").card;
+        let group = self
+            .exact_x_target_group(&a.item)
+            .map(|(group, _)| group)
+            .or_else(|| {
+                (card.targets_up_to_x()
+                    || program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::UpToTargets(AmountValue::ChosenX)
+                                | Instruction::DamageDividedScaled(AmountValue::ChosenX)
+                                | Instruction::DistributeCountersScaled {
+                                    total: AmountValue::ChosenX,
+                                    ..
+                                }
+                                | Instruction::DistributeCountersX { .. }
+                        )
+                    }))
+                .then_some(0)
+            });
+        if let Some((spec, base)) = plan.chosen_x_mana_ceiling() {
+            let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
+            self.visit_item_targets(&a.item, *base, |target| {
+                if let Target::Card(id) = target {
+                    cuts.push(self.object_mana_value(id).saturating_add(strict));
+                }
+                false
+            });
+        }
+        let Some(spec) = group.and_then(|group| plan.group(group)) else {
+            return false;
+        };
+        let rule = match spec.rule {
+            TargetRule::Grouped { base, .. } => *base,
+            _ => plan
+                .chosen_x_mana_ceiling()
+                .map_or(spec.rule, |(_, base)| *base),
+        };
+        let mut count = 0u64;
+        self.visit_item_targets(&a.item, rule, |_| {
+            count += 1;
+            false
+        });
+        let only_count = allow_count_only
+            && matches!(plan, TargetPlan::Single(_))
+            && !matches!(spec.rule, TargetRule::Grouped { .. })
+            && plan.chosen_x_mana_ceiling().is_none()
+            && self.mana_change_per_target(a.item.controller) < 0
+            && card.additional_target_mana().is_none()
+            && !card.has_target_cost_modifier()
+            && a.additional_cost().is_none()
+            && !self.visit_opposing_target_life_costs(a.item.controller, |_, _| true);
+        if only_count {
+            cuts.push(count);
+            cuts.push(count + 1);
+        } else {
+            // Independent target groups and target-specific payments can make different
+            // sizes affordable. Only actual candidates can create new cardinalities.
+            cuts.extend(1..=count + 1);
+        }
+        only_count
     }
 
     pub(super) fn target_evidence_threshold(&self, a: &Announcement) -> Option<u64> {
@@ -129,10 +281,10 @@ impl Game {
             return test(targets);
         };
         let count = targets.iter().filter(|bound| bound.group == group).count();
-        let min = self
-            .exact_x_targets(completion.item)
-            .unwrap_or(usize::from(spec.min));
-        if count > spec.max {
+        let exact = self.exact_x_targets(completion.item, group);
+        let min = exact.unwrap_or(usize::from(spec.min));
+        let max = exact.map_or(spec.max, |count| count.min(spec.max));
+        if count > max || min > max {
             return false;
         }
         if count >= min
@@ -140,7 +292,7 @@ impl Game {
         {
             return true;
         }
-        if closed || count == spec.max || count >= min && !completion.optional_targets_help {
+        if closed || count == max || count >= min && !completion.optional_targets_help {
             return false;
         }
         let mut index = 0;
@@ -218,38 +370,63 @@ impl Game {
             bound.group = a.group;
             targets.push(bound);
         }
+        let change_per_target = self.mana_change_per_target(a.item.controller);
         let completion = CostedTargetCompletion {
             item: &a.item,
             plan,
-            optional_targets_help: source.card.target_cost_reduction().is_some(),
+            optional_targets_help: source.card.target_cost_reduction().is_some()
+                || change_per_target < 0,
         };
         proposal.group = u16::MAX;
-        self.costed_target_completion(
-            &completion,
-            &mut targets,
-            a.group,
-            finished,
-            0,
-            &mut |targets| {
-                proposal.item.targets = targets.to_vec();
-                let Some(total) =
-                    self.target_proposal_total(&proposal, base, plan, None, true, reduction)
-                else {
-                    return false;
-                };
-                let mut choice = proposal.clone();
-                // Install ordinary costs first so matching life amounts stay separate.
-                choice.cast_costs.get_or_insert_with(Default::default);
-                if let Some(threshold) = self.target_evidence_threshold(&choice) {
-                    choice.lock_target_evidence(threshold);
-                }
-                choice.initialize_cast_costs(convoke::item_cost_potential(self, &choice.item));
-                choice.add_target_life_costs(providers.iter().filter_map(|&(provider, amount)| {
-                    Self::applies_target_life_cost(targets, provider).then_some(amount)
-                }));
-                self.harmonize_proposal_fundable(&choice, harmonizer, total)
-            },
-        )
+        let mut fund = |targets: &[BoundTarget]| {
+            proposal.item.targets = targets.to_vec();
+            let Some(total) =
+                self.target_proposal_total(&proposal, base, plan, None, true, reduction)
+            else {
+                return false;
+            };
+            let mut choice = proposal.clone();
+            // Install ordinary costs first so matching life amounts stay separate.
+            choice.cast_costs.get_or_insert_with(Default::default);
+            if let Some(threshold) = self.target_evidence_threshold(&choice) {
+                choice.lock_target_evidence(threshold);
+            }
+            choice.initialize_cast_costs(convoke::item_cost_potential(self, &choice.item));
+            choice.add_target_life_costs(providers.iter().filter_map(|&(provider, amount)| {
+                Self::applies_target_life_cost(targets, provider).then_some(amount)
+            }));
+            self.harmonize_proposal_fundable(&choice, harmonizer, total)
+        };
+        // When only the number of targets affects the price, every subset of a
+        // given size costs the same. Check the cheapest reachable size in one
+        // pass, even for "any number" of targets on a large battlefield.
+        if change_per_target != 0
+            && providers.is_empty()
+            && source.card.additional_target_mana().is_none()
+            && !source.card.has_target_cost_modifier()
+            && a.additional_cost().is_none()
+            && a.group == 0
+            && let TargetPlan::Single(spec) = plan
+            && !matches!(spec.rule, TargetRule::Grouped { .. })
+        {
+            let exact = self.exact_x_targets(&a.item, 0);
+            let min = exact.unwrap_or(usize::from(spec.min));
+            let max = exact.map_or(spec.max, |x| x.min(spec.max));
+            if min > max || targets.len() > max {
+                return false;
+            }
+            let preferred = if change_per_target < 0 { max } else { min };
+            if !finished && targets.len() < preferred {
+                self.visit_item_targets(&a.item, spec.rule, |candidate| {
+                    if !targets.iter().any(|bound| bound.target == candidate) {
+                        targets.push(self.bind_target(candidate));
+                    }
+                    targets.len() == preferred
+                });
+            }
+            return targets.len() >= min && fund(&targets);
+        }
+        self.costed_target_completion(&completion, &mut targets, a.group, finished, 0, &mut fund)
     }
 
     pub(super) fn target_payment_announcement_fundable(
@@ -478,6 +655,8 @@ impl Game {
             finished,
         };
         let (reduced, increased) = self.completion_modifiers(&c)?;
+        let (per_target_increase, per_target_reduction) =
+            self.per_target_adjustments(c.actor, c.chosen, c.extra);
         let target_count = c.chosen.len() + usize::from(c.extra.is_some());
         let base = Self::with_additional_target_mana(base, source.card, target_count)?;
         let x = u64::from(a.item.x.unwrap_or(0));
@@ -505,9 +684,9 @@ impl Game {
             base,
             source.card,
             source.card.fixed_mana_value() + u64::from(source.card.x_symbols()) * x,
-            extra,
+            extra.checked_add(per_target_increase)?,
             discount,
-            reduction,
+            reduction.saturating_add(per_target_reduction),
             source.facts.granted_subtypes,
         )
     }
@@ -517,6 +696,7 @@ impl Game {
         id: CardId,
         base: ManaCost,
         qualifies: (bool, bool),
+        extra_increase: u64,
         extra_reduction: u64,
     ) -> Option<ManaCost> {
         let definition = self.effective_spell_card(id);
@@ -539,7 +719,8 @@ impl Game {
             definition
                 .target_cost_increase()
                 .filter(|_| qualifies.1)
-                .map_or(0, |r| u64::from(r.generic)),
+                .map_or(0, |r| u64::from(r.generic))
+                .checked_add(extra_increase)?,
             discount,
             extra_reduction,
         )
@@ -583,7 +764,16 @@ impl Game {
         });
         let increased = self.target_spell_increase(actor, id, card, targets);
         let base = Self::with_additional_target_mana(base, card, targets.len())?;
-        self.target_total(actor, id, base, (reduced, increased != 0), extra)
+        let (per_target_increase, per_target_reduction) =
+            self.per_target_adjustments(actor, targets, None);
+        self.target_total(
+            actor,
+            id,
+            base,
+            (reduced, increased != 0),
+            per_target_increase,
+            extra.saturating_add(per_target_reduction),
+        )
     }
     pub(super) fn target_spell_increase(
         &self,
@@ -627,7 +817,7 @@ impl Game {
                 finished: false,
             };
             self.completion_modifiers(&c).is_some_and(|qualifies| {
-                self.target_total(actor, id, base, qualifies, 0)
+                self.target_total(actor, id, base, qualifies, 0, 0)
                     .is_some_and(|total| self.spell_can_fund_total(actor, id, total, None))
             })
         };
@@ -748,6 +938,7 @@ impl Game {
                     );
                 }
                 if a.item.cast.is_some_and(|c| c.method.is_harmonize())
+                    || a.cost_discount_count().is_some()
                     || a.has_ordered_origin_payment()
                     || a.has_ordered_life_cost()
                 {
@@ -788,6 +979,7 @@ impl Game {
                 .id,
             base,
             qualifies,
+            0,
             Self::announcement_optional_reduction(a),
         )
         .expect("validated provisional cost")

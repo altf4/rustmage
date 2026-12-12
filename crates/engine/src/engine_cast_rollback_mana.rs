@@ -82,6 +82,8 @@ pub(super) struct ManaEvent {
     pub id: u32,
     pub actor: Player,
     pub kind: ManaEventKind,
+    /// A retained event also retains its original artifact-activation history.
+    pub artifact_activation: bool,
     pub production: Mana,
     /// Mana produced by triggered mana abilities after this event.
     pub tap_bonus: Mana,
@@ -181,7 +183,7 @@ impl ManaEvent {
                 _ => 0,
             }
     }
-    fn source(&self) -> ObjectRef {
+    pub(super) fn source(&self) -> ObjectRef {
         match &self.kind {
             ManaEventKind::Basic { source } | ManaEventKind::Granted { source, .. } => *source,
             ManaEventKind::Activated { item, .. } => {
@@ -835,6 +837,9 @@ impl Game {
                 .turn_facts
                 .exhaust_activated_this_turn = true;
         }
+        self.state.players[event.actor.index()]
+            .turn_facts
+            .artifact_activated_this_turn |= event.artifact_activation;
         for trigger in &event.triggers {
             // Retained mana carries its actual observer packet and consumed limit;
             // an undone event carries neither. Do not recompute its past witnesses.

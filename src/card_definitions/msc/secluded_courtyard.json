@@ -59,5 +59,6 @@
       "sha256": "7c002222709f95c0fb03244a866082efaec9f9db530fb6f62f682000a4806b9d"
     }
   ],
-  "remaining_obligations": []
+  "remaining_obligations": [],
+  "rules_tests": "tests/neo_reprints.rs::secluded_courtyard_pays_for_a_matching_channel_or_spell_and_rejects_a_vehicle"
 }

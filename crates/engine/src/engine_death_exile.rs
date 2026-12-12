@@ -1,5 +1,30 @@
 //! Until-cleanup replacements for battlefield-to-graveyard moves.
+use super::ability_world::CharacteristicWorld;
 use super::*;
+use crate::cards::ZoneReplacementRule;
+
+pub(super) fn controller_damage_exile(
+    world: &impl CharacteristicWorld,
+    history: Option<&SharedVec<event_counter_core::PermanentDamageRecord>>,
+    recipient: ObjectRef,
+) -> bool {
+    let Some(history) = history else {
+        return false;
+    };
+    let players = history
+        .iter()
+        .filter(|row| row.view.recipient == recipient)
+        .fold(0, |mask, row| mask | row.view.source_controllers);
+    players != 0
+        && world.static_source_candidates().into_iter().any(|id| {
+            let source = world.object(id);
+            source.zone == Zone::Battlefield
+                && players & (1 << source.controller.index()) != 0
+                && world.recipe(id).definition.zone_replacement()
+                    == Some(ZoneReplacementRule::ExileCreatureDamagedByController)
+                && world.printed_abilities_available(id)
+        })
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

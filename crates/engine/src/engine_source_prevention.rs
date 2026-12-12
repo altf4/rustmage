@@ -137,6 +137,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::GrantAllCreatureTypes(subject)
         | Instruction::RemoveAllCountersFrom(subject) => *subject == Subject::Attached,
         Instruction::FightAttached
+        | Instruction::PutXCountersOnAttachedPermanent(_)
         | Instruction::TapAttached
         | Instruction::UntapAttached
         | Instruction::AttachEquipmentToAttached { .. }
@@ -155,6 +156,7 @@ fn attached_target(rule: TargetRule) -> bool {
         TargetRule::OtherThanEventObject { base, .. }
         | TargetRule::ManaValueExactly { base, .. }
         | TargetRule::ManaValueAtMost { base, .. }
+        | TargetRule::ManaValueLessThanX { base, .. }
         | TargetRule::Grouped { base, .. } => attached_target(*base),
         TargetRule::Union(rules) => rules.iter().copied().any(attached_target),
         _ => false,

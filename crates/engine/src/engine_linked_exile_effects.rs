@@ -118,23 +118,24 @@ impl Game {
         world: &W,
         source: ObjectRef,
         allowed: Keywords,
-    ) -> Keywords {
+    ) -> (Keywords, Vec<&'static str>) {
         let origin = world.ability_origin(source.card);
-        self.face_up_linked_cards(world, source, origin)
-            .fold(Keywords::NONE, |keywords, card| {
-                let mut donated = world
-                    .intrinsic_keywords(card.card)
-                    .union(world.copied_keywords(card.card));
-                if allowed.intersects(Keywords::HEXPROOF_ABILITIES) {
-                    for fragment in world
-                        .definition(card.card)
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|group| group.fragments)
+        let mut keywords = Keywords::NONE;
+        let mut protection = Vec::new();
+        for card in self.face_up_linked_cards(world, source, origin) {
+            let mut donated = world
+                .intrinsic_keywords(card.card)
+                .union(world.copied_keywords(card.card));
+            for fragment in world
+                .definition(card.card)
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+            {
+                match fragment {
+                    StaticAbilityFragment::QualifiedHexproof(filter)
+                        if allowed.intersects(Keywords::HEXPROOF_ABILITIES) =>
                     {
-                        let StaticAbilityFragment::QualifiedHexproof(filter) = fragment else {
-                            continue;
-                        };
                         donated = donated.union(match filter {
                             SourceCharacteristicFilter::Color(color) => {
                                 Keywords::hexproof_from_color(*color)
@@ -145,9 +146,18 @@ impl Game {
                             }
                         });
                     }
+                    StaticAbilityFragment::ProtectionFromSubtype(subtype)
+                        if allowed.contains(Keywords::PROTECTION_ABILITIES)
+                            && !protection.contains(subtype) =>
+                    {
+                        protection.push(*subtype);
+                    }
+                    _ => {}
                 }
-                keywords.union(donated.intersection(allowed))
-            })
+            }
+            keywords = keywords.union(donated.intersection(allowed));
+        }
+        (keywords, protection)
     }
 
     fn remember_linked_exile_events(&mut self, item: &SpellView, events: &[ZoneChange]) {
@@ -495,6 +505,7 @@ impl Game {
             return false;
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

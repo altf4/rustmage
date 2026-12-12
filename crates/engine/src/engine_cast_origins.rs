@@ -33,6 +33,7 @@ impl Card {
                         | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(
                             _
                         )
+                        | StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature
                         | StaticAbilityFragment::PlayFromLibraryTopAfterAttacking
                         | StaticAbilityFragment::CastSubtypesFromLibraryTopWithCounter(_)
                         | StaticAbilityFragment::PlayLandFromLibraryTop
@@ -116,6 +117,15 @@ pub(super) fn emblem_permanent_graveyard_origin_available<
             })
     })
 }
+fn attached_to_creature<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    world.object(id).attached_to.is_some_and(|bearer| {
+        world.attachment_link(world.reference(id), bearer) && world.kinds(bearer.card) & 1 != 0
+    })
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn source_attacked<W: ability_world::CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
     world
         .game()
@@ -160,6 +170,9 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
     }
     has_fragment_from(world, Some(player), |id, fragment| {
         match (origin, fragment) {
+            (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature) => {
+                attached_to_creature(world, id)
+            }
             (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopAfterAttacking) => {
                 source_attacked(world, id)
             }
@@ -222,6 +235,9 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
                                     .intersects(wanted)
                         },
                     ),
+                StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature => {
+                    attached_to_creature(world, id)
+                }
                 StaticAbilityFragment::PlayFromLibraryTopAfterAttacking => {
                     source_attacked(world, id)
                 }
@@ -371,13 +387,30 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     match purpose {
         mana_lots::Purpose::Spell(source) => {
             source.color_payment_source.is_some_and(|provider| {
-                let id = provider.object.card;
+                let id = provider.object().card;
                 let object = world.object(id);
                 if object.zone != Zone::Battlefield
                     || object.controller != player
-                    || world.reference(id) != provider.object
-                    || world.ability_origin(id) != provider.ability_origin
+                    || world.reference(id) != provider.object()
                 {
+                    return false;
+                }
+                let ability_origin =
+                    match provider {
+                        CastColorPaymentSource::Collection { ability_origin, .. } => ability_origin,
+                        CastColorPaymentSource::ControlledAllowance { allowance, .. } => {
+                            return world.game().state.linked_choices.as_ref().is_some_and(
+                                |state| {
+                                    state.paid_exile_allowances.iter().any(|grant| {
+                                        grant.id == allowance
+                                            && grant.player == player
+                                            && grant.source == provider.object()
+                                    })
+                                },
+                            );
+                        }
+                    };
+                if world.ability_origin(id) != ability_origin {
                     return false;
                 }
                 let query = characteristic_query::CharacteristicQuery::in_world(world);
@@ -880,6 +913,9 @@ pub struct ResolutionFreeCasts {
     #[serde(skip_serializing_if = "is_false")]
     pub permanent_spell_only: bool,
     pub origin: Zone,
+    /// Additional source zone if this single casting permission spans two zones.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub additional_origin: Option<Zone>,
     pub exile_on_graveyard: bool,
     pub allow_lands: bool,
     pub player: Player,
@@ -984,10 +1020,22 @@ impl Game {
         if ids.is_empty() {
             return;
         }
+        // Knowledge of a face-down card does not become public when it moves to hand.
+        let known = ids
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.can_view_hideaway(
+                    self.state.objects[id as usize].owner.other(),
+                    self.object_ref(id),
+                )
+            })
+            .collect::<Vec<_>>();
         let events = self.move_objects_raw(&ids, Zone::Hand);
         for event in &events {
             if event.moved
                 && event.destination == Zone::Hand
+                && known.contains(&event.before.id)
                 && !self.state.known_hand.contains(&event.after)
             {
                 self.state.known_hand.push(event.after);
@@ -1213,6 +1261,7 @@ impl Game {
     pub(super) fn exile_nonland_life_free_cast(&mut self, player: Player) -> bool {
         if let Some(object) = self.exile_until_first_nonland(player) {
             self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+                additional_origin: None,
                 discard_instead_of_mana: false,
                 permanent_type: None,
                 permanent_spell_only: false,
@@ -1282,6 +1331,7 @@ impl Game {
         paid: ResolutionPaidCast,
     ) {
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1342,6 +1392,55 @@ impl Game {
         self.offer_exact_free_casts(player, vec![object], origin, remaining_mana_value, false);
     }
 
+    pub(super) fn offer_owned_countered_exile(
+        &mut self,
+        player: Player,
+        counter: CounterKind,
+        spell_kinds: u8,
+    ) {
+        let objects = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, obj)| {
+                let id = index as CardId;
+                (obj.owner == player
+                    && obj.zone == Zone::Exile
+                    && obj.is_card()
+                    && self.counter_count(id, counter) > 0)
+                    .then(|| self.object_ref(id))
+            })
+            .collect();
+        self.offer_exact_free_casts(player, objects, Zone::Exile, None, false);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .spell_kinds = spell_kinds;
+    }
+
+    pub(super) fn offer_remembered_exile_or_hand(
+        &mut self,
+        player: Player,
+        spell_kinds: u8,
+        maximum: u64,
+    ) {
+        let objects = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .remembered_objects
+            .as_ref()
+            .map_or_else(Vec::new, |objects| objects.to_vec());
+        self.offer_exact_free_casts(player, objects, Zone::Exile, None, true);
+        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        offer.spell_kinds = spell_kinds;
+        // This instruction has an inclusive ceiling. The shared cast offer uses an exclusive bound.
+        offer.maximum_mana_value = maximum.checked_add(1);
+    }
+
     pub(super) fn offer_repeated_exact_free_casts(
         &mut self,
         player: Player,
@@ -1377,6 +1476,7 @@ impl Game {
         uncast_to_hand: bool,
     ) {
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1405,9 +1505,10 @@ impl Game {
         permanent_type: Option<PermanentType>,
         permanent_spell_only: bool,
     ) {
-        let remaining = self.resolution_hand_cards(player);
+        let remaining = self.resolution_owned_cards(player, Zone::Hand, None);
         // An empty choice still uses the same public resolution step.
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type,
             permanent_spell_only,
@@ -1429,16 +1530,45 @@ impl Game {
         self.state.pending = Pending::ResolutionCasts { player };
     }
 
-    fn resolution_hand_cards(&self, player: Player) -> Vec<ObjectRef> {
+    fn resolution_owned_cards(
+        &self,
+        player: Player,
+        origin: Zone,
+        additional_origin: Option<Zone>,
+    ) -> Vec<ObjectRef> {
         self.state
             .objects
             .iter()
             .enumerate()
             .filter(|(_, object)| {
-                object.zone == Zone::Hand && object.owner == player && object.is_card()
+                (object.zone == origin || Some(object.zone) == additional_origin)
+                    && object.owner == player
+                    && object.is_card()
             })
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect()
+    }
+
+    pub(super) fn offer_hand_or_graveyard_free_casts(
+        &mut self,
+        player: Player,
+        spell_kinds: u8,
+        maximum_casts: u16,
+        total_mana_value: u64,
+        exile_on_graveyard: bool,
+    ) {
+        self.offer_exact_free_casts(
+            player,
+            Vec::new(),
+            Zone::Hand,
+            Some(total_mana_value),
+            false,
+        );
+        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        offer.additional_origin = Some(Zone::Graveyard);
+        offer.spell_kinds = spell_kinds;
+        offer.casts_remaining = Some(maximum_casts);
+        offer.exile_on_graveyard = exile_on_graveyard;
     }
 
     pub(super) fn offer_any_number_from_hand_free(&mut self, player: Player) {
@@ -1455,10 +1585,16 @@ impl Game {
         offer: &'a ResolutionFreeCasts,
     ) -> std::borrow::Cow<'a, [ObjectRef]> {
         if offer.origin == Zone::Hand
-            && self.resolution_cast_instruction() == Some(Instruction::CastAnyNumberFromHandFree)
+            && (offer.additional_origin.is_some()
+                || self.resolution_cast_instruction()
+                    == Some(Instruction::CastAnyNumberFromHandFree))
         {
-            // Casting costs and mana abilities can change this hand between choices.
-            std::borrow::Cow::Owned(self.resolution_hand_cards(offer.player))
+            // Additional costs and mana abilities may change either zone between spells.
+            std::borrow::Cow::Owned(self.resolution_owned_cards(
+                offer.player,
+                offer.origin,
+                offer.additional_origin,
+            ))
         } else {
             std::borrow::Cow::Borrowed(&offer.remaining)
         }
@@ -1528,6 +1664,7 @@ impl Game {
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect();
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1616,6 +1753,7 @@ impl Game {
             return false;
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1652,6 +1790,7 @@ impl Game {
             .collect();
         self.finish_zone_events(&events, &[]);
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -1803,8 +1942,12 @@ impl Game {
             Vec::new()
         };
         for &object in self.resolution_cast_candidates(free).iter() {
+            let origin = self.state.objects[object.card as usize].zone;
             if self.object_ref(object.card) != object
-                || self.state.objects[object.card as usize].zone != free.origin
+                || (origin != free.origin && Some(origin) != free.additional_origin)
+                // CR 406.3b applies when the resulting spell must have specified qualities.
+                || (origin == Zone::Exile && free.spell_kinds != 0
+                    && !self.can_view_hideaway(player, object))
             {
                 continue;
             }
@@ -1826,8 +1969,7 @@ impl Game {
             {
                 return true;
             }
-            if casting_prohibited
-                || (free.origin != Zone::Hand && self.nonhand_cast_prohibited(player))
+            if casting_prohibited || (origin != Zone::Hand && self.nonhand_cast_prohibited(player))
             {
                 continue;
             }
@@ -1920,8 +2062,7 @@ impl Game {
                         },
                     )
                     && emit(
-                        if free.origin == Zone::Hand
-                            || (free.origin == Zone::Library && free.uncast_to_hand)
+                        if origin == Zone::Hand || (origin == Zone::Library && free.uncast_to_hand)
                         {
                             Action::CastFreeDuringResolution { object, face }
                         } else {
@@ -2261,6 +2402,7 @@ impl Game {
             return false;
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,
@@ -2315,6 +2457,7 @@ impl Game {
             .collect();
         self.finish_zone_events(&events, &[]);
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
+            additional_origin: None,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

@@ -10,6 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HASTE,
             },
             StaticAbilityFragment::ControlledCreatureKindBonus {
+                other: false,
                 kinds: 1,
                 stats: Stats {
                     power: 1,

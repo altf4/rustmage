@@ -1,0 +1,82 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Player {
+            opponent_only: true,
+        }),
+        &[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::SacrificeAsCost,
+                players: PlayerSet::Targeted,
+                amount: 1,
+                optional_skip: None,
+                filter: SacrificeFilter {
+                    kinds: 1,
+                    other: false,
+                    keywords: Keywords::NONE,
+                    nonland: false,
+                    source_only: false,
+                    tokens: None,
+                    subtype: None,
+                    artifact_enchantment_or_token: false,
+                },
+            },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::MovedCount,
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Skip(2),
+            Instruction::LoseLife(PlayerSet::Targeted, 2),
+            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::SacrificeAsCost,
+                players: PlayerSet::Targeted,
+                amount: 1,
+                optional_skip: None,
+                filter: SacrificeFilter {
+                    kinds: 32,
+                    other: false,
+                    keywords: Keywords::NONE,
+                    nonland: false,
+                    source_only: false,
+                    tokens: None,
+                    subtype: None,
+                    artifact_enchantment_or_token: false,
+                },
+            },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::MovedCount,
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Skip(2),
+            Instruction::LoseLife(PlayerSet::Targeted, 2),
+            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::SacrificeAsCost,
+                players: PlayerSet::Targeted,
+                amount: 1,
+                optional_skip: None,
+                filter: SacrificeFilter {
+                    kinds: 64,
+                    other: false,
+                    keywords: Keywords::NONE,
+                    nonland: false,
+                    source_only: false,
+                    tokens: None,
+                    subtype: None,
+                    artifact_enchantment_or_token: false,
+                },
+            },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::MovedCount,
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Skip(2),
+            Instruction::LoseLife(PlayerSet::Targeted, 2),
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};

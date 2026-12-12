@@ -11,6 +11,7 @@ impl Game {
                 TriggerCondition::CreatureAbilityActivated
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
+                    | TriggerCondition::NinjutsuActivated
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
@@ -177,6 +178,11 @@ impl Game {
         };
         if matches!(item.kind, StackKind::ActivatedAbility { .. }) && !item.is_copy {
             self.record_permanent_activation(identity.object);
+            self.record_artifact_activation(
+                item.controller,
+                identity.object,
+                item.began_artifact_activation(),
+            );
         }
         if let StackKind::ActivatedAbility { ability } = item.kind
             && !item.is_copy
@@ -276,6 +282,9 @@ impl Game {
             for source in observers {
                 for (index, ability) in source.trigger_templates() {
                     let qualifies = match ability.condition.event() {
+                        TriggerCondition::NinjutsuActivated => {
+                            identity.card.activation(ability_index).is_ninjutsu()
+                        }
                         TriggerCondition::NonmanaAbilityActivated => true,
                         TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer => {
                             item.targets.iter().any(|bound| match bound.target {

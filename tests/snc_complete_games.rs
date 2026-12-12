@@ -1,4 +1,5 @@
 //! Constructed games using the pinned Streets of New Capenna pool.
+use rustmage::ChoiceColor::{Black, Blue, Green, Red, White};
 use rustmage::*;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -246,26 +247,50 @@ impl Mechanics for SncMechanics {
     }
 }
 
-#[test]
-fn streets_of_new_capenna_games_exercise_all_five_colors_and_the_set_mechanics() {
+fn verify_matchup(pair: usize, family_colors: [ChoiceColor; 3], required_events: &[&str]) {
     let set = members(include_str!("../data/sets/snc.json"), 266);
     let workload: Workload =
         serde_json::from_str(include_str!("../data/decks/snc-set-only.json")).unwrap();
+    assert_eq!(workload.pairings.len(), 5);
     let mut coverage = WorkloadCoverage::default();
-    for pair in 0..workload.pairings.len() {
-        run_pair::<SncMechanics>("snc", &workload, &set, pair, &mut coverage);
-    }
-    assert_eq!(coverage.games, 20);
-    assert_eq!(coverage.cast_colors, 31);
+    run_pair::<SncMechanics>("snc", &workload, &set, pair, &mut coverage);
+    assert_eq!(coverage.games, 4);
     assert!(coverage.private_branches > 0);
-    for event in [
-        CASUALTY, CONNIVE, BLITZ, SHIELD, ALLIANCE, TREASURE, HIDEAWAY,
-    ] {
-        assert!(
-            coverage.events.contains_key(event),
-            "SNC games did not exercise {event}"
+    for color in family_colors {
+        assert_ne!(
+            coverage.cast_colors & (1 << color as u8),
+            0,
+            "missing {color:?} cast"
         );
     }
+    for &event in required_events {
+        assert!(coverage.events.contains_key(event), "missing {event}");
+    }
+}
+
+#[test]
+fn brokers_and_maestros_games() {
+    verify_matchup(0, [Green, White, Blue], &[SHIELD]);
+}
+
+#[test]
+fn obscura_and_riveteers_games() {
+    verify_matchup(1, [White, Blue, Black], &[CONNIVE]);
+}
+
+#[test]
+fn cabaretti_and_brokers_games() {
+    verify_matchup(2, [Red, Green, White], &[ALLIANCE, HIDEAWAY]);
+}
+
+#[test]
+fn maestros_and_obscura_games() {
+    verify_matchup(3, [Blue, Black, Red], &[CASUALTY]);
+}
+
+#[test]
+fn riveteers_and_cabaretti_games() {
+    verify_matchup(4, [Black, Red, Green], &[BLITZ, TREASURE]);
 }
 
 #[test]

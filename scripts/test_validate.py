@@ -304,11 +304,14 @@ class ValidatorTests(unittest.TestCase):
                 log.write_text('Compiling rustmage\n' + '\n'.join(map(json.dumps, messages * 2)))
 
         self.on_command = emit_receipts
-        for platform in ['linux', 'darwin', 'win32']:
+        for platform, suite_seconds in [('linux', '1200'), ('darwin', '1200'), ('win32', '1800')]:
             with self.subTest(platform=platform), patch.object(validate.sys, 'platform', platform):
                 retire = ['--retire-native-binaries'] if platform == 'darwin' else []
                 status, path, report, commands = self.invoke('--test-artifacts', '--python', 'smoke', *retire)
                 self.assertEqual(status, 0)
+                native_command = next(command for command, _ in commands if 'scripts/run_native_tests.py' in command)
+                self.assertEqual(native_command[native_command.index('--suite-timeout') + 1], suite_seconds)
+                self.assertEqual(native_command[native_command.index('--test-timeout') + 1], '180')
                 self.assertFalse(any(command[:2] == ['cargo', 'build'] for command, _ in commands))
                 debug = Path(report['target'])/'debug'
                 binary = str(debug/validate.executable_name('benchmark'))

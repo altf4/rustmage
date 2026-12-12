@@ -21,6 +21,29 @@ impl ManaCapture {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn record_artifact_activation(
+        &mut self,
+        actor: Player,
+        object: ObjectRef,
+        began_as_artifact: bool,
+    ) {
+        if !began_as_artifact {
+            return;
+        }
+        self.state.players[actor.index()]
+            .turn_facts
+            .artifact_activated_this_turn = true;
+        if let Some(capture) = self
+            .state
+            .cast_rollback
+            .as_mut()
+            .and_then(|r| r.capture.as_mut())
+            && capture.event.actor == actor
+            && capture.event.source() == object
+        {
+            capture.event.artifact_activation = true;
+        }
+    }
     fn start_cast_mana_capture(&mut self, actor: Player, kind: ManaEventKind, production: Mana) {
         let Some(mut rollback) = self.state.cast_rollback.take() else {
             return;
@@ -40,6 +63,7 @@ impl Game {
             id: u32::try_from(rollback.events.len()).capacity("mana receipt sequence exhausted"),
             actor,
             kind,
+            artifact_activation: false,
             production,
             tap_bonus: [0; 6],
             tap_bonus_lots: Vec::new(),

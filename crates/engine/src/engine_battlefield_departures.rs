@@ -392,6 +392,10 @@ impl Game {
                         amount: AmountValue::DepartureCounterCount(_),
                         ..
                     }
+                    | Instruction::CreateTokensForScaled {
+                        amount: AmountValue::DepartureCounterCount(_),
+                        ..
+                    }
                     | Instruction::CreateTokensWithSourceDeparture {
                         amount: AmountValue::DepartureCounterCount(_),
                         ..
@@ -419,6 +423,7 @@ impl Game {
                     AmountValue::DeathEventToughness | AmountValue::DeathEventPower
                 ) | Instruction::DrawScaled(_, AmountValue::DeathEventPower)
                     | Instruction::DamageScaled(AmountValue::DeathEventPower)
+                    | Instruction::DamageAllTargetsScaled(AmountValue::DeathEventPower)
                     | Instruction::Mill(_, MillAmount::Amount(AmountValue::DeathEventPower))
                     | Instruction::DamageRememberPlayersScaled(AmountValue::DeathEventPower)
                     | Instruction::PutCountersScaled {

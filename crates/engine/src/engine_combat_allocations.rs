@@ -156,7 +156,7 @@ impl Game {
             .collect();
         self.effect_counters(changes, replacements::ResumeMode::Program);
     }
-    pub(super) fn damage_by_group(&mut self, item: &SpellView, first: i32, other: i32) {
+    pub(super) fn damage_by_group(&mut self, item: &SpellView, first: i128, other: i128) {
         let source = self.program_damage_source(item);
         let mut events: Vec<DamageEvent> = Vec::new();
         for bound in item
@@ -171,13 +171,13 @@ impl Game {
             if let Some(event) = events.iter_mut().find(|event| event.target == bound.target) {
                 event.amount = event
                     .amount
-                    .checked_add(i128::from(amount))
+                    .checked_add(amount)
                     .capacity("damage quantity exhausted");
             } else {
                 events.push(DamageEvent {
                     source,
                     target: bound.target,
-                    amount: i128::from(amount),
+                    amount,
                     combat: false,
                     preventable: true,
                 });
@@ -435,10 +435,9 @@ impl Game {
                 bound.object == Some(tracked.target)
                     && self.same_target_object(*bound)
                     && self.on_battlefield(tracked.target.card)
-                    && !self.effect_destruction_prevented(tracked.target.card)
             })
             .collect();
-        self.move_target_batch(&targets, Zone::Graveyard);
+        self.destroy_targets_outcome(&targets);
     }
     pub(super) fn record_combat_and_excess_damage(&mut self, events: &[DamageEvent]) {
         for event in events.iter().filter(|e| e.amount > 0) {
@@ -765,7 +764,7 @@ impl Game {
             }
         }
         let x = u64::from(item.x.expect("announced X"));
-        let mut ids: Vec<_> = self
+        let ids: Vec<_> = self
             .state
             .objects
             .iter()
@@ -780,9 +779,7 @@ impl Game {
                 .then_some(id)
             })
             .collect();
-        ids.retain(|&id| !self.effect_destruction_prevented(id));
-        let sources = self.death_trigger_sources();
-        let events = self.move_objects_raw(&ids, Zone::Graveyard);
+        let (events, sources) = self.destroy_ids_batch(ids);
         self.finish_zone_events(&events, &sources);
     }
 }

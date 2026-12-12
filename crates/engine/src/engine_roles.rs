@@ -51,8 +51,12 @@ pub(super) struct RoleState {
     pub deferred_timestamps: bool,
     /// Rule effect on players, independent of a fixed creature set or its source.
     pub toughness_combat_damage: [bool; 2],
+    /// Additional +1/+1 counters on every qualifying member of the next entry batch.
+    pub next_enchantment_creature_entry_counters: [u64; 2],
     /// Each controller's rule lasts until that controller's next turn begins.
     pub prohibit_opponent_nonhand_casts: [bool; 2],
+    /// Indexed by the controller whose next turn ends the prohibitions.
+    pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
     pub attached: Vec<RoleTimestampView>,
     /// Cold rows only for attachments that have dispatched a duration trigger.
     pub attachment_origins: Vec<(ObjectRef, u64)>,
@@ -114,6 +118,16 @@ impl RoleState {
     }
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self
+                .prohibited_opponent_cast_values
+                .as_ref()
+                .map_or(0, |values| {
+                    std::mem::size_of::<[Vec<u64>; 2]>()
+                        + values
+                            .iter()
+                            .map(|row| row.len() * std::mem::size_of::<u64>())
+                            .sum::<usize>()
+                })
             + self.attached.len() * std::mem::size_of::<RoleTimestampView>()
             + self.attachment_origins.len() * std::mem::size_of::<(ObjectRef, u64)>()
             + self.base_stats.len() * std::mem::size_of::<BaseStatsEffectView>()
@@ -168,6 +182,24 @@ pub(super) enum ReflexiveAction {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn prohibited_cast_values(&self, caster: Player) -> &[u64] {
+        self.state
+            .roles
+            .as_ref()
+            .and_then(|r| r.prohibited_opponent_cast_values.as_deref())
+            .map_or(&[], |values| &values[caster.other().index()])
+    }
+    pub(super) fn prohibit_opponent_cast_value(&mut self, controller: Player, mana_value: u64) {
+        let values = &mut self
+            .state
+            .roles
+            .get_or_insert_default()
+            .prohibited_opponent_cast_values
+            .get_or_insert_default()[controller.index()];
+        if let Err(at) = values.binary_search(&mana_value) {
+            values.insert(at, mana_value);
+        }
+    }
     pub(super) fn nonhand_cast_prohibited(&self, player: Player) -> bool {
         self.state
             .roles

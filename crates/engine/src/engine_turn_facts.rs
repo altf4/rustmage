@@ -11,6 +11,7 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
     pub(super) permanent_put_into_graveyard: bool,
+    pub(super) owned_permanent_graveyard_types: [u16; 2],
     pub(super) controlled_non_skeleton_creature_died: [bool; 2],
     pub(super) artifact_entries: [u64; 2],
     pub(super) removed_named_counters: [u128; 2],
@@ -19,6 +20,18 @@ pub(super) struct ZoneChangeTurnHistory {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ZoneChangeTurnHistory {
+    pub(super) fn record_battlefield_departure(
+        &mut self,
+        owner: Player,
+        kinds: u16,
+        destination: Zone,
+    ) {
+        if destination == Zone::Graveyard {
+            self.permanent_put_into_graveyard = true;
+            self.owned_permanent_graveyard_types[owner.index()] |= kinds;
+        }
+    }
+
     pub(super) fn record_artifact_entry(&mut self, controller: Player, amount: u64) {
         let count = &mut self.artifact_entries[controller.index()];
         *count = count
@@ -69,6 +82,7 @@ pub(super) struct PlayerDamageTurn<'a> {
 pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
     pub(super) damage_sources: [Vec<ObjectRef>; 2],
+    pub(super) damage_to_players: Vec<PlayerDamageHistoryView>,
     activated_permanents: Vec<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
 }
@@ -105,6 +119,7 @@ impl TurnEventHistory {
                 .iter()
                 .map(|rows| std::mem::size_of_val(rows.as_slice()))
                 .sum::<usize>()
+            + std::mem::size_of_val(self.damage_to_players.as_slice())
             + std::mem::size_of_val(self.activated_permanents.as_slice())
     }
 }
@@ -167,8 +182,8 @@ impl Game {
         let artifact_permanent = permanent && before.kinds & 16 != 0;
         if creature_card || permanent {
             let history = &mut self.turn_event_history_mut().zone_changes;
-            history.permanent_put_into_graveyard |= permanent;
             if permanent {
+                history.record_battlefield_departure(owner, before.kinds, Zone::Graveyard);
                 history.graveyard_permanent_named_counters |=
                     CounterAmounts::from(&before.counters).named_mask();
                 let non_skeleton_death =
@@ -222,6 +237,19 @@ impl Game {
             .turn_event_history
             .as_ref()
             .is_some_and(|history| history.activated_permanents.binary_search(&object).is_ok())
+    }
+
+    pub(super) fn damage_to_players_this_turn(&self) -> &[PlayerDamageHistoryView] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or(&[], |history| history.damage_to_players.as_slice())
+    }
+
+    pub(super) fn damage_to_player_this_turn(&self, source: ObjectRef, player: Player) -> u128 {
+        let rows = self.damage_to_players_this_turn();
+        rows.binary_search_by_key(&(source, player), |row| (row.source, row.recipient))
+            .map_or(0, |index| rows[index].amount)
     }
 
     pub(super) fn record_damage_source_this_turn(&mut self, source: DamageSource) {
@@ -287,6 +315,8 @@ pub struct TurnFactsView {
     /// Actual committed activation history, retained even before a provider enters.
     #[serde(skip_serializing_if = "is_false")]
     pub exhaust_activated_this_turn: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub artifact_activated_this_turn: bool,
     /// A nonempty coin-flip batch has taken place for this player this turn.
     #[serde(skip_serializing_if = "is_false")]
     pub coin_flipped_this_turn: bool,
@@ -640,6 +670,7 @@ impl Game {
         // keep the facts visible after their source leaves or changes controller.
         let observer = self.state.players.iter().any(|p| {
             p.turn_facts.exhaust_activated_this_turn
+                || p.turn_facts.artifact_activated_this_turn
                 || p.turn_facts.coin_flipped_this_turn
                 || p.turn_facts.bent_elements != 0
         }) || self.state.objects.iter().enumerate().any(|(id, o)| {

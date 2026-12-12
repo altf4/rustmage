@@ -33,6 +33,9 @@ pub struct AnimationView {
     /// A name set by this exact noncopying continuous effect.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<&'static str>,
+    /// Remove only creature type for the duration of this reconfigure attachment.
+    #[serde(skip_serializing_if = "is_false")]
+    pub reconfigured: bool,
     /// Set enchantment card type, retaining instant/sorcery types per CR205.1a.
     #[serde(skip_serializing_if = "is_false")]
     pub enchantment_noncreature: bool,
@@ -51,6 +54,8 @@ pub struct AnimationView {
     pub base: Option<(i128, i128)>,
     #[serde(skip_serializing_if = "is_false")]
     pub mana_value_base: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub base_except_subtype: Option<&'static str>,
     pub keywords: Keywords,
     pub expires_turn: Option<u32>,
     /// Expire at the beginning of this player's next actual turn.
@@ -75,6 +80,7 @@ fn is_zero_u16(value: &u16) -> bool {
 pub(super) enum AnimationTypeMode {
     AddCreature,
     AddCreatureWithManaValueBase,
+    AddCreatureWithBaseExceptSubtype(&'static str),
     AddCreatureAndLand,
     PreserveCardTypes,
     ReplaceWithCreature,
@@ -93,16 +99,23 @@ fn aura_effects<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Vec<(u64, &'static AttachedCharacteristics)> {
-    aura_effects_for_groups(world, id, |source, _, group| {
-        entry_modes::group_enabled(world, source, group)
-    })
+    attached_effects(
+        world,
+        id,
+        |source, _, group| entry_modes::group_enabled(world, source, group),
+        |fragment| match fragment {
+            StaticAbilityFragment::AttachedCharacteristics(spec) => Some(*spec),
+            _ => None,
+        },
+    )
 }
 
-fn aura_effects_for_groups<W: CharacteristicWorld + ?Sized>(
+fn attached_effects<W: CharacteristicWorld + ?Sized, T>(
     world: &W,
     id: CardId,
     available: impl Fn(ObjectRef, usize, &crate::cards::StaticAbilityGroup) -> bool,
-) -> Vec<(u64, &'static AttachedCharacteristics)> {
+    select: impl Fn(&StaticAbilityFragment) -> Option<T>,
+) -> Vec<(u64, T)> {
     let target = world.object(id);
     if target.zone != Zone::Battlefield {
         return Vec::new();
@@ -124,7 +137,7 @@ fn aura_effects_for_groups<W: CharacteristicWorld + ?Sized>(
                 continue;
             }
             for fragment in group.fragments {
-                if let StaticAbilityFragment::AttachedCharacteristics(spec) = *fragment {
+                if let Some(spec) = select(fragment) {
                     let timestamp = world
                         .roles()
                         .and_then(|r| r.ability_timestamps.iter().find(|r| r.source == reference))
@@ -149,6 +162,11 @@ fn animations<W: CharacteristicWorld + ?Sized>(
         .flat_map(|r| &r.animations)
         .filter(move |row| {
             Some(row.object) == recipient
+                && (!row.reconfigured
+                    || world
+                        .object(id)
+                        .attached_to
+                        .is_some_and(|host| world.attachment_link(row.object, host)))
                 && row.while_source_on_battlefield.is_none_or(|source| {
                     world.reference(source.card) == source
                         && world.object(source.card).zone == Zone::Battlefield
@@ -272,6 +290,11 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                             let change = (!subtypes.is_empty())
                                 .then_some(SubtypeChange::Named(subtypes, false));
                             Some((0, true, change))
+                        }
+                        StaticAbilityFragment::SourceTappedCreatureTypes(types)
+                            if object.tapped =>
+                        {
+                            Some((0, true, Some(SubtypeChange::Named(types, false))))
                         }
                         StaticAbilityFragment::SourceOffTurnCreature
                             if object.controller != world.game().state.active =>
@@ -493,7 +516,8 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
                 PermanentForm::AddCardTypes(types) => CardTypeChange::Add(types),
                 PermanentForm::Preserve
                 | PermanentForm::PreserveWithColors
-                | PermanentForm::AddCreatureSubtypes => return None,
+                | PermanentForm::AddCreatureSubtypes
+                | PermanentForm::AddCreatureSubtypesAndColors => return None,
             };
             Some((time, change))
         })
@@ -516,6 +540,10 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             .map(|(row, kinds, _)| (row.timestamp, CardTypeChange::Set(kinds))),
     );
     for row in animations(world, id) {
+        if row.reconfigured {
+            changes.push((row.timestamp, CardTypeChange::Remove(1)));
+            continue;
+        }
         if row.food_only {
             changes.push((row.timestamp, CardTypeChange::Set(16)));
             continue;
@@ -924,14 +952,22 @@ pub(super) fn colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> 
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 {
-    let setter = aura_effects(world, id)
-        .into_iter()
+    let attachments = aura_effects(world, id);
+    let color_mask = |spec: &AttachedCharacteristics| {
+        spec.colors
+            .iter()
+            .fold(0u8, |mask, c| mask | (1 << c.index()))
+    };
+    let setter = attachments
+        .iter()
+        .copied()
         .filter_map(|(timestamp, spec)| {
             if matches!(
                 spec.form,
                 PermanentForm::AddCreature
                     | PermanentForm::CreatureWithoutPlaneswalker
                     | PermanentForm::AddCreatureSubtypes
+                    | PermanentForm::AddCreatureSubtypesAndColors
             ) || (matches!(
                 spec.form,
                 PermanentForm::Preserve | PermanentForm::AddCardTypes(_)
@@ -939,12 +975,7 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
             {
                 return None;
             }
-            Some((
-                timestamp,
-                spec.colors
-                    .iter()
-                    .fold(0, |mask, c| mask | (1 << c.index())),
-            ))
+            Some((timestamp, color_mask(spec)))
         })
         .chain(chosen_aura_colors(world, id))
         .chain(
@@ -970,11 +1001,15 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
         },
         |(_, colors)| colors,
     );
-    animations(world, id)
-        .filter(|row| {
-            row.additional_colors != 0 && setter.is_none_or(|(time, _)| row.timestamp > time)
+    attachments
+        .into_iter()
+        .filter(|(_, spec)| matches!(spec.form, PermanentForm::AddCreatureSubtypesAndColors))
+        .map(|(timestamp, spec)| (timestamp, color_mask(spec)))
+        .chain(animations(world, id).map(|row| (row.timestamp, row.additional_colors)))
+        .filter(|&(timestamp, additions)| {
+            additions != 0 && setter.is_none_or(|(time, _)| timestamp > time)
         })
-        .fold(colors, |colors, row| colors | row.additional_colors)
+        .fold(colors, |colors, (_, additions)| colors | additions)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[inline]
@@ -999,13 +1034,27 @@ fn changed_base<W: CharacteristicWorld + ?Sized>(
     // Earlier characteristic layers cannot depend on the ability evaluator.
     // Layer 7b can use its exact group result, including effects that began in
     // an earlier layer and remain applicable under CR 613.6.
-    let mut changes: Vec<_> = aura_effects_for_groups(world, id, |source, index, group| {
-        world.continuous_group_available(source, index, group)
-    })
-    .into_iter()
-    .filter_map(|(t, s)| s.base.map(|b| (t, b)))
-    .collect();
+    let mut changes = attached_effects(
+        world,
+        id,
+        |source, index, group| world.continuous_group_available(source, index, group),
+        |fragment| match fragment {
+            StaticAbilityFragment::AttachedCharacteristics(spec) => spec.base,
+            StaticAbilityFragment::AttachedCreatureBase(power, toughness)
+                if world.kinds(id) & 1 != 0 =>
+            {
+                Some((*power, *toughness))
+            }
+            _ => None,
+        },
+    );
     changes.extend(animations(world, id).filter_map(|row| {
+        if row
+            .base_except_subtype
+            .is_some_and(|subtype| world.subtypes(id).has(world.definition(id), subtype))
+        {
+            return None;
+        }
         let base = if row.mana_value_base {
             let value = i128::from(world.mana_value(id));
             Some((value, value))
@@ -1105,7 +1154,8 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
                     }
                     SubtypeChange::Add(s.creature_types)
                 }
-                PermanentForm::AddCreatureSubtypes => {
+                PermanentForm::AddCreatureSubtypes
+                | PermanentForm::AddCreatureSubtypesAndColors => {
                     // A live attachment grant depends on the effect making its
                     // recipient a creature, even when that effect is newer.
                     let time = time.max(creature_addition_timestamp(world, id).unwrap_or(0));
@@ -1131,6 +1181,11 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     }
     changes.extend(source_type_forms(world, id).map(|(row, _, change)| (row.timestamp, change)));
     changes.extend(animations(world, id).filter_map(|row| {
+        if row.reconfigured {
+            // Kindred permanents can keep creature subtypes (CR205.3d).
+            return (!can_have_creature_subtypes(row.timestamp))
+                .then_some((row.timestamp, SubtypeChange::RemoveCreatureTypes));
+        }
         if row.food_only {
             return Some((row.timestamp, SubtypeChange::FoodOnly));
         }
@@ -1728,6 +1783,7 @@ pub(super) fn animation_view(
         food_only: false,
         artifact_noncreature: false,
         equipment_name: None,
+        reconfigured: false,
         name: None,
         enchantment_noncreature: false,
         additional_card_types: 0,
@@ -1744,6 +1800,13 @@ pub(super) fn animation_view(
         ),
         base: spec.base,
         mana_value_base: matches!(type_mode, AnimationTypeMode::AddCreatureWithManaValueBase),
+        base_except_subtype: if let AnimationTypeMode::AddCreatureWithBaseExceptSubtype(subtype) =
+            type_mode
+        {
+            Some(subtype)
+        } else {
+            None
+        },
         keywords: spec.keywords,
         expires_turn: match spec.duration {
             AnimationDuration::EndOfTurn => Some(turn),
@@ -1769,6 +1832,7 @@ pub(super) fn food_form(object: ObjectRef, timestamp: u64) -> AnimationView {
         food_only: true,
         artifact_noncreature: false,
         equipment_name: None,
+        reconfigured: false,
         name: None,
         enchantment_noncreature: false,
         additional_card_types: 0,
@@ -1779,6 +1843,7 @@ pub(super) fn food_form(object: ObjectRef, timestamp: u64) -> AnimationView {
         additional_creature_types: false,
         base: None,
         mana_value_base: false,
+        base_except_subtype: None,
         keywords: Keywords::NONE,
         expires_turn: None,
         expires_at_next_turn_of: None,
@@ -1827,6 +1892,28 @@ impl Game {
             })
             .collect();
         self.stage_entries(moves, None);
+    }
+}
+
+/// CR702.151b. This effect is created by the attachment event and survives
+/// later ability removal. The timestamp orders it with ordinary animations.
+pub(super) fn reconfigure_form(object: ObjectRef, timestamp: u64) -> AnimationView {
+    AnimationView {
+        reconfigured: true,
+        ..animation_view(
+            object,
+            timestamp,
+            AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: None,
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::Permanent,
+            },
+            AnimationTypeMode::PreserveCardTypes,
+            None,
+            0,
+        )
     }
 }
 
@@ -1888,6 +1975,7 @@ impl AnimationView {
             food_only: false,
             artifact_noncreature: false,
             equipment_name: None,
+            reconfigured: false,
             name: None,
             enchantment_noncreature: false,
             additional_card_types: 0,
@@ -1898,6 +1986,7 @@ impl AnimationView {
             additional_creature_types: false,
             base: None,
             mana_value_base: false,
+            base_except_subtype: None,
             keywords: Keywords::NONE,
             expires_turn,
             expires_at_next_turn_of: None,

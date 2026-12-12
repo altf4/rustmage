@@ -92,6 +92,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     let provider = world.object(source.card);
     let target = world.object(id);
     let required_zone = match fragment {
+        StaticAbilityFragment::HandCreatureActivation(_) => Zone::Hand,
         StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
         _ => Zone::Battlefield,
     };
@@ -153,15 +154,27 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             });
     }
     let keywords = match *fragment {
-        StaticAbilityFragment::LinkedExileKeywords(allowed) => {
-            if source.card != id {
+        StaticAbilityFragment::LinkedExileKeywords(allowed)
+        | StaticAbilityFragment::AttachedLinkedExileKeywords(allowed) => {
+            let applies = match fragment {
+                StaticAbilityFragment::AttachedLinkedExileKeywords(_) => world.attached(source, id),
+                _ => source.card == id,
+            };
+            if !applies {
                 return None;
             }
-            let keywords = world.game().linked_exile_keywords(world, source, allowed);
-            if keywords == Keywords::NONE {
-                return None;
-            }
-            keywords
+            let (keywords, protection) = world.game().linked_exile_keywords(world, source, allowed);
+            return (keywords != Keywords::NONE || !protection.is_empty()).then(|| LayerSixGrant {
+                recipient: id,
+                toxic: 0,
+                requires_toxic: false,
+                keywords,
+                abilities: protection
+                    .into_iter()
+                    .map(|subtype| key(GrantedAbilityKind::ProtectionFromSubtype(subtype)))
+                    .collect(),
+                mana: Vec::new(),
+            });
         }
         StaticAbilityFragment::AttachmentKeywords(value)
         | StaticAbilityFragment::AttachmentRule(value) => {
@@ -208,8 +221,11 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
         }
         StaticAbilityFragment::AttachmentMana(production)
+        | StaticAbilityFragment::AttachmentCreatureMana(production)
         | StaticAbilityFragment::AttachmentSacrificeMana(production) => {
             if !world.attachment_link(source, world.reference(id))
+                || matches!(fragment, StaticAbilityFragment::AttachmentCreatureMana(_))
+                    && world.kinds(id) & 1 == 0
                 || world.kinds(source.card) & 1 != 0
             {
                 return None;
@@ -234,6 +250,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::LandMana { .. }
         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+        | StaticAbilityFragment::SourceConditionalTapMana { .. }
         | StaticAbilityFragment::ControlledTokenTapMana { .. }
         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
@@ -529,20 +546,20 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::ControlledArtifactActivation(ability)
         | StaticAbilityFragment::ControlledLandActivation(ability)
         | StaticAbilityFragment::GraveyardArtifactActivation(ability)
+        | StaticAbilityFragment::HandCreatureActivation(ability)
         | StaticAbilityFragment::ControlledCreatureActivation(ability)
         | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
-            if matches!(
-                fragment,
-                StaticAbilityFragment::GraveyardArtifactActivation(_)
-            ) && (!target.is_card() || target.owner != provider.controller)
+            if required_zone != Zone::Battlefield
+                && (!target.is_card() || target.owner != provider.controller)
             {
                 return None;
             }
             let kinds = match fragment {
                 StaticAbilityFragment::ControlledPlaneswalkerActivation(_) => 64,
                 StaticAbilityFragment::ControlledLandActivation(_) => 2,
-                StaticAbilityFragment::ControlledCreatureActivation(_) => 1,
+                StaticAbilityFragment::ControlledCreatureActivation(_)
+                | StaticAbilityFragment::HandCreatureActivation(_) => 1,
                 StaticAbilityFragment::ControlledNontokenCreatureActivation(_) => {
                     if target.is_token() {
                         return None;
@@ -844,7 +861,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                     && world.object(id).zone == Zone::Battlefield
                     && world.definition(id).static_ability_groups().iter().any(|group| {
                         group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::LinkedExileKeywords(_))
+                            matches!(fragment, StaticAbilityFragment::LinkedExileKeywords(_) | StaticAbilityFragment::AttachedLinkedExileKeywords(_))
                         })
                     })
             })
@@ -891,6 +908,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledArtifactActivation(_)
                             | StaticAbilityFragment::ControlledLandActivation(_)
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                            | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
@@ -923,7 +941,8 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                     group.fragments.iter().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
-                        | StaticAbilityFragment::RemoveAttachedKeywords(_) => true,
+                        | StaticAbilityFragment::RemoveAttachedKeywords(_)
+                        | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. } => true,
                         StaticAbilityFragment::AttachmentEntryTurnKeywords(_) => {
                             world.entered_this_turn(world.reference(id))
                         }
@@ -946,7 +965,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             })
                         })
             }) || r.source_linked_effects.iter().any(|row| {
-                row.kind == SourceLinkedEffectKind::GrantHexproof && source_linked_effects::active(world, row)
+                matches!(row.kind, SourceLinkedEffectKind::GrantHexproof | SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(_)) && source_linked_effects::active(world, row)
             }) || r.keyword_effects.iter().any(|row| {
                 (matches!(
                     world.object(row.recipient.card).zone,
@@ -1129,6 +1148,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         StaticAbilityFragment::RemoveAttachedKeywords(keywords) => {
                             removed.union(keywords)
                         }
+                        StaticAbilityFragment::RemoveAttachedKeywordsIf {
+                            condition,
+                            keywords,
+                        } if world.value(condition, id) != 0 => removed.union(keywords),
                         _ => removed,
                     });
             let provides = origin.fragments.iter().any(|f| {
@@ -1168,14 +1191,17 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                         | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                         | StaticAbilityFragment::LinkedExileKeywords(_)
+                        | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachmentTrigger(..)
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
                         | StaticAbilityFragment::AttachmentActivation { .. }
                         | StaticAbilityFragment::AttachmentMana(..)
+                        | StaticAbilityFragment::AttachmentCreatureMana(..)
                         | StaticAbilityFragment::AttachmentSacrificeMana(..)
                         | StaticAbilityFragment::LandMana { .. }
                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                        | StaticAbilityFragment::SourceConditionalTapMana { .. }
                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
@@ -1204,6 +1230,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledArtifactActivation(_)
                         | StaticAbilityFragment::ControlledLandActivation(_)
                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
+                        | StaticAbilityFragment::HandCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
@@ -1418,6 +1445,12 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             origin: Some(ManaGrantOrigin::Resolved(row.timestamp)),
                         }],
                     }])
+                }
+                SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(keywords) => {
+                    LayerSixAction::Grant {
+                        keywords,
+                        abilities: Vec::new(),
+                    }
                 }
                 SourceLinkedEffectKind::GrantHexproof => LayerSixAction::Grant {
                     keywords: Keywords::HEXPROOF,
@@ -1678,6 +1711,7 @@ pub enum GrantedStaticRule {
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
     LookAtLibraryTop,
+    ProtectionFromSubtype(&'static str),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

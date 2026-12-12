@@ -64,5 +64,6 @@
       "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/StaticValue.java",
       "sha256": "b951c6dd7da1b7d51d1725096d1884d2fc195a74614a0ea8713716216ebfbe36"
     }
-  ]
+  ],
+  "rules_tests": "tests/neo_reprints.rs::thirst_draws_before_the_artifact_choice_and_keeps_both_discard_routes_available"
 }

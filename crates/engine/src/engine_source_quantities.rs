@@ -89,6 +89,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             }
             Instruction::DestroyOthersIfSourcePowerTwenty => result.power = true,
             Instruction::GainControlTargetsWhileSourceControlled
+            | Instruction::GrantKeywordsWhileSourceControlled(_)
             | Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled => {
                 result.source_control = true;
             }
@@ -142,6 +143,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::DrainLifeScaled(value)
             | Instruction::LoseOpponentGainSame(value)
             | Instruction::DamageScaled(value)
+            | Instruction::DamageAllTargetsScaled(value)
             | Instruction::DamageRememberPlayersScaled(value)
             | Instruction::DamageWithControllerScaled {
                 controller_damage: value,
@@ -168,6 +170,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::GrowCreaturesScaled { amount: value, .. }
             | Instruction::GrowPermanentGroupScaled { amount: value, .. }
             | Instruction::CreateTokensScaled { amount: value, .. }
+            | Instruction::CreateTokensForScaled { amount: value, .. }
             | Instruction::CreateTokensRepeated { amount: value, .. }
             | Instruction::CreateTokensAttackingScaled { amount: value, .. }
             | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }

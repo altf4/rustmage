@@ -1,0 +1,50 @@
+{
+  "name": "@token/neo-dragon-spirit",
+  "catalogue_id": 7497,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "fea2c383a76d353499fc8cf9f203ef3c8b6b1f54f43006e1c4d19f5956a2b585",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/DragonSpiritToken.java",
+  "java_sha256": "fa5dd6e8b44ce7423ece500aeb01b7c792fe7e7c1bcc820828983bbb0095356f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a4c06e08-2026-471d-a6d0-bbb0f040420a",
+    "set": "tneo",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/tneo/7/dragon-spirit?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a4c06e08-2026-471d-a6d0-bbb0f040420a",
+    "type_line": "Token Creature — Dragon Spirit",
+    "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
+  },
+  "has_rules_abilities": true
+}

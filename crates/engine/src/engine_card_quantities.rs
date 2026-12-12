@@ -137,6 +137,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::DrainLifeScaled(value)
             | Instruction::LoseOpponentGainSame(value)
             | Instruction::DamageScaled(value)
+            | Instruction::DamageAllTargetsScaled(value)
             | Instruction::DistributeCountersScaled { total: value, .. }
             | Instruction::DamageRememberPlayersScaled(value)
             | Instruction::DamageWithControllerScaled {
@@ -168,6 +169,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::GrowPermanentGroupScaled { amount: value, .. }
             | Instruction::ReduceColoredSpellCostsThisTurn { amount: value, .. }
             | Instruction::CreateTokensScaled { amount: value, .. }
+            | Instruction::CreateTokensForScaled { amount: value, .. }
             | Instruction::CreateTokensRepeated { amount: value, .. }
             | Instruction::CreateCopyTokensScaled { amount: value, .. }
             | Instruction::CreateCopiesOfEachTarget(value)

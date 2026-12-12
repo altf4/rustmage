@@ -442,6 +442,36 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             };
                         }
                     }
+                    if matches!(
+                        fragment,
+                        StaticAbilityFragment::NontokenCreatureBonusPerSameName
+                    ) && !self.object(id).is_token()
+                        && object.controller == self.object(id).controller
+                        && self.continuous_fragment_available(source, |candidate| {
+                            std::ptr::eq(candidate, fragment)
+                        })
+                    {
+                        let name = self.world.name(id);
+                        if !name.is_empty() {
+                            let count = (0..self.state.objects.len())
+                                .map(|i| i as CardId)
+                                .filter(|&other| {
+                                    other != id
+                                        && self.object(other).zone == Zone::Battlefield
+                                        && self.object(other).controller == object.controller
+                                        && self.current_kinds(other) & 1 != 0
+                                        && crate::card_names::same_name(
+                                            name,
+                                            self.world.name(other),
+                                        )
+                                })
+                                .count() as i128;
+                            stats += Stats {
+                                power: count,
+                                toughness: count,
+                            };
+                        }
+                    }
                     let legendary_bonus = match *fragment {
                         StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus) => {
                             Some((bonus, None))
@@ -472,8 +502,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     }
                     if let StaticAbilityFragment::ControlledCreatureKindBonus {
                         kinds,
+                        other,
                         stats: bonus,
                     } = *fragment
+                        && (!other || source != id)
                         && object.controller == self.object(id).controller
                         && self.current_kinds(id) & kinds == kinds
                         && self.continuous_fragment_available(source, |candidate| {
@@ -640,10 +672,14 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .count() as i128;
             scale(value, count)
         };
-        let scale_for_recipient = |value, factor| {
+        let scale_for = |provider, value, factor| {
             scale(
                 factor,
-                self.stat_value(value, self.reference(id), self.object(id).controller),
+                self.stat_value(
+                    value,
+                    self.reference(provider),
+                    self.object(provider).controller,
+                ),
             )
         };
         for &source in self.attachment_sources() {
@@ -675,11 +711,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                     stats += scale_by_attachments(value);
                                 }
+                                StaticAbilityFragment::AttachmentStatsBySourceStat {
+                                    value,
+                                    factor,
+                                } if self.kinds(id) & 1 != 0 => {
+                                    stats += scale_for(source, value, factor);
+                                }
                                 StaticAbilityFragment::AttachmentStatsByRecipientStat {
                                     value,
                                     factor,
                                 } => {
-                                    stats += scale_for_recipient(value, factor);
+                                    stats += scale_for(id, value, factor);
                                 }
                                 StaticAbilityFragment::AttachmentTurnStats(value)
                                     if object.controller == self.state.active =>
@@ -718,11 +760,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
                                 stats += scale_by_attachments(value);
                             }
+                            StaticAbilityFragment::AttachmentStatsBySourceStat {
+                                value,
+                                factor,
+                            } if self.kinds(id) & 1 != 0 => {
+                                stats += scale_for(source, value, factor);
+                            }
                             StaticAbilityFragment::AttachmentStatsByRecipientStat {
                                 value,
                                 factor,
                             } => {
-                                stats += scale_for_recipient(value, factor);
+                                stats += scale_for(id, value, factor);
                             }
                             StaticAbilityFragment::AttachmentConditionalBonus {
                                 condition,
@@ -1508,11 +1556,24 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
+    pub(super) fn granted_subtype_protection(
+        &self,
+        id: CardId,
+        mut matches: impl FnMut(&str) -> bool,
+    ) -> bool {
+        self.evaluation.as_ref().is_some_and(|evaluation| {
+            evaluation.result.objects[id as usize].grants.iter().any(|grant| {
+                matches!(grant.kind, ability_order::GrantedAbilityKind::ProtectionFromSubtype(subtype) if matches(subtype))
+            })
+        })
+    }
+
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
         let evaluation = self.evaluation.as_ref()?;
         let object = &evaluation.result.objects[id as usize];
-        let graveyard_grant = self.object(id).zone == Zone::Graveyard && !object.grants.is_empty();
-        if !self.on_battlefield(id) && !graveyard_grant {
+        let off_battlefield_grant = matches!(self.object(id).zone, Zone::Hand | Zone::Graveyard)
+            && !object.grants.is_empty();
+        if !self.on_battlefield(id) && !off_battlefield_grant {
             return None;
         }
         Some(Box::new(AbilityAvailabilityView {
@@ -1542,6 +1603,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                         ability_order::GrantedAbilityKind::LookAtLibraryTop => {
                             Some(ability_evaluation::GrantedStaticRule::LookAtLibraryTop)
+                        }
+                        ability_order::GrantedAbilityKind::ProtectionFromSubtype(subtype) => {
+                            Some(ability_evaluation::GrantedStaticRule::ProtectionFromSubtype(subtype))
                         }
                         _ => None,
                     },

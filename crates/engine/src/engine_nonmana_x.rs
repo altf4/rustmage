@@ -30,11 +30,13 @@ fn affine_x(value: AmountValue) -> Option<(u128, u128)> {
 impl ActivatedAbility {
     pub(super) fn declares_target_value_x(&self) -> bool {
         self.nonmana_x()
-            || self.targets.single().is_some_and(|spec| {
-                matches!(spec.rule, TargetRule::ManaValueExactly { amount, .. }
-                    if affine_x(amount).is_some_and(|(factor, _)| factor != 0))
-                    && self.x_symbols() != 0
-            })
+            || self.loyalty_target_value_base().is_some()
+            || self.x_symbols() != 0
+                && (self.targets.chosen_x_mana_ceiling().is_some()
+                    || self.targets.single().is_some_and(|spec| {
+                        matches!(spec.rule, TargetRule::ManaValueExactly { amount, .. }
+                            if affine_x(amount).is_some_and(|(factor, _)| factor != 0))
+                    }))
     }
 }
 
@@ -62,7 +64,7 @@ impl Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn visit_spell_sacrifice_x(
+    pub(super) fn visit_sacrifice_value_x(
         &self,
         a: &Announcement,
         mut emit: impl FnMut(u32) -> bool,
@@ -107,9 +109,9 @@ impl Game {
         })
     }
 
-    pub(super) fn spell_sacrifice_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
+    pub(super) fn sacrifice_value_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         let mut intervals: Vec<XInterval> = Vec::new();
-        self.visit_spell_sacrifice_x(a, |value| {
+        self.visit_sacrifice_value_x(a, |value| {
             if let Some(last) = intervals.last_mut()
                 && last.maximum.checked_add(1) == Some(value)
             {
@@ -135,7 +137,17 @@ impl Game {
             .expect("activation source")
             .card
             .activation(ability);
-        if definition.counted_object_x_cost() {
+        if definition.cost.additional.is_some_and(|additional| {
+            matches!(
+                additional.kind,
+                EffectChoiceKind::SacrificeManaValue { value: None }
+            )
+        }) {
+            return self.sacrifice_value_x_intervals(a);
+        }
+        if definition.counted_object_x_cost()
+            || definition.targets.chosen_x_mana_ceiling().is_some()
+        {
             return self.activation_x_intervals(a);
         }
         let Some((TargetPlan::Single(spec), _)) = a.item.program() else {
