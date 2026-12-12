@@ -33,6 +33,7 @@ impl Card {
                         | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(
                             _
                         )
+                        | StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature
                         | StaticAbilityFragment::PlayFromLibraryTopAfterAttacking
                         | StaticAbilityFragment::CastSubtypesFromLibraryTopWithCounter(_)
                         | StaticAbilityFragment::PlayLandFromLibraryTop
@@ -116,6 +117,15 @@ pub(super) fn emblem_permanent_graveyard_origin_available<
             })
     })
 }
+fn attached_to_creature<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> bool {
+    world.object(id).attached_to.is_some_and(|bearer| {
+        world.attachment_link(world.reference(id), bearer) && world.kinds(bearer.card) & 1 != 0
+    })
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn source_attacked<W: ability_world::CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
     world
         .game()
@@ -160,6 +170,9 @@ pub(super) fn land_origin_available<W: ability_world::CharacteristicWorld + ?Siz
     }
     has_fragment_from(world, Some(player), |id, fragment| {
         match (origin, fragment) {
+            (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature) => {
+                attached_to_creature(world, id)
+            }
             (Zone::Library, StaticAbilityFragment::PlayFromLibraryTopAfterAttacking) => {
                 source_attacked(world, id)
             }
@@ -222,6 +235,9 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
                                     .intersects(wanted)
                         },
                     ),
+                StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature => {
+                    attached_to_creature(world, id)
+                }
                 StaticAbilityFragment::PlayFromLibraryTopAfterAttacking => {
                     source_attacked(world, id)
                 }

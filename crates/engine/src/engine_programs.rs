@@ -9786,6 +9786,14 @@ impl Game {
                 Instruction::GrowAttachedByAbilityResolutions => {
                     self.grow_attached_by_ability_resolutions(&item)
                 }
+                Instruction::UnattachEnchantedEquipment => {
+                    if let Some(id) = self.attached_permanent(&item)
+                        && ability_world::CharacteristicWorld::is_equipment(self, id)
+                        && self.unattach(self.object_ref(id))
+                    {
+                        self.refresh_controllers();
+                    }
+                }
                 Instruction::UnattachSource => {
                     if let Some(source) = item.source
                         && self.unattach(source.object)

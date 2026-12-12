@@ -5643,6 +5643,8 @@ pub enum Instruction {
     ReconfigureAttach,
     /// Unattach the exact source of this ability, even if its bearer changed.
     UnattachSource,
+    /// Unattach the Equipment currently enchanted by this Aura, using its last bearer if it left.
+    UnattachEnchantedEquipment,
     /// Equip a planeswalker as though the resolving recipient were a creature.
     EquipPlaneswalker,
     /// The equip ability may replace its printed cost with discarding a card.

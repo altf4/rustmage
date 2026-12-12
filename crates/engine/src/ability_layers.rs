@@ -370,6 +370,8 @@ pub enum StaticAbilityFragment {
     CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(i128),
     /// Ordinary land plays and spell casts after this exact source attacked.
     PlayFromLibraryTopAfterAttacking,
+    /// The source's controller may play lands and cast spells while the source is attached to a creature.
+    PlayFromLibraryTopWhileAttachedToCreature,
     CastSubtypesFromLibraryTopWithCounter(&'static [&'static str]),
     PlayLandFromLibraryTop,
     PlayLandFromGraveyard,
