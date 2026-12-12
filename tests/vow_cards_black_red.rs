@@ -66,3 +66,5 @@ fn damage(game: &mut Game, source: CardId, target: Target, amount: i128, combat:
 
 #[path = "vow_cards_black_red/blood.rs"]
 mod blood;
+#[path = "vow_cards_black_red/cleave_exploit.rs"]
+mod cleave_exploit;

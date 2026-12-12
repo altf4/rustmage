@@ -4,7 +4,7 @@
   "oracle_id": "d41987b0-2ea0-4cc7-8608-70c486db76eb",
   "facts_sha256": "ecbc3b078aba0ed51320fff38b03dc4126b6f07a1b5ac18d94a4513d4c33dc44",
   "physical_metadata_sha256": "abd2f349441bb01a8c22e786ab0e4a5cd78331e3c354c18ec66d575b1dbac00d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PathOfPeril.java",
   "java_sha256": "1c84a493ae61c7edac97271503cc7e660ee29735c6c4b9daca25bbe8101c4d09",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::peril_and_gambit_remove_only_the_restrictions_printed_in_brackets",
   "scryfall_reference": {
     "scryfall_id": "f0c5449a-d63b-4b22-9432-8f0365c3c4d9",
     "set": "vow",

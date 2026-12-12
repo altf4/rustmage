@@ -4,7 +4,7 @@
   "oracle_id": "e0f47fe2-9e97-400e-98c1-a80ca8be66f3",
   "facts_sha256": "5bc7a19101b5532a1e5889edb1c1fdc9fc333ebf85b5a268d92f50245e356764",
   "physical_metadata_sha256": "fa1f208e859761fe270f9b27162ab151a1387ffcacd9f7b8a4cb4724f86d9a43",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MindleechGhoul.java",
   "java_sha256": "afd82ea04e9627f59bacaa2cefe4afcb3ed1708bed93d5e18dfcb2235a742d9e",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::all_four_exploiters_sacrifice_exact_creatures_and_resolve_their_own_payoffs",
   "scryfall_reference": {
     "scryfall_id": "f5c4e00d-128a-4ddb-9e1b-3ee93121b262",
     "set": "vow",

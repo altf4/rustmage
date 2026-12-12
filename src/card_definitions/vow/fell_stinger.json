@@ -4,7 +4,7 @@
   "oracle_id": "18dd694f-e239-4603-85fd-b34b028ff6a4",
   "facts_sha256": "647b0f47b2309aba3ec396c162b8f51f730c198647b09c37894882df955725e6",
   "physical_metadata_sha256": "a152399439aab5a9b56a01ff34fb9eecd07cea9c4066a67f63c0c8f747fbe5bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FellStinger.java",
   "java_sha256": "6be40fe17ad6e96eb5ed63dd64a26a7a8548022f9c88ed7c2cee4e30fd675e3e",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::all_four_exploiters_sacrifice_exact_creatures_and_resolve_their_own_payoffs",
   "scryfall_reference": {
     "scryfall_id": "27347849-6c07-42c0-bee4-74f93d7ad511",
     "set": "vow",

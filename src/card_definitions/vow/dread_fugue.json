@@ -4,7 +4,7 @@
   "oracle_id": "efe4194a-b3c5-4308-abfe-553e035f5e64",
   "facts_sha256": "6c4037c0cffabe8419a8b9df38f4da5cf4edcd3eb9fa50750939b76837fd3b42",
   "physical_metadata_sha256": "18928bd4a792d28158c637be2fd98704f1dcbdc33ee5d63f3c0d32498d73593b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreadFugue.java",
   "java_sha256": "214fd48acd34a1454bd086593feba09eb05da79d84020fb552d8ae29436f30ef",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::fugue_and_grasp_use_the_paid_cast_for_their_choices_and_targets",
   "scryfall_reference": {
     "scryfall_id": "0ad4c472-b8ce-4ae0-a6f0-726ea74722c5",
     "set": "vow",
