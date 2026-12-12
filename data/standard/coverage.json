@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "a890ad35bfb5550b4658edde36766572c7b4648b1365355adbe68890d5bc3192",
+  "catalogue_version": "d225d992f6e219296e9f005428b39c5e89d41c38b4889657e234a35ac0c706d0",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7432,
+  "implemented_total": 7457,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -58914,8 +58914,8 @@
     {
       "name": "Adeline, Resplendent Cathar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/adeline_resplendent_cathar.rs",
       "set": "mid"
     },
@@ -59018,8 +59018,8 @@
     {
       "name": "Curse of Silence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/curse_of_silence.rs",
       "set": "mid"
     },
@@ -59034,8 +59034,8 @@
     {
       "name": "Enduring Angel // Angelic Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/enduring_angel_angelic_enforcer.rs",
       "set": "mid"
     },
@@ -59098,8 +59098,8 @@
     {
       "name": "Intrepid Adversary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/intrepid_adversary.rs",
       "set": "mid"
     },
@@ -59162,8 +59162,8 @@
     {
       "name": "Sigarda's Splendor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/sigarda_s_splendor.rs",
       "set": "mid"
     },
@@ -59266,8 +59266,8 @@
     {
       "name": "Curse of Surveillance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/curse_of_surveillance.rs",
       "set": "mid"
     },
@@ -59370,8 +59370,8 @@
     {
       "name": "Lier, Disciple of the Drowned",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/lier_disciple_of_the_drowned.rs",
       "set": "mid"
     },
@@ -59514,8 +59514,8 @@
     {
       "name": "Spectral Adversary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/spectral_adversary.rs",
       "set": "mid"
     },
@@ -60378,8 +60378,8 @@
     {
       "name": "Path to the Festival",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/path_to_the_festival.rs",
       "set": "mid"
     },
@@ -60410,16 +60410,16 @@
     {
       "name": "Return to Nature",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/return_to_nature.rs",
       "set": "mid"
     },
     {
       "name": "Rise of the Ants",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/rise_of_the_ants.rs",
       "set": "mid"
     },
@@ -60434,24 +60434,24 @@
     {
       "name": "Shadowbeast Sighting",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/shadowbeast_sighting.rs",
       "set": "mid"
     },
     {
       "name": "Storm the Festival",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/storm_the_festival.rs",
       "set": "mid"
     },
     {
       "name": "Tapping at the Window",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/tapping_at_the_window.rs",
       "set": "mid"
     },
@@ -60522,8 +60522,8 @@
     {
       "name": "Arcane Infusion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/arcane_infusion.rs",
       "set": "mid"
     },
@@ -60554,8 +60554,8 @@
     {
       "name": "Corpse Cobble",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/corpse_cobble.rs",
       "set": "mid"
     },
@@ -60602,8 +60602,8 @@
     {
       "name": "Diregraf Rebirth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/diregraf_rebirth.rs",
       "set": "mid"
     },
@@ -60634,16 +60634,16 @@
     {
       "name": "Galvanic Iteration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/galvanic_iteration.rs",
       "set": "mid"
     },
     {
       "name": "Ghoulcaller's Harvest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/ghoulcaller_s_harvest.rs",
       "set": "mid"
     },
@@ -60666,16 +60666,16 @@
     {
       "name": "Hungry for More",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/hungry_for_more.rs",
       "set": "mid"
     },
     {
       "name": "Join the Dance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/join_the_dance.rs",
       "set": "mid"
     },
@@ -60730,16 +60730,16 @@
     {
       "name": "Rite of Harmony",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/rite_of_harmony.rs",
       "set": "mid"
     },
     {
       "name": "Rite of Oblivion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/rite_of_oblivion.rs",
       "set": "mid"
     },
@@ -60770,8 +60770,8 @@
     {
       "name": "Siphon Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/siphon_insight.rs",
       "set": "mid"
     },
@@ -60818,8 +60818,8 @@
     {
       "name": "Unnatural Moonrise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/unnatural_moonrise.rs",
       "set": "mid"
     },
