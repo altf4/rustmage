@@ -562,6 +562,8 @@ pub enum ActivationManaCondition {
 pub enum LiveTargetPredicate {
     /// At least one color in the given mask is present.
     Colors(u8),
+    /// At least one counter of any kind remains on the permanent.
+    HasCounters,
     /// An opponent of the resolving spell or ability's controller protects the Battle.
     BattleProtectedByOpponent,
 }

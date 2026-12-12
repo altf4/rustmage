@@ -7094,6 +7094,9 @@ impl Game {
                             crate::cards::LiveTargetPredicate::Colors(colors) => {
                                 ability_world::CharacteristicWorld::colors(self, id) & colors != 0
                             }
+                            crate::cards::LiveTargetPredicate::HasCounters => {
+                                self.counter_amounts(id).has_any()
+                            }
                             crate::cards::LiveTargetPredicate::BattleProtectedByOpponent => {
                                 self.current_kinds(id) & crate::cards::BATTLE_KIND != 0
                                     && self.battle_protector(object)
