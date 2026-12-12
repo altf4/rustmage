@@ -97,7 +97,10 @@ fn funded_x_starts_at_the_cheapest_own_target_and_requires_returning_a_land() {
                 pay(&mut game);
             }
         }
-        assert_eq!(game.state.stack.last().unwrap().x, Some(2));
+        assert!(game.state.stack.iter().any(|item| matches!(
+            item.kind,
+            StackKind::ActivatedAbility { ability: 0 }
+        ) && item.x == Some(2)));
         assert_eq!(game.object_view(land).zone, Zone::Hand);
         assert_eq!(game.state.players[player.index()].mana, [0; 6]);
         let mut stale = game.clone();
@@ -111,4 +114,41 @@ fn funded_x_starts_at_the_cheapest_own_target_and_requires_returning_a_land() {
         assert_eq!(game.object_view(land).zone, Zone::Battlefield);
         assert_eq!(game.object_view(boots).zone, Zone::Graveyard);
     }
+}
+
+#[test]
+fn grouped_hand_returns_use_predeparture_types_and_once_per_incarnation() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = spawn(
+        &mut game,
+        p,
+        Card::from_name("Tameshi, Reality Architect").unwrap(),
+        Zone::Battlefield,
+    );
+    let creature = put(&mut game, p.other(), "Gingerbrute", Zone::Battlefield);
+    let first = put(&mut game, p.other(), "Island", Zone::Battlefield);
+    let second = put(&mut game, p, "Forest", Zone::Battlefield);
+    game.move_object(creature, Zone::Hand);
+    let wrong_origin = put(&mut game, p, "Mountain", Zone::Graveyard);
+    game.move_object(wrong_origin, Zone::Hand);
+    assert!(game.state.pending_triggers.is_empty());
+
+    let mut simultaneous = game.clone();
+    let events = simultaneous.move_objects_raw(&[source, first, second], Zone::Hand);
+    simultaneous.finish_zone_events(&events, &[]);
+    assert_eq!(simultaneous.state.pending_triggers.len(), 1);
+    assert_eq!(simultaneous.state.pending_triggers[0].controller, p);
+    assert_eq!(simultaneous.object_view(source).zone, Zone::Hand);
+    assert!(game.on_battlefield(source));
+
+    game.move_object(first, Zone::Hand);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+    game.move_object(second, Zone::Hand);
+    assert_eq!(game.state.pending_triggers.len(), 1);
+    game.move_object(source, Zone::Hand);
+    game.move_object(source, Zone::Battlefield);
+    let last = put(&mut game, p.other(), "Mountain", Zone::Battlefield);
+    game.move_object(last, Zone::Hand);
+    assert_eq!(game.state.pending_triggers.len(), 2);
 }

@@ -183,3 +183,76 @@ fn chapters_handle_scry_life_hand_size_and_exact_graveyard_artifact() {
         }
     }
 }
+
+#[test]
+fn restoration_can_discard_the_same_permanent_it_returns_and_architect_makes_a_spirit() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let id = saga(
+        &mut g,
+        p,
+        "The Restoration of Eiganjo // Architect of Restoration",
+    );
+    let hand = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    let illegal = put(&mut g, p, "Hill Giant", Zone::Graveyard);
+    chapter(&mut g, id, 2);
+    pair(&mut g);
+    let saved = g.snapshot();
+    act(&mut g, Action::ChooseHandCard { object: None });
+    assert_eq!(g.object_view(hand).zone, Zone::Hand);
+    g.restore(&saved).unwrap();
+    let object = g.object_ref(hand);
+    act(
+        &mut g,
+        Action::ChooseHandCard {
+            object: Some(object),
+        },
+    );
+    assert_eq!(g.object_view(hand).zone, Zone::Graveyard);
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(illegal),
+        },
+    );
+    target_card(&mut g, hand);
+    settle(&mut g);
+    assert!(g.on_battlefield(hand));
+    assert!(g.object_view(hand).tapped);
+    chapter(&mut g, id, 3);
+    settle(&mut g);
+    g.state.objects[id as usize].summoning_sick = false;
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    act(&mut g, Action::Attack { card: id });
+    act(&mut g, Action::FinishAttackers);
+    settle(&mut g);
+    assert!(
+        g.state
+            .objects
+            .iter()
+            .enumerate()
+            .any(|(i, o)| o.is_token() && g.has_subtype(i as CardId, "Spirit"))
+    );
+}
+
+#[test]
+fn living_breakthrough_remembers_the_cast_spells_value_after_the_spell_has_resolved() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let id = saga(&mut g, p, "Inventive Iteration // Living Breakthrough");
+    chapter(&mut g, id, 3);
+    settle(&mut g);
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    let two = put(&mut g, p.other(), "Disenchant", Zone::Hand);
+    let one = put(&mut g, p.other(), "Shock", Zone::Hand);
+    put(&mut g, p.other(), "Swiftfoot Boots", Zone::Battlefield);
+    cast(&mut g, bear, None);
+    settle(&mut g);
+    act(&mut g, Action::Pass);
+    reject(&mut g, Action::AnnounceCast { card: two });
+    assert!(
+        g.legal_actions()
+            .contains(&Action::AnnounceCast { card: one })
+    );
+}

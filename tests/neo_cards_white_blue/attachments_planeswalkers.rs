@@ -214,3 +214,53 @@ fn reality_heist_discounts_by_controlled_artifacts_and_selects_at_most_two_from_
     assert_eq!(g.object_view(a).zone, Zone::Hand);
     assert_eq!(g.object_view(b).zone, Zone::Hand);
 }
+
+#[test]
+fn first_artifact_activation_spends_tezzerets_discount_even_before_the_second_equip() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    put(&mut g, p, "Tezzeret, Betrayer of Flesh", Zone::Battlefield);
+    let first = put(&mut g, p, "Ancestral Katana", Zone::Battlefield);
+    let second = put(&mut g, p, "Ancestral Katana", Zone::Battlefield);
+    let bearer = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
+    ability(&mut g, first, 0, Some(bearer));
+    settle(&mut g);
+    assert_eq!(g.object_view(first).attached_to, Some(g.object_ref(bearer)));
+    assert_eq!(stats(&g, bearer), (4, 3));
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    g.state.players[p.index()].mana[5] = 2;
+    reject(&mut g, activate(second, 0));
+    g.state.players[p.index()].mana[5] = 3;
+    ability(&mut g, second, 0, Some(bearer));
+    settle(&mut g);
+    assert_eq!(stats(&g, bearer), (6, 4));
+}
+
+#[test]
+fn tezzerets_plus_one_draws_two_and_can_discard_one_artifact_instead_of_two_cards() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Tezzeret, Betrayer of Flesh", Zone::Hand);
+    cast(&mut g, source, None);
+    settle(&mut g);
+    let artifact = put(&mut g, p, "Dragonfly Suit", Zone::Hand);
+    let first = put(&mut g, p, "Forest", Zone::Library);
+    let second = put(&mut g, p, "Island", Zone::Library);
+    ability(&mut g, source, 0, None);
+    pair(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
+    let mut normal = g.clone();
+    act(&mut normal, Action::DeclineEffectPayment);
+    act(&mut normal, Action::Discard { card: first });
+    act(&mut normal, Action::Discard { card: second });
+    assert_eq!(normal.object_view(artifact).zone, Zone::Hand);
+    choose(&mut g, |a| {
+        matches!(a,Action::Discard{card} if *card==artifact)
+            || matches!(a,Action::ChooseEffectObject{object} if object.card==artifact)
+    });
+    settle(&mut g);
+    assert_eq!(g.object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(first).zone, Zone::Hand);
+    assert_eq!(g.counter_count(source, CounterKind::Loyalty), 5);
+}
