@@ -38,6 +38,7 @@ mod wu_combat;
 mod wu_curses;
 mod wu_granted_cost_options;
 mod wu_graveyard;
+mod wu_harmonize_forage;
 mod wu_lethal_life;
 mod wu_life_notes;
 mod wu_live_layers;
