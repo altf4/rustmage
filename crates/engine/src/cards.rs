@@ -7931,6 +7931,8 @@ pub enum SourceCharacteristicFilter {
 pub enum StatValue {
     /// One if the exact attachment recipient is currently legendary; otherwise zero.
     AttachedPermanentIsLegendary,
+    /// One while the exact attachment recipient has the creature type in layer four.
+    AttachedPermanentIsCreature,
     OtherAttackingCreatureCount,
     /// Another permanent of this creature type entered under this controller.
     OtherSubtypeEnteredThisTurn(&'static str),

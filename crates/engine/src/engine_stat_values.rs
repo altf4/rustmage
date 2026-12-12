@@ -156,6 +156,15 @@ impl Game {
                         world.attachment_link(source, recipient) && legendary(recipient.card)
                     }),
             ),
+            StatValue::AttachedPermanentIsCreature => i128::from(
+                world
+                    .object(source.card)
+                    .attached_to
+                    .is_some_and(|recipient| {
+                        world.attachment_link(source, recipient)
+                            && kinds(recipient.card, world.object(recipient.card)) & 1 != 0
+                    }),
+            ),
             StatValue::UnspentMana => {
                 i128::try_from(world.unspent_mana(owner)).unwrap_or(i128::MAX)
             }

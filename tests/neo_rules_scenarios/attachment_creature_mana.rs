@@ -102,3 +102,65 @@ fn opposing_aura_starts_and_stops_funding_its_vehicles_controller_as_creature_ty
     game.restore(&checkpoint).unwrap();
     assert!(!game.object_view(vehicle).tapped);
 }
+
+const CREATURE_BONUS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
+        condition: StatValue::AttachedPermanentIsCreature,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 2,
+                toughness: 2,
+            },
+            keywords: Keywords::MENACE,
+        },
+    }],
+}];
+const CONDITIONAL_AURA: CardRules = CardRules {
+    static_groups: CREATURE_BONUS,
+    extras: &CardExtras {
+        static_ability_groups: CREATURE_BONUS,
+        ..CardExtras::EMPTY
+    },
+    ..ENCHANT
+};
+#[test]
+fn creature_only_attachment_bonuses_appear_on_crew_and_expire_when_the_host_stops_being_a_creature()
+{
+    let p = Player::P1;
+    let card = Card::from_name("Maze's Mantle").unwrap();
+    let _fixture = fixture_rules::activate(&[(card, &CONDITIONAL_AURA)]);
+    let mut g = scenario(p);
+    let vehicle = put(&mut g, p, "Broadcast Rambler", Zone::Battlefield);
+    let pilot = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let aura = spawn(&mut g, p, card, Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(vehicle)));
+    settle(&mut g);
+    assert!(!g.keywords(vehicle).contains(Keywords::MENACE));
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: vehicle,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    let crewer = g.object_ref(pilot);
+    act(&mut g, Action::ChooseCrewer { object: crewer });
+    act(&mut g, Action::FinishCrew);
+    settle(&mut g);
+    assert!(g.keywords(vehicle).contains(Keywords::MENACE));
+    let boosted = stats(&g, vehicle);
+    let mut no_aura = g.clone();
+    no_aura.move_object(aura, Zone::Hand);
+    let normal = stats(&no_aura, vehicle);
+    assert_eq!(boosted, (normal.0 + 2, normal.1 + 2));
+    g.finish_cleanup();
+    assert!(!g.is_creature(vehicle));
+    assert!(!g.keywords(vehicle).contains(Keywords::MENACE));
+    assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(vehicle)));
+}
