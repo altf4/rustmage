@@ -371,16 +371,18 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     match purpose {
         mana_lots::Purpose::Spell(source) => {
             source.color_payment_source.is_some_and(|provider| {
-                let object = world.object(provider.card);
+                let id = provider.object.card;
+                let object = world.object(id);
                 if object.zone != Zone::Battlefield
                     || object.controller != player
-                    || world.reference(provider.card) != provider
+                    || world.reference(id) != provider.object
+                    || world.ability_origin(id) != provider.ability_origin
                 {
                     return false;
                 }
                 let query = characteristic_query::CharacteristicQuery::in_world(world);
                 world
-                    .recipe(provider.card)
+                    .recipe(id)
                     .definition
                     .static_ability_groups()
                     .iter()
@@ -389,7 +391,7 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                         matches!(
                             fragment,
                             StaticAbilityFragment::PlayCollectedExileOnceEachTurn
-                        ) && query.continuous_fragment_available(provider.card, |found| {
+                        ) && query.continuous_fragment_available(id, |found| {
                             std::ptr::eq(fragment, found)
                         })
                     })

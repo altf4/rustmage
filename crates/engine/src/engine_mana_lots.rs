@@ -535,7 +535,7 @@ pub(super) struct Source {
     pub cast_from_exile: bool,
     pub spend_any_mana: bool,
     pub treasure_mana_only: bool,
-    pub color_payment_source: Option<ObjectRef>,
+    pub color_payment_source: Option<CastColorPaymentSource>,
     pub linked_mana_source: Option<(ObjectRef, Option<u64>)>,
     /// The live rules object for an activation's spending permissions.
     pub activation_object: Option<ObjectRef>,

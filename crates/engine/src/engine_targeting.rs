@@ -4614,8 +4614,13 @@ impl Game {
                             Some(linked_source_casts::LinkedExilePaidUse::Allowance(allowance)) => {
                                 self.use_exile_allowance(allowance, player);
                             }
-                            Some(linked_source_casts::LinkedExilePaidUse::Collection) => {
-                                self.use_source_play(player, permission.source, SourcePlayKind::CollectedExile);
+                            Some(linked_source_casts::LinkedExilePaidUse::Collection { ability_origin }) => {
+                                self.use_source_play_with_origin(
+                                    player,
+                                    permission.source,
+                                    SourcePlayKind::CollectedExile,
+                                    ability_origin,
+                                );
                             }
                             None => {}
                         }

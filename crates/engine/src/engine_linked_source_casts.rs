@@ -5,7 +5,7 @@ use crate::cards::StaticAbilityFragment;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum LinkedExilePaidUse {
     Allowance(u64),
-    Collection,
+    Collection { ability_origin: Option<u64> },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -218,7 +218,9 @@ impl Game {
                 entry_counter: None,
                 grants_flash: false,
                 spend_any_mana: false,
-                usage: Some(LinkedExilePaidUse::Collection),
+                usage: Some(LinkedExilePaidUse::Collection {
+                    ability_origin: self.copy_ability_origin(source),
+                }),
             });
         }
         let provider = self.linked_source_definition(player, source, object.card, false)?;
@@ -495,9 +497,15 @@ impl Game {
     ) {
         let cast = item.cast.as_mut().expect("paid spell");
         cast.spend_any_mana = permission.is_some_and(|grant| grant.spend_any_mana);
-        cast.color_payment_source = permission
-            .filter(|grant| grant.usage == Some(LinkedExilePaidUse::Collection))
-            .map(|grant| grant.source);
+        cast.color_payment_source = permission.and_then(|grant| match grant.usage {
+            Some(LinkedExilePaidUse::Collection { ability_origin }) => {
+                Some(CastColorPaymentSource {
+                    object: grant.source,
+                    ability_origin,
+                })
+            }
+            _ => None,
+        });
         cast.exile_on_graveyard = false;
         cast.stash_origin = false;
     }

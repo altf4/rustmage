@@ -18,6 +18,27 @@ const COLLECTION_PROVIDER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const COPY_LIFETIME_MANA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+        sorcery: false,
+        cost: ActivationCost {
+            sacrifice: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::Fixed([
+            0, 0, 0, 3, 0, 0,
+        ]))],
+    }],
+    ..CardRules::EMPTY
+};
+
 fn collected_spell(game: &Game, card: CardId, source: ObjectRef) -> Action {
     Action::AnnounceLinkedPaid {
         object: game.object_ref(card),
@@ -125,7 +146,13 @@ fn an_older_ability_acquisition_keeps_its_player_and_requires_an_exact_counter()
         pay(&mut game);
         let receipt = game.state.stack.last().unwrap().cast.unwrap();
         assert_eq!(receipt.payment, [0, 0, 0, 3, 0, 0]);
-        assert_eq!(receipt.color_payment_source, Some(provider));
+        assert_eq!(
+            receipt.color_payment_source,
+            Some(CastColorPaymentSource {
+                object: provider,
+                ability_origin: None,
+            })
+        );
         let used = game.observe(player).source_play_uses;
         assert_eq!((used[0].source, used[0].player), (provider, Some(player)));
         settle(&mut game);
@@ -190,4 +217,84 @@ fn each_provider_tracks_its_own_use_for_each_controller_in_the_same_turn() {
     assert!(game.observe(player).source_play_uses.is_empty());
     assert_ne!(game.state.active, player);
     assert!(game.legal_actions().contains(&spent));
+}
+
+#[test]
+fn a_new_copy_ability_gets_a_fresh_use_and_its_own_color_payment_receipt() {
+    let mana_source = Card::from_name("Hedron Archive").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &COLLECTION_PROVIDER),
+        (mana_source, &COPY_LIFETIME_MANA),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let provider = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let provider = game.object_ref(provider);
+    let donor = spawn(&mut game, player, mana_source, Zone::Battlefield);
+    let donor = game.object_ref(donor);
+    let land = put(&mut game, player, "Forest", Zone::Library);
+    let remains = put(&mut game, player.other(), "Quick Study", Zone::Library);
+    game.exile_each_top_with_collection_counter(player);
+    let study = put(&mut game, player.other(), "Quick Study", Zone::Library);
+    game.exile_each_top_with_collection_counter(player);
+    let land_play = collected_land(&game, land, provider);
+    act(&mut game, land_play);
+    let study_cast = collected_spell(&game, study, provider);
+    reject(&mut game, study_cast.clone());
+
+    game.apply_temporary_copy(
+        provider,
+        CopyRecipe::new(Card::HillGiant),
+        CopyDeadline::WhileSource { source: donor },
+    );
+    let copied_origin = game.copy_ability_origin(provider).unwrap();
+    assert_eq!(game.object_ref(provider.card), provider);
+
+    // Red from the donor cannot pay for this blue card when the donor's
+    // sacrifice simultaneously removes the selected copied permission.
+    game.state.players[player.index()].mana = [0; 6];
+    reject(&mut game, study_cast.clone());
+    let red = [0, 0, 0, 3, 0, 0];
+    game.state.players[player.index()].mana = red;
+    act(&mut game, study_cast);
+    let receipt = CastColorPaymentSource {
+        object: provider,
+        ability_origin: Some(copied_origin),
+    };
+    assert_eq!(
+        game.state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .item
+            .cast
+            .unwrap()
+            .color_payment_source,
+        Some(receipt)
+    );
+    let saved = game.snapshot();
+    let mut no_longer_copied = game.clone();
+    no_longer_copied.move_object(donor.card, Zone::Graveyard);
+    assert!(no_longer_copied.copy_ability_origin(provider).is_none());
+    reject(&mut no_longer_copied, Action::PayCosts { payment: red });
+    no_longer_copied.state.players[player.index()].mana = [0, 3, 0, 0, 0, 0];
+    pay(&mut no_longer_copied);
+    assert_eq!(
+        no_longer_copied
+            .observe(player)
+            .source_play_uses
+            .iter()
+            .map(|row| row.ability_origin)
+            .collect::<Vec<_>>(),
+        [None, Some(copied_origin)]
+    );
+
+    game.restore(&saved).unwrap();
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().cast.unwrap().payment, red);
+    settle(&mut game);
+    game.move_object(donor.card, Zone::Graveyard);
+    game.state.players[player.index()].mana = [8; 6];
+    let restored = collected_spell(&game, remains, provider);
+    reject(&mut game, restored);
 }

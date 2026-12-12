@@ -1924,6 +1924,14 @@ impl CastFace {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
+pub struct CastColorPaymentSource {
+    pub object: ObjectRef,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ability_origin: Option<u64>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct CastInfo {
     /// Captured permission to spend mana of any type on this particular spell.
@@ -1933,7 +1941,7 @@ pub struct CastInfo {
     pub treasure_mana_only: bool,
     /// Exact provider of the color-only spending permission for this spell.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub color_payment_source: Option<ObjectRef>,
+    pub color_payment_source: Option<CastColorPaymentSource>,
     /// Exact spell replacement: only a stack-to-graveyard move becomes exile.
     pub exile_on_graveyard: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]

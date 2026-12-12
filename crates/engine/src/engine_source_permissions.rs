@@ -78,6 +78,8 @@ pub struct SourcePlayUse {
     pub turn: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub player: Option<Player>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ability_origin: Option<u64>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -210,6 +212,7 @@ impl Game {
         kind: SourcePlayKind,
     ) -> bool {
         let player = kind.player_scope(actor);
+        let ability_origin = player.and_then(|_| self.copy_ability_origin(source));
         if player.is_none() && self.state.active != actor
             || self.object_ref(source.card) != source
             || self.state.source_play_uses.as_ref().is_some_and(|uses| {
@@ -217,6 +220,7 @@ impl Game {
                     row.source == source
                         && row.kind == kind
                         && row.player == player
+                        && row.ability_origin == ability_origin
                         && row.turn == self.state.turn
                 })
             })
@@ -282,20 +286,33 @@ impl Game {
         source: ObjectRef,
         kind: SourcePlayKind,
     ) {
+        let origin = kind
+            .player_scope(actor)
+            .and_then(|_| self.copy_ability_origin(source));
+        self.use_source_play_with_origin(actor, source, kind, origin);
+    }
+
+    pub(super) fn use_source_play_with_origin(
+        &mut self,
+        actor: Player,
+        source: ObjectRef,
+        kind: SourcePlayKind,
+        ability_origin: Option<u64>,
+    ) {
         let turn = self.state.turn;
         let player = kind.player_scope(actor);
         let uses = self.state.source_play_uses.get_or_insert_default();
         uses.retain(|row| row.turn == turn);
-        assert!(
-            !uses
-                .iter()
-                .any(|row| row.source == source && row.kind == kind && row.player == player)
-        );
+        assert!(!uses.iter().any(|row| row.source == source
+            && row.kind == kind
+            && row.player == player
+            && row.ability_origin == ability_origin));
         uses.push(SourcePlayUse {
             source,
             kind,
             turn,
             player,
+            ability_origin,
         });
     }
 
