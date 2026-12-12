@@ -316,7 +316,10 @@ impl Game {
                 if let Some(permission) = self.linked_paid_permission(player, source, object, face)
                 {
                     if face == CastFace::Normal
-                        && matches!(permission.usage, Some(LinkedExilePaidUse::Collection { .. }))
+                        && matches!(
+                            permission.usage,
+                            Some(LinkedExilePaidUse::Collection { .. })
+                        )
                         && self.exile_blitz_available(player, card, sorcery, permission)
                         && emit(Action::AnnounceLinkedAlternative {
                             object,

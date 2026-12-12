@@ -9531,7 +9531,10 @@ impl Game {
                 let cast = item.cast.as_mut().unwrap();
                 cast.method = method;
                 cast.flash_surcharge = flash_surcharge;
-                if method == CastMethod::Free && item.source.unwrap().card.x_symbols() > 0 {
+                let definition = item.source.unwrap().card;
+                if matches!(method, CastMethod::Free | CastMethod::Blitz)
+                    && definition.x_symbols() > 0
+                {
                     item.x = Some(0);
                 }
                 self.open_payment_announcement_configured(
@@ -9542,6 +9545,12 @@ impl Game {
                     |announcement| {
                         announcement.limited_cast_permission =
                             Some(Box::new(LimitedCastPermission::LibraryTop(permission)));
+                        if method == CastMethod::Blitz
+                            && let Some(spec) = definition.blitz_spec()
+                            && spec.life > 0
+                        {
+                            announcement.add_origin_life_cost(spec.life);
+                        }
                     },
                 );
             }
@@ -14899,9 +14908,10 @@ impl Game {
                 .exertions
                 .as_ref()
                 .map(|rows| rows.iter().copied().collect()),
-            next_controller_untap_locks: s.roles.as_ref().map_or_else(Vec::new, |roles| {
-                roles.next_controller_untap_locks.clone()
-            }),
+            next_controller_untap_locks: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.next_controller_untap_locks.clone()),
             crewed_vehicles: s.crew.as_ref().map_or_else(Vec::new, |c| c.history.clone()),
             warped_cards: s.warp.as_ref().map_or_else(Vec::new, |w| w.cards.clone()),
             delayed_warp_exiles: s

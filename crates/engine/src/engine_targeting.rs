@@ -703,8 +703,11 @@ impl Announcement {
                     )
                 }) =>
             {
-                std::iter::once(self.fixed_alternative_cost().expect("selected alternative cost"))
-                    .chain([].iter().copied())
+                std::iter::once(
+                    self.fixed_alternative_cost()
+                        .expect("selected alternative cost"),
+                )
+                .chain([].iter().copied())
             }
             StackKind::Spell
                 if self
@@ -1867,7 +1870,8 @@ impl Game {
         }
         if matches!(
             constraint,
-            TargetGroupConstraint::DistinctCardTypeSlots | TargetGroupConstraint::DistinctColorSlots
+            TargetGroupConstraint::DistinctCardTypeSlots
+                | TargetGroupConstraint::DistinctColorSlots
         ) {
             let Target::Card(id) = target else {
                 return false;
@@ -2146,7 +2150,8 @@ impl Game {
         if let Some(TargetSpec {
             rule:
                 rule @ TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::DistinctNames | TargetGroupConstraint::SameController,
+                    constraint:
+                        TargetGroupConstraint::DistinctNames | TargetGroupConstraint::SameController,
                     ..
                 },
             ..
@@ -2159,7 +2164,8 @@ impl Game {
             && matches!(
                 group.rule,
                 TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::DistinctCardTypeSlots | TargetGroupConstraint::DistinctColorSlots,
+                    constraint: TargetGroupConstraint::DistinctCardTypeSlots
+                        | TargetGroupConstraint::DistinctColorSlots,
                     ..
                 }
             )
@@ -2168,7 +2174,8 @@ impl Game {
                 return false;
             };
             return self.same_target_object(bound)
-                && self.target_fits_assigned_slot(item, index, group.rule, bound.target) == Some(true);
+                && self.target_fits_assigned_slot(item, index, group.rule, bound.target)
+                    == Some(true);
         }
         if plan.group(bound.group).is_some_and(|g| {
             matches!(
@@ -4614,7 +4621,9 @@ impl Game {
                             Some(linked_source_casts::LinkedExilePaidUse::Allowance(allowance)) => {
                                 self.use_exile_allowance(allowance, player);
                             }
-                            Some(linked_source_casts::LinkedExilePaidUse::Collection { ability_origin }) => {
+                            Some(linked_source_casts::LinkedExilePaidUse::Collection {
+                                ability_origin,
+                            }) => {
                                 self.use_source_play_with_origin(
                                     player,
                                     permission.source,

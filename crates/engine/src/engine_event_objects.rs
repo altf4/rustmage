@@ -635,6 +635,7 @@ impl Game {
                 }
                 e.facts = match e.facts {
                     EventObjectFacts::GraveyardCompanion(_)
+                    | EventObjectFacts::DiscardGraveyardArrivals(_)
                     | EventObjectFacts::EntryChosenPermanent
                     | EventObjectFacts::DeathCounters(_)
                     | EventObjectFacts::DeathBatchPower(_)

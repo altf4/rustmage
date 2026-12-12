@@ -1247,7 +1247,10 @@ impl Game {
     }
     pub(super) fn copiable_entry_counters(before: &ObjectView) -> Counters {
         let mut counters = before.card.enters_counters();
-        if let Some(loyalty) = before.copy_recipe.and_then(|recipe| recipe.starting_loyalty) {
+        if let Some(loyalty) = before
+            .copy_recipe
+            .and_then(|recipe| recipe.starting_loyalty)
+        {
             counters.loyalty = loyalty;
         }
         counters

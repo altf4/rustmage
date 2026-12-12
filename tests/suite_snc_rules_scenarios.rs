@@ -36,14 +36,14 @@ mod counter_distribution;
 mod damage;
 #[path = "snc_engine/damaged_player_stat.rs"]
 mod damaged_player_stat;
+#[path = "snc_engine/discard_graveyard_arrivals.rs"]
+mod discard_graveyard_arrivals;
 #[path = "snc_draw_engine.rs"]
 mod draw;
 #[path = "snc_engine/draw_exile.rs"]
 mod draw_exile;
 #[path = "snc_entry_engine.rs"]
 mod entries;
-#[path = "snc_engine/graveyard_alternative_mana.rs"]
-mod graveyard_alternative_mana;
 #[path = "snc_envoy_engine.rs"]
 mod envoy;
 #[path = "snc_engine/equipment_count.rs"]
@@ -58,6 +58,8 @@ mod exile_cost_damage;
 mod falco;
 #[path = "snc_engine/floor_half.rs"]
 mod floor_half;
+#[path = "snc_engine/graveyard_alternative_mana.rs"]
+mod graveyard_alternative_mana;
 #[path = "snc_hostile_takeover_engine.rs"]
 mod hostile_takeover;
 #[path = "snc_jinnie_engine.rs"]

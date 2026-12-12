@@ -134,6 +134,79 @@ fn finish_exile_blitz_costs(game: &mut Game) {
 }
 
 #[test]
+fn blitz_from_the_library_top_keeps_its_life_and_counter_costs() {
+    const TOP_PERMISSION: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::LookAtLibraryTop,
+                StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter,
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (provider, &TOP_PERMISSION),
+        (Card::GrizzlyBears, &BLITZ_FROM_GRAVEYARD),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, provider, Zone::Battlefield);
+    let donor = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let foreign = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let top = spawn(&mut game, player, Card::GrizzlyBears, Zone::Library);
+    let permission = LibraryTopCastPermission {
+        source: game.object_ref(source),
+        definition: provider,
+        ability: 0,
+        copy_origin: None,
+    };
+    let object = game.object_ref(top);
+    let blitz = Action::AnnounceLibraryTop {
+        object,
+        face: CastFace::Normal,
+        method: CastMethod::Blitz,
+        flash_surcharge: false,
+        permission,
+    };
+    game.state.players[player.index()].mana = MANA.colored;
+    game.set_counters(foreign, Counters::of(CounterKind::Shield, 1));
+    reject(&mut game, blitz.clone());
+    game.set_counters(donor, Counters::of(CounterKind::Shield, 1));
+    game.state.players[player.index()].life = 1;
+    reject(&mut game, blitz.clone());
+    game.state.players[player.index()].life = 20;
+    reject(&mut game, Action::AnnounceBlitz { object });
+    assert!(game.observe(player.other()).known_library_top[player.index()].is_none());
+    act(&mut game, blitz);
+    act(&mut game, Action::BeginOrderedCosts);
+    choose_cost(&mut game, CastCostClause::OriginCounters(1));
+    let object = game.object_ref(donor);
+    act(
+        &mut game,
+        Action::ChooseCreatureCounterCost {
+            object,
+            counter: CounterKind::Shield,
+        },
+    );
+    choose_cost(&mut game, CastCostClause::Life(2));
+    choose_cost(&mut game, CastCostClause::Mana);
+    pay(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 18);
+    assert_eq!(game.counter_count(donor, CounterKind::Shield), 0);
+    assert_eq!(game.counter_count(foreign, CounterKind::Shield), 1);
+    settle(&mut game);
+    assert!(game.keywords(top).contains(Keywords::HASTE));
+    advance_to_end_step_trigger(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(top).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
 fn both_ordinary_exile_grants_can_pay_blitz_using_the_chosen_exact_permission() {
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &BLITZ_FROM_GRAVEYARD),

@@ -8293,7 +8293,9 @@ pub enum ReplacementSpec {
     /// Prevent damage from a controlled source to an opponent. Each opponent mills that many cards.
     PreventControlledOpponentDamageAndMill,
     /// Prevent damage dealt to this permanent's controller and mill the sampled amount times the factor.
-    PreventControllerDamageAndMill { factor: u16 },
+    PreventControllerDamageAndMill {
+        factor: u16,
+    },
     Counters {
         filter: ReplacementFilter,
         kind: Option<CounterKind>,

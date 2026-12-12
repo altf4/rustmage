@@ -318,7 +318,9 @@ impl Game {
                         | CastMethod::GrantedFixedFlashback(_)
                 )
             }) {
-                return a.fixed_alternative_cost().expect("selected alternative cost");
+                return a
+                    .fixed_alternative_cost()
+                    .expect("selected alternative cost");
             }
             if a.item.cast.is_some_and(|c| {
                 matches!(

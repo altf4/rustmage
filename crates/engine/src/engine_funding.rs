@@ -205,7 +205,12 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         self.payment_departures
             .iter()
             .find(|departure| departure.object == source)
-            .map(|departure| departure.counters.as_ref().map_or(0, |counters| counters.get(kind)))
+            .map(|departure| {
+                departure
+                    .counters
+                    .as_ref()
+                    .map_or(0, |counters| counters.get(kind))
+            })
     }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.payment_departures
@@ -5251,7 +5256,8 @@ impl<'g> FundingState<'g> {
                 .find(|departure| departure.object == *object)
             {
                 return mana_lots::Purpose::Activation(
-                    departure.source
+                    departure
+                        .source
                         .with_activation(definition.activation(*ability))
                         .with_activation_slot(*slot),
                 );

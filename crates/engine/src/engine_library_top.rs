@@ -211,8 +211,11 @@ impl Game {
                     let methods: &[CastMethod] = if disguised {
                         &[CastMethod::Disguise]
                     } else {
-                        &[CastMethod::Normal, CastMethod::Free]
+                        &[CastMethod::Normal, CastMethod::Free, CastMethod::Blitz]
                     };
+                    let blitz = (face == CastFace::Normal)
+                        .then(|| definition.blitz_spec())
+                        .flatten();
                     for &method in methods {
                         let method_available = match method {
                             CastMethod::Normal => !definition.info().mana_cost.is_empty(),
@@ -220,6 +223,7 @@ impl Game {
                             CastMethod::Free => {
                                 self.filtered_free_cast_available(actor, definition)
                             }
+                            CastMethod::Blitz => blitz.is_some(),
                             _ => unreachable!("library-top casting method"),
                         };
                         if !method_available {
@@ -235,7 +239,9 @@ impl Game {
                                 flash_surcharge,
                                 None,
                                 None,
-                                None,
+                                blitz
+                                    .filter(|spec| method == CastMethod::Blitz && spec.life > 0)
+                                    .map(|spec| spec.life),
                                 false,
                                 cast_permissions::OriginAlternative {
                                     library_top: Some(permission),

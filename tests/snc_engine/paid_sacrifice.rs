@@ -161,7 +161,10 @@ fn sacrifice_colors_qualify_the_search_then_only_the_exiled_result_can_be_cast()
         },
     );
     pay(&mut game);
-    if game.legal_actions().contains(&Action::FinishResolutionCasts) {
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
         act(&mut game, Action::FinishResolutionCasts);
     }
     settle(&mut game);

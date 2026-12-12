@@ -26,7 +26,7 @@ const COLLECTOR: CardRules = CardRules {
 fn trigger_for_count(game: &Game, amount: u32) -> Action {
     let id = game
         .state
-        .pending_triggers
+        .ordering_triggers
         .iter()
         .find(|item| {
             item.discard_event
