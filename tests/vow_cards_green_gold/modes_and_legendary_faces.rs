@@ -65,6 +65,28 @@ fn crushing_canopy_and_sawblade_slinger_resolve_their_selected_modes_against_leg
             assert_eq!(g.object_view(slinger).damage, 2);
         }
     }
+    let mut g = base;
+    let kindred = put(&mut g, p.other(), "Firdoch Core", Zone::Battlefield);
+    let slinger = cast_card(&mut g, "Sawblade Slinger", None);
+    select(&mut g, Action::ChooseMode { mode: 2 });
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(kindred),
+        },
+    );
+    if_legal(&mut g, Action::FinishTargets);
+    let mut animated = g.clone();
+    finish(&mut g);
+    assert_eq!(g.object_view(slinger).damage, 0);
+    assert_eq!(g.object_view(kindred).zone, Zone::Battlefield);
+    if animated.actor() != Some(p.other()) {
+        act(&mut animated, Action::Pass);
+    }
+    activate(&mut animated, kindred, 1);
+    finish(&mut animated);
+    assert_eq!(animated.object_view(slinger).zone, Zone::Graveyard);
+    assert_eq!(animated.object_view(kindred).zone, Zone::Graveyard);
 }
 #[test]
 fn glorious_sunrise_can_choose_its_four_combat_effects_and_samples_power_on_resolution() {

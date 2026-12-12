@@ -76,8 +76,13 @@ fn packleader_observes_high_mana_cast_and_vanguard_counts_only_own_other_nontoke
     assert_eq!(g.counter_count(second, CounterKind::PlusOne), 1);
     put(&mut g, p, "Dawnhart Disciple", Zone::Battlefield);
     put(&mut g, p.other(), "Dawnhart Disciple", Zone::Battlefield);
+    put(&mut g, p, "Firdoch Core", Zone::Battlefield);
+    let human_token = Card::from_name("@token/vow-red-human").unwrap();
+    g.create_token_batch_capture(p, human_token, 1, false, None, true);
+    finish(&mut g);
     let human = enter(&mut g, "Hamlet Vanguard");
-    assert_eq!(stats(&g, human), (3, 3));
+    assert_eq!(g.counter_count(human, CounterKind::PlusOne), 4);
+    assert_eq!(stats(&g, human), (5, 5));
     let murder = put(&mut g, p.other(), "Murder", Zone::Hand);
     act(&mut g, Action::Pass);
     cast(&mut g, murder, Some(Target::Card(human)));

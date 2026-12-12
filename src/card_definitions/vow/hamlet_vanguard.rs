@@ -3,7 +3,7 @@ const HUMANS: EntryCounterRule = EntryCounterRule {
     amount: EntryCounterAmount::Stat(StatValue::Count(CountFilter {
         zone: CountZone::Battlefield,
         relation: 0,
-        kind: 1,
+        kind: 0,
         exclude: 0,
         subtype: Some("Human"),
         basic: false,
