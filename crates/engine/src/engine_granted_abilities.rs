@@ -108,6 +108,7 @@ impl Game {
                             | TriggerCondition::SpellCastUsingSourceMana(_)
                             | TriggerCondition::SpellCastOrLandPlayed
                             | TriggerCondition::SpellCastOrLandPlayedBy(_)
+                            | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                             | TriggerCondition::OpponentCastsOrActivatesChosenName
                             | TriggerCondition::ModalSpellCastByYou
                             | TriggerCondition::FaceDilemma(_)

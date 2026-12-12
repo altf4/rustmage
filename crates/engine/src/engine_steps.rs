@@ -428,6 +428,30 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
+        if matches!(
+            condition.event(),
+            TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
+        ) {
+            let Some(event) = item.event_object.as_ref() else {
+                return false;
+            };
+            let kinds = if self.object_ref(event.object.card) == event.object {
+                self.current_kinds(event.object.card)
+            } else {
+                event.subtype_lki.map_or(0, |facts| facts.kinds)
+            };
+            if kinds
+                & self.linked_exile_card_types(
+                    self,
+                    source.object,
+                    item.source_ability_origin,
+                    item.linked_activation_cohort(),
+                )
+                == 0
+            {
+                return false;
+            }
+        }
         if let TriggerCondition::PlayerDamaged {
             subject: DamageSubject::SourceWithTurnDamageToPlayerAtLeast(minimum),
             ..

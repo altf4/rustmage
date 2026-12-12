@@ -1523,6 +1523,7 @@ impl Game {
                     | TriggerCondition::SelfAttacksAlone
                     | TriggerCondition::SelfAttacksWithOthers
                     | TriggerCondition::SelfAttacksWithGreaterPower
+                    | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::SelfTrains
                     | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
@@ -1576,6 +1577,7 @@ impl Game {
                     | TriggerCondition::SpellCast { .. }
                     | TriggerCondition::SpellCastOrLandPlayed
                     | TriggerCondition::SpellCastOrLandPlayedBy(_)
+                    | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                     | TriggerCondition::ModalSpellCastByYou
                     | TriggerCondition::FaceDilemma(_)
                     | TriggerCondition::ManaSpentForSpell
@@ -1993,15 +1995,7 @@ impl Game {
             |grant| grant.definition,
         );
         let acquired_link_cohort = acquired.map(|grant| grant.cohort);
-        let ability_origin = event.as_ref().filter(|event| event.granted).map_or_else(
-            || {
-                source
-                    .temporary_copy
-                    .as_ref()
-                    .map(|view| view.active_origin)
-            },
-            |event| event.origin,
-        );
+        let ability_origin = Self::trigger_link_origin(source, event.as_deref());
         if acquired.is_none()
             && event.as_ref().is_none_or(|grant| !grant.granted)
             && (!entry_modes::trigger_available(source, definition, index)
@@ -2744,6 +2738,51 @@ impl Game {
         objects
     }
 
+    fn trigger_link_origin(
+        source: &ObjectView,
+        grant: Option<&AttachmentTriggerView>,
+    ) -> Option<u64> {
+        grant.filter(|grant| grant.granted).map_or_else(
+            || {
+                source
+                    .temporary_copy
+                    .as_ref()
+                    .map(|copy| copy.active_origin)
+            },
+            |grant| grant.origin,
+        )
+    }
+
+    fn play_shares_linked_type(
+        &self,
+        source: &ObjectView,
+        index: usize,
+        grant: Option<&AttachmentTriggerView>,
+        kinds: u16,
+    ) -> bool {
+        let cohort = source
+            .acquired_triggers
+            .as_ref()
+            .filter(|_| index >= granted_abilities::ACQUIRED_TRIGGER_INDEX)
+            .map(|grant| grant.cohort);
+        kinds
+            & self.linked_exile_card_types(
+                self,
+                source.reference,
+                Self::trigger_link_origin(source, grant),
+                cohort,
+            )
+            != 0
+    }
+
+    fn capture_linked_play(&mut self, player: Player, object: ObjectRef) {
+        let facts = self.damage_facts(object.card);
+        let packet = self.state.pending_triggers.last_mut().unwrap();
+        packet.event_player = Some(player);
+        packet.refer_objects([object]);
+        packet.event_object.as_mut().unwrap().subtype_lki = Some(facts);
+    }
+
     pub(super) fn land_play_triggers(
         &mut self,
         player: Player,
@@ -2763,6 +2802,21 @@ impl Game {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 let relation = match ability.condition.event() {
                     TriggerCondition::SpellCastOrLandPlayed => CastRelation::You,
+                    TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(relation) => {
+                        if relation.matches(source.controller, player)
+                            && self.play_shares_linked_type(
+                                &source,
+                                index,
+                                grant.as_ref(),
+                                self.current_kinds(land.card),
+                            )
+                            && ability.condition.matches_play_origin(Some(origin))
+                            && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                        {
+                            self.capture_linked_play(player, land);
+                        }
+                        continue;
+                    }
                     TriggerCondition::SpellCastOrLandPlayedBy(relation) => relation,
                     _ => continue,
                 };
@@ -2971,6 +3025,19 @@ impl Game {
                     continue;
                 }
                 let condition = ability.condition.event();
+                if let TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(relation) =
+                    condition
+                {
+                    if relation.matches(source.controller, caster)
+                        && ability.condition.matches_play_origin(origin)
+                        && let Some(event) = cast_event
+                        && self.play_shares_linked_type(&source, index, grant.as_ref(), cast_kinds)
+                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    {
+                        self.capture_linked_play(caster, event.object);
+                    }
+                    continue;
+                }
                 if condition == TriggerCondition::OpponentCastsOrActivatesChosenName {
                     let spell_name = stack
                         .and_then(|position| self.state.stack[position].source)
@@ -13564,7 +13631,9 @@ impl Game {
                 Instruction::CreateTokenSizedFromSacrificedToughness { token } => {
                     let size = item.sacrificed_toughness.as_deref().copied().unwrap_or(0);
                     self.create_token_with_sampled_base(
-                        item.controller, token, copies::SampledTokenSize::signed(size),
+                        item.controller,
+                        token,
+                        copies::SampledTokenSize::signed(size),
                     );
                 }
                 Instruction::CreateSizedTokenFromDeathBatchPower { token } => {

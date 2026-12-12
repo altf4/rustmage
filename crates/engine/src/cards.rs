@@ -4579,7 +4579,9 @@ pub enum Instruction {
         cleanup: crate::engine::temporary_tokens::TokenCleanup,
     },
     /// Preserve the signed toughness frozen by the sacrifice payment.
-    CreateTokenSizedFromSacrificedToughness { token: Card },
+    CreateTokenSizedFromSacrificedToughness {
+        token: Card,
+    },
     /// Set a token's copiable base power and toughness to the signed total
     /// power of the creatures captured by the triggering death batch.
     CreateSizedTokenFromDeathBatchPower {
@@ -10422,6 +10424,8 @@ pub enum TriggerCondition {
     SpellCastOrLandPlayed,
     /// A related player played a land or committed a spell cast.
     SpellCastOrLandPlayedBy(CastRelation),
+    /// Intervening-if condition on the played land or cast spell and this source’s linked cards.
+    SpellCastOrLandPlayedSharingLinkedType(CastRelation),
     /// The controller spends their Nth unit of mana casting spells this turn.
     Expend(u64),
     /// Capture the number of modes chosen for the controller's committed spell.
