@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "7e5c6a2c3019306b2012bb4b22ad02d7107811af32e1040463555c6805ff1dd2",
+  "catalogue_version": "415831520e85d6869f2369d05f9d5c23f3f0130fd034883bbf276a67607a6246",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7327,
+  "implemented_total": 7340,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -56922,8 +56922,8 @@
     {
       "name": "Bride's Gown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/bride_s_gown.rs",
       "set": "vow"
     },
@@ -56938,16 +56938,16 @@
     {
       "name": "Cemetery Protector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cemetery_protector.rs",
       "set": "vow"
     },
     {
       "name": "Circle of Confinement",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/circle_of_confinement.rs",
       "set": "vow"
     },
@@ -57002,8 +57002,8 @@
     {
       "name": "Fleeting Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/fleeting_spirit.rs",
       "set": "vow"
     },
@@ -57026,8 +57026,8 @@
     {
       "name": "Hallowed Haunting",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/hallowed_haunting.rs",
       "set": "vow"
     },
@@ -57050,8 +57050,8 @@
     {
       "name": "Hopeful Initiate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/hopeful_initiate.rs",
       "set": "vow"
     },
@@ -57114,8 +57114,8 @@
     {
       "name": "Panicked Bystander // Cackling Culprit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/panicked_bystander_cackling_culprit.rs",
       "set": "vow"
     },
@@ -57162,16 +57162,16 @@
     {
       "name": "Savior of Ollenbock",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/savior_of_ollenbock.rs",
       "set": "vow"
     },
     {
       "name": "Sigarda's Imprisonment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/sigarda_s_imprisonment.rs",
       "set": "vow"
     },
@@ -57186,8 +57186,8 @@
     {
       "name": "Supernatural Rescue",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/supernatural_rescue.rs",
       "set": "vow"
     },
@@ -57242,8 +57242,8 @@
     {
       "name": "Wedding Announcement // Wedding Festivity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/wedding_announcement_wedding_festivity.rs",
       "set": "vow"
     },
@@ -57282,8 +57282,8 @@
     {
       "name": "Cemetery Illuminator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cemetery_illuminator.rs",
       "set": "vow"
     },
@@ -57514,8 +57514,8 @@
     {
       "name": "Soulcipher Board // Cipherbound Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/soulcipher_board_cipherbound_spirit.rs",
       "set": "vow"
     },
