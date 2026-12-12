@@ -882,6 +882,8 @@ pub enum StaticAbilityFragment {
     AttachedAttackerMustBeBlocked,
     /// The attached creature cannot be blocked while it is the only attacker.
     AttachedCreatureUnblockableWhileAttackingAlone,
+    /// No creature can block the equipped attacker while its current power is at most this amount.
+    AttachedCreatureUnblockableWithPowerAtMost(i128),
     AttachmentRule(Keywords),
     /// Choose the grant by the attachment controller's turn.
     AttachmentTurnChoiceKeywords {

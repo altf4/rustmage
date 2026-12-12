@@ -78,6 +78,40 @@ const STRIP: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const TOOLS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(3)],
+    }],
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            generic: 2,
+            mana_component: true,
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: one(TargetRule::creature_you_control()),
+        program: &[Instruction::AttachSource],
+        sorcery: true,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    extras: &CardExtras {
+        equipment: Some(EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
 
 fn owned_choice(g: &mut Game, action: Action) {
     let saved = g.snapshot();
@@ -264,5 +298,69 @@ fn wall_prohibition_is_a_turn_rule_for_one_attacker_and_checks_live_blocker_type
             },
         );
         act(&mut g, Action::FinishBlockers);
+    }
+}
+
+#[test]
+fn live_equipment_prohibits_blocks_while_the_wearers_power_is_at_most_three() {
+    let bow = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(bow, &TOOLS)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let equipment = put(&mut g, p, "Short Bow", Zone::Battlefield);
+        let attacker = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let other = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let blocker = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+        act(
+            &mut g,
+            Action::AnnounceActivate {
+                card: equipment,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(attacker),
+            },
+        );
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(
+            g.object_view(equipment).attached_to,
+            Some(g.object_ref(attacker))
+        );
+        g.state.objects[equipment as usize].tapped = true;
+        let block = Action::Block { blocker, attacker };
+        let mut four = g.clone();
+        four.add_counter(attacker, CounterKind::PlusOne, 1);
+        attack(&mut four, &[attacker, other]);
+        owned_choice(&mut four, block.clone());
+        act(&mut four, Action::FinishBlockers);
+        four.set_counters(attacker, Counters::default());
+        assert!(four.state.blocks.contains(&(blocker, attacker)));
+
+        let mut detached = g.clone();
+        detached.move_object(equipment, Zone::Hand);
+        detached.move_object(equipment, Zone::Battlefield);
+        attack(&mut detached, &[attacker]);
+        owned_choice(&mut detached, block.clone());
+        let mut stripped = g.clone();
+        let tool = stripped.object_ref(equipment);
+        stripped.remove_abilities_exact(&[tool], tool, p, AnimationDuration::EndOfTurn);
+        attack(&mut stripped, &[attacker]);
+        owned_choice(&mut stripped, block.clone());
+        let wearer = g.object_ref(attacker);
+        g.remove_abilities_exact(&[wearer], wearer, p, AnimationDuration::EndOfTurn);
+        attack(&mut g, &[attacker, other]);
+        reject(&mut g, block);
+        owned_choice(
+            &mut g,
+            Action::Block {
+                blocker,
+                attacker: other,
+            },
+        );
     }
 }

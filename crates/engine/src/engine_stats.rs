@@ -507,6 +507,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
                             | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
+                            | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(_)
                             | crate::cards::StaticAbilityFragment::AttackControllerTax { .. }
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)

@@ -76,21 +76,18 @@ impl Game {
         })
     }
 
-    fn attached_solo_attack_is_unblockable(&self, attacker: CardId) -> bool {
-        if !matches!(self.state.attackers.as_slice(), [only] if only.card == attacker) {
-            return false;
-        }
-        let attached = self.object_ref(attacker);
-        let rule = |fragment: &StaticAbilityFragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
-            )
-        };
-        self.state.attachment_sources.iter().copied().any(|source| {
-            let attachment = &self.state.objects[source as usize];
-            attachment.attached_to == Some(attached) && self.active_rule_fragment(source, rule)
+    fn attachment_forbids_block(&self, attacker: CardId) -> bool {
+        let alone = matches!(self.state.attackers.as_slice(), [only] if only.card == attacker);
+        let power = std::cell::OnceCell::new();
+        self.live_attachments_with(self.object_ref(attacker), |fragment| match *fragment {
+            StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone => alone,
+            StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(maximum) => {
+                *power.get_or_init(|| self.stats(attacker).power) <= maximum
+            }
+            _ => false,
         })
+        .next()
+        .is_some()
     }
 
     pub(super) fn can_be_blocker(&self, id: CardId) -> bool {
@@ -151,7 +148,7 @@ impl Game {
             || self.controlled_creature_block_forbidden(attacker, blocker)
             || self.blocker_subtype_excluded(attacker, blocker)
             || self.live_static_forbids_block(blocker, attacker)
-            || self.attached_solo_attack_is_unblockable(attacker)
+            || self.attachment_forbids_block(attacker)
             || self.blocker_power_forbidden(attacker, blocker)
             || self.blocker_color_forbidden(attacker, blocker)
             || keywords.contains(Keywords::CANT_BE_BLOCKED)
