@@ -16,6 +16,14 @@ pub(super) struct ForageSelection {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ForageSelection {
+    fn declared(route: ForageRoute) -> Box<Self> {
+        Box::new(Self {
+            route: Some(route),
+            selected: Vec::new(),
+            skip_to: 0,
+        })
+    }
+
     pub fn complete(&self) -> bool {
         match self.route {
             Some(ForageRoute::Black) => true,
@@ -45,6 +53,38 @@ pub(super) fn is_forage_cost(spec: AdditionalCost) -> bool {
         spec.kind,
         EffectChoiceKind::Forage | EffectChoiceKind::ForageOrBlack
     )
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Announcement {
+    /// Before the player chooses a forage method, price each permitted
+    /// declaration with the other costs and discounts of that same spell.
+    pub(super) fn undeclared_forage_fundable(
+        &self,
+        mut fundable: impl FnMut(&Self) -> bool,
+    ) -> Option<bool> {
+        if self.forage.is_some() {
+            return None;
+        }
+        let spec = self
+            .additional_cost()
+            .filter(|spec| is_forage_cost(*spec))?;
+        let mut proposal = self.clone();
+        Some(
+            [
+                ForageRoute::Food,
+                ForageRoute::ExileThree,
+                ForageRoute::Black,
+            ]
+            .into_iter()
+            .any(|route| {
+                if route == ForageRoute::Black && spec.kind != EffectChoiceKind::ForageOrBlack {
+                    return false;
+                }
+                proposal.forage = Some(ForageSelection::declared(route));
+                fundable(&proposal)
+            }),
+        )
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn food_cost() -> AdditionalCost {
@@ -287,7 +327,9 @@ impl Game {
                 return self.cast_cost_world(&proposal).cost_completion();
             }
             if matches!(self.state.pending, Pending::ForageMethod { .. })
-                && (a.has_ordered_origin_payment() || a.has_ordered_life_cost())
+                && (a.has_ordered_origin_payment()
+                    || a.has_ordered_life_cost()
+                    || a.item.cast.is_some_and(|cast| cast.method.is_harmonize()))
             {
                 if route == ForageRoute::Black
                     && a.additional_cost().unwrap().kind != EffectChoiceKind::ForageOrBlack
@@ -295,11 +337,10 @@ impl Game {
                     return false;
                 }
                 let mut proposal = a.clone();
-                proposal.forage = Some(Box::new(ForageSelection {
-                    route: Some(route),
-                    selected: Vec::new(),
-                    skip_to: 0,
-                }));
+                proposal.forage = Some(ForageSelection::declared(route));
+                if let Some(cost) = proposal.cost {
+                    return self.announcement_cost_fundable(&proposal, cost);
+                }
                 return proposal
                     .cost_options()
                     .any(|cost| self.announcement_cost_fundable(&proposal, cost));
@@ -456,11 +497,7 @@ impl Game {
     }
     pub(super) fn choose_forage_route(&mut self, route: ForageRoute) {
         if matches!(self.state.pending, Pending::ForageMethod { .. }) {
-            self.state.announcing.as_mut().unwrap().forage = Some(Box::new(ForageSelection {
-                route: Some(route),
-                selected: Vec::new(),
-                skip_to: 0,
-            }));
+            self.state.announcing.as_mut().unwrap().forage = Some(ForageSelection::declared(route));
             self.continue_announcement_choices(false);
         } else {
             self.forage_selection_mut().route = Some(route);

@@ -118,6 +118,11 @@ impl Game {
             },
             None => 0,
         };
+        if let Some(result) = a
+            .undeclared_forage_fundable(|declared| self.harmonize_choice_fundable(declared, object))
+        {
+            return result;
+        }
         let source = a.item.source.expect("harmonize has a source");
         if self.cast_requires_target_payment(a.item.controller, source.card) {
             let mut proposal = a.clone();
