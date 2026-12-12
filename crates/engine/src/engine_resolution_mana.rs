@@ -275,7 +275,11 @@ impl Game {
                 matches!(
                     fragment,
                     crate::cards::StaticAbilityFragment::StackItemsCannotBeCountered
-                )
+                ) || (victim.kind == StackKind::Spell
+                    && matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::SpellsCannotBeCountered
+                    ))
             })
         }) {
             return false;

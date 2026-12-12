@@ -1685,7 +1685,14 @@ impl Game {
             })
     }
     pub(super) fn controlled_spells_uncounterable(&self, player: Player, spell: Card) -> bool {
-        self.state.static_sources.iter().any(|&id| self.state.objects[id as usize].controller == player && self.active_rule_fragment(id, |f| matches!(f, crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(kinds) if spell.kind_mask() & kinds != 0)))
+        self.state.static_sources.iter().any(|&id| {
+            self.state.objects[id as usize].controller == player
+                && self.active_rule_fragment(id, |fragment| match fragment {
+                    crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(kinds) => spell.kind_mask() & kinds != 0,
+                    crate::cards::StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered => !spell.is_creature(),
+                    _ => false,
+                })
+        })
     }
     pub(super) fn double_controlled_token_creation_this_turn(&mut self, item: &SpellView) {
         let source = item.source.expect("token replacement has a source");

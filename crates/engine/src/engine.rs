@@ -1199,6 +1199,7 @@ define_actions! {
     AnnounceFreeFromPermission { card: CardId, face: CastFace, flash_surcharge: bool, permission: ObjectRef },
     AnnounceGrantedFlashback { card: CardId, flash_surcharge: bool },
     AnnounceGrantedZeroFlashback { card: CardId, flash_surcharge: bool },
+    AnnounceFaceFlashback { card: CardId, face: CastFace, flash_surcharge: bool },
     AnnounceGrantedFixedFlashback { card: CardId, cost: ManaCost, flash_surcharge: bool },
     PayResolutionLife,
     DeclineResolutionLife,
@@ -7732,10 +7733,12 @@ impl Game {
                                 }
                             }
                         }
-                        if self.visit_granted_flashback_casts(actor, card, sorcery, true, &mut emit)
-                        {
-                            return true;
-                        }
+                    }
+                    if obj.zone == Zone::Graveyard && !casting_prohibited
+                        && !self.nonhand_cast_prohibited(actor)
+                        && self.visit_granted_flashback_casts(actor, card, sorcery, true, &mut emit)
+                    {
+                        return true;
                     }
                     if !casting_prohibited
                         && !self.nonhand_cast_prohibited(actor)
@@ -9715,6 +9718,7 @@ impl Game {
                 card,
                 flash_surcharge,
             }
+            | Action::AnnounceFaceFlashback { card, flash_surcharge, .. }
             | Action::AnnounceGrantedZeroFlashback {
                 card,
                 flash_surcharge,
@@ -9724,6 +9728,10 @@ impl Game {
                 flash_surcharge,
                 ..
             } => {
+                let face = match action {
+                    Action::AnnounceFaceFlashback { face, .. } => face,
+                    _ => CastFace::Normal,
+                };
                 let method = match action {
                     Action::AnnounceGrantedZeroFlashback { .. } => CastMethod::GrantedZeroFlashback,
                     Action::AnnounceGrantedFixedFlashback { cost, .. } => {
@@ -9735,11 +9743,12 @@ impl Game {
                     self.cast_during_resolution_with_cost(
                         actor,
                         self.object_ref(card),
-                        CastFace::Normal,
+                        face,
                         Some(method),
                     );
                 } else {
                     let mut item = self.cast_item(actor, card, [0; 6]);
+                    self.set_cast_face(&mut item, face);
                     let cast = item.cast.as_mut().unwrap();
                     cast.method = method;
                     cast.flash_surcharge = flash_surcharge;

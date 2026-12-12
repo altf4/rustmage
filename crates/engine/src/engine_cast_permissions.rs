@@ -461,9 +461,7 @@ impl Game {
         allow_surcharge: bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        if face != CastFace::Normal && face.split_half().is_none() {
-            return false;
-        }
+        let other_face = face != CastFace::Normal && face.split_half().is_none();
         let object = &self.state.objects[card as usize];
         let Some(definition) = face.definition(object.card) else {
             return false;
@@ -475,11 +473,14 @@ impl Game {
         {
             return false;
         }
-        let mut printed = self.has_graveyard_cast(player, card, GraveyardCastKind::Flashback);
-        let zero = self.has_graveyard_cast(player, card, GraveyardCastKind::FlashbackZero);
+        let mut printed =
+            !other_face && self.has_graveyard_cast(player, card, GraveyardCastKind::Flashback);
+        let zero =
+            !other_face && self.has_graveyard_cast(player, card, GraveyardCastKind::FlashbackZero);
         let mut fixed = Vec::new();
-        if self.state.active == player {
+        {
             let physical = object.card;
+            let own_turn = self.state.active == player && !other_face;
             for &source in &self.state.static_sources {
                 let provider = &self.state.objects[source as usize];
                 if provider.zone != Zone::Battlefield || provider.controller != player {
@@ -497,8 +498,14 @@ impl Game {
                         })
                     };
                     match *fragment {
+                        StaticAbilityFragment::GraveyardInstantSorceryFlashback
+                            if !printed && available() =>
+                        {
+                            printed = true;
+                        }
                         StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(subtype)
-                            if !printed
+                            if own_turn
+                                && !printed
                                 && physical.kind_mask() & (4 | 8) != 0
                                 && !physical.has_subtype(subtype)
                                 && available() =>
@@ -508,7 +515,8 @@ impl Game {
                         StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback {
                             subtype,
                             cost,
-                        } if physical.has_subtype(subtype)
+                        } if own_turn
+                            && physical.has_subtype(subtype)
                             && !fixed.contains(&cost)
                             && !(zero && cost == ManaCost::ZERO)
                             && available() =>
@@ -545,6 +553,13 @@ impl Game {
                         }
                     } else {
                         match method {
+                            CastMethod::GrantedFlashback if other_face => {
+                                Action::AnnounceFaceFlashback {
+                                    card,
+                                    face,
+                                    flash_surcharge,
+                                }
+                            }
                             CastMethod::GrantedZeroFlashback => {
                                 Action::AnnounceGrantedZeroFlashback {
                                     card,
@@ -959,6 +974,9 @@ impl Game {
         let Some(definition) = definition else {
             return false;
         };
+        if method == CastMethod::GrantedFlashback && definition.info().mana_cost.is_empty() {
+            return false;
+        }
         if matches!(method, CastMethod::BeamMeUpGranted(_))
             && (definition.kind_mask() & 12 == 0
                 || !mana_base.is_some_and(|cost| {

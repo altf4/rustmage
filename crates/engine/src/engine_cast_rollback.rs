@@ -335,6 +335,7 @@ impl Game {
             | Action::AnnounceFlashback { card }
             | Action::AnnounceGrantedFlashback { card, .. }
             | Action::AnnounceGrantedZeroFlashback { card, .. }
+            | Action::AnnounceFaceFlashback { card, .. }
             | Action::AnnounceGrantedFixedFlashback { card, .. }
             | Action::AnnounceFree { card, .. }
             | Action::AnnounceFreeCounterGraveyard { card, .. }

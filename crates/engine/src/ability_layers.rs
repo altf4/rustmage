@@ -100,6 +100,8 @@ pub enum StaticAbilityFragment {
     /// One play among all cards exiled with this source on each of its controller’s turns.
     PlayLinkedExileFreeOnceOnOwnTurn,
     /// Instants and sorceries without this subtype gain printed-cost flashback.
+    /// Instant and sorcery spell faces may be cast from your graveyard for their mana costs.
+    GraveyardInstantSorceryFlashback,
     OwnTurnGraveyardFlashbackExceptSubtype(&'static str),
     OwnTurnGraveyardSubtypeFlashback {
         subtype: &'static str,
@@ -658,6 +660,10 @@ pub enum StaticAbilityFragment {
     ControlledSpellsUncounterable(u16),
     /// A rule restriction on explicit counters, independent of stack target legality.
     StackItemsCannotBeCountered,
+    /// All spells, regardless of controller, cannot be countered.
+    SpellsCannotBeCountered,
+    /// Noncreature spells controlled by this source's controller cannot be countered.
+    ControlledNoncreatureSpellsCannotBeCountered,
     /// Colored legendary spells you cast have this Web-slinging alternative.
     ColoredLegendaryWebSlinging(ManaCost),
     /// Each instance grants a distinct optional paired-tap copy cost.
