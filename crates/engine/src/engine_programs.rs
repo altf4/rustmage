@@ -1506,6 +1506,7 @@ impl Game {
                     | TriggerCondition::SelfAttacksAlone
                     | TriggerCondition::SelfAttacksWithOthers
                     | TriggerCondition::SelfAttacksWithGreaterPower
+                    | TriggerCondition::SelfTrains
                     | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
                     | TriggerCondition::ControlledSubtypeAttacksAlone(_)
