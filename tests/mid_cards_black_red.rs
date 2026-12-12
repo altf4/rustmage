@@ -117,3 +117,19 @@ fn attack(game: &mut Game, ids: &[CardId]) {
 
 #[path = "mid_cards_black_red/life_and_death.rs"]
 mod life_and_death;
+
+fn damage(g: &mut Game, source: CardId, target: Target, amount: i128, combat: bool) {
+    let source = g.damage_source(source);
+    g.apply_damage_batch(&[DamageEvent {
+        source,
+        target,
+        amount,
+        combat,
+        preventable: true,
+    }]);
+    g.state_based_actions();
+    g.prepare_triggers();
+}
+
+#[path = "mid_cards_black_red/day_and_night.rs"]
+mod day_and_night;

@@ -4,7 +4,7 @@
   "oracle_id": "7af23925-6d32-407d-9a99-a57b2ebb63ac",
   "facts_sha256": "b088f654f694ec381d19949a873a35b295e1a2b59ad4a874b0bced8252fb6f90",
   "physical_metadata_sha256": "253ef72bf869259090d06b05fa32a4f588d0b4efe7f8728ee02621e16acf6d39",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrimstoneVandal.java",
   "java_sha256": "d236611eac438afd9a8fae27a04ae1a355a9920ea83377cb114b228fa8b030a6",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::every_real_transition_triggers_vandal_damage_or_the_astronomers_optional_discards",
   "scryfall_reference": {
     "scryfall_id": "10addf9a-daca-4b84-a9d3-f98f7b955af9",
     "set": "mid",

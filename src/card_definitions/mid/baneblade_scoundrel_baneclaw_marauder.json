@@ -4,7 +4,7 @@
   "oracle_id": "4f5da665-e880-4325-a9e2-6fc4ca1d807a",
   "facts_sha256": "1f98f75e2848ee2c96dd85eecfe30b61bcf946e02bbb1b4be868a94cbb4c2c18",
   "physical_metadata_sha256": "c9581cd4e99c9fa1075897e49e14b75ae8d6c878c6b6134641b0dba500dfce73",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BanebladeScoundrel.java",
   "java_sha256": "44a1c5ec8b2162a9e99935b35600e9ff6dcd92929369e3a7615969017303ae56",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::baneblade_weakens_all_blockers_and_the_marauder_drains_for_blocker_deaths",
   "scryfall_reference": {
     "scryfall_id": "7b63f2ae-5bfd-452f-b1f5-8459bcecd3bb",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "dbd22a65-4ccb-4435-ae27-03a47a86d630",
   "facts_sha256": "f01763a2522f6a268932681d23b12a9c159597aeb0c0a092c4da68561bb688fd",
   "physical_metadata_sha256": "9d804cc3351ada7c19319e598c0e02d02e9266bd281620ddcafd6d62d7111980",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FangbladeBrigand.java",
   "java_sha256": "9873a0d8ca2cc06ab4523bade700a179aac7e733d2fd4008a354ddc162e09b87",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::fangblade_activations_and_stormseeker_combat_bonuses_follow_the_current_face",
   "scryfall_reference": {
     "scryfall_id": "d2feb859-bfae-4bc4-8181-5737dd5c3b08",
     "set": "mid",

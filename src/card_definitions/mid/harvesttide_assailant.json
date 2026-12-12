@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1a410507d8e9c4d84cd3a3e2fa86ba3e4877121e317e2d338f560a2c71e794bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HarvesttideInfiltrator.java",
   "java_sha256": "106e0bcad0b03f3bb9ddb0b943dfd78554d0c86123e2f8b7066a39e4683ebb2f",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::bound_creatures_keep_printed_keywords_and_size_on_both_faces",
   "scryfall_reference": {
     "scryfall_id": "35fdb976-291c-4824-9518-dd8c9f93fcde",
     "set": "mid",

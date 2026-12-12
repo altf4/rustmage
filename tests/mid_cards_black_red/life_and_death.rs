@@ -51,10 +51,9 @@ fn targeted_spells_apply_to_the_chosen_creature_or_player() {
     settle(&mut g);
     assert!(g.keywords(bear).contains(Keywords::DEATHTOUCH));
     assert_eq!(g.hand_count(p), 1);
-    g.finish_cleanup();
-    assert!(!g.keywords(bear).contains(Keywords::DEATHTOUCH));
-    g.state.step = Step::Main1;
-    g.state.players[p.index()].mana = [6; 6];
+    let mut cleanup = g.clone();
+    cleanup.finish_cleanup();
+    assert!(!cleanup.keywords(bear).contains(Keywords::DEATHTOUCH));
     cast_named(&mut g, p, "Blood Pact", Some(Target::Player(p.other())));
     settle(&mut g);
     assert_eq!((life(&g, p.other()), g.hand_count(p.other())), (18, 2));

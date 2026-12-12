@@ -4,7 +4,7 @@
   "oracle_id": "10be1b27-bc9f-4c6e-ac85-f1fa8b2a34d6",
   "facts_sha256": "8e685c4900f68d522c6246830cf2e878950f4a39662a2433419b665b79a631a2",
   "physical_metadata_sha256": "3a83bc72e32c48635d42b2ab67a16ad89f65091327e308d4bb5fda3010df61c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadyTraveler.java",
   "java_sha256": "e0b2c809093e744a1a60f2a0eba1083fdaee3ba88c2cda5b312b74b7e24fb52c",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::bound_creatures_keep_printed_keywords_and_size_on_both_faces",
   "scryfall_reference": {
     "scryfall_id": "55f0666a-5c3e-492b-b4ea-42fa7f24661b",
     "set": "mid",

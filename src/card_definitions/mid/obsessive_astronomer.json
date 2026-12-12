@@ -4,7 +4,7 @@
   "oracle_id": "fde06097-1cf1-4774-b6ca-7cf15dfe4837",
   "facts_sha256": "bf17c6db34a3fbaeb8532c3588b7d2d17e94b332a4030d35e8b1415ab42c4359",
   "physical_metadata_sha256": "971ae7e7e7f3af980340964a3070b3fc39ad5fcba5053f5ea21aa9af84ba17e1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/ObsessiveAstronomer.java",
   "java_sha256": "03bdabaa017d6f1f03bfa9d2edb31f6df130fa9f73bce9a0e706b63f7480f577",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::every_real_transition_triggers_vandal_damage_or_the_astronomers_optional_discards",
   "scryfall_reference": {
     "scryfall_id": "4f6e0cb6-283b-448e-89c6-8b6e8e21e38b",
     "set": "mid",

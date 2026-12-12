@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7e27d2a824c98747b21ba0826b0444ca066164e244981530e705e9f628a4583c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RecklessStormseeker.java",
   "java_sha256": "31494ba902b61b8d43c75be1e65ddb80e8a693904dd1fbbdae6dbc9f966997b5",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::fangblade_activations_and_stormseeker_combat_bonuses_follow_the_current_face",
   "scryfall_reference": {
     "scryfall_id": "a33af331-0746-4adf-935a-bf61ff9d8d4b",
     "set": "mid",
