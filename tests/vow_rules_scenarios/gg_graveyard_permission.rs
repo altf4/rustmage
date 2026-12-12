@@ -61,16 +61,15 @@ fn each_milled_permanent_gets_its_own_trigger_and_live_permission_uses_owner_and
     assert_eq!(stale.object_view(land).zone, Zone::Graveyard);
     assert_eq!(stale.object_view(bear).zone, Zone::Exile);
     assert_eq!(stale.counter_count(bear, MARKER), 1);
-    reject(&mut stale, Action::AnnounceCast { card: bear });
+    reject(&mut stale, Action::AnnounceExile { card: bear });
     settle(&mut g);
     assert_eq!(g.object_view(nonpermanent).zone, Zone::Graveyard);
     assert_eq!(g.counter_count(land, MARKER), 1);
     assert_eq!(g.counter_count(bear, MARKER), 1);
-    reject(&mut g, Action::AnnounceCast { card: foreign });
+    reject(&mut g, Action::AnnounceExile { card: foreign });
     assert!(
-        g.legal_actions().iter().any(
-            |a| matches!(a,Action::Cast{card,..}|Action::AnnounceCast{card} if *card==unrelated)
-        )
+        g.legal_actions()
+            .contains(&Action::AnnounceExile { card: unrelated })
     );
     let saved = g.snapshot();
     let action = Action::PlayLand { card: land };
@@ -85,7 +84,8 @@ fn each_milled_permanent_gets_its_own_trigger_and_live_permission_uses_owner_and
     g.record_control(g.object_ref(provider), p.other(), None);
     reject(&mut g, Action::PlayLand { card: land });
     let second = put(&mut g, p, "Hill Giant", Zone::Battlefield);
-    cast(&mut g, bear, None);
+    act(&mut g, Action::AnnounceExile { card: bear });
+    pay(&mut g);
     settle(&mut g);
     assert!(g.on_battlefield(bear));
     assert!(g.on_battlefield(second));
