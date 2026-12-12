@@ -5054,11 +5054,19 @@ impl<'g> FundingState<'g> {
     }
 
     fn mismatched_bound_source(&self) -> bool {
-        self.game.state.bound_sources.iter().flat_map(|ids| ids.iter()).any(|&id| {
-            let object = self.object(id);
-            object.zone == Zone::Battlefield
-                && object.card.bound_face().is_some_and(|bound| Some(bound) != self.day_night)
-        })
+        self.game
+            .state
+            .bound_sources
+            .iter()
+            .flat_map(|ids| ids.iter())
+            .any(|&id| {
+                let object = self.object(id);
+                object.zone == Zone::Battlefield
+                    && object
+                        .card
+                        .bound_face()
+                        .is_some_and(|bound| Some(bound) != self.day_night)
+            })
     }
 
     fn optimistic(&self, goal: &FundingGoal) -> bool {

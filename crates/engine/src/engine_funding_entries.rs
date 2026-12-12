@@ -1362,7 +1362,9 @@ impl FundingState<'_> {
             let game = self.projected_event_game();
             return game.visit_projected_event(
                 &|branch| branch.lose_life(player, amount),
-                &mut |branch| branch.outcome().is_none() && emit(&self.after_projected_event(branch)),
+                &mut |branch| {
+                    branch.outcome().is_none() && emit(&self.after_projected_event(branch))
+                },
             );
         }
         let mut world = self.clone();
@@ -2075,13 +2077,11 @@ impl FundingState<'_> {
                     });
             }
             if m.before.zone == Zone::Stack {
-                projection
-                    .roles
-                    .continue_stack_characteristics(
-                        m.source_before.as_deref().unwrap_or(&m.before),
-                        source,
-                        m.destination,
-                    );
+                projection.roles.continue_stack_characteristics(
+                    m.source_before.as_deref().unwrap_or(&m.before),
+                    source,
+                    m.destination,
+                );
             }
             let manifested = &mut projection.manifested;
             manifested.retain(|(object, _)| *object != m.before.reference);
@@ -2558,7 +2558,10 @@ impl FundingState<'_> {
             );
         }
         next.visit_synced_bound_faces(&mut |world| {
-            if moves.iter().any(|movement| movement.post_entry_counters.is_some()) {
+            if moves
+                .iter()
+                .any(|movement| movement.post_entry_counters.is_some())
+            {
                 world.visit_post_entry_counter_events(&moves, 0, &mut Vec::new(), emit)
             } else {
                 emit(world)
