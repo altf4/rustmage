@@ -135,7 +135,11 @@ fn a_cast_aura_retains_x_and_its_counter_trigger_can_reach_a_noncreature_host() 
             }
             assert_eq!(stats(&game, host), (3, 3));
             game.move_object(source, Zone::Graveyard);
-            assert_eq!(stats(&game, host), (original.0 + 2, original.1 + 2));
+            let (power, toughness) = Card::from_name(host_name)
+                .unwrap()
+                .vehicle_stats()
+                .unwrap_or(original);
+            assert_eq!(stats(&game, host), (power + 2, toughness + 2));
         }
     }
 }
