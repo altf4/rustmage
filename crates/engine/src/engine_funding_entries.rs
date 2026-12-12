@@ -671,14 +671,9 @@ impl FundingState<'_> {
                 self.game
                     .step_guard_in_world(self, guard, player, source, movement.before.tapped)
             }
-            StepGuard::SourceTapped => {
-                if self.reference(source.card) == source
-                    && self.object(source.card).zone == Zone::Battlefield
-                {
-                    self.object(source.card).tapped
-                } else {
-                    movement.before.tapped
-                }
+            StepGuard::SourceTapped | StepGuard::SourceUntapped => {
+                self.game
+                    .step_guard_in_world(self, guard, player, source, movement.before.tapped)
             }
             StepGuard::SourceEnteredThisTurn(entered) => {
                 CharacteristicWorld::entered_this_turn(self, source) == entered

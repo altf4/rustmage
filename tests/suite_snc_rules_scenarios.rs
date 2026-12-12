@@ -34,6 +34,8 @@ mod copied_token_death;
 mod counter_distribution;
 #[path = "snc_engine/damage.rs"]
 mod damage;
+#[path = "snc_engine/damaged_player_stat.rs"]
+mod damaged_player_stat;
 #[path = "snc_draw_engine.rs"]
 mod draw;
 #[path = "snc_engine/draw_exile.rs"]
@@ -94,11 +96,17 @@ mod rules_qualifiers;
 mod sacrifice_search;
 #[path = "snc_engine/same_controller.rs"]
 mod same_controller;
+#[path = "snc_scheming_fence_engine.rs"]
+mod scheming_fence;
 #[path = "snc_soul_engine.rs"]
 mod soul;
+#[path = "snc_engine/stash_mana.rs"]
+mod stash_mana;
 #[path = "snc_engine/temporary_stats.rs"]
 mod temporary_stats;
 #[path = "snc_treasure_alternative_engine.rs"]
 mod treasure_alternative;
 #[path = "snc_engine/untap_cost.rs"]
 mod untap_cost;
+#[path = "snc_engine/untapped_source_guard.rs"]
+mod untapped_source_guard;

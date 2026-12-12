@@ -1060,10 +1060,10 @@ impl FundingState<'_> {
                         if !self
                             .payment_departures
                             .iter()
-                            .any(|(reference, _, _)| reference == r)
+                            .any(|departure| departure.object == *r)
                         {
                             n.payment_departures
-                                .retain(|(reference, _, _)| reference != r);
+                                .retain(|departure| departure.object != *r);
                         }
                         next.push((n, gains.clone()));
                         continue;
