@@ -2176,7 +2176,9 @@ pub enum EffectChoiceKind {
     TapAnyUntappedPermanents,
     /// Declare X, then choose exactly X distinct untapped permanents to tap.
     TapXPermanents,
-    ExileGraveyardCards(u16),
+    ExileGraveyardCards(u32),
+    /// Exile exactly the announced positive X and link successful exile objects to the paying ability.
+    ExileGraveyardLinkedPositiveX(Option<std::num::NonZeroU32>),
     /// Exile the ability's graveyard source or the resolving spell and the
     /// indicated number of other cards with this name from your graveyard.
     ExileSourceAndNamed {
@@ -2572,7 +2574,12 @@ impl EffectChoiceKind {
             }
             Self::DiscardOneMatchingOr { .. } => Self::Discard,
             Self::BottomHandRememberCount => Self::BottomHand,
-            Self::ExileSourceAndNamed { amount, .. } => Self::ExileGraveyardCards(amount),
+            Self::ExileSourceAndNamed { amount, .. } => {
+                Self::ExileGraveyardCards(u32::from(amount))
+            }
+            Self::ExileGraveyardLinkedPositiveX(bound) => {
+                Self::ExileGraveyardCards(bound.map_or(1, |x| x.get()))
+            }
             Self::ExileControlledForLinkedReturn => Self::ExileControlled,
             Self::ExileGraveyardLinked => Self::ExileGraveyard,
             Self::ExileCardFromAnyGraveyardRemember
@@ -3773,7 +3780,10 @@ pub enum Instruction {
     },
     /// Apply one temporary bonus to the exact attackers captured by that event.
     /// Snapshot the current creatures blocking the exact source and modify them until cleanup.
-    GrowCreaturesBlockingSource { power: i32, toughness: i32 },
+    GrowCreaturesBlockingSource {
+        power: i32,
+        toughness: i32,
+    },
     GrowDeclaredAttackers {
         power: i32,
         toughness: i32,
@@ -5668,7 +5678,10 @@ pub enum Instruction {
     },
     PayEnteringPowerLifeAndCounters,
     /// A real optional resolution cost. Declining skips the next instructions.
-    MayPayControllerLifeScaled { amount: AmountValue, skip: usize },
+    MayPayControllerLifeScaled {
+        amount: AmountValue,
+        skip: usize,
+    },
     MayPayControllerLife {
         amount: u16,
         skip: usize,
@@ -7856,7 +7869,10 @@ pub enum LiveStatRecipients {
     CreaturesAttackingYou,
     ControlledCreaturesWithCounter(CounterKind),
     ControlledCreatureTokens,
-    CreaturesWithoutSubtypeWithCounter { subtype: &'static str, counter: CounterKind },
+    CreaturesWithoutSubtypeWithCounter {
+        subtype: &'static str,
+        counter: CounterKind,
+    },
     Attached,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

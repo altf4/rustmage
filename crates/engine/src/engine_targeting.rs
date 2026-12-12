@@ -496,6 +496,11 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        EffectChoiceKind::ExileGraveyardLinkedPositiveX(None) => {
+                            let count = std::num::NonZeroU32::new(self.item.x?)?;
+                            cost.kind =
+                                EffectChoiceKind::ExileGraveyardLinkedPositiveX(Some(count));
+                        }
                         EffectChoiceKind::DiscardXCards(None) => {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind = EffectChoiceKind::DiscardXCards(Some(count));

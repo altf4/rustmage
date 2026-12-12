@@ -443,8 +443,8 @@ impl FundingState<'_> {
             EffectChoiceKind::TapPermanents(n) => battlefield >= n as usize,
             EffectChoiceKind::UntapCreatures(n) => battlefield >= usize::from(n.get()),
             EffectChoiceKind::ExileGraveyard => potential_graveyard > 0,
-            EffectChoiceKind::ExileGraveyardCards(n)
-            | EffectChoiceKind::ExileGraveyardRange { minimum: n } => {
+            EffectChoiceKind::ExileGraveyardCards(n) => potential_graveyard >= n as usize,
+            EffectChoiceKind::ExileGraveyardRange { minimum: n } => {
                 potential_graveyard >= usize::from(n)
             }
             // Any one potential card is treated as sufficient for a positive
@@ -2305,8 +2305,11 @@ impl FundingState<'_> {
                 destination = Zone::Exile;
                 amount = count as usize;
             }
-            EffectChoiceKind::ExileGraveyardCards(n)
-            | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => {
+            EffectChoiceKind::ExileGraveyardCards(n) => {
+                destination = Zone::Exile;
+                amount = n as usize;
+            }
+            EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => {
                 destination = Zone::Exile;
                 amount = usize::from(n);
             }

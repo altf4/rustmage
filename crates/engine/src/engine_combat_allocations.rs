@@ -847,7 +847,9 @@ impl ActivatedAbility {
         self.cost.additional.is_some_and(|spec| {
             matches!(
                 spec.kind,
-                EffectChoiceKind::TapXPermanents | EffectChoiceKind::DiscardXCards(None)
+                EffectChoiceKind::TapXPermanents
+                    | EffectChoiceKind::DiscardXCards(None)
+                    | EffectChoiceKind::ExileGraveyardLinkedPositiveX(None)
             )
         })
     }

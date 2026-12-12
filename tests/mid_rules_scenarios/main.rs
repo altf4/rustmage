@@ -14,6 +14,7 @@ mod gg_granted_mana_and_death;
 mod gg_target_and_zone_batches;
 mod graveyard_mana_and_links;
 mod graveyard_selection;
+mod linked_exile_cost;
 mod mana_ability_search;
 mod payments_and_powers;
 #[path = "../support/mod.rs"]
