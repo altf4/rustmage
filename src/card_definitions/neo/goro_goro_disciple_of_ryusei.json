@@ -4,7 +4,7 @@
   "oracle_id": "b80df711-af51-4f9a-9a3f-f7a4cddc9c2c",
   "facts_sha256": "88c94112807932dc6280b4af72db3fef0b95f10bb4fdf1da4efe578f66d1f741",
   "physical_metadata_sha256": "dfd2279df2556db2ab9b940a2a94ba214ea2f8e05866c05873d7ec161943d1a3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoroGoroDiscipleOfRyusei.java",
   "java_sha256": "5d9835f9a66b6f128fe8b2b3fee0ded34fab5968d876dc32de43062368a05e52",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::modified_attack_triggers_sample_the_correct_creatures",
   "scryfall_reference": {
     "scryfall_id": "1ca736c7-35a9-48c7-b5a9-69b2a6e33ad0",
     "set": "neo",

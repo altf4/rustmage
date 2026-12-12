@@ -4,7 +4,7 @@
   "oracle_id": "9ec2114c-023b-45c3-a44c-6a9f6462bc85",
   "facts_sha256": "8bc25151222e565552a7baca5f3a6e0b6b7caad3def28e9642f9b3ba47920e57",
   "physical_metadata_sha256": "19c79969b3dc88b23c0ad7c14aea41b1f8221a6d09ed74b147d4929cc08635ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnforgivingOne.java",
   "java_sha256": "1da598e331abf9619206f325cb4f6b628274939ff1c0e2fbc4e9c1bb329e6d85",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::modified_attack_triggers_sample_the_correct_creatures",
   "scryfall_reference": {
     "scryfall_id": "cfb20c08-a84a-4773-a90c-fb007b94644b",
     "set": "neo",

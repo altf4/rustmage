@@ -4,7 +4,7 @@
   "oracle_id": "9f9b3ef8-e0ce-4906-96b3-a7727d7cc662",
   "facts_sha256": "fd5ed9fc315638d1d2aefd4dd90926d2a337018d00f3a03ae6e7489bc180fed0",
   "physical_metadata_sha256": "7ee86372e7e8ae4d4b1246c65cc279c24b31b131ea017ce7934799ba88ab131a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UpriserRenegade.java",
   "java_sha256": "a19c2385f8e76dc85fa6b09ad6164500e0bbc6491a10ceba0a7830b3e422c4d4",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::modified_attack_triggers_sample_the_correct_creatures",
   "scryfall_reference": {
     "scryfall_id": "62d878c2-a340-4751-adaa-e50b0bb85423",
     "set": "neo",

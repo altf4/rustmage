@@ -1,12 +1,12 @@
 use super::*;
 
-fn choose_target(g: &mut Game, target: Target) {
+pub(super) fn choose_target(g: &mut Game, target: Target) {
     act(g, Action::ChooseTarget { target });
     if g.legal_actions().contains(&Action::FinishTargets) {
         act(g, Action::FinishTargets);
     }
 }
-fn commit_cost(g: &mut Game, material: CardId) {
+pub(super) fn commit_cost(g: &mut Game, material: CardId) {
     for _ in 0..9 {
         if g.state.announcing.is_none() {
             return;

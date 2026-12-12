@@ -4,7 +4,7 @@
   "oracle_id": "6e638332-fba1-4e91-9237-fdff23826640",
   "facts_sha256": "605dc6f14d79736e189d384017ed10b23c52477b2b5a52636f2f4402a1447cc0",
   "physical_metadata_sha256": "0db0ff81a3fdb9cfe6a15ae043bbf048745dc0011f1aaf4f1ef00d2e69fd1e0c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MarchOfWretchedSorrow.java",
   "java_sha256": "f72badfd37289aecb1ce128cba3f018175430133ddccc4f4d02aa3ca42b8af76",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::marches_share_pitch_costs_and_keep_their_individual_resolution",
   "scryfall_reference": {
     "scryfall_id": "050a604e-6146-4e2e-88a5-863ecb3dfa1f",
     "set": "neo",

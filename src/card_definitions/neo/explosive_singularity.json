@@ -4,7 +4,7 @@
   "oracle_id": "30d79f61-f9d9-441a-b600-83721af8553b",
   "facts_sha256": "83901855b129e88a43892f66aa8ee7dd1592c072b0204930fe2cdd86d41ddbc7",
   "physical_metadata_sha256": "5a140e4293eb17d65fdab04362963f0fd5c1b59090ea8fd4bc04301b0acb8bdb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExplosiveSingularity.java",
   "java_sha256": "074794d4d4c6f59424d6ed4ee7a164f091e8bcb73739ee3048388e52c9a14c31",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::tapped_creatures_reduce_singularity_and_artifact_mana_value_funds_welder",
   "scryfall_reference": {
     "scryfall_id": "e6cdd822-44a1-4d58-9de4-69fc56eae255",
     "set": "neo",

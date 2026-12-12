@@ -4,7 +4,7 @@
   "oracle_id": "3d713c11-36a7-4b19-8c42-a9b61ef5902c",
   "facts_sha256": "9b2358f6e8e081a7ab020bc997d7331a45827af6d6af33a3bf24682ecd96e17b",
   "physical_metadata_sha256": "30202dbc4dfa5cecc8d567f174b4fa7c31cdbe686067a3d9dbe61513cf0f5966",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThunderingRaiju.java",
   "java_sha256": "19da9e26500a74303f4534d13f2b0125fa2d316484449498fb6d4d10cd52e2e4",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::modified_attack_triggers_sample_the_correct_creatures",
   "scryfall_reference": {
     "scryfall_id": "ec1a2920-6d39-4276-921c-65cc16a45f17",
     "set": "neo",

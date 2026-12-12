@@ -4,7 +4,7 @@
   "oracle_id": "408512c7-5016-4df4-b708-b7467bcdf0ae",
   "facts_sha256": "76f2ecd8c8575f0a7bf99c0aa6834e72e3a78bbbc514878a9eae3fa405014cda",
   "physical_metadata_sha256": "390bafbc5df5a985f497ee156024dc55eba4d1fd7ccc8b7668bdefafbcc44a51",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NezumiBladeblesser.java",
   "java_sha256": "09ca59bf6c0a28a6eb1960d9dd1df6a234c8ee1505e48ec267ec5e9c853332f4",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::artifact_and_enchantment_conditions_follow_each_cards_timing",
   "scryfall_reference": {
     "scryfall_id": "9a03d3f5-b32b-4814-b485-25f24e51609c",
     "set": "neo",

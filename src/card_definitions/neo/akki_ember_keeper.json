@@ -4,7 +4,7 @@
   "oracle_id": "8df42f4a-022c-4fcb-a953-fb165fdbfc13",
   "facts_sha256": "a31a8c302fe0a93ffe46915242e75504dab632b97d4d9d107459b352d308c667",
   "physical_metadata_sha256": "095aab27ac9b304693b3535541afa51dc85f3026eb6ab077b0761ee1cdb35038",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AkkiEmberKeeper.java",
   "java_sha256": "5a9ec2a5aeaf4f8e730459f964614052f427961ea9ed2c6115d0fffd73c1f39a",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::modified_attack_triggers_sample_the_correct_creatures",
   "scryfall_reference": {
     "scryfall_id": "4d83e837-fcd1-4833-9117-e6f1bb53caad",
     "set": "neo",

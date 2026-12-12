@@ -4,7 +4,7 @@
   "oracle_id": "fa4755c2-e573-45c3-bd6a-61b2b35fbd24",
   "facts_sha256": "322f05faafe9050bb5c37c170c27d3bc37fe0d7230e286dd3e8f58c9474c3be3",
   "physical_metadata_sha256": "4109456931b06336b960a5792b65473e8ab3c5001a50d47286c724528a0e532f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlameDischarge.java",
   "java_sha256": "144656949f9e366dd560e9422302ac93e4b151b8baf3f3981b2873321f53554c",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::removing_the_last_modification_after_cast_preserves_the_printed_bonus",
   "scryfall_reference": {
     "scryfall_id": "0b44534f-d10c-4754-8585-5fe9db5fd4ea",
     "set": "neo",

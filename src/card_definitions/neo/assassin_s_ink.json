@@ -4,7 +4,7 @@
   "oracle_id": "a6d95d26-48d8-4a97-9a42-f492a61300c9",
   "facts_sha256": "4af1c3a8a74d6d30ecb69333eaeed455cef9d6171d1222e9eaf95a907934ada4",
   "physical_metadata_sha256": "fd1623ba2a5c7715a06a4d8c52617d8b6d11f14b3a1f8af608546e8e777637fc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AssassinsInk.java",
   "java_sha256": "6c637bbab85008337dbdd7dc389e166c71b94793cd8636f2acb9c2babc244ba5",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::artifact_and_enchantment_conditions_follow_each_cards_timing",
   "scryfall_reference": {
     "scryfall_id": "5a926c10-029d-4e24-8c3f-1808025e30aa",
     "set": "neo",

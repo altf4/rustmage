@@ -4,7 +4,7 @@
   "oracle_id": "3b3ecaf2-7e95-4b62-9bc0-a61985508808",
   "facts_sha256": "bb1df0b3c5d53a0e1e11c7da869bd621896937191b6d48cdcbf94962d955595f",
   "physical_metadata_sha256": "c282db7eff4b6228c0ed6e219f4312518a8905706b383c1d9361137a61b0aef2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MarchOfRecklessJoy.java",
   "java_sha256": "604e30081c5eec8654ee4323dc53022937045b079ea10c0ddfcf1bd4e363b204",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/modified.rs::marches_share_pitch_costs_and_keep_their_individual_resolution",
   "scryfall_reference": {
     "scryfall_id": "780e1bf1-e392-40f2-9e84-764dedc5fcd4",
     "set": "neo",
