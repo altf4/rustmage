@@ -2156,6 +2156,9 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::EquippedCreaturesYouControl => {
                 target.controller == provider.controller && self.equipped(id)
             }
+            LiveStatRecipients::ModifiedCreaturesYouControl => {
+                target.controller == provider.controller && self.has_modification(id)
+            }
             LiveStatRecipients::OtherColoredCreaturesYouControl(color) => {
                 target.controller == provider.controller
                     && self.reference(id) != source

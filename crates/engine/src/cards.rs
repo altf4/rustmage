@@ -7417,6 +7417,7 @@ pub enum LiveStatRecipients {
     },
     OtherColoredCreaturesYouControl(ChoiceColor),
     EquippedCreaturesYouControl,
+    ModifiedCreaturesYouControl,
     Attached,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
