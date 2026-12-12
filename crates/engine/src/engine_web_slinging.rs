@@ -479,11 +479,15 @@ impl Game {
         };
         let blitz = (origin == PaidCastOrigin::PaidResolution
             && face == CastFace::Normal
-            && self.state.resolution_free_casts.as_ref().is_some_and(|offer| {
-                offer.paid.is_some()
-                    && offer.alternative_cost.is_none()
-                    && !offer.discard_instead_of_mana
-            }))
+            && self
+                .state
+                .resolution_free_casts
+                .as_ref()
+                .is_some_and(|offer| {
+                    offer.paid.is_some()
+                        && offer.alternative_cost.is_none()
+                        && !offer.discard_instead_of_mana
+                }))
         .then(|| definition.blitz_spec())
         .flatten();
         let beam = (origin == PaidCastOrigin::BeamMeUp)
