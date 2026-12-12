@@ -5823,6 +5823,10 @@ pub enum Instruction {
     RevealHandDiscard {
         excluded_kinds: u16,
     },
+    RevealHandDiscardAtMost {
+        excluded_kinds: u16,
+        maximum: u64,
+    },
     DestroyLoseManaValue,
     SelectMilled(MilledSelectionSpec),
     SelectTargetPlayerMilled(MilledSelectionSpec),

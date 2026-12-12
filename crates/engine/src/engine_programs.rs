@@ -9842,7 +9842,12 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::RevealHandDiscard { excluded_kinds } => {
+                Instruction::RevealHandDiscard { excluded_kinds }
+                | Instruction::RevealHandDiscardAtMost { excluded_kinds, .. } => {
+                    let maximum = match instruction {
+                        Instruction::RevealHandDiscardAtMost { maximum, .. } => Some(maximum),
+                        _ => None,
+                    };
                     let Some(victim) = self.program_players(PlayerSet::Targeted, &item).next()
                     else {
                         continue;
@@ -9861,14 +9866,13 @@ impl Game {
                         self.remember_public_hand(*reference);
                     }
                     if hand.iter().any(|reference| {
-                        self.state.objects[reference.card as usize].card.kind_mask()
-                            & excluded_kinds
-                            == 0
+                        self.revealed_discard_eligible(reference.card, excluded_kinds, maximum)
                     }) {
                         self.state.pending = Pending::RevealedDiscard {
                             player: item.controller,
                             victim,
                             excluded_kinds,
+                            maximum,
                         };
                         return;
                     }

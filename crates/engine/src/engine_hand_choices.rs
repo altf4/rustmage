@@ -171,6 +171,16 @@ pub(super) fn visit_behold_candidates<W: ability_world::CharacteristicWorld + ?S
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn revealed_discard_eligible(
+        &self,
+        id: CardId,
+        excluded_kinds: u16,
+        maximum: Option<u64>,
+    ) -> bool {
+        self.state.objects[id as usize].card.kind_mask() & excluded_kinds == 0
+            && maximum.is_none_or(|limit| self.object_mana_value(id) <= limit)
+    }
+
     pub(super) fn start_optional_behold(&mut self, item: &SpellView, subtype: &'static str) {
         self.set_hand_interaction(HandInteraction {
             kind: HandChoiceKind::BeholdOptional { subtype },

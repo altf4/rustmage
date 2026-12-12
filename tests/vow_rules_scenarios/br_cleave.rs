@@ -194,3 +194,80 @@ fn cleave_spends_a_specific_once_per_turn_library_top_permission_on_commit() {
     game.restore(&saved).unwrap();
     assert!(game.legal_actions().contains(&available[0]));
 }
+
+#[test]
+fn revealed_hand_is_public_but_only_eligible_nonlands_are_mandatory_discard_choices() {
+    const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+        opponent_only: true,
+    }));
+    const FUGUE: CardRules = CardRules {
+        effect: Effect::Spell(
+            PLAYER,
+            &[Instruction::RevealHandDiscardAtMost {
+                excluded_kinds: 2,
+                maximum: 2,
+            }],
+        ),
+        extras: &CardExtras {
+            cleave: Some(&CleaveSpec {
+                mana: ManaCost::ZERO,
+                x_symbols: 0,
+                targets: PLAYER,
+                program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Divination, &FUGUE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let fugue = put(&mut game, p, "Divination", Zone::Hand);
+    let subjects = ["Forest", "Bear Cub", "Hill Giant"]
+        .map(|name| put(&mut game, p.other(), name, Zone::Hand));
+    let victim = Target::Player(p.other());
+    for cleaved in [false, true] {
+        let mut branch = game.clone();
+        let action = if cleaved {
+            cleave(fugue, PaidCastOrigin::Ordinary)
+        } else {
+            Action::AnnounceCast { card: fugue }
+        };
+        act(&mut branch, action);
+        act(&mut branch, Action::ChooseTarget { target: victim });
+        if branch.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut branch, Action::FinishTargets);
+        }
+        pay(&mut branch);
+        act(&mut branch, Action::Pass);
+        act(&mut branch, Action::Pass);
+        assert_eq!(branch.actor(), Some(p));
+        let choices = branch.legal_actions();
+        for (index, card) in subjects.into_iter().enumerate() {
+            let object = branch.object_ref(card);
+            assert!(branch.observe(p).known_hand.contains(&object));
+            let expected = index == 1 || (cleaved && index == 2);
+            assert_eq!(
+                choices.contains(&Action::ChooseRevealedDiscard { object }),
+                expected
+            );
+            if !expected {
+                reject(&mut branch, Action::ChooseRevealedDiscard { object });
+            }
+        }
+        let card = subjects[if cleaved { 2 } else { 1 }];
+        let object = branch.object_ref(card);
+        act(&mut branch, Action::ChooseRevealedDiscard { object });
+        settle(&mut branch);
+        assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+    }
+    game.move_object(subjects[1], Zone::Library);
+    cast(&mut game, fugue, Some(victim));
+    settle(&mut game);
+    assert_eq!(game.object_view(subjects[2]).zone, Zone::Hand);
+    assert!(
+        game.observe(p)
+            .known_hand
+            .contains(&game.object_ref(subjects[2]))
+    );
+}
