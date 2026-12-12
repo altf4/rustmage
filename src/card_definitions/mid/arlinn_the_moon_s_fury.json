@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "e8a7d4bd31b64e0c490362de7e2ea6b1d01e16017b235c555ee29d66c70de446",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArlinnThePacksHope.java",
   "java_sha256": "4637d0f4529a9af856496e283b02fedce9c9a240cc8cb6f22320c4a4dedb1e3c",
@@ -161,7 +161,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/planeswalkers.rs::arlinns_faces_grant_creature_flash_create_wolves_and_trade_planeswalker_type_for_combat",
   "scryfall_reference": {
     "scryfall_id": "50d4b0df-a1d8-494f-a019-70ce34161320",
     "set": "mid",

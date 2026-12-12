@@ -117,3 +117,78 @@ fn teferi_reorients_by_controller_selects_a_card_and_grants_opposing_turn_untap_
     assert_eq!(g.state.step, Step::Draw);
     assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, before + 1);
 }
+
+// MID 211,-211
+#[test]
+fn arlinns_faces_grant_creature_flash_create_wolves_and_trade_planeswalker_type_for_combat() {
+    let p = Player::P1;
+    let mut base = scenario(p);
+    let arlinn = enter(&mut base, "Arlinn, the Pack's Hope");
+    assert_eq!(base.counter_count(arlinn, CounterKind::Loyalty), 4);
+    assert_eq!(base.observe(p).day_night, Some(DayNight::Day));
+
+    let mut wolves = base.clone();
+    activate(&mut wolves, arlinn, 1);
+    assert_eq!(wolves.counter_count(arlinn, CounterKind::Loyalty), 1);
+    finish(&mut wolves);
+    let pack = tokens(&wolves, p, "Wolf");
+    assert_eq!(pack.len(), 2);
+    for wolf in pack {
+        assert_eq!(stats(&wolves, wolf), (2, 2));
+    }
+
+    let mut flash = base.clone();
+    activate(&mut flash, arlinn, 0);
+    finish(&mut flash);
+    assert_eq!(flash.counter_count(arlinn, CounterKind::Loyalty), 5);
+    flash.move_object(arlinn, Zone::Hand);
+    let forests = [
+        put(&mut flash, p, "Forest", Zone::Battlefield),
+        put(&mut flash, p, "Forest", Zone::Battlefield),
+    ];
+    flash.finish_cleanup();
+    assert_eq!(flash.state.active, p.other());
+    step(&mut flash, Step::Main1);
+    act(&mut flash, Action::Pass);
+    for card in forests {
+        act(&mut flash, Action::TapMana { card });
+    }
+    let bear = put(&mut flash, p, "Bear Cub", Zone::Hand);
+    cast(&mut flash, bear, None);
+    finish(&mut flash);
+    assert_eq!(flash.counter_count(bear, CounterKind::PlusOne), 1);
+    assert_eq!(stats(&flash, bear), (3, 3));
+
+    base.become_day_night(DayNight::Night);
+    assert_eq!(base.object_view(arlinn).name, "Arlinn, the Moon's Fury");
+    assert_eq!(base.counter_count(arlinn, CounterKind::Loyalty), 4);
+    let mut mana = base.clone();
+    mana.state.players[p.index()].mana = [0; 6];
+    activate(&mut mana, arlinn, 0);
+    assert_eq!(mana.state.stack.len(), 1);
+    assert_eq!(mana.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(mana.counter_count(arlinn, CounterKind::Loyalty), 6);
+    finish(&mut mana);
+    assert_eq!(mana.state.players[p.index()].mana, [0, 0, 0, 1, 1, 0]);
+
+    activate(&mut base, arlinn, 1);
+    assert_eq!(base.object_view(arlinn).kinds, 64);
+    let mut stale = base.clone();
+    stale.move_object(arlinn, Zone::Hand);
+    finish(&mut stale);
+    assert_eq!(stale.object_view(arlinn).zone, Zone::Hand);
+    finish(&mut base);
+    assert_eq!(base.object_view(arlinn).kinds, 1);
+    assert!(base.object_view(arlinn).has_subtype("Werewolf"));
+    assert_eq!(stats(&base, arlinn), (5, 5));
+    let granted = Keywords::HASTE
+        .union(Keywords::TRAMPLE)
+        .union(Keywords::INDESTRUCTIBLE);
+    assert!(base.keywords(arlinn).contains(granted));
+    assert_eq!(base.counter_count(arlinn, CounterKind::Loyalty), 4);
+    base.finish_cleanup();
+    assert_eq!(base.object_view(arlinn).kinds, 64);
+    assert!(base.object_view(arlinn).has_subtype("Arlinn"));
+    assert!(!base.object_view(arlinn).has_subtype("Werewolf"));
+    assert!(!base.keywords(arlinn).intersects(granted));
+}
