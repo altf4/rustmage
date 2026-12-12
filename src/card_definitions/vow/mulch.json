@@ -1,0 +1,54 @@
+{
+  "name": "Mulch",
+  "catalogue_id": 8049,
+  "oracle_id": "12c03a03-36bf-487e-b8be-e55399525da5",
+  "facts_sha256": "9726f35e44004ff5bcfbcb9830e36d4898f13a8b3387dc849944c5f0b905606f",
+  "physical_metadata_sha256": "b06399efe72dfc56bd27ae8e6e5ef5d76139ff38c9c5404c9b41f6020165138b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/Mulch.java",
+  "java_sha256": "fa391de4d374b282312392da86f3bbe66eb18cc6caa42fb8779a099eec3e931c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/RevealLibraryPutIntoHandEffect.java",
+      "sha256": "55b908219b48ad0a758cd2661116d7963d26205a7f063bfca03059701d52366b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_green_gold/library_and_lands.rs::survey_selects_two_tapped_lands_while_mulch_reveals_every_card_and_keeps_all_lands",
+  "scryfall_reference": {
+    "scryfall_id": "950dd57e-b2e1-4a27-a212-86fbfdbf914d",
+    "set": "vow",
+    "collector_number": "210",
+    "uri": "https://scryfall.com/card/vow/210/mulch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/950dd57e-b2e1-4a27-a212-86fbfdbf914d",
+    "type_line": "Sorcery",
+    "response_sha256": "61674b3440284267ee58a530368f38d9b44c8ffcf00e97316a55fa0c2d2ebd78"
+  }
+}

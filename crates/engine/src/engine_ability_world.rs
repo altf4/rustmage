@@ -758,7 +758,9 @@ pub(super) trait CharacteristicWorld {
         let Some(front) = object.card.face_parent() else {
             return object.card.fixed_mana_value();
         };
-        if object.zone != Zone::Battlefield || !front.transforming_double_face() {
+        if !matches!(object.zone, Zone::Battlefield | Zone::Stack)
+            || !front.transforming_double_face()
+        {
             return object.card.fixed_mana_value();
         }
         if let Some(recipe) = self.stored_recipe(id) {
@@ -1324,9 +1326,12 @@ pub(super) trait CharacteristicWorld {
         self.object(id).is_token()
     }
 
+    fn counter_placements_this_turn(&self) -> &counter_placement_history::Rows {
+        &self.game().state.counter_placement_history
+    }
     fn plus_one_placed_this_turn(&self, object: ObjectRef, player: Player) -> bool {
         counter_placement_history::plus_one_placed(
-            &self.game().state.counter_placement_history,
+            self.counter_placements_this_turn(),
             object,
             player,
         )
@@ -1593,19 +1598,34 @@ pub(super) trait CharacteristicWorld {
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
                         .continuous_group_available(self.reference(target), index, group)
-            }) || self.game().state.linked_choices.as_ref().is_some_and(|state| {
-                state.links.iter().any(|link| {
-                    let source = link.source;
-                    self.reference(source.card) == source
-                        && self.object(source.card).zone == Zone::Battlefield
-                        && (source.card == target || self.object(source.card).attached_to == Some(self.reference(target)))
-                        && self.definition(source.card).static_ability_groups().iter()
-                            .flat_map(|group| group.fragments).any(|fragment| {
-                                matches!(fragment, StaticAbilityFragment::AttachedLinkedExileKeywords(mask) | StaticAbilityFragment::LinkedExileKeywords(mask) if mask.contains(Keywords::PROTECTION_ABILITIES))
-                            })
-                }) && query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
-                    .granted_subtype_protection(target, source_has_subtype)
             })
+            || {
+                // Avoid building the full layer-six query when no exact linked
+                // or attached provider could have granted a protection instance.
+                let attached = self.static_sources().iter().copied().any(|id| {
+                    let object = self.object(id);
+                    object.zone == Zone::Battlefield && object.attached_to == Some(self.reference(target))
+                        && self.definition(id).static_ability_groups().iter()
+                            .flat_map(|group| group.fragments)
+                            .any(|fragment| matches!(fragment, StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) if source_has_subtype(subtype)))
+                });
+                let linked = self.game().state.linked_choices.as_ref().is_some_and(|state| {
+                    state.links.iter().any(|link| {
+                        let source = link.source;
+                        self.reference(source.card) == source
+                            && self.object(source.card).zone == Zone::Battlefield
+                            && (source.card == target || self.object(source.card).attached_to == Some(self.reference(target)))
+                            && self.definition(source.card).static_ability_groups().iter()
+                                .flat_map(|group| group.fragments).any(|fragment| {
+                                    matches!(fragment, StaticAbilityFragment::AttachedLinkedExileKeywords(mask) | StaticAbilityFragment::LinkedExileKeywords(mask) if mask.contains(Keywords::PROTECTION_ABILITIES))
+                                })
+                    })
+                });
+                (attached || linked)
+                    && query
+                        .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                        .granted_subtype_protection(target, source_has_subtype)
+            }
     }
     fn fragment_available(
         &self,
@@ -2094,8 +2114,7 @@ pub(super) trait CharacteristicWorld {
             for group in self.object(source).card.static_ability_groups() {
                 for fragment in group.fragments {
                     if let Some(production) = fragment.attachment_mana()
-                        && (!matches!(fragment, StaticAbilityFragment::AttachmentCreatureMana(_))
-                            || self.kinds(id) & 1 != 0)
+                        && fragment.attachment_mana_matches_kinds(self.kinds(id))
                     {
                         result.push(ability_order::GrantedManaAbility {
                             source: reference,
@@ -2215,8 +2234,14 @@ pub(super) trait CharacteristicWorld {
         }
         let member = match effect.recipients {
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
+            LiveStatRecipients::CreaturesAttackingYou => {
+                self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))
+            }
             LiveStatRecipients::EquippedCreaturesYouControl => {
                 target.controller == provider.controller && self.equipped(id)
+            }
+            LiveStatRecipients::ControlledCreaturesWithCounter(kind) => {
+                target.controller == provider.controller && self.counter_count(id, kind) != 0
             }
             LiveStatRecipients::ModifiedCreaturesYouControl => {
                 target.controller == provider.controller && self.has_modification(id)
@@ -2811,8 +2836,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
         self.parent.zone_change_turn_history()
     }
-    fn plus_one_placed_this_turn(&self, object: ObjectRef, p: Player) -> bool {
-        self.parent.plus_one_placed_this_turn(object, p)
+    fn counter_placements_this_turn(&self) -> &counter_placement_history::Rows {
+        self.parent.counter_placements_this_turn()
     }
     fn graveyard_borrowing_state(&self) -> &graveyard_borrowing::Rows {
         self.parent.graveyard_borrowing_state()

@@ -1,0 +1,49 @@
+{
+  "name": "@token/vow-coffin-vampire",
+  "catalogue_id": 7808,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "c8adf8fbd0569d2c174c75dec8f8b26606d32f919c7306ca7f594a8510c0cd9d",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/EdgarMarkovsCoffinVampireToken.java",
+  "java_sha256": "d71a0a0fe84005c52dc07d96bcf5a528d1a6dad27908c603ce014c826753787c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_factories.rs::printed_token_recipes_have_their_own_colors_types_stats_and_abilities",
+  "scryfall_reference": {
+    "scryfall_id": "7eee78d3-c65f-4454-bd3c-1c55388422f5",
+    "set": "tvow",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/tvow/16/vampire?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7eee78d3-c65f-4454-bd3c-1c55388422f5",
+    "type_line": "Token Creature — Vampire",
+    "response_sha256": "5beb8898434115ee64073d97498b2d0821c9ebb04ba70efb05da9dda201263c0"
+  }
+}

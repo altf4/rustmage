@@ -347,6 +347,13 @@ impl Game {
                 && selected.len() < maximum as usize
                 && !selected.contains(&object);
         }
+        if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
+            return self.on_battlefield(object.card)
+                && o.controller == player
+                && self.object_ref(object.card) == object
+                && self.current_kinds(object.card) & 2 == 0
+                && choice.selected[player.index()].is_empty();
+        }
         if choice.kind == EffectChoiceKind::DestroyNonbasicLandsForEachPlayer {
             return self.nonbasic_land_choice(object)
                 && choice.selected[player.index()].iter().all(|selected| {
@@ -613,10 +620,14 @@ impl Game {
                     _ => true,
                 }
                 && (choice.kind != EffectChoiceKind::ExileCardFromAnyGraveyardRemember
-                    || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                    || (!ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                         self,
                         object.card,
-                    ));
+                    ) && (!choice.filter.other
+                        || !self.state.resolving.as_ref().is_some_and(|resolving| {
+                            self.departed_source_in_graveyard(&resolving.item)
+                                .any(|id| id == object.card)
+                        }))));
         }
         if matches!(
             choice.kind.payment_kind(),
@@ -956,6 +967,7 @@ impl Game {
             kinds,
             self.granted_subtypes(object.card),
             o.is_token(),
+            choice.source == object,
             o.dealt_damage_this_turn,
             || ability_world::CharacteristicWorld::legendary(self, object.card),
             || self.is_suspected(object.card),
@@ -1434,14 +1446,14 @@ impl Game {
             None,
         )
     }
-    pub(super) fn start_hand_land(&mut self, item: &SpellView, tapped: bool) -> bool {
+    pub(super) fn start_hand_land(&mut self, item: &SpellView, tapped: bool, skip: usize) -> bool {
         self.start_effect_choice_inner(
             item,
             EffectChoiceKind::HandLand { tapped },
             PlayerSet::Controller,
             evidence::cost(0).filter,
             1,
-            Some(0),
+            Some(skip),
             false,
             None,
         )
@@ -2126,6 +2138,7 @@ impl Game {
                 | EffectChoiceKind::TapAnyUntappedPermanents
                 | EffectChoiceKind::BottomHandRememberCount
                 | EffectChoiceKind::SacrificeAsCost
+                | EffectChoiceKind::SacrificeCreatureCost { .. }
         ) {
             self.state.resolving.as_mut().unwrap().moved_count = Some(0);
         }
@@ -2298,7 +2311,12 @@ impl Game {
                 };
                 continue;
             }
-            if kind == EffectChoiceKind::SacrificeAsCost && available < amount as usize {
+            if matches!(
+                kind,
+                EffectChoiceKind::SacrificeAsCost | EffectChoiceKind::SacrificeCreatureCost { .. }
+            ) && optional_skip.is_none()
+                && available < amount as usize
+            {
                 return false;
             }
             if available == 0 && (any_number || kind == EffectChoiceKind::PowerDifferenceBoost) {
@@ -3014,6 +3032,26 @@ impl Game {
             .choice
             .take()
             .unwrap();
+        if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
+            let query = self.characteristic_query();
+            let cards: Vec<_> = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(index, object)| {
+                    let id = index as CardId;
+                    (self.on_battlefield(id)
+                        && query.kinds(id) & 2 == 0
+                        && !choice.selected[object.controller.index()]
+                            .contains(&self.object_ref(id)))
+                    .then_some(id)
+                })
+                .collect();
+            let events = self.move_objects_raw(&cards, Zone::Hand);
+            self.finish_zone_events(&events, &[]);
+            return false;
+        }
         if choice.kind.ordered_permanent_choice() {
             self.apply_ordered_permanent_choices(*choice);
             return false;
@@ -3133,12 +3171,14 @@ impl Game {
             EffectChoiceKind::ExileControlledLinked
                 | EffectChoiceKind::ExileGraveyardLinked
                 | EffectChoiceKind::ExileFromHandLinked
+                | EffectChoiceKind::ExileFromHandLinkedFaceDownLook
         ) {
             let item = self.state.resolving.as_ref().unwrap().item.clone();
             let origin = match choice.kind {
                 EffectChoiceKind::ExileControlledLinked => Zone::Battlefield,
                 EffectChoiceKind::ExileGraveyardLinked => Zone::Graveyard,
-                EffectChoiceKind::ExileFromHandLinked => Zone::Hand,
+                EffectChoiceKind::ExileFromHandLinked
+                | EffectChoiceKind::ExileFromHandLinkedFaceDownLook => Zone::Hand,
                 _ => unreachable!(),
             };
             let ids = choice
@@ -3151,7 +3191,9 @@ impl Game {
                 })
                 .map(|object| object.card)
                 .collect::<Vec<_>>();
-            self.exile_objects_linked(&item, &ids);
+            let viewers = (choice.kind == EffectChoiceKind::ExileFromHandLinkedFaceDownLook)
+                .then_some(1 << item.controller.index());
+            self.exile_objects_linked_with_visibility(&item, &ids, viewers);
             return false;
         }
         if let EffectChoiceKind::LinkedCreature {
@@ -3172,6 +3214,13 @@ impl Game {
         }
         let resolution = self.state.resolving.as_ref().unwrap();
         let instruction = resolution.program.get(resolution.pc.saturating_sub(1));
+        if instruction == Some(&Instruction::Exploit) {
+            let item = resolution.item.clone();
+            if let Some(&victim) = choice.selected[item.controller.index()].first() {
+                self.complete_exploit(&item, victim);
+            }
+            return false;
+        }
         if let Some(Instruction::MaySacrificeForGrantedReflexive { ability, .. }) =
             instruction.copied()
         {
@@ -3668,7 +3717,9 @@ impl Game {
                 .collect();
             if matches!(
                 choice.kind,
-                EffectChoiceKind::SacrificeAsCost | EffectChoiceKind::SacrificeCombatDamageDealer
+                EffectChoiceKind::SacrificeAsCost
+                    | EffectChoiceKind::SacrificeCreatureCost { .. }
+                    | EffectChoiceKind::SacrificeCombatDamageDealer
             ) {
                 let exact = choice
                     .selected
@@ -3737,12 +3788,7 @@ impl Game {
                     .unwrap()
                     .program
                     .iter()
-                    .any(|i| {
-                        matches!(
-                            i,
-                            Instruction::GainLifeScaled(_, AmountValue::SacrificedToughness)
-                        )
-                    })
+                    .any(Instruction::reads_sacrificed_toughness)
                 {
                     let toughness = sacrifices
                         .iter()

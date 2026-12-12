@@ -18,8 +18,17 @@ pub struct HandSizeTimelineView {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub linked: Vec<LinkedHandSizeView>,
     pub lasting: [Option<u64>; 2],
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reductions: Vec<HandSizeReductionView>,
     pub until_next_turn: [Option<u64>; 2],
     pub maximum: [Option<usize>; 2],
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct HandSizeReductionView {
+    pub player: Player,
+    pub timestamp: u64,
+    pub amount: u16,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -80,6 +89,7 @@ pub(super) struct HandSizeState {
     pub sources: Vec<HandSizeSource>,
     pub linked: Vec<LinkedHandSizeView>,
     pub lasting: [Option<u64>; 2],
+    pub reductions: Vec<HandSizeReductionView>,
     pub until_next_turn: [Option<u64>; 2],
     finite_participated: bool,
 }
@@ -139,6 +149,7 @@ impl HandSizeState {
         std::mem::size_of::<Self>()
             + self.sources.len() * std::mem::size_of::<HandSizeSource>()
             + self.linked.len() * std::mem::size_of::<LinkedHandSizeView>()
+            + self.reductions.len() * std::mem::size_of::<HandSizeReductionView>()
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -186,6 +197,27 @@ impl Game {
         if let Some(s) = &mut self.state.hand_size {
             s.assign(source);
         }
+    }
+    pub(super) fn reduce_maximum_hand_size(&mut self, player: Player, amount: u16) {
+        if amount == 0 {
+            return;
+        }
+        let state = self.state.hand_size.get_or_insert_default();
+        // With no intervening setter, two reductions for this player commute
+        // and can never be separated by an older setter becoming active again.
+        if let Some(last) = state.reductions.last_mut()
+            && last.player == player
+            && last.timestamp == state.clock
+        {
+            last.amount = last.amount.saturating_add(amount);
+            return;
+        }
+        let timestamp = state.next();
+        state.reductions.push(HandSizeReductionView {
+            player,
+            timestamp,
+            amount,
+        });
     }
     pub(super) fn grant_no_maximum_hand_size(&mut self, player: Player) {
         self.state.players[player.index()].no_maximum_hand_size = true;
@@ -265,7 +297,14 @@ impl Game {
                 result = (row.timestamp, maximum);
             }
         }
-        result.1.map(usize::from)
+        result.1.map(|base| {
+            let remaining = s
+                .reductions
+                .iter()
+                .filter(|row| row.player == player && row.timestamp > result.0)
+                .fold(base, |size, row| size.saturating_sub(row.amount));
+            usize::from(remaining)
+        })
     }
     fn hand_size_assignment(
         &self,
@@ -294,27 +333,30 @@ impl Game {
         let s = self.state.hand_size.as_ref()?;
         // Expose the linked source even if all currently participating setters
         // agree. Its exact control condition distinguishes it from other grants.
-        (s.finite_participated || !s.linked.is_empty()).then(|| HandSizeTimelineView {
-            sources: s
-                .sources
-                .iter()
-                .map(|row| {
-                    let controller = self.state.objects[row.source.card as usize].controller;
-                    let (maximum, _) = self.hand_size_assignment(row, controller);
-                    HandSizeSourceView {
-                        source: row.source,
-                        timestamp: row.timestamp,
-                        maximum,
-                    }
-                })
-                .collect(),
-            linked: s.linked.clone(),
-            lasting: s.lasting,
-            until_next_turn: s.until_next_turn,
-            maximum: [
-                self.maximum_hand_size(Player::P0),
-                self.maximum_hand_size(Player::P1),
-            ],
+        (s.finite_participated || !s.linked.is_empty() || !s.reductions.is_empty()).then(|| {
+            HandSizeTimelineView {
+                sources: s
+                    .sources
+                    .iter()
+                    .map(|row| {
+                        let controller = self.state.objects[row.source.card as usize].controller;
+                        let (maximum, _) = self.hand_size_assignment(row, controller);
+                        HandSizeSourceView {
+                            source: row.source,
+                            timestamp: row.timestamp,
+                            maximum,
+                        }
+                    })
+                    .collect(),
+                linked: s.linked.clone(),
+                reductions: s.reductions.clone(),
+                lasting: s.lasting,
+                until_next_turn: s.until_next_turn,
+                maximum: [
+                    self.maximum_hand_size(Player::P0),
+                    self.maximum_hand_size(Player::P1),
+                ],
+            }
         })
     }
     pub(super) fn hand_entry_order(batch: &entries::EntryBatch, active: Player) -> Vec<usize> {

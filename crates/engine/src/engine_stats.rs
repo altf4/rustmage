@@ -26,6 +26,7 @@ impl Game {
                     TriggerCondition::SpellCast { .. }
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
+                        | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
@@ -125,6 +126,7 @@ impl Game {
         self.register_battlefield_providers(id);
     }
     pub(super) fn register_battlefield_providers(&mut self, id: CardId) {
+        self.register_bound_source(id);
         self.register_expend_source(id);
         self.register_bend_source(id);
         self.register_trigger_multiplier_source(id);
@@ -176,11 +178,13 @@ impl Game {
                     | TriggerCondition::OtherCreatureCounterPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
+                    | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::CounterBatchPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                     | TriggerCondition::CountersPlacedOnRecipientByYou
                     | TriggerCondition::CreatureCountersPutByYou
                     | TriggerCondition::StateCounterAtLeast { .. }
+                    | TriggerCondition::StateControllerLacksLegendarySubtype(_)
             )
         }) {
             register(&mut self.state.counter_sources);
@@ -230,6 +234,8 @@ impl Game {
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
                     | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::ControlledCreatureAttacksAlone
+                    | TriggerCondition::ControlledAttackWithExactly(_)
+                    | TriggerCondition::SelfAttacksWithOneCompanion
                     | TriggerCondition::ControlledSubtypeAttacksAlone(_)
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::ControlledCreatureAttacks
@@ -300,8 +306,10 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::PlayerDamaged { .. }
                     | TriggerCondition::AttachedPlayerDamaged
+                    | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                     | TriggerCondition::CombatDamageToController
                     | TriggerCondition::CreatureDamaged { .. }
+                    | TriggerCondition::PermanentDamaged { .. }
                     | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                     | TriggerCondition::SelfDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
@@ -343,7 +351,9 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
+                    | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
+                    | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
@@ -369,6 +379,7 @@ impl Game {
                     | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
                     | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
+                    | TriggerCondition::SelfOrOtherControlledSubtypesDie(_)
                     | TriggerCondition::SelfOrOtherControlledSubtypeDies(_)
                     | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
@@ -408,6 +419,7 @@ impl Game {
                         | TriggerCondition::SpellCastUsingSourceMana(_)
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
+                        | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
@@ -468,6 +480,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
@@ -524,6 +537,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::OpponentNonbasicLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::CreaturesEnterTappedExceptSubtype(_)
+                            | crate::cards::StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
                             | crate::cards::StaticAbilityFragment::ControlledNonlandAllColors
                             | crate::cards::StaticAbilityFragment::SpellImprovise(_)
                             | crate::cards::StaticAbilityFragment::EntryMode(_)
@@ -611,6 +625,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
+                            | crate::cards::StaticAbilityFragment::CreatureCounterScaling { .. }
                             | crate::cards::StaticAbilityFragment::SourceCounterBonus { .. }
                             | crate::cards::StaticAbilityFragment::SourceGraveyardBonus { .. }
                             | crate::cards::StaticAbilityFragment::ConditionalCreatureModifier { .. }
@@ -624,7 +639,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NontokenCreatureBonusPerSameName
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
                             | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
                             | crate::cards::StaticAbilityFragment::SourceOffTurnCreature
@@ -638,12 +653,13 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..)
+                            | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentToxic(_)
+                            | crate::cards::StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
@@ -713,7 +729,7 @@ impl Game {
                 .card
                 .cast_timing_grants()
                 .is_empty()
-            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
+            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
             || zone_replacements::card_provides_prevention(self.state.objects[id as usize].card)
             || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()
             || self.state.objects[id as usize].card.inherits_creature_activations()

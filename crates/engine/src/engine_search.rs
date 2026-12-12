@@ -120,6 +120,20 @@ impl Game {
     ) -> bool {
         use crate::cards::SearchFilter;
         match filter {
+            SearchFilter::BasicLandWithoutControlledLandType => {
+                let card = self.state.objects[id as usize].card;
+                card.is_basic_land()
+                    && !subtypes::LAND_TYPES.iter().any(|subtype| {
+                        self.has_subtype(id, subtype)
+                            && self.state.objects.iter().enumerate().any(|(i, object)| {
+                                let other = i as CardId;
+                                object.controller == player
+                                    && self.on_battlefield(other)
+                                    && self.current_kinds(other) & 2 != 0
+                                    && self.has_subtype(other, subtype)
+                            })
+                    })
+            }
             SearchFilter::RoomWithoutSharedName | SearchFilter::AuraWithoutSharedNameAtMost(_) => {
                 let subtype = if let SearchFilter::AuraWithoutSharedNameAtMost(maximum) = filter {
                     if self.object_mana_value(id) > maximum {

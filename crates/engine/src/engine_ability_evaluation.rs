@@ -153,6 +153,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
     }
+    if let StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) = *fragment {
+        return world.attached(source, id).then(|| LayerSixGrant {
+            recipient: id,
+            toxic: 0,
+            requires_toxic: false,
+            keywords: Keywords::NONE,
+            abilities: vec![key(GrantedAbilityKind::ProtectionFromSubtype(subtype))],
+            mana: Vec::new(),
+        });
+    }
     let keywords = match *fragment {
         StaticAbilityFragment::LinkedExileKeywords(allowed)
         | StaticAbilityFragment::AttachedLinkedExileKeywords(allowed) => {
@@ -222,10 +232,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::AttachmentMana(production)
         | StaticAbilityFragment::AttachmentCreatureMana(production)
+        | StaticAbilityFragment::AttachmentLandMana(production)
         | StaticAbilityFragment::AttachmentSacrificeMana(production) => {
             if !world.attachment_link(source, world.reference(id))
-                || matches!(fragment, StaticAbilityFragment::AttachmentCreatureMana(_))
-                    && world.kinds(id) & 1 == 0
+                || !fragment.attachment_mana_matches_kinds(world.kinds(id))
                 || world.kinds(source.card) & 1 != 0
             {
                 return None;
@@ -586,11 +596,18 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::OpponentPlayerAttackerKeywords(keywords) => {
-            if world.kinds(id) & 1 == 0
-                || !matches!(world.attacking_defender(id), Some(CombatDefender::Player(player))
-                    if player != provider.controller)
-            {
+        StaticAbilityFragment::OpponentPlayerAttackerKeywords(keywords)
+        | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(keywords) => {
+            let Some(CombatDefender::Player(defender)) = world.attacking_defender(id) else {
+                return None;
+            };
+            let qualifies = match fragment {
+                StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_) => {
+                    provider.attached_to_player == Some(defender)
+                }
+                _ => defender != provider.controller,
+            };
+            if world.kinds(id) & 1 == 0 || !qualifies {
                 return None;
             }
             keywords
@@ -886,7 +903,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
                 })
         })
@@ -915,7 +932,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                             | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                            | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_)
+                            | StaticAbilityFragment::OpponentPlayerAttackerKeywords(_) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(_)
                     ) || (matches!(fragment, StaticAbilityFragment::EntryMode(_)) && source.card.has_layer6_provider())
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
                             && world.celebrating(source.controller)))
@@ -1198,6 +1215,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentActivation { .. }
                         | StaticAbilityFragment::AttachmentMana(..)
                         | StaticAbilityFragment::AttachmentCreatureMana(..)
+                        | StaticAbilityFragment::AttachmentLandMana(..)
                         | StaticAbilityFragment::AttachmentSacrificeMana(..)
                         | StaticAbilityFragment::LandMana { .. }
                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
@@ -1222,7 +1240,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                         | StaticAbilityFragment::ControlledTappedKeywords { .. }
                         | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-                        | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..)
+                        | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                         | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                         | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)
                         | StaticAbilityFragment::ControlledArtifactFood(_)
@@ -1240,6 +1258,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                         | StaticAbilityFragment::AttachmentToxic(_)
+                        | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
                         | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                         | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                         | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }

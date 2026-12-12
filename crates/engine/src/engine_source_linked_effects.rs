@@ -247,6 +247,42 @@ impl Game {
                 .map(|id| self.object_ref(id))
                 .collect()
         };
+        self.install_source_linked_effects(source.object, item.controller, kind, recipients);
+    }
+
+    pub(super) fn prevent_damaged_creatures_blocking(&mut self, item: &SpellView) {
+        let Some(source) = item.source else { return };
+        let recipients = self
+            .state
+            .resolving
+            .as_mut()
+            .and_then(|resolution| resolution.facts.as_mut())
+            .and_then(|facts| facts.damage.as_mut())
+            .and_then(|damage| damage.permanents.take())
+            .unwrap_or_default();
+        let recipients = recipients
+            .into_iter()
+            .filter(|object| {
+                self.object_ref(object.card) == *object
+                    && self.on_battlefield(object.card)
+                    && self.is_creature(object.card)
+            })
+            .collect();
+        self.install_source_linked_effects(
+            source.object,
+            item.controller,
+            SourceLinkedEffectKind::BlockLockUntilCleanup,
+            recipients,
+        );
+    }
+
+    fn install_source_linked_effects(
+        &mut self,
+        source: ObjectRef,
+        controller: Player,
+        kind: SourceLinkedEffectKind,
+        recipients: Vec<ObjectRef>,
+    ) {
         if recipients.is_empty() {
             return;
         }
@@ -259,9 +295,9 @@ impl Game {
         let rows = &mut self.state.roles.as_mut().unwrap().source_linked_effects;
         for recipient in recipients {
             rows.push(SourceLinkedEffectView {
-                source: source.object,
+                source,
                 recipient,
-                controller: item.controller,
+                controller,
                 kind,
                 timestamp,
             });
@@ -334,6 +370,7 @@ impl Game {
                     player: item.controller,
                     expiry: ExilePlayExpiry::WhileExiled,
                     spend_any_mana: false,
+                    spend_any_color: false,
                     cast_only: true,
                     exile_on_graveyard: false,
                     bottom_on_graveyard: false,
@@ -344,6 +381,7 @@ impl Game {
                     waterbend: false,
                     requires_subtype: None,
                     spell_color_count: None,
+                    spell_color: None,
                     play_surcharge: None,
                 },
             );

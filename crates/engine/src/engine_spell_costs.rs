@@ -39,8 +39,8 @@ impl Game {
     /// Compute the wide pre-reduction generic increase from active sources.
     pub(super) fn spell_generic_tax(&self, actor: Player, card: CardId, definition: Card) -> u64 {
         use crate::cards::StaticAbilityFragment::{
-            ChosenCardTypeSpellTax, OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax,
-            OpponentNoncreatureSpellTax,
+            ChosenCardTypeSpellTax, NoncreatureSpellTax, OpponentGraveyardOrExileSpellTax,
+            OpponentNamedSpellTax, OpponentNoncreatureSpellTax,
         };
 
         let object = self.object_ref(card);
@@ -81,6 +81,7 @@ impl Game {
                     .fragments
                     .iter()
                     .filter_map(|fragment| match *fragment {
+                        NoncreatureSpellTax(amount) if kinds & 1 == 0 => Some(amount),
                         OpponentNoncreatureSpellTax(amount)
                             if kinds & 1 == 0 && object.controller != actor =>
                         {
@@ -324,7 +325,9 @@ impl Game {
                     cast.method,
                     CastMethod::Airbend
                         | CastMethod::Blitz
+                        | CastMethod::Cleave
                         | CastMethod::Foretell
+                        | CastMethod::Disturb
                         | CastMethod::GrantedFixedFlashback(_)
                 )
             }) {
@@ -831,6 +834,15 @@ impl Game {
                             && stats(*id as CardId).power >= i128::from(minimum)
                     })
                     .count() as u64
+            }
+            SpellReductionAmount::SharedTypesWithLinkedExile => {
+                let linked = self.linked_exile_card_types(
+                    world,
+                    world.reference(source),
+                    world.ability_origin(source),
+                    None,
+                );
+                u64::from((kinds & linked).count_ones())
             }
             crate::cards::SpellReductionAmount::Fixed(n) => u64::from(n),
             crate::cards::SpellReductionAmount::Attackers { factor } => {

@@ -133,7 +133,17 @@ impl Game {
                     .any(|earlier| earlier.object == Some(recipient))
             {
                 let timestamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
-                self.grant_printed_activation(recipient, definition, ability, timestamp);
+                if definition.self_granted_activation_template(ability) {
+                    self.grant_recipient_ability(
+                        recipient,
+                        definition,
+                        SelfGrantedAbilityKind::Activated { ability },
+                        timestamp,
+                        Some(self.state.turn),
+                    );
+                } else {
+                    self.grant_printed_activation(recipient, definition, ability, timestamp);
+                }
             }
         }
     }

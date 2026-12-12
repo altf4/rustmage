@@ -1,0 +1,49 @@
+{
+  "name": "Splendid Reclamation",
+  "catalogue_id": 8061,
+  "oracle_id": "13fe5e46-77a6-45d8-ac0b-c3d740eccf86",
+  "facts_sha256": "51bd7c87175b49bc4d2b89658307cbad325a8db58c0b052566289db3bfaf4268",
+  "physical_metadata_sha256": "f3d45515992918d24e877b2ba0f815e36cfe588cb4f0941e8cae251d58fe1c94",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SplendidReclamation.java",
+  "java_sha256": "0b429387b867bc144cccbb65a07c8f13c7f2a7dd3e25e362641b9828f58ef27e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromYourGraveyardToBattlefieldAllEffect.java",
+      "sha256": "444e837f098cf2687f903aea028d28b77d561a40b23b66085fbf03284becdde7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_green_gold/spells_and_creatures.rs::wurm_gains_life_on_entry_and_as_an_exile_cost_and_reclamation_only_returns_lands",
+  "scryfall_reference": {
+    "scryfall_id": "fad4ca85-4d2d-4d1e-86ca-aa25edfcda61",
+    "set": "vow",
+    "collector_number": "221",
+    "uri": "https://scryfall.com/card/vow/221/splendid-reclamation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fad4ca85-4d2d-4d1e-86ca-aa25edfcda61",
+    "type_line": "Sorcery",
+    "response_sha256": "61674b3440284267ee58a530368f38d9b44c8ffcf00e97316a55fa0c2d2ebd78"
+  }
+}

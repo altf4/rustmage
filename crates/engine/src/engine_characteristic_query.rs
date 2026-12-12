@@ -142,6 +142,22 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             )
             && (filter.keyword == Keywords::NONE || self.keywords(id).contains(filter.keyword))
     }
+    pub(super) fn creatures_with_toughness_above_power(&self, player: Player) -> usize {
+        (0..self.state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| {
+                let object = self.object(id);
+                if object.zone != Zone::Battlefield
+                    || object.controller != player
+                    || !self.is_creature(id)
+                {
+                    return false;
+                }
+                let stats = self.stats(id);
+                stats.toughness > stats.power
+            })
+            .count()
+    }
     pub(super) fn controlled_creature_power_count(
         &self,
         player: Player,
@@ -291,6 +307,27 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         stats += self.chosen_bonus(id);
         stats += self.live_static_bonus(id);
+        if battlefield_creature
+            && let Some(recipe) = self.stored_recipe(id)
+            && recipe.exceptions.construct_bonuses != 0
+            && self.printed_abilities_available(id)
+        {
+            let constructs = (0..self.game.state.objects.len())
+                .map(|index| index as CardId)
+                .filter(|&other| {
+                    self.on_battlefield(other)
+                        && self.object(other).controller == object.controller
+                        && self
+                            .subtypes(other)
+                            .has(self.definition(other), "Construct")
+                })
+                .count();
+            let bonus = constructs as i128 * i128::from(recipe.exceptions.construct_bonuses);
+            stats += Stats {
+                power: bonus,
+                toughness: bonus,
+            };
+        }
         stats += self.attachment_bonus(id).0;
         // CR122.1j: this is a counter effect, independent of layer-six abilities.
         // A creature Equipment retains the bonus until the attachment SBA detaches it.
@@ -551,6 +588,30 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         })
                     {
                         stats += bonus;
+                    }
+                    if let StaticAbilityFragment::CreatureCounterScaling {
+                        kind,
+                        filter,
+                        stats: bonus,
+                    } = *fragment
+                        && self.creature_matches(
+                            filter,
+                            object.controller,
+                            self.object_ref(source),
+                            id,
+                        )
+                        && self.continuous_fragment_available(source, |candidate| {
+                            std::ptr::eq(candidate, fragment)
+                        })
+                    {
+                        let count = i128::from(self.counter_count(id, kind));
+                        stats += Stats {
+                            power: bonus.power.checked_mul(count).capacity("power exhausted"),
+                            toughness: bonus
+                                .toughness
+                                .checked_mul(count)
+                                .capacity("toughness exhausted"),
+                        };
                     }
                     if let StaticAbilityFragment::SourceCounterBonus {
                         kind,
@@ -1843,8 +1904,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn lands_entered_this_turn(&self, player: Player) -> u64 {
         self.world.lands_entered_this_turn(player)
     }
-    fn plus_one_placed_this_turn(&self, object: ObjectRef, player: Player) -> bool {
-        self.world.plus_one_placed_this_turn(object, player)
+    fn counter_placements_this_turn(&self) -> &counter_placement_history::Rows {
+        self.world.counter_placements_this_turn()
     }
     fn named_counter_rows(&self) -> &[live_counters::NamedCounterRow] {
         self.world.named_counter_rows()

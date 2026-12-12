@@ -128,6 +128,7 @@ impl Game {
         }
         if step == Step::End {
             self.expire_next_end_step_copies();
+            self.queue_extra_turn_end_trigger();
         }
         self.queue_delayed_steps(step);
         if step == Step::Upkeep {
@@ -298,6 +299,7 @@ impl Game {
             source_keywords: Keywords::NONE,
             source_tapped: false,
             source_attachment: None,
+            source_attached_player: None,
             source_transform: None,
 
             related_stack: None,
@@ -314,6 +316,7 @@ impl Game {
             craft_materials: None,
             paid_additional_cost: None,
             exiled_trigger_cards: None,
+            proposed_play_links: None,
             source_counter_lki: None,
             source_quantity_lki: None,
             event_object: None,
@@ -428,6 +431,30 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
+        if matches!(
+            condition.event(),
+            TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
+        ) {
+            let Some(event) = item.event_object.as_ref() else {
+                return false;
+            };
+            let kinds = if self.object_ref(event.object.card) == event.object {
+                self.current_kinds(event.object.card)
+            } else {
+                event.subtype_lki.map_or(0, |facts| facts.kinds)
+            };
+            if kinds
+                & self.linked_exile_card_types(
+                    self,
+                    source.object,
+                    item.source_ability_origin,
+                    item.linked_activation_cohort(),
+                )
+                == 0
+            {
+                return false;
+            }
+        }
         if let TriggerCondition::PlayerDamaged {
             subject: DamageSubject::SourceWithTurnDamageToPlayerAtLeast(minimum),
             ..
@@ -912,6 +939,11 @@ impl Game {
             StepValue::TappedCreatures => {
                 Some(creatures().filter(|(_, o)| o.tapped).count() as i128)
             }
+            StepValue::CardsDiscardedThisTurn => Some(i128::from(p.cards_discarded_this_turn)),
+            StepValue::ControlledCreaturesWithToughnessGreaterThanPower => Some(
+                characteristic_query::CharacteristicQuery::in_world(world)
+                    .creatures_with_toughness_above_power(player) as i128,
+            ),
             StepValue::ControlledCreaturePowerAtMost { maximum, other } => Some(
                 characteristic_query::CharacteristicQuery::in_world(world)
                     .controlled_creature_power_count(

@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "309b961b467f7c3d1e9568d7d16d2d6c46627d3ef6c8bdc9bb484f6ebb1c671f",
+  "catalogue_version": "d8e74465e3492258c420556d17838a2fd4d9915203d8a453f0c93aae692478e5",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7090,
-  "token_definitions": 290,
-  "emblem_definitions": 21,
+  "implemented_total": 7341,
+  "token_definitions": 301,
+  "emblem_definitions": 22,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -56902,6 +56902,2014 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/takenuma_abandoned_mire.rs",
       "set": "neo"
+    },
+    {
+      "name": "Angelic Quartermaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/angelic_quartermaster.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Arm the Cathars",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/arm_the_cathars.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bride's Gown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bride_s_gown.rs",
+      "set": "vow"
+    },
+    {
+      "name": "By Invitation Only",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/by_invitation_only.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cemetery Protector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cemetery_protector.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Circle of Confinement",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/circle_of_confinement.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dawnhart Geist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dawnhart_geist.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Distracting Geist // Clever Distraction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/distracting_geist_clever_distraction.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Drogskol Infantry // Drogskol Armaments",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/drogskol_infantry_drogskol_armaments.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Estwald Shieldbasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/estwald_shieldbasher.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Faithbound Judge // Sinner's Judgment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/faithbound_judge_sinner_s_judgment.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Fierce Retribution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/fierce_retribution.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Fleeting Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/fleeting_spirit.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Gryff Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/gryff_rider.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Gryffwing Cavalry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/gryffwing_cavalry.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Hallowed Haunting",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/hallowed_haunting.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Heron of Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/heron_of_hope.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Heron-Blessed Geist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/heron_blessed_geist.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Hopeful Initiate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/hopeful_initiate.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Katilda, Dawnhart Martyr // Katilda's Rising Dawn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/katilda_dawnhart_martyr_katilda_s_rising_dawn.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Kindly Ancestor // Ancestor's Embrace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/kindly_ancestor_ancestor_s_embrace.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Lantern Flare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/lantern_flare.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Militia Rallier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/militia_rallier.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Nebelgast Beguiler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/nebelgast_beguiler.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Nurturing Presence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/nurturing_presence.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Ollenbock Escort",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/ollenbock_escort.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Panicked Bystander // Cackling Culprit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/panicked_bystander_cackling_culprit.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Parish-Blade Trainee",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/parish_blade_trainee.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Piercing Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/piercing_light.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Radiant Grace // Radiant Restraints",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/radiant_grace_radiant_restraints.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Resistance Squad",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/resistance_squad.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sanctify",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sanctify.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Savior of Ollenbock",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/savior_of_ollenbock.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sigarda's Imprisonment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sigarda_s_imprisonment.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sigarda's Summons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sigarda_s_summons.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Supernatural Rescue",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/supernatural_rescue.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Thalia, Guardian of Thraben",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/thalia_guardian_of_thraben.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Traveling Minister",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/traveling_minister.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Twinblade Geist // Twinblade Invocation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/twinblade_geist_twinblade_invocation.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Unholy Officiant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/unholy_officiant.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Vampire Slayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/vampire_slayer.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Voice of the Blessed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/voice_of_the_blessed.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wedding Announcement // Wedding Festivity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wedding_announcement_wedding_festivity.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Welcoming Vampire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/welcoming_vampire.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Alchemist's Retrieval",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/alchemist_s_retrieval.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Binding Geist // Spectral Binding",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/binding_geist_spectral_binding.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Biolume Egg // Biolume Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/biolume_egg_biolume_serpent.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cemetery Illuminator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cemetery_illuminator.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Chill of the Grave",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/chill_of_the_grave.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cobbled Lancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cobbled_lancer.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Consuming Tide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/consuming_tide.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cradle of Safety",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cradle_of_safety.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cruel Witness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cruel_witness.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Diver Skaab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/diver_skaab.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dreadlight Monstrosity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dreadlight_monstrosity.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dreamshackle Geist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dreamshackle_geist.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Fear of Death",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/fear_of_death.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Geistlight Snare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/geistlight_snare.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Geralf, Visionary Stitcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/geralf_visionary_stitcher.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Gutter Skulker // Gutter Shortcut",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/gutter_skulker_gutter_shortcut.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Hullbreaker Horror",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/hullbreaker_horror.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Inspired Idea",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/inspired_idea.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Jacob Hauken, Inspector // Hauken's Insight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/jacob_hauken_inspector_hauken_s_insight.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Lantern Bearer // Lanterns' Lift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/lantern_bearer_lanterns_lift.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Lunar Rejection",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/lunar_rejection.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Mirrorhall Mimic // Ghastly Mimicry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/mirrorhall_mimic_ghastly_mimicry.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Mischievous Catgeist // Catlike Curiosity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/mischievous_catgeist_catlike_curiosity.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Necroduality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/necroduality.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Overcharged Amalgam",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/overcharged_amalgam.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Patchwork Crawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/patchwork_crawler.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Repository Skaab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/repository_skaab.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Scattered Thoughts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/scattered_thoughts.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Screaming Swarm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/screaming_swarm.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Selhoff Entomber",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/selhoff_entomber.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Serpentine Ambush",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/serpentine_ambush.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Skywarp Skaab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/skywarp_skaab.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Soulcipher Board // Cipherbound Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/soulcipher_board_cipherbound_spirit.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Steelclad Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/steelclad_spirit.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Stitched Assistant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/stitched_assistant.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Stormchaser Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/stormchaser_drake.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Syphon Essence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/syphon_essence.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Thirst for Discovery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/thirst_for_discovery.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wanderlight Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wanderlight_spirit.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wash Away",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wash_away.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Whispering Wizard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/whispering_wizard.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Winged Portent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/winged_portent.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Witness the Future",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/witness_the_future.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wretched Throng",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wretched_throng.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Aim for the Head",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/aim_for_the_head.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Archghoul of Thraben",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/archghoul_of_thraben.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bleed Dry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bleed_dry.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Blood Fountain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/blood_fountain.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bloodcrazed Socialite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bloodcrazed_socialite.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bloodsworn Squire // Bloodsworn Knight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bloodsworn_squire_bloodsworn_knight.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bloodvial Purveyor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bloodvial_purveyor.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Catapult Fodder // Catapult Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/catapult_fodder_catapult_captain.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cemetery Desecrator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cemetery_desecrator.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Concealing Curtains // Revealing Eye",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/concealing_curtains_revealing_eye.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Courier Bat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/courier_bat.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Demonic Bargain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/demonic_bargain.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Desperate Farmer // Depraved Harvester",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/desperate_farmer_depraved_harvester.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Diregraf Scavenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/diregraf_scavenger.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Doomed Dissenter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/doomed_dissenter.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dread Fugue",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dread_fugue.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dreadfeast Demon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dreadfeast_demon.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dying to Serve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dying_to_serve.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Edgar's Awakening",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/edgar_s_awakening.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Falkenrath Forebear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/falkenrath_forebear.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Fell Stinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/fell_stinger.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Gift of Fangs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/gift_of_fangs.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Gluttonous Guest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/gluttonous_guest.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Graf Reaver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/graf_reaver.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Grisly Ritual",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/grisly_ritual.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Groom's Finery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/groom_s_finery.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Headless Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/headless_rider.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Henrika Domnathi // Henrika, Infernal Seer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/henrika_domnathi_henrika_infernal_seer.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Innocent Traveler // Malicious Invader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/innocent_traveler_malicious_invader.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Mindleech Ghoul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/mindleech_ghoul.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Parasitic Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/parasitic_grasp.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Path of Peril",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/path_of_peril.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Persistent Specimen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/persistent_specimen.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Pointed Discussion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/pointed_discussion.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Ragged Recluse // Odious Witch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/ragged_recluse_odious_witch.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Restless Bloodseeker // Bloodsoaked Reveler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/restless_bloodseeker_bloodsoaked_reveler.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Rot-Tide Gargantua",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/rot_tide_gargantua.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Skulking Killer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/skulking_killer.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sorin the Mirthless",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sorin_the_mirthless.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Toxrill, the Corrosive",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/toxrill_the_corrosive.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Undead Butler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/undead_butler.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Unhallowed Phalanx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/unhallowed_phalanx.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Vampire's Kiss",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/vampire_s_kiss.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Voldaren Bloodcaster // Bloodbat Summoner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/voldaren_bloodcaster_bloodbat_summoner.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wedding Security",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wedding_security.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Alchemist's Gambit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/alchemist_s_gambit.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Alluring Suitor // Deadly Dancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/alluring_suitor_deadly_dancer.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Ballista Watcher // Ballista Wielder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/ballista_watcher_ballista_wielder.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Belligerent Guest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/belligerent_guest.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Blood Hypnotist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/blood_hypnotist.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Blood Petal Celebrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/blood_petal_celebrant.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bloody Betrayal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bloody_betrayal.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cemetery Gatekeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cemetery_gatekeeper.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Chandra, Dressed to Kill",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/chandra_dressed_to_kill.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Change of Fortune",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/change_of_fortune.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Creepy Puppeteer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/creepy_puppeteer.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Curse of Hospitality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/curse_of_hospitality.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Daybreak Combatants",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/daybreak_combatants.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dominating Vampire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dominating_vampire.rs",
+      "set": "vow"
+    },
+    {
+      "name": "End the Festivities",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/end_the_festivities.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Falkenrath Celebrants",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/falkenrath_celebrants.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Fearful Villager // Fearsome Werewolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/fearful_villager_fearsome_werewolf.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Flame-Blessed Bolt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/flame_blessed_bolt.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Frenzied Devils",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/frenzied_devils.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Honeymoon Hearse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/honeymoon_hearse.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Hungry Ridgewolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/hungry_ridgewolf.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Ill-Tempered Loner // Howlpack Avenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/ill_tempered_loner_howlpack_avenger.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Into the Night",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/into_the_night.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Kessig Flamebreather",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/kessig_flamebreather.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Kessig Wolfrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/kessig_wolfrider.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Lacerate Flesh",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/lacerate_flesh.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Lambholt Raconteur // Lambholt Ravager",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/lambholt_raconteur_lambholt_ravager.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Lightning Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/lightning_wolf.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Magma Pummeler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/magma_pummeler.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Manaform Hellkite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/manaform_hellkite.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Markov Retribution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/markov_retribution.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Olivia's Attendants",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/olivia_s_attendants.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Pyre Spawn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/pyre_spawn.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Rending Flame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/rending_flame.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Runebound Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/runebound_wolf.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sanguine Statuette",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sanguine_statuette.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Stensia Uprising",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/stensia_uprising.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Vampires' Vengeance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/vampires_vengeance.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Volatile Arsonist // Dire-Strain Anarchist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/volatile_arsonist_dire_strain_anarchist.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Voldaren Epicure",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/voldaren_epicure.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Voltaic Visionary // Volt-Charged Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/voltaic_visionary_volt_charged_berserker.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Weary Prisoner // Wrathful Jailbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/weary_prisoner_wrathful_jailbreaker.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Apprentice Sharpshooter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/apprentice_sharpshooter.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Ascendant Packleader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/ascendant_packleader.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Avabruck Caretaker // Hollowhenge Huntmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/avabruck_caretaker_hollowhenge_huntmaster.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bramble Armor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bramble_armor.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bramble Wurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bramble_wurm.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cartographer's Survey",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cartographer_s_survey.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cemetery Prowler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cemetery_prowler.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cloaked Cadet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cloaked_cadet.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Crawling Infestation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/crawling_infestation.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Crushing Canopy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/crushing_canopy.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Cultivator Colossus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/cultivator_colossus.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dawnhart Disciple",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dawnhart_disciple.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dig Up",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dig_up.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dormant Grove // Gnarled Grovestrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dormant_grove_gnarled_grovestrider.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Flourishing Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/flourishing_hunter.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Glorious Sunrise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/glorious_sunrise.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Hamlet Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/hamlet_vanguard.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Hiveheart Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/hiveheart_shaman.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Hookhand Mariner // Riphook Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/hookhand_mariner_riphook_raider.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Howling Moon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/howling_moon.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Howlpack Piper // Wildsong Howler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/howlpack_piper_wildsong_howler.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Infestation Expert // Infested Werewolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/infestation_expert_infested_werewolf.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Laid to Rest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/laid_to_rest.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Massive Might",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/massive_might.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Moldgraf Millipede",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/moldgraf_millipede.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Mulch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/mulch.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Nature's Embrace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/nature_s_embrace.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Oakshade Stalker // Moonlit Ambusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/oakshade_stalker_moonlit_ambusher.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Packsong Pup",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/packsong_pup.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Reclusive Taxidermist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/reclusive_taxidermist.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Retrieve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/retrieve.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Rural Recruit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/rural_recruit.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sawblade Slinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sawblade_slinger.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sheltering Boughs",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sheltering_boughs.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Snarling Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/snarling_wolf.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Spiked Ripsaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/spiked_ripsaw.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Splendid Reclamation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/splendid_reclamation.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Spore Crawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/spore_crawler.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sporeback Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sporeback_wolf.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Toxic Scorpion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/toxic_scorpion.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Ulvenwald Oddity // Ulvenwald Behemoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/ulvenwald_oddity_ulvenwald_behemoth.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Weaver of Blossoms // Blossom-Clad Werewolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/weaver_of_blossoms_blossom_clad_werewolf.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Witch's Web",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/witch_s_web.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wolf Strike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wolf_strike.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wolfkin Outcast // Wedding Crasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wolfkin_outcast_wedding_crasher.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Ancient Lumberknot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/ancient_lumberknot.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Anje, Maid of Dishonor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/anje_maid_of_dishonor.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Bloodtithe Harvester",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/bloodtithe_harvester.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Brine Comber // Brinebound Gift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/brine_comber_brinebound_gift.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Child of the Pack // Savage Packmate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/child_of_the_pack_savage_packmate.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dorothea, Vengeful Victim // Dorothea's Retribution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dorothea_vengeful_victim_dorothea_s_retribution.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Edgar, Charmed Groom // Edgar Markov's Coffin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/edgar_charmed_groom_edgar_markov_s_coffin.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Eruth, Tormented Prophet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/eruth_tormented_prophet.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Grolnok, the Omnivore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/grolnok_the_omnivore.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Kaya, Geist Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/kaya_geist_hunter.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Markov Purifier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/markov_purifier.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Markov Waltzer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/markov_waltzer.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Odric, Blood-Cursed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/odric_blood_cursed.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Old Rutstein",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/old_rutstein.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Olivia, Crimson Bride",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/olivia_crimson_bride.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Runo Stromkirk // Krothuss, Lord of the Deep",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/runo_stromkirk_krothuss_lord_of_the_deep.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Sigardian Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/sigardian_paladin.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Skull Skaab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/skull_skaab.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Torens, Fist of the Angels",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/torens_fist_of_the_angels.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Vilespawn Spider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/vilespawn_spider.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wandering Mind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wandering_mind.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Blood Servitor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/blood_servitor.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Boarded Window",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/boarded_window.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Ceremonial Knife",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/ceremonial_knife.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Dollhouse of Horrors",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/dollhouse_of_horrors.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Foreboding Statue // Forsaken Thresher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/foreboding_statue_forsaken_thresher.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Honored Heirloom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/honored_heirloom.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Investigator's Journal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/investigator_s_journal.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Lantern of the Lost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/lantern_of_the_lost.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Wedding Invitation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/wedding_invitation.rs",
+      "set": "vow"
+    },
+    {
+      "name": "Voldaren Estate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/vow/voldaren_estate.rs",
+      "set": "vow"
     }
   ]
 }

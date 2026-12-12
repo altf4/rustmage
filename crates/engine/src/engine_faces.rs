@@ -219,9 +219,10 @@ impl Game {
         }
     }
 
-    pub(super) fn return_departed_source_transformed_tapped(
+    pub(super) fn return_departed_source_transformed(
         &mut self,
         item: &SpellView,
+        tapped: bool,
         counters: &'static [(CounterKind, u64)],
     ) {
         let (Some(source), Some(movement)) = (item.source, item.source_move.as_deref()) else {
@@ -238,7 +239,7 @@ impl Game {
             .objects_after()
             .filter_map(|object| {
                 let mut entry = self.source_return_entry(object, Zone::Graveyard, true, None)?;
-                entry.tapped = true;
+                entry.tapped = tapped;
                 entry.effect_counters = counters;
                 Some(entry)
             })
@@ -303,6 +304,7 @@ impl Game {
         }
         let front = card.card.front_face();
         let face = if transformed {
+            // CR 712.11a applies to both modal and nonmodal double-faced cards.
             front.back_face()?
         } else {
             front
@@ -369,8 +371,9 @@ impl Game {
     }
     pub(super) fn can_transform_permanent(&self, object: ObjectRef) -> bool {
         self.permanent_transform_face(object).is_some()
+            && self.live_bound_face(object.card).is_none()
     }
-    fn permanent_transform_face(&self, object: ObjectRef) -> Option<Card> {
+    pub(super) fn permanent_transform_face(&self, object: ObjectRef) -> Option<Card> {
         if !self.on_battlefield(object.card)
             || self.object_ref(object.card) != object
             || self.is_face_down(object)
@@ -381,6 +384,9 @@ impl Game {
         (other.kind_mask() & PERMANENT_KINDS != 0).then_some(other)
     }
     pub(super) fn transform_permanent(&mut self, object: ObjectRef) {
+        if self.live_bound_face(object.card).is_some() {
+            return;
+        }
         let Some(other) = self.permanent_transform_face(object) else {
             return;
         };
@@ -401,12 +407,23 @@ impl Game {
             return;
         }
 
+        self.transform_eligible_batch(objects, false);
+    }
+
+    pub(super) fn transform_eligible_batch(
+        &mut self,
+        objects: &[ObjectRef],
+        bound_transition: bool,
+    ) {
         // Eligibility and each opposite face are fixed before any flip.
         // Every recipient acquires its new face before transform observers
         // see the resulting battlefield.
         let changes: Vec<_> = objects
             .iter()
             .filter_map(|&object| {
+                if !bound_transition && self.live_bound_face(object.card).is_some() {
+                    return None;
+                }
                 let other = self.permanent_transform_face(object)?;
                 let controller = self.state.objects[object.card as usize].controller;
                 Some((object, other, controller))
@@ -571,6 +588,7 @@ impl Game {
     pub(super) fn remove_face_providers(&mut self, id: CardId) {
         self.forget_expend_source(id);
         self.forget_bend_source(id);
+        self.forget_bound_source(id);
         self.forget_trigger_multiplier_source(id);
         self.forget_activation_observer(id);
         self.forget_ability_target_source(id);

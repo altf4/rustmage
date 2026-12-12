@@ -1,6 +1,14 @@
 //! Face-up exile and the paired one-shot returns of CR610.3.
 use super::*;
 use crate::SearchFilter;
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Default)]
+pub(super) struct ExileCastModifiers {
+    pub any_type: bool,
+    pub any_color: bool,
+    pub exile_on_graveyard: bool,
+}
+
 /// Independent paid play permission for one exact face-up exile incarnation.
 /// The deadline is inclusive through priority in that turn, and expires during
 /// cleanup alongside other until-end-of-turn effects (CR514.2).
@@ -14,6 +22,9 @@ pub struct ExilePlayPermission {
     pub source: Option<ObjectRef>,
     pub expiry: ExilePlayExpiry,
     pub spend_any_mana: bool,
+    /// The exact exiled card can spend any color, while explicit {C} still requires colorless.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spend_any_color: bool,
     /// A cast permission never authorizes a land play.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_only: bool,
@@ -40,6 +51,8 @@ pub struct ExilePlayPermission {
     /// Restrict only this permission by the colors of the selected spell face.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub spell_color_count: Option<crate::cards::ColorCount>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_color: Option<crate::cards::ChoiceColor>,
     /// A distinct play permission: charge this generic fee for spells, or
     /// put a land played via this permission onto the battlefield tapped.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -129,11 +142,28 @@ impl Game {
     }
     pub(super) fn can_cast_exiled_independently(&self, player: Player, card: CardId) -> bool {
         self.can_cast_self_from_exile(player, card)
+            || self.can_play_owned_countered_exile(player, card)
             || self.can_cast_threshold_linked_exile(player, card)
             || self.can_play_foreign_stash(player, card)
             || self.can_cast_warped(player, card)
             || self.has_printed_cost_exile_permission(player, card)
             || self.has_linked_play_permission(player, card)
+    }
+    fn can_play_owned_countered_exile(&self, player: Player, id: CardId) -> bool {
+        let Some(card) = self.state.objects.get(id as usize) else {
+            return false;
+        };
+        card.zone == Zone::Exile
+            && card.owner == player
+            && card.is_card()
+            && self.counter_amounts(id).has_any()
+            && (!self.exiled_face_down(self.object_ref(id))
+                || self.can_view_hideaway(player, self.object_ref(id)))
+            && cast_origins::has_fragment(
+                self,
+                player,
+                |fragment| matches!(fragment, crate::cards::StaticAbilityFragment::PlayOwnedExileWithCounter(kind) if self.counter_count(id, *kind) != 0),
+            )
     }
     fn can_cast_self_from_exile(&self, player: Player, card: CardId) -> bool {
         self.state.objects.get(card as usize).is_some_and(|object| {
@@ -153,6 +183,7 @@ impl Game {
                 && !p.airbend
                 && !p.waterbend
                 && p.spell_color_count.is_none()
+                && p.spell_color.is_none()
                 && p.player == player
                 && p.object == object
                 && p.expiry.active(self.state.turn)
@@ -194,8 +225,15 @@ impl Game {
                 permission.player == player
                     && permission.object == object
                     && permission.expiry.active(self.state.turn)
-                    && permission.spell_color_count.is_some_and(|count| {
-                        definition.is_none_or(|definition| count.matches(definition.colors()))
+                    && (permission.spell_color_count.is_some() || permission.spell_color.is_some())
+                    && definition.is_none_or(|definition| {
+                        let colors = definition.colors();
+                        permission
+                            .spell_color_count
+                            .is_none_or(|count| count.matches(colors))
+                            && permission
+                                .spell_color
+                                .is_none_or(|color| colors & (1 << color.index()) != 0)
                     })
                     && self.exile_permission_guard(permission)
             })
@@ -207,6 +245,7 @@ impl Game {
     }
     pub(super) fn can_play_exiled_land_independently(&self, player: Player, card: CardId) -> bool {
         self.can_play_foreign_stash(player, card)
+            || self.can_play_owned_countered_exile(player, card)
             || self.can_play_adventure(player, card)
             || self.state.exile_permissions.iter().any(|p| {
                 p.play_surcharge.is_none()
@@ -232,9 +271,9 @@ impl Game {
             approval.2 = false;
         }
     }
-    pub(super) fn exile_cast_modifiers(&self, player: Player, card: CardId) -> (bool, bool) {
+    pub(super) fn exile_cast_modifiers(&self, player: Player, card: CardId) -> ExileCastModifiers {
         if self.state.objects[card as usize].zone != Zone::Exile {
-            return (false, false);
+            return ExileCastModifiers::default();
         }
         self.state
             .exile_permissions
@@ -245,11 +284,11 @@ impl Game {
                     && row.expiry.active(self.state.turn)
                     && self.exile_permission_guard(row)
             })
-            .fold((false, false), |flags, row| {
-                (
-                    flags.0 || row.spend_any_mana,
-                    flags.1 || row.exile_on_graveyard,
-                )
+            .fold(ExileCastModifiers::default(), |mut flags, row| {
+                flags.any_type |= row.spend_any_mana;
+                flags.any_color |= row.spend_any_color;
+                flags.exile_on_graveyard |= row.exile_on_graveyard;
+                flags
             })
     }
     pub(super) fn end_source_bound_exile_permissions(&mut self, source: ObjectRef) {
@@ -715,6 +754,7 @@ impl Game {
                 player,
                 expiry,
                 spend_any_mana: false,
+                spend_any_color: false,
                 cast_only: false,
                 exile_on_graveyard: false,
                 bottom_on_graveyard: false,
@@ -725,6 +765,7 @@ impl Game {
                 waterbend: false,
                 requires_subtype: None,
                 spell_color_count: None,
+                spell_color: None,
                 play_surcharge: None,
             },
         );
@@ -1459,6 +1500,7 @@ impl Game {
         self.prune_linked_exiles();
         self.discard_linked_exile_return_watches(events);
         self.bind_first_public_source_moves(events);
+        self.sync_bound_faces();
         if self.state.exile_links.is_empty()
             || !events
                 .iter()
@@ -1605,6 +1647,7 @@ impl Game {
                 player,
                 expiry,
                 spend_any_mana: false,
+                spend_any_color: false,
                 cast_only,
                 exile_on_graveyard: false,
                 bottom_on_graveyard,
@@ -1615,6 +1658,7 @@ impl Game {
                 waterbend: false,
                 requires_subtype: None,
                 spell_color_count: None,
+                spell_color: None,
                 play_surcharge: None,
             },
         );
@@ -1790,6 +1834,7 @@ impl Game {
                     player: item.controller,
                     expiry: ExilePlayExpiry::WhileExiled,
                     spend_any_mana: false,
+                    spend_any_color: false,
                     cast_only: false,
                     exile_on_graveyard: false,
                     bottom_on_graveyard: false,
@@ -1800,6 +1845,7 @@ impl Game {
                     waterbend: false,
                     requires_subtype: Some(subtype),
                     spell_color_count: None,
+                    spell_color: None,
                     play_surcharge: None,
                 },
             );
@@ -2023,6 +2069,7 @@ impl Game {
                 player,
                 expiry: ExilePlayExpiry::WhileExiled,
                 spend_any_mana: false,
+                spend_any_color: false,
                 cast_only: true,
                 exile_on_graveyard: false,
                 bottom_on_graveyard: false,
@@ -2033,6 +2080,7 @@ impl Game {
                 waterbend: false,
                 requires_subtype: None,
                 spell_color_count: None,
+                spell_color: None,
                 play_surcharge: None,
             },
         );

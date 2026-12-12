@@ -544,8 +544,9 @@ impl Game {
             Card::from_name("@face-down/disguise").expect("pinned catalogue identity");
         let mut item = self.cast_item(player, id, [0; 6]);
         if let Some(cast) = &mut item.cast {
-            cast.spend_any_mana = modifiers.0;
-            cast.exile_on_graveyard = modifiers.1;
+            cast.spend_any_mana = modifiers.any_type;
+            cast.spend_any_color = modifiers.any_color;
+            cast.exile_on_graveyard = modifiers.exile_on_graveyard;
             cast.stash_origin = stash_origin;
         }
         let known_to = self.face_down_knowledge_mask(player);

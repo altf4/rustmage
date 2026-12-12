@@ -1,0 +1,69 @@
+{
+  "name": "Rural Recruit",
+  "catalogue_id": 8056,
+  "oracle_id": "fda06d9e-d17f-4bb6-916b-06116e47c8e8",
+  "facts_sha256": "8c632da89042aab9cf2b77332d5a3b6127163235f677fbb361eb5cf862f3d0d4",
+  "physical_metadata_sha256": "c51dc7133622977c94fd26c1b6369b7084c0729ee2cb3d239ac79faa23066d71",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RuralRecruit.java",
+  "java_sha256": "7ed24004f968d826654d45c45e3b7ec2f7b19edf13910ef7a008465e8bce07be",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrainingAbility.java",
+      "sha256": "18e96ef2b855fe405d061e48a1a32a63a875ba919c57363b132ebbce64b963da"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/Boar3Token.java",
+      "sha256": "99074836effd28a7daecd50ef134b909beb828fa6c02d2830b6eef52e9f1ede1"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_green_gold/bound_creatures.rs::rural_recruit_trains_with_its_boar_and_sharpshooter_trains_in_the_same_attack",
+  "scryfall_reference": {
+    "scryfall_id": "1bf35971-f1c4-4ccb-af5c-fd396391bb4b",
+    "set": "vow",
+    "collector_number": "216",
+    "uri": "https://scryfall.com/card/vow/216/rural-recruit?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1bf35971-f1c4-4ccb-af5c-fd396391bb4b",
+    "type_line": "Creature — Human Peasant",
+    "response_sha256": "61674b3440284267ee58a530368f38d9b44c8ffcf00e97316a55fa0c2d2ebd78"
+  }
+}

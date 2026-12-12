@@ -80,6 +80,9 @@ impl Game {
                             event,
                             TriggerCondition::CommittedCrime
                                 | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
+                                | TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+                                    enchanted_creature: true
+                                }
                                 | TriggerCondition::ControlledCreatureTargetedByBackup
                                 | TriggerCondition::ControlledCreatureTargetedBySpell
                                 | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
@@ -107,6 +110,43 @@ impl Game {
             }
         }
     }
+    pub(super) fn enchanted_creature_targeted_by_aura(
+        &mut self,
+        item: &SpellView,
+        target: ObjectRef,
+    ) {
+        let Some(sources) = &self.state.ability_target_sources else {
+            return;
+        };
+        if !self.is_creature(target.card) {
+            return;
+        }
+        let listeners: Vec<_> = sources
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.on_battlefield(id)
+                    && self.state.objects[id as usize].attached_to == Some(target)
+            })
+            .map(|id| self.object_view(id))
+            .collect();
+        for source in listeners {
+            for (index, ability) in source.trigger_templates() {
+                if matches!(
+                    ability.condition.event(),
+                    TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+                        enchanted_creature: true
+                    }
+                ) && self.queue_trigger(&source, index)
+                {
+                    let packet = self.state.pending_triggers.last_mut().unwrap();
+                    packet.refer_objects(Some(target));
+                    packet.refer_sources(item.semantic_stack_reference());
+                }
+            }
+        }
+    }
+
     pub(super) fn controlled_ability_target_acquired(
         &mut self,
         item: &SpellView,

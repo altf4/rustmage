@@ -217,6 +217,7 @@ impl Game {
                     self.stage_tapped_attacking_copy(
                         &item,
                         recipe,
+                        1,
                         None,
                         temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                     );

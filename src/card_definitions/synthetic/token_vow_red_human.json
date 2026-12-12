@@ -1,0 +1,45 @@
+{
+  "name": "@token/vow-red-human",
+  "catalogue_id": 7804,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "461f9a34903e541b34d7f4904f57165ccf779593c8db8ec91392aa4abe9a3299",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/RedHumanToken.java",
+  "java_sha256": "742344e39e0ed63648b9db71d960fed254fa2bc79fa97f76742a4b741908d0a5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_factories.rs::printed_token_recipes_have_their_own_colors_types_stats_and_abilities",
+  "scryfall_reference": {
+    "scryfall_id": "11c8ff82-b598-4ccc-83a7-99f1e53b64d3",
+    "set": "tvow",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/tvow/10/human?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/11c8ff82-b598-4ccc-83a7-99f1e53b64d3",
+    "type_line": "Token Creature — Human",
+    "response_sha256": "5beb8898434115ee64073d97498b2d0821c9ebb04ba70efb05da9dda201263c0"
+  },
+  "has_rules_abilities": false
+}

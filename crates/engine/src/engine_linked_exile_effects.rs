@@ -80,11 +80,67 @@ impl Game {
             });
     }
 
+    pub(super) fn links_before_play(&self, before: &ObjectView) -> Vec<LinkedExileView> {
+        if before.zone != Zone::Exile {
+            return Vec::new();
+        }
+        self.state
+            .linked_choices
+            .iter()
+            .flat_map(|data| &data.links)
+            .filter(|link| link.exiled == before.reference)
+            .copied()
+            .collect()
+    }
+
+    pub(super) fn linked_card_play_triggers(
+        &mut self,
+        player: Player,
+        played: ObjectRef,
+        links: &[LinkedExileView],
+    ) {
+        for (i, link) in links.iter().enumerate() {
+            let source = link.source;
+            if links[..i].iter().any(|earlier| earlier.source == source)
+                || !self.on_battlefield(source.card)
+                || self.object_ref(source.card) != source
+                || self.state.objects[source.card as usize].controller != player
+            {
+                continue;
+            }
+            let view = self.object_view(source.card);
+            let origin = view.temporary_copy.as_ref().map(|copy| copy.active_origin);
+            for (index, ability) in view.trigger_templates() {
+                if ability.condition.event() != TriggerCondition::PlayCardExiledWithSource {
+                    continue;
+                }
+                let cohort = if index >= granted_abilities::ACQUIRED_TRIGGER_INDEX {
+                    view.acquired_triggers.as_ref().map(|grant| grant.cohort)
+                } else {
+                    None
+                };
+                if links.iter().any(|candidate| {
+                    candidate.source == source
+                        && candidate.ability_origin == origin
+                        && candidate.acquired_link_cohort == cohort
+                }) && self.queue_trigger(&view, index)
+                {
+                    self.state
+                        .pending_triggers
+                        .last_mut()
+                        .unwrap()
+                        .refer_objects([played]);
+                }
+            }
+        }
+    }
+
     fn face_up_linked_cards<'a, W: ability_world::CharacteristicWorld + ?Sized>(
         &'a self,
         world: &'a W,
         source: ObjectRef,
         origin: Option<u64>,
+        cohort: Option<u64>,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
         self.state
             .linked_choices
@@ -94,7 +150,7 @@ impl Game {
                 let card = link.exiled;
                 (link.source == source
                     && link.ability_origin == origin
-                    && link.acquired_link_cohort.is_none()
+                    && link.acquired_link_cohort == cohort
                     && world.reference(card.card) == card
                     && world.object(card.card).zone == Zone::Exile
                     && world.object(card.card).is_card()
@@ -103,13 +159,24 @@ impl Game {
             })
     }
 
+    pub(super) fn linked_exile_card_types<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        origin: Option<u64>,
+        cohort: Option<u64>,
+    ) -> u16 {
+        self.face_up_linked_cards(world, source, origin, cohort)
+            .fold(0, |kinds, card| kinds | world.kinds(card.card))
+    }
+
     pub(super) fn linked_exile_colors<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         source: ObjectRef,
         origin: Option<u64>,
     ) -> u8 {
-        self.face_up_linked_cards(world, source, origin)
+        self.face_up_linked_cards(world, source, origin, None)
             .fold(0, |colors, card| colors | (world.colors(card.card) & 31))
     }
 
@@ -122,7 +189,7 @@ impl Game {
         let origin = world.ability_origin(source.card);
         let mut keywords = Keywords::NONE;
         let mut protection = Vec::new();
-        for card in self.face_up_linked_cards(world, source, origin) {
+        for card in self.face_up_linked_cards(world, source, origin, None) {
             let mut donated = world
                 .intrinsic_keywords(card.card)
                 .union(world.copied_keywords(card.card));
@@ -160,7 +227,7 @@ impl Game {
         (keywords, protection)
     }
 
-    fn remember_linked_exile_events(&mut self, item: &SpellView, events: &[ZoneChange]) {
+    pub(super) fn remember_linked_exile_events(&mut self, item: &SpellView, events: &[ZoneChange]) {
         let Some(source) = item.source else {
             return;
         };
@@ -187,22 +254,22 @@ impl Game {
     }
 
     pub(super) fn exile_objects_linked(&mut self, item: &SpellView, ids: &[CardId]) {
-        let events = self.move_objects_raw(ids, Zone::Exile);
-        self.remember_linked_exile_events(item, &events);
-        self.finish_zone_events(&events, &[]);
+        self.exile_objects_linked_with_visibility(item, ids, None);
     }
-    pub(super) fn exile_controller_library_top_linked(
+
+    pub(super) fn exile_objects_linked_with_visibility(
         &mut self,
         item: &SpellView,
-        amount: u16,
-        face_down: bool,
+        ids: &[CardId],
+        face_down_viewers: Option<u8>,
     ) {
-        let ids = exile::top_library_cards(self, item.controller, u128::from(amount));
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        if face_down {
+        let events = self.move_objects_raw(ids, Zone::Exile);
+        if let Some(viewers) = face_down_viewers {
             for event in &events {
                 if event.was_card && event.moved && event.destination == Zone::Exile {
-                    self.remember_face_down_exile(event.after, 0, None);
+                    for object in event.objects_after() {
+                        self.remember_face_down_exile(object, viewers, None);
+                    }
                 }
             }
         }

@@ -217,10 +217,15 @@ impl Game {
         item: &SpellView,
         filters: &[BattlefieldFilter],
         colors: Option<u8>,
+        keywords: Keywords,
         power: i32,
         toughness: i32,
     ) {
         let mut recipients = self.battlefield_group(item, filters);
+        if keywords != Keywords::NONE {
+            let query = self.characteristic_query();
+            recipients.retain(|&id| query.keywords(id).intersects(keywords));
+        }
         if let Some(colors) = colors {
             let query = self.characteristic_query();
             recipients

@@ -40,6 +40,24 @@ impl Game {
                     },
                 )
             }
+            Subject::Attached => {
+                if let Some(id) = self.attached_permanent(item) {
+                    return Some(self.copiable_recipe(self.object_ref(id)));
+                }
+                let source = item.source?;
+                if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object {
+                    return None;
+                }
+                let event = item.event_object.as_deref()?;
+                match event.facts {
+                    EventObjectFacts::Copiable(recipe)
+                        if Some(event.object) == item.source_attachment =>
+                    {
+                        Some(recipe)
+                    }
+                    _ => None,
+                }
+            }
             Subject::Entering => {
                 let object = item.entering_object?;
                 if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
@@ -63,7 +81,6 @@ impl Game {
                     None
                 }
             }),
-            _ => unreachable!("copy subject"),
         }
     }
     pub(super) fn controls_planeswalker(&self, player: Player) -> bool {

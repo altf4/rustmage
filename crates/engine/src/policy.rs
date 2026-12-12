@@ -199,10 +199,12 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseEntryTimestamp { .. } => 120,
             Action::ChooseDrawReplacement { .. }
             | Action::ChooseDrawExileReplacement { .. }
+            | Action::ChoosePersistentDrawExile { .. }
             | Action::ChooseSkipEmptyDrawReplacement { .. }
             | Action::ChooseReplacement { .. }
             | Action::ChooseResolvedDamageReplacement { .. }
             | Action::ChooseResolvedCounterReplacement { .. }
+            | Action::ChooseResolvedTokenReplacement { .. }
             | Action::ChooseSelfCounterReplacement { .. }
             | Action::ChooseDamagePrevention { .. }
             | Action::ChooseDamageSource { .. }
@@ -447,8 +449,10 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceDisguiseGraveyard { .. }
             | Action::AnnounceSourceGraveyardDisguise { .. }
             | Action::AnnounceSneak { .. }
+            | Action::AnnounceCleave { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }
+            | Action::AnnounceDisturb { .. }
             | Action::AnnounceForetold { .. }
             | Action::AnnouncePlotted { .. }
             | Action::AnnouncePlottedFace { .. }
@@ -678,6 +682,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::PlayLand { .. }
             | Action::PlayTaxedExileLand { .. }
             | Action::PlayExileAllowanceLand { .. }
+            | Action::AttemptHiddenLinkedPlay { .. }
+            | Action::PlayLinkedFreeLand { .. }
             | Action::PlayCollectedExileLand { .. }
             | Action::PlayGraveyardPermanent {
                 permanent_type: crate::PermanentType::Land,
@@ -884,7 +890,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseResolutionColor { .. }
             | Action::ChooseBasicLandType { .. }
             | Action::ChoosePermanentType { .. }
-            | Action::ChoosePowerThreshold { .. } => 10,
+            | Action::ChoosePowerThreshold { .. }
+            | Action::ChooseSacrificeNumber { .. } => 10,
             Action::CancelAttackDeclaration
             | Action::AbortAttackPayment
             | Action::CancelBlockDeclaration

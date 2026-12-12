@@ -452,11 +452,20 @@ impl Game {
                             opponent_only,
                             one_or_more,
                         } => (subject, combat_only, opponent_only, one_or_more, None),
-                        TriggerCondition::AttachedPlayerDamaged => {
+                        TriggerCondition::AttachedPlayerDamaged
+                        | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer => {
                             let Some(player) = source.attached_to_player else {
                                 continue;
                             };
-                            (DamageSubject::AnySources, false, false, true, Some(player))
+                            let individual = condition
+                                == TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer;
+                            (
+                                DamageSubject::AnySources,
+                                individual,
+                                false,
+                                !individual,
+                                Some(player),
+                            )
                         }
                         _ => continue,
                     };
@@ -471,6 +480,9 @@ impl Game {
                         DamageSubject::AnyNoncombatSources
                             | DamageSubject::ControlledNoncombatSources
                     ) && combat)
+                        || (condition
+                            == TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
+                            && !dealer.facts.is_creature())
                         || (combat_only && !combat)
                         || (opponent_only && source.controller == player)
                         || enchanted_player.is_some_and(|enchanted| enchanted != player)
@@ -575,6 +587,7 @@ impl Game {
                 matches!(
                     ability.condition.event(),
                     TriggerCondition::CreatureDamaged { .. }
+                        | TriggerCondition::PermanentDamaged { .. }
                         | TriggerCondition::SelfDamaged
                         | TriggerCondition::SelfDamagedAtLeast(_)
                         | TriggerCondition::AttachedCreatureDamaged
@@ -621,6 +634,7 @@ impl Game {
                 if !matches!(
                     condition,
                     TriggerCondition::CreatureDamaged { .. }
+                        | TriggerCondition::PermanentDamaged { .. }
                         | TriggerCondition::SelfDamaged
                         | TriggerCondition::SelfDamagedAtLeast(_)
                         | TriggerCondition::AttachedCreatureDamaged
@@ -641,11 +655,10 @@ impl Game {
                         }
                         TriggerCondition::CreatureDamaged { relation } => {
                             self.is_creature(recipient.card)
-                                && match relation {
-                                    CastRelation::You => controller == source.controller,
-                                    CastRelation::Opponent => controller != source.controller,
-                                    CastRelation::Any => true,
-                                }
+                                && relation.matches(source.controller, controller)
+                        }
+                        TriggerCondition::PermanentDamaged { relation } => {
+                            relation.matches(source.controller, controller)
                         }
                         _ => unreachable!("damage recipient condition"),
                     } {
@@ -1000,7 +1013,13 @@ impl Game {
         }
         if let Some((dealer, controller)) = event.dealer.zip(dealer_controller)
             && program.iter().any(|instruction| {
-                matches!(instruction, Instruction::MayPayDamageDealerLife { .. })
+                matches!(
+                    instruction,
+                    Instruction::MayPayDamageDealerLife { .. }
+                        | Instruction::GrantExiledResultAnyColorPlayTo(
+                            PlayerSet::EventObjectController
+                        )
+                )
             })
         {
             packet.set_event_object(EventObjectView {
