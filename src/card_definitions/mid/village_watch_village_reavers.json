@@ -4,7 +4,7 @@
   "oracle_id": "b2ecaae4-41ee-4c61-b5ce-db4364b307fc",
   "facts_sha256": "e246dcfcecc65c4da63b3196c5efa09b536d3392f83d846b4eb49c3ae2a91453",
   "physical_metadata_sha256": "4e210e98bb3b731f995f4481fd08fd1f2617ca56d20a8be2846daff6fa707e60",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VillageWatch.java",
   "java_sha256": "919fc8f1d0d0c72a8bd9a5b7b74e9b3a7294416e55393e1f4dc86767b7285cf8",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::village_watch_has_haste_and_the_reavers_grant_it_to_their_wolves_and_werewolves",
   "scryfall_reference": {
     "scryfall_id": "1bf48d2b-eb68-4f47-a80a-4751a4fa20a7",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "5bd66394-6e1e-4b13-8824-e83768fb533e",
   "facts_sha256": "b203095f63fc357a9ed1c1c063ae699f637348862a9350582756ef7f696812f2",
   "physical_metadata_sha256": "102a93ec13847e1dafafff840588984a08db69e86972163d91c3e98056f87ef0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoldarenStinger.java",
   "java_sha256": "0f7af6584eda67179ff59a9169bb738e115eb84fd19887d04f85f5f036f23b27",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::stinger_attacks_with_first_strike_and_its_paid_power_boosts_stack",
   "scryfall_reference": {
     "scryfall_id": "f27a7c78-3a64-42fc-8808-15b1f41976a1",
     "set": "mid",

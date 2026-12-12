@@ -4,7 +4,7 @@
   "oracle_id": "897f666e-0dda-4577-a3d7-792e3ac2f460",
   "facts_sha256": "21481b965a2002a8b09b101a62b43d8db1199600fa62e06c2fd0bd6adedc8327",
   "physical_metadata_sha256": "ab7e6020254bbe837c383fc0413525e49f57507f2e1c2ac21a0528790fa9ef23",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoldarenAmbusher.java",
   "java_sha256": "2d0c8931f631cbc0ae1cde3b621949b19a4837ad84167ac26bc41b376b2179bd",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::ambusher_requires_prior_life_loss_then_counts_your_current_vampires_on_resolution",
   "scryfall_reference": {
     "scryfall_id": "cceb4303-5d02-45f2-86f8-7e8deb774d58",
     "set": "mid",

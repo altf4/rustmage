@@ -4,7 +4,7 @@
   "oracle_id": "8fe6e954-f19b-4d11-83d3-74c634d51bad",
   "facts_sha256": "ad21f6df70b137dfd9dbe1f9441f04ba4ffe27d725faab9ea40521248c8df5b6",
   "physical_metadata_sha256": "93ad6b0522b4726a4adcf4798597d1e73d5c7884e65a8b4f8a21066f9d8918cf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BriarbridgeTracker.java",
   "java_sha256": "5b103d22d07df87f2f4aa5ab8f44d1d5b242d8397c23036a9b820b2609aaec99",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::tracker_investigates_and_needs_a_controlled_token_and_weaver_dies_into_a_reach_spider",
   "scryfall_reference": {
     "scryfall_id": "e215a7bd-112f-4228-a99e-5a8cb4be5cee",
     "set": "mid",

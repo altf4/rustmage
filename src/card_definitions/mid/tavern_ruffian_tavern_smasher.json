@@ -4,7 +4,7 @@
   "oracle_id": "73a3b9a1-37a0-469a-9557-8c118a1ee78f",
   "facts_sha256": "ef59c6025212b37069656199b1809059d3ae753d55ce865719fd7b23a66bbfed",
   "physical_metadata_sha256": "3838eca5afe31c332078b7284982805e99c7d57403d486f1c9ca34f7f8e9ecb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TavernRuffian.java",
   "java_sha256": "0a1f975ca5fd7669319c616736453d1f61ac3691886ed9a3666092de2974ffed",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::bound_creatures_transform_in_place_with_their_printed_stats_and_reach",
   "scryfall_reference": {
     "scryfall_id": "1d7b2d05-ce5c-4b73-8fa6-d9b69619d58c",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "edfd2614-8875-4741-b64b-390afc0d2376",
   "facts_sha256": "95b89c7d0e7e61121c32d7dc13e3d0fa1eb0d5a451b0e6402c14a42ae73a923b",
   "physical_metadata_sha256": "a0e42c7ed64e49cf2991115b88c39f025b9cb5922a682b0452d1c5e1686bbcea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CandlelitCavalry.java",
   "java_sha256": "a9e29b53a05bd65f0285a819147ee1fb798e754922d1a93058f2ee1af635506e",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::candlelit_cavalry_checks_three_distinct_powers_at_combat_and_again_on_resolution",
   "scryfall_reference": {
     "scryfall_id": "a4c3bd60-1ff6-4136-9188-d0620fd299a7",
     "set": "mid",

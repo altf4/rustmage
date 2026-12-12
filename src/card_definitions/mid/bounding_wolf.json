@@ -4,7 +4,7 @@
   "oracle_id": "257f7c29-8857-429e-a421-9262982804e0",
   "facts_sha256": "a8ef00995422348a78405bd0275920ad6399a9b8805d0f6ada46ec2ffcb069a4",
   "physical_metadata_sha256": "da6d0b2778f5a0f4bcb69f340a8f513edeb48e221f3f9280a2ec778d0676b228",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoundingWolf.java",
   "java_sha256": "999723bb300b378959dc222da4460c22014e3886d00884daba665d5fddbc45e7",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::bounding_wolf_can_enter_on_the_opponents_turn_and_block_a_flier",
   "scryfall_reference": {
     "scryfall_id": "74e22ed6-9d39-4feb-8c64-64cdd8313816",
     "set": "mid",

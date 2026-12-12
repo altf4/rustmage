@@ -4,7 +4,7 @@
   "oracle_id": "94f14f42-ea66-4432-81cc-667ad62a4497",
   "facts_sha256": "4a6361c6c50aecfd82dad6e7482370b503b56861f195d4e54e2f03f03cb0855c",
   "physical_metadata_sha256": "2fa1cc3d30dd41a35491c4d2c660c38ea4011667876eb2e04dacbfca139bcf62",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunstreakPhoenix.java",
   "java_sha256": "a24eba4051b16597f9badc48a210f182bf0d5f0190a5e615efa624031bebedee",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::sunstreak_establishes_day_and_can_return_tapped_only_on_a_later_transition",
   "scryfall_reference": {
     "scryfall_id": "97de6e92-e0e8-444e-baba-09c97510b1ab",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "58bd02ae-2676-4c9c-b24e-2bd51be8bde7",
   "facts_sha256": "2988e242251bc629bd32bd787638191a36561cf0f5663403ee7dd2c9fa3d3dcc",
   "physical_metadata_sha256": "3611ddba7fe8808bd8fd4fb9e71c992d300e3e0eb8c36c1b64cd03c63ea25f9e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BirdAdmirer.java",
   "java_sha256": "cdd74e2f6de2235aa9c09ee8fe17dc8b83b4c2f4b8df90bd38710b639e822178",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::bound_creatures_transform_in_place_with_their_printed_stats_and_reach",
   "scryfall_reference": {
     "scryfall_id": "71ccc444-54c8-4f7c-a425-82bc3eea1eb0",
     "set": "mid",

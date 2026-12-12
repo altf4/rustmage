@@ -4,7 +4,7 @@
   "oracle_id": "9e774188-caa1-4b62-b9cc-547f8e444b7f",
   "facts_sha256": "6e9c2ea668ae8255818881ce9db1c78cffc996800f54f862c062d1524c332c2c",
   "physical_metadata_sha256": "b0bdf1690f4784241e35a723aeebbd5707f83d1824417bcb08b7eacfa1804478",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AugurOfAutumn.java",
   "java_sha256": "c078105e7c1aab636db1f85d927b5d0ea9f958a61100c775475e72ee5755c8dc",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::augur_keeps_the_top_private_with_land_and_coven_creature_permissions",
   "scryfall_reference": {
     "scryfall_id": "6aa98767-ae27-4cf0-98ea-93e659f160f4",
     "set": "mid",

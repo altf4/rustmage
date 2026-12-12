@@ -4,7 +4,7 @@
   "oracle_id": "228fbae1-423e-461d-b8c3-55786938a3cb",
   "facts_sha256": "9e6d663b47187ea32b30d321fc6427f1113cf94326a33a4257a5f2ade46a8e22",
   "physical_metadata_sha256": "ae6444631ff1224018f8b8fd170259aa9e01c4529d16582281192803bd61e9be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThermoAlchemist.java",
   "java_sha256": "3e7a9e0e8895f735e5530c0acd0cbcd622ede02c749906c33343e847c6c908cd",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::painter_and_howler_pump_on_the_casters_spells_and_the_alchemist_untaps",
   "scryfall_reference": {
     "scryfall_id": "b4c68bad-c7ee-4dbc-ad06-8c4d9446884e",
     "set": "mid",

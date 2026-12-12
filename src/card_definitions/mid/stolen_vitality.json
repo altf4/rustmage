@@ -4,7 +4,7 @@
   "oracle_id": "bd7454f3-57bc-44f4-bd58-54e883c699fd",
   "facts_sha256": "3760039756dd1f1ff3daac2694374dbc3c0e0c371679fffd856e0f979d5cdee9",
   "physical_metadata_sha256": "7746d63894a7e1a3bf5754c36d332de3c5b46e2f346f9a4c187c1b9349ba1312",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StolenVitality.java",
   "java_sha256": "d83c7059b73431230ba2ff3298e6b05af8081aa06d6e7182d901835227f3488d",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::stolen_vitality_grants_trample_on_your_turn_and_first_strike_on_the_opponents",
   "scryfall_reference": {
     "scryfall_id": "d50df2dd-8d14-4d92-ab4e-bf9f9f147e91",
     "set": "mid",

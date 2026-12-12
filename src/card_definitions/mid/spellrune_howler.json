@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2de9c539a1f13d475233f5b3eb83ba29118b41683ddac33f1a35cf0dceecd7c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpellrunePainter.java",
   "java_sha256": "49445d137e78e536ed9a5c5e9a713ecfffcb6425ccd5ff7f50b60b55f672c81f",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::painter_and_howler_pump_on_the_casters_spells_and_the_alchemist_untaps",
   "scryfall_reference": {
     "scryfall_id": "d2a5b43d-e21b-4294-9ea2-5bd0264e71d3",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "4cbfb898-e1ca-4e34-9cb2-11ba50272984",
   "facts_sha256": "b1305fde3e1c05941139e7d817d7ac4a4d3b76c53b97c269e9a6c9fcafb9bc96",
   "physical_metadata_sha256": "825dc3714193e42d261520b2f3d966ea334c59ccd08cc332a3f0348c36d1a999",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurlyBreaker.java",
   "java_sha256": "b4caafa6f7e3b5e818ac96a0075ae7f8a58edf4cb69f43704a8a029a7990be8a",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_red_green.rs",
+  "rules_tests": "tests/mid_cards_red_green.rs::ward_costs_one_by_day_and_three_by_night",
   "scryfall_reference": {
     "scryfall_id": "3849ad37-f80d-4ffc-9240-25a63326b3dd",
     "set": "mid",
