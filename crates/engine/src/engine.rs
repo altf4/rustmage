@@ -2479,7 +2479,7 @@ impl SpellView {
         }
     }
 
-    pub(super) fn attachment_reference(&self, objects: &[Object]) -> Option<ObjectRef> {
+    fn attachment_reference(&self, objects: &[Object]) -> Option<ObjectRef> {
         let source = self.source?.object;
         if let Some(live) = objects.get(source.card as usize)
             && live.generation == source.generation
