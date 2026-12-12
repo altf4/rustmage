@@ -8841,10 +8841,16 @@ impl Game {
                     let events = self.move_objects_raw(&ids, Zone::Hand);
                     self.finish_zone_events(&events, &[]);
                 }
-                Instruction::GainControlUntilEndTurn => self.gain_control_until_end_turn(&item),
-                Instruction::GainControlConditionalVillainManaValue => {
-                    self.gain_control_conditional_villain_mana_value(&item)
+                Instruction::GainControlUntilEndTurn => {
+                    self.gain_control_for_turns(&item, zone_effects::ControlTurnDuration::Current)
                 }
+                Instruction::GainControlUntilEndOfNextTurn => {
+                    self.gain_control_for_turns(&item, zone_effects::ControlTurnDuration::Next)
+                }
+                Instruction::GainControlConditionalVillainManaValue => self.gain_control_for_turns(
+                    &item,
+                    zone_effects::ControlTurnDuration::NextWithGreaterVillain,
+                ),
                 Instruction::GainControl {
                     subject,
                     controller,

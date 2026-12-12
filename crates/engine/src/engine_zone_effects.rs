@@ -2,6 +2,14 @@
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+pub(super) enum ControlTurnDuration {
+    Current,
+    Next,
+    NextWithGreaterVillain,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct TemporaryControlView {
     pub object: ObjectRef,
@@ -137,13 +145,11 @@ impl Game {
             Keywords::HASTE,
         );
     }
-    pub(super) fn gain_control_until_end_turn(&mut self, item: &SpellView) {
-        self.gain_control_with_duration(item, false);
-    }
-    pub(super) fn gain_control_conditional_villain_mana_value(&mut self, item: &SpellView) {
-        self.gain_control_with_duration(item, true);
-    }
-    fn gain_control_with_duration(&mut self, item: &SpellView, conditional: bool) {
+    pub(super) fn gain_control_for_turns(
+        &mut self,
+        item: &SpellView,
+        duration: ControlTurnDuration,
+    ) {
         for bound in &item.targets {
             if !self.same_target_object(*bound) {
                 continue;
@@ -154,13 +160,18 @@ impl Game {
             if !self.on_battlefield(id) {
                 continue;
             }
-            let longer = conditional
-                && self.state.objects.iter().enumerate().any(|(other, o)| {
-                    o.zone == Zone::Battlefield
-                        && o.controller == item.controller
-                        && self.has_subtype(other as CardId, "Villain")
-                        && self.object_mana_value(other as CardId) > self.object_mana_value(id)
-                });
+            let longer = match duration {
+                ControlTurnDuration::Current => false,
+                ControlTurnDuration::Next => true,
+                ControlTurnDuration::NextWithGreaterVillain => {
+                    self.state.objects.iter().enumerate().any(|(other, o)| {
+                        o.zone == Zone::Battlefield
+                            && o.controller == item.controller
+                            && self.has_subtype(other as CardId, "Villain")
+                            && self.object_mana_value(other as CardId) > self.object_mana_value(id)
+                    })
+                }
+            };
             let effect = TemporaryControlView {
                 object: self.object_ref(id),
                 controller: item.controller,

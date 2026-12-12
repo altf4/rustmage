@@ -5509,6 +5509,7 @@ pub enum Instruction {
     GainControlOfTokensWithSubtype(&'static str),
     ReturnNewNonlandPermanents,
     GainControlUntilEndTurn,
+    GainControlUntilEndOfNextTurn,
     /// Lock control through your next turn when a controlled Villain has greater mana value.
     GainControlConditionalVillainManaValue,
     /// A fixed controller for this exact permanent, with no expiry or source dependence.

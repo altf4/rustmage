@@ -333,3 +333,101 @@ fn hand_library_exchange_moves_cards_without_draws_or_discards_even_with_an_empt
         }
     }
 }
+
+const PERSUASION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: 1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[
+            Instruction::RollDice(DiceRollSpec::D20),
+            Instruction::IfDieResult {
+                minimum: 1,
+                maximum: 9,
+                skip: 1,
+            },
+            Instruction::ReturnToHand,
+            Instruction::IfDieResult {
+                minimum: 10,
+                maximum: 19,
+                skip: 1,
+            },
+            Instruction::OwnerLibrary,
+            Instruction::IfDieResult {
+                minimum: 20,
+                maximum: 20,
+                skip: 1,
+            },
+            Instruction::GainControlUntilEndOfNextTurn,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+#[test]
+fn the_library_choice_belongs_to_the_owner_and_temporary_control_ends_after_the_casters_next_turn()
+{
+    let _rules = fixture_rules::activate(&[(Card::Divination, &PERSUASION)]);
+    let p = Player::P0;
+    let mut root = scenario(p);
+    let target = spawn(&mut root, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    let spell = spawn(&mut root, p, Card::Divination, Zone::Hand);
+    cast(&mut root, spell, Some(Target::Card(target)));
+    let save = root.snapshot();
+    let mut short = root.clone();
+    short.state.rng = rustmage_core::rng::Rng(20);
+    pass_pair(&mut short);
+    assert_eq!(short.object_view(target).zone, Zone::Hand);
+    let mut options = root.clone();
+    options.state.rng = rustmage_core::rng::Rng(26);
+    // The creature is controlled by an opponent, but its owner is the caster.
+    options.state.objects[target as usize].owner = p;
+    pass_pair(&mut options);
+    assert_eq!(options.actor(), Some(p));
+    let point = options.snapshot();
+    let before = options.object_ref(target);
+    act(
+        &mut options,
+        Action::ChooseLibraryDestination {
+            object: before,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    assert_eq!(
+        options.state.players[p.index()].library.first(),
+        Some(&target)
+    );
+    options.restore(&point).unwrap();
+    act(
+        &mut options,
+        Action::ChooseLibraryDestination {
+            object: before,
+            destination: LibraryDestination::Top,
+        },
+    );
+    assert_eq!(options.top_library_card(p), Some(target));
+    root.state.rng = rustmage_core::rng::Rng(17);
+    pass_pair(&mut root);
+    assert_eq!(root.object_view(target).controller, p);
+    let mut blinked = root.clone();
+    blinked.move_object(target, Zone::Exile);
+    blinked.move_object(target, Zone::Battlefield);
+    assert_eq!(blinked.object_view(target).controller, p.other());
+    root.finish_cleanup();
+    assert_eq!(root.object_view(target).controller, p);
+    root.finish_cleanup();
+    assert_eq!(root.object_view(target).controller, p);
+    root.finish_cleanup();
+    assert_eq!(root.object_view(target).controller, p.other());
+    root.restore(&save).unwrap();
+    let rolls = root.state.rng;
+    root.move_object(target, Zone::Graveyard);
+    settle(&mut root);
+    assert_eq!(root.state.rng, rolls);
+}
