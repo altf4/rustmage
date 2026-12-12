@@ -216,6 +216,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         spec: crate::cards::InPlaceCopySpec,
+        exceptions: CopyExceptions,
     ) {
         let selected = |group| {
             item.targets.iter().find_map(|bound| {
@@ -251,6 +252,7 @@ impl Game {
             recipe.exceptions.bird = false;
             recipe.exceptions.reflection = false;
             recipe.exceptions.balloon = false;
+            recipe.exceptions.vehicle = false;
         }
         let types = incoming
             .types
@@ -288,6 +290,7 @@ impl Game {
                 ..CopyExceptions::NONE
             });
         }
+        recipe = recipe.with_exceptions(exceptions);
         let deadline = if spec.next_turn {
             CopyDeadline::NextTurn {
                 player: item.controller,

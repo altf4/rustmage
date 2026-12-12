@@ -5409,6 +5409,7 @@ impl Game {
                     | Instruction::ScaledPowerDamage { .. }
                     | Instruction::CreateCopyTokenForPlayer { .. }
                     | Instruction::BecomeCopy(..)
+                    | Instruction::CopyTargetOntoSourceUntilEnd(_)
                     | Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary { .. }
                     | Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { .. }
                     | Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { .. }
@@ -10539,7 +10540,22 @@ impl Game {
                         );
                     }
                 }
-                Instruction::BecomeCopy(spec) => self.resolve_in_place_copy(&item, spec),
+                Instruction::BecomeCopy(spec) => {
+                    self.resolve_in_place_copy(&item, spec, CopyExceptions::NONE)
+                }
+                Instruction::CopyTargetOntoSourceUntilEnd(exceptions) => self
+                    .resolve_in_place_copy(
+                        &item,
+                        crate::cards::InPlaceCopySpec {
+                            recipient_group: None,
+                            blueprint_group: 0,
+                            overrides: CopyOverrides::NONE,
+                            add_kinds: 0,
+                            base: None,
+                            next_turn: false,
+                        },
+                        *exceptions,
+                    ),
                 Instruction::CopyTargetForSourceIncarnation => {
                     if let (Some(source), Some(recipe)) = (
                         item.source,

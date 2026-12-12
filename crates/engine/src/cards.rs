@@ -85,6 +85,8 @@ pub struct CopyExceptions {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cave: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub vehicle: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub balloon: bool,
     #[serde(skip_serializing_if = "copy_exception_zero")]
     pub add_card_types: u16,
@@ -139,6 +141,7 @@ impl CopyExceptions {
         bird: false,
         reflection: false,
         cave: false,
+        vehicle: false,
         balloon: false,
         add_card_types: 0,
         add_colors: 0,
@@ -223,6 +226,7 @@ impl CopyExceptions {
             bird: self.bird || other.bird,
             reflection: self.reflection || other.reflection,
             cave: self.cave || other.cave,
+            vehicle: self.vehicle || other.vehicle,
             balloon: self.balloon || other.balloon,
             add_card_types: self.add_card_types | other.add_card_types,
             add_colors: self.add_colors | other.add_colors,
@@ -4069,6 +4073,8 @@ pub enum Instruction {
     },
     BecomeSourceLandUntilNextTurn,
     BecomeCopy(InPlaceCopySpec),
+    /// The source copies the target's layer-one recipe with these copiable exceptions until cleanup.
+    CopyTargetOntoSourceUntilEnd(&'static CopyExceptions),
     /// The source copies its target for the lifetime of that exact permanent.
     CopyTargetForSourceIncarnation,
     /// Copy a frozen cast spell's copiable values until cleanup without entering.

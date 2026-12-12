@@ -171,6 +171,7 @@ pub struct GrantedSubtypes {
     basic_land: Option<crate::cards::BasicLandType>,
     added_basic_lands: u8,
     added_cave: bool,
+    added_vehicle: bool,
     effective_basic_lands: Option<u8>,
     suppress_printed_land: bool,
     /// None retains printed types (including changeling); Some replaces only
@@ -195,6 +196,7 @@ impl GrantedSubtypes {
             basic_land: None,
             added_basic_lands: 0,
             added_cave: false,
+            added_vehicle: false,
             effective_basic_lands: None,
             suppress_printed_land: false,
             creature_types: Some(&[]),
@@ -221,6 +223,7 @@ impl GrantedSubtypes {
             return false;
         }
         (self.added_cave && subtype == "Cave")
+            || (self.added_vehicle && subtype == "Vehicle")
             || self.basic_land.is_some_and(|kind| kind.name() == subtype)
             || (self.added_basic_lands != 0
                 && crate::cards::BasicLandType::ALL.iter().any(|kind| {
@@ -344,6 +347,7 @@ impl GrantedSubtypes {
             if recipe.exceptions.balloon && recipe.kinds() & CREATURE_OR_KINDRED != 0 {
                 self.insert("Balloon");
             }
+            self.added_vehicle = recipe.exceptions.vehicle && recipe.kinds() & 16 != 0;
             if recipe.exceptions.cave && recipe.kinds() & 2 != 0 {
                 self.added_cave = true;
             }
@@ -418,13 +422,20 @@ impl GrantedSubtypes {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Serialize for GrantedSubtypes {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        struct Added(u32, bool);
+        struct Added {
+            bits: u32,
+            cave: bool,
+            vehicle: bool,
+        }
         impl Serialize for Added {
             fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-                let mut out = serializer
-                    .serialize_seq(Some(self.0.count_ones() as usize + usize::from(self.1)))?;
+                let mut out = serializer.serialize_seq(Some(
+                    self.bits.count_ones() as usize
+                        + usize::from(self.cave)
+                        + usize::from(self.vehicle),
+                ))?;
                 for (i, subtype) in JOB_TYPES.iter().enumerate() {
-                    if self.0 & (1 << i) != 0 {
+                    if self.bits & (1 << i) != 0 {
                         out.serialize_element(subtype)?;
                     }
                 }
@@ -441,12 +452,15 @@ impl Serialize for GrantedSubtypes {
                     (ADDED_EQUIPMENT, "Equipment"),
                     (ADDED_TREASURE, "Treasure"),
                 ] {
-                    if self.0 & bit != 0 {
+                    if self.bits & bit != 0 {
                         out.serialize_element(subtype)?;
                     }
                 }
-                if self.1 {
+                if self.cave {
                     out.serialize_element("Cave")?;
+                }
+                if self.vehicle {
+                    out.serialize_element("Vehicle")?;
                 }
                 out.end()
             }
@@ -465,7 +479,14 @@ impl Serialize for GrantedSubtypes {
         out.serialize_field("land_only", &self.flag(LAND_ONLY))?;
         out.serialize_field("all_creature_types", &self.flag(ALL_CREATURE_TYPES))?;
         out.serialize_field("chosen", &self.chosen)?;
-        out.serialize_field("added", &Added(self.added & ADDED_MASK, self.added_cave))?;
+        out.serialize_field(
+            "added",
+            &Added {
+                bits: self.added & ADDED_MASK,
+                cave: self.added_cave,
+                vehicle: self.added_vehicle,
+            },
+        )?;
         out.serialize_field("creature_types", &self.creature_types)?;
         if !self.additional_creature_types.is_empty() {
             out.serialize_field("additional_creature_types", &self.additional_creature_types)?;
@@ -1169,10 +1190,12 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             }
             characteristic_layers::SubtypeChange::EquipmentOnly => {
                 mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
+                mask.added_vehicle = false;
                 mask.set_flag(ADDED_EQUIPMENT, true);
                 mask.set_flag(SUPPRESS_PRINTED_ARTIFACT, true);
             }
             characteristic_layers::SubtypeChange::LandOnly => {
+                mask.added_vehicle = false;
                 mask.set_flag(ADDED_FOOD | ADDED_TREASURE, false);
                 mask.replace_creature_types(&[]);
                 mask.set_flag(ALL_CREATURE_TYPES, false);
@@ -1187,6 +1210,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 mask.set_flag(ALL_CREATURE_TYPES, false);
                 if all {
                     mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
+                    mask.added_vehicle = false;
                     mask.added_cave = false;
                     mask.set_flag(SUPPRESS_PRINTED, true);
                     mask.set_flag(LAND_ONLY, false);
@@ -1228,6 +1252,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     }
     if kinds(id, target) & 16 == 0 {
         mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
+        mask.added_vehicle = false;
     } else if world.roles().is_some_and(|roles| {
         roles.characteristic_sources.iter().any(|&source| {
             let provider = world.object(source.card);
@@ -1897,6 +1922,7 @@ impl Game {
             } else {
                 result.basic_land = Some(kind);
                 result.added_cave = false;
+                result.added_vehicle = false;
             }
         }
         if m.before.card.static_ability_groups().iter().any(|g| {
