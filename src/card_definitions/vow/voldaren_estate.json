@@ -4,7 +4,7 @@
   "oracle_id": "fb0c0426-f1a6-4e52-9242-627786d3119a",
   "facts_sha256": "5d42a563fc81f3c151bd01cdf8f2f2850146b9e03bc541a166564873a217c595",
   "physical_metadata_sha256": "9cafe1df90dcc8aff248dde05a37160d2815f68a67df0f1cc1e881885c6717da",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoldarenEstate.java",
   "java_sha256": "e95b39eb6c4eefab1a07332e1520471e2981d86520fcaa58f06c6e9948da8546",

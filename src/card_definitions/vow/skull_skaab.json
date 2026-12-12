@@ -4,7 +4,7 @@
   "oracle_id": "c73839bf-7500-4fd4-aa2b-e2e2e157784d",
   "facts_sha256": "ec4cca1d2eea03c6d9e123e76be0c01bb3fbbb39e3f4c57900a61554ced9292d",
   "physical_metadata_sha256": "383ec304844f92b39a536ec0708cd48e69586619ea03d90e8f93b7104bd1fa0d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkullSkaab.java",
   "java_sha256": "0e7ee562d054cda3bebe5f6a1af79250c1f4c4e12f9c5ea0ea6854c964b11287",

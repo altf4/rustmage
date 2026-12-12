@@ -4,7 +4,7 @@
   "oracle_id": "3e969073-76cc-4a2c-9abd-3a4094488fe5",
   "facts_sha256": "6b46bee2924971595f52ff5dd23a4667b2209c668bb34a4d906ccf9db7a4b016",
   "physical_metadata_sha256": "8b080f72a8223eedea6bf5720dfbb844970a52c51c449e7cea6574cb0a60d1fd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VilespawnSpider.java",
   "java_sha256": "3af94d22a3e13407f54e295d0d2b1be908ac850427ce0cd0fb8c71ada0bdfaa7",

@@ -4,7 +4,7 @@
   "oracle_id": "d8c0f103-4658-4f4f-8429-c06bdd017846",
   "facts_sha256": "3f106462dbf84d8ceba371a577896856f825e68f25b9032ef7d4d06cee2ed015",
   "physical_metadata_sha256": "2ed064182a3b0a5750dcb22d34828bce40bbc81a3c0cb6774c4537419b1423b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForebodingStatue.java",
   "java_sha256": "69937e35973cbab997b1575250c8d855134e2da91ff1d163609add78689441d8",

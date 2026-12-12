@@ -4,7 +4,7 @@
   "oracle_id": "d9e752f2-d552-4d72-babd-29eca3508820",
   "facts_sha256": "63ef95a2accc1f8a69b3172c84a2244c9b0ac9903f3911d88e63e76b3ee16b34",
   "physical_metadata_sha256": "e70d6a2212433223acfe3b839a4f430c0e1f7460a30c3c2c1589c96f82f8070d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeddingInvitation.java",
   "java_sha256": "e684ff0640981a4bb1254aa0060e2ddc2bcb283d21632f7be26843dbad2d6e1c",

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "0148da6e73de2d11fc5497e51eee907d23d8eec1cc56e427f8ba684f57906293",
+  "catalogue_version": "87a066b9e3e31eca33eb86611c5c93fcd317f56c0b3b85fc34a89f44cc73f762",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7132,
+  "implemented_total": 7168,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -57986,8 +57986,8 @@
     {
       "name": "Ballista Watcher // Ballista Wielder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/ballista_watcher_ballista_wielder.rs",
       "set": "vow"
     },
@@ -58098,8 +58098,8 @@
     {
       "name": "Fearful Villager // Fearsome Werewolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/fearful_villager_fearsome_werewolf.rs",
       "set": "vow"
     },
@@ -58114,8 +58114,8 @@
     {
       "name": "Frenzied Devils",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/frenzied_devils.rs",
       "set": "vow"
     },
@@ -58138,24 +58138,24 @@
     {
       "name": "Ill-Tempered Loner // Howlpack Avenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/ill_tempered_loner_howlpack_avenger.rs",
       "set": "vow"
     },
     {
       "name": "Into the Night",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/into_the_night.rs",
       "set": "vow"
     },
     {
       "name": "Kessig Flamebreather",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/kessig_flamebreather.rs",
       "set": "vow"
     },
@@ -58178,8 +58178,8 @@
     {
       "name": "Lambholt Raconteur // Lambholt Ravager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/lambholt_raconteur_lambholt_ravager.rs",
       "set": "vow"
     },
@@ -58274,8 +58274,8 @@
     {
       "name": "Volatile Arsonist // Dire-Strain Anarchist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/volatile_arsonist_dire_strain_anarchist.rs",
       "set": "vow"
     },
@@ -58338,8 +58338,8 @@
     {
       "name": "Bramble Wurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/bramble_wurm.rs",
       "set": "vow"
     },
@@ -58362,8 +58362,8 @@
     {
       "name": "Cloaked Cadet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cloaked_cadet.rs",
       "set": "vow"
     },
@@ -58394,8 +58394,8 @@
     {
       "name": "Dawnhart Disciple",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dawnhart_disciple.rs",
       "set": "vow"
     },
@@ -58418,8 +58418,8 @@
     {
       "name": "Flourishing Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/flourishing_hunter.rs",
       "set": "vow"
     },
@@ -58490,8 +58490,8 @@
     {
       "name": "Massive Might",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/massive_might.rs",
       "set": "vow"
     },
@@ -58578,8 +58578,8 @@
     {
       "name": "Snarling Wolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/snarling_wolf.rs",
       "set": "vow"
     },
@@ -58594,8 +58594,8 @@
     {
       "name": "Splendid Reclamation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/splendid_reclamation.rs",
       "set": "vow"
     },
@@ -58610,8 +58610,8 @@
     {
       "name": "Sporeback Wolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/sporeback_wolf.rs",
       "set": "vow"
     },
@@ -58642,8 +58642,8 @@
     {
       "name": "Witch's Web",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/witch_s_web.rs",
       "set": "vow"
     },
@@ -58666,8 +58666,8 @@
     {
       "name": "Ancient Lumberknot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/ancient_lumberknot.rs",
       "set": "vow"
     },
@@ -58722,8 +58722,8 @@
     {
       "name": "Eruth, Tormented Prophet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/eruth_tormented_prophet.rs",
       "set": "vow"
     },
@@ -58746,16 +58746,16 @@
     {
       "name": "Markov Purifier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/markov_purifier.rs",
       "set": "vow"
     },
     {
       "name": "Markov Waltzer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/markov_waltzer.rs",
       "set": "vow"
     },
@@ -58770,8 +58770,8 @@
     {
       "name": "Old Rutstein",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/old_rutstein.rs",
       "set": "vow"
     },
@@ -58802,112 +58802,112 @@
     {
       "name": "Skull Skaab",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/skull_skaab.rs",
       "set": "vow"
     },
     {
       "name": "Torens, Fist of the Angels",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/torens_fist_of_the_angels.rs",
       "set": "vow"
     },
     {
       "name": "Vilespawn Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/vilespawn_spider.rs",
       "set": "vow"
     },
     {
       "name": "Wandering Mind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/wandering_mind.rs",
       "set": "vow"
     },
     {
       "name": "Blood Servitor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/blood_servitor.rs",
       "set": "vow"
     },
     {
       "name": "Boarded Window",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/boarded_window.rs",
       "set": "vow"
     },
     {
       "name": "Ceremonial Knife",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/ceremonial_knife.rs",
       "set": "vow"
     },
     {
       "name": "Dollhouse of Horrors",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dollhouse_of_horrors.rs",
       "set": "vow"
     },
     {
       "name": "Foreboding Statue // Forsaken Thresher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/foreboding_statue_forsaken_thresher.rs",
       "set": "vow"
     },
     {
       "name": "Honored Heirloom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/honored_heirloom.rs",
       "set": "vow"
     },
     {
       "name": "Investigator's Journal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/investigator_s_journal.rs",
       "set": "vow"
     },
     {
       "name": "Lantern of the Lost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/lantern_of_the_lost.rs",
       "set": "vow"
     },
     {
       "name": "Wedding Invitation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/wedding_invitation.rs",
       "set": "vow"
     },
     {
       "name": "Voldaren Estate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/voldaren_estate.rs",
       "set": "vow"
     }

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "34985df48301bae0bef601a4001fdb1eb56e3ad8698ae8890dbe84506dd9b4e3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForebodingStatue.java",
   "java_sha256": "69937e35973cbab997b1575250c8d855134e2da91ff1d163609add78689441d8",

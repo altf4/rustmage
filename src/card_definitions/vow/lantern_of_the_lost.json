@@ -4,7 +4,7 @@
   "oracle_id": "f0c4414f-f153-40f6-a3b3-94bcbf1d3e29",
   "facts_sha256": "4527d1297f0ae54df2120603d23046f0ee7ad96197c129f6e66b652352a80aa8",
   "physical_metadata_sha256": "c51a4dce9154374226da5eaa5c68929699dbbcfb8bae1377434f010a8d5a6a94",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LanternOfTheLost.java",
   "java_sha256": "c9e8a7503ca09850eab5250a0185d0ff0ee3ac25322a0c5afdbbdebcbaf24cfb",

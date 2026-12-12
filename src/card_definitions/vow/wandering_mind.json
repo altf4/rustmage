@@ -4,7 +4,7 @@
   "oracle_id": "0fa886c2-9b58-4368-b2d0-e619c62a554f",
   "facts_sha256": "78188bbbcd826d4032b32718626f5037ab4ffcd173a2b62f6fec41dfef4de30a",
   "physical_metadata_sha256": "0d20d0c485eb013670cdea8270fb68e1faf4c149f6cee812bc30db4adcc74987",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WanderingMind.java",
   "java_sha256": "9333809bc5982a1d3aa8e1e2fab35e51dc8efcbb85f76f7b32f0f01e1997985e",

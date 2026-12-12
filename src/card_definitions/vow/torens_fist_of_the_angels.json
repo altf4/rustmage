@@ -4,7 +4,7 @@
   "oracle_id": "2cb96408-9195-4e41-ad9a-f8c74fbad083",
   "facts_sha256": "89bb092f003cbff91fafbae783336fa583a74185719a1d2d06ea811abbfcff9d",
   "physical_metadata_sha256": "3a65323f3e94c1e6bb37bcac9f53f82dfc75e7f19fc7ac0979c1d77032276159",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TorensFistOfTheAngels.java",
   "java_sha256": "9f786ff3cbb00d2a13ec7aec478a6d546e195ab61298824bc880b626aa3a69b9",

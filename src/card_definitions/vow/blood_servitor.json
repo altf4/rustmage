@@ -4,7 +4,7 @@
   "oracle_id": "5a3f9c4d-20a8-46aa-9cf3-3916f56a7906",
   "facts_sha256": "86bdcdf73cfc730f6fb61b132e015bc65955080c27b03775df7561ace8a543a4",
   "physical_metadata_sha256": "92b468b55af6718ba8feeb765bdd3e69e494585a7bb06c11a5464386f7786cee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodServitor.java",
   "java_sha256": "4d424816e235a1ee8281e63f2476b20bc4b1bbe51ffdd445d2d5a0214a277680",

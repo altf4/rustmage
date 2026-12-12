@@ -4,7 +4,7 @@
   "oracle_id": "db221948-fcb9-4ef9-ae69-70266235dd04",
   "facts_sha256": "3353f1eca1d5f11ebf1ee0073b3dc9165bd62b435ffb22d54bf64468f25741d1",
   "physical_metadata_sha256": "e1fb0024d2976610d3fe72bb52be96c7d82b09ae963b6642968f3813542ae2e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CeremonialKnife.java",
   "java_sha256": "df83a4305272e0b985134c728164c9df07bcdd9964d8a56399f1eca4c88f2692",

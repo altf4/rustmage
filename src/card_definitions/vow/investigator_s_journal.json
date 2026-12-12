@@ -4,7 +4,7 @@
   "oracle_id": "22e0e822-c4aa-4ec1-b7e4-0c1c869ef71b",
   "facts_sha256": "4ba49f374f483dc258b1b189d5f35ee8fe9897fca9bab9e85055317b37dfc9b0",
   "physical_metadata_sha256": "c383c1897a37ebd11f6a9c56655c2972be93fba2c16f206ec977a8e89e298273",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvestigatorsJournal.java",
   "java_sha256": "2053effcea0404c96e8f41333cfcc7b0945a9d878104b4d5fb0135fab458d4e1",

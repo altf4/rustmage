@@ -4,7 +4,7 @@
   "oracle_id": "73970475-f899-4e93-8498-286240181295",
   "facts_sha256": "5bd0dbda4a9343931b838302dbedfe7021f6676cbeb5402c77bb5eb4e79f00dd",
   "physical_metadata_sha256": "54bb186d29187e6844416c7d5cef4579bbc9f31e61e4fdd425fc3cc127fa0f8e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DollhouseOfHorrors.java",
   "java_sha256": "4555d8eb43c546cc1ea6d33c385483ad0b0f054d0b1ce03338503abb44fd6f75",
