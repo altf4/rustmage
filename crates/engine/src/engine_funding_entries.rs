@@ -630,6 +630,9 @@ impl FundingState<'_> {
                 self.controlled_creatures_died[player.other().index()] > 0
             }
             StepGuard::OpponentLostLife => self.lost_life(player.other()),
+            StepGuard::OpponentLifeLostLessThan(threshold) => {
+                self.life_lost[player.other().index()] < u128::from(threshold)
+            }
             StepGuard::CommittedCrimeThisTurn => state.committed_crime_this_turn,
             StepGuard::SourceSaddled => self.game.source_saddled(source),
             StepGuard::CardExiledThisTurn => {

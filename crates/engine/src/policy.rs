@@ -521,6 +521,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::PayAttackCost { .. }
             | Action::PayBlockCost { .. } => 100,
             Action::ChooseSpellCost { .. } | Action::ChooseActivationCost { .. } => 50,
+            Action::ChooseSpellReductionOrder { generic } => 50 - i128::from(*generic),
             Action::ChooseResolutionCost { .. } => {
                 if observation
                     .resolution_payment
