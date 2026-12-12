@@ -4,7 +4,7 @@
   "oracle_id": "6cd6b56d-d69e-4144-a6c7-8c066629435b",
   "facts_sha256": "4cf27d99aca1f40663fca3cc23ce928f5e83414d079257ed51b34810d6ba3b79",
   "physical_metadata_sha256": "fb61abb64d9665bb1fd4da579596884e1cf24b0c338b5446999d022d17f98f20",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HarvesttideSentry.java",
   "java_sha256": "cd74538730f8e68c580caeb3745729402f49319c5276b7effd3190b39b559fb4",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/coven_and_wolves.rs::coven_checks_effective_powers_at_the_time_each_ability_requires",
   "scryfall_reference": {
     "scryfall_id": "9543cf53-8cf5-49d0-9c60-8b11e21da953",
     "set": "mid",

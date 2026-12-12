@@ -4,7 +4,7 @@
   "oracle_id": "7324abaa-48da-439d-9339-b0ea5eea612e",
   "facts_sha256": "3815aa0fa591474c1ffabe64ff510d558ad39e152217199412a972bae6f20bf4",
   "physical_metadata_sha256": "d767fba57d090cb4252a1f14802411cd9d20f6acccc4e1583d8e5417687923ad",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnnaturalGrowth.java",
   "java_sha256": "1aa8ac09a3c6b1e5a63a803f05f3a8b88a89020483ff68506fe9033da1047369",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_creatures.rs::blob_and_its_ooze_follow_the_owners_graveyard_and_growth_samples_each_combat",
   "scryfall_reference": {
     "scryfall_id": "6748a844-e185-4e3b-ac1d-8a735666d8ae",
     "set": "mid",

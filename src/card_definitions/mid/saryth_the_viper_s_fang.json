@@ -4,7 +4,7 @@
   "oracle_id": "4e07a0b3-f340-4ed1-a8a9-c25fe6f37fb3",
   "facts_sha256": "7c26e0de741c78a579f92f0c77618c651cac28db9e46664dee38f03a106e2667",
   "physical_metadata_sha256": "099d724419e9e64479e14422baf16f5faf4db68afa96b6fe404fcabadc667bb7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SarythTheVipersFang.java",
   "java_sha256": "a6307cf16903cb694a1b7f70fe5fb8cc53a0ea34575e796f56670d87be76bf12",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/coven_and_wolves.rs::howl_untaps_a_wolf_and_tamer_and_saryth_grant_their_keywords_to_the_right_permanents",
   "scryfall_reference": {
     "scryfall_id": "bc8b3a09-75e8-428c-91f7-8fac62fadc98",
     "set": "mid",

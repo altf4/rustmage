@@ -4,7 +4,7 @@
   "oracle_id": "0604ed6c-a85f-41da-a163-0c414e57d133",
   "facts_sha256": "cc8478f1adee2df759f4d30a4af3acd101be1ae79a1b4f92ac80d2fa3dff5759",
   "physical_metadata_sha256": "1fb54cbe6f4346ea5542b6376e888e74123dded0bcfd873f3b12b789d687fe97",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DawnhartWardens.java",
   "java_sha256": "b35e5ff8b4fa00a2c899fb77181e20059c5e3c14118313789278e231b9641753",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/coven_and_wolves.rs::coven_checks_effective_powers_at_the_time_each_ability_requires",
   "scryfall_reference": {
     "scryfall_id": "7eb2f0a7-f3a6-4487-b847-4ef26ad5ecad",
     "set": "mid",

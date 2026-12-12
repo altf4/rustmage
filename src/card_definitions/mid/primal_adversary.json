@@ -4,7 +4,7 @@
   "oracle_id": "087d6330-c9de-42b7-a804-1202bc6aa682",
   "facts_sha256": "dc056f9472a54968b3a00bb782ba862608e1ca3df4fd6ecef5ef735bf7f61d75",
   "physical_metadata_sha256": "0b126badef81e579f387b18c4474c04903cfa2b1ec69ad2e5f5c8b31c6c1a362",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PrimalAdversary.java",
   "java_sha256": "5ac9ea498ae52867136c369012dbf904e518af02d99db19fba59fa06aec6db79",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/coven_and_wolves.rs::adversary_reflexive_animates_lands_permanently_even_if_the_paid_source_is_removed",
   "scryfall_reference": {
     "scryfall_id": "bf3ce5c5-ea31-4f6d-84dd-430f52c49c4e",
     "set": "mid",

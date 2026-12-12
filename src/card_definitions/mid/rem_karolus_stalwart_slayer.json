@@ -4,7 +4,7 @@
   "oracle_id": "21971c8b-ff9b-40f8-8c9a-93d26c2615b7",
   "facts_sha256": "4f4a007ec75c0a66a8f0aae67af7bdc94eec78fb4701fcc95c02b1b92913c890",
   "physical_metadata_sha256": "1006444edec6ef394d1d27914e2b12924730f30f98c0fd9882d472fd4d9eccb9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RemKarolusStalwartSlayer.java",
   "java_sha256": "be2b551c606ad7969df2b5adcc111f2bcf0fbc1c3b80fa16046994bbf8072752",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_creatures.rs::rem_changes_damage_from_spells_and_florian_looks_at_the_opponents_life_lost",
   "scryfall_reference": {
     "scryfall_id": "b31e307a-9689-4e11-8c5f-96b7a4b50bed",
     "set": "mid",

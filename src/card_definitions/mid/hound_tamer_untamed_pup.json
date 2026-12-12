@@ -4,7 +4,7 @@
   "oracle_id": "e9208fc2-616d-4c32-bd66-76a8bf85a6b5",
   "facts_sha256": "c4d1789145b04c03d83b84c644a07c22ff3be6cc4ead59b075012ad44c844b1f",
   "physical_metadata_sha256": "e297cdfb8ee61f6ac433e226d40969c882484396e4a1ae5398e4773031ea3aa9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoundTamer.java",
   "java_sha256": "e7687583c21fdb9dcb1718e8394e7e504aa143a92a97dc3e6199df71d22db3c4",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/coven_and_wolves.rs::howl_untaps_a_wolf_and_tamer_and_saryth_grant_their_keywords_to_the_right_permanents",
   "scryfall_reference": {
     "scryfall_id": "28e2119b-ed78-4b98-a956-f2b453d0b164",
     "set": "mid",

@@ -126,7 +126,9 @@ fn overlapping_harmony_triggers_draw_for_each_controlled_entry() {
     assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, size + 4);
     g.finish_cleanup();
     step(&mut g, Step::Main1);
+    let island = put(&mut g, p, "Island", Zone::Battlefield);
     act(&mut g, Action::Pass);
+    act(&mut g, Action::TapMana { card: island });
     let drawn = g.state.players[p.index()].cards_drawn_this_turn;
     enter(&mut g, "Spectral Sailor");
     assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, drawn);

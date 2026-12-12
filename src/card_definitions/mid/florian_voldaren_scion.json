@@ -4,7 +4,7 @@
   "oracle_id": "d74a2cbf-4d13-401d-9b3f-bfbde4942afd",
   "facts_sha256": "d7046b83851e927749b746db818e9a2aa0f8c6a19b839d4b5eb598d59452e539",
   "physical_metadata_sha256": "e28f8e8f63dd8c51196e869c5e96e44b1aa0aa51069c13e24619574edf6c3ccc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlorianVoldarenScion.java",
   "java_sha256": "2706eb7d0832180eeaae778a3b6be5c20c3ed87bd1a43732af50e0bef751c602",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_creatures.rs::rem_changes_damage_from_spells_and_florian_looks_at_the_opponents_life_lost",
   "scryfall_reference": {
     "scryfall_id": "53289e69-74da-46d2-91c2-a11378ba76ef",
     "set": "mid",

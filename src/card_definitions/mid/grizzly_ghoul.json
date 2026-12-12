@@ -4,7 +4,7 @@
   "oracle_id": "86783f8d-26c9-4b8c-a697-ab6facafeb67",
   "facts_sha256": "c91adbd71cc875879521cdb89e6d80b4a1d3ea94b72e54cde69ececd59ffa565",
   "physical_metadata_sha256": "3606517859437b1b492acee0c9f709f3e474cc441235083fd413436ef3505454",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrizzlyGhoul.java",
   "java_sha256": "84d95f6602bf578d5a4c2e54961f677ecadb275eb3db91cf15e8292bfd50a52e",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_creatures.rs::grave_departures_pump_willow_and_deaths_produce_ghoul_entry_counters_before_tribal_bonuses",
   "scryfall_reference": {
     "scryfall_id": "eec421f1-4ee8-4816-ab5c-372e87aae231",
     "set": "mid",

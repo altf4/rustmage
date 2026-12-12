@@ -4,7 +4,7 @@
   "oracle_id": "0718ea67-ced3-46bc-9164-8841e6bd73ae",
   "facts_sha256": "1880cf37cf6caae41283f2fd32f703f18b0e9fcb816b7505ed6a6cebe56de28e",
   "physical_metadata_sha256": "adff702762bdd72d13db1b6e96feae0b7723060d63f7775b358dbd27b1c08fbb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunriseCavalier.java",
   "java_sha256": "24865cf7e575418cbaaf07236439a83f642603e922225c597532fb2236f2f876",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_creatures.rs::day_changes_put_counters_on_vadrik_and_cavaliers_target_and_discounts_apply_to_real_spells",
   "scryfall_reference": {
     "scryfall_id": "3d0081b1-40fd-44ad-b154-efe2f27fed6b",
     "set": "mid",

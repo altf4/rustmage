@@ -4,7 +4,7 @@
   "oracle_id": "b51a852c-ccde-4d23-a3f3-a002f7eacdab",
   "facts_sha256": "782c5fa3bb4340c56fb74a3225223c235279d65316fd4ed8e8c904959d3475bc",
   "physical_metadata_sha256": "153120bf1ed6f3ec161c14ad8b8c658159e7ce3ba7795f956690b1d11ace5369",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EccentricFarmer.java",
   "java_sha256": "955eb17d690f0ef8f623bc1c851e15aedbf4515854e4414cbc0894da0598025f",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_creatures.rs::sprout_mills_a_third_creature_and_hulk_exiles_only_the_chosen_card_before_growing",
   "scryfall_reference": {
     "scryfall_id": "b5339f6e-9ed7-4734-91c9-c2ed59ca1052",
     "set": "mid",

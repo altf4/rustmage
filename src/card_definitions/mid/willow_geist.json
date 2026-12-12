@@ -4,7 +4,7 @@
   "oracle_id": "7a7096a7-ef1b-4015-b1eb-5c2174d7ec9a",
   "facts_sha256": "d43f536e1723f2f48bba253ae8ddc67617cff00d86b3e034afc2543c711eef08",
   "physical_metadata_sha256": "244613937012fc3ccf5a876b69129ee7797945311c29d1a302b189015a54cf91",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WillowGeist.java",
   "java_sha256": "0692ce2391864e8de5e70ecdf35755dd5373e9deece98d0ed0e219946ecd9fb8",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_creatures.rs::grave_departures_pump_willow_and_deaths_produce_ghoul_entry_counters_before_tribal_bonuses",
   "scryfall_reference": {
     "scryfall_id": "1c40c71c-4cdc-4a28-8ea3-4636c936f8aa",
     "set": "mid",

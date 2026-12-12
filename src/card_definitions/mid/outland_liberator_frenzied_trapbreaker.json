@@ -4,7 +4,7 @@
   "oracle_id": "9545f126-062f-4410-a362-e16255a128d6",
   "facts_sha256": "bbb34339b79caa7bdd9b3f63805e4f228e967517e159cca4312e3649feb2397a",
   "physical_metadata_sha256": "08deb76751c913e597e62caff7562f8d3df54bb40f0d13f1840e45ed611368b1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OutlandLiberator.java",
   "java_sha256": "1a80f44200627c6a420693569c5b875c5ca03796beb308a8568aac2cbec23f71",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/coven_and_wolves.rs::liberator_sacrifices_and_packleader_creates_wolves_attacking_and_fights_with_another_wolf",
   "scryfall_reference": {
     "scryfall_id": "60e53d61-fcc3-4def-8206-052b46f62deb",
     "set": "mid",

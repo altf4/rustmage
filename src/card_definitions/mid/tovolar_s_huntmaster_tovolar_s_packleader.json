@@ -4,7 +4,7 @@
   "oracle_id": "18563bc9-6090-4629-b304-89a67d93f635",
   "facts_sha256": "43163c7dc91684a0773c819003de1681d014fd78b9a965bc24f3f3a81880a4d8",
   "physical_metadata_sha256": "df653b0377e3a6ec2fcc6f9f2b990fea4b620cbe7449b77d6720ff767ec94dc3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TovolarsHuntmaster.java",
   "java_sha256": "27c20cd6b5e463fadd878dc38774db4597060b3a177728404640943158203678",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/coven_and_wolves.rs::liberator_sacrifices_and_packleader_creates_wolves_attacking_and_fights_with_another_wolf",
   "scryfall_reference": {
     "scryfall_id": "3983a304-5040-4b8d-945a-bf4ede3104a8",
     "set": "mid",

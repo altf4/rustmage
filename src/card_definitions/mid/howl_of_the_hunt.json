@@ -4,7 +4,7 @@
   "oracle_id": "22fe038e-033e-4632-a0d7-116492cded83",
   "facts_sha256": "dc138220913c186a372850a525d2b42b207d7723c4333d24cc0b3fe072d10944",
   "physical_metadata_sha256": "8807c9db5d995367068be4ecb978b149d145af183fbac86d1c2a5ec2732b5f67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HowlOfTheHunt.java",
   "java_sha256": "4ad928913cb750bc1bb32f38c38cc90f61f483f400c7e61b5a1ec5a4bc5eba4a",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/coven_and_wolves.rs::howl_untaps_a_wolf_and_tamer_and_saryth_grant_their_keywords_to_the_right_permanents",
   "scryfall_reference": {
     "scryfall_id": "7a48a42e-5cc5-4f9a-8745-99936f4cae5f",
     "set": "mid",

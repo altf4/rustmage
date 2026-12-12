@@ -4,7 +4,7 @@
   "oracle_id": "d72b8254-3df8-431b-955a-ec2aea493e2b",
   "facts_sha256": "42d4669adf15171d53b9061da0186479de5aa2304ca41ddd14e8c22265fd813a",
   "physical_metadata_sha256": "9a1e6f327fc8f8aba04d06e6d0a759f45bacb0dabbd62982bcdfdad383d34cf0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BladestitchedSkaab.java",
   "java_sha256": "1a92df950d9c64160d4f73236b146e99a1a76242298242a2f23e6e871feb9671",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_creatures.rs::grave_departures_pump_willow_and_deaths_produce_ghoul_entry_counters_before_tribal_bonuses",
   "scryfall_reference": {
     "scryfall_id": "b8a73f77-aab5-47e3-bfc1-97f6374f40fc",
     "set": "mid",
