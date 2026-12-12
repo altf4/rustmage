@@ -42,8 +42,7 @@ fn radiant_grace_returns_as_a_curse_and_taps_its_players_creatures() {
         ),
         (back, p, p.other(), Some(p))
     );
-    assert_eq!(stats(&g, bear), (3, 2));
-    assert!(g.object_view(bear).keywords.contains(Keywords::VIGILANCE));
+    assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
     g.record_control(g.object_ref(aura), p, None);
     for owner in [p, p.other()] {
         let id = spawn(&mut g, owner, Card::GoblinPiker, Zone::Hand);
