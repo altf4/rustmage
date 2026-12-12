@@ -100,7 +100,10 @@ fn distinct_targets_receive_fixed_bases_before_the_damage_batch() {
             assert_eq!(branch.object_view(land).damage, 0);
         }
         assert_eq!(game.snapshot(), indexed.snapshot());
-        game.begin_step(Step::Cleanup);
+        game.begin_step(Step::End);
+        game.give_priority();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
         assert_eq!(stats(&game, large), (3, 3));
         assert_eq!(game.object_view(large).damage, 0);
     }

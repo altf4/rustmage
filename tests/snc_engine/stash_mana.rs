@@ -81,7 +81,7 @@ fn sacrifice_uses_the_departed_stash_count_in_the_owned_output_and_parent_fundin
         game.untap_objects(&[source], untap_rules::UntapCause::Effect);
         game.add_counter(source, CounterKind::Stash, 2);
         game.add_counter(source, CounterKind::Charge, 4);
-        game.state.players[player.index()].mana = [0; 6];
+        game.clear_step_mana(false, false);
 
         let blue = [0, 3, 0, 0, 0, 0];
         let mut standalone = game.clone();

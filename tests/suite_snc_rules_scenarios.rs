@@ -56,6 +56,8 @@ mod exile_cost_damage;
 mod falco;
 #[path = "snc_engine/floor_half.rs"]
 mod floor_half;
+#[path = "snc_hostile_takeover_engine.rs"]
+mod hostile_takeover;
 #[path = "snc_jinnie_engine.rs"]
 mod jinnie;
 #[path = "snc_lagrella_engine.rs"]

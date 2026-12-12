@@ -121,7 +121,7 @@ fn the_pending_trigger_casts_both_card_copies_in_reverse_exile_order_after_depar
         game.object_view(damage).card
     );
 
-    let cast_damage = Action::CastFreeDuringResolution {
+    let cast_damage = Action::CastExiledDuringResolution {
         object: damage_copy,
         face: CastFace::Normal,
     };
@@ -145,7 +145,7 @@ fn the_pending_trigger_casts_both_card_copies_in_reverse_exile_order_after_depar
     }
     act(
         &mut game,
-        Action::CastFreeDuringResolution {
+        Action::CastExiledDuringResolution {
             object: draw_copy,
             face: CastFace::Normal,
         },
