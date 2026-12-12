@@ -13807,11 +13807,19 @@ impl Game {
                 Instruction::CreateSizedTokenThenCleanup {
                     token,
                     power,
-                    toughness,
+                    cleanup,
+                    ..
+                }
+                | Instruction::CreateSquareTokenThenCleanup {
+                    token,
+                    size: power,
                     cleanup,
                 } => {
-                    let size = copies::SampledTokenSize::new(self.item_amount(power, &item))
-                        .with_toughness(toughness);
+                    let mut size = copies::SampledTokenSize::new(self.item_amount(power, &item));
+                    if let Instruction::CreateSizedTokenThenCleanup { toughness, .. } = instruction
+                    {
+                        size = size.with_toughness(toughness);
+                    }
                     let recipe = CopyRecipe::new(token).with_sampled_size(size);
                     self.stage_copy_creation_inner(
                         item.controller,

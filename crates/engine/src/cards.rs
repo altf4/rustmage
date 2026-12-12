@@ -4644,6 +4644,12 @@ pub enum Instruction {
     CreateTokenSizedFromSacrificedToughness {
         token: Card,
     },
+    /// Sample a common X/X base and schedule cleanup for all tokens actually created.
+    CreateSquareTokenThenCleanup {
+        token: Card,
+        size: AmountValue,
+        cleanup: crate::engine::temporary_tokens::TokenCleanup,
+    },
     /// Set a token's copiable base power and toughness to the signed total
     /// power of the creatures captured by the triggering death batch.
     CreateSizedTokenFromDeathBatchPower {
