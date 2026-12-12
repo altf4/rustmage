@@ -4,7 +4,7 @@
   "oracle_id": "1f27aa69-d17e-4f1f-9aba-cee205036f93",
   "facts_sha256": "3929c990e504e328d11f2b3a285921273462c24c1522748fe2acf5380a904c87",
   "physical_metadata_sha256": "cbf91048bc677ac2e3313fdc22f2c2af318f1861129bf9cf3d131de9cfbe9516",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WhenWeWereYoung.java",
   "java_sha256": "25d219145e89a5e4f1fc4cbf2171c029fb9615a03634a2d7ead871bf8fbc44ef",

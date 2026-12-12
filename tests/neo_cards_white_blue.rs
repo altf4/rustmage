@@ -252,3 +252,21 @@ mod kyodai;
 
 #[path = "neo_cards_white_blue/sagas.rs"]
 mod sagas;
+
+#[path = "neo_cards_white_blue/ancestral_katana.rs"]
+mod ancestral_katana;
+
+#[path = "neo_cards_white_blue/moonsnare_prototype.rs"]
+mod moonsnare_prototype;
+
+#[path = "neo_cards_white_blue/tameshi.rs"]
+mod tameshi;
+
+#[path = "neo_cards_white_blue/choices.rs"]
+mod choices;
+
+#[path = "neo_cards_white_blue/attachments_planeswalkers.rs"]
+mod attachments_planeswalkers;
+
+#[path = "neo_cards_white_blue/interaction.rs"]
+mod interaction;

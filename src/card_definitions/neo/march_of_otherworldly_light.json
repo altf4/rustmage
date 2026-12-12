@@ -4,7 +4,7 @@
   "oracle_id": "ed06e421-480c-40c8-8c3e-1e466e5327b2",
   "facts_sha256": "6cbc3d2c92a9a77cf8b12c535763bca357b557551182af15c2666211fa197e2c",
   "physical_metadata_sha256": "ca0b3241fd38d6e4ef9919fde6d8e1b4766a8adb6793862e1de0eac5563c884b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MarchOfOtherworldlyLight.java",
   "java_sha256": "210e09c58aa3de73bd723c285964ba5c02f9a49b45574ae5bbe1dbd5c99a9556",

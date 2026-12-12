@@ -4,7 +4,7 @@
   "oracle_id": "d75357f4-d439-48ff-8fd7-52a02f07cc81",
   "facts_sha256": "1b4be2f2294e536b438d4da397b5ad4cd7ac51db5c9b4a333675a83fe464654f",
   "physical_metadata_sha256": "c128d0b60fa322b90481152a96a669bc73d6c6e50d081376d0df6d885147406b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntercessorsArrest.java",
   "java_sha256": "cdbd8964d36c5db4268f1d994da7e37239fbd08b7d92df1eee2600e29f884385",

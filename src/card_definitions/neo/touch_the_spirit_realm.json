@@ -4,7 +4,7 @@
   "oracle_id": "52f0dcbd-ccf3-4525-8e55-2d38b4991834",
   "facts_sha256": "96483c37be47a35f955083ab0b1dbff45b7ee4be4f462078ad2d188992b01e17",
   "physical_metadata_sha256": "783272122df7e2afcedc156127ab8e3a3ced1d32dd2d80be5bcfa21afd131e98",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TouchTheSpiritRealm.java",
   "java_sha256": "058937d4371711b54b54345b891c25c22b21c0bb5824fb57b4bf7b0089ab8cd2",

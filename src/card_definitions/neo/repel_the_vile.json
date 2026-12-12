@@ -4,7 +4,7 @@
   "oracle_id": "aa108554-f1a0-45b6-aa15-597d42be7a8a",
   "facts_sha256": "b666fe755690e69f7c3fe3176cdbc511396243155d330928aa5415b530dc18b2",
   "physical_metadata_sha256": "174259d1ac90c42d89e8e1a138ded3349042cea27128a4a01646c07f108364ac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RepelTheVile.java",
   "java_sha256": "dc9a750d25ae74eed609d5a2f521ada9ae8918afa33011d3d8f95dcda882c3ea",

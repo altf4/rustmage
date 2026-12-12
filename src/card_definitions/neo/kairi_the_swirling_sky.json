@@ -4,7 +4,7 @@
   "oracle_id": "85aa53e8-f062-4d02-bc69-1413f7f0dcf1",
   "facts_sha256": "15f4ec3dd13f1aea01fbb587ec510f1c93023c20f2b50280422d403456b68fbc",
   "physical_metadata_sha256": "536765f8ba77750c9cd4f77d382d17d6c0645ce34a71d603c68aa984e3c74f50",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KairiTheSwirlingSky.java",
   "java_sha256": "a696aab003c62c51481cfebe6f02c8d89aa13c04f16881bc03ffb2ab45a63a2e",

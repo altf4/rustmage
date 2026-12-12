@@ -4,7 +4,7 @@
   "oracle_id": "697ac261-263b-4879-bf45-6d10d23312ae",
   "facts_sha256": "ae12d719ae81e922534e42c40714d83187a42493db66a1e679593e5b9fa92ec1",
   "physical_metadata_sha256": "4e07d55303f2cc2c7f41fb1d4f3d8d94fcbc968c7c35ec4afb09d549426d1288",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AoTheDawnSky.java",
   "java_sha256": "5a85e0743230b8e67364624012c718ff7cea4f8c2a9e8ebf6ee1585b13955fed",

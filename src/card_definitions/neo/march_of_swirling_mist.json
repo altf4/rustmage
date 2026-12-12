@@ -4,7 +4,7 @@
   "oracle_id": "debc69ea-372a-4720-838a-16856cd50b07",
   "facts_sha256": "921d1b4ca0bf8f46e2e1da2c0a52e410a7ac51476cbc4bdae1a536e02463ea5e",
   "physical_metadata_sha256": "8a0e607f06bea952347fbc3bc648f2392c95642a8261ba7f5910ed049d4b7722",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MarchOfSwirlingMist.java",
   "java_sha256": "60de9c58c204d6eb7032faa77776722449de7570f23ea3368d19831186fd6cad",

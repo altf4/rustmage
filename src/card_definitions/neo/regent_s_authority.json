@@ -4,7 +4,7 @@
   "oracle_id": "54402930-84ea-4c3e-9880-ca631e47485f",
   "facts_sha256": "651920501317f42dde05b5b28fd50fb8cc5bce53b557b8361e3a5aa350449409",
   "physical_metadata_sha256": "eaa6e61b951199eef2f61016f62cf4d08dcb77953a291c9689efe0701f1f1ddf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RegentsAuthority.java",
   "java_sha256": "44123179d51e3a5592368fe86189db86d6c03b17af26275aca09796faf3eac39",

@@ -4,7 +4,7 @@
   "oracle_id": "0f730bd9-2060-46b1-9208-0ac6562e8b2a",
   "facts_sha256": "a2c25d737ed361123759c8231845ce1f6a14f89bd3b7929571705e1d7850adc2",
   "physical_metadata_sha256": "6ccb5ef28c922d5bb571325d3a39318e536c3cf823cdc3b097e69bf9709ab51c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EssenceCapture.java",
   "java_sha256": "fc29ddceb6723a169795275624c62eedb1b52aee0a2c55c29d6ad26128c8f91a",

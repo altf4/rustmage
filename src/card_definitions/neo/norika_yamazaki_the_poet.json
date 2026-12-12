@@ -4,7 +4,7 @@
   "oracle_id": "6f143c8f-cb5c-4abc-a01b-b6813f5a524c",
   "facts_sha256": "ecfbb10150beb58040a7078f1fc32de87e20c2161ba315eaaafed210d7e27001",
   "physical_metadata_sha256": "1e549a1dc2f8f83e0b9e4ae08d15b105044d1d3ca0c38d535273f0c1d0281a44",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NorikaYamazakiThePoet.java",
   "java_sha256": "d94f4da9b2aac67b7bb664899132f2c7f816bfbb8f368ac50cf205524cb0b0a9",

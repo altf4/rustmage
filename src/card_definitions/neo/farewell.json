@@ -4,7 +4,7 @@
   "oracle_id": "4eb813fd-2d5a-4b02-8193-662681ef4e7d",
   "facts_sha256": "ff5b1182db9bbf85093fd88ec37f1d48e0dc7d18a4ce5896e8056025456acc3b",
   "physical_metadata_sha256": "f422b1b0e223938d6af63330d952b3d0e8751b7cf25ee22012bd00cda4b6b12d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Farewell.java",
   "java_sha256": "0bcc5b37eae1c7d1da28aabb7a240f0a4d9b897e8080bad613028aa145be38c9",

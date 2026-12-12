@@ -4,7 +4,7 @@
   "oracle_id": "83917116-d2d8-4701-a79f-af17486706ae",
   "facts_sha256": "65003043fd3986171a8629b56a370a870a0907fd3586e23d9268a9036f4bd7ca",
   "physical_metadata_sha256": "275644ed603072837601bd656a581d4b375e89f1ac39356782544a4764adf232",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LightTheWay.java",
   "java_sha256": "503429653f814585bed2454950215690b4fa0e6d4cca502e5d40195df22a6a02",

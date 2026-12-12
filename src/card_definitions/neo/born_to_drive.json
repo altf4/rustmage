@@ -4,7 +4,7 @@
   "oracle_id": "7ddd84d2-1a6d-43f5-a42d-3c66eee5f7e5",
   "facts_sha256": "6834681dae715e187bf0873b0fd97cd2ad48968b6b54612f8d37f8faacd3c48a",
   "physical_metadata_sha256": "d22b33865a6e8d982fafcd4ccda8a67b447e55fcc565f968302f50748b50accf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BornToDrive.java",
   "java_sha256": "3324cbd6351cd2676b0ba707bdffd0bfa19ca6137327859fe77ef66c450a043e",

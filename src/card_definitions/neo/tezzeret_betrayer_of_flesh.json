@@ -4,7 +4,7 @@
   "oracle_id": "5dedd5a9-bc5d-47bb-9ae1-7d683843d041",
   "facts_sha256": "58e7e26af685f1c45b3e9065be3e119c2bbbeac81ff215fe5c579e695249e3c8",
   "physical_metadata_sha256": "e11a9a849abcd0927af89404f58880748c3f46d5165d271ee91789b48cc67340",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TezzeretBetrayerOfFlesh.java",
   "java_sha256": "6b4883b083a5d9b5a0dd861fb156e35fe80ee616413b64d32b44e04a7fab5fbe",

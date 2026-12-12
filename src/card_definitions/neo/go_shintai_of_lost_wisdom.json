@@ -4,7 +4,7 @@
   "oracle_id": "f6a2092a-093e-4cd6-9eb0-d8ed32da896c",
   "facts_sha256": "4680f2f95eed4c01e0512a02340a6814de15892cedfb55866f902954f9d2dabf",
   "physical_metadata_sha256": "7ceb63064b282cfc8a1d67c36d571611edc04f25add1a450f77b41b1c546fa41",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoShintaiOfLostWisdom.java",
   "java_sha256": "be730c789ff3c543279698125bf08efe5664db57e35c3395e20261fa45c175f2",

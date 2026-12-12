@@ -4,7 +4,7 @@
   "oracle_id": "7346c266-19d8-4432-acf5-f00aff074ad5",
   "facts_sha256": "358b3e27768b248422d51135a6691ae5e48c5e258d4983fee762e1343ddac45d",
   "physical_metadata_sha256": "e560aee8e1c0f7656a01b14b10f4e49c1f8fda3949e1e679ed086cb90c918755",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoonsnarePrototype.java",
   "java_sha256": "9aae30a1153f13ae58dcb1645446fef39ebebde2e48c137e3a58c3a23325e59a",

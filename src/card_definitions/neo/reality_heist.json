@@ -4,7 +4,7 @@
   "oracle_id": "569da5d3-6af2-4021-a464-b30ebaaf6fa0",
   "facts_sha256": "4a61457cde7df8516d1fe1ce6c8e4a74f4c50c6c9cb68c5c62917a8b2628e743",
   "physical_metadata_sha256": "d0f2823a3281f39f0c0c54b5f8a7ba2d05f928c27dff5d89c078ac5e280e0a03",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RealityHeist.java",
   "java_sha256": "794669c8213f1b165a586d9192dbbf4f4253bb52b312392bfc8fcdd139213f2c",

@@ -4,7 +4,7 @@
   "oracle_id": "13a9b9fd-20fa-4734-9d95-3ab41ab9c7a0",
   "facts_sha256": "d8dd03ec68eabf1728e603a7c55d9d67abc18e2c792d9a74631a1a4225715148",
   "physical_metadata_sha256": "92a8a5ef81b82d9a2b1a3064f7f8ea4144ab6eef51bd2617f62daa3600186bff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AncestralKatana.java",
   "java_sha256": "abd7eb7444f9e021884b57516e696ac7d27be83248ec5f1d007a2dd0490ca824",

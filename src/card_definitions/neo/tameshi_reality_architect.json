@@ -4,7 +4,7 @@
   "oracle_id": "b47b3cfe-7005-4b33-9d41-83b60808e12b",
   "facts_sha256": "93ecff4c7495b49ee718e39c3677f7d642957e460dd65778de3740db25c3e794",
   "physical_metadata_sha256": "d1266bf2a1bba5c2f4e98ee0cb4e2fba04703635aa250313eb3d4fbc7dc589cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TameshiRealityArchitect.java",
   "java_sha256": "4ba8516778320cda959feb0e6812fe8b8d0c993dce3edfec1d2722f75954720d",
