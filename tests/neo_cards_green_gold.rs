@@ -1,6 +1,7 @@
 mod careful_cultivation;
 mod eiganjo_uprising;
 mod greasefang;
+mod green_activations;
 mod green_spells;
 mod historians_wisdom;
 mod invoke_the_ancients;
