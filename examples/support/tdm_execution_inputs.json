@@ -15556,7 +15556,7 @@
     "src/card_definitions/vow/bramble_wurm.json": "7d7e16e1ab62549a9d504407326be237feccea80c2663019d75422069b6574a7",
     "src/card_definitions/vow/bramble_wurm.rs": "379df6c664d7ca4821690630cda8afc8241060594db22933b0ec568911d4c3f2",
     "src/card_definitions/vow/bride_s_gown.json": "27dcd2c925a796fc9ff90d616fd97782217e9b75ffeac79885d8c7f8118f856f",
-    "src/card_definitions/vow/bride_s_gown.rs": "bef929bf7af8b3a096cd92977d13ea2e3c7bd81fa9b25aebafa010958791cb61",
+    "src/card_definitions/vow/bride_s_gown.rs": "e2985f74192f4a112f2107255cee15ba00880bca7f529503674fdc7ba75f6dec",
     "src/card_definitions/vow/brine_comber_brinebound_gift.json": "3d0cb1c55de3601aed961992c2355f2f1732815f04bde99fca014b71ca6828c4",
     "src/card_definitions/vow/brine_comber_brinebound_gift.rs": "4fbfd058865ac7de6d08a80b9908118d28f376bfb67d81bc9926393db6e433ab",
     "src/card_definitions/vow/brinebound_gift.json": "1dcac42ea91bbf54e4a6c0cc8cc7e8ff61cbbadd0d2390eab8786d4821decd3a",
@@ -16611,7 +16611,7 @@
     "src/card_definitions/znr/highborn_vampire.rs": "9e13e514d96f221fb9e99e2cd599554c8662b6abdd0c3c5d5933ca3c241cb27e",
     "src/catalogue.rs": "01554000ade12fdd9b611ac87667361f09ce1f2d590b63836ed6b7dfd9c0c438",
     "src/ffi.rs": "dc5d9c545f822822d3571619e108180db4c255c30c890774c8ebb26a45f1b94b",
-    "src/generated/catalogue.rs": "6e2959cb5ca921b7e4367c146da384939cb7af7ec57ce44312fe81712fa24daa",
+    "src/generated/catalogue.rs": "ce7ad73b36d79458580ce998caea953fd695e6a414942e3667e8a5150b1e2d7d",
     "src/lib.rs": "8f9b62ad4a0a05f4b857cd3ff61ddcfbaf4ae8b7a14cae57ac575d5ff745a45b",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },
