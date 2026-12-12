@@ -126,6 +126,8 @@ pub enum StaticAbilityFragment {
     PermanentsCantPhaseIn,
     /// Skip a draw for this source's controller if their library is empty.
     SkipEmptyLibraryDraws,
+    /// Each individual draw becomes a public batch exile with ordinary play rights this turn.
+    ReplaceDrawWithTopExilePlay(u16),
     LinkedExileFreeCastBySubtypeUnion(&'static [&'static str]),
     LinkedExileCreatureCounterCasting(u16),
     /// This permanent has the activated and triggered abilities of its chosen linked card.

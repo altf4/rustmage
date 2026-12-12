@@ -944,6 +944,7 @@ define_actions! {
     ChooseResolvedTokenReplacement { effect: u64 },
     ChooseDrawReplacement { source: ObjectRef },
     ChooseDrawExileReplacement { source: ObjectRef },
+    ChoosePersistentDrawExile { source: ObjectRef, amount: u16 },
     ChooseSkipEmptyDrawReplacement { source: ObjectRef },
     ChooseSelfCounterReplacement { effect: u16 },
     ChooseDamagePrevention { source: ObjectRef, prevention: DamagePreventionKind },
@@ -7109,6 +7110,11 @@ impl Game {
                             return true;
                         }
                     }
+                    for (source, amount) in order.persistent_exile_sources {
+                        if emit(Action::ChoosePersistentDrawExile { source, amount }) {
+                            return true;
+                        }
+                    }
                     for source in order.skip_empty_sources {
                         if emit(Action::ChooseSkipEmptyDrawReplacement { source }) {
                             return true;
@@ -9000,7 +9006,10 @@ impl Game {
             Action::ChooseMeldOrder { first } => self.choose_meld_order(first),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
             Action::ChooseDrawExileReplacement { source } => {
-                self.choose_draw_exile_replacement(source);
+                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Next(source));
+            }
+            Action::ChoosePersistentDrawExile { source, amount } => {
+                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Each { source, amount });
             }
             Action::ChooseSkipEmptyDrawReplacement { .. } => {
                 self.choose_skip_empty_draw_replacement();
