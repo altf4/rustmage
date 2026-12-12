@@ -5,6 +5,7 @@ mod br_graveyard_copies;
 mod br_restricted_mana;
 mod emblem_steps;
 mod gg_arrivals;
+mod gg_combat_and_entry;
 mod gg_day_night;
 mod gg_target_and_zone_batches;
 mod mana_ability_search;
