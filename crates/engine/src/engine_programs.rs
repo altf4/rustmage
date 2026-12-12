@@ -771,7 +771,7 @@ impl Game {
                 }
             }
         }
-        self.queue_state_counter_triggers();
+        self.queue_state_triggers();
         if !self.state.counter_sources.is_empty() {
             let recipient = self.object_view(object.card);
             let observers: Vec<_> = self
@@ -1438,6 +1438,7 @@ impl Game {
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
                     | TriggerCondition::DamagedCreatureDies
+                    | TriggerCondition::StateControllerLacksLegendarySubtype(_)
                     | TriggerCondition::StateCounterAtLeast { .. }
                     | TriggerCondition::OwnUntapStepUntaps
                     | TriggerCondition::CounterThresholdCrossed { .. }
@@ -2153,6 +2154,7 @@ impl Game {
                 || matches!(
                     condition.event(),
                     TriggerCondition::StateCounterAtLeast { .. }
+                        | TriggerCondition::StateControllerLacksLegendarySubtype(_)
                 ) {
                 0
             } else {
@@ -4657,7 +4659,7 @@ impl Game {
             && self.state.resolving.is_none()
             && self.state.outcome.is_none()
         {
-            self.queue_state_counter_triggers();
+            self.queue_state_triggers();
         }
         if self.state.pending != Pending::Priority
             || self.state.entry_batch.is_some()
@@ -5427,7 +5429,7 @@ impl Game {
             self.refresh_enduring_stories();
             self.refresh_graveyard_borrowing();
             self.remember_opposing_face_down_creatures();
-            self.queue_state_counter_triggers();
+            self.queue_state_triggers();
             if self.miracle_choice_pending() {
                 return;
             }
@@ -5587,8 +5589,8 @@ impl Game {
                     }
                 }
                 self.prune_linked_exiles();
-                if item.is_original_state_counter_trigger() {
-                    self.queue_state_counter_triggers();
+                if item.is_original_state_trigger() {
+                    self.queue_state_triggers();
                 }
                 self.give_priority();
                 return;
@@ -15948,30 +15950,15 @@ impl Game {
                         self.sacrifice_batch(&[(item.controller, source.card)]);
                     }
                 }
-                Instruction::ExileSourceGainLifeIfMoved(life) => {
-                    if self.on_battlefield(
-                        item.source
-                            .expect("instruction requires an object source")
-                            .object
-                            .card,
-                    ) && self.object_ref(
-                        item.source
-                            .expect("instruction requires an object source")
-                            .object
-                            .card,
-                    ) == item
-                        .source
-                        .expect("instruction requires an object source")
-                        .object
-                    {
-                        let event = self.move_object(
-                            item.source
-                                .expect("instruction requires an object source")
-                                .object
-                                .card,
-                            Zone::Exile,
-                        );
-                        if event.moved && event.destination == Zone::Exile {
+                Instruction::ExileBattlefieldSource
+                | Instruction::ExileSourceGainLifeIfMoved(_) => {
+                    let source = item.source.expect("battlefield exile has a source").object;
+                    if self.on_battlefield(source.card) && self.object_ref(source.card) == source {
+                        let event = self.move_object(source.card, Zone::Exile);
+                        if event.moved
+                            && event.destination == Zone::Exile
+                            && let Instruction::ExileSourceGainLifeIfMoved(life) = instruction
+                        {
                             self.gain_life(item.controller, i128::from(life));
                         }
                     }

@@ -6829,6 +6829,7 @@ pub enum Instruction {
         types: &'static [&'static str],
     },
     SacrificeAbilitySource,
+    ExileBattlefieldSource,
     ExileSourceGainLifeIfMoved(u16),
     GrantCreatureAbility {
         filter: CreatureFilter,
@@ -10330,6 +10331,7 @@ pub enum TriggerCondition {
         kind: CounterKind,
         threshold: u64,
     },
+    StateControllerLacksLegendarySubtype(&'static str),
     StateCounterAtLeast {
         kind: CounterKind,
         minimum: u64,

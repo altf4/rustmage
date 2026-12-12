@@ -666,8 +666,94 @@ impl Game {
         }
     }
 
-    pub(super) fn queue_state_counter_triggers(&mut self) {
-        // Use the existing counter observer index. A state trigger is latched
+    fn state_condition_met(&self, id: CardId, condition: TriggerCondition) -> bool {
+        match condition {
+            TriggerCondition::StateCounterAtLeast { kind, minimum } => {
+                self.counter_count(id, kind) >= minimum
+            }
+            TriggerCondition::StateControllerLacksLegendarySubtype(subtype) => {
+                let controller = self.state.objects[id as usize].controller;
+                !self
+                    .state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .any(|(index, object)| {
+                        let candidate = index as CardId;
+                        object.zone == Zone::Battlefield
+                            && object.controller == controller
+                            && self.has_subtype(candidate, subtype)
+                            && ability_world::CharacteristicWorld::legendary(self, candidate)
+                    })
+            }
+            _ => false,
+        }
+    }
+
+    fn state_ability_pending(&self, matches: impl Fn(&SpellView) -> bool) -> bool {
+        self.state
+            .pending_triggers
+            .iter()
+            .chain(&self.state.ordering_triggers)
+            .chain(&self.state.stack)
+            .any(&matches)
+            || self
+                .state
+                .announcing
+                .as_ref()
+                .is_some_and(|a| matches(&a.item))
+            || self
+                .state
+                .resolving
+                .as_ref()
+                .is_some_and(|r| matches(&r.item))
+    }
+
+    fn queue_granted_state_triggers(&mut self) {
+        let Some(grants) = &self.state.temporary_abilities else {
+            return;
+        };
+        let active: Vec<_> = grants
+            .iter()
+            .copied()
+            .filter(|grant| {
+                let holder = grant.recipient;
+                let condition = grant.granting_card.triggers()[usize::from(grant.ability)]
+                    .condition
+                    .event();
+                (grant.permanent || grant.expires_turn == self.state.turn)
+                    && self.on_battlefield(holder.card)
+                    && self.object_ref(holder.card) == holder
+                    && self.state_condition_met(holder.card, condition)
+            })
+            .collect();
+        for grant in active {
+            let source = self.object_view(grant.recipient.card);
+            if source.grant_available(
+                grant.grantor,
+                grant.granting_card,
+                grant.ability,
+                Some(grant.timestamp),
+            ) && !self.state_ability_pending(|item| {
+                !item.is_copy
+                    && item.kind
+                        == (StackKind::TriggeredAbility {
+                            ability: grant.ability,
+                        })
+                    && item.attachment_trigger.as_deref() == Some(&grant.context())
+            }) {
+                self.queue_trigger_from(
+                    &source,
+                    usize::from(grant.ability),
+                    Some(Box::new(grant.context())),
+                );
+            }
+        }
+    }
+
+    pub(super) fn queue_state_triggers(&mut self) {
+        self.queue_granted_state_triggers();
+        // The sparse observer index covers printed and borrowed state conditions. Each is latched
         // while its exact ability is pending, announcing, stacked or resolving.
         let sources: Vec<_> = self
             .state
@@ -678,11 +764,8 @@ impl Game {
                 let object = &self.state.objects[id as usize];
                 object.zone == Zone::Battlefield
                     && self.has_trigger(id, |ability| {
-                        matches!(
-                            ability.condition.event(),
-                            TriggerCondition::StateCounterAtLeast { kind, minimum }
-                                if self.counter_count(id, kind) >= minimum
-                        )
+                        !ability.condition.is_granted()
+                            && self.state_condition_met(id, ability.condition.event())
                     })
             })
             .map(|id| self.object_view(id))
@@ -693,12 +776,9 @@ impl Game {
                 .as_ref()
                 .map(|copy| copy.active_origin);
             for (index, ability) in source.trigger_templates() {
-                let TriggerCondition::StateCounterAtLeast { kind, minimum } =
-                    ability.condition.event()
-                else {
-                    continue;
-                };
-                if self.counter_count(source.reference.card, kind) < minimum {
+                if ability.condition.is_granted()
+                    || !self.state_condition_met(source.reference.card, ability.condition.event())
+                {
                     continue;
                 }
                 let first_acquired = granted_abilities::ACQUIRED_TRIGGER_INDEX;
@@ -714,24 +794,7 @@ impl Game {
                         })
                         && item.kind == (StackKind::TriggeredAbility { ability: slot })
                 };
-                let queued = self
-                    .state
-                    .pending_triggers
-                    .iter()
-                    .chain(&self.state.ordering_triggers)
-                    .chain(&self.state.stack)
-                    .any(matches)
-                    || self
-                        .state
-                        .announcing
-                        .as_ref()
-                        .is_some_and(|a| matches(&a.item))
-                    || self
-                        .state
-                        .resolving
-                        .as_ref()
-                        .is_some_and(|r| matches(&r.item));
-                if !queued {
+                if !self.state_ability_pending(matches) {
                     self.queue_trigger(&source, index);
                 }
             }
@@ -741,12 +804,12 @@ impl Game {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
-    pub(super) fn is_original_state_counter_trigger(&self) -> bool {
+    pub(super) fn is_original_state_trigger(&self) -> bool {
         !self.is_copy
             && matches!(self.kind, StackKind::TriggeredAbility { ability }
             if self.trigger_definition().triggers().get(usize::from(ability))
                 .is_some_and(|trigger| matches!(
-                    trigger.condition.event(), TriggerCondition::StateCounterAtLeast { .. }
+                    trigger.condition.event(), TriggerCondition::StateCounterAtLeast { .. } | TriggerCondition::StateControllerLacksLegendarySubtype(_)
                 )))
     }
 }

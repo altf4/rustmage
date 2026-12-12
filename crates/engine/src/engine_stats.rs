@@ -184,6 +184,7 @@ impl Game {
                     | TriggerCondition::CountersPlacedOnRecipientByYou
                     | TriggerCondition::CreatureCountersPutByYou
                     | TriggerCondition::StateCounterAtLeast { .. }
+                    | TriggerCondition::StateControllerLacksLegendarySubtype(_)
             )
         }) {
             register(&mut self.state.counter_sources);
