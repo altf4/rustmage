@@ -1961,6 +1961,7 @@ pub enum EffectChoiceKind {
     KeepCreaturesByPowerForEachPlayer(i128),
     /// The ability controller saves one creature per player, then the rest are sacrificed.
     KeepOneCreatureForEachPlayerThenSacrifice,
+    KeepNonlandThenReturnOthers,
     /// Each player saves any number of their creatures within this signed power budget.
     KeepCreaturesWithinTotalPower(i128),
     /// Each player chooses an opposing permanent relative to the resolving controller.
@@ -3254,6 +3255,8 @@ pub enum Instruction {
         minimum: u16,
         maximum: u16,
     },
+    /// Each player chooses and simultaneously sacrifices this many creatures, if able.
+    ChooseNumberEachPlayerSacrificesCreatures { minimum: u16, maximum: u16 },
     DestroyCreaturesWithPowerAtLeast(u16),
     DestroyCreaturesWithPowerAtMost(i32),
     SetColors {
@@ -5266,6 +5269,8 @@ pub enum Instruction {
     /// The ability's controller chooses one creature for each player who controls any.
     /// Each player then sacrifices all other creatures they control in one batch.
     SacrificeCreaturesExceptOneChosenForEachPlayer,
+    /// Each player chooses one controlled nonland, then return all other nonlands together.
+    ReturnNonlandsExceptEachPlayersChoice,
     /// Each player chooses creatures within the power budget in APNAP order,
     /// then all unchosen creatures are sacrificed together.
     SacrificeCreaturesExceptEachPlayersChoice(i128),

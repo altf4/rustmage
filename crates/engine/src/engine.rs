@@ -978,6 +978,7 @@ define_actions! {
     ChooseBasicLandType { land_type: crate::cards::BasicLandType },
     ChoosePermanentType { permanent_type: PermanentType },
     ChoosePowerThreshold { value: u16 },
+    ChooseSacrificeNumber { value: u16 },
     PutHandCreature { object: ObjectRef },
     PutHandPermanent { object: ObjectRef },
     PutHandLand { object: ObjectRef },
@@ -3634,6 +3635,7 @@ enum Pending {
     ResolutionPermanentType {
         player: Player,
     },
+    SacrificeNumber { player: Player, minimum: u16, maximum: u16 },
     PowerThreshold {
         player: Player,
         minimum: u16,
@@ -5669,6 +5671,7 @@ impl Game {
             | Pending::ResolutionBasicLandType { player }
             | Pending::ResolutionPermanentType { player }
             | Pending::PowerThreshold { player, .. }
+            | Pending::SacrificeNumber { player, .. }
             | Pending::Proliferate { player }
             | Pending::EffectChoice { player }
             | Pending::HandDefender { player }
@@ -6533,6 +6536,11 @@ impl Game {
                     return true;
                 }
             }
+            Pending::SacrificeNumber { minimum, maximum, .. } => {
+                if (minimum..=maximum).any(|value| emit(Action::ChooseSacrificeNumber { value })) {
+                    return true;
+                }
+            }
             Pending::PowerThreshold {
                 minimum, maximum, ..
             } => {
@@ -6803,6 +6811,7 @@ impl Game {
                             | EffectChoiceKind::RememberedEntrantCounter(_)
                             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+                            | EffectChoiceKind::KeepNonlandThenReturnOthers
                             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
                             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
                             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
@@ -10842,6 +10851,15 @@ impl Game {
             } => {
                 self.destroy_permanents_of_type(kind);
                 self.run_program();
+            }
+            Action::ChooseSacrificeNumber { value } => {
+                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                let mut filter = evidence::cost(0).filter;
+                filter.kinds = 1;
+                if !self.start_effect_choice(&item, EffectChoiceKind::Sacrifice, PlayerSet::Each,
+                    filter, value, None) {
+                    self.run_program();
+                }
             }
             Action::ChoosePowerThreshold { value } => {
                 self.destroy_creatures_by_power(|power| power >= i128::from(value));
@@ -14943,6 +14961,7 @@ impl Game {
                 Pending::ResolutionColor { .. } => "resolution_color",
                 Pending::ResolutionBasicLandType { .. } => "resolution_basic_land_type",
                 Pending::ResolutionPermanentType { .. } => "resolution_permanent_type",
+                Pending::SacrificeNumber { .. } => "sacrifice_number",
                 Pending::PowerThreshold { .. } => "power_threshold",
                 Pending::Proliferate { .. } => "proliferate",
                 Pending::EffectChoice { .. } => "effect_choice",

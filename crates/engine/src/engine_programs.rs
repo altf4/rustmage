@@ -8575,6 +8575,12 @@ impl Game {
                         self.item_amount(amount, &item),
                     );
                 }
+                Instruction::ReturnNonlandsExceptEachPlayersChoice => {
+                    if self.start_effect_choice(&item, EffectChoiceKind::KeepNonlandThenReturnOthers,
+                        PlayerSet::Each, evidence::cost(0).filter, 1, None) {
+                        return;
+                    }
+                }
                 Instruction::DestroyCreaturesExceptChosenByPower(_)
                 | Instruction::SacrificeCreaturesExceptOneChosenForEachPlayer => {
                     let choice = match instruction {
@@ -10247,6 +10253,11 @@ impl Game {
                     self.state.pending = Pending::ResolutionPermanentType {
                         player: item.controller,
                     };
+                    return;
+                }
+                Instruction::ChooseNumberEachPlayerSacrificesCreatures { minimum, maximum } => {
+                    assert!(minimum <= maximum, "empty creature sacrifice number range");
+                    self.state.pending = Pending::SacrificeNumber { player: item.controller, minimum, maximum };
                     return;
                 }
                 Instruction::ChooseNumberDestroyPowerAtLeast { minimum, maximum } => {

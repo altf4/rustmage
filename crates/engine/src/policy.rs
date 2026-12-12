@@ -886,7 +886,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseResolutionColor { .. }
             | Action::ChooseBasicLandType { .. }
             | Action::ChoosePermanentType { .. }
-            | Action::ChoosePowerThreshold { .. } => 10,
+            | Action::ChoosePowerThreshold { .. }
+            | Action::ChooseSacrificeNumber { .. } => 10,
             Action::CancelAttackDeclaration
             | Action::AbortAttackPayment
             | Action::CancelBlockDeclaration

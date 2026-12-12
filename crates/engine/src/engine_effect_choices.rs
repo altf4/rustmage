@@ -347,6 +347,11 @@ impl Game {
                 && selected.len() < maximum as usize
                 && !selected.contains(&object);
         }
+        if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
+            return self.on_battlefield(object.card) && o.controller == player
+                && self.object_ref(object.card) == object && self.current_kinds(object.card) & 2 == 0
+                && choice.selected[player.index()].is_empty();
+        }
         if choice.kind == EffectChoiceKind::DestroyNonbasicLandsForEachPlayer {
             return self.nonbasic_land_choice(object)
                 && choice.selected[player.index()].iter().all(|selected| {
@@ -3018,6 +3023,18 @@ impl Game {
             .choice
             .take()
             .unwrap();
+        if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
+            let query = self.characteristic_query();
+            let cards: Vec<_> = self.state.objects.iter().enumerate().filter_map(|(index, object)| {
+                let id = index as CardId;
+                (self.on_battlefield(id) && query.kinds(id) & 2 == 0
+                    && !choice.selected[object.controller.index()].contains(&self.object_ref(id)))
+                    .then_some(id)
+            }).collect();
+            let events = self.move_objects_raw(&cards, Zone::Hand);
+            self.finish_zone_events(&events, &[]);
+            return false;
+        }
         if choice.kind.ordered_permanent_choice() {
             self.apply_ordered_permanent_choices(*choice);
             return false;
