@@ -593,7 +593,7 @@ fn attached_color_is_live_for_removing_abilities_and_is_rechecked_for_the_entry_
     let p = Player::P1;
     let mut game = scenario(p);
     let dragon = put(&mut game, p.other(), "Shivan Dragon", Zone::Battlefield);
-    let blue = put(&mut game, p.other(), "Air Elemental", Zone::Battlefield);
+    let blue = put(&mut game, p.other(), "Faerie Vandal", Zone::Battlefield);
     let original = game.object_ref(dragon);
     let enchant = spawn(&mut game, p, aura, Zone::Hand);
     cast(&mut game, enchant, Some(Target::Card(dragon)));
@@ -604,7 +604,7 @@ fn attached_color_is_live_for_removing_abilities_and_is_rechecked_for_the_entry_
     let mut changed = game.clone();
     changed.apply_temporary_copy(
         original,
-        CopyRecipe::new(Card::from_name("Air Elemental").unwrap()),
+        CopyRecipe::new(game.object_view(blue).card),
         CopyDeadline::Permanent,
     );
     settle(&mut changed);
@@ -673,7 +673,11 @@ fn revealing_is_optional_even_with_a_dragon_and_applies_counters_during_replaced
             cast(&mut root, spell, Some(Target::Card(subject)));
         }
         pass_pair(&mut root);
-        assert_eq!(root.state.pending, Pending::EntryBehold { player: p });
+        assert_eq!(
+            root.state.pending,
+            Pending::EntryBehold { player: p },
+            "board={board}, hand={hand}, reveal={reveal}, cast_normally={cast_normally}, double={double}"
+        );
         assert!(!root.on_battlefield(subject));
         let illegal = Action::ChooseEntryBehold {
             object: Some(root.object_ref(outsider)),

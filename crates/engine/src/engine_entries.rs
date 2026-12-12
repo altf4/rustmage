@@ -1413,10 +1413,12 @@ impl Game {
         }
     }
     pub(super) fn has_entry_counter_replacements(&self, card: Card) -> bool {
-        self.state.roles.as_ref().is_some_and(|r| {
-            r.next_enchantment_creature_entry_counters != [0; 2]
-                || r.creature_flash_and_entry_counters != [0; 2]
-        }) || self.has_entry_counter_provider()
+        card.entry_reveal_counter().is_some()
+            || self.state.roles.as_ref().is_some_and(|r| {
+                r.next_enchantment_creature_entry_counters != [0; 2]
+                    || r.creature_flash_and_entry_counters != [0; 2]
+            })
+            || self.has_entry_counter_provider()
             || (card.enters_counters().total() > 0
                 || !card.entry_counter_rules().is_empty()
                 || card.x_complement_entry_counters().is_some()
