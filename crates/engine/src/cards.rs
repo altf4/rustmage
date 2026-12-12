@@ -2260,6 +2260,8 @@ pub enum EffectChoiceKind {
         maximum: u32,
         total_mana_value: u64,
     },
+    /// Choose one of the legal targeted cards in the controller's graveyard for their hand.
+    GraveyardTargetForHand,
     /// Choose up to one of this effect's targeted permanent cards to put onto the battlefield.
     TargetGraveyardPermanentToBattlefield {
         maximum_mana_value: u64,
@@ -7156,6 +7158,8 @@ pub enum Instruction {
         cleanup: crate::engine::temporary_tokens::TokenCleanup,
     },
     /// Return owned graveyard targets to hand, with an optional permanent entry instead.
+    /// Return the exact targeted graveyard cards except the one previously chosen for hand.
+    ReturnOtherGraveyardTargetsToBattlefield,
     ReturnGraveyardTargetsToHandOrBattlefield {
         maximum_mana_value: u64,
         bargain_only: bool,

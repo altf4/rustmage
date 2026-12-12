@@ -6843,6 +6843,7 @@ impl Game {
                             EffectChoiceKind::GraveyardCreatures { .. }
                             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
                             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
+                            | EffectChoiceKind::GraveyardTargetForHand
                             | EffectChoiceKind::ReturnRememberedCreature
                             | EffectChoiceKind::ReturnGraveyardToHand { .. } => {
                                 Action::SelectGraveyardReturn { object }

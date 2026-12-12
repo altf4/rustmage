@@ -1796,6 +1796,7 @@ impl Game {
             | EffectChoiceKind::ExileControlledLinked
             | EffectChoiceKind::ExileGraveyardLinked
             | EffectChoiceKind::ExileGrantingAttachment
+            | EffectChoiceKind::GraveyardTargetForHand
             | EffectChoiceKind::ReturnRememberedCreature
             | EffectChoiceKind::ReturnCraftedCreatureAttacking
             | EffectChoiceKind::RememberPermanents { .. }

@@ -17823,6 +17823,9 @@ impl Game {
                         self.create_tokens(item.controller, token, u128::from(amount), false);
                     }
                 }
+                Instruction::ReturnOtherGraveyardTargetsToBattlefield => {
+                    self.return_other_graveyard_targets(&item);
+                }
                 Instruction::ReturnGraveyardTargetsToHandOrBattlefield {
                     maximum_mana_value,
                     bargain_only,

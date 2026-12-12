@@ -704,6 +704,13 @@ impl Game {
                 && !choice.selected[player.index()].contains(&object)
                 && choice.selected[player.index()].len() < usize::from(maximum);
         }
+        if choice.kind == EffectChoiceKind::GraveyardTargetForHand {
+            let resolution = self.state.resolving.as_ref().unwrap();
+            return choice.selected[player.index()].is_empty()
+                && self
+                    .graveyard_return_targets(&resolution.item)
+                    .any(|target| target == object);
+        }
         if let EffectChoiceKind::TargetGraveyardPermanentToBattlefield { maximum_mana_value } =
             choice.kind
         {
@@ -1542,6 +1549,26 @@ impl Game {
                     && card.owner == item.controller
                     && card.is_card()
             })
+    }
+
+    pub(super) fn return_other_graveyard_targets(&mut self, item: &SpellView) {
+        let chosen = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .remembered_objects
+            .as_deref();
+        let moves = self
+            .graveyard_return_targets(item)
+            .filter(|object| !chosen.is_some_and(|objects| objects.contains(object)))
+            .map(|object| {
+                let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
+                movement.controller = item.controller;
+                movement
+            })
+            .collect();
+        self.stage_entries(moves, None);
     }
 
     fn target_graveyard_return_entries(
@@ -2771,6 +2798,23 @@ impl Game {
                 })
                 .expect("selected exile receipt");
             self.replace_exiled_type_permanent(player, object);
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::GraveyardTargetForHand {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let selected = resolution
+                .choice
+                .take()
+                .unwrap()
+                .selected
+                .into_iter()
+                .flatten()
+                .next();
+            resolution.remembered_objects = selected.map(|object| vec![object].into());
+            if let Some(object) = selected {
+                let movement = self.entry_move(object.card, Zone::Hand, false);
+                self.stage_entries(vec![movement], None);
+            }
             return false;
         }
         if let EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts } = choice.kind {

@@ -8,6 +8,7 @@ mod gg_arrivals;
 mod gg_combat_and_entry;
 mod gg_day_night;
 mod gg_target_and_zone_batches;
+mod graveyard_selection;
 mod mana_ability_search;
 mod payments_and_powers;
 #[path = "../support/mod.rs"]
