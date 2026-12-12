@@ -547,15 +547,8 @@ impl Game {
                 for (index, ability) in giver.card.triggers().iter().enumerate() {
                     if ability.condition.is_granted()
                         && ability.condition.event() == TriggerCondition::Ward
+                        && let Some((_, grant)) = self.attachment_trigger_source(&giver, index)
                     {
-                        let grant = AttachmentTriggerView {
-                            grantor: giver.reference,
-                            granting_card: giver.card,
-                            recipient: reference,
-                            defender: None,
-                            granted: true,
-                            origin: giver.copied_grant_origin(),
-                        };
                         self.queue_granted_ward(&source, index, grant, item);
                     }
                 }

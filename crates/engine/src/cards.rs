@@ -6485,6 +6485,8 @@ pub enum Instruction {
     /// Surveil one, returning noncreature nonland cards actually moved to the graveyard.
     SurveilOneReturnNoncreatureNonland,
     AnimateSource(AnimationSpec),
+    /// Animate this object and remove its Equipment subtype at the same timestamp.
+    AnimateSourceWithoutEquipment(AnimationSpec),
     /// Permanently set the exact source's name and type, replacing its abilities.
     BecomeLegendaryEquipment {
         name: &'static str,
@@ -6548,6 +6550,10 @@ pub enum Instruction {
         colors: u8,
         base: (i128, i128),
         keywords: Keywords,
+    },
+    /// Add artifact and creature and set base stats, preserving colors and subtypes.
+    AnimateArtifactTargetsWhileSourceTapped {
+        base: (i128, i128),
     },
     /// Animate an exact non-targeted entrant, source, attachment or legal target.
     AnimateSubject {

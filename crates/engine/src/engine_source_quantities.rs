@@ -27,6 +27,9 @@ pub struct SourceQuantityView {
     /// Tracks the uninterrupted source-control duration of the pending ability.
     #[serde(skip)]
     pub(super) source_control_lost: Option<bool>,
+    /// Whether the exact source stopped remaining tapped while this ability waited.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) source_tap_duration_ended: Option<bool>,
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -38,6 +41,7 @@ struct SelectedQuantities {
     attached_equipment: bool,
     explorer: bool,
     source_control: bool,
+    source_tapped: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -79,6 +83,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     result.attached_equipment |= nested.attached_equipment;
                     result.explorer |= nested.explorer;
                     result.source_control |= nested.source_control;
+                    result.source_tapped |= nested.source_tapped;
                 }
             }
             Instruction::CounterUnlessPayCosts { costs, .. }
@@ -95,6 +100,10 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 result.toughness = true;
             }
             Instruction::DestroyOthersIfSourcePowerTwenty => result.power = true,
+            Instruction::AnimateTargetsWhileSourceTapped { .. }
+            | Instruction::AnimateArtifactTargetsWhileSourceTapped { .. } => {
+                result.source_tapped = true
+            }
             Instruction::GainControlTargetsWhileSourceControlled
             | Instruction::GrantKeywordsWhileSourceControlled(_)
             | Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled => {
@@ -246,6 +255,27 @@ impl Game {
         }
     }
 
+    pub(super) fn has_waiting_tap_duration(&self) -> bool {
+        self.source_quantity_packets().any(|item| {
+            item.source_quantity_lki
+                .as_ref()
+                .is_some_and(|facts| facts.source_tap_duration_ended == Some(false))
+        })
+    }
+
+    pub(super) fn end_waiting_tap_durations(&mut self, sources: &[ObjectRef]) {
+        self.visit_source_quantity_packets_mut(|item| {
+            if item
+                .source
+                .is_some_and(|source| sources.contains(&source.object))
+                && let Some(facts) = &mut item.source_quantity_lki
+                && facts.source_tap_duration_ended == Some(false)
+            {
+                facts.source_tap_duration_ended = Some(true);
+            }
+        });
+    }
+
     /// As with an active source-linked duration, a pending one cannot restart
     /// by regaining the original source after it ceased to be controlled.
     pub(super) fn end_waiting_source_control(
@@ -357,6 +387,7 @@ impl Game {
                 ),
                 creature_comparison: None,
                 source_control_lost: quantities.source_control.then_some(false),
+                source_tap_duration_ended: quantities.source_tapped.then_some(false),
                 explorer: quantities.explorer.then(|| ExplorerView::from_view(source)),
                 chosen_creature_type: if chosen_type {
                     match source.entry_choice {
@@ -415,6 +446,10 @@ impl Game {
                 .source_quantity_lki
                 .as_ref()
                 .is_some_and(|facts| facts.source_control_lost == Some(true));
+            let tap_ended = item
+                .source_quantity_lki
+                .as_ref()
+                .is_some_and(|facts| facts.source_tap_duration_ended == Some(true));
             item.source_quantity_lki =
                 self.source_quantity_facts(program, targets, &self.object_view(source.card), false);
             if control_lost
@@ -422,6 +457,12 @@ impl Game {
                 && facts.source_control_lost.is_some()
             {
                 facts.source_control_lost = Some(true);
+            }
+            if tap_ended
+                && let Some(facts) = &mut item.source_quantity_lki
+                && facts.source_tap_duration_ended.is_some()
+            {
+                facts.source_tap_duration_ended = Some(true);
             }
         } else {
             item.source_quantity_lki = None;
@@ -511,6 +552,7 @@ impl Game {
                             }),
                             creature_comparison: None,
                             source_control_lost: None,
+                            source_tap_duration_ended: None,
                             explorer: selected.explorer.then(|| ExplorerView::from_view(source)),
                             chosen_creature_type: None,
                             toughness: selected.toughness.then_some(if source.is_creature() {

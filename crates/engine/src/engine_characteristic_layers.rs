@@ -30,6 +30,8 @@ pub struct AnimationView {
     /// The name and Equipment subtype of a resolved artifact-only form.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub equipment_name: Option<&'static str>,
+    #[serde(skip_serializing_if = "is_false")]
+    pub loses_equipment: bool,
     /// A name set by this exact noncopying continuous effect.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<&'static str>,
@@ -79,6 +81,7 @@ fn is_zero_u16(value: &u16) -> bool {
 #[derive(Clone, Copy)]
 pub(super) enum AnimationTypeMode {
     AddCreature,
+    AddCreatureWithoutEquipment,
     AddCreatureWithManaValueBase,
     AddCreatureWithBaseExceptSubtype(&'static str),
     AddCreatureAndLand,
@@ -1111,6 +1114,7 @@ pub(super) enum SubtypeChange {
     AddFood,
     TreasureOnly,
     EquipmentOnly,
+    RemoveEquipment,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[inline]
@@ -1205,6 +1209,11 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
         changes.push((timestamp, SubtypeChange::RemoveCreatureTypes));
     }
     changes.extend(source_type_forms(world, id).map(|(row, _, change)| (row.timestamp, change)));
+    changes.extend(
+        animations(world, id)
+            .filter(|row| row.loses_equipment)
+            .map(|row| (row.timestamp, SubtypeChange::RemoveEquipment)),
+    );
     changes.extend(animations(world, id).filter_map(|row| {
         if row.reconfigured {
             // Kindred permanents can keep creature subtypes (CR205.3d).
@@ -1611,11 +1620,16 @@ impl Game {
     pub(super) fn animate_targets_while_source_tapped(
         &mut self,
         item: &SpellView,
-        creature_types: &'static [&'static str],
-        colors: u8,
-        base: (i128, i128),
-        keywords: Keywords,
+        spec: AnimationSpec,
+        colors: Option<u8>,
     ) {
+        if item
+            .source_quantity_lki
+            .as_ref()
+            .is_some_and(|facts| facts.source_tap_duration_ended == Some(true))
+        {
+            return;
+        }
         let Some(source) = item.source.map(|source| source.object) else {
             return;
         };
@@ -1625,13 +1639,6 @@ impl Game {
         {
             return;
         }
-        let spec = AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Additional(creature_types),
-            base: Some(base),
-            keywords,
-            duration: AnimationDuration::Permanent,
-        };
         for target in &item.targets {
             if self.same_target_object(*target)
                 && let Some(object) = target.object
@@ -1640,7 +1647,7 @@ impl Game {
                     object,
                     spec,
                     AnimationTypeMode::AddCreature,
-                    Some(colors),
+                    colors,
                     AnimationLimit::WhileSourceTapped(source),
                 );
             }
@@ -1787,10 +1794,14 @@ impl Game {
         }
     }
     pub(super) fn end_phased_source_animations(&mut self, phased: &[ObjectRef]) {
+        self.end_waiting_tap_durations(phased);
         if let Some(state) = &mut self.state.roles {
             state.animations.retain(|row| {
                 row.while_source_on_battlefield
                     .is_none_or(|source| !phased.contains(&source))
+                    && row
+                        .while_source_tapped
+                        .is_none_or(|source| !phased.contains(&source))
             });
         }
     }
@@ -1831,6 +1842,7 @@ pub(super) fn animation_view(
             AnimationTypeMode::PreserveCardTypes | AnimationTypeMode::AddLegendary
         ),
         creature_only: matches!(type_mode, AnimationTypeMode::ReplaceWithCreature),
+        loses_equipment: matches!(type_mode, AnimationTypeMode::AddCreatureWithoutEquipment),
         legendary: matches!(type_mode, AnimationTypeMode::AddLegendary),
         food_only: false,
         artifact_noncreature: false,
@@ -1882,6 +1894,7 @@ pub(super) fn food_form(object: ObjectRef, timestamp: u64) -> AnimationView {
         creature_only: false,
         legendary: false,
         food_only: true,
+        loses_equipment: false,
         artifact_noncreature: false,
         equipment_name: None,
         reconfigured: false,
@@ -2032,6 +2045,7 @@ impl AnimationView {
             enchantment_noncreature: false,
             additional_card_types: 0,
             colors: Some(colors & 31),
+            loses_equipment: false,
             additional_colors: 0,
             creature_types: None,
             all_creature_types: false,

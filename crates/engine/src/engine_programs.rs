@@ -12889,6 +12889,11 @@ impl Game {
                     self.set_color_effects(&subjects, colors, duration);
                 }
                 Instruction::AnimateSource(spec) => self.animate_source(&item, spec),
+                Instruction::AnimateSourceWithoutEquipment(spec) => self.change_source_form(
+                    &item,
+                    spec,
+                    characteristic_layers::AnimationTypeMode::AddCreatureWithoutEquipment,
+                ),
                 Instruction::BecomeLegendaryEquipment {
                     name,
                     equip,
@@ -12977,11 +12982,29 @@ impl Game {
                     keywords,
                 } => self.animate_targets_while_source_tapped(
                     &item,
-                    creature_types,
-                    colors,
-                    base,
-                    keywords,
+                    crate::cards::AnimationSpec {
+                        artifact: false,
+                        creature_types: crate::cards::AnimationCreatureTypes::Additional(
+                            creature_types,
+                        ),
+                        base: Some(base),
+                        keywords,
+                        duration: crate::cards::AnimationDuration::Permanent,
+                    },
+                    Some(colors),
                 ),
+                Instruction::AnimateArtifactTargetsWhileSourceTapped { base } => self
+                    .animate_targets_while_source_tapped(
+                        &item,
+                        crate::cards::AnimationSpec {
+                            artifact: true,
+                            creature_types: crate::cards::AnimationCreatureTypes::Unchanged,
+                            base: Some(base),
+                            keywords: Keywords::NONE,
+                            duration: crate::cards::AnimationDuration::Permanent,
+                        },
+                        None,
+                    ),
                 Instruction::ChangeTargetCreatureForm(spec) => self.change_targets_form(
                     &item,
                     spec,
