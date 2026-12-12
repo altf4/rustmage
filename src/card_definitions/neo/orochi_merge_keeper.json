@@ -4,7 +4,7 @@
   "oracle_id": "53e39011-3d77-4883-9c8e-4707f6fc5c47",
   "facts_sha256": "d9f9022a30803d1d2cb2915c2d24b1cbc5ee53e84c9f9e861172e7d173d22ba2",
   "physical_metadata_sha256": "a086a8c933765c3ce6d4c1b708d966d73b1d7f31711953eeb5014cd6e489bf28",
-  "complete": true,
+  "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OrochiMergeKeeper.java",
   "java_sha256": "a4c386529bda623b3382c5564d978023551301175b7cf3a1aa7264732261be0b",

@@ -4,7 +4,7 @@
   "oracle_id": "8b1e453a-35a6-4dff-bd37-498f34d0470e",
   "facts_sha256": "5d26ad103801972f826ca1ca59da44af60ae7814b65d464f283256b54c099991",
   "physical_metadata_sha256": "03b669309f3e4b97329ae5e9e02fb74e029db8f47d892d5f0355d9dbc75b4549",
-  "complete": true,
+  "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheLongReachOfNight.java",
   "java_sha256": "16dea8a7f0e67a84ae4f5d869db61436a8aeab3a10e2b9bd77a9401e5e1e1b8e",

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "db9c2072fe28c2c3b7a90fc4cae45b052fdacb26c0713f9cb77e71d287a1dcb8",
+  "catalogue_version": "2d6c33f2751f5319804507ba6271256b9f5b6820d81e03740489b89bf77eb8b2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7088,
+  "implemented_total": 7087,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -55626,8 +55626,8 @@
     {
       "name": "The Long Reach of Night // Animus of Night's Reach",
       "standard_legal": false,
-      "implemented": true,
-      "implementation": "typed_rust",
+      "implemented": false,
+      "implementation": null,
       "definition": "src/card_definitions/neo/the_long_reach_of_night_animus_of_night_s_reach.rs",
       "set": "neo"
     },
@@ -56106,8 +56106,8 @@
     {
       "name": "Voltage Surge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/voltage_surge.rs",
       "set": "neo"
     },
@@ -56362,8 +56362,8 @@
     {
       "name": "Orochi Merge-Keeper",
       "standard_legal": false,
-      "implemented": true,
-      "implementation": "typed_rust",
+      "implemented": false,
+      "implementation": null,
       "definition": "src/card_definitions/neo/orochi_merge_keeper.rs",
       "set": "neo"
     },
