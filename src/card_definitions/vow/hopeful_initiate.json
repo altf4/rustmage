@@ -4,7 +4,7 @@
   "oracle_id": "317169b8-9014-48e6-862b-ca21b706846e",
   "facts_sha256": "1fb45e4b7e69afd8fefec3177e3e6f59d4668c0554df0e18e2b27886f49812ea",
   "physical_metadata_sha256": "524d6116ab13c3d8454789b02a9fa1a9c9a63faa748886557d50f59663c93e9e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HopefulInitiate.java",
   "java_sha256": "3d60daf2f6ea1445a6225607fba6667a3593b9a3fca2e70cc75ccfa790270e78",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::hopeful_initiate_can_remove_two_counters_from_different_creatures",
   "scryfall_reference": {
     "scryfall_id": "ec1b3fd1-952a-4bc6-9b31-bd9bd13072f5",
     "set": "vow",

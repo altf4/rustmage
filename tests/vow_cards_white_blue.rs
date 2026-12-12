@@ -74,3 +74,9 @@ mod double_faces;
 
 #[path = "vow_cards_white_blue/blue.rs"]
 mod blue;
+
+#[path = "vow_cards_white_blue/other_white.rs"]
+mod other_white;
+
+#[path = "vow_cards_white_blue/final_faces.rs"]
+mod final_faces;

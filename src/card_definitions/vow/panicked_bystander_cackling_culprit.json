@@ -4,7 +4,7 @@
   "oracle_id": "fc58a086-2743-4465-bf16-4a20701cd3b1",
   "facts_sha256": "77200864ef8e57e490d87c7057ee95ac35e65831b352b3489f91f7f4389ba954",
   "physical_metadata_sha256": "6d11c392b7eeaf543e80a111fbb65f54c3c46ff3dd478b36ec55a4a0394e9b76",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PanickedBystander.java",
   "java_sha256": "11d770b2e40fc77d74eaec87e889a5341f903f2c721fb7ef5ea2167f8a5c6fa4",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::final_faces::panicked_bystander_and_cackling_culprit_gain_life_for_each_death",
   "scryfall_reference": {
     "scryfall_id": "031c5cff-e579-432a-bcee-864b12eb0558",
     "set": "vow",

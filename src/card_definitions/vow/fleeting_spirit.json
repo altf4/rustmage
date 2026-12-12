@@ -4,7 +4,7 @@
   "oracle_id": "bc79eb3c-33e2-4820-a59c-92a6271fd725",
   "facts_sha256": "e8a3346adf8d2d3dfa0a695b0432c57f6dd9f3e7650761ff9f3b6aa8da7e2fab",
   "physical_metadata_sha256": "08c727d160d216d421519673b938afeff1bf5fa34693ea9f7eeed9d69fe86072",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FleetingSpirit.java",
   "java_sha256": "b27e99af3fd97eb71f2ac79ffa01f18787614551d8dcf4750b2167ba3b189c9b",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::fleeting_spirit_exiles_three_for_first_strike_or_discards_to_blink",
   "scryfall_reference": {
     "scryfall_id": "db9d80f7-9742-4437-a9f4-6717a678f935",
     "set": "vow",

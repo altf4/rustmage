@@ -4,7 +4,7 @@
   "oracle_id": "d1cd7a93-4b83-4755-90bc-17cb64bfb131",
   "facts_sha256": "ed696c1b1607f6489fcfe914a2a98fd7cd4458ca1af23dffa656695db67c49f5",
   "physical_metadata_sha256": "bbce72217932e5291255dc6bc330d89c53edae615f6c009f9a271cee902876d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CircleOfConfinement.java",
   "java_sha256": "ff9cc156db1f5eda13097204addc75d495f3d54e3eba42c688850151526f8190",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::circle_exiles_an_opposing_small_creature_and_gains_life_for_the_matching_vampire",
   "scryfall_reference": {
     "scryfall_id": "13031fb6-9d5a-4add-9a86-28b2a9373fd2",
     "set": "vow",

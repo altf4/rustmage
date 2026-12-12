@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4de067355269d137e5ebba999ab33dac65c6426a1109505d56fb470d93b194de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoulcipherBoard.java",
   "java_sha256": "0b89bf10783bce15899021fbc12a8e28047da8aca8ac756331c113be8a1f057d",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::final_faces::soulcipher_board_mills_a_chosen_card_then_transforms_as_its_omens_run_out",
   "scryfall_reference": {
     "scryfall_id": "3c0fae23-1278-499f-9df7-4a29691726b1",
     "set": "vow",

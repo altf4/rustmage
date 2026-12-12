@@ -4,7 +4,7 @@
   "oracle_id": "a77510ef-baf0-4cc5-b659-6aaaed0b02f4",
   "facts_sha256": "e9d36eeb9a9b3da3efe8a59b2bfa606c220ec99ff8d02ca01fa9d297f87b2f94",
   "physical_metadata_sha256": "729c8c72e248ed7794e479aac0adb060ca8ced6e7db7aceadd73cda4153cc444",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SupernaturalRescue.java",
   "java_sha256": "67fa748a2fa8011dc6a3d40e1c8d083d149e864e092648abdd9fd9f06362f12b",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::supernatural_rescue_uses_conditional_flash_and_taps_up_to_two_opposing_creatures",
   "scryfall_reference": {
     "scryfall_id": "960ca69c-916d-4af3-82a4-5f6fb614d6a4",
     "set": "vow",

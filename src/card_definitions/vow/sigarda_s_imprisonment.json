@@ -4,7 +4,7 @@
   "oracle_id": "574230c7-b949-4c90-b107-c26458a6e469",
   "facts_sha256": "3aaca1664863208dce071bff8f9a1feba9f737f0bb92e74b76bd1a8ffd2ca96d",
   "physical_metadata_sha256": "428e9d80defd8311b960dfed87e55be71c290917cdf0ea5a506b8a9b9c3832d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigardasImprisonment.java",
   "java_sha256": "0f85c8eaa01accfaf1b5a8ed4270e0aabab7ed2419888651d4c9540b23f45616",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::imprisonment_restricts_combat_and_exiles_the_bearer_to_make_blood",
   "scryfall_reference": {
     "scryfall_id": "118995a6-8471-47ac-9404-700ce7fc46f6",
     "set": "vow",

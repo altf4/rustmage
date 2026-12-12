@@ -4,7 +4,7 @@
   "oracle_id": "63e6c80a-a7c7-4c98-b760-271c36425dd1",
   "facts_sha256": "e3808d89e347b8bcd940facf619d377d900a5124bc636a6ce0287b153add05a4",
   "physical_metadata_sha256": "b36732c1c0a46f9c8207211e0be22ed97b53d77c728a7864e75704a221b61809",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BridesGown.java",
   "java_sha256": "be49766ce86e52d063ded1c3f27b39d2b08a52dafe601c752f1262ea7549d670",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::brides_gown_follows_the_named_equipment_on_a_creature_its_controller_controls",
   "scryfall_reference": {
     "scryfall_id": "b3e5dbbe-ca99-41a5-901d-511b9f3ccea6",
     "set": "vow",

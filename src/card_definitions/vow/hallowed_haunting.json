@@ -4,7 +4,7 @@
   "oracle_id": "e310ab58-180e-4840-bc8d-9f9b06f1b478",
   "facts_sha256": "c8605f76374133b792fcfcbdee6c1999260c91a297ba345aab7668fdd6701da9",
   "physical_metadata_sha256": "2cee8c51e4c7ae7ed3024f2afd7a6774a06b1af5e1c05740aa5d301e48a6d305",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HallowedHaunting.java",
   "java_sha256": "1917cc6254a20da8033dfe98b92e83614fae75bf07a894187d2b56a137c4272f",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::hallowed_haunting_creates_spirit_clerics_and_grants_flight_and_vigilance_at_seven",
   "scryfall_reference": {
     "scryfall_id": "674c0a50-9c37-4c29-84d8-eb3e34f34d37",
     "set": "vow",

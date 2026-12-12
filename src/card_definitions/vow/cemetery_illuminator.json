@@ -4,7 +4,7 @@
   "oracle_id": "14fe4531-96cd-415b-aa4a-b41fd271d902",
   "facts_sha256": "31b90cffd18a522f2bd2776b657cb5ed66beb4a0a16943f3762c9afda12f728d",
   "physical_metadata_sha256": "0ee627ca64f5d3767e0adfb83fc8a79bcbad94e42a8d52b21b0b894974fca8aa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CemeteryIlluminator.java",
   "java_sha256": "3ed56f8f531c5454c92c9b8f945f4d5b885a76569cd92905a72000fdfadefd97",
@@ -146,7 +146,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::cemetery_cards_link_a_graveyard_card_to_a_human_token_or_a_private_library_cast",
   "scryfall_reference": {
     "scryfall_id": "5f619464-dc3b-4265-b4e4-2578034bf5bf",
     "set": "vow",

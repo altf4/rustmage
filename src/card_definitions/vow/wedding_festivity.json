@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "c0b961acd01f014d8444242a419a85ba951f46d7f6c929645217683b7215d528",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeddingAnnouncement.java",
   "java_sha256": "d6754d880b10936afa41f5e25cc70dca127969ed59f3aed5146eb214f9c726db",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::final_faces::wedding_announcement_counts_attackers_and_transforms_after_three_invitations",
   "scryfall_reference": {
     "scryfall_id": "2c3ddb1f-a1de-4fea-9042-5e9caa16ceb2",
     "set": "vow",

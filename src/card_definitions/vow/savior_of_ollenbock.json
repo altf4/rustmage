@@ -4,7 +4,7 @@
   "oracle_id": "1857dc32-8ff1-4519-b1ca-480a5c2d3b3c",
   "facts_sha256": "1d6ffb25f0c515016637cd0e677ba157bdfdaa7869708335bd9ff73533b8e917",
   "physical_metadata_sha256": "7e8abbe4598c0ee8a07fe2543c2ab9d4042a835c7c1af01a29e468b9f19d863b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SaviorOfOllenbock.java",
   "java_sha256": "5af739d2523bb94ba061c4e6f6895bb0e7095dd416177b780bf6252f351fa2c5",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::savior_trains_exiles_from_either_zone_and_returns_the_cards_to_their_owners",
   "scryfall_reference": {
     "scryfall_id": "ba77e83b-1846-4c42-bea0-2e304429fbe0",
     "set": "vow",
