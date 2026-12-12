@@ -4,7 +4,7 @@
   "oracle_id": "c74f6a83-a280-450e-969d-6b3fa28c8744",
   "facts_sha256": "e1c43f20c07ba498d21824803a9fd6bb2a6c3a0c6d50c9f296443a29cfd432f2",
   "physical_metadata_sha256": "005ef3dcdebb5cbba9ee37ac91cc00e6314a09c0a6c2a3f259f0d24ae364de20",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HedgewitchsMask.java",
   "java_sha256": "80e4a643b9760ddf9f71b8c42b320bf8624048320f7d656f1900fd8451056a27",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::attachments::hedgewitchs_mask_restricts_power_four_blockers",
   "scryfall_reference": {
     "scryfall_id": "97321072-1f7f-413b-9246-e6b3ec7a8c30",
     "set": "mid",

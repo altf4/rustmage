@@ -4,7 +4,7 @@
   "oracle_id": "95f47e9b-0290-4ec4-a1ba-bc5a432ffab2",
   "facts_sha256": "b7a75cb5ca82c0d7c13bbf057ea2daaa5e56ac9000c4cd1d7f9f5dc9e85bfb37",
   "physical_metadata_sha256": "acd8e21dc87c66a5f85acd0a9556d1cb6b91d79dd3704543ccad182810daa91b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CandlegroveWitch.java",
   "java_sha256": "40e722a7ab3161ddf07466d539fc06687c8f9ce581f61f16b2245f3d03d17dc9",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::coven::combat_coven_rechecks_the_three_distinct_powers",
   "scryfall_reference": {
     "scryfall_id": "dedfe6ea-cd43-4ec4-83a1-1f0f74e27f56",
     "set": "mid",

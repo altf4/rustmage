@@ -4,7 +4,7 @@
   "oracle_id": "81713b4d-85df-4b2c-9673-4f5162590149",
   "facts_sha256": "aac2ebad1b30f29d4444da67d176b5e4cce952c699fc2bbc8db378a2bf18f405",
   "physical_metadata_sha256": "8ac428177db46e23abd720eb18b84511c39c3828b901ddc06df750bc3dcf0f3e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DuelcraftTrainer.java",
   "java_sha256": "2b6c6fc57e361d3460fa1533257169cea889a5c17923036b90f98d0acedb6fa0",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::coven::combat_coven_rechecks_the_three_distinct_powers",
   "scryfall_reference": {
     "scryfall_id": "6b75855c-88dc-4491-8045-080debfeb7b5",
     "set": "mid",

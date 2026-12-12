@@ -4,7 +4,7 @@
   "oracle_id": "f5c07218-c8bf-4990-a366-f3c065d0b30c",
   "facts_sha256": "e169490fa54572f9013897563615fa1f2b35c167871f2f72c395e168035c866c",
   "physical_metadata_sha256": "a46cf62d65bb294fe2a60c7412f964734de4e3317cecb8069de2590844d8b4c4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoyalGryff.java",
   "java_sha256": "f0cafe617c402b8f03ad8f144e407dcffee54cff3c9df7e4762fc0ec86f38a4d",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::attachments::loyal_gryff_can_rescue_another_creature_at_instant_speed",
   "scryfall_reference": {
     "scryfall_id": "b4d41ac4-3273-4722-aaa6-ceeba66cf591",
     "set": "mid",

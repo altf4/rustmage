@@ -4,7 +4,7 @@
   "oracle_id": "13ebe447-1f8f-4b12-9e35-9d334a863c19",
   "facts_sha256": "c796c5a85055ef515b1241a77d62aea172a7d658bdf886e1a51b46bc5c29482e",
   "physical_metadata_sha256": "3832ed69bcbad369fed0957bf6f65146c29d2c4544653b13b66dc387fe2a0a9b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlareOfFaith.java",
   "java_sha256": "93b66522aa5006520ba0945e2828dc9448951aa19f3d6af3d4ae8c363ebf1aad",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::coven::flare_of_faith_checks_human_at_resolution",
   "scryfall_reference": {
     "scryfall_id": "1b4354c6-ea21-46c0-93c4-744dbacbfcf4",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "04e3d36f-5dec-422c-a371-15e135fdface",
   "facts_sha256": "036016e3251b84e102f668b7157c3c05b298f2b022af02afdcdd2e880948d522",
   "physical_metadata_sha256": "662859ee2deac8a9af07541943efc438cbd9ebe92b30eb226eca0d34dfaa5ae9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlessedDefiance.java",
   "java_sha256": "f9c23dd7c6786e74c146f758f30e88485f38fc7a273f037297be894ee7de6395",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::attachments::blessed_defiance_rewards_its_exact_friendly_target_dying",
   "scryfall_reference": {
     "scryfall_id": "1555cdcb-3471-4ee7-99c3-d05311bf433c",
     "set": "mid",

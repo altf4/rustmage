@@ -4,7 +4,7 @@
   "oracle_id": "8afe3d28-be3e-416c-9457-8a2af85b2eec",
   "facts_sha256": "d597f95c0aeff0072e806a6c9e09aa85a472b2b3faf1efe08ed7e82b35d5d4d0",
   "physical_metadata_sha256": "33017ea5ace1867f4518933453d71b5c5fe7e369a569b917ce204ad675f369ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RitualOfHope.java",
   "java_sha256": "48575a569b2fbd256f8db3eebce8079ba7b6012a4c6b32b42b834e7aa2b88877",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::coven::ritual_of_hope_counts_distinct_powers_on_resolution",
   "scryfall_reference": {
     "scryfall_id": "d8293903-4604-4516-866e-27a306b6fd7c",
     "set": "mid",

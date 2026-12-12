@@ -4,7 +4,7 @@
   "oracle_id": "433e92d2-899a-4eed-98b9-80de5d25494b",
   "facts_sha256": "5b172d627a2550bfb5a53e4b10ebca2e656939cd7b4880c8a8eea7575e46b8a2",
   "physical_metadata_sha256": "d7890f560f859144c888c0f6604fcd2f5ff3ed03711c1eaeb4f8ec5fdb6292c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CatharsCall.java",
   "java_sha256": "63d6e98721ef2bb0dc6d6b37890c0664c2469922b6a0723cd569872e71a235bc",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::attachments::cathars_call_grants_the_bearers_controller_the_end_step_trigger",
   "scryfall_reference": {
     "scryfall_id": "10d044a9-0149-4302-86e5-90623e54e36b",
     "set": "mid",

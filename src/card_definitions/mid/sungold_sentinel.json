@@ -4,7 +4,7 @@
   "oracle_id": "410f5067-3380-4afb-9881-4b3bf0268493",
   "facts_sha256": "c9485238b6453d46f0cf5aeeb037be636a135393fca4cb56e99e38dc21596e50",
   "physical_metadata_sha256": "710c18d1eeaadb2ae9eb373e27b271f3daf275e0e6f836f2ea89e0f845ce63bf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SungoldSentinel.java",
   "java_sha256": "e08e51fab31c50a584bd7f03675a1bbff57ad1feb63d6c55b1d1c08495bf89c3",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::coven::sungold_sentinel_exiles_on_entry_and_attack_and_chooses_a_color",
   "scryfall_reference": {
     "scryfall_id": "e7e1afd0-49d4-4657-ab75-98b0bfbfb245",
     "set": "mid",

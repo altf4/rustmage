@@ -4,7 +4,7 @@
   "oracle_id": "9f4719f2-0eab-464b-9ae5-2b96717ae08d",
   "facts_sha256": "3f553b7f5fa552914aea1314c858458addc7c45d5573997ffcd561e091801c83",
   "physical_metadata_sha256": "9d108c710e05b74e00efe9359ecb524a5af1166f4dd0a72520a3f710865b96f2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RitualGuardian.java",
   "java_sha256": "17066ba1edf35b4b9533ea7470586fc5aca14a21589c9d4db432eb5141c6cd82",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::coven::combat_coven_rechecks_the_three_distinct_powers",
   "scryfall_reference": {
     "scryfall_id": "f077f07e-4660-4483-b6ea-16cca0956892",
     "set": "mid",

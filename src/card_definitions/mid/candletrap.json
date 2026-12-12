@@ -4,7 +4,7 @@
   "oracle_id": "089788ce-d06c-4a85-915c-82e2cb5b0103",
   "facts_sha256": "85d98d2a017482a0c2c9b328ef90af7525e59b49d91d6ef79a2fc8b41695d213",
   "physical_metadata_sha256": "0616bb9bd651407ee4592226366c5c387cfc15ae8b69e6567ab2816a56b7a15b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/Candletrap.java",
   "java_sha256": "60d7955467f277feee1a706635ac323cbd7f735ffb8f393733402f9bd54e5cf0",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::attachments::candletrap_prevents_combat_damage_and_exiles_its_last_bearer",
   "scryfall_reference": {
     "scryfall_id": "32869a36-f21e-4348-a787-871daa6151df",
     "set": "mid",

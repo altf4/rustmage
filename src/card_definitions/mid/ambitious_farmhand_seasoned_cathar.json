@@ -4,7 +4,7 @@
   "oracle_id": "b85e7ab2-6f57-4b65-8c16-034b342996f0",
   "facts_sha256": "0c69e33929cca0095420cf9822f7c1c4a8edfc03219b7222e3f61a1de96119f3",
   "physical_metadata_sha256": "7b2e37f41193cc6cf16ebb86609f6d9e78f982c326166ca4cadbb7387f22928f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AmbitiousFarmhand.java",
   "java_sha256": "73bd49ffabd8cf97f3111e9fdd65c85ff1ee0ab3c9830d03cfe39284c354be24",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::coven::ambitious_farmhand_searches_for_basic_plains_and_transforms_with_coven",
   "scryfall_reference": {
     "scryfall_id": "54d4e7c3-294d-4900-8b70-faafda17cc33",
     "set": "mid",

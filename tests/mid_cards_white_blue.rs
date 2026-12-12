@@ -75,3 +75,8 @@ mod commons;
 
 #[path = "mid_cards_white_blue/rares.rs"]
 mod rares;
+
+#[path = "mid_cards_white_blue/attachments.rs"]
+mod attachments;
+#[path = "mid_cards_white_blue/coven.rs"]
+mod coven;

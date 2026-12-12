@@ -4,7 +4,7 @@
   "oracle_id": "f1ac4e0e-5633-46e4-9a21-d3924e481d13",
   "facts_sha256": "ba517a0f60951709610031b0caaa34208031828f32f9fcad429129f03e9836fa",
   "physical_metadata_sha256": "f4993d14c1996c253e1406b6f3cb6fbed4b98cd611ada5bdf03e41c63f512634",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BorrowedTime.java",
   "java_sha256": "2ed8a8ea0ea4eb6d617f4b641b9265e98a080868e098a058bc540004504279bf",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::attachments::borrowed_time_and_cathar_commando_exile_and_return",
   "scryfall_reference": {
     "scryfall_id": "3eeef24b-b937-408e-a32e-1a546d3e7b0f",
     "set": "mid",

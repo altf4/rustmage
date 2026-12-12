@@ -4,7 +4,7 @@
   "oracle_id": "035f0aae-9c23-4b22-8c87-0d66b84b7962",
   "facts_sha256": "dc505451f87d2edac5cae1a64fe88527f5a05b07e72883858d1435dbbfebbcec",
   "physical_metadata_sha256": "bc9ca3784e39bb8fb6a2a4e5080ae3fea5df2b3ca6a4aa507658659da15b7e17",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LockedInTheCemetery.java",
   "java_sha256": "25031f6f34cd26b2df2f6d20d315a40926718bc5ef481aa77e50ef4cdbb3ea69",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::attachments::grafted_identity_changes_control_and_locked_in_the_cemetery_checks_threshold",
   "scryfall_reference": {
     "scryfall_id": "68593c6d-8d1b-4c36-84a1-f1144669825e",
     "set": "mid",
