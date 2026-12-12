@@ -16,6 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Shield, 1)],
+        scaling_modifiers: &[OWN_TURN_BONUS],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

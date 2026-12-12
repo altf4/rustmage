@@ -755,6 +755,7 @@ fn guidance_reuses_its_own_graveyard_permission_and_buffs_the_target() {
     let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     let route = Action::AnnounceGraveyardAdditionalCosts { card: source };
     game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 1];
+    reject(&mut game, Action::AnnounceCast { card: source });
     reject(&mut game, route.clone());
     game.state.players[player.index()].mana[5] = 4;
     for _ in 0..2 {

@@ -13,20 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: -1,
         bonus: BONUS,
     }),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::SelfGraveyardCastIf(
-                StatValue::Fixed(1),
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
+    }],
     extras: &CardExtras {
         self_graveyard_alternative_mana: Some(ManaCost {
             colored: [1, 0, 0, 0, 0, 0],
