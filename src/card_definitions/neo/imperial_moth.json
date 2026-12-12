@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "93f6494948200fcae81e60ea89cca266552bf264859e3f239880121377e2375c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BefriendingTheMoths.java",
   "java_sha256": "8313aa373f6cbf94364f630c2d8b8ccd0cd30249336660c3ce231b55e72a3da0",

@@ -4,7 +4,7 @@
   "oracle_id": "9d9b52b2-2edc-4f7f-a8d9-e024b1398847",
   "facts_sha256": "aaa2c0d8fe768c1c76adbfee790828b6ec1945ea2a112bf46b928ca62e11bbf8",
   "physical_metadata_sha256": "66b795333e795cddf7fff6a656a9787ab118474ec79dd489c87c20fec38ef84b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheRestorationOfEiganjo.java",
   "java_sha256": "84d6fa38ff8c97eeedeaaf629402d2d8b7a5a03ba6bf27227236f7c4c573ef5d",

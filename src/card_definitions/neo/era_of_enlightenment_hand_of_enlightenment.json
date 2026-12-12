@@ -4,7 +4,7 @@
   "oracle_id": "a6d646e8-0d84-489b-a46a-3bd5b1141864",
   "facts_sha256": "b71568bdb5a514e8995a4f4e233dfc7c2d32ca2faa8ee4049c2d0733893b9949",
   "physical_metadata_sha256": "b0cd4760a794a141e310cfb8a0816654e59fc98f84f1b25413fbe2d417e89424",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EraOfEnlightenment.java",
   "java_sha256": "785dbf6b659f4ffa46e076008a4ce0cc668627a5c5a0ff592beba75afbef9ebd",

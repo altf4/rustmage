@@ -249,3 +249,6 @@ mod spells;
 
 #[path = "neo_cards_white_blue/kyodai.rs"]
 mod kyodai;
+
+#[path = "neo_cards_white_blue/sagas.rs"]
+mod sagas;

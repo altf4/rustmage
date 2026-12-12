@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "26e39a58709095c0eb69a00c13237b236ce7bd08f9c7b0c14f9a4dfe969c7407",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheModernAge.java",
   "java_sha256": "cedfd2b307115700b7960c665dc79a93bc2a258c5376e533e53a5c7b28b24fcf",

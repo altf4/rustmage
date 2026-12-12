@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6d04b378fa9a5db37fc233be4015c6ec81ccdf40ea80414f34afc40ad3b9b7fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InventiveIteration.java",
   "java_sha256": "e035023a93c3ac90314d820a1f83af95f79a688aa9ae42423c2bbea4bbfee684",

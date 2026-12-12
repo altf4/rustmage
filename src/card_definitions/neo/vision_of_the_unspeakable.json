@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "ad868470ecc56a0f86133d89e23b9e813d48c95544ec707cfb1e91ff38876cfa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BeholdTheUnspeakable.java",
   "java_sha256": "74821b9db30f2318b66277594c8dcd0c90566e956c646d696924219e01bfd06a",

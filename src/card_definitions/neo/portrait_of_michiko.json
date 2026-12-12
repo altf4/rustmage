@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "a9fd1a494d9d3fa91842202bf13276ec9f44d8216f2661e1be0b4221c49324bd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MichikosReignOfTruth.java",
   "java_sha256": "24806d571f4352df44bc480949d99a75f8106ee72249180a4e2c7cc5bc2274d1",

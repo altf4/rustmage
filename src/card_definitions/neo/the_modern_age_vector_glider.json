@@ -4,7 +4,7 @@
   "oracle_id": "a8995df6-99a7-41a7-bd3e-f34643b27947",
   "facts_sha256": "ae84866eafc8cbe906b5598bd7ece745f6b0f1bfacbc3b3952c74345a56d2e5c",
   "physical_metadata_sha256": "22f472c4a3eef14df435c2e95f04323c991fd1e7756cf0575801396ca6da4cf3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheModernAge.java",
   "java_sha256": "cedfd2b307115700b7960c665dc79a93bc2a258c5376e533e53a5c7b28b24fcf",

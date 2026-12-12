@@ -4,7 +4,7 @@
   "oracle_id": "6ba8e099-5871-4ee3-8a65-06fd8ccec340",
   "facts_sha256": "fa81da391491be671a4c1324cb481dad3fb4ca5043624bdb706a8e066a8ec29c",
   "physical_metadata_sha256": "b70fe8d66178dee80dc90b78feeedaf26b5a023e47ed94eba9ce417d5c73d2e5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheFallOfLordKonda.java",
   "java_sha256": "99ec44e96156b47e9935d6879e897b06cf4d20b88c73d7daaec5302a68b67a79",

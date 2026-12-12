@@ -4,7 +4,7 @@
   "oracle_id": "94794f7c-62e7-43c8-ba7f-ac5c0bc9a712",
   "facts_sha256": "ffc2680eddc112b0e5943b472dcbc712a53f357ac9604b9b172073e40a8d1689",
   "physical_metadata_sha256": "88a84485bfbf01dde74752a964c7ce51e9cb54d281b9cd4616d0e2fb714694b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MichikosReignOfTruth.java",
   "java_sha256": "24806d571f4352df44bc480949d99a75f8106ee72249180a4e2c7cc5bc2274d1",
