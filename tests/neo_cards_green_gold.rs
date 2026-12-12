@@ -3,6 +3,7 @@ mod eiganjo_uprising;
 mod gold_combat;
 mod greasefang;
 mod green_activations;
+mod green_legends;
 mod green_spells;
 mod historians_wisdom;
 mod invoke_the_ancients;
