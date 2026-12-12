@@ -4,7 +4,7 @@
   "oracle_id": "a8acb0b0-7265-42f6-8143-62d0c02d5a28",
   "facts_sha256": "531a951099d85712ce0fa03f4ebf03d85518fe4a60c3dd97e7f0fbc782997616",
   "physical_metadata_sha256": "fa0cc9e89f568ab19e739584487e24bc1ddf22ccc6a52e047191d10cefe19d4e",
-  "complete": true,
+  "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonsparkReactor.java",
   "java_sha256": "1a1672cff7c19c4c6b565b89be47cd56dacd436b990a22b548fdfe55daf2069b",
