@@ -7668,7 +7668,7 @@
     "src/card_definitions/mid/creeping_inn.json": "17395efeb4ed4a80e07987cc972aa964928d8016f422d4a552bf8c0f0507d6da",
     "src/card_definitions/mid/creeping_inn.rs": "e7022727efc24c886ee208a085967f4e1242bc5199ea747217dc7ed4f7667fca",
     "src/card_definitions/mid/croaking_counterpart.json": "e811258ea1381e283633ac0c8d12ef4338f47d99f42673404988eb69e4df176c",
-    "src/card_definitions/mid/croaking_counterpart.rs": "32e28d512da800a67874253e0229920ca0defa15499b714415b9152eb6c67198",
+    "src/card_definitions/mid/croaking_counterpart.rs": "8bd932e0ecbc27770ad7e24d2c23e25e4bed794677960162442642e4c4ec5e88",
     "src/card_definitions/mid/crossroads_candleguide.json": "9b7f5abfe43a77031801a2d2d8bfbac783b43c4f2bd77f7931f79b7fd594ebcf",
     "src/card_definitions/mid/crossroads_candleguide.rs": "a50ea51f6aa2c62d0f96701289cefaaa1093d8d6df0de7af87f04ce78fcb8861",
     "src/card_definitions/mid/curse_of_leeches_leeching_lurker.json": "7c22a9a74e17fdc21451085c0be0867b5d1934cd1b55766f9a428705c6ac46b7",
@@ -17239,7 +17239,7 @@
     "src/card_definitions/znr/highborn_vampire.rs": "9e13e514d96f221fb9e99e2cd599554c8662b6abdd0c3c5d5933ca3c241cb27e",
     "src/catalogue.rs": "01554000ade12fdd9b611ac87667361f09ce1f2d590b63836ed6b7dfd9c0c438",
     "src/ffi.rs": "dc5d9c545f822822d3571619e108180db4c255c30c890774c8ebb26a45f1b94b",
-    "src/generated/catalogue.rs": "9cd2a69d2aa4a36cb37ed6e2e39371158dde091890e49ecbf2ef8b5c906372bb",
+    "src/generated/catalogue.rs": "b1195476b22749d87e8bce2db2a7b47242233d24aad2939344f1d4428f38f205",
     "src/lib.rs": "8f9b62ad4a0a05f4b857cd3ff61ddcfbaf4ae8b7a14cae57ac575d5ff745a45b",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },

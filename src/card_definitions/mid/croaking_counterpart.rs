@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[Instruction::CreateCreatureFormCopyToken {
             subtype: "Frog",
-            colors: 1 << ChoiceColor::Green.index(),
+            colors: 1 << ChoiceColor::Green as usize,
             base: (1, 1),
         }],
     ),
