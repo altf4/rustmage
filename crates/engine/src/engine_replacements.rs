@@ -538,6 +538,7 @@ pub(super) enum TokenCompletion {
     RoleAttachMany(Vec<ObjectRef>),
     Mobilize,
     Attacking,
+    AttackingOpponentOrPlaneswalker,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TokenCompletion {
@@ -1685,7 +1686,14 @@ impl Game {
             })
     }
     pub(super) fn controlled_spells_uncounterable(&self, player: Player, spell: Card) -> bool {
-        self.state.static_sources.iter().any(|&id| self.state.objects[id as usize].controller == player && self.active_rule_fragment(id, |f| matches!(f, crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(kinds) if spell.kind_mask() & kinds != 0)))
+        self.state.static_sources.iter().any(|&id| {
+            self.state.objects[id as usize].controller == player
+                && self.active_rule_fragment(id, |fragment| match fragment {
+                    crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(kinds) => spell.kind_mask() & kinds != 0,
+                    crate::cards::StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered => !spell.is_creature(),
+                    _ => false,
+                })
+        })
     }
     pub(super) fn double_controlled_token_creation_this_turn(&mut self, item: &SpellView) {
         let source = item.source.expect("token replacement has a source");
@@ -1975,6 +1983,16 @@ impl Game {
                                 || event.source.facts.kinds & kinds != 0)
                             && self.damage_recipient_controller(event) != object.controller
                     }
+                    ReplacementSpec::SpellDamageToOpponentPlus(_) => {
+                        event.source.facts.spell
+                            && self.damage_recipient_controller(event) != object.controller
+                    }
+                    ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent => {
+                        event.source.facts.spell
+                            && self.damage_prevention_allowed(event)
+                            && self.damage_recipient_controller(event) == object.controller
+                            && event.target != Target::Card(id)
+                    }
                     ReplacementSpec::PreventDamageToOtherAttackingSubtype(subtype) => {
                         self.damage_prevention_allowed(event)
                             && matches!(event.target, Target::Card(target)
@@ -2169,6 +2187,20 @@ impl Game {
                 }
             }
         }
+        if event.combat {
+            for id in self.live_attachments_with(event.source.reference, |f| {
+                matches!(
+                    f,
+                    crate::cards::StaticAbilityFragment::PreventAttachedCombatDamage
+                )
+            }) {
+                out.push(DamagePreventionView {
+                    source: self.object_ref(id),
+                    source_card: self.state.objects[id as usize].card,
+                    kind: DamagePreventionKind::CombatBySource,
+                });
+            }
+        }
         if event.combat && event.source.keywords.contains(Keywords::PREVENT_COMBAT_BY) {
             out.push(DamagePreventionView {
                 source: event.source.reference,
@@ -2254,6 +2286,7 @@ impl Game {
                     .capacity("damage replacement quantity exhausted");
             }
             ReplacementSpec::ControlledNoncreatureDamageToCreatureBattleOrOpponentPlus(amount)
+            | ReplacementSpec::SpellDamageToOpponentPlus(amount)
             | ReplacementSpec::NoncombatDamageToOpponentPlus(amount)
             | ReplacementSpec::ControlledSubtypeDamagePlus { amount, .. }
             | ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus { amount, .. }
@@ -2352,6 +2385,7 @@ impl Game {
                 );
             }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
+            | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
             | ReplacementSpec::PreventAllDamageToSelf => event.amount = 0,
             _ => unreachable!(),
@@ -4833,11 +4867,20 @@ impl Game {
                             }
                             if matches!(
                                 batch.completion,
-                                TokenCompletion::Mobilize | TokenCompletion::Attacking
+                                TokenCompletion::Mobilize
+                                    | TokenCompletion::Attacking
+                                    | TokenCompletion::AttackingOpponentOrPlaneswalker
                             ) {
                                 let sacrifice =
                                     matches!(batch.completion, TokenCompletion::Mobilize);
-                                self.start_mobilize_groups(batch.groups, sacrifice);
+                                self.start_mobilize_groups(
+                                    batch.groups,
+                                    sacrifice,
+                                    matches!(
+                                        batch.completion,
+                                        TokenCompletion::AttackingOpponentOrPlaneswalker
+                                    ),
+                                );
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
                                     assert!(entry.replacement_resume.is_none());
                                     entry.replacement_resume = Some(state);
@@ -6146,9 +6189,15 @@ impl Game {
                 }
                 if matches!(
                     batch.completion,
-                    TokenCompletion::Mobilize | TokenCompletion::Attacking
+                    TokenCompletion::Mobilize
+                        | TokenCompletion::Attacking
+                        | TokenCompletion::AttackingOpponentOrPlaneswalker
                 ) {
                     movement.choose_attacking_defender = true;
+                    movement.attacking_only_opponent_or_planeswalker = matches!(
+                        batch.completion,
+                        TokenCompletion::AttackingOpponentOrPlaneswalker
+                    );
                 }
             }
         }

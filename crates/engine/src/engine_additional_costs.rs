@@ -391,6 +391,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHand
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::TapPermanents(_)
@@ -512,6 +513,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHand
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::TapPermanents(_)
@@ -847,8 +849,8 @@ impl Game {
             return self.can_fund_symbol_cost_group(goal, purpose, spec, source, chosen);
         }
         let amount = match spec.kind.payment_kind() {
+            EffectChoiceKind::ExileGraveyardCards(n) => n as usize,
             EffectChoiceKind::BeholdMany(n)
-            | EffectChoiceKind::ExileGraveyardCards(n)
             | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => usize::from(n),
             kind @ (EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))) => kind.discard_group_size().unwrap(),
@@ -952,7 +954,9 @@ impl Game {
         }
         if matches!(
             spec.kind,
-            EffectChoiceKind::ReturnTappedCreature | EffectChoiceKind::UntapCreatures(_)
+            EffectChoiceKind::SacrificeAndDiscardCard
+                | EffectChoiceKind::ReturnTappedCreature
+                | EffectChoiceKind::UntapCreatures(_)
         ) || spec.kind.additional_life_payment().is_some()
         {
             return self.preview_ordered_activation_cost(goal, spec, false);
@@ -1287,8 +1291,8 @@ impl Game {
         let group_amount = match a.additional_cost().unwrap().kind.payment_kind() {
             EffectChoiceKind::BeholdMany(n)
             | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. }
-            | EffectChoiceKind::ExileGraveyardCards(n)
             | EffectChoiceKind::SacrificeDifferentNames(n) => Some(usize::from(n)),
+            EffectChoiceKind::ExileGraveyardCards(n) => Some(n as usize),
             kind @ (EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))) => kind.discard_group_size(),
             EffectChoiceKind::SacrificePermanents(n)
@@ -1498,7 +1502,7 @@ impl Game {
             .counter_requirement(a.item.source.map(|source| source.object))
         {
             let selected = a.creature_counter_cost.as_ref().unwrap();
-            assert_eq!(selected.len(), usize::from(requirement.amount));
+            assert_eq!(selected.len(), requirement.amount as usize);
             assert!(selected.iter().all(|&(object, kind)| {
                 requirement.kind.is_none_or(|expected| expected == kind)
                     && counter_cost_bearer(self, a.item.controller, object, requirement)
@@ -1564,13 +1568,15 @@ impl Game {
             a.additional_paid = true;
             return;
         }
-        if let EffectChoiceKind::ExileGraveyardCards(amount)
-        | EffectChoiceKind::ExileSourceAndOtherPermanents { count: amount, .. } =
-            spec.kind.payment_kind()
-        {
+        let exile_count = match spec.kind.payment_kind() {
+            EffectChoiceKind::ExileGraveyardCards(count) => Some(count),
+            EffectChoiceKind::ExileSourceAndOtherPermanents { count, .. } => Some(u32::from(count)),
+            _ => None,
+        };
+        if let Some(amount) = exile_count {
             let group = a.additional_group.as_ref().expect("selected exile group");
             let source = a.item.source.expect("cost has an object source").object;
-            assert_eq!(group.len(), usize::from(amount));
+            assert_eq!(group.len(), amount as usize);
             assert!(group.iter().enumerate().all(|(index, &r)| {
                 !group[..index].contains(&r)
                     && self.additional_candidate(spec, a.item.controller, source, r)
@@ -1585,6 +1591,12 @@ impl Game {
                 cards.insert(0, source.card);
             }
             let events = self.move_objects_raw(&cards, Zone::Exile);
+            if matches!(
+                spec.kind,
+                EffectChoiceKind::ExileGraveyardLinkedPositiveX(Some(_))
+            ) {
+                self.remember_linked_exile_events(&a.item, &events);
+            }
             if matches!(
                 spec.kind,
                 EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
@@ -1752,6 +1764,7 @@ impl Game {
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
+            | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
             | EffectChoiceKind::PhaseOutControlledPermanents { .. }
@@ -1796,6 +1809,7 @@ impl Game {
             | EffectChoiceKind::ExileControlledLinked
             | EffectChoiceKind::ExileGraveyardLinked
             | EffectChoiceKind::ExileGrantingAttachment
+            | EffectChoiceKind::GraveyardTargetForHand
             | EffectChoiceKind::ReturnRememberedCreature
             | EffectChoiceKind::ReturnCraftedCreatureAttacking
             | EffectChoiceKind::RememberPermanents { .. }
@@ -1829,11 +1843,13 @@ impl Game {
             | EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
             | EffectChoiceKind::RemoveOnePermanentCounter { .. }
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. }
             | EffectChoiceKind::BeholdMany(_)
             | EffectChoiceKind::TapPermanents(_)
             | EffectChoiceKind::TapAnyUntappedPermanents
+            | EffectChoiceKind::ExileGraveyardLinkedPositiveX(_)
             | EffectChoiceKind::DiscardXCards(None)
             | EffectChoiceKind::TapXPermanents
             | EffectChoiceKind::UntapLands { .. }
@@ -1853,6 +1869,7 @@ impl Game {
             | EffectChoiceKind::BlinkControlledCreatures
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp
+            | EffectChoiceKind::SacrificeAndDiscardCard
             | EffectChoiceKind::TransformPermanent(_)
             | EffectChoiceKind::AttemptTransformPermanent(_)
             | EffectChoiceKind::ReturnCombatDamageContributor

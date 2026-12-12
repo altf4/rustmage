@@ -1,0 +1,64 @@
+{
+  "name": "Dryad's Revival",
+  "catalogue_id": 8333,
+  "oracle_id": "8a69a0f0-5f0f-4098-ab6d-be3233af5cd3",
+  "facts_sha256": "28c63e02aae0b1af97a4025e0c08a3696d539b2bded43c96b24619836c43e727",
+  "physical_metadata_sha256": "4d90f81d3d0ce5af49adf9333c15395a957c478b08c01b524aab7232c633b91f",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DryadsRevival.java",
+  "java_sha256": "f1b82e9da769f5bea24ce4c0dff2c4790350f7a6aa5f9d75a6276c0ab6ae160d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToHandTargetEffect.java",
+      "sha256": "cf61cc4b2968d71da7451ff35e5f796d948ffa287bd8ef70dd35b00ff0858e63"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashbackAbility.java",
+      "sha256": "6a3cea9f6a49b61f425bf267cc280a991d4d1315322b11059cd0604e0dd76e87"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TimingRule.java",
+      "sha256": "ce29c2591308e309ec653a343d24ae0c1cdd477341ac1e060f7a6725d1269024"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_green_gold/graveyard_spells.rs::revival_and_turn_the_earth_respect_ownership_and_distinct_destinations",
+  "scryfall_reference": {
+    "scryfall_id": "5c0aa3eb-0aa8-42da-b437-a3f336df585d",
+    "set": "mid",
+    "collector_number": "183",
+    "uri": "https://scryfall.com/card/mid/183/dryads-revival?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5c0aa3eb-0aa8-42da-b437-a3f336df585d",
+    "type_line": "Sorcery",
+    "response_sha256": "2719c846fb3565d78350a1b3155136e86603f52b07ef8b0443b8349983b83c6f"
+  }
+}

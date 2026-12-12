@@ -8,5 +8,41 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "73291e5056a7d00f8d6797d96b3426dbb9ceb19f789db9f175236ebc33317f24"
   },
-  "physical_metadata_sha256": "8ef19c3a8d52828a49394333127760927ac39d80160ac93a5c058b0f76edb2e1"
+  "physical_metadata_sha256": "8ef19c3a8d52828a49394333127760927ac39d80160ac93a5c058b0f76edb2e1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ClueArtifactToken.java",
+  "java_sha256": "711939b0212d808576d149e8c95b0007df2e003c29095ddb26c4cdce94a3ddd8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/token/ClueAbility.java",
+      "sha256": "ade27801ef45e9379e70fa7a5a8528f847e9df65d86410f562818e94b1e908b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_factories.rs::the_clue_draws_after_sacrifice_and_the_dying_devil_deals_targeted_damage",
+  "scryfall_reference": {
+    "scryfall_id": "d45eca06-2ef2-47ef-a0ab-6766bbd3ab8b",
+    "set": "tmid",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/tmid/16/clue?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d45eca06-2ef2-47ef-a0ab-6766bbd3ab8b",
+    "type_line": "Token Artifact — Clue",
+    "response_sha256": "2999f292fb3273c2d0bd3645b144fdf30619b6e2e4280b666df837abc24c74aa"
+  }
 }

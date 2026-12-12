@@ -1,0 +1,64 @@
+{
+  "name": "Ghoulish Procession",
+  "catalogue_id": 8239,
+  "oracle_id": "39e20898-cf01-48dc-8972-7ac500c3fa79",
+  "facts_sha256": "011730fcd27b0e8efdef274a3ad04efcd64ade5551524bf08297d23b26de4035",
+  "physical_metadata_sha256": "bbf6dc4ac9d1bb4f5449a9d97d285298b03a5616dd8bf20425efc8375a050262",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GhoulishProcession.java",
+  "java_sha256": "a4127c6ea1bf40225e1a33eba44dc43248c823155059aa16a75fbd45b3f6e6c4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesCreatureTriggeredAbility.java",
+      "sha256": "62d53cb6be7c685032f9bf3a509c9217177b4ee44ccd9a294be1d8dca7d77b81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/permanent/TokenPredicate.java",
+      "sha256": "3213600d28e7e1f76d66cee4f781fb3eb01627759fa9306e22c42a6f6fb880da"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ZombieDecayedToken.java",
+      "sha256": "6f28e2beed8280c8042140f2ae284c6c682e749b96009d6246566fc405dcfeb2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_black_red/graveyard_and_hand.rs::ghoulish_procession_and_opportunist_handle_simultaneous_deaths_once_per_turn",
+  "scryfall_reference": {
+    "scryfall_id": "363bd6a6-e8e4-4626-a43c-0b77339dd28b",
+    "set": "mid",
+    "collector_number": "102",
+    "uri": "https://scryfall.com/card/mid/102/ghoulish-procession?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/363bd6a6-e8e4-4626-a43c-0b77339dd28b",
+    "type_line": "Enchantment",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  }
+}

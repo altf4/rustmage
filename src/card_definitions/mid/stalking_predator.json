@@ -1,0 +1,64 @@
+{
+  "name": "Stalking Predator",
+  "catalogue_id": 8261,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "732467fc0de350746b9978e6a5ee6f9a615c78aaa91461c87bda1bbf8558fa0e",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShadyTraveler.java",
+  "java_sha256": "e0b2c809093e744a1a60f2a0eba1083fdaee3ba88c2cda5b312b74b7e24fb52c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DayboundAbility.java",
+      "sha256": "4e0a5fa80d62c07c190bacb38eebebf1daf8706af635f1f117654af48503a598"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/NightboundAbility.java",
+      "sha256": "d42edc288fa66e0c98f117aa6ec79dd0696f73f621171b1593c5e430d86b0e84"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::bound_creatures_keep_printed_keywords_and_size_on_both_faces",
+  "scryfall_reference": {
+    "scryfall_id": "55f0666a-5c3e-492b-b4ea-42fa7f24661b",
+    "set": "mid",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/mid/120/shady-traveler-stalking-predator?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/55f0666a-5c3e-492b-b4ea-42fa7f24661b",
+    "type_line": "Creature — Human Werewolf // Creature — Werewolf",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  },
+  "oracle_face": {
+    "oracle_id": "10be1b27-bc9f-4c6e-ac85-f1fa8b2a34d6",
+    "index": 1,
+    "sha256": "875b86fdf8d2720492454ba624f0928c2591a54910f0fa353bf84e284bdd6f15"
+  }
+}

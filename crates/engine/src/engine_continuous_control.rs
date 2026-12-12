@@ -37,9 +37,21 @@ struct AppliedControl {
 }
 /// The abilities and attachment facts that existed just before a layer-two event.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ControlWatch {
     sources: Vec<ObjectView>,
     attached: Vec<(ObjectRef, Player)>,
+}
+impl ControlWatch {
+    pub(super) fn owned_bytes(&self) -> usize {
+        self.sources.len() * std::mem::size_of::<ObjectView>()
+            + self
+                .sources
+                .iter()
+                .map(ObjectView::owned_bytes)
+                .sum::<usize>()
+            + self.attached.len() * std::mem::size_of::<(ObjectRef, Player)>()
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

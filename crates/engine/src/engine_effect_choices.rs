@@ -258,6 +258,15 @@ impl Game {
                             }))
                 });
         }
+        if let EffectChoiceKind::TransformAnyControlledWithSubtypes(subtypes) = choice.kind {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].controller == player
+                && subtypes
+                    .iter()
+                    .all(|subtype| self.has_subtype(object.card, subtype))
+                && !choice.selected[player.index()].contains(&object);
+        }
         if let EffectChoiceKind::TransformPermanent(filter)
         | EffectChoiceKind::OrderTransformations(filter) = choice.kind
         {
@@ -703,6 +712,13 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && !choice.selected[player.index()].contains(&object)
                 && choice.selected[player.index()].len() < usize::from(maximum);
+        }
+        if choice.kind == EffectChoiceKind::GraveyardTargetForHand {
+            let resolution = self.state.resolving.as_ref().unwrap();
+            return choice.selected[player.index()].is_empty()
+                && self
+                    .graveyard_return_targets(&resolution.item)
+                    .any(|target| target == object);
         }
         if let EffectChoiceKind::TargetGraveyardPermanentToBattlefield { maximum_mana_value } =
             choice.kind
@@ -1392,6 +1408,26 @@ impl Game {
         }
     }
 
+    pub(super) fn finish_transform_chosen_permanents(&mut self, player: Player) {
+        let mut choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .take()
+            .unwrap();
+        let chosen = std::mem::take(&mut choice.selected[player.index()]);
+        let item = &self.state.resolving.as_ref().unwrap().item;
+        let chosen = chosen
+            .into_iter()
+            .filter(|&object| {
+                self.effect_choice_candidate(&choice, player, object)
+                    && self.can_transform_in_resolution(item, object)
+            })
+            .collect::<Vec<_>>();
+        self.transform_permanents(&chosen);
+    }
     pub(super) fn finish_exile_controlled_permanents(&mut self) {
         let resolution = self.state.resolving.as_mut().unwrap();
         let player = resolution.item.controller;
@@ -1542,6 +1578,26 @@ impl Game {
                     && card.owner == item.controller
                     && card.is_card()
             })
+    }
+
+    pub(super) fn return_other_graveyard_targets(&mut self, item: &SpellView) {
+        let chosen = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .remembered_objects
+            .as_deref();
+        let moves = self
+            .graveyard_return_targets(item)
+            .filter(|object| !chosen.is_some_and(|objects| objects.contains(object)))
+            .map(|object| {
+                let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
+                movement.controller = item.controller;
+                movement
+            })
+            .collect();
+        self.stage_entries(moves, None);
     }
 
     fn target_graveyard_return_entries(
@@ -2083,6 +2139,9 @@ impl Game {
                 | EffectChoiceKind::ExileFaceUpDisguiseCreatures
         ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
+        }
+        if kind == EffectChoiceKind::ExileCardFromAnyGraveyardRemember {
+            self.state.resolving.as_mut().unwrap().milled.clear();
         }
         if kind == EffectChoiceKind::ReturnRememberedCreature {
             assert_eq!(amount, 1, "one remembered creature return");
@@ -2773,6 +2832,23 @@ impl Game {
             self.replace_exiled_type_permanent(player, object);
             return false;
         }
+        if choice.kind == EffectChoiceKind::GraveyardTargetForHand {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let selected = resolution
+                .choice
+                .take()
+                .unwrap()
+                .selected
+                .into_iter()
+                .flatten()
+                .next();
+            resolution.remembered_objects = selected.map(|object| vec![object].into());
+            if let Some(object) = selected {
+                let movement = self.entry_move(object.card, Zone::Hand, false);
+                self.stage_entries(vec![movement], None);
+            }
+            return false;
+        }
         if let EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts } = choice.kind {
             let resolution = self.state.resolving.as_mut().unwrap();
             let controller = resolution.item.controller;
@@ -2853,10 +2929,9 @@ impl Game {
             entry.controller = player;
             if let EffectChoiceKind::DeployFromHandOrGraveyard { counter, .. } = kind {
                 entry.effect_counter = Some((counter, 1));
-            } else if self.has_subtype(object.card, "Aura") {
-                entry.specified_aura_attachment = Some(source);
             } else {
-                entry.attach_equipment_to = Some(entries::EquipmentAttachment::AsEnters(source));
+                entry.specified_attachment =
+                    Some(entries::EntryAttachmentTarget::Permanent(source));
             }
             self.stage_entries(vec![entry], None);
             return false;
@@ -3625,8 +3700,11 @@ impl Game {
                         .map(|event| event.after)
                         .collect();
                     actual.sort_unstable();
-                    self.state.resolving.as_mut().unwrap().remembered_objects =
-                        (!actual.is_empty()).then(|| actual.into());
+                    let resolving = self.state.resolving.as_mut().unwrap();
+                    // Both conditional exile instructions and linked-object instructions
+                    // can follow this choice. Remember only completed moves.
+                    resolving.milled.clone_from(&actual);
+                    resolving.remembered_objects = (!actual.is_empty()).then(|| actual.into());
                 }
                 if let EffectChoiceKind::ExileFromHandWithPlaySurcharge(surcharge) = choice.kind {
                     for event in &events {

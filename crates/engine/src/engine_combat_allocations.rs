@@ -46,6 +46,7 @@ pub(super) struct CombatRulesState {
     pub must_be_blocked: Vec<ObjectRef>,
     pub creature_requirements: Vec<CombatRequirementRow>,
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
+    pub blocker_power_ceilings: Vec<(ObjectRef, i32)>,
     pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: Vec<ObjectRef>,
@@ -60,6 +61,7 @@ pub(super) struct CombatRulesState {
     pub damaged_players: Vec<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,
     excess: Option<ExcessDamage>,
+    subtype_damage: Option<Box<SubtypeDamage>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct BlockerPowerLimitView {
@@ -79,8 +81,13 @@ struct ExcessDamage {
     target: ObjectRef,
     lethal: i128,
     dealt: i128,
-    destroy_subtype: Option<&'static str>,
-    qualified_for_destruction: bool,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct SubtypeDamage {
+    source: ObjectRef,
+    subtype: &'static str,
+    recipients: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CombatRulesState {
@@ -94,6 +101,10 @@ impl CombatRulesState {
     }
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self.subtype_damage.as_ref().map_or(0, |damage| {
+                std::mem::size_of::<SubtypeDamage>()
+                    + damage.recipients.len() * std::mem::size_of::<ObjectRef>()
+            })
             + self.after_combat.len() * std::mem::size_of::<AfterCombatPhaseView>()
             + self.inserted_phases.len() * std::mem::size_of::<Step>()
             + self.attack_without_defender.len() * std::mem::size_of::<ObjectRef>()
@@ -114,6 +125,7 @@ impl CombatRulesState {
                 + self.must_attack_next_combat.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.creature_requirements.len() * std::mem::size_of::<CombatRequirementRow>()
+            + self.blocker_power_ceilings.len() * std::mem::size_of::<(ObjectRef, i32)>()
             + self.blocker_power_limits.len() * std::mem::size_of::<BlockerPowerLimitView>()
             + self.blocker_color_prohibitions.len()
                 * std::mem::size_of::<BlockerColorProhibitionView>()
@@ -211,8 +223,18 @@ impl Game {
             return;
         };
         self.clear_tracked_excess_damage();
-        if let Some(target) = bound.object {
-            self.track_excess_damage(source, target, destroy_subtype);
+        if let Some(subtype) = destroy_subtype {
+            // Replacements can redirect a hit from even a targeted player to a permanent.
+            self.state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .subtype_damage = Some(Box::new(SubtypeDamage {
+                source: source.reference,
+                subtype,
+                recipients: Vec::new(),
+            }));
+        } else if let Some(target) = bound.object {
+            self.track_excess_damage(source, target);
         }
         let amount =
             i128::try_from(self.item_amount(amount, item)).capacity("damage amount exhausted");
@@ -224,12 +246,7 @@ impl Game {
             preventable: true,
         }]);
     }
-    pub(super) fn track_excess_damage(
-        &mut self,
-        source: DamageSource,
-        target: ObjectRef,
-        destroy_subtype: Option<&'static str>,
-    ) {
+    pub(super) fn track_excess_damage(&mut self, source: DamageSource, target: ObjectRef) {
         // Excess is the greatest result for every applicable permanent type
         // (CR 120.10), equivalently the least applicable threshold.
         let lethal = self
@@ -242,8 +259,6 @@ impl Game {
             target,
             lethal,
             dealt: 0,
-            destroy_subtype,
-            qualified_for_destruction: false,
         });
     }
     fn excess_damage_threshold(&self, target: CardId, deathtouch: bool) -> i128 {
@@ -385,59 +400,52 @@ impl Game {
         self.state.excess_damage_controllers & (1 << player.other().index()) != 0
     }
 
-    /// Called only for actual positive damage, after replacement/prevention and
-    /// before that event changes life or marked damage. Later type changes do
-    /// not change whether the recipient was a Dragon when it was damaged.
+    /// Qualify the permanent that actually took the damage, using its subtype at that time.
     pub(super) fn qualify_damage_destruction(&mut self, event: &DamageEvent) {
         let Target::Card(id) = event.target else {
             return;
         };
-        let target = self.object_ref(id);
-        let subtype = self
+        let Some(tracked) = self
             .state
             .combat_rules
             .as_ref()
-            .and_then(|r| r.excess.as_ref())
-            .filter(|r| r.source == event.source.reference && r.target == target)
-            .and_then(|r| r.destroy_subtype);
-        if let Some(subtype) = subtype {
-            let qualifies = self.has_subtype(id, subtype);
-            self.state
-                .combat_rules
-                .as_mut()
-                .unwrap()
-                .excess
-                .as_mut()
-                .unwrap()
-                .qualified_for_destruction |= qualifies;
+            .and_then(|r| r.subtype_damage.as_ref())
+        else {
+            return;
+        };
+        if tracked.source != event.source.reference
+            || event.amount <= 0
+            || !self.has_subtype(id, tracked.subtype)
+        {
+            return;
+        }
+        let recipient = self.object_ref(id);
+        let recipients = &mut self
+            .state
+            .combat_rules
+            .as_mut()
+            .unwrap()
+            .subtype_damage
+            .as_mut()
+            .unwrap()
+            .recipients;
+        if !recipients.contains(&recipient) {
+            recipients.push(recipient);
         }
     }
+
     pub(super) fn destroy_damaged_subtype(&mut self, item: &SpellView) {
         let tracked = self
             .state
             .combat_rules
             .as_mut()
-            .and_then(|r| r.excess.take());
-        let Some(tracked) = tracked else {
-            return;
-        };
-        if tracked.source != self.program_damage_source(item).reference
-            || tracked.dealt <= 0
-            || !tracked.qualified_for_destruction
+            .and_then(|r| r.subtype_damage.take());
+        if let Some(tracked) = tracked
+            && !tracked.recipients.is_empty()
+            && tracked.source == self.program_damage_source(item).reference
         {
-            return;
+            self.destroy_objects_outcome(tracked.recipients);
         }
-        let targets: Vec<_> = item
-            .targets
-            .iter()
-            .copied()
-            .filter(|bound| {
-                bound.object == Some(tracked.target)
-                    && self.same_target_object(*bound)
-                    && self.on_battlefield(tracked.target.card)
-            })
-            .collect();
-        self.destroy_targets_outcome(&targets);
     }
     pub(super) fn record_combat_and_excess_damage(&mut self, events: &[DamageEvent]) {
         for event in events.iter().filter(|e| e.amount > 0) {
@@ -651,6 +659,30 @@ impl Game {
         }
     }
 
+    pub(super) fn prohibit_blocker_power_at_most(
+        &mut self,
+        item: &SpellView,
+        subject: Subject,
+        maximum: i32,
+    ) {
+        for id in self.keyword_subjects(item, subject) {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let attacker = self.object_ref(id);
+            let rows = &mut self
+                .state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .blocker_power_ceilings;
+            if let Some((_, bound)) = rows.iter_mut().find(|(object, _)| *object == attacker) {
+                *bound = (*bound).max(maximum);
+            } else {
+                rows.push((attacker, maximum));
+            }
+        }
+    }
+
     pub(super) fn restrict_blocker_colors(&mut self, recipients: &[CardId], color: ChoiceColor) {
         let colors = 1 << color.index();
         for &id in recipients {
@@ -821,7 +853,9 @@ impl ActivatedAbility {
         self.cost.additional.is_some_and(|spec| {
             matches!(
                 spec.kind,
-                EffectChoiceKind::TapXPermanents | EffectChoiceKind::DiscardXCards(None)
+                EffectChoiceKind::TapXPermanents
+                    | EffectChoiceKind::DiscardXCards(None)
+                    | EffectChoiceKind::ExileGraveyardLinkedPositiveX(None)
             )
         })
     }
@@ -831,7 +865,8 @@ impl Announcement {
     pub(super) fn has_x_cost(&self) -> bool {
         match self.item.kind {
             StackKind::Spell => {
-                self.blight_x_cost()
+                self.flashback_counter_x()
+                    || self.blight_x_cost()
                     || self.nonmana_x()
                     || self.payment_x_symbols() > 0
                     || self

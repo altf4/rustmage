@@ -271,7 +271,9 @@ impl EntryProjection {
                 g.fragments.iter().any(|f| {
                     matches!(
                         f,
-                        F::RemoveAttachedAbilities | F::LoyaltyPlaneswalkerCreature
+                        F::RemoveAttachedAbilities
+                            | F::RemoveLiveAbilities(_)
+                            | F::LoyaltyPlaneswalkerCreature
                     )
                 })
             }) {
@@ -326,6 +328,9 @@ impl FundingState<'_> {
     /// Current links are immutable rules records. Exact virtual incarnations decide
     /// whether each immediate zone-change effect still has an object to return.
     pub(super) fn visit_linked_returns(&self, emit: &mut dyn FnMut(&Self) -> bool) -> bool {
+        self.visit_synced_bound_faces(&mut |world| world.visit_linked_returns_after_sync(emit))
+    }
+    fn visit_linked_returns_after_sync(&self, emit: &mut dyn FnMut(&Self) -> bool) -> bool {
         if self.game.state.exile_links.is_empty() {
             return emit(self);
         }
@@ -585,6 +590,11 @@ impl FundingState<'_> {
             StepGuard::CastManaValueAtLeastFourThisTurn => {
                 state.turn_facts.cast_mana_value_at_least_four
             }
+            StepGuard::EnchantedPlayerTurn => {
+                self.reference(source.card) == source
+                    && self.object(source.card).zone == Zone::Battlefield
+                    && self.object(source.card).attached_to_player == Some(self.active)
+            }
             StepGuard::AttachedControllerTurn => {
                 steps::attached_to_player_permanent(self, source, self.active)
             }
@@ -760,6 +770,14 @@ impl FundingState<'_> {
                     StepValue::Hand => Some(count(Zone::Hand, player) as i128),
                     StepValue::SpellsCast => Some(i128::from(state.spells_cast_this_turn)),
                     StepValue::Creatures => Some(creatures().count() as i128),
+                    StepValue::ControlledCreaturesWithKeyword(keyword) => {
+                        let query = characteristic_query::CharacteristicQuery::in_world(self);
+                        Some(
+                            creatures()
+                                .filter(|r| query.keywords(r.id).contains(keyword))
+                                .count() as i128,
+                        )
+                    }
                     StepValue::TappedCreatures => {
                         Some(creatures().filter(|r| r.object.tapped).count() as i128)
                     }
@@ -1151,13 +1169,15 @@ impl FundingState<'_> {
         }
         for movement in &mut moves {
             movement.apply_daybound_entry(
-                self.game.state.day_night,
+                self.day_night,
                 self.object(movement.before.id).is_card(),
                 |entry| {
                     self.preview_entry_view(&entry.replacement_preview())
                         .is_none_or(|view| view.printed_abilities_available())
                 },
             );
+            movement.establishes_day = self.day_night.is_none()
+                && movement.establishes_day_on_entry(|entry| self.preview_entry_view(entry));
         }
         if moves.iter().any(entry_exiles::needs_exile) {
             return self.visit_entry_exile_choices(moves, &mut |world, moves| {
@@ -1246,16 +1266,17 @@ impl FundingState<'_> {
                 if pay && self.life(m.controller) < i128::from(cost) {
                     continue;
                 }
-                let mut w = self.clone();
-                if pay {
-                    w.pay_projected_life(m.controller, cost, &moves)
-                }
                 let mut next = moves.clone();
                 next[event.index].life_paid = Some(pay);
                 next[event.index].tapped |= !pay;
                 let mut events = taps.clone();
                 events[at].payment = None;
-                if w.visit_entry_taps(next, events, at, actual, emit) {
+                if self.visit_life_payment(
+                    m.controller,
+                    if pay { i128::from(cost) } else { 0 },
+                    &moves,
+                    &mut |w| w.visit_entry_taps(next.clone(), events.clone(), at, actual, emit),
+                ) {
                     return true;
                 }
             }
@@ -1285,15 +1306,15 @@ impl FundingState<'_> {
         }
         false
     }
-    pub(super) fn pay_projected_life(
-        &mut self,
+    pub(super) fn visit_life_payment(
+        &self,
         player: Player,
-        amount: impl Into<i128>,
+        amount: i128,
         entering: &[entries::EntryMove],
-    ) {
-        let amount = amount.into();
+        emit: &mut dyn FnMut(&Self) -> bool,
+    ) -> bool {
         if amount == 0 {
-            return;
+            return emit(self);
         }
         let applies = self.life_replacement_possible
             && self.static_sources().iter().copied().any(|id| {
@@ -1327,17 +1348,48 @@ impl FundingState<'_> {
                 entering,
             ) {
                 if !cards.is_empty() {
-                    let mut result = None;
-                    self.cost_departures(&cards, Zone::Exile, &mut |world| {
-                        result = Some(world.clone());
-                        true
-                    });
-                    if let Some(world) = result {
-                        *self = world;
-                    }
+                    return self.cost_departures(&cards, Zone::Exile, emit);
                 }
-                return;
+                return emit(self);
             }
+        }
+        if self.life_replacement_possible
+            && self.static_sources().iter().any(|&id| {
+                self.object(id).controller == player
+                    && life_loss::provides_transform(self.definition(id))
+            })
+        {
+            let game = self.projected_event_game();
+            return game.visit_projected_event(
+                &|branch| branch.lose_life(player, amount),
+                &mut |branch| {
+                    branch.outcome().is_none() && emit(&self.after_projected_event(branch))
+                },
+            );
+        }
+        let mut world = self.clone();
+        world.pay_ordinary_projected_life(player, amount);
+        emit(&world)
+    }
+
+    #[cfg(feature = "test-support")]
+    pub(super) fn pay_projected_life(
+        &mut self,
+        player: Player,
+        amount: i128,
+        entering: &[entries::EntryMove],
+    ) {
+        let mut result = None;
+        self.visit_life_payment(player, amount, entering, &mut |world| {
+            result = Some(world.clone());
+            true
+        });
+        *self = result.expect("deterministic projected life payment");
+    }
+
+    pub(super) fn pay_ordinary_projected_life(&mut self, player: Player, amount: i128) {
+        if amount == 0 {
+            return;
         }
         let amount = life_loss::replacement_amount(self, player, amount);
         let lost = &mut self.life_lost[player.index()];
@@ -1355,7 +1407,7 @@ impl FundingState<'_> {
             self,
             m.before.card,
             m.controller,
-            m.before.card.colors(),
+            m.before.colors,
             || Game::entry_choice_subtypes(m),
             target,
         )
@@ -1493,14 +1545,15 @@ impl FundingState<'_> {
                 if pay && self.life(m.controller) < i128::from(cost) {
                     continue;
                 }
-                let mut w = self.clone();
-                if pay {
-                    w.pay_projected_life(m.controller, cost, &moves)
-                }
                 let mut next = moves.clone();
                 next[at].life_paid = Some(pay);
                 next[at].tapped |= !pay;
-                if w.visit_entry_values(next, at, actual, emit) {
+                if self.visit_life_payment(
+                    m.controller,
+                    if pay { i128::from(cost) } else { 0 },
+                    &moves,
+                    &mut |w| w.visit_entry_values(next.clone(), at, actual, emit),
+                ) {
                     return true;
                 }
             }
@@ -1594,7 +1647,7 @@ impl FundingState<'_> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         if actual.is_none_or(|b| !b.entry_bonuses_ready) {
-            entries::apply_next_enchantment_creature_counters(self, &mut moves, |m| {
+            entries::apply_player_entry_counter_grants(self, &mut moves, |m| {
                 self.preview_entry_view(m)
             });
             for &id in self.static_sources() {
@@ -1677,17 +1730,17 @@ impl FundingState<'_> {
                                 }
                             }
                         }
-                        if let crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters {
-                            subtype,
-                            kind,
-                            amount,
-                        } = *fragment
+                        if let Some((subtype, kind, amount, other)) = fragment
+                            .controlled_subtype_entry_counters(|| {
+                                self.lost_life(provider.controller.other())
+                            })
                             && self.fragment_available(id, |f| std::ptr::eq(f, fragment))
                         {
                             for movement in &mut moves {
                                 if !movement.skipped
                                     && movement.destination == Zone::Battlefield
                                     && movement.controller == provider.controller
+                                    && (!other || movement.before.reference != self.reference(id))
                                     && self.entry_replacement_has_subtype(movement, subtype)
                                 {
                                     movement.counters.add(kind, amount);
@@ -1888,6 +1941,13 @@ impl FundingState<'_> {
     ) -> bool {
         let mut next = self.clone();
         next.prepare_entry_projection();
+        if next.day_night.is_none()
+            && moves
+                .iter()
+                .any(|m| !m.skipped && m.destination == Zone::Battlefield && m.establishes_day)
+        {
+            next.day_night = Some(crate::cards::DayNight::Day);
+        }
         for m in &moves {
             if !m.skipped {
                 next.remember_payment_departure(m.before.id);
@@ -2017,9 +2077,11 @@ impl FundingState<'_> {
                     });
             }
             if m.before.zone == Zone::Stack {
-                projection
-                    .roles
-                    .continue_stack_keywords(m.before.reference, source, m.destination);
+                projection.roles.continue_stack_characteristics(
+                    m.source_before.as_deref().unwrap_or(&m.before),
+                    source,
+                    m.destination,
+                );
             }
             let manifested = &mut projection.manifested;
             manifested.retain(|(object, _)| *object != m.before.reference);
@@ -2404,7 +2466,7 @@ impl FundingState<'_> {
             if m.skipped || m.destination != Zone::Battlefield {
                 continue;
             }
-            let Some(attachment) = m.attach_equipment_to else {
+            let Some(attachment) = m.equipment_attachment() else {
                 continue;
             };
             let recipient = attachment.recipient();
@@ -2495,14 +2557,16 @@ impl FundingState<'_> {
                 on_creature,
             );
         }
-        if moves
-            .iter()
-            .any(|movement| movement.post_entry_counters.is_some())
-        {
-            next.visit_post_entry_counter_events(&moves, 0, &mut Vec::new(), emit)
-        } else {
-            emit(&next)
-        }
+        next.visit_synced_bound_faces(&mut |world| {
+            if moves
+                .iter()
+                .any(|movement| movement.post_entry_counters.is_some())
+            {
+                world.visit_post_entry_counter_events(&moves, 0, &mut Vec::new(), emit)
+            } else {
+                emit(world)
+            }
+        })
     }
     fn visit_post_entry_counter_events(
         &self,
@@ -2827,11 +2891,24 @@ impl Game {
                 let m = &mut batch.moves[index];
                 m.life_paid = Some(*pay);
                 m.tapped |= !*pay;
-                if *pay {
-                    world.pay_projected_life(m.controller, cost, &entering)
-                }
+                let payer = m.controller;
                 if payment.is_some() {
                     batch.tap_events[batch.tap_next].payment = None;
+                }
+                if *pay {
+                    return world.visit_life_payment(
+                        payer,
+                        i128::from(cost),
+                        &entering,
+                        &mut |w| {
+                            w.visit_entry_moves(
+                                batch.moves.clone(),
+                                false,
+                                Some(&batch),
+                                &mut complete,
+                            )
+                        },
+                    );
                 }
             }
             Some(Action::ChooseEntryBehold { object }) => {
@@ -3007,6 +3084,25 @@ impl<'g> FundingState<'g> {
             );
             (definition, index)
         });
+        let life_cost = definition.map_or(0, |(card, ability)| {
+            i128::from(card.activation(ability).cost.life)
+        }) + i128::from(step.mana_activation_life_increase);
+        if life_cost > 0 && self.life_replacement_possible {
+            return self.visit_life_payment(self.actor, life_cost, &[], &mut |paid| {
+                self.visit_mana_after_life(step, goal, definition, Some(paid), emit)
+            });
+        }
+        self.visit_mana_after_life(step, goal, definition, None, emit)
+    }
+
+    fn visit_mana_after_life(
+        &self,
+        step: &FundingMove,
+        goal: Option<&FundingGoal>,
+        definition: Option<(Card, u16)>,
+        paid: Option<&Self>,
+        emit: &mut dyn FnMut(&Self) -> bool,
+    ) -> bool {
         let source_counter_cost =
             definition.and_then(|(definition, index)| definition.activation_put_counter(index));
         let needs_sacrifice_value = step
@@ -3043,6 +3139,9 @@ impl<'g> FundingState<'g> {
             && self.cast_costs.is_none()
             && self.continuation.is_none()
             && self.entry_projection.is_none()
+            // A simple sacrifice can restore daybound or nightbound. Its new face
+            // must exist in the payment world before calculating mana output.
+            && !self.mismatched_bound_source()
             && self.game.state.exile_links.is_empty()
             && self.game.state.zone_rules.is_none()
             && self
@@ -3064,7 +3163,7 @@ impl<'g> FundingState<'g> {
             && self.counter_count(self.resources[step.resource].id, CounterKind::Finality) == 0
         {
             let mut next = self.clone();
-            let (bonus, tap_source) = next.apply(step, false);
+            let (bonus, tap_source) = next.apply(step, false, paid);
             let receipt = bonus.with_event_effects(&next, self.actor, tap_source);
             if let Some(production) = next.singleton_output(step, &receipt)
                 && let Some(replaced) = receipt.replace_production(production)
@@ -3117,7 +3216,7 @@ impl<'g> FundingState<'g> {
         // Keep the post-payment counter snapshot until replacement planning.
         // Paying away the final Finality counter must differ from sacrificing
         // a permanent which still has one after the counter cost.
-        let (bonus, tap_source) = next.apply(step, true);
+        let (bonus, tap_source) = next.apply(step, true, paid);
         let departed = source.object.zone != next.object(source.id).zone;
         let destination = next.object(source.id).zone;
         if departed {

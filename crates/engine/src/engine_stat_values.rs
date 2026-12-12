@@ -22,6 +22,20 @@ fn nonbasic_lands_in_world<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn owned_exile_with_flashback(
+        &self,
+        player: Player,
+        reference: ObjectRef,
+        card: &Object,
+    ) -> bool {
+        card.zone == Zone::Exile
+            && card.is_card()
+            && card.owner == player
+            && !self.exiled_face_down(reference)
+            && card.card.flashback_cost().is_some()
+            && card.card.flashback_condition().is_none()
+    }
+
     pub(super) fn count_object_matches(
         filter: CountFilter,
         source: ObjectRef,
@@ -133,6 +147,16 @@ impl Game {
             )
         };
         match value {
+            StatValue::AttachedToPlayerWithSubtype(subtype) => world
+                .attachment_sources()
+                .iter()
+                .filter(|&&id| {
+                    let object = world.object(id);
+                    object.zone == Zone::Battlefield
+                        && object.attached_to_player == Some(owner)
+                        && subtypes(id).has(object.card, subtype)
+                })
+                .count() as i128,
             StatValue::AttachedPermanentIsLegendary => i128::from(
                 world
                     .object(source.card)
@@ -172,6 +196,9 @@ impl Game {
             }
             StatValue::OtherSubtypeEnteredThisTurn(subtype) => {
                 i128::from(world.another_permanent_of_subtype_entered(owner, source, subtype))
+            }
+            StatValue::DistinctOwnDeclaredAttackersThisTurn => {
+                self.distinct_declared_attackers(owner, None) as i128
             }
             StatValue::DeclaredAttackersThisTurn => {
                 self.declared_attackers_this_turn(owner) as i128
@@ -358,6 +385,9 @@ impl Game {
             StatValue::SourceCounters(kind) => objects()
                 .find(|(id, object)| *id == source.card && object.generation == source.generation)
                 .map_or(0, |_| i128::from(counter_count(source.card, kind))),
+            StatValue::DistinctControlledCreaturePowers => {
+                world.distinct_controlled_creature_powers(owner) as i128
+            }
             StatValue::ControlledCreaturesOrVehicles => objects()
                 .filter(|&(id, object)| {
                     object.zone == Zone::Battlefield
@@ -576,6 +606,11 @@ impl Game {
             StatValue::DistinctControlledDamageSourcesThisTurn => {
                 world.damage_turn(owner).sources.len() as i128
             }
+            StatValue::OwnedExileCardsWithFlashback => objects()
+                .filter(|&(id, card)| {
+                    self.owned_exile_with_flashback(owner, world.reference(id), card)
+                })
+                .count() as i128,
             StatValue::OwnExiledAdventurerCard => i128::from(objects().any(|(id, object)| {
                 object.zone == Zone::Exile
                     && object.owner == owner
@@ -881,7 +916,7 @@ impl Game {
                     }),
             ),
             StatValue::IsDayNight(designation) => {
-                i128::from(self.state.day_night == Some(designation))
+                i128::from(world.day_night() == Some(designation))
             }
             StatValue::ControllerSpeed => i128::from(self.state.players[owner.index()].speed),
             StatValue::NonbasicLands(relation) => {
@@ -1294,6 +1329,7 @@ impl Game {
             | AmountValue::MilledCardKinds { .. }
             | AmountValue::MilledSubtypeCount(_)
             | AmountValue::MovedCount
+            | AmountValue::LinkedExileCardsOfKinds(_)
             | AmountValue::MovedCountShortfall(_)
             | AmountValue::CapturedEntryResultCount
             | AmountValue::RememberedCount

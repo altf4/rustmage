@@ -6,6 +6,7 @@ fn amount(value: AmountValue, cave_only: bool) -> bool {
         AmountValue::CaveManaSpent => true,
         AmountValue::ManaSpent
         | AmountValue::ManaSpentOfColor(_)
+        | AmountValue::SpellColors
         | AmountValue::CastSpellManaValue
         | AmountValue::CastSpellManaSymbols(_) => !cave_only,
         _ => false,

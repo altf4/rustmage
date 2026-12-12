@@ -72,8 +72,8 @@ impl Game {
                 .source
                 .is_some_and(|source| source.card.kicked_targets().is_some());
         if a.item
-            .bounded_mode_count(index)
-            .is_some_and(|count| u32::from(count) > a.item.x.unwrap_or(0))
+            .mode_count_and_limit(index)
+            .is_some_and(|(count, limit)| u32::from(count) > limit)
             || !self.item_mode_eligible(&a.item, index)
             || !self.teamwork_mode_allowed(&a.item, index)
             || !self.blight_mode_allowed(&a.item, index)

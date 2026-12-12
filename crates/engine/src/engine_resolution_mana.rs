@@ -1,6 +1,6 @@
 //! Resolution-owned payments and exact stack associations.
 use super::*;
-use crate::cards::{ChoiceColor, ResolutionCost, ResolutionObjectCost};
+use crate::cards::{ResolutionCost, ResolutionObjectCost};
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -8,19 +8,23 @@ pub(super) struct VariableResolutionManaPayment {
     /// None preserves the existing reflexive payment behavior.
     unpaid_skip: Option<usize>,
     pub(super) maximum: Option<u32>,
-    color: Option<ChoiceColor>,
+    unit: ManaCost,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl VariableResolutionManaPayment {
     pub(super) fn cost(&self, count: u32) -> ManaCost {
-        let mut cost = ManaCost::ZERO;
-        if let Some(color) = self.color {
-            cost.colored[color.index()] = count;
-        } else {
-            cost.generic = count;
+        ManaCost {
+            generic: self
+                .unit
+                .generic
+                .checked_mul(count)
+                .expect("validated mana count"),
+            colored: self
+                .unit
+                .colored
+                .map(|value| value.checked_mul(count).expect("validated mana count")),
         }
-        cost
     }
 }
 
@@ -35,26 +39,46 @@ impl Game {
     }
 
     pub(super) fn variable_resolution_mana_payment(&self) -> Option<VariableResolutionManaPayment> {
+        let generic_unit = ManaCost {
+            generic: 1,
+            ..ManaCost::ZERO
+        };
         match self.previous_resolution_instruction()? {
             Instruction::PayXReflexive { .. } | Instruction::PayXReflexiveForEntrant { .. } => {
                 Some(VariableResolutionManaPayment {
                     unpaid_skip: None,
                     maximum: None,
-                    color: None,
+                    unit: generic_unit,
                 })
             }
             Instruction::PayXReflexiveLimited { maximum, .. } => {
                 Some(VariableResolutionManaPayment {
                     unpaid_skip: None,
                     maximum: Some(maximum),
-                    color: None,
+                    unit: generic_unit,
                 })
             }
             Instruction::PayColoredUnitsReflexive { color, maximum, .. } => {
                 Some(VariableResolutionManaPayment {
                     unpaid_skip: None,
                     maximum: Some(maximum),
-                    color: Some(color),
+                    unit: {
+                        let mut unit = ManaCost::ZERO;
+                        unit.colored[color.index()] = 1;
+                        unit
+                    },
+                })
+            }
+            Instruction::PayRepeatedManaReflexive { unit, .. } => {
+                let largest = unit.colored.into_iter().fold(unit.generic, u32::max);
+                Some(VariableResolutionManaPayment {
+                    unpaid_skip: None,
+                    maximum: Some(
+                        u32::MAX
+                            .checked_div(largest)
+                            .expect("nonzero repeated mana cost"),
+                    ),
+                    unit,
                 })
             }
             Instruction::MayPayGenericX { maximum, skip } => Some(VariableResolutionManaPayment {
@@ -63,7 +87,7 @@ impl Game {
                     let item = &self.state.resolving.as_ref().unwrap().item;
                     self.item_amount(value, item).min(u128::from(u32::MAX)) as u32
                 }),
-                color: None,
+                unit: generic_unit,
             }),
             _ => None,
         }
@@ -251,7 +275,11 @@ impl Game {
                 matches!(
                     fragment,
                     crate::cards::StaticAbilityFragment::StackItemsCannotBeCountered
-                )
+                ) || (victim.kind == StackKind::Spell
+                    && matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::SpellsCannotBeCountered
+                    ))
             })
         }) {
             return false;
@@ -887,8 +915,19 @@ impl Game {
         if let Some(life) = life.filter(|&life| life > 0) {
             // As in the shared payment projection, life paid before another
             // component can change which objects satisfy its live filter.
-            let world = self.project_resolution_life(payer, life);
-            self.resolution_cost_objects_in_world(&world, payer, source.object, required.cost)
+            let mut choices = Vec::new();
+            self.visit_resolution_life(payer, life, &mut |world| {
+                choices.extend(self.resolution_cost_objects_in_world(
+                    world,
+                    payer,
+                    source.object,
+                    required.cost,
+                ));
+                false
+            });
+            choices.sort_unstable_by_key(|r| (r.card, r.generation));
+            choices.dedup();
+            choices
         } else {
             self.resolution_cost_objects_in_world(self, payer, source.object, required.cost)
         }
@@ -1105,7 +1144,8 @@ impl Game {
                 Some(
                     Instruction::PayXReflexive { ability }
                     | Instruction::PayXReflexiveLimited { ability, .. }
-                    | Instruction::PayColoredUnitsReflexive { ability, .. },
+                    | Instruction::PayColoredUnitsReflexive { ability, .. }
+                    | Instruction::PayRepeatedManaReflexive { ability, .. },
                 ) => {
                     let item = self.state.resolving.as_ref().unwrap().item.clone();
                     self.queue_reflexive(&item, ability, None);

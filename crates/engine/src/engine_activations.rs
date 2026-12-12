@@ -944,11 +944,18 @@ impl Game {
                     {
                         return false;
                     }
-                    if !life_loss::activation_payment_allowed(
-                        self,
-                        ability,
-                        ActivationCostRoute::Printed,
-                    ) || mana_loyalty_placement_prohibited(self, self.object_ref(card), ability)
+                    // Direct actions pay immediately. An announcement above may still
+                    // use a mana ability to remove a graveyard exile restriction.
+                    if ability.cost.exile_self
+                        && ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                            self, card,
+                        )
+                        || !life_loss::activation_payment_allowed(
+                            self,
+                            ability,
+                            ActivationCostRoute::Printed,
+                        )
+                        || mana_loyalty_placement_prohibited(self, self.object_ref(card), ability)
                         || printed_counter_placement_prohibited(
                             self,
                             self.object_ref(card),
@@ -1167,6 +1174,7 @@ impl Game {
             return_link: None,
             x: None,
             loyalty_x: None,
+            modal_choice_limit: None,
             reflexive_target_limit: None,
             acquired_trigger_definition: None,
             attachment_trigger:

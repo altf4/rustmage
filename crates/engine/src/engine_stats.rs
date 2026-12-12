@@ -27,6 +27,8 @@ impl Game {
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
+                        | TriggerCondition::EnchantedPlayerCastsChosenName
+                        | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
@@ -37,7 +39,10 @@ impl Game {
         }
         if triggers.iter().any(|a| {
             a.condition.origin() == Some(TargetZone::Graveyard)
-                && matches!(a.condition.event(), TriggerCondition::AtStep { .. })
+                && matches!(
+                    a.condition.event(),
+                    TriggerCondition::AtStep { .. } | TriggerCondition::DayNightChanged
+                )
         }) {
             self.state.step_sources.push(id);
         }
@@ -57,6 +62,7 @@ impl Game {
                     a.condition.event(),
                     TriggerCondition::PlayerDamaged { .. }
                         | TriggerCondition::CombatDamageToController
+                        | TriggerCondition::ControlledSpellDealsDamage
                         | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                 )
         }) {
@@ -296,6 +302,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::Discarded { .. }
                     | TriggerCondition::DiscardedKinds { .. }
+                    | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
             )
         }) {
@@ -318,10 +325,12 @@ impl Game {
                     | TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
+                    | TriggerCondition::ControlledSpellDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
+                    | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
@@ -351,8 +360,11 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
+                    | TriggerCondition::CreatureCardsEnterAnyGraveyard
+                    | TriggerCondition::LandCardEntersYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
+                    | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                     | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
@@ -367,11 +379,13 @@ impl Game {
                     | TriggerCondition::PermanentLeaves(_)
                     | TriggerCondition::BattlefieldDeparture(_)
                     | TriggerCondition::BattlefieldDepartureBatch(_)
+                    | TriggerCondition::CreatureBlockingSourceDies
                     | TriggerCondition::OpponentHighestPowerCreatureDies
                     | TriggerCondition::SelfOrControlledPermanentDies(_)
                     | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
                     | TriggerCondition::ChosenCreatureLeaves
                     | TriggerCondition::ReturnDeath(_)
+                    | TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::SelfEntersOrDies
                     | TriggerCondition::CreatureDies { .. }
                     | TriggerCondition::CreatureDiesWithCounters { .. }
@@ -405,6 +419,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::AtStep { .. }
+                        | TriggerCondition::DayNightChanged
                         | TriggerCondition::Chapter { .. }
                         | TriggerCondition::OwnUntapStepUntaps
                 )
@@ -420,6 +435,8 @@ impl Game {
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
+                        | TriggerCondition::EnchantedPlayerCastsChosenName
+                        | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
@@ -482,6 +499,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::EnchantedPlayerNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
                             | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn
@@ -490,6 +508,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GrantGraveyardBeamMeUp
                             | crate::cards::StaticAbilityFragment::AttachedCannotBeBeamedUp
                             | crate::cards::StaticAbilityFragment::SpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
@@ -515,7 +534,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SourceConditionalTapMana { .. }
                             | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_)
                             | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_)
@@ -545,7 +564,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                             | crate::cards::StaticAbilityFragment::SpellDelve(_)
                             | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(_)
-                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. }
+                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                             | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
@@ -588,6 +607,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
                             | crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(_)
                             | crate::cards::StaticAbilityFragment::StackItemsCannotBeCountered
+                            | crate::cards::StaticAbilityFragment::SpellsCannotBeCountered
+                            | crate::cards::StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered
                             | crate::cards::StaticAbilityFragment::ControlledSpellsCasualty { .. }
                             | crate::cards::StaticAbilityFragment::NoncreatureConspire
                             | crate::cards::StaticAbilityFragment::ConvokeCreatureSpells
@@ -597,10 +618,13 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::MaySkipOwnUntap
                             | crate::cards::StaticAbilityFragment::UntapDuringOtherUntapSteps
                             | crate::cards::StaticAbilityFragment::UntapControlledCreaturesDuringOtherUntapSteps
+                            | crate::cards::StaticAbilityFragment::UntapControlledPermanentsDuringOtherUntapSteps
+                            | crate::cards::StaticAbilityFragment::DrawDuringOtherDrawSteps
                             | crate::cards::StaticAbilityFragment::CounterProhibition(_)
                             | crate::cards::StaticAbilityFragment::PlayerCounterProhibition { .. }
                             | crate::cards::StaticAbilityFragment::LifeGainAdditional(_)
                             | crate::cards::StaticAbilityFragment::LifeGainDouble
+                            | crate::cards::StaticAbilityFragment::TransformOnLethalLifeLoss { .. }
                             | crate::cards::StaticAbilityFragment::OpponentLifeLossDoubleOnOwnTurn
                             | crate::cards::StaticAbilityFragment::OpponentMillAdditional(_)
                             | crate::cards::StaticAbilityFragment::FirstCoinFlipsHeads
@@ -651,7 +675,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
                             | crate::cards::StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
@@ -679,6 +703,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
                         | crate::cards::ZoneReplacementRule::ExileCreatureDamagedByController
+                        | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathPlain
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { .. }
                 )

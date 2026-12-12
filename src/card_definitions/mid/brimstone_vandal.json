@@ -1,0 +1,74 @@
+{
+  "name": "Brimstone Vandal",
+  "catalogue_id": 8270,
+  "oracle_id": "7af23925-6d32-407d-9a99-a57b2ebb63ac",
+  "facts_sha256": "b088f654f694ec381d19949a873a35b295e1a2b59ad4a874b0bced8252fb6f90",
+  "physical_metadata_sha256": "253ef72bf869259090d06b05fa32a4f588d0b4efe7f8728ee02621e16acf6d39",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BrimstoneVandal.java",
+  "java_sha256": "d236611eac438afd9a8fae27a04ae1a355a9920ea83377cb114b228fa8b030a6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomeDayAsEntersAbility.java",
+      "sha256": "7c8d5bd02f7b60b0b6b8691c2f10b5a8c5a3f08d1a06e54bd9c8af094aa65e8a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesDayOrNightTriggeredAbility.java",
+      "sha256": "24033fb219543dab344a5022a25230ef2ea8ddb2e5b4e9bc8051e9ae30a7c3cb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamagePlayersEffect.java",
+      "sha256": "ae765ca40d5968e18120a0ef35393677f0e96300ec0d174d3c070d0958410dfe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_black_red/day_and_night.rs::every_real_transition_triggers_vandal_damage_or_the_astronomers_optional_discards",
+  "scryfall_reference": {
+    "scryfall_id": "10addf9a-daca-4b84-a9d3-f98f7b955af9",
+    "set": "mid",
+    "collector_number": "130",
+    "uri": "https://scryfall.com/card/mid/130/brimstone-vandal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/10addf9a-daca-4b84-a9d3-f98f7b955af9",
+    "type_line": "Creature — Devil",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  }
+}

@@ -32,6 +32,8 @@ pub enum ManaRestrictionView {
     SubtypeSpellOrActivation(&'static str),
     InstantSorcery,
     InstantSorceryOrKickedSpell,
+    InstantSorceryOrDisturb,
+    CastFromOwnGraveyard,
     NoncreatureSpell,
     CreatureSpells,
     SpellSubtypeAny(&'static [&'static str]),
@@ -264,6 +266,10 @@ impl Quality {
                     ManaRestrictionView::SubtypeSpellOrActivation(subtype)
                 }
                 ManaRestriction::InstantSorcery => ManaRestrictionView::InstantSorcery,
+                ManaRestriction::InstantSorceryOrDisturb => {
+                    ManaRestrictionView::InstantSorceryOrDisturb
+                }
+                ManaRestriction::CastFromOwnGraveyard => ManaRestrictionView::CastFromOwnGraveyard,
                 ManaRestriction::InstantSorceryOrKickedSpell => {
                     ManaRestrictionView::InstantSorceryOrKickedSpell
                 }
@@ -428,6 +434,12 @@ impl Quality {
             ManaRestrictionView::InstantSorcery => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0)
             }
+            ManaRestrictionView::CastFromOwnGraveyard => {
+                matches!(purpose, Purpose::Spell(source) if source.cast_from_own_graveyard)
+            }
+            ManaRestrictionView::InstantSorceryOrDisturb => {
+                matches!(purpose, Purpose::Spell(source) if source.kinds & (4 | 8) != 0 || source.disturbed)
+            }
             ManaRestrictionView::InstantSorceryOrKickedSpell => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 || facts.kicked)
             }
@@ -533,6 +545,8 @@ pub(super) struct Source {
     /// Frozen cast origin; irrelevant for abilities and non-cast payments.
     pub cast_from_hand: bool,
     pub cast_from_exile: bool,
+    pub cast_from_own_graveyard: bool,
+    pub disturbed: bool,
     pub spend_any_mana: bool,
     /// The exact exiled card can spend any color, while explicit {C} still requires colorless.
     pub spend_any_color: bool,
@@ -570,6 +584,8 @@ impl Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            cast_from_own_graveyard: false,
+            disturbed: false,
             spend_any_mana: false,
             spend_any_color: false,
             treasure_mana_only: false,
@@ -595,6 +611,8 @@ impl Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            cast_from_own_graveyard: false,
+            disturbed: false,
             spend_any_mana: false,
             spend_any_color: false,
             treasure_mana_only: false,
@@ -620,6 +638,8 @@ impl From<DamageFacts> for Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            cast_from_own_graveyard: false,
+            disturbed: false,
             spend_any_mana: false,
             spend_any_color: false,
             treasure_mana_only: false,
@@ -1742,15 +1762,13 @@ impl Game {
             source.kicked = item.cast.is_some_and(|cast| cast.kicker_count() != 0);
             source.subtypes = identity.facts.granted_subtypes;
             source.foreign_stash = item.cast.is_some_and(|c| c.stash_origin);
-            source.cast_from_hand = item.cast.is_some_and(|c| {
-                c.origin == Zone::Hand
-                    && self
-                        .state
-                        .objects
-                        .get(identity.object.card as usize)
-                        .is_some_and(|object| object.owner == c.caster)
-            });
-            source.cast_from_exile = item.cast.is_some_and(|c| c.origin == Zone::Exile);
+            if let Some(cast) = item.cast {
+                let own = self.state.objects[identity.id as usize].owner == cast.caster;
+                source.cast_from_hand = own && cast.origin == Zone::Hand;
+                source.cast_from_exile = cast.origin == Zone::Exile;
+                source.cast_from_own_graveyard = own && cast.origin == Zone::Graveyard;
+                source.disturbed = cast.method == CastMethod::Disturb;
+            }
             source.spend_any_mana = item.cast.is_some_and(|c| c.spend_any_mana);
             source.spend_any_color = item.cast.is_some_and(|c| c.spend_any_color);
             source.treasure_mana_only = item.cast.is_some_and(|c| c.treasure_mana_only);
@@ -1807,29 +1825,18 @@ impl Game {
                 .facts
                 .granted_subtypes;
         }
-        source.cast_from_hand = self.state.objects[card as usize].owner == actor
-            && self
-                .state
-                .announcing
-                .as_ref()
-                .filter(|a| {
-                    a.item
-                        .source
-                        .expect("cost announcement has object source")
-                        .id
-                        == card
-                })
-                .and_then(|a| a.item.cast.map(|cast| cast.origin))
-                .unwrap_or(self.state.objects[card as usize].zone)
-                == Zone::Hand;
-        source.cast_from_exile = self
+        let cast = self
             .state
             .announcing
             .as_ref()
             .filter(|a| a.item.source.is_some_and(|source| source.id == card))
-            .and_then(|a| a.item.cast.map(|cast| cast.origin))
-            .unwrap_or(self.state.objects[card as usize].zone)
-            == Zone::Exile;
+            .and_then(|a| a.item.cast);
+        let object = &self.state.objects[card as usize];
+        let origin = cast.map_or(object.zone, |cast| cast.origin);
+        source.cast_from_hand = object.owner == actor && origin == Zone::Hand;
+        source.cast_from_exile = origin == Zone::Exile;
+        source.cast_from_own_graveyard = object.owner == actor && origin == Zone::Graveyard;
+        source.disturbed = cast.is_some_and(|cast| cast.method == CastMethod::Disturb);
         let independent_exile_announcement = self.state.announcing.as_ref().is_some_and(|a| {
             a.item.source.is_some_and(|source| source.id == card)
                 && a.item.cast.is_some_and(|cast| {

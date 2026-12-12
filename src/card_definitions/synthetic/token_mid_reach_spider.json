@@ -1,0 +1,49 @@
+{
+  "name": "@token/mid-reach-spider",
+  "catalogue_id": 8115,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "6224e88e416b2f3ff114740d0882ebd7204380f229e3a6d88edf4b957345defc",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SpiderToken.java",
+  "java_sha256": "1069453a9b7c190994bc9af980f410f380e38bbe2ac56d351c33b15f47ca85bf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_factories.rs::fixed_tokens_have_their_printed_characteristics_and_ability_presence",
+  "scryfall_reference": {
+    "scryfall_id": "41bee18a-46d6-4f60-9e19-5fc670a20a4d",
+    "set": "tmid",
+    "collector_number": "11",
+    "uri": "https://scryfall.com/card/tmid/11/spider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/41bee18a-46d6-4f60-9e19-5fc670a20a4d",
+    "type_line": "Token Creature — Spider",
+    "response_sha256": "2999f292fb3273c2d0bd3645b144fdf30619b6e2e4280b666df837abc24c74aa"
+  }
+}

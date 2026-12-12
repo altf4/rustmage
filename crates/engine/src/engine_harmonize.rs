@@ -29,6 +29,7 @@ impl Announcement {
             return waterbend_x;
         }
         let base_x = match self.item.cast.map(|cast| cast.method) {
+            Some(CastMethod::Flashback) if card.flashback_uses_counter_x() => 0,
             Some(CastMethod::Harmonize) => u32::from(card.harmonize_x_symbols()),
             Some(CastMethod::Cleave) => {
                 u32::from(card.cleave().expect("printed cleave cost").x_symbols)
@@ -117,6 +118,11 @@ impl Game {
             },
             None => 0,
         };
+        if let Some(result) = a
+            .undeclared_forage_fundable(|declared| self.harmonize_choice_fundable(declared, object))
+        {
+            return result;
+        }
         let source = a.item.source.expect("harmonize has a source");
         if self.cast_requires_target_payment(a.item.controller, source.card) {
             let mut proposal = a.clone();

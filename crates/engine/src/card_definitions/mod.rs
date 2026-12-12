@@ -475,6 +475,8 @@ pub struct CardExtras {
     pub meld_face: bool,
     pub as_transform: Option<AsTransformEffect>,
     pub bound_face: Option<DayNight>,
+    /// If the game has no designation, it becomes day as this permanent enters.
+    pub establishes_day_as_enters: bool,
     pub room: Option<&'static RoomSpec>,
     /// Static ability lines that apply only while this exact source is solved.
     pub solved_static_groups: &'static [u16],
@@ -534,6 +536,7 @@ pub struct CardExtras {
     pub battle_defense: u64,
     pub as_turned_face_up_counters: &'static [(CounterKind, TurnUpCounterAmount)],
     pub entry_choice: Option<EntryChoiceKind>,
+    pub note_controller_life_as_enters: bool,
     /// CR 702.155: choose the initial lore and restrict chapter triggers on the entry turn.
     pub read_ahead: bool,
     /// (trigger slot, named-mode index), checked only at the triggering event.
@@ -686,6 +689,7 @@ impl CardExtras {
         meld_face: false,
         as_transform: None,
         bound_face: None,
+        establishes_day_as_enters: false,
         room: None,
         solved_static_groups: &[],
         room_parent: None,
@@ -729,6 +733,7 @@ impl CardExtras {
         hand_cast_entry_counters: &[],
         named_activation_lock: false,
         entry_choice: None,
+        note_controller_life_as_enters: false,
         read_ahead: false,
         entry_mode_triggers: &[],
         entry_copy: None,

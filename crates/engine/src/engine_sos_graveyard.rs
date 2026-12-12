@@ -237,43 +237,33 @@ impl Game {
                 continue;
             }
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                let (kinds, from) = match ability.condition.event() {
-                    TriggerCondition::CreatureCardsEnterYourGraveyard
-                    | TriggerCondition::CreatureCardEntersYourGraveyard => (1, None),
+                let owner = Some(source.controller);
+                let (kinds, from, per_card, owner) = match ability.condition.event() {
+                    TriggerCondition::CreatureCardsEnterYourGraveyard => (1, None, false, owner),
+                    TriggerCondition::CreatureCardsEnterAnyGraveyard => (1, None, false, None),
+                    TriggerCondition::CreatureCardEntersYourGraveyard => (1, None, true, owner),
                     TriggerCondition::PermanentCardsEnterYourGraveyard => {
-                        (crate::cards::PERMANENT_KINDS, None)
+                        (crate::cards::PERMANENT_KINDS, None, false, owner)
                     }
-                    TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary => {
-                        let arrivals = self
-                            .graveyard_arrivals(
-                                events,
-                                source.controller,
-                                crate::cards::PERMANENT_KINDS,
-                                Some(Zone::Library),
-                            )
-                            .collect::<Vec<_>>();
-                        for object in arrivals {
-                            if self.queue_trigger_from(&source, index, grant.map(Box::new)) {
-                                self.state
-                                    .pending_triggers
-                                    .last_mut()
-                                    .unwrap()
-                                    .refer_objects([object]);
-                            }
-                        }
-                        continue;
+                    TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary => (
+                        crate::cards::PERMANENT_KINDS,
+                        Some(Zone::Library),
+                        true,
+                        owner,
+                    ),
+                    TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary => {
+                        (1, Some(Zone::Library), true, None)
                     }
-                    TriggerCondition::LandCardsEnterYourGraveyard => (2, None),
+                    TriggerCondition::LandCardsEnterYourGraveyard => (2, None, false, owner),
+                    TriggerCondition::LandCardEntersYourGraveyard => (2, None, true, owner),
                     TriggerCondition::LandCardsEnterYourGraveyardFromLibrary => {
-                        (2, Some(Zone::Library))
+                        (2, Some(Zone::Library), false, owner)
                     }
                     _ => continue,
                 };
                 let matching = self
-                    .graveyard_arrivals(events, source.controller, kinds, from)
+                    .graveyard_arrivals(events, owner, kinds, from)
                     .collect::<Vec<_>>();
-                let per_card =
-                    ability.condition.event() == TriggerCondition::CreatureCardEntersYourGraveyard;
                 let width = if per_card { 1 } else { matching.len().max(1) };
                 for group in matching.chunks(width) {
                     if !self.queue_trigger_from(&source, index, grant.map(Box::new)) {
@@ -301,7 +291,7 @@ impl Game {
     fn graveyard_arrivals<'a>(
         &'a self,
         events: &'a [ZoneChange],
-        owner: Player,
+        owner: Option<Player>,
         kinds: u16,
         from: Option<Zone>,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
@@ -312,7 +302,7 @@ impl Game {
                     && event.destination == Zone::Graveyard
                     && event.before.zone != Zone::Graveyard
                     && from.is_none_or(|zone| event.before.zone == zone)
-                    && event.before.owner == owner
+                    && owner.is_none_or(|owner| event.before.owner == owner)
                     && event.was_card
             })
             .flat_map(ZoneChange::objects_after)

@@ -520,28 +520,10 @@ impl Game {
         }
         let mut proposal = a.clone();
         proposal.cost = Some(cost);
-        if proposal.forage.is_none()
-            && let Some(spec) = proposal
-                .additional_cost()
-                .filter(|spec| forage::is_forage_cost(*spec))
-        {
-            return [
-                ForageRoute::Food,
-                ForageRoute::ExileThree,
-                ForageRoute::Black,
-            ]
-            .into_iter()
-            .any(|route| {
-                if route == ForageRoute::Black && spec.kind != EffectChoiceKind::ForageOrBlack {
-                    return false;
-                }
-                proposal.forage = Some(Box::new(forage::ForageSelection {
-                    route: Some(route),
-                    selected: Vec::new(),
-                    skip_to: 0,
-                }));
-                self.announcement_target_fundable(&proposal, None, Some(cost), None, None, false)
-            });
+        if let Some(result) = proposal.undeclared_forage_fundable(|declared| {
+            self.announcement_target_fundable(declared, None, Some(cost), None, None, false)
+        }) {
+            return result;
         }
         self.announcement_target_fundable(&proposal, None, Some(cost), None, None, false)
     }

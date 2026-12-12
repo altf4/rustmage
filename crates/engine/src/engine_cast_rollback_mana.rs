@@ -37,7 +37,7 @@ pub(super) enum ManaEventKind {
 pub(super) struct LifePaymentReceipt {
     pub player: Player,
     pub amount: i128,
-    pub lost: i128,
+    pub loss: life_loss::LossPlan,
     pub entry_index: Option<usize>,
     pub exiled: Option<Vec<ObjectRef>>,
 }
@@ -59,7 +59,7 @@ pub(super) enum ManaDamageStep {
         permanent: Option<PermanentDamageResult>,
     },
     LifeTotals {
-        losses: [i128; 2],
+        losses: [life_loss::LossPlan; 2],
         lifelink_events: usize,
     },
     ExcessControllers(u8),
@@ -118,6 +118,13 @@ impl ManaEvent {
                     + steps
                         .iter()
                         .map(|step| match step {
+                            ManaDamageStep::LifeTotals { losses, .. } => losses
+                                .iter()
+                                .map(|p| {
+                                    p.transforms.len()
+                                        * std::mem::size_of::<(ObjectRef, Option<Card>)>()
+                                })
+                                .sum(),
                             ManaDamageStep::Place(p) => {
                                 std::mem::size_of_val(p.as_ref()) + p.amount.owned_bytes()
                             }
@@ -157,6 +164,7 @@ impl ManaEvent {
                 .iter()
                 .map(|p| {
                     std::mem::size_of::<LifePaymentReceipt>()
+                        + p.loss.transforms.len() * std::mem::size_of::<(ObjectRef, Option<Card>)>()
                         + p.exiled
                             .as_ref()
                             .map_or(0, |cards| cards.len() * std::mem::size_of::<ObjectRef>())
@@ -237,6 +245,8 @@ impl ManaReplay {
                         .iter()
                         .map(|p| {
                             std::mem::size_of::<LifePaymentReceipt>()
+                                + p.loss.transforms.len()
+                                    * std::mem::size_of::<(ObjectRef, Option<Card>)>()
                                 + p.exiled.as_ref().map_or(0, |cards| {
                                     cards.len() * std::mem::size_of::<ObjectRef>()
                                 })
@@ -498,12 +508,13 @@ impl Game {
                 losses,
                 lifelink_events,
             } => {
-                for player in [Player::P0, Player::P1] {
-                    self.lose_life_unobserved(player, losses[player.index()]);
+                if !losses.iter().all(|plan| self.retained_loss_possible(plan)) {
+                    return false;
                 }
                 for player in [Player::P0, Player::P1] {
-                    self.life_lost_event(player, losses[player.index()]);
+                    self.commit_loss_plan(player, &losses[player.index()]);
                 }
+                self.observe_loss_plans(losses);
                 for _ in 0..*lifelink_events {
                     // The event's original plan_life_gain calls froze the ordered
                     // replacement results along with all other mana-event gains.

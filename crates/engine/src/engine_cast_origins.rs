@@ -27,6 +27,7 @@ impl Card {
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::CastCreatureFromLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
+                        | StaticAbilityFragment::CastFromLibraryTopIf { .. }
                         | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
                         | StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
                             | StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn
@@ -46,6 +47,7 @@ impl Card {
                         | StaticAbilityFragment::PlayPermanentFromGraveyardOrOutsideOnceEachTurn
                         | StaticAbilityFragment::PlayFromGraveyardOnceEachOwnTurn { .. }
                         | StaticAbilityFragment::CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(_)
+                        | StaticAbilityFragment::GraveyardInstantSorceryFlashback
                         | StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(_)
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
@@ -205,6 +207,24 @@ fn is_library_top<W: ability_world::CharacteristicWorld + ?Sized>(
             == Some(card)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn library_cast_guard<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    id: CardId,
+    fragment: &StaticAbilityFragment,
+) -> bool {
+    match *fragment {
+        StaticAbilityFragment::CastFromLibraryTopIf { value, minimum, .. } => {
+            world
+                .game()
+                .stat_value_in_world(world, value, world.reference(id), player)
+                >= minimum
+        }
+        _ => true,
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn ordinary_library_spell_permission<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
@@ -217,26 +237,31 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
         && (world.game().state.players[player.index()].library_top_play
             || has_fragment_from(world, Some(player), |id, fragment| match fragment {
                 StaticAbilityFragment::CastCreatureFromLibraryTop => definition.is_creature(),
-                StaticAbilityFragment::CastFromLibraryTop(filter) => filter
-                    .matches_characteristics(
-                        definition,
-                        mana_value,
-                        characteristic_layers::add_nonland_permanent_artifact(
-                            world,
-                            player,
-                            definition.kind_mask(),
-                        ),
-                        |subtype| subtypes.has(definition, subtype),
-                        |wanted| {
-                            definition.keywords().intersects(wanted)
-                                || keywords
-                                    .get_or_init(|| {
-                                        characteristic_query::CharacteristicQuery::in_world(world)
+                f @ (StaticAbilityFragment::CastFromLibraryTop(filter)
+                | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. }) => {
+                    library_cast_guard(world, player, id, f)
+                        && filter.matches_characteristics(
+                            definition,
+                            mana_value,
+                            characteristic_layers::add_nonland_permanent_artifact(
+                                world,
+                                player,
+                                definition.kind_mask(),
+                            ),
+                            |subtype| subtypes.has(definition, subtype),
+                            |wanted| {
+                                definition.keywords().intersects(wanted)
+                                    || keywords
+                                        .get_or_init(|| {
+                                            characteristic_query::CharacteristicQuery::in_world(
+                                                world,
+                                            )
                                             .proposed_spell_keywords(player, definition, subtypes)
-                                    })
-                                    .intersects(wanted)
-                        },
-                    ),
+                                        })
+                                        .intersects(wanted)
+                            },
+                        )
+                }
                 StaticAbilityFragment::PlayFromLibraryTopWhileAttachedToCreature => {
                     attached_to_creature(world, id)
                 }
@@ -284,10 +309,10 @@ pub(super) fn add_library_spell_value_cuts<W: ability_world::CharacteristicWorld
             .iter()
             .flat_map(|group| group.fragments)
         {
-            if let StaticAbilityFragment::CastFromLibraryTop(filter) = fragment
-                && world.fragment_available(id, |f| {
-                    matches!(f, StaticAbilityFragment::CastFromLibraryTop(current) if current == filter)
-                })
+            if let StaticAbilityFragment::CastFromLibraryTop(filter)
+            | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. } = fragment
+                && library_cast_guard(world, player, id, fragment)
+                && world.fragment_available(id, |candidate| std::ptr::eq(candidate, fragment))
             {
                 filter.add_scalar_x_cuts(definition, cuts);
             }
@@ -1471,7 +1496,7 @@ impl Game {
             .casts_remaining = Some(count);
     }
 
-    fn offer_exact_free_casts(
+    pub(super) fn offer_exact_free_casts(
         &mut self,
         player: Player,
         remaining: Vec<ObjectRef>,
@@ -1948,7 +1973,12 @@ impl Game {
         for &object in self.resolution_cast_candidates(free).iter() {
             let origin = self.state.objects[object.card as usize].zone;
             if self.object_ref(object.card) != object
-                || (origin != free.origin && Some(origin) != free.additional_origin)
+                || (origin != free.origin
+                    && Some(origin) != free.additional_origin
+                    // CR 707.12: copies of the exact targets can occupy different public
+                    // zones after replacements. The candidate list freezes their incarnations.
+                    && !(instruction == Some(Instruction::ExileTargetsCopyCastFree)
+                        && matches!(origin, Zone::Graveyard | Zone::Command)))
                 // CR 406.3b applies when the resulting spell must have specified qualities.
                 || (origin == Zone::Exile && free.spell_kinds != 0
                     && !self.can_view_hideaway(player, object))
@@ -2287,6 +2317,8 @@ impl Game {
                 | CastMethod::GrantedFixedFlashback(_)
                 | CastMethod::Mayhem
         ) && item.source.expect("cast spell has source").card.x_symbols() > 0
+            && !(method == CastMethod::Flashback
+                && item.source.unwrap().card.flashback_uses_counter_x())
         {
             item.x = Some(0);
         }

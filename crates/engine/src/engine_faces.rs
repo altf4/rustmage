@@ -3,6 +3,64 @@ use super::*;
 use crate::cards::{PERMANENT_KINDS, TransformationFilter};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct TransformBatch {
+    choices: std::collections::VecDeque<TransformChoice>,
+    objects: Vec<ObjectRef>,
+    watch: continuous_control::ControlWatch,
+    previous: Option<Pending>,
+    pub(super) resume: TransformResume,
+    pub(super) day_changed: bool,
+}
+impl TransformBatch {
+    pub(super) fn owned_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + self.choices.len() * std::mem::size_of::<TransformChoice>()
+            + self.objects.len() * std::mem::size_of::<ObjectRef>()
+            + self.watch.owned_bytes()
+            + self.previous.as_ref().map_or(0, Pending::owned_bytes)
+            + match &self.resume {
+                TransformResume::Entry {
+                    enclosing_entry,
+                    enclosing_replacement,
+                    ..
+                } => {
+                    enclosing_entry.as_ref().map_or(0, |entry| entry.bytes())
+                        + enclosing_replacement
+                            .as_ref()
+                            .map_or(0, |replacement| replacement.bytes())
+                }
+                _ => 0,
+            }
+    }
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum TransformResume {
+    Caller,
+    Program,
+    UntapDesignation(Option<u64>),
+    UntapPermanents,
+    /// Completing this entry staged the transform. Its enclosing effect resumes
+    /// after all choices and transform observers have seen the resulting face.
+    Entry {
+        completes_manifest: bool,
+        enclosing_entry: Option<Box<entries::EntryBatch>>,
+        enclosing_replacement: Option<Box<replacements::ReplacementState>>,
+    },
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct TransformChoice {
+    pub(super) object: ObjectRef,
+    pub(super) controller: Player,
+    pub(super) origin: Option<u64>,
+    pub(super) kind: TransformChoiceKind,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum TransformChoiceKind {
+    AttachToPlayer,
+    CopyLinkedCreature(Card),
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct FaceChange {
     object: ObjectRef,
     serial: u64,
@@ -393,7 +451,10 @@ impl Game {
         let controller = self.state.objects[object.card as usize].controller;
         let control_watch = self.freeze_control_watch();
         self.change_permanent_face(object, other);
-        self.apply_as_transform(object, controller);
+        if let Some(choice) = self.apply_as_transform(object, controller) {
+            self.stage_transform_choices(vec![choice], vec![object], control_watch);
+            return;
+        }
         self.refresh_controllers_after(Some(control_watch));
         self.refresh_combat_battle_types();
         self.queue_transform_triggers([object]);
@@ -433,8 +494,17 @@ impl Game {
         for &(object, other, _) in &changes {
             self.change_permanent_face(object, other);
         }
-        for &(object, _, controller) in &changes {
-            self.apply_as_transform(object, controller);
+        let choices: Vec<_> = changes
+            .iter()
+            .filter_map(|&(object, _, controller)| self.apply_as_transform(object, controller))
+            .collect();
+        if !choices.is_empty() {
+            self.stage_transform_choices(
+                choices,
+                changes.into_iter().map(|(o, _, _)| o).collect(),
+                control_watch,
+            );
+            return;
         }
         self.refresh_controllers_after(Some(control_watch));
         self.refresh_combat_battle_types();
@@ -466,7 +536,11 @@ impl Game {
             self.retimestamp_self_granted_statics(object);
         }
     }
-    fn apply_as_transform(&mut self, object: ObjectRef, controller: Player) {
+    fn apply_as_transform(
+        &mut self,
+        object: ObjectRef,
+        controller: Player,
+    ) -> Option<TransformChoice> {
         // CR 701.27i uses the resulting characteristics within this event,
         // before publishing the transform to observers.
         let definition = self.state.objects[object.card as usize].card;
@@ -476,6 +550,30 @@ impl Game {
             match effect {
                 crate::cards::AsTransformEffect::CreateEmblem(factory) => {
                     self.create_emblem(controller, factory);
+                }
+                crate::cards::AsTransformEffect::CopyLinkedCreatureWithFaceName { .. } => {
+                    let choice = TransformChoice {
+                        object,
+                        controller,
+                        origin: self.copy_ability_origin(object),
+                        kind: TransformChoiceKind::CopyLinkedCreature(definition),
+                    };
+                    if !self.transform_copy_candidates(choice).is_empty() {
+                        return Some(choice);
+                    }
+                    // No linked creature card exists, so the counter count is zero.
+                }
+                crate::cards::AsTransformEffect::AttachToPlayer => {
+                    if [Player::P0, Player::P1].into_iter().any(|player| {
+                        ability_world::player_aura_can_enchant(self, definition, controller, player)
+                    }) {
+                        return Some(TransformChoice {
+                            object,
+                            controller,
+                            origin: self.copy_ability_origin(object),
+                            kind: TransformChoiceKind::AttachToPlayer,
+                        });
+                    }
                 }
                 crate::cards::AsTransformEffect::ChooseOpponent => {
                     // The engine has exactly two player seats, so this mandatory
@@ -496,6 +594,169 @@ impl Game {
                 }
             }
         }
+        None
+    }
+    fn stage_transform_choices(
+        &mut self,
+        mut choices: Vec<TransformChoice>,
+        objects: Vec<ObjectRef>,
+        watch: continuous_control::ControlWatch,
+    ) {
+        choices.sort_by_key(|c| c.controller != self.state.active);
+        assert!(self.state.transform_choices.is_none());
+        self.state.transform_choices = Some(Box::new(TransformBatch {
+            choices: choices.into(),
+            objects,
+            watch,
+            previous: None,
+            resume: TransformResume::Caller,
+            day_changed: false,
+        }));
+    }
+    pub(super) fn current_transform_choice(&self) -> Option<TransformChoice> {
+        self.state
+            .transform_choices
+            .as_ref()?
+            .choices
+            .front()
+            .copied()
+    }
+    pub(super) fn visit_transform_actions(&self, emit: &mut dyn FnMut(Action) -> bool) -> bool {
+        let Some(c) = self.current_transform_choice() else {
+            return false;
+        };
+        match c.kind {
+            TransformChoiceKind::CopyLinkedCreature(_) => self
+                .transform_copy_candidates(c)
+                .into_iter()
+                .any(|object| emit(Action::ChooseTransformCopy { object })),
+            TransformChoiceKind::AttachToPlayer => {
+                [Player::P0, Player::P1].into_iter().any(|player| {
+                    ability_world::player_aura_can_enchant(
+                        self,
+                        self.state.objects[c.object.card as usize].card,
+                        c.controller,
+                        player,
+                    ) && emit(Action::ChooseAuraPlayerAttachment { player })
+                })
+            }
+        }
+    }
+    pub(super) fn finish_transform_choice(&mut self, action: Action) {
+        let batch = self.state.transform_choices.as_mut().unwrap();
+        let c = batch.choices.pop_front().unwrap();
+        self.state.pending = batch.previous.take().expect("presented transform choice");
+        match (c.kind, action) {
+            (
+                TransformChoiceKind::CopyLinkedCreature(definition),
+                Action::ChooseTransformCopy { object },
+            ) => {
+                self.copy_linked_creature_as_transform(c, definition, object);
+            }
+            (
+                TransformChoiceKind::AttachToPlayer,
+                Action::ChooseAuraPlayerAttachment { player },
+            ) => {
+                if self.state.objects[c.object.card as usize].attached_to_player != Some(player) {
+                    self.unattach(c.object);
+                    self.retimestamp_live_static_source(c.object);
+                    self.retimestamp_hand_size_source(c.object);
+                    self.state.objects[c.object.card as usize].attached_to_player = Some(player);
+                }
+            }
+            _ => unreachable!("validated transform choice"),
+        }
+    }
+    fn transform_copy_candidates(&self, choice: TransformChoice) -> Vec<ObjectRef> {
+        self.linked_exile_for_cohort(choice.object, choice.origin, None)
+            .into_iter()
+            .filter(|&r| {
+                self.state.objects[r.card as usize].is_card()
+                    && !self.exiled_face_down(r)
+                    && self.current_kinds(r.card) & 1 != 0
+            })
+            .collect()
+    }
+
+    fn copy_linked_creature_as_transform(
+        &mut self,
+        choice: TransformChoice,
+        definition: Card,
+        selected: ObjectRef,
+    ) {
+        let Some(crate::cards::AsTransformEffect::CopyLinkedCreatureWithFaceName {
+            exceptions,
+            legendary,
+            counter,
+        }) = definition.as_transform_effect()
+        else {
+            unreachable!("captured as-transform copy ability");
+        };
+        // Capture both values before the new layer replaces the source's ability origin.
+        let candidates = self.transform_copy_candidates(choice);
+        let amount =
+            u64::try_from(candidates.len()).capacity("linked creature counter count exhausted");
+        if candidates.contains(&selected) {
+            let mut recipe = self.copiable_recipe(selected).with_exceptions(exceptions);
+            let overrides = recipe.overrides.get_or_insert(CopyOverrides::NONE);
+            overrides.name = Some(definition.name());
+            if legendary {
+                overrides.legendary = Some(true);
+            }
+            self.apply_temporary_copy(choice.object, recipe, CopyDeadline::Permanent);
+        }
+        self.effect_counter_by(
+            choice.object.card,
+            counter,
+            amount,
+            choice.controller,
+            replacements::ResumeMode::Pending,
+        );
+    }
+    /// All choices belong to one transforming event. Publish the resulting
+    /// battlefield to observers before the caller resumes its next instruction.
+    pub(super) fn advance_transform_choices(&mut self) -> bool {
+        if self.state.replacements.is_some() {
+            return false;
+        }
+        if let Some(c) = self.current_transform_choice() {
+            let b = self.state.transform_choices.as_mut().unwrap();
+            b.previous.get_or_insert_with(|| self.state.pending.clone());
+            self.state.pending = Pending::AsTransform {
+                player: c.controller,
+            };
+            return true;
+        }
+        let Some(b) = self.state.transform_choices.take() else {
+            return false;
+        };
+        self.refresh_controllers_after(Some(b.watch));
+        self.refresh_combat_battle_types();
+        self.queue_transform_triggers(b.objects);
+        if b.day_changed {
+            self.day_night_changed_triggers();
+        }
+        match b.resume {
+            TransformResume::Entry {
+                completes_manifest,
+                enclosing_entry,
+                enclosing_replacement,
+            } => {
+                if self.resume_after_entry(
+                    completes_manifest,
+                    enclosing_entry,
+                    enclosing_replacement,
+                    true,
+                ) {
+                    return true;
+                }
+            }
+            TransformResume::Caller => (),
+            TransformResume::Program => self.run_program(),
+            TransformResume::UntapDesignation(casts) => self.finish_untap_designation(casts),
+            TransformResume::UntapPermanents => self.finish_untap_after_transforms(),
+        }
+        self.state.transform_choices.is_some() && self.advance_transform_choices()
     }
     pub(super) fn chosen_player_loss_triggers(&mut self, lost: [bool; 2]) {
         let loser = match lost {

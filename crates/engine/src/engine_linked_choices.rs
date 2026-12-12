@@ -867,21 +867,7 @@ impl Game {
         }
     }
     pub(super) fn has_coven(&self, player: Player) -> bool {
-        let mut powers: Vec<_> = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter(|(id, o)| {
-                o.zone == Zone::Battlefield
-                    && o.controller == player
-                    && self.is_creature(*id as CardId)
-            })
-            .map(|(id, _)| self.stats(id as CardId).power)
-            .collect();
-        powers.sort_unstable();
-        powers.dedup();
-        powers.len() >= 3
+        ability_world::CharacteristicWorld::distinct_controlled_creature_powers(self, player) >= 3
     }
     pub(super) fn play_hideaway(&mut self, item: &SpellView) -> bool {
         let Some(source) = item.source else {

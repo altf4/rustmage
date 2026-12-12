@@ -3,6 +3,41 @@ use super::*;
 use crate::cards::ZoneReplacementRule;
 use ability_world::CharacteristicWorld;
 
+/// One exact bearer/kind can pay a range of quantities. The selected prefix
+/// is immutable; only the additional quantity varies between distributions.
+#[derive(Clone, Copy)]
+struct CounterAllocation {
+    index: usize,
+    kind: CounterKind,
+    prefix: u64,
+    extra: u64,
+    take: u64,
+}
+
+impl CounterAllocation {
+    /// Walk bounded integer compositions in descending lexicographic order.
+    /// Search depth and working storage depend on distinct bearer/kind pairs.
+    fn advance(buckets: &mut [Self]) -> bool {
+        let mut suffix_taken = 0;
+        let mut room = false;
+        for index in (0..buckets.len()).rev() {
+            let bucket = &mut buckets[index];
+            if room && bucket.take > 0 {
+                bucket.take -= 1;
+                let mut distribute = suffix_taken + 1;
+                for later in &mut buckets[index + 1..] {
+                    later.take = distribute.min(later.extra);
+                    distribute -= later.take;
+                }
+                return true;
+            }
+            suffix_taken += bucket.take;
+            room |= bucket.take < bucket.extra;
+        }
+        false
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 enum CostWeight {
@@ -149,11 +184,18 @@ impl CostContext {
             paid_evidence: c.paid_evidence.clone(),
             selected,
             exact,
-            counters: a
-                .creature_counter_cost
-                .as_deref()
-                .cloned()
-                .unwrap_or_default(),
+            // The announcement retains the printed payment as an observation receipt.
+            // Falco's separate counter clause starts with its own empty selection.
+            counters: if !a.additional_paid
+                || matches!(c.active_clause(), Some(CastCostClause::OriginCounters(_)))
+            {
+                a.creature_counter_cost
+                    .as_deref()
+                    .cloned()
+                    .unwrap_or_default()
+            } else {
+                Vec::new()
+            },
         }))
     }
 }
@@ -443,8 +485,8 @@ impl FundingState<'_> {
             EffectChoiceKind::TapPermanents(n) => battlefield >= n as usize,
             EffectChoiceKind::UntapCreatures(n) => battlefield >= usize::from(n.get()),
             EffectChoiceKind::ExileGraveyard => potential_graveyard > 0,
-            EffectChoiceKind::ExileGraveyardCards(n)
-            | EffectChoiceKind::ExileGraveyardRange { minimum: n } => {
+            EffectChoiceKind::ExileGraveyardCards(n) => potential_graveyard >= n as usize,
+            EffectChoiceKind::ExileGraveyardRange { minimum: n } => {
                 potential_graveyard >= usize::from(n)
             }
             // Any one potential card is treated as sufficient for a positive
@@ -454,7 +496,8 @@ impl FundingState<'_> {
                 n == 0 || potential_graveyard > 0
             }
             EffectChoiceKind::RemoveCreatureCounters(n) => n == 0 || battlefield > 0,
-            EffectChoiceKind::RemovePermanentCounters { .. }
+            EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
+            | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. } => battlefield > 0,
             EffectChoiceKind::RemoveCreatureCounter(_) => battlefield > 0,
             EffectChoiceKind::Forage | EffectChoiceKind::ForageOrBlack => match c.forage {
@@ -607,6 +650,7 @@ impl FundingState<'_> {
                                 | OpponentNoncreatureSpellTax(_)
                                 | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)
+                                | EnchantedPlayerNamedSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
                                 | SpellCastLimitExceptCreatureType { .. }
@@ -997,6 +1041,7 @@ impl FundingState<'_> {
                             ),
                             Some(
                                 ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
+                                | ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                                 | ZoneReplacementRule::ExileOpposingCreatureDeathPlain,
                             ) => {
                                 o.zone == Zone::Battlefield
@@ -1511,12 +1556,14 @@ impl FundingState<'_> {
                             c.restrict_life_payment,
                             i128::from(amount),
                         )
+                        && self.visit_life_payment(
+                            self.actor,
+                            i128::from(amount),
+                            &[],
+                            &mut |next| next.complete_cost_rows(&later, &rest),
+                        )
                     {
-                        let mut next = self.clone();
-                        next.pay_projected_life(next.actor, amount, &[]);
-                        if next.complete_cost_rows(&later, &rest) {
-                            return true;
-                        }
+                        return true;
                     }
                 }
                 CastCostClause::Behold(subtype) => {
@@ -1859,7 +1906,7 @@ impl FundingState<'_> {
                                 | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                                | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
+                                | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                                 | crate::cards::StaticAbilityFragment::NoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
@@ -2207,12 +2254,11 @@ impl FundingState<'_> {
             if !c.exact
                 && (life == 0 || self.life >= i128::from(life))
                 && life_loss::cost_payment_allowed(self, c.restrict_life_payment, i128::from(life))
+                && self.visit_life_payment(self.actor, i128::from(life), &[], &mut |next| {
+                    next.complete_cost_rows(later, remaining)
+                })
             {
-                let mut next = self.clone();
-                next.pay_projected_life(next.actor, life, &[]);
-                if next.complete_cost_rows(later, remaining) {
-                    return true;
-                }
+                return true;
             }
             if c.additional_life {
                 return false;
@@ -2277,6 +2323,7 @@ impl FundingState<'_> {
             }
             EffectChoiceKind::RemoveCreatureCounters(_)
             | EffectChoiceKind::RemoveCreatureCounter(_)
+            | EffectChoiceKind::RemoveChosenXPermanentCounters { .. }
             | EffectChoiceKind::RemovePermanentCounters { .. }
             | EffectChoiceKind::RemoveOtherPermanentCounters { .. } => {
                 counters = spec.kind.counter_requirement(Some(c.source));
@@ -2304,8 +2351,11 @@ impl FundingState<'_> {
                 destination = Zone::Exile;
                 amount = count as usize;
             }
-            EffectChoiceKind::ExileGraveyardCards(n)
-            | EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => {
+            EffectChoiceKind::ExileGraveyardCards(n) => {
+                destination = Zone::Exile;
+                amount = n as usize;
+            }
+            EffectChoiceKind::ExileSourceAndOtherPermanents { count: n, .. } => {
                 destination = Zone::Exile;
                 amount = usize::from(n);
             }
@@ -2546,76 +2596,102 @@ impl FundingState<'_> {
         remaining: &[usize],
         requirement: CounterCostRequirement,
     ) -> bool {
-        let amount = requirement.amount;
-        let mut next = self.clone();
-        for &(r, kind) in &c.counters {
-            if !next.remove_cost_counter(r, kind, requirement) {
-                return false;
-            }
-        }
-        if c.counters.len() > usize::from(amount)
-            || (!c.source_counter_reservation.is_empty()
-                && !CharacteristicWorld::counter_amounts(&next, c.source.card)
-                    .contains(&c.source_counter_reservation))
+        let Some(needed) = (requirement.amount as usize).checked_sub(c.counters.len()) else {
+            return false;
+        };
+        if !c.source_counter_reservation.is_empty()
+            && !self
+                .counter_amounts(c.source.card)
+                .contains(&c.source_counter_reservation)
         {
             return false;
         }
-        fn fill(
-            w: &FundingState<'_>,
-            left: usize,
-            later: &CostContext,
-            remaining: &[usize],
-            first: usize,
-            source_reservation: (ObjectRef, &Counters),
-            requirement: CounterCostRequirement,
-        ) -> bool {
-            let (source, reservation) = source_reservation;
-            if left == 0 {
-                return w.complete_cost_rows(later, remaining);
+        let mut selected = Self::selected_counter_counts(&c.counters);
+        let mut buckets = Vec::new();
+        let mut left = needed as u64;
+        let kinds = requirement.kind.as_slice();
+        let kinds = if kinds.is_empty() {
+            &CounterKind::ALL[..]
+        } else {
+            kinds
+        };
+        for (index, resource) in self.resources.iter().enumerate() {
+            let object = self.reference(resource.id);
+            if !additional_costs::counter_cost_bearer(self, self.actor, object, requirement) {
+                continue;
             }
-            for (index, resource) in w.resources.iter().enumerate().skip(first) {
-                let object = w.reference(resource.id);
-                if !additional_costs::counter_cost_bearer(w, w.actor, object, requirement) {
-                    continue;
-                }
-                for kind in CounterKind::ALL {
-                    if requirement.kind.is_some_and(|expected| expected != kind) {
-                        continue;
-                    }
-                    let mut next = w.clone();
-                    if !next.remove_cost_counter(object, kind, requirement) {
-                        continue;
-                    }
-                    if !reservation.is_empty()
-                        && !CharacteristicWorld::counter_amounts(&next, source.card)
-                            .contains(reservation)
-                    {
-                        continue;
-                    }
-                    if fill(
-                        &next,
-                        left - 1,
-                        later,
-                        remaining,
+            let counts = self.counter_amounts(object.card);
+            for &kind in kinds {
+                let prefix = selected.remove(&(object, kind)).unwrap_or(0);
+                let reserved = if object == c.source {
+                    c.source_counter_reservation.get(kind)
+                } else {
+                    0
+                };
+                let available = counts.get(kind).saturating_sub(reserved);
+                let Some(extra) = available.checked_sub(prefix) else {
+                    return false;
+                };
+                if extra != 0 || prefix != 0 {
+                    let take = left.min(extra);
+                    left -= take;
+                    buckets.push(CounterAllocation {
                         index,
-                        source_reservation,
-                        requirement,
-                    ) {
-                        return true;
-                    }
+                        kind,
+                        prefix,
+                        extra,
+                        take,
+                    });
                 }
             }
-            false
         }
-        fill(
-            &next,
-            usize::from(amount) - c.counters.len(),
-            later,
-            remaining,
-            0,
-            (c.source, &c.source_counter_reservation),
-            requirement,
-        )
+        // A leftover prefix names a stale, excluded or otherwise ineligible bearer/kind.
+        if !selected.is_empty() || left != 0 {
+            return false;
+        }
+        if remaining.is_empty() {
+            return true;
+        }
+        if let [i] = remaining
+            && later.clauses[*i].clause == CastCostClause::Mana
+            && let Some(cost) = later.mana
+        {
+            // Unrestricted, correctly colored mana can always pay the locked cost.
+            // A subsequent cost with alternative contributors/conditions can otherwise
+            // distinguish different distributions among these exact permanents.
+            if !later.delve_selected
+                && !self.purpose.treasure_only()
+                && self.lots.is_empty()
+                && payable(self.mana, cost.colored, cost.generic)
+            {
+                return true;
+            }
+            let total_needed = u128::from(cost.generic)
+                + cost.colored.iter().map(|&n| u128::from(n)).sum::<u128>();
+            if self.mana.iter().sum::<u128>() < total_needed
+                && self.activation_tap_payment.is_none()
+                && !self.convoke
+                && !matches!(self.purpose, mana_lots::Purpose::Spell(spell)
+                    if convoke::cost_potential(self, spell.card, spell.cast_from_exile) || delve::potential(self))
+            {
+                return false;
+            }
+        }
+        loop {
+            let mut next = self.clone();
+            for bucket in &buckets {
+                let amount = bucket.prefix + bucket.take;
+                if amount != 0 {
+                    next.project_counter_cost_removal(bucket.index, bucket.kind, amount);
+                }
+            }
+            if next.complete_cost_rows(later, remaining) {
+                return true;
+            }
+            if !CounterAllocation::advance(&mut buckets) {
+                return false;
+            }
+        }
     }
 }
 
@@ -2646,6 +2722,10 @@ impl Game {
             source_counter_reservation: Counters::default(),
             clauses: std::iter::once(CastCostClause::Mana)
                 .chain(craft.then_some(CastCostClause::CraftSource))
+                .chain(
+                    (spec.kind == EffectChoiceKind::SacrificeAndDiscardCard)
+                        .then_some(CastCostClause::OriginDiscard(None)),
+                )
                 .chain(std::iter::once(CastCostClause::Additional))
                 .map(|clause| CastCostRow {
                     clause,

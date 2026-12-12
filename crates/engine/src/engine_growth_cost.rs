@@ -686,7 +686,7 @@ impl Game {
             .creature_counter_cost
             .get_or_insert_with(|| Box::new(Vec::new()));
         selected.push((object, kind));
-        if selected.len() == usize::from(requirement.amount) {
+        if selected.len() == requirement.amount as usize {
             a.additional = Some(object);
             self.state.pending = Pending::PayCosts {
                 player: a.item.controller,

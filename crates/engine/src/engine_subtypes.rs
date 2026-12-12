@@ -318,6 +318,8 @@ impl GrantedSubtypes {
             if types.replace {
                 *self = Self::default();
                 self.set_flag(SUPPRESS_PRINTED, true);
+            } else if recipe.replacement_subtype.is_some() {
+                self.replace_creature_types(&[]);
             }
             if types.human_villain {
                 self.insert("Human");

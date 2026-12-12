@@ -85,7 +85,7 @@ impl Game {
                     mana_value: s.mana_value(),
                     type_line: info.type_line,
                     additional_creature_types: (!added.is_empty()).then_some(added),
-                    colors: source.card.colors(),
+                    colors: characteristic_layers::stack_colors(self, source.id, source.card),
                 })
             })
             .collect()
@@ -120,7 +120,7 @@ impl Game {
                 item.controller,
                 self.spell_face_kinds(source.object, source.card),
             );
-            before.colors = source.card.colors();
+            before.colors = characteristic_layers::stack_colors(self, source.id, source.card);
             before.keywords = item.source_keywords;
             before.power = 0;
             before.toughness = 0;

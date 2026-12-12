@@ -55,21 +55,30 @@ pub struct KeywordEffectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl roles::RoleState {
     /// CR 400.7a preserves effects that modify a spell's characteristics on entry.
-    pub(super) fn continue_stack_keywords(
+    pub(super) fn continue_stack_characteristics(
         &mut self,
-        before: ObjectRef,
+        before: &ObjectView,
         after: ObjectRef,
         destination: Zone,
     ) {
-        if destination == Zone::Battlefield {
-            for row in &mut self.keyword_effects {
-                if row.recipient == before {
-                    row.recipient = after;
-                }
+        let becomes_permanent = destination == Zone::Battlefield
+            && PermanentType::ALL
+                .into_iter()
+                .any(|kind| before.kinds & kind.mask() != 0);
+        self.keyword_effects.retain_mut(|row| {
+            if row.recipient != before.reference {
+                return true;
             }
-        } else {
-            self.keyword_effects.retain(|row| row.recipient != before);
-        }
+            row.recipient = after;
+            becomes_permanent
+        });
+        self.animations.retain_mut(|row| {
+            if row.object != before.reference {
+                return true;
+            }
+            row.object = after;
+            becomes_permanent
+        });
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -89,7 +98,7 @@ impl Card {
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                             | StaticAbilityFragment::LinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
-                            | StaticAbilityFragment::RemoveAttachedAbilities
+                            | StaticAbilityFragment::RemoveAttachedAbilities | StaticAbilityFragment::RemoveLiveAbilities(_)
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. }
@@ -135,7 +144,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
                             | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
                             | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-                            | StaticAbilityFragment::ControlledTappedKeywords { .. }
+                            | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | StaticAbilityFragment::SourceMaxSpeedActivation(..)
@@ -196,7 +205,7 @@ impl Card {
                             | StaticAbilityFragment::SourceConditionalTapMana { .. }
                             | StaticAbilityFragment::ControlledTokenTapMana { .. }
                             | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
+                            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                             | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | StaticAbilityFragment::CounterKeyword(..)
@@ -234,6 +243,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::RemoveAttachedAbilities
+                            | StaticAbilityFragment::RemoveLiveAbilities(_)
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                     )
                 })
@@ -331,14 +341,14 @@ impl Game {
                 expires_turn,
             });
     }
-    pub(super) fn continue_stack_keywords(
+    pub(super) fn continue_stack_characteristics(
         &mut self,
-        before: ObjectRef,
+        before: &ObjectView,
         after: ObjectRef,
         destination: Zone,
     ) {
         if let Some(state) = &mut self.state.roles {
-            state.continue_stack_keywords(before, after, destination);
+            state.continue_stack_characteristics(before, after, destination);
         }
     }
     pub(super) fn grant_keyword_effects(

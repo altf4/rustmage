@@ -1,5 +1,6 @@
 //! Shared target predicates, binding, and owned incremental announcements.
 use super::*;
+use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
 use std::collections::BTreeSet;
 
@@ -265,8 +266,16 @@ impl Announcement {
         self.origin_alternative_cost
     }
     pub(super) fn independent_additional_mana(&self) -> Option<ManaCost> {
-        self.item.cast?;
-        self.item.source?.card.explicit_additional_mana()
+        let cast = self.item.cast?;
+        let card = self.item.source?.card;
+        // A granted printed-cost ability replaces only the base mana cost.
+        // Keep either printed additional payment independently selectable.
+        match cast.method {
+            CastMethod::GrantedFlashback | CastMethod::GrantedHarmonize => {
+                card.mana_additional_alternative()
+            }
+            _ => card.explicit_additional_mana(),
+        }
     }
     pub(super) fn fixed_alternative_cost(&self) -> Option<ManaCost> {
         self.item.cast.and_then(|c| match c.method {
@@ -302,6 +311,15 @@ impl Announcement {
             | CastMethod::GrantedZeroFlashback => Some(ManaCost::ZERO),
             _ => self.source_mana_alternative(),
         })
+    }
+    pub(super) fn flashback_counter_x(&self) -> bool {
+        self.item
+            .cast
+            .is_some_and(|cast| cast.method == CastMethod::Flashback)
+            && self
+                .item
+                .source
+                .is_some_and(|source| source.card.flashback_uses_counter_x())
     }
     pub(super) fn counter_cost_spec(&self) -> Option<AdditionalCost> {
         self.additional_cost()
@@ -351,6 +369,11 @@ impl Announcement {
                 .card
                 .flashback_additional()
         {
+            let mut spec = spec;
+            if let EffectChoiceKind::RemoveChosenXPermanentCounters { amount, .. } = &mut spec.kind
+            {
+                *amount = self.item.x.and_then(std::num::NonZeroU32::new);
+            }
             return Some(spec);
         }
         if self
@@ -495,6 +518,11 @@ impl Announcement {
                 .additional
                 .and_then(|mut cost| {
                     match cost.kind {
+                        EffectChoiceKind::ExileGraveyardLinkedPositiveX(None) => {
+                            let count = std::num::NonZeroU32::new(self.item.x?)?;
+                            cost.kind =
+                                EffectChoiceKind::ExileGraveyardLinkedPositiveX(Some(count));
+                        }
                         EffectChoiceKind::DiscardXCards(None) => {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
@@ -1351,6 +1379,7 @@ struct TargetSourceCharacteristics<'a> {
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
     damaged_player: Option<Player>,
+    event_player: Option<Player>,
     defending_player: Option<Player>,
     acquired_link_cohort: Option<u64>,
 }
@@ -1368,6 +1397,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_counters: None,
             event_object: None,
             damaged_player: None,
+            event_player: None,
             defending_player: None,
             acquired_link_cohort: None,
         }
@@ -1390,6 +1420,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
+            event_player: item.event_player,
             damaged_player: item.damage_event.map(|event| event.player),
             defending_player: item
                 .attachment_trigger
@@ -2392,11 +2423,9 @@ impl Game {
                     if self.same_target_object(*other) && self.on_battlefield(other_id) {
                         Some(self.state.objects[other_id as usize].controller)
                     } else {
-                        item.target_controller_lki.as_ref().and_then(|history| {
-                            history.iter().find_map(|(reference, player)| {
-                                (Some(*reference) == other.object).then_some(*player)
-                            })
-                        })
+                        other
+                            .object
+                            .and_then(|object| item.departed_controller(object))
                     };
                 other_controller.is_some_and(|other| other != controller)
             })
@@ -2449,15 +2478,15 @@ impl Game {
     }
 
     pub(super) fn choose_mode(&mut self, mode: u16) {
-        if self
-            .state
-            .announcing
-            .as_ref()
-            .unwrap()
-            .item
-            .bounded_mode_count(usize::from(mode))
-            == Some(0)
-        {
+        if matches!(
+            self.state
+                .announcing
+                .as_ref()
+                .unwrap()
+                .item
+                .mode_count_and_limit(usize::from(mode)),
+            Some((0, _))
+        ) {
             // CR700.2b/603.3c: choosing no modes removes the triggered ability.
             assert!(self.state.announcing.take().unwrap().trigger);
             self.continue_trigger_order();
@@ -2484,7 +2513,7 @@ impl Game {
                     .and_then(|source| source.card.selected_mode_count(mode))
                     .is_some_and(|count| count > 0),
                 StackKind::ActivatedAbility { .. } | StackKind::TriggeredAbility { .. } => {
-                    item.bounded_mode_count(usize::from(mode)) != Some(0)
+                    !matches!(item.mode_count_and_limit(usize::from(mode)), Some((0, _)))
                 }
                 _ => false,
             };
@@ -2496,6 +2525,9 @@ impl Game {
         }
         let announcement = self.state.announcing.as_mut().unwrap();
         announcement.item.mode = Some(mode);
+        // Its chosen mode is now fixed, including on copies. A new reflexive or
+        // delayed ability created on resolution has its own modal bound.
+        announcement.item.modal_choice_limit = None;
         announcement.plan = plan;
         announcement.group = 0;
         if faces_dilemma {
@@ -3030,6 +3062,27 @@ impl Game {
                 .get(id as usize)
                 .map(|_| world.object(id))
         };
+        if matches!(target, Target::Card(id) if lookup(id).is_some_and(|object| object.zone == Zone::Graveyard && object.is_card()))
+            && world.static_sources().iter().any(|&provider| {
+                let is_prohibition = |fragment: &StaticAbilityFragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::GraveyardCardsCannotBeTargeted
+                    )
+                };
+                let object = world.object(provider);
+                object.zone == Zone::Battlefield
+                    && world
+                        .definition(provider)
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(is_prohibition))
+                    && characteristic_query::CharacteristicQuery::in_world(world)
+                        .continuous_fragment_available(provider, is_prohibition)
+            })
+        {
+            return false;
+        }
         let characteristics = || characteristic_query::CharacteristicQuery::in_world(world);
         let has_subtype = |id, subtype| world.subtypes(id).has(world.definition(id), subtype);
         match rule {
@@ -3116,10 +3169,7 @@ impl Game {
             }
             TargetRule::OwnedExileWithFlashback => {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|o|
-                    o.zone == Zone::Exile && o.is_card() && o.owner == controller
-                    && !self.exiled_face_down(world.reference(id))
-                    && o.card.flashback_cost().is_some()
-                    && o.card.flashback_condition().is_none()));
+                    self.owned_exile_with_flashback(controller, world.reference(id), o)));
             }
             TargetRule::ExileWithWarp => {
                 return matches!(target, Target::Card(id) if lookup(id).is_some_and(|o|
@@ -3231,6 +3281,9 @@ impl Game {
                 ) {
                     return false;
                 }
+                if *predicate == TargetPredicate::OtherThanEventPlayer {
+                    return matches!(target, Target::Player(player) if qualification.and_then(|q| q.event_player).is_some_and(|event| event != player));
+                }
                 if matches!(
                     predicate,
                     TargetPredicate::OtherThanAuraAttachment | TargetPredicate::OtherThanSource
@@ -3244,6 +3297,11 @@ impl Game {
                 // The base rule validates the object index and zone before this lookup.
                 let object = world.object(id);
                 return match *predicate {
+                    TargetPredicate::OtherThanEventPlayer => false,
+                    TargetPredicate::HasDisturb => {
+                        object.card.disturb_cost().is_some()
+                            && world.printed_abilities_available(id)
+                    }
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
                     TargetPredicate::SourceChosenCreatureType => {
                         let chosen = qualification
@@ -3561,9 +3619,13 @@ impl Game {
                     TargetRule::Creature => {
                         obj.zone == Zone::Battlefield && world.kinds(id) & 1 != 0
                     }
-                    TargetRule::DefendingCreature => {
+                    TargetRule::DefendingCreature | TargetRule::DefendingPermanent(_) => {
+                        let kinds = match rule {
+                            TargetRule::DefendingPermanent(kinds) => kinds,
+                            _ => 1,
+                        };
                         obj.zone == Zone::Battlefield
-                            && world.kinds(id) & 1 != 0
+                            && world.kinds(id) & kinds != 0
                             && qualification.and_then(|facts| facts.defending_player)
                                 == Some(obj.controller)
                     }
@@ -3884,6 +3946,7 @@ impl Game {
             return_link: None,
             x: None,
             loyalty_x: None,
+            modal_choice_limit: None,
             reflexive_target_limit: None,
             acquired_trigger_definition: None,
             attachment_trigger: None,

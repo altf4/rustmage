@@ -530,6 +530,28 @@ impl Game {
         }
     }
 
+    pub(super) fn return_linked_creature_cards_with_keywords(
+        &mut self,
+        item: &SpellView,
+        keywords: Keywords,
+    ) {
+        let Some(source) = item.source else { return };
+        let moves = self
+            .linked_exile_for_item(item)
+            .into_iter()
+            .filter(|r| {
+                self.state.objects[r.card as usize].is_card() && self.current_kinds(r.card) & 1 != 0
+            })
+            .map(|r| {
+                let mut movement = self.entry_move(r.card, Zone::Battlefield, false);
+                movement.controller = item.controller;
+                movement.keywords_after = Some((source.object, keywords));
+                movement.keywords_after_permanent = true;
+                movement
+            })
+            .collect();
+        self.stage_entries(moves, None);
+    }
     pub(super) fn return_other_linked_exile(&mut self, item: &SpellView) {
         let excluded = self
             .state

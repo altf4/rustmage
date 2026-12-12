@@ -1,0 +1,54 @@
+{
+  "name": "Blood Pact",
+  "catalogue_id": 8225,
+  "oracle_id": "cfc5a284-7238-4c98-9d2f-7e5c3329be7b",
+  "facts_sha256": "11f6d7b7f093cb55a73391636697b9097c85e2807ed5b9a0aca96938f88420b8",
+  "physical_metadata_sha256": "4a68be804c05edbed3df21c8df896c6864d9d2b2d7d9378a6ba83bc72e3811c5",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BloodPact.java",
+  "java_sha256": "13ec0452b84965b8a52a8c05f93d7ccb3658ef3ed8855bb0aae6871e6852bf16",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetEffect.java",
+      "sha256": "1d131bf3ff4ac75e46660190098938610581d961ad6d8f39e553c9c200f7a467"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_black_red/life_and_death.rs::targeted_spells_apply_to_the_chosen_creature_or_player",
+  "scryfall_reference": {
+    "scryfall_id": "607b1066-1ca0-45e1-a55c-30aed77cc8dc",
+    "set": "mid",
+    "collector_number": "88",
+    "uri": "https://scryfall.com/card/mid/88/blood-pact?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/607b1066-1ca0-45e1-a55c-30aed77cc8dc",
+    "type_line": "Instant",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  }
+}

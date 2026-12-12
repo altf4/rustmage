@@ -5,6 +5,13 @@ use crate::cards::{AnimationSpec, StaticAbilityFragment};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum EntryAttachmentTarget {
+    Permanent(ObjectRef),
+    Player(Player),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum EquipmentAttachment {
     AsEnters(ObjectRef),
     AfterEntry(ObjectRef),
@@ -22,6 +29,7 @@ impl EquipmentAttachment {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct EntryMove {
     pub token_creation: bool,
+    pub establishes_day: bool,
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
@@ -56,7 +64,7 @@ pub(super) struct EntryMove {
     pub tapped: bool,
     pub attachment: Option<ObjectRef>,
     /// An effect specified this exact recipient. An Aura may not choose another.
-    pub specified_aura_attachment: Option<ObjectRef>,
+    pub specified_attachment: Option<EntryAttachmentTarget>,
     pub player_attachment: Option<Player>,
     /// Owned completion tied to this move's actual successful public result.
     pub role_after: Option<(Card, Player)>,
@@ -94,6 +102,7 @@ pub(super) struct EntryMove {
     pub attacking: Option<CombatDefender>,
     pub sneak_paid: bool,
     pub choose_attacking_defender: bool,
+    pub attacking_only_opponent_or_planeswalker: bool,
     /// Prospective creature fact frozen before entry replacement choices.
     pub attacking_entry_creature: bool,
     pub skipped: bool,
@@ -126,23 +135,25 @@ pub(super) struct EntryMove {
 }
 /// Freeze membership before adding counters to any member of the simultaneous entry.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn apply_next_enchantment_creature_counters<
-    W: ability_world::CharacteristicWorld + ?Sized,
->(
+pub(super) fn apply_player_entry_counter_grants<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     moves: &mut [EntryMove],
     preview: impl Fn(&EntryMove) -> Option<ObjectView>,
 ) {
-    let Some(amounts) = world
-        .roles()
-        .map(|r| r.next_enchantment_creature_entry_counters)
-        .filter(|a| *a != [0; 2])
-    else {
+    let Some(roles) = world.roles() else { return };
+    if roles.next_enchantment_creature_entry_counters == [0; 2]
+        && roles.creature_flash_and_entry_counters == [0; 2]
+    {
         return;
-    };
+    }
     for movement in moves {
-        let amount = amounts[movement.controller.index()];
-        if amount == 0 || movement.skipped || movement.destination != Zone::Battlefield {
+        let index = movement.controller.index();
+        let next_enchantment = roles.next_enchantment_creature_entry_counters[index];
+        let each_creature = roles.creature_flash_and_entry_counters[index];
+        if (next_enchantment == 0 && each_creature == 0)
+            || movement.skipped
+            || movement.destination != Zone::Battlefield
+        {
             continue;
         }
         let kinds = if movement.requires_characteristic_preview(world) {
@@ -151,8 +162,13 @@ pub(super) fn apply_next_enchantment_creature_counters<
         } else {
             movement.entry_kinds()
         };
-        if kinds & (1 | 32) == (1 | 32) {
-            movement.counters.add(CounterKind::PlusOne, amount);
+        if kinds & 1 != 0 && each_creature != 0 {
+            movement.counters.add(CounterKind::PlusOne, each_creature);
+        }
+        if kinds & (1 | 32) == (1 | 32) && next_enchantment != 0 {
+            movement
+                .counters
+                .add(CounterKind::PlusOne, next_enchantment);
             movement.uses_next_enchantment_creature_counters = true;
         }
     }
@@ -305,9 +321,23 @@ impl EntryMove {
     pub(super) fn needs_aura_attachment(&self) -> bool {
         !self.artifact_return
             && !self.enchantment_return
-            && self.specified_aura_attachment.is_none()
+            && self.specified_attachment.is_none()
             && (self.before.card.aura().is_some() && self.attachment.is_none()
                 || self.before.card.enchants_player() && self.player_attachment.is_none())
+    }
+    pub(super) fn equipment_attachment(&self) -> Option<EquipmentAttachment> {
+        match (
+            self.attach_equipment_to,
+            self.specified_attachment,
+            self.attachment,
+        ) {
+            // The entering face may be Equipment. The shared attachment rules check
+            // its actual characteristics, protection and the bearer before entry triggers.
+            (None, Some(EntryAttachmentTarget::Permanent(target)), None) => {
+                Some(EquipmentAttachment::AsEnters(target))
+            }
+            (equipment, _, _) => equipment,
+        }
     }
     pub(super) fn apply_entry_prohibitions<W: ability_world::CharacteristicWorld + ?Sized>(
         &mut self,
@@ -475,6 +505,7 @@ impl EntryMove {
     pub(super) fn from_view(before: ObjectView, destination: Zone, tapped: bool) -> Self {
         EntryMove {
             token_creation: false,
+            establishes_day: false,
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
@@ -496,7 +527,7 @@ impl EntryMove {
             destination,
             tapped,
             attachment: None,
-            specified_aura_attachment: None,
+            specified_attachment: None,
             player_attachment: None,
             role_after: None,
             suspect_after: false,
@@ -520,6 +551,7 @@ impl EntryMove {
             attacking: None,
             sneak_paid: false,
             choose_attacking_defender: false,
+            attacking_only_opponent_or_planeswalker: false,
             attacking_entry_creature: false,
             skipped: false,
             reveal_hand: false,
@@ -943,32 +975,49 @@ impl Game {
         }
     }
     fn validate_specified_aura_attachment(&self, movement: &mut EntryMove) {
-        let Some(recipient) = movement.specified_aura_attachment else {
+        let Some(recipient) = movement.specified_attachment else {
             return;
         };
         if movement.destination != Zone::Battlefield || movement.skipped {
             return;
         }
         movement.attachment = None;
+        movement.player_attachment = None;
         let preview = self.ghost_entry_preview(&movement.replacement_preview());
         let entrant = preview.as_ref().unwrap_or(&movement.before);
         if entrant.kinds & 32 == 0 || !entrant.has_subtype("Aura") {
             return;
         }
-        if entrant.kinds & (1 | crate::cards::BATTLE_KIND) == 0
-            && ability_world::aura_can_enchant(
-                self,
-                entrant.card,
-                movement.controller,
-                entrant.colors,
-                || entrant.granted_subtypes,
-                recipient,
-            )
-        {
-            movement.attachment = Some(recipient);
-        } else {
-            movement.reject_aura_entry();
+        if entrant.kinds & (1 | crate::cards::BATTLE_KIND) == 0 {
+            match recipient {
+                EntryAttachmentTarget::Permanent(target)
+                    if ability_world::aura_can_enchant(
+                        self,
+                        entrant.card,
+                        movement.controller,
+                        entrant.colors,
+                        || entrant.granted_subtypes,
+                        target,
+                    ) =>
+                {
+                    movement.attachment = Some(target);
+                    return;
+                }
+                EntryAttachmentTarget::Player(player)
+                    if ability_world::player_aura_can_enchant(
+                        self,
+                        entrant.card,
+                        movement.controller,
+                        player,
+                    ) =>
+                {
+                    movement.player_attachment = Some(player);
+                    return;
+                }
+                _ => {}
+            }
         }
+        movement.reject_aura_entry();
     }
 
     fn initialize_entry_batch(&mut self, mut batch: EntryBatch) {
@@ -1274,11 +1323,10 @@ impl Game {
         }
     }
     pub(super) fn has_entry_counter_replacements(&self, card: Card) -> bool {
-        self.state
-            .roles
-            .as_ref()
-            .is_some_and(|r| r.next_enchantment_creature_entry_counters != [0; 2])
-            || self.has_entry_counter_provider()
+        self.state.roles.as_ref().is_some_and(|r| {
+            r.next_enchantment_creature_entry_counters != [0; 2]
+                || r.creature_flash_and_entry_counters != [0; 2]
+        }) || self.has_entry_counter_provider()
             || (card.enters_counters().total() > 0
                 || !card.entry_counter_rules().is_empty()
                 || card.x_complement_entry_counters().is_some()
@@ -1411,6 +1459,8 @@ impl Game {
     pub(super) fn commit_entries(&mut self, mut batch: EntryBatch) {
         for movement in &mut batch.moves {
             self.validate_specified_aura_attachment(movement);
+            movement.establishes_day = self.state.day_night.is_none()
+                && movement.establishes_day_on_entry(|entry| self.ghost_entry_preview(entry));
             if movement.skipped
                 && let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin)
             {
@@ -1545,6 +1595,7 @@ impl Game {
         let mut played_lands = Vec::new();
         for (movement, counters) in moves {
             let chosen_riot_haste = movement.has_riot_haste();
+            let equipment_attachment = movement.equipment_attachment();
             let entering_face = movement
                 .copy_preparation
                 .as_ref()
@@ -1581,6 +1632,7 @@ impl Game {
                 counters,
                 EntryIdentity {
                     controller: Some(movement.controller),
+                    establishes_day: movement.establishes_day,
                     face: entering_face,
                     copy: movement
                         .copy_preparation
@@ -1791,7 +1843,7 @@ impl Game {
                     ability_results.push((event.after, source));
                 }
                 if event.destination == Zone::Battlefield
-                    && let Some(attachment) = movement.attach_equipment_to
+                    && let Some(attachment) = equipment_attachment
                 {
                     match attachment {
                         EquipmentAttachment::AsEnters(recipient) => {
@@ -2457,30 +2509,56 @@ impl Game {
                 })
             });
             self.commit_entries(batch);
-            if completes_manifest {
-                self.finish_manifest_entry();
+            if let Some(transform) = &mut self.state.transform_choices {
+                transform.resume = faces::TransformResume::Entry {
+                    completes_manifest,
+                    enclosing_entry: resume_entry,
+                    enclosing_replacement: replacement_resume,
+                };
+                return self.advance_transform_choices();
             }
-            if let Some(outer) = resume_entry {
-                self.resume_entry_after_nested(outer);
-                continue;
-            }
-            if let Some(outer) = replacement_resume {
-                self.state.replacements = Some(outer);
-                if self.advance_replacements(resume_program) {
-                    return true;
-                }
-            } else if resume_program && self.state.resolving.is_some() {
-                self.run_program();
-            }
-            if self.state.announcing.as_ref().is_some_and(|a| {
-                a.additional_paid
-                    || a.cast_costs
-                        .as_ref()
-                        .is_some_and(|c| c.mana_closed && c.active.is_none())
-            }) {
-                self.finish_announcement();
+            if self.resume_after_entry(
+                completes_manifest,
+                resume_entry,
+                replacement_resume,
+                resume_program,
+            ) {
+                return true;
             }
         }
+    }
+
+    pub(super) fn resume_after_entry(
+        &mut self,
+        completes_manifest: bool,
+        enclosing_entry: Option<Box<EntryBatch>>,
+        enclosing_replacement: Option<Box<replacements::ReplacementState>>,
+        resume_program: bool,
+    ) -> bool {
+        if completes_manifest {
+            self.finish_manifest_entry();
+        }
+        if let Some(outer) = enclosing_entry {
+            self.resume_entry_after_nested(outer);
+            return false;
+        }
+        if let Some(outer) = enclosing_replacement {
+            self.state.replacements = Some(outer);
+            if self.advance_replacements(resume_program) {
+                return true;
+            }
+        } else if resume_program && self.state.resolving.is_some() {
+            self.run_program();
+        }
+        if self.state.announcing.as_ref().is_some_and(|a| {
+            a.additional_paid
+                || a.cast_costs
+                    .as_ref()
+                    .is_some_and(|c| c.mana_closed && c.active.is_none())
+        }) {
+            self.finish_announcement();
+        }
+        false
     }
     pub(super) fn entry_candidate(&self, target: ObjectRef) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();
@@ -2489,7 +2567,7 @@ impl Game {
             self,
             movement.before.card,
             movement.controller,
-            movement.before.card.colors(),
+            movement.before.colors,
             || Self::entry_choice_subtypes(movement),
             target,
         ) && batch.moves.iter().all(|m| m.before.id != target.card)
@@ -2510,7 +2588,12 @@ impl Game {
         emit: &mut impl FnMut(CombatDefender) -> bool,
     ) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();
+        let restricted =
+            batch.moves[batch.choices[batch.next]].attacking_only_opponent_or_planeswalker;
         self.visit_attacking_defenders(player, &mut |defender| {
+            if restricted && matches!(defender, CombatDefender::Battle(_)) {
+                return false;
+            }
             let moving = match defender {
                 CombatDefender::Player(_) => false,
                 CombatDefender::Battle(object) | CombatDefender::Planeswalker(object) => batch
@@ -2848,7 +2931,7 @@ impl Game {
                             matches!(
                                 f,
                                 crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(_)
-                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. }
+                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
                                     | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
@@ -2872,7 +2955,7 @@ impl Game {
             .sort_by_key(|&i| (batch.moves[i].controller != active, i));
     }
     fn add_entry_counter_bonuses(&self, moves: &mut [EntryMove]) {
-        apply_next_enchantment_creature_counters(self, moves, |m| self.ghost_entry_preview(m));
+        apply_player_entry_counter_grants(self, moves, |m| self.ghost_entry_preview(m));
         // Only a live provider unlocks the battlefield count. Ordinary entry
         // batches never acquire an all-object scan from this mechanic.
         for &id in &self.state.static_sources {
@@ -2944,17 +3027,19 @@ impl Game {
                             }
                         }
                     }
-                    if let crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters {
-                        subtype,
-                        kind,
-                        amount,
-                    } = *fragment
+                    if let Some((subtype, kind, amount, other)) = fragment
+                        .controlled_subtype_entry_counters(|| {
+                            self.state.players[source.controller.other().index()]
+                                .life_lost_this_turn
+                                > 0
+                        })
                         && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
                     {
                         for movement in moves.iter_mut() {
                             if !movement.skipped
                                 && movement.destination == Zone::Battlefield
                                 && movement.controller == source.controller
+                                && (!other || movement.before.reference != self.object_ref(id))
                                 && self.entry_replacement_has_subtype(movement, subtype)
                             {
                                 movement.counters.add(kind, amount);

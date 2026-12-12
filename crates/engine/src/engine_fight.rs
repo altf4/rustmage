@@ -56,7 +56,7 @@ impl Game {
         ) else {
             return;
         };
-        self.track_excess_damage(self.damage_source(source), self.object_ref(recipient), None);
+        self.track_excess_damage(self.damage_source(source), self.object_ref(recipient));
         self.creatures_deal_power_damage(source, recipient, true, 1);
     }
     pub(super) fn group_power_damage(

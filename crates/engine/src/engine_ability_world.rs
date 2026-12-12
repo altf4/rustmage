@@ -48,6 +48,11 @@ pub(super) trait CharacteristicWorld {
             .max()
             .unwrap_or(0)
     }
+    fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
+        characteristic_query::CharacteristicQuery::in_world(self)
+            .distinct_controlled_creature_powers(controller)
+    }
+
     fn controls_greatest_creature_power(&self, player: Player) -> bool {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let mut greatest: [Option<i128>; 2] = [None; 2];
@@ -64,6 +69,9 @@ pub(super) trait CharacteristicWorld {
         own.is_some() && own >= greatest[player.other().index()]
     }
     fn game(&self) -> &Game;
+    fn day_night(&self) -> Option<crate::cards::DayNight> {
+        self.game().state.day_night
+    }
     fn projected_craft_materials(&self, _source: ObjectRef) -> &[ObjectRef] {
         &[]
     }
@@ -1717,7 +1725,10 @@ pub(super) trait CharacteristicWorld {
             state
                 .ability_removal_sources
                 .iter()
-                .any(|&source| self.attachment_link(source, recipient))
+                .any(|&source| self.attachment_link(source, recipient) ||
+                    self.definition(source.card).static_ability_groups().iter().flat_map(|group|group.fragments).any(|fragment|
+                        matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(effect) if self.live_applies(source,effect,id))
+                    ))
         }) || ability_evaluation::evaluate_abilities(self).result.objects[id as usize].printed
     }
 
@@ -1891,7 +1902,8 @@ pub(super) trait CharacteristicWorld {
             | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
             | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
             | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
-            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. } => {
+            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. }
+            | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { production, .. } => {
                 production
             }
             _ => return None,
@@ -1927,6 +1939,10 @@ pub(super) trait CharacteristicWorld {
             }
             StaticAbilityFragment::ControlledSubtypeTapMana { subtype, .. } => {
                 own && self.subtypes(id).has(target.card, subtype)
+            }
+            StaticAbilityFragment::ControlledKindAndSubtypeTapMana { kinds, subtype, .. } => {
+                own && self.kinds(id) & kinds != 0
+                    && self.subtypes(id).has(self.definition(id), subtype)
             }
             StaticAbilityFragment::ControlledKindOrSubtypeTapMana { kinds, subtype, .. } => {
                 own && (self.kinds(id) & kinds != 0
@@ -2233,6 +2249,13 @@ pub(super) trait CharacteristicWorld {
             return false;
         }
         let member = match effect.recipients {
+            LiveStatRecipients::ControlledCreatureTokens => {
+                target.controller == provider.controller && target.is_token()
+            }
+            LiveStatRecipients::CreaturesWithoutSubtypeWithCounter { subtype, counter } => {
+                self.counter_count(id, counter) > 0
+                    && !self.subtypes(id).has(self.definition(id), subtype)
+            }
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
                 self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))
@@ -2568,7 +2591,7 @@ impl ManaProduction {
                 Self::split_for_power(first, second, power)
             }
             Self::AnyColorChangingSource(amount) => Self::any_color(amount),
-            Self::SourceColorsWithOtherActivation => {
+            Self::SourceColorsWithOtherActivation | Self::SourceColors => {
                 let mask = world.colors(source);
                 if mask == 0 {
                     Self::Fixed([0; 6])
@@ -2646,20 +2669,8 @@ impl ManaProduction {
                     source,
                     object,
                 };
-                let mut powers = Vec::new();
-                for id in 0..tapped.game().state.objects.len() {
-                    let id = id as CardId;
-                    let object = tapped.object(id);
-                    if object.zone == Zone::Battlefield
-                        && object.controller == controller
-                        && tapped.kinds(id) & 1 != 0
-                    {
-                        powers.push(tapped.power(id));
-                    }
-                }
-                powers.sort_unstable();
-                powers.dedup();
-                let amount = u32::try_from(powers.len()).capacity("mana representation exhausted");
+                let amount = u32::try_from(tapped.distinct_controlled_creature_powers(controller))
+                    .capacity("mana representation exhausted");
                 if amount == 0 {
                     Self::Fixed([0; 6])
                 } else {
@@ -2741,6 +2752,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn game(&self) -> &Game {
         self.parent.game()
+    }
+    fn day_night(&self) -> Option<crate::cards::DayNight> {
+        self.parent.day_night()
     }
     fn projected_craft_materials(&self, source: ObjectRef) -> &[ObjectRef] {
         self.parent.projected_craft_materials(source)

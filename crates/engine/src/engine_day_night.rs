@@ -28,18 +28,47 @@ impl Game {
     }
 
     pub(super) fn become_day_night(&mut self, designation: DayNight) {
-        self.state.day_night = Some(designation);
+        let previous = self.state.day_night.replace(designation);
         self.sync_bound_faces();
+        if previous.is_some_and(|old| old != designation) {
+            if let Some(batch) = &mut self.state.transform_choices {
+                batch.day_changed = true;
+            } else {
+                self.day_night_changed_triggers();
+            }
+        }
+    }
+    pub(super) fn day_night_changed_triggers(&mut self) {
+        let observers = self.indexed_trigger_sources(&self.state.step_sources);
+        for (source, grant) in observers {
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() == TriggerCondition::DayNightChanged {
+                    self.queue_trigger_from(&source, index, grant.map(Box::new));
+                }
+            }
+        }
     }
 
     pub(super) fn update_day_night_at_untap(&mut self, previous_active_casts: Option<u64>) {
         // Phasing happens first. A phased-in daybound or nightbound permanent may
         // establish the designation before the turn's normal day/night check.
         self.sync_bound_faces();
+        if let Some(batch) = &mut self.state.transform_choices {
+            batch.resume = faces::TransformResume::UntapDesignation(previous_active_casts);
+        } else {
+            self.finish_untap_designation(previous_active_casts);
+        }
+    }
+    pub(super) fn finish_untap_designation(&mut self, previous_active_casts: Option<u64>) {
         match (self.state.day_night, previous_active_casts) {
             (Some(DayNight::Day), Some(0)) => self.become_day_night(DayNight::Night),
             (Some(DayNight::Night), Some(2..)) => self.become_day_night(DayNight::Day),
             _ => (),
+        }
+        if let Some(batch) = &mut self.state.transform_choices {
+            batch.resume = faces::TransformResume::UntapPermanents;
+        } else {
+            self.finish_untap_after_transforms();
         }
     }
 
@@ -90,6 +119,20 @@ impl Game {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl entries::EntryMove {
+    pub(super) fn establishes_day_on_entry(
+        &self,
+        preview: impl FnOnce(&Self) -> Option<ObjectView>,
+    ) -> bool {
+        !self.skipped
+            && self.destination == Zone::Battlefield
+            && self.face_down.is_none()
+            && self
+                .intrinsic_entry_card()
+                .is_some_and(Card::establishes_day_as_enters)
+            && preview(&self.replacement_preview())
+                .is_none_or(|view| view.printed_abilities_available())
+    }
+
     pub(super) fn apply_daybound_entry(
         &mut self,
         designation: Option<DayNight>,
@@ -140,6 +183,12 @@ impl entries::EntryMove {
             movement.copy_preparation.as_mut().unwrap().entering_face = Some(back);
         } else {
             movement.project_printed_face(back);
+            if !back.enchants_player() {
+                movement.player_attachment = None;
+            }
+            if back.aura().is_none() {
+                movement.attachment = None;
+            }
         }
     }
 }

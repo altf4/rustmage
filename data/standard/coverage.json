@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "d8e74465e3492258c420556d17838a2fd4d9915203d8a453f0c93aae692478e5",
+  "catalogue_version": "1849e68aff551482391f23bc0b5b1b5218a12ddee6fdc1267fc8a16f3407461f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7341,
-  "token_definitions": 301,
-  "emblem_definitions": 22,
+  "implemented_total": 7594,
+  "token_definitions": 310,
+  "emblem_definitions": 24,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -58910,6 +58910,2030 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/voldaren_estate.rs",
       "set": "vow"
+    },
+    {
+      "name": "Adeline, Resplendent Cathar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/adeline_resplendent_cathar.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ambitious Farmhand // Seasoned Cathar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ambitious_farmhand_seasoned_cathar.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Beloved Beggar // Generous Soul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/beloved_beggar_generous_soul.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Bereaved Survivor // Dauntless Avenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/bereaved_survivor_dauntless_avenger.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Blessed Defiance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/blessed_defiance.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Borrowed Time",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/borrowed_time.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Brutal Cathar // Moonrage Brute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/brutal_cathar_moonrage_brute.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Candlegrove Witch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/candlegrove_witch.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Candletrap",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/candletrap.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Cathar's Call",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/cathar_s_call.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Celestus Sanctifier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/celestus_sanctifier.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Chaplain of Alms // Chapel Shieldgeist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/chaplain_of_alms_chapel_shieldgeist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Clarion Cathars",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/clarion_cathars.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Curse of Silence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/curse_of_silence.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Duelcraft Trainer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/duelcraft_trainer.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Enduring Angel // Angelic Enforcer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/enduring_angel_angelic_enforcer.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Fateful Absence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/fateful_absence.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Flare of Faith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/flare_of_faith.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Gavony Dawnguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/gavony_dawnguard.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Gavony Silversmith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/gavony_silversmith.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Gavony Trapper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/gavony_trapper.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Hedgewitch's Mask",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/hedgewitch_s_mask.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Homestead Courage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/homestead_courage.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Intrepid Adversary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/intrepid_adversary.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Loyal Gryff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/loyal_gryff.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Lunarch Veteran // Luminous Phantom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/lunarch_veteran_luminous_phantom.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Mourning Patrol // Morning Apparition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/mourning_patrol_morning_apparition.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Odric's Outrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/odric_s_outrider.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ritual Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ritual_guardian.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ritual of Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ritual_of_hope.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Search Party Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/search_party_captain.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sigarda's Splendor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sigarda_s_splendor.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sigardian Savior",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sigardian_savior.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Soul-Guide Gryff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/soul_guide_gryff.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sungold Barrage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sungold_barrage.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sungold Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sungold_sentinel.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sunset Revelry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sunset_revelry.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Thraben Exorcism",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/thraben_exorcism.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Unruly Mob",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/unruly_mob.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Vanquish the Horde",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/vanquish_the_horde.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Baithook Angler // Hook-Haunt Drifter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/baithook_angler_hook_haunt_drifter.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Component Collector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/component_collector.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Consider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/consider.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Covetous Castaway // Ghostly Castigator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/covetous_castaway_ghostly_castigator.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Curse of Surveillance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/curse_of_surveillance.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Delver of Secrets // Insectile Aberration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/delver_of_secrets_insectile_aberration.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Devious Cover-Up",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/devious_cover_up.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Dissipate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/dissipate.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Drownyard Amalgam",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/drownyard_amalgam.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Fading Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/fading_hope.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Falcon Abomination",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/falcon_abomination.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Firmament Sage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/firmament_sage.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Flip the Switch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/flip_the_switch.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Galedrifter // Waildrifter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/galedrifter_waildrifter.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Geistwave",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/geistwave.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Grafted Identity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/grafted_identity.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Larder Zombie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/larder_zombie.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Lier, Disciple of the Drowned",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/lier_disciple_of_the_drowned.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Locked in the Cemetery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/locked_in_the_cemetery.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Malevolent Hermit // Benevolent Geist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/malevolent_hermit_benevolent_geist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Memory Deluge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/memory_deluge.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Mysterious Tome // Chilling Chronicle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/mysterious_tome_chilling_chronicle.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Nebelgast Intruder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/nebelgast_intruder.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ominous Roost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ominous_roost.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Organ Hoarder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/organ_hoarder.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Otherworldly Gaze",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/otherworldly_gaze.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Overwhelmed Archivist // Archive Haunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/overwhelmed_archivist_archive_haunt.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Patrician Geist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/patrician_geist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Phantom Carriage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/phantom_carriage.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Poppet Stitcher // Poppet Factory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/poppet_stitcher_poppet_factory.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Revenge of the Drowned",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/revenge_of_the_drowned.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Secrets of the Key",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/secrets_of_the_key.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Shipwreck Sifters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/shipwreck_sifters.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Skaab Wrangler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/skaab_wrangler.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sludge Monster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sludge_monster.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Spectral Adversary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/spectral_adversary.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Startle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/startle.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Stormrider Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/stormrider_spirit.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Suspicious Stowaway // Seafaring Werewolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/suspicious_stowaway_seafaring_werewolf.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Triskaidekaphile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/triskaidekaphile.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Unblinking Observer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/unblinking_observer.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Vivisection",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/vivisection.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Arrogant Outlaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/arrogant_outlaw.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Baneblade Scoundrel // Baneclaw Marauder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/baneblade_scoundrel_baneclaw_marauder.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Bat Whisperer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/bat_whisperer.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Bladebrand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/bladebrand.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Blood Pact",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/blood_pact.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Bloodline Culling",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/bloodline_culling.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Champion of the Perished",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/champion_of_the_perished.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Covert Cutpurse // Covetous Geist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/covert_cutpurse_covetous_geist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Crawl from the Cellar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/crawl_from_the_cellar.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Curse of Leeches // Leeching Lurker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/curse_of_leeches_leeching_lurker.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Defenestrate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/defenestrate.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Diregraf Horde",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/diregraf_horde.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Dreadhound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/dreadhound.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ecstatic Awakener // Awoken Demon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ecstatic_awakener_awoken_demon.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Foul Play",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/foul_play.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ghoulish Procession",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ghoulish_procession.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Gisa, Glorious Resurrector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/gisa_glorious_resurrector.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Graveyard Trespasser // Graveyard Glutton",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/graveyard_trespasser_graveyard_glutton.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Heirloom Mirror // Inherited Fiend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/heirloom_mirror_inherited_fiend.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Hobbling Zombie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/hobbling_zombie.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Infernal Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/infernal_grasp.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Jadar, Ghoulcaller of Nephalia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/jadar_ghoulcaller_of_nephalia.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Jerren, Corrupted Bishop // Ormendahl, the Corrupter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/jerren_corrupted_bishop_ormendahl_the_corrupter.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Lord of the Forsaken",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/lord_of_the_forsaken.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Mask of Griselbrand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/mask_of_griselbrand.rs",
+      "set": "mid"
+    },
+    {
+      "name": "The Meathook Massacre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/the_meathook_massacre.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Morbid Opportunist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/morbid_opportunist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Morkrut Behemoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/morkrut_behemoth.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Necrosynthesis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/necrosynthesis.rs",
+      "set": "mid"
+    },
+    {
+      "name": "No Way Out",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/no_way_out.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Novice Occultist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/novice_occultist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Olivia's Midnight Ambush",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/olivia_s_midnight_ambush.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Rotten Reunion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/rotten_reunion.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Shady Traveler // Stalking Predator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/shady_traveler_stalking_predator.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Siege Zombie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/siege_zombie.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Slaughter Specialist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/slaughter_specialist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Tainted Adversary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/tainted_adversary.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Vengeful Strangler // Strangling Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/vengeful_strangler_strangling_grasp.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Abandon the Post",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/abandon_the_post.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ardent Elementalist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ardent_elementalist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Bloodthirsty Adversary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/bloodthirsty_adversary.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Brimstone Vandal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/brimstone_vandal.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Burn Down the House",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/burn_down_the_house.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Burn the Accursed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/burn_the_accursed.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Cathartic Pyre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/cathartic_pyre.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Curse of Shaken Faith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/curse_of_shaken_faith.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Electric Revelation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/electric_revelation.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Falkenrath Perforator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/falkenrath_perforator.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Falkenrath Pit Fighter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/falkenrath_pit_fighter.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Famished Foragers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/famished_foragers.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Fangblade Brigand // Fangblade Eviscerator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/fangblade_brigand_fangblade_eviscerator.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Festival Crasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/festival_crasher.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Flame Channeler // Embodiment of Flame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/flame_channeler_embodiment_of_flame.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Geistflame Reservoir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/geistflame_reservoir.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Harvesttide Infiltrator // Harvesttide Assailant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/harvesttide_infiltrator_harvesttide_assailant.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Immolation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/immolation.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Lambholt Harrier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/lambholt_harrier.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Light Up the Night",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/light_up_the_night.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Lunar Frenzy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/lunar_frenzy.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Moonrager's Slash",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/moonrager_s_slash.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Moonveil Regent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/moonveil_regent.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Mounted Dreadknight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/mounted_dreadknight.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Neonate's Rush",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/neonate_s_rush.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Obsessive Astronomer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/obsessive_astronomer.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Pack's Betrayal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/pack_s_betrayal.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Play with Fire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/play_with_fire.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Purifying Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/purifying_dragon.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Raze the Effigy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/raze_the_effigy.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Reckless Stormseeker // Storm-Charged Slasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/reckless_stormseeker_storm_charged_slasher.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Seize the Storm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/seize_the_storm.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Smoldering Egg // Ashmouth Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/smoldering_egg_ashmouth_dragon.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Spellrune Painter // Spellrune Howler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/spellrune_painter_spellrune_howler.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Stolen Vitality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/stolen_vitality.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sunstreak Phoenix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sunstreak_phoenix.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Tavern Ruffian // Tavern Smasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/tavern_ruffian_tavern_smasher.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Thermo-Alchemist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/thermo_alchemist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Village Watch // Village Reavers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/village_watch_village_reavers.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Voldaren Ambusher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/voldaren_ambusher.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Voldaren Stinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/voldaren_stinger.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Augur of Autumn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/augur_of_autumn.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Bird Admirer // Wing Shredder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/bird_admirer_wing_shredder.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Bounding Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/bounding_wolf.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Briarbridge Tracker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/briarbridge_tracker.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Brood Weaver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/brood_weaver.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Burly Breaker // Dire-Strain Demolisher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/burly_breaker_dire_strain_demolisher.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Candlelit Cavalry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/candlelit_cavalry.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Clear Shot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/clear_shot.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Consuming Blob",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/consuming_blob.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Contortionist Troupe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/contortionist_troupe.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Dawnhart Mentor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/dawnhart_mentor.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Dawnhart Rejuvenator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/dawnhart_rejuvenator.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Deathbonnet Sprout // Deathbonnet Hulk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/deathbonnet_sprout_deathbonnet_hulk.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Defend the Celestus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/defend_the_celestus.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Dryad's Revival",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/dryad_s_revival.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Duel for Dominance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/duel_for_dominance.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Eccentric Farmer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/eccentric_farmer.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Harvesttide Sentry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/harvesttide_sentry.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Hound Tamer // Untamed Pup",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/hound_tamer_untamed_pup.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Howl of the Hunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/howl_of_the_hunt.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Might of the Old Ways",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/might_of_the_old_ways.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Outland Liberator // Frenzied Trapbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/outland_liberator_frenzied_trapbreaker.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Path to the Festival",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/path_to_the_festival.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Pestilent Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/pestilent_wolf.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Plummet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/plummet.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Primal Adversary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/primal_adversary.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Return to Nature",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/return_to_nature.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Rise of the Ants",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/rise_of_the_ants.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Saryth, the Viper's Fang",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/saryth_the_viper_s_fang.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Shadowbeast Sighting",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/shadowbeast_sighting.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Storm the Festival",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/storm_the_festival.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Tapping at the Window",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/tapping_at_the_window.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Timberland Guide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/timberland_guide.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Tireless Hauler // Dire-Strain Brawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/tireless_hauler_dire_strain_brawler.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Tovolar's Huntmaster // Tovolar's Packleader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/tovolar_s_huntmaster_tovolar_s_packleader.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Turn the Earth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/turn_the_earth.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Unnatural Growth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/unnatural_growth.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Willow Geist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/willow_geist.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Wrenn and Seven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/wrenn_and_seven.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Angelfire Ignition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/angelfire_ignition.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Arcane Infusion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/arcane_infusion.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/arlinn_the_pack_s_hope_arlinn_the_moon_s_fury.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Bladestitched Skaab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/bladestitched_skaab.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Can't Stay Away",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/can_t_stay_away.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Corpse Cobble",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/corpse_cobble.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Croaking Counterpart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/croaking_counterpart.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Dawnhart Wardens",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/dawnhart_wardens.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Dennick, Pious Apprentice // Dennick, Pious Apparition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/dennick_pious_apprentice_dennick_pious_apparition.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Devoted Grafkeeper // Departed Soulkeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/devoted_grafkeeper_departed_soulkeeper.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Dire-Strain Rampage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/dire_strain_rampage.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Diregraf Rebirth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/diregraf_rebirth.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Faithful Mending",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/faithful_mending.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Fleshtaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/fleshtaker.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Florian, Voldaren Scion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/florian_voldaren_scion.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Galvanic Iteration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/galvanic_iteration.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ghoulcaller's Harvest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ghoulcaller_s_harvest.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Grizzly Ghoul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/grizzly_ghoul.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Hallowed Respite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/hallowed_respite.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Hungry for More",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/hungry_for_more.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Join the Dance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/join_the_dance.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Katilda, Dawnhart Prime",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/katilda_dawnhart_prime.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Kessig Naturalist // Lord of the Ulvenwald",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/kessig_naturalist_lord_of_the_ulvenwald.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Liesa, Forgotten Archangel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/liesa_forgotten_archangel.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Ludevic, Necrogenius // Olag, Ludevic's Hubris",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/ludevic_necrogenius_olag_ludevic_s_hubris.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Old Stickfingers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/old_stickfingers.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Rem Karolus, Stalwart Slayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/rem_karolus_stalwart_slayer.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Rite of Harmony",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/rite_of_harmony.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Rite of Oblivion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/rite_of_oblivion.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Rootcoil Creeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/rootcoil_creeper.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sacred Fire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sacred_fire.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sigarda, Champion of Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sigarda_champion_of_light.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Siphon Insight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/siphon_insight.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Slogurk, the Overslime",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/slogurk_the_overslime.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Storm Skreelix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/storm_skreelix.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Sunrise Cavalier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/sunrise_cavalier.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Teferi, Who Slows the Sunset",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/teferi_who_slows_the_sunset.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Tovolar, Dire Overlord // Tovolar, the Midnight Scourge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/tovolar_dire_overlord_tovolar_the_midnight_scourge.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Unnatural Moonrise",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/unnatural_moonrise.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Vadrik, Astral Archmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/vadrik_astral_archmage.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Vampire Socialite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/vampire_socialite.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Wake to Slaughter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/wake_to_slaughter.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Winterthorn Blessing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/winterthorn_blessing.rs",
+      "set": "mid"
+    },
+    {
+      "name": "The Celestus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/the_celestus.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Crossroads Candleguide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/crossroads_candleguide.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Jack-o'-Lantern",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/jack_o_lantern.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Moonsilver Key",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/moonsilver_key.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Mystic Skull // Mystic Monstrosity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/mystic_skull_mystic_monstrosity.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Pithing Needle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/pithing_needle.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Silver Bolt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/silver_bolt.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Stuffed Bear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/stuffed_bear.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Field of Ruin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/field_of_ruin.rs",
+      "set": "mid"
+    },
+    {
+      "name": "Hostile Hostel // Creeping Inn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/mid/hostile_hostel_creeping_inn.rs",
+      "set": "mid"
     }
   ]
 }

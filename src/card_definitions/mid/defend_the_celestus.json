@@ -1,0 +1,54 @@
+{
+  "name": "Defend the Celestus",
+  "catalogue_id": 8332,
+  "oracle_id": "c079a636-cfd4-49cd-bcd4-54375b3fa355",
+  "facts_sha256": "2b581499624325494ed0391537bdbd0508376982d69b310ef370105e3bbee912",
+  "physical_metadata_sha256": "6cb22bf32d1f98c9f6ed33eac65650f6e8b7f2460880327f21e461e40f720d06",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DefendTheCelestus.java",
+  "java_sha256": "35731f706591a76e8a1ed51615368f99509467610e547245d9770be7361ffc2d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/DistributeCountersEffect.java",
+      "sha256": "745e7d5d527b57c5dd4a8b5e477a62c2d856ae9731d1d575ec29891351978e62"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanentAmount.java",
+      "sha256": "39059e7727fb6a2d73dd37bf6e148419181fa315f60da40642d94c49adff7fb0"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_green_gold/combat_spells.rs::might_checks_coven_after_the_boost_and_the_celestus_division_stays_fixed",
+  "scryfall_reference": {
+    "scryfall_id": "c11e4420-06f3-48e2-91d1-a9199483add2",
+    "set": "mid",
+    "collector_number": "182",
+    "uri": "https://scryfall.com/card/mid/182/defend-the-celestus?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c11e4420-06f3-48e2-91d1-a9199483add2",
+    "type_line": "Instant",
+    "response_sha256": "2719c846fb3565d78350a1b3155136e86603f52b07ef8b0443b8349983b83c6f"
+  }
+}

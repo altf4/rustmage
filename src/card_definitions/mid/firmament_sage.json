@@ -1,0 +1,64 @@
+{
+  "name": "Firmament Sage",
+  "catalogue_id": 8183,
+  "oracle_id": "57163ade-fe89-4ba0-98a9-daeeed5badb9",
+  "facts_sha256": "d40bb120c6d214879fcf0ad936397c74cdf1ab7077d8ce73299f0f3787fe6fec",
+  "physical_metadata_sha256": "98594d67968ba0904e1f9ae528eee40c71332ea5d9df6a4c9b9df045dc5952fe",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FirmamentSage.java",
+  "java_sha256": "4da2a718846597a8e0fbfcf4be7e91b55423f1e5ad7c186f2f195cfd319567e8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomeDayAsEntersAbility.java",
+      "sha256": "7c8d5bd02f7b60b0b6b8691c2f10b5a8c5a3f08d1a06e54bd9c8af094aa65e8a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesDayOrNightTriggeredAbility.java",
+      "sha256": "24033fb219543dab344a5022a25230ef2ea8ddb2e5b4e9bc8051e9ae30a7c3cb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_white_blue.rs::daylight::collector_and_sage_observe_both_directions",
+  "scryfall_reference": {
+    "scryfall_id": "9db186a1-3dc5-4ed2-8cd4-1e4f13094885",
+    "set": "mid",
+    "collector_number": "53",
+    "uri": "https://scryfall.com/card/mid/53/firmament-sage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9db186a1-3dc5-4ed2-8cd4-1e4f13094885",
+    "type_line": "Creature — Human Wizard",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  }
+}

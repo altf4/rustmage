@@ -57,6 +57,7 @@ impl Game {
                 object.card
             },
             battlefield: object.zone == Zone::Battlefield,
+            spell: object.zone == Zone::Stack,
             counter: self.counter_amounts(id).has_any(),
             plus_one: object.counters.plus_one > 0,
             modified: creature && ability_world::CharacteristicWorld::has_modification(self, id),

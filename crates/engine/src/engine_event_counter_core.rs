@@ -69,6 +69,57 @@ enum CombatDamageRecipient {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn controlled_spell_damage_triggers(&mut self, events: &[DamageEvent]) {
+        let condition = TriggerCondition::ControlledSpellDealsDamage;
+        if !self
+            .state
+            .damage_sources
+            .iter()
+            .any(|&id| self.has_trigger(id, |a| a.condition.event() == condition))
+        {
+            return;
+        }
+        let dealers: Vec<_> = self
+            .state
+            .stack
+            .iter()
+            .chain(
+                self.state
+                    .resolving
+                    .iter()
+                    .map(|resolution| &resolution.item),
+            )
+            .filter(|spell| spell.kind == StackKind::Spell)
+            .filter_map(|spell| {
+                let source = spell.source?;
+                events
+                    .iter()
+                    .any(|event| event.amount > 0 && event.source.reference == source.object)
+                    .then_some((spell.controller, source.object))
+            })
+            .collect();
+        if dealers.is_empty() {
+            return;
+        }
+        for (observer, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
+            for (index, ability) in observer.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() == condition {
+                    for &(controller, dealer) in &dealers {
+                        if observer.controller == controller
+                            && self.queue_trigger_from(&observer, index, grant.map(Box::new))
+                        {
+                            self.state
+                                .pending_triggers
+                                .last_mut()
+                                .unwrap()
+                                .refer_objects([dealer]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     pub(super) fn controlled_spell_player_or_battle_damage_triggers(
         &mut self,
         events: &[DamageEvent],
@@ -345,6 +396,7 @@ impl Game {
                             TriggerCondition::ControlledCombatDamageCohort(_)
                                 | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
                                 | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
+                                | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                         )
                     })
             })
@@ -377,6 +429,7 @@ impl Game {
                     TriggerCondition::ControlledCombatDamageCohort(_)
                         | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
                         | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
+                        | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                 ) {
                     continue;
                 }
@@ -387,7 +440,10 @@ impl Game {
                         TriggerCondition::ControlledCombatDamageCohort(subtype) => {
                             event.source.facts.has_subtype(subtype)
                         }
-                        TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(subtypes) => {
+                        TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(subtypes)
+                        | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(
+                            subtypes,
+                        ) => {
                             player_hit
                                 && subtypes
                                     .iter()
@@ -396,14 +452,20 @@ impl Game {
                         _ => player_hit,
                     };
                     if event.source.controller == source.controller && qualifies {
-                        let (amount, contributors) = cohorts.entry(recipient).or_default();
+                        let dealer = matches!(
+                            condition,
+                            TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
+                        )
+                        .then_some(event.source.reference);
+                        let (amount, contributors) =
+                            cohorts.entry((recipient, dealer)).or_default();
                         *amount = amount
                             .checked_add(event.amount as u128)
                             .capacity("combat damage amount exhausted");
                         contributors.push(event.source.reference);
                     }
                 }
-                for (recipient, (amount, contributors)) in cohorts {
+                for ((recipient, dealer), (amount, contributors)) in cohorts {
                     if !self.queue_trigger(&source, index) {
                         continue;
                     }
@@ -413,7 +475,7 @@ impl Game {
                         CombatDamageRecipient::Player(player) => {
                             packet.event_player = Some(player);
                             packet.damage_event = Some(DamageTriggerView {
-                                dealer: None,
+                                dealer,
                                 player,
                                 amount,
                                 combat: true,

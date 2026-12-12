@@ -177,6 +177,22 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             .count()
     }
 
+    pub(super) fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
+        let mut powers: Vec<_> = (0..self.game().state.objects.len())
+            .map(|id| id as CardId)
+            .filter(|&id| {
+                let object = self.object(id);
+                object.zone == Zone::Battlefield
+                    && object.controller == controller
+                    && self.kinds(id) & 1 != 0
+            })
+            .map(|id| self.stats(id).power)
+            .collect();
+        powers.sort_unstable();
+        powers.dedup();
+        powers.len()
+    }
+
     pub(super) fn stats(&self, id: CardId) -> Stats {
         self.layered_stats(id).1
     }
@@ -1096,11 +1112,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             keywords = keywords.union(grant)
                         }
-                        StaticAbilityFragment::ControlledTappedKeywords {
-                            other,
-                            keywords: grant,
-                        } if target.controller == object.controller
-                            && target.tapped
+                        StaticAbilityFragment::ControlledTappedKeywords { other, keywords: grant } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { other, keywords: grant } if target.controller == object.controller
+                            && target.tapped == matches!(fragment, StaticAbilityFragment::ControlledTappedKeywords { .. })
                             && self.is_creature(id)
                             && (!other || id != source) =>
                         {
@@ -1805,11 +1818,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuery<'_, W> {
+    fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
+        CharacteristicQuery::distinct_controlled_creature_powers(self, controller)
+    }
     fn departed_source_counter_count(&self, source: ObjectRef, kind: CounterKind) -> Option<u64> {
         self.world.departed_source_counter_count(source, kind)
     }
     fn game(&self) -> &Game {
         self.game
+    }
+    fn day_night(&self) -> Option<crate::cards::DayNight> {
+        self.world.day_night()
     }
     fn projected_craft_materials(&self, source: ObjectRef) -> &[ObjectRef] {
         self.world.projected_craft_materials(source)

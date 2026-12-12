@@ -100,6 +100,8 @@ pub enum StaticAbilityFragment {
     /// One play among all cards exiled with this source on each of its controller’s turns.
     PlayLinkedExileFreeOnceOnOwnTurn,
     /// Instants and sorceries without this subtype gain printed-cost flashback.
+    /// Instant and sorcery spell faces may be cast from your graveyard for their mana costs.
+    GraveyardInstantSorceryFlashback,
     OwnTurnGraveyardFlashbackExceptSubtype(&'static str),
     OwnTurnGraveyardSubtypeFlashback {
         subtype: &'static str,
@@ -217,6 +219,8 @@ pub enum StaticAbilityFragment {
     LookAtOpponentFaceDownCreatures,
     /// Cards in graveyards cannot be exiled by any player.
     GraveyardCardsCannotBeExiled,
+    /// Cards in all graveyards cannot be targets of spells or abilities.
+    GraveyardCardsCannotBeTargeted,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
     /// Noncreature spells may not be cast from either named public zone.
@@ -303,6 +307,7 @@ pub enum StaticAbilityFragment {
     NoncreatureSpellTax(u32),
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
+    EnchantedPlayerNamedSpellTax(u32),
     /// Optional payment of 2 life to subtract one strictly colored mana.
     OptionalLifeForColoredPermanent(crate::cards::ChoiceColor),
     /// Generic cost increase on opposing casts from a graveyard or exile.
@@ -368,6 +373,11 @@ pub enum StaticAbilityFragment {
     CastCreatureFromLibraryTop,
     /// An ordinary cast from the current top, using the chosen spell face.
     CastFromLibraryTop(CastFilter),
+    CastFromLibraryTopIf {
+        filter: CastFilter,
+        value: StatValue,
+        minimum: i128,
+    },
     /// Cast from the top of the library by also removing a counter from a
     /// controlled creature. Each qualifying spell can use this permission.
     CastFromLibraryTopByRemovingCreatureCounter,
@@ -493,6 +503,12 @@ pub enum StaticAbilityFragment {
         kind: CounterKind,
         amount: u64,
     },
+    /// Additional counter on other controlled entrants of the subtype if an opponent lost life this turn.
+    OtherSubtypeEntryCountersAfterOpponentLifeLoss {
+        subtype: &'static str,
+        kind: CounterKind,
+        amount: u64,
+    },
     /// Controlled creatures enter with an additional +1/+1 counter per land
     /// that previously entered under this provider controller this turn.
     ControlledCreatureEntryCountersForLandsEntered,
@@ -559,6 +575,11 @@ pub enum StaticAbilityFragment {
     },
     /// Live grant to tapped controlled creatures, including virtual payment taps.
     ControlledTappedKeywords {
+        other: bool,
+        keywords: Keywords,
+    },
+    /// Live grant to untapped controlled creatures, including virtual payment taps.
+    ControlledUntappedCreatureKeywords {
         other: bool,
         keywords: Keywords,
     },
@@ -658,6 +679,10 @@ pub enum StaticAbilityFragment {
     ControlledSpellsUncounterable(u16),
     /// A rule restriction on explicit counters, independent of stack target legality.
     StackItemsCannotBeCountered,
+    /// All spells, regardless of controller, cannot be countered.
+    SpellsCannotBeCountered,
+    /// Noncreature spells controlled by this source's controller cannot be countered.
+    ControlledNoncreatureSpellsCannotBeCountered,
     /// Colored legendary spells you cast have this Web-slinging alternative.
     ColoredLegendaryWebSlinging(ManaCost),
     /// Each instance grants a distinct optional paired-tap copy cost.
@@ -672,6 +697,11 @@ pub enum StaticAbilityFragment {
     LifeGainAdditional(u16),
     LifeGainDouble,
     OpponentLifeLossDoubleOnOwnTurn,
+    /// Replace a reduction to zero or less by transforming this source and
+    /// setting its controller's life total. A failed transform loses the game.
+    TransformOnLethalLifeLoss {
+        life: u16,
+    },
     /// Add to an opponent's positive mill event.
     OpponentMillAdditional(u16),
     /// The controller's first positive batch of coin flips comes up heads and is won.
@@ -710,6 +740,8 @@ pub enum StaticAbilityFragment {
     /// Predefined Cursed Role sets both axes in layer 7b.
     PredefinedRoleBase,
     RemoveAttachedAbilities,
+    /// Layer six of a continuous effect whose layer-seven recipients use the same live clause.
+    RemoveLiveAbilities(LiveStaticEffect),
     RemoveAttachedKeywords(Keywords),
     /// Remove the listed abilities in layer six while an earlier-layer condition holds.
     RemoveAttachedKeywordsIf {
@@ -733,6 +765,8 @@ pub enum StaticAbilityFragment {
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.
     UntapControlledCreaturesDuringOtherUntapSteps,
+    UntapControlledPermanentsDuringOtherUntapSteps,
+    DrawDuringOtherDrawSteps,
     /// Uses exact-object +1/+1 placement history for the source's current controller.
     SourcePlusOnePlacedKeywords(Keywords),
     /// Source-only ability grant whose earlier-layer condition remains live.
@@ -941,6 +975,12 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         production: ManaProduction,
     },
+    /// A single tap mana ability for controlled permanents matching both effective kind and subtype.
+    ControlledKindAndSubtypeTapMana {
+        kinds: u16,
+        subtype: &'static str,
+        production: ManaProduction,
+    },
     /// Other controlled permanents of this subtype gain the indexed mana ability.
     OtherControlledSubtypeTapManaActivation {
         subtype: &'static str,
@@ -1101,6 +1141,10 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByCreaturesWithLessPower,
     CannotBeBlockedByNamelessCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
+    /// Block restriction supplied by this attachment; the bearer need not retain abilities.
+    AttachedCannotBeBlockedByPowerAtLeast(i128),
+    /// This attachment prevents all combat damage dealt by its bearer.
+    PreventAttachedCombatDamage,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
@@ -1128,6 +1172,25 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
+    pub(crate) fn controlled_subtype_entry_counters(
+        self,
+        opponent_lost_life: impl FnOnce() -> bool,
+    ) -> Option<(&'static str, CounterKind, u64, bool)> {
+        match self {
+            Self::ControlledSubtypeEntryCounters {
+                subtype,
+                kind,
+                amount,
+            } => Some((subtype, kind, amount, false)),
+            Self::OtherSubtypeEntryCountersAfterOpponentLifeLoss {
+                subtype,
+                kind,
+                amount,
+            } if opponent_lost_life() => Some((subtype, kind, amount, true)),
+            _ => None,
+        }
+    }
+
     pub(crate) fn attachment_mana_matches_kinds(self, kinds: u16) -> bool {
         match self {
             Self::AttachmentCreatureMana(_) => kinds & 1 != 0,

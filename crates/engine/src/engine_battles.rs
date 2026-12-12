@@ -54,6 +54,7 @@ impl Game {
             delayed_sacrifice: None,
             x: None,
             loyalty_x: None,
+            modal_choice_limit: None,
             reflexive_target_limit: None,
             acquired_trigger_definition: None,
             attachment_trigger: None,

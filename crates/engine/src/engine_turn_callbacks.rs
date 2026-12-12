@@ -214,6 +214,22 @@ impl Game {
         });
     }
 
+    pub(super) fn entry_turn_callbacks(
+        &mut self,
+        kinds: u16,
+        controller: Player,
+        object: ObjectRef,
+    ) {
+        self.queue_matching_turn_callbacks(Some(object), None, |row| {
+            row.item.controller == controller
+                && match row.event {
+                    TurnCallbackEvent::CreatureEntry => kinds & 1 != 0,
+                    TurnCallbackEvent::ControlledPermanentEntry(eligible) => kinds & eligible != 0,
+                    _ => false,
+                }
+        });
+    }
+
     pub(super) fn queue_turn_callbacks(
         &mut self,
         event: TurnCallbackEvent,

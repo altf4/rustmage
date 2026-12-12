@@ -264,6 +264,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::ControlledTokenTapMana { .. }
         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
+        | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
         | StaticAbilityFragment::OtherControlledPermanentTapMana(_) => {
             let production = world.static_tap_mana(source, id, *fragment)?;
             return Some(LayerSixGrant {
@@ -671,8 +672,17 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
-        StaticAbilityFragment::ControlledTappedKeywords { other, keywords } => {
-            if !own || !target.tapped || world.kinds(id) & 1 == 0 || (other && id == source.card) {
+        StaticAbilityFragment::ControlledTappedKeywords { other, keywords }
+        | StaticAbilityFragment::ControlledUntappedCreatureKeywords { other, keywords } => {
+            let tapped = matches!(
+                fragment,
+                StaticAbilityFragment::ControlledTappedKeywords { .. }
+            );
+            if !own
+                || target.tapped != tapped
+                || world.kinds(id) & 1 == 0
+                || (other && id == source.card)
+            {
                 return None;
             }
             keywords
@@ -1156,7 +1166,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             let removes_loyalty_creature = origin.fragments.iter().any(|fragment| {
                 matches!(fragment, StaticAbilityFragment::LoyaltyPlaneswalkerCreature)
             });
-            let removes = removes_attachment || removes_loyalty_creature;
+            let live_removal = origin.fragments.iter().find_map(|fragment| match fragment {
+                StaticAbilityFragment::RemoveLiveAbilities(effect) => Some(effect),
+                _ => None,
+            });
+            let removes = removes_attachment || removes_loyalty_creature || live_removal.is_some();
             let removed_keywords =
                 origin
                     .fragments
@@ -1222,7 +1236,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::SourceConditionalTapMana { .. }
                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
+                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                         | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                         | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                         | StaticAbilityFragment::CounterKeyword(..)
@@ -1238,7 +1252,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
                         | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
                         | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-                        | StaticAbilityFragment::ControlledTappedKeywords { .. }
+                        | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                         | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                         | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                         | StaticAbilityFragment::ChosenPlaneswalkerHexproof
@@ -1311,6 +1325,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             characteristic_layers::loyalty_creature_applications(world, id)
                                 .any(|timestamp| timestamp == time)
                         })
+                        .collect()
+                } else if let Some(effect) = live_removal {
+                    (0..game.state.objects.len())
+                        .map(|id| id as CardId)
+                        .filter(|&id| world.live_applies(source, effect, id))
                         .collect()
                 } else if removes_attachment || removes_keywords {
                     object

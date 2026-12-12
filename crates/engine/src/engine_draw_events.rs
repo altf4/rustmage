@@ -8,6 +8,49 @@ pub struct DrawTriggerView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn draw_for_turn(&mut self) {
+        use crate::cards::StaticAbilityFragment::DrawDuringOtherDrawSteps;
+        let active = self.state.active;
+        let opponent = active.other();
+        let additional = self
+            .state
+            .static_sources
+            .iter()
+            .map(|&id| {
+                let obj = &self.state.objects[id as usize];
+                if obj.controller != opponent
+                    || !(obj.zone == Zone::Battlefield
+                        || obj.zone == Zone::Command && obj.card.is_emblem())
+                {
+                    return 0;
+                }
+                obj.card
+                    .static_ability_groups()
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, group)| {
+                        group
+                            .fragments
+                            .iter()
+                            .any(|f| matches!(f, DrawDuringOtherDrawSteps))
+                            && (obj.zone == Zone::Command
+                                || self.characteristic_query().continuous_group_available(
+                                    self.object_ref(id),
+                                    *index,
+                                    group,
+                                ))
+                    })
+                    .count()
+            })
+            .sum::<usize>();
+        // Each ability contributes its own draw event. The draw queue preserves
+        // APNAP order across replacements and private miracle decisions.
+        self.draw(active);
+        for _ in 0..additional {
+            self.draw(opponent);
+        }
+    }
+
     pub(super) fn quantum_draw_sources(&self, player: Player) -> Vec<ObjectRef> {
         if self.hand_count(player) > 1 {
             return Vec::new();

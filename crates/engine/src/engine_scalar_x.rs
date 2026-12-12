@@ -188,7 +188,8 @@ impl Game {
         current: Option<&Announcement>,
     ) -> Vec<XInterval> {
         let symbols = u64::from(card.x_symbols());
-        if current.map_or(symbols, |a| u64::from(a.payment_x_symbols())) == 0 {
+        let counter_x = current.is_some_and(Announcement::flashback_counter_x);
+        if !counter_x && current.map_or(symbols, |a| u64::from(a.payment_x_symbols())) == 0 {
             return Vec::new();
         }
         let ordinary_library = current.map_or_else(
@@ -210,7 +211,7 @@ impl Game {
         else {
             return Vec::new();
         };
-        let minimum = u64::from(minimum);
+        let minimum = u64::from(minimum).max(u64::from(counter_x));
         let mut end = self.scalar_x_end(card);
         if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
             end = end.min(u64::from(maximum) + 1);
@@ -632,6 +633,15 @@ impl Game {
                 .reflexive_subject
                 .as_ref()
                 .map_or(0, |row| 1 + row.additional_objects.len() as u128),
+            AmountValue::LinkedExileCardsOfKinds(kinds) => self
+                .linked_exile_for_item(item)
+                .into_iter()
+                .filter(|&object| {
+                    self.state.objects[object.card as usize].is_card()
+                        && !self.exiled_face_down(object)
+                        && self.current_kinds(object.card) & kinds != 0
+                })
+                .count() as u128,
             AmountValue::MovedCount | AmountValue::RememberedCount => u128::from(
                 self.state
                     .resolving
@@ -831,10 +841,12 @@ impl Game {
                     u128::from(event.card.mana_symbols_of_color(color))
                 })
             }
-            AmountValue::SpellColors => item
-                .cast_event
-                .as_ref()
-                .map_or(0, |event| event.card.colors().count_ones() as u128),
+            AmountValue::SpellColors => item.cast_event.as_ref().map_or(0, |event| {
+                let colors = self.live_cast_spell(item).map_or(event.colors, |object| {
+                    ability_world::CharacteristicWorld::colors(self, object.card)
+                });
+                u128::from(colors.count_ones())
+            }),
             AmountValue::ColorsSpent => (0..5)
                 .filter(|&i| self.item_cast_payment(item)[i] > 0)
                 .count() as u128,

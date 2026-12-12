@@ -99,6 +99,7 @@ impl ManaOutput {
             | ManaProduction::DistinctCreaturePowers
             | ManaProduction::LinkedExileCardColor
             | ManaProduction::SourceColorsWithOtherActivation
+            | ManaProduction::SourceColors
             | ManaProduction::TapLegendaryPermanentColor => {
                 let mut colors = selected.iter().enumerate().filter(|(_, n)| **n != 0);
                 colors.next().and_then(|(color, _)| {
@@ -303,6 +304,7 @@ impl ManaProduction {
                 | Self::DistinctCreaturePowers
                 | Self::LinkedExileCardColor
                 | Self::SourceColorsWithOtherActivation
+                | Self::SourceColors
                 | Self::TapLegendaryPermanentColor
         )
     }

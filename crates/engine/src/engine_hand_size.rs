@@ -284,7 +284,9 @@ impl Game {
             let controller = self.state.objects[id as usize].controller;
             if row.timestamp < result.0
                 || row.setting.affected_player(controller) != player
-                || !self.on_battlefield(id)
+                || !(self.on_battlefield(id)
+                    || self.state.objects[id as usize].zone == Zone::Command
+                        && self.state.objects[id as usize].card.is_emblem())
                 || self.object_ref(id) != row.source
                 || !self.continuous_fragment_available(id, |fragment| {
                     HandSizeSetting::from_fragment(fragment) == Some(row.setting)

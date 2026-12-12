@@ -41,9 +41,19 @@ impl CopyOverrides {
 pub enum CopyDeadline {
     EndOfTurn,
     NextEndStep,
-    NextTurn { player: Player, created_turn: u32 },
-    WhileSource { source: ObjectRef },
-    WhileAttached { source: ObjectRef, origin: u64 },
+    NextTurn {
+        player: Player,
+        created_turn: u32,
+    },
+    WhileSource {
+        source: ObjectRef,
+    },
+    WhileAttached {
+        source: ObjectRef,
+        origin: u64,
+    },
+    /// An indefinite copy ends when the recipient actually changes zones.
+    Permanent,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CopyDeadline {
@@ -56,7 +66,10 @@ impl CopyDeadline {
     fn expired(self, turn: u32, active: Player, cleanup: bool) -> bool {
         match self {
             Self::EndOfTurn => cleanup,
-            Self::NextEndStep | Self::WhileSource { .. } | Self::WhileAttached { .. } => false,
+            Self::Permanent
+            | Self::NextEndStep
+            | Self::WhileSource { .. }
+            | Self::WhileAttached { .. } => false,
             Self::NextTurn {
                 player,
                 created_turn,
@@ -249,16 +262,7 @@ impl Game {
             recipe.replacement_subtype = None;
             // Subtypes added by earlier copy effects are replaced too. Their
             // independent copiable abilities (such as Construct scaling) remain.
-            recipe.exceptions.add_construct_subtype = false;
-            recipe.exceptions.add_coward_subtype = false;
-            recipe.exceptions.add_hero_subtype = false;
-            recipe.exceptions.add_soldier_subtype = false;
-            recipe.exceptions.add_spirit_subtype = false;
-            recipe.exceptions.spider_human_hero = false;
-            recipe.exceptions.shapeshifter_rogue = false;
-            recipe.exceptions.bird = false;
-            recipe.exceptions.reflection = false;
-            recipe.exceptions.balloon = false;
+            recipe.clear_added_creature_types();
             recipe.exceptions.vehicle = false;
         }
         let types = incoming

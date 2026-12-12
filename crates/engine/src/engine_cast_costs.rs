@@ -215,6 +215,17 @@ impl Announcement {
         let improvise =
             improvise || self.item.kind == StackKind::Spell && self.tap_payment().is_some();
         self.initialize_alternative_life();
+        if self
+            .item
+            .cast
+            .is_some_and(|cast| cast.method.is_harmonize())
+            && self.additional_cost().is_some()
+        {
+            // Even without a helper, mana abilities may create the objects used
+            // for an additional payment. Open the same transaction in preflight
+            // and in the actual cast before selecting those objects.
+            self.add_cast_cost_clause(CastCostClause::Mana);
+        }
         if matches!(
             self.limited_cast_permission.as_deref(),
             Some(LimitedCastPermission::GraveyardSource(play))
@@ -345,6 +356,13 @@ impl Announcement {
             .collect();
         for clause in casualty {
             self.add_cast_cost_clause(clause);
+        }
+        if matches!(self.item.kind, StackKind::ActivatedAbility { .. })
+            && self
+                .printed_additional_cost()
+                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeAndDiscardCard)
+        {
+            self.add_origin_discard_cost();
         }
         if self.ordered_craft() {
             self.add_cast_cost_clause(CastCostClause::Mana);

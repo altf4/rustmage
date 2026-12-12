@@ -155,7 +155,7 @@ impl CopyRecipe {
     /// Later copied exceptions and external keyword grants are separate effects.
     pub(super) fn intrinsic_keywords(self) -> Keywords {
         let copied = self.definition.keywords();
-        let copied = if self.copy_types().replace {
+        let copied = if self.copy_types().replace || self.replacement_subtype.is_some() {
             copied.without(Keywords::CHANGELING)
         } else {
             copied
@@ -200,6 +200,46 @@ impl CopyRecipe {
                 ..CopyTypes::default()
             })
     }
+    /// CR 205.1a and 707.9d: replacing creature types preserves the permanent’s
+    /// other subtype classes and removes earlier creature-type CDAs and exceptions.
+    pub(super) fn with_creature_form(
+        mut self,
+        subtype: &'static str,
+        colors: u8,
+        base: (i16, i16),
+    ) -> Self {
+        let previous = self.copy_types();
+        let overrides = self.overrides.get_or_insert(CopyOverrides::NONE);
+        overrides.types = Some(CopyTypes {
+            replace: previous.replace,
+            ..CopyTypes::default()
+        });
+        overrides.keywords = overrides.keywords.without(Keywords::CHANGELING);
+        self.exceptions.add_keywords = self.exceptions.add_keywords.without(Keywords::CHANGELING);
+        self.clear_added_creature_types();
+        self.replacement_subtype = Some(
+            crate::cards::CreatureType::from_name(subtype).expect("valid copy creature subtype"),
+        );
+        self.color_override = Some(colors);
+        self.exceptions.add_colors = 0;
+        self.with_exceptions(CopyExceptions {
+            base: Some(base),
+            ..CopyExceptions::NONE
+        })
+    }
+
+    pub(super) fn clear_added_creature_types(&mut self) {
+        self.exceptions.add_construct_subtype = false;
+        self.exceptions.add_coward_subtype = false;
+        self.exceptions.add_hero_subtype = false;
+        self.exceptions.add_soldier_subtype = false;
+        self.exceptions.add_spirit_subtype = false;
+        self.exceptions.spider_human_hero = false;
+        self.exceptions.shapeshifter_rogue = false;
+        self.exceptions.bird = false;
+        self.exceptions.reflection = false;
+        self.exceptions.balloon = false;
+    }
     /// A later copy exception is applied after the already flattened blueprint.
     /// Keep ordinary preexisting recipes in their original representation.
     pub(super) fn with_exceptions(mut self, exceptions: CopyExceptions) -> Self {
@@ -230,6 +270,7 @@ impl CopyRecipe {
             self.sampled_size = None;
         }
         if exceptions.embalm {
+            self.color_override = None;
             self.exceptions.add_colors = 0;
         }
         self.exceptions = self.exceptions.union(exceptions);
@@ -244,11 +285,9 @@ impl CopyRecipe {
         self.copiable_colors_with_printed(self.definition.colors())
     }
     pub(super) fn copiable_colors_with_printed(self, printed: u8) -> u8 {
-        let base = if self.exceptions.embalm {
-            1
-        } else {
-            self.color_override.unwrap_or(printed)
-        };
+        let base = self
+            .color_override
+            .unwrap_or(if self.exceptions.embalm { 1 } else { printed });
         base | self.exceptions.add_colors
     }
     pub(super) fn copiable_base(self) -> Option<Stats> {

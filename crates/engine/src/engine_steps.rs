@@ -192,7 +192,19 @@ impl Game {
         for (source, grant) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if self.step_event_matches(ability.condition, step, source.controller) {
-                    self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    let queued = self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    if queued
+                        && matches!(
+                            ability.condition,
+                            TriggerCondition::When {
+                                guard: StepGuard::EnchantedPlayerTurn,
+                                ..
+                            }
+                        )
+                    {
+                        self.state.pending_triggers.last_mut().unwrap().event_player =
+                            Some(self.state.active);
+                    }
                 }
             }
         }
@@ -250,6 +262,7 @@ impl Game {
             additional_triggers: 0,
             loyalty_counters_paid: 0,
             loyalty_x: None,
+            modal_choice_limit: None,
             reflexive_target_limit: None,
             mana_tap_bonus: None,
             event_player: None,
@@ -704,6 +717,12 @@ impl Game {
             StepGuard::CastManaValueAtLeastFourThisTurn => {
                 return p.turn_facts.cast_mana_value_at_least_four;
             }
+            StepGuard::EnchantedPlayerTurn => {
+                return self.on_battlefield(source.card)
+                    && self.object_ref(source.card) == source
+                    && self.state.objects[source.card as usize].attached_to_player
+                        == Some(self.state.active);
+            }
             StepGuard::AttachedControllerTurn => {
                 return attached_to_player_permanent(world, source, self.state.active);
             }
@@ -931,6 +950,14 @@ impl Game {
             StepValue::Hand => Some(hand_count(player) as i128),
             StepValue::SpellsCast => Some(i128::from(p.spells_cast_this_turn)),
             StepValue::Creatures => Some(creatures().count() as i128),
+            StepValue::ControlledCreaturesWithKeyword(keyword) => {
+                let query = characteristic_query::CharacteristicQuery::in_world(world);
+                Some(
+                    creatures()
+                        .filter(|(id, _)| query.keywords(*id as CardId).contains(keyword))
+                        .count() as i128,
+                )
+            }
             StepValue::EnchantedCreatures => Some(
                 creatures()
                     .filter(|(id, _)| self.is_enchanted(*id as CardId))

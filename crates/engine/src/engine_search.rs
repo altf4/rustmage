@@ -9,19 +9,21 @@ pub(super) struct SearchResult {
     /// Mana value before the first selected library card moves.
     pub found_mana_value: Option<u64>,
     pub entered: Option<ObjectRef>,
+    pub entered_controller: Option<Player>,
     pub exiled: Option<ObjectRef>,
     pub put_in_hand: bool,
     pub capture_next_entry: bool,
     pub closed: bool,
     /// Further exact returns, for example the other half of a melded permanent.
-    pub blink_companions: Vec<(ObjectRef, Option<ObjectRef>)>,
+    pub blink_companions: Vec<(ObjectRef, Option<(ObjectRef, Player)>)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SearchResult {
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + self.blink_companions.len() * std::mem::size_of::<(ObjectRef, Option<ObjectRef>)>()
+            + self.blink_companions.len()
+                * std::mem::size_of::<(ObjectRef, Option<(ObjectRef, Player)>)>()
     }
 }
 
@@ -403,6 +405,41 @@ impl Game {
             .search
             .take()
             .unwrap();
+        if self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .optional_searches
+            .as_ref()
+            .is_some_and(|sequence| sequence.simultaneous.is_some())
+        {
+            let found = choice.selected.first().map(|&id| self.object_ref(id));
+            let sequence = self
+                .state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .optional_searches
+                .as_mut()
+                .unwrap();
+            let selected = sequence.simultaneous.as_mut().unwrap();
+            selected[player.index()] = found;
+            if sequence.next == sequence.players.len() {
+                let ordered = sequence.players.map(|p| (p, selected[p.index()]));
+                let moves = ordered
+                    .into_iter()
+                    .filter_map(|(p, object)| {
+                        let object =
+                            object.filter(|&object| self.exact_search_shuffle_card(p, object))?;
+                        Some(self.entry_move(object.card, Zone::Battlefield, false))
+                    })
+                    .collect();
+                self.stage_entries(moves, None);
+            }
+            self.run_program();
+            return;
+        }
         let found = self
             .state
             .resolving
@@ -584,16 +621,17 @@ impl Game {
                     destination == Zone::Battlefield && choice.spec.tapped,
                 );
                 if choice.spec.destination == SearchDestination::BattlefieldAttachedToSource {
-                    movement.specified_aura_attachment = Some(
-                        self.state
-                            .resolving
-                            .as_ref()
-                            .unwrap()
-                            .item
-                            .source
-                            .expect("Aura search requires source")
-                            .object,
-                    );
+                    movement.specified_attachment =
+                        Some(entries::EntryAttachmentTarget::Permanent(
+                            self.state
+                                .resolving
+                                .as_ref()
+                                .unwrap()
+                                .item
+                                .source
+                                .expect("attachment search requires a source")
+                                .object,
+                        ));
                 }
                 movement.effect_counters = choice.entry_counters;
                 movement.reveal_hand = choice.spec.reveal;
@@ -630,6 +668,9 @@ impl Game {
         frame.entered = movement
             .filter(|event| event.destination == Zone::Battlefield)
             .map(|event| event.after);
+        frame.entered_controller = frame
+            .entered
+            .map(|object| self.state.objects[object.card as usize].controller);
         frame.exiled = movement
             .filter(|event| event.destination == Zone::Exile)
             .map(|event| event.after);
@@ -639,7 +680,10 @@ impl Game {
                 (event.before.reference == *origin
                     && event.moved
                     && event.destination == Zone::Battlefield)
-                    .then_some(event.after)
+                    .then_some((
+                        event.after,
+                        self.state.objects[event.after.card as usize].controller,
+                    ))
             });
         }
     }
@@ -666,12 +710,22 @@ pub struct OptionalSearchSequence {
     pub next: usize,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub land_controller_only: bool,
+    /// Private selections until both searches finish. Observations retain
+    /// only those visible to the requesting player.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub simultaneous: Option<[Option<ObjectRef>; 2]>,
+    pub maximum: u64,
     #[serde(skip)]
     pub tapped: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn destroy_land_and_search(&mut self, item: &SpellView, land_controller_only: bool) {
+    pub(super) fn destroy_land_and_search(
+        &mut self,
+        item: &SpellView,
+        land_controller_only: bool,
+        extra_basic_for_destroyed_land: bool,
+    ) {
         let Some(bound) = item
             .targets
             .first()
@@ -684,14 +738,20 @@ impl Game {
             return;
         };
         let affected = self.state.objects[id as usize].controller;
+        let destroyed = self.destroy_targets_outcome(&[bound]);
+        let extra = extra_basic_for_destroyed_land
+            && destroyed
+                .iter()
+                .any(|event| event.moved && event.before.id == id && event.before.kinds & 2 != 0);
         self.state.resolving.as_mut().unwrap().optional_searches =
             Some(Box::new(OptionalSearchSequence {
                 players: [affected, item.controller],
                 next: 0,
                 land_controller_only,
-                tapped: false,
+                simultaneous: None,
+                maximum: 1 + u64::from(extra),
+                tapped: extra_basic_for_destroyed_land,
             }));
-        self.destroy_targets_outcome(&[bound]);
     }
     pub(super) fn nonbasic_land_choice(&self, object: ObjectRef) -> bool {
         self.state
@@ -737,6 +797,8 @@ impl Game {
                     players: [first, second.unwrap_or(first)],
                     next: 0,
                     land_controller_only: second.is_none(),
+                    simultaneous: None,
+                    maximum: 1,
                     tapped: true,
                 }));
         }
@@ -756,10 +818,22 @@ impl Game {
             sequence.players.len()
         };
         if let Some(&player) = sequence.players[..participants].get(sequence.next) {
-            self.state.pending = Pending::OptionalSearch(player);
+            if sequence.simultaneous.is_some() {
+                self.choose_optional_search(player, true);
+            } else {
+                self.state.pending = Pending::OptionalSearch(player);
+            }
             true
         } else {
-            resolution.optional_searches = None;
+            let sequence = resolution.optional_searches.take().unwrap();
+            if sequence.simultaneous.is_some() {
+                for player in sequence.players {
+                    if self.library_card_count(player) > 1 {
+                        self.forget_library_top(player);
+                    }
+                    self.shuffle_library_cards(player);
+                }
+            }
             false
         }
     }
@@ -773,7 +847,7 @@ impl Game {
                 defer_shuffle: false,
                 spec: SearchSpec {
                     filter: crate::SearchFilter::BasicLand,
-                    maximum: 1,
+                    maximum: sequence.maximum,
                     destination: SearchDestination::Battlefield,
                     tapped,
                     reveal: false,
@@ -798,6 +872,37 @@ impl Game {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn captured_entry_results_by_controller(
+        &self,
+        controller: Player,
+        own: bool,
+    ) -> Vec<ObjectRef> {
+        let Some(frame) = self
+            .state
+            .resolving
+            .as_ref()
+            .and_then(|r| r.search_result.as_ref())
+        else {
+            return Vec::new();
+        };
+        frame
+            .entered
+            .zip(frame.entered_controller)
+            .into_iter()
+            .chain(
+                frame
+                    .blink_companions
+                    .iter()
+                    .filter_map(|(_, entered)| *entered),
+            )
+            .filter_map(|(object, entered_under)| {
+                ((entered_under == controller) == own
+                    && self.on_battlefield(object.card)
+                    && self.object_ref(object.card) == object)
+                    .then_some(object)
+            })
+            .collect()
+    }
     pub(super) fn captured_entry_result_has_subtype(&self, subtypes: &[&str]) -> bool {
         self.state
             .resolving
@@ -811,7 +916,7 @@ impl Game {
                         frame
                             .blink_companions
                             .iter()
-                            .filter_map(|(_, entered)| *entered),
+                            .filter_map(|(_, entered)| entered.map(|(object, _)| object)),
                     )
                     .any(|object| {
                         self.on_battlefield(object.card)
