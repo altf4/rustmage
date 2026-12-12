@@ -4193,9 +4193,7 @@ impl Game {
                 {
                     for &id in newly_blocked {
                         let object = self.object_ref(id);
-                        if (object == source.reference
-                            || source.has_subtype("Equipment")
-                                && source.attached_to == Some(object))
+                        if (object == source.reference || source.attached_to == Some(object))
                             && self.queue_trigger(&source, index)
                         {
                             self.bind_trigger_damage_actor(object);

@@ -51,6 +51,22 @@ const GEAR_HIT: CardRules = rules(Effect::Permanent, &[SACRIFICE_DEALER]);
 const SELF_HIT: CardRules = rules(Effect::Creature(2, 2), &[SACRIFICE_DEALER]);
 const GEAR_BLOCK: CardRules = rules(Effect::Permanent, &[BLOCKED]);
 const SELF_BLOCK: CardRules = rules(Effect::Creature(2, 2), &[BLOCKED]);
+const AURA: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: -1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    triggers: &[SACRIFICE_DEALER, BLOCKED],
+    ..CardRules::EMPTY
+};
 fn gear_card() -> Card {
     Card::from_name("Kor Halberd").unwrap()
 }
@@ -90,6 +106,38 @@ fn connected(g: &mut Game, attacker: CardId) {
 }
 fn equip(g: &mut Game, equipment: CardId, recipient: CardId) {
     assert!(g.attach_equipment(g.object_ref(equipment), g.object_ref(recipient)));
+}
+
+#[test]
+fn equipped_creature_text_tracks_the_creature_an_aura_is_attached_to() {
+    let aura = Card::from_name("Combat Research").unwrap();
+    let _fixture = fixture_rules::activate(&[(aura, &AURA)]);
+    let player = Player::P0;
+    let mut g = scenario(player);
+    let attacker = put(&mut g, player, "Bear Cub", Zone::Battlefield);
+    let blocker = put(&mut g, player.other(), "Hill Giant", Zone::Battlefield);
+    let enchantment = spawn(&mut g, player, aura, Zone::Hand);
+    cast(&mut g, enchantment, Some(Target::Card(attacker)));
+    settle(&mut g);
+    assert!(g.has_subtype(enchantment, "Aura"));
+    assert!(!g.has_subtype(enchantment, "Equipment"));
+    let mut blocked = g.clone();
+    begin_attack(&mut blocked, attacker, None);
+    act(&mut blocked, Action::Block { blocker, attacker });
+    act(&mut blocked, Action::FinishBlockers);
+    assert_eq!(blocked.state.stack.len(), 1);
+    pass_pair(&mut blocked);
+    assert_eq!(
+        blocked.observe(player).players[player.other().index()].life,
+        19
+    );
+    connected(&mut g, attacker);
+    pass_pair(&mut g);
+    let exact = g.object_ref(attacker);
+    assert!(
+        g.legal_actions()
+            .contains(&Action::Sacrifice { object: exact })
+    );
 }
 
 #[test]
