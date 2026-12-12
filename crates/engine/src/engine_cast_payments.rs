@@ -85,6 +85,8 @@ pub struct CastPaymentEvent {
     /// Effective card types of the selected spell when its cast committed.
     #[serde(skip)]
     pub kinds: u16,
+    /// Effective colors at casting, updated to last known colors at stack departure.
+    pub colors: u8,
     pub stack_id: u64,
     pub object: ObjectRef,
     pub card: Card,
@@ -156,6 +158,7 @@ impl SpellView {
             .map(|(cast, source)| CastPaymentEvent {
                 mana_value: self.mana_value(),
                 kinds: source.facts.kinds,
+                colors: source.facts.colors,
                 stack_id: self.id,
                 object: source.object,
                 card: source.card,

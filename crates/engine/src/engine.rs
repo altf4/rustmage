@@ -2422,6 +2422,12 @@ impl SpellView {
     }
 
     pub(super) fn remember_source_target_lki_at_departure(&mut self, before: &ObjectView) {
+        if before.zone == Zone::Stack
+            && let Some(event) = &mut self.cast_event
+            && event.object == before.reference
+        {
+            event.colors = before.colors;
+        }
         if let Some(source) = &mut self.source
             && source.object == before.reference
             && self.kind != StackKind::Spell
@@ -12915,6 +12921,7 @@ impl Game {
         }
         if before.zone == Zone::Stack {
             self.capture_waiting_source_types(&before);
+            self.forget_animations(before.reference);
             self.state.stack.retain(|spell| {
                 spell.kind != StackKind::Spell
                     || !spell

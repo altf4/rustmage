@@ -841,10 +841,12 @@ impl Game {
                     u128::from(event.card.mana_symbols_of_color(color))
                 })
             }
-            AmountValue::SpellColors => item
-                .cast_event
-                .as_ref()
-                .map_or(0, |event| event.card.colors().count_ones() as u128),
+            AmountValue::SpellColors => item.cast_event.as_ref().map_or(0, |event| {
+                let colors = self.live_cast_spell(item).map_or(event.colors, |object| {
+                    ability_world::CharacteristicWorld::colors(self, object.card)
+                });
+                u128::from(colors.count_ones())
+            }),
             AmountValue::ColorsSpent => (0..5)
                 .filter(|&i| self.item_cast_payment(item)[i] > 0)
                 .count() as u128,

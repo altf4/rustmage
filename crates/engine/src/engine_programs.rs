@@ -3038,11 +3038,6 @@ impl Game {
             },
             |id| self.current_kinds(id),
         );
-        if let Some(index) = stack
-            && let Some(source) = self.state.stack[index].source.as_mut()
-        {
-            source.facts.kinds = cast_kinds;
-        }
         let spell_subtypes =
             spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
         let spell_traits = SpellCastTraits {
@@ -3078,6 +3073,12 @@ impl Game {
             || card.colors(),
             |id| ability_world::CharacteristicWorld::colors(self, id),
         );
+        if let Some(index) = stack
+            && let Some(source) = self.state.stack[index].source.as_mut()
+        {
+            source.facts.kinds = cast_kinds;
+            source.facts.colors = colors;
+        }
         let player = &mut self.state.players[caster.index()];
         let first_kinds = cast_kinds & !player.turn_facts.cast_card_kinds;
         player.turn_facts.cast_card_kinds |= cast_kinds;
@@ -3360,7 +3361,6 @@ impl Game {
                                         | Instruction::ExileUntilLesserLegendaryCastFree
                                         | Instruction::MarkCastDreamExile
                                         | Instruction::FlipCoinForCapturedSpell { .. }
-                                        | Instruction::GainLifeScaled(_, AmountValue::SpellColors)
                                         | Instruction::DamageScaled(
                                             AmountValue::CastSpellManaValue
                                         )
@@ -3387,8 +3387,7 @@ impl Game {
                                             ..
                                         }
                                         | Instruction::PutCountersScaled {
-                                            amount: AmountValue::SpellColors
-                                                | AmountValue::CastSpellManaValue,
+                                            amount: AmountValue::CastSpellManaValue,
                                             ..
                                         }
                                 )
@@ -12558,7 +12557,14 @@ impl Game {
                                 .index()
                         }
                     };
-                    let subjects = self.keyword_subjects(&item, subject);
+                    let mut subjects = self.keyword_subjects(&item, subject);
+                    if subject == Subject::Targets {
+                        subjects.extend(item.targets.iter().filter_map(|bound| {
+                            let spell = self.bound_stack_item(bound)?;
+                            (spell.kind == StackKind::Spell)
+                                .then(|| spell.source.expect("spell source").id)
+                        }));
+                    }
                     self.set_color_effects(&subjects, colors, duration);
                 }
                 Instruction::AnimateSource(spec) => self.animate_source(&item, spec),

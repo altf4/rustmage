@@ -250,7 +250,11 @@ impl Game {
             } => {
                 item.kind == StackKind::Spell
                     && (colors == 0
-                        || item.source.expect("spell source exists").card.colors() & colors != 0)
+                        || ability_world::CharacteristicWorld::colors(
+                            self,
+                            item.source.expect("spell source exists").id,
+                        ) & colors
+                            != 0)
                     && (min_mana..=max_mana).contains(&item.mana_value())
             }
             _ => false,

@@ -933,6 +933,9 @@ fn characteristic_sources_for_controller<'a, W: CharacteristicWorld + ?Sized>(
 #[inline]
 pub(super) fn colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 {
     let object = world.object(id);
+    if object.zone == Zone::Stack {
+        return stack_colors(world, id, world.game().effective_spell_card(id));
+    }
     if object.zone != Zone::Battlefield
         || world.roles().is_none_or(|r| {
             r.characteristic_sources.is_empty()
@@ -941,14 +944,26 @@ pub(super) fn colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> 
                     .all(|a| a.colors.is_none() && a.additional_colors == 0)
         })
     {
-        return if object.zone == Zone::Stack {
-            world.game().effective_spell_card(id).colors()
-        } else {
-            rooms::battlefield_colors(world, id)
-                .unwrap_or_else(|| world.recipe(id).copiable_colors())
-        };
+        return rooms::battlefield_colors(world, id)
+            .unwrap_or_else(|| world.recipe(id).copiable_colors());
     }
     changed_colors(world, id)
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn stack_colors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    face: Card,
+) -> u8 {
+    let recipient = world.reference(id);
+    world
+        .roles()
+        .into_iter()
+        .flat_map(|r| &r.animations)
+        .filter(|row| row.object == recipient)
+        .fold(face.colors(), |colors, row| {
+            row.colors.unwrap_or(colors) | row.additional_colors
+        })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 {
@@ -2004,7 +2019,10 @@ impl Game {
         duration: AnimationDuration,
     ) {
         for &id in subjects {
-            if !self.on_battlefield(id) {
+            if !matches!(
+                self.state.objects[id as usize].zone,
+                Zone::Battlefield | Zone::Stack
+            ) {
                 continue;
             }
             let reference = self.object_ref(id);
