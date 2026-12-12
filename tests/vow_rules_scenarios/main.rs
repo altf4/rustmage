@@ -20,6 +20,7 @@ mod gg_granted_state;
 mod gg_graveyard_permission;
 mod gg_private_library;
 mod gg_target_cost;
+mod gg_temporary_land_mana;
 mod gg_token_replacement;
 mod named_counters;
 mod paid_cast_damage;
