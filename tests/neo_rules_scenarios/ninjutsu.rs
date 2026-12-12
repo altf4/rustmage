@@ -180,3 +180,73 @@ fn printed_and_granted_ninjutsu_share_the_discount_and_per_incarnation_turn_limi
     assert_eq!(game.object_view(attacker).zone, Zone::Battlefield);
     assert_eq!(game.object_view(kaito).zone, Zone::Hand);
 }
+
+#[test]
+fn hand_knowledge_survives_private_choices_until_last_ninjutsu_leaves_the_stack() {
+    const COUNTER_ABILITY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            &[Instruction::Counter],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Shock, &COUNTER_ABILITY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let attackers =
+        ["Grizzly Bears", "Bear Cub"].map(|name| put(&mut game, player, name, Zone::Battlefield));
+    let kaito = put(&mut game, player, "Kaito, Bane of Nightmares", Zone::Hand);
+    let source = game.object_ref(kaito);
+    let damage_targets = [0; 2].map(|_| put(&mut game, player, "Hill Giant", Zone::Battlefield));
+    let other = player.other();
+    let counters = [0; 2].map(|_| put(&mut game, player, "Shock", Zone::Hand));
+    let spites = [0; 2].map(|_| put(&mut game, player, "Volcanic Spite", Zone::Hand));
+    game.begin_step(Step::BeginCombat);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for card in attackers {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::FinishBlockers);
+    for card in attackers {
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: kaito,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        );
+        pay_return(&mut game, card);
+    }
+    let after_payments = game.snapshot();
+    for (i, (counter, spite)) in counters.into_iter().zip(spites).enumerate() {
+        let top = game.state.stack.last().unwrap().id;
+        cast(&mut game, counter, Some(Target::Stack(top)));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.stack.len(), 1 - i);
+        cast(&mut game, spite, Some(Target::Card(damage_targets[i])));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let object = game.object_ref(attackers[i]);
+        act(&mut game, Action::ChooseEffectObject { object });
+        if game.legal_actions().contains(&Action::FinishEffectChoice) {
+            act(&mut game, Action::FinishEffectChoice);
+        }
+        let public = game.observe(other);
+        assert_eq!(public.known_hand.contains(&source), i == 0);
+        assert_eq!(public.objects.iter().any(|o| o.reference == source), i == 0);
+    }
+    game.restore(&after_payments).unwrap();
+    assert_eq!(game.state.stack.len(), 2);
+    assert!(
+        game.observe(other)
+            .objects
+            .iter()
+            .any(|o| o.reference == source)
+    );
+}

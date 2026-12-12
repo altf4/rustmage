@@ -172,6 +172,25 @@ impl Game {
         player: Player,
         matches: impl Fn(Card) -> bool,
     ) {
+        // A private choice may conceal an ordinary previously seen card. CR 702.49b
+        // keeps each exact ninjutsu source revealed while its ability is on the stack.
+        let revealed: Vec<_> = self
+            .stack_items_for_targets()
+            .chain(
+                self.state
+                    .announcing
+                    .iter()
+                    .map(|announcement| &announcement.item),
+            )
+            .filter_map(|item| {
+                let StackKind::ActivatedAbility { ability } = item.kind else {
+                    return None;
+                };
+                let source = item.source?;
+                (!item.is_copy && source.card.activation(ability).is_ninjutsu())
+                    .then_some(source.object)
+            })
+            .collect();
         if self.state.cast_rollback.is_some() {
             let candidates: Vec<_> = self
                 .state
@@ -182,7 +201,8 @@ impl Game {
                     (object.zone == Zone::Hand
                         && object.owner == player
                         && object.is_card()
-                        && matches(object.card))
+                        && matches(object.card)
+                        && !revealed.contains(&self.object_ref(id as CardId)))
                     .then_some(id as CardId)
                 })
                 .collect();
@@ -194,7 +214,9 @@ impl Game {
         self.state.known_hand.retain(|reference| {
             objects.get(reference.card as usize).is_some_and(|object| {
                 object.generation == reference.generation
-                    && (object.owner != player || !matches(object.card))
+                    && (object.owner != player
+                        || !matches(object.card)
+                        || revealed.contains(reference))
             })
         });
     }
