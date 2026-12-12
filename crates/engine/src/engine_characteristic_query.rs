@@ -1538,6 +1538,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
     }
 
+    pub(super) fn granted_subtype_protection(
+        &self,
+        id: CardId,
+        mut matches: impl FnMut(&str) -> bool,
+    ) -> bool {
+        self.evaluation.as_ref().is_some_and(|evaluation| {
+            evaluation.result.objects[id as usize].grants.iter().any(|grant| {
+                matches!(grant.kind, ability_order::GrantedAbilityKind::ProtectionFromSubtype(subtype) if matches(subtype))
+            })
+        })
+    }
+
     pub(super) fn ability_availability(&self, id: CardId) -> Option<Box<AbilityAvailabilityView>> {
         let evaluation = self.evaluation.as_ref()?;
         let object = &evaluation.result.objects[id as usize];
@@ -1573,6 +1585,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         }
                         ability_order::GrantedAbilityKind::LookAtLibraryTop => {
                             Some(ability_evaluation::GrantedStaticRule::LookAtLibraryTop)
+                        }
+                        ability_order::GrantedAbilityKind::ProtectionFromSubtype(subtype) => {
+                            Some(ability_evaluation::GrantedStaticRule::ProtectionFromSubtype(subtype))
                         }
                         _ => None,
                     },

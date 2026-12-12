@@ -11220,6 +11220,14 @@ impl Keywords {
     pub const CREW_VEHICLES_PLUS_TWO: Self = Self(1u64 << 55);
     /// An effective ability of the recipient permanent, including an attachment grant.
     pub const CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN: Self = Self(1u64 << 56);
+    pub const PROTECTION_ABILITIES: Self = Self(
+        Self::PROTECTION_EVERYTHING.0
+            | Self::PROTECTION_INSTANT_SORCERY.0
+            | Self::PROTECTION_OPPONENTS.0
+            | Self::PROTECTION_COLORLESS.0
+            | Self::PROTECTION_MULTICOLORED.0
+            | (31u64 << 32),
+    );
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(

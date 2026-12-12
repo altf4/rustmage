@@ -128,6 +128,8 @@ pub enum StaticAbilityFragment {
     GrantChosenLinkedCreatureAbilities,
     /// This permanent has the specified abilities of its face-up linked exile cards.
     LinkedExileKeywords(Keywords),
+    /// The equipped creature inherits the specified keywords from cards exiled with this source.
+    AttachedLinkedExileKeywords(Keywords),
     /// Cast owned cards linked to this permanent using ordinary mana costs.
     LinkedExilePaidCast {
         filter: CastFilter,

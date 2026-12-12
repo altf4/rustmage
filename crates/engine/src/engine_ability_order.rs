@@ -12,6 +12,7 @@ pub(super) enum GrantedAbilityKind {
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
     LookAtLibraryTop,
+    ProtectionFromSubtype(&'static str),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

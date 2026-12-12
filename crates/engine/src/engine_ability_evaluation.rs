@@ -154,15 +154,27 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             });
     }
     let keywords = match *fragment {
-        StaticAbilityFragment::LinkedExileKeywords(allowed) => {
-            if source.card != id {
+        StaticAbilityFragment::LinkedExileKeywords(allowed)
+        | StaticAbilityFragment::AttachedLinkedExileKeywords(allowed) => {
+            let applies = match fragment {
+                StaticAbilityFragment::AttachedLinkedExileKeywords(_) => world.attached(source, id),
+                _ => source.card == id,
+            };
+            if !applies {
                 return None;
             }
-            let keywords = world.game().linked_exile_keywords(world, source, allowed);
-            if keywords == Keywords::NONE {
-                return None;
-            }
-            keywords
+            let (keywords, protection) = world.game().linked_exile_keywords(world, source, allowed);
+            return (keywords != Keywords::NONE || !protection.is_empty()).then(|| LayerSixGrant {
+                recipient: id,
+                toxic: 0,
+                requires_toxic: false,
+                keywords,
+                abilities: protection
+                    .into_iter()
+                    .map(|subtype| key(GrantedAbilityKind::ProtectionFromSubtype(subtype)))
+                    .collect(),
+                mana: Vec::new(),
+            });
         }
         StaticAbilityFragment::AttachmentKeywords(value)
         | StaticAbilityFragment::AttachmentRule(value) => {
@@ -845,7 +857,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                     && world.object(id).zone == Zone::Battlefield
                     && world.definition(id).static_ability_groups().iter().any(|group| {
                         group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::LinkedExileKeywords(_))
+                            matches!(fragment, StaticAbilityFragment::LinkedExileKeywords(_) | StaticAbilityFragment::AttachedLinkedExileKeywords(_))
                         })
                     })
             })
@@ -1170,6 +1182,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
                         | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                         | StaticAbilityFragment::LinkedExileKeywords(_)
+                        | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachmentTrigger(..)
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
@@ -1681,6 +1694,7 @@ pub enum GrantedStaticRule {
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
     LookAtLibraryTop,
+    ProtectionFromSubtype(&'static str),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

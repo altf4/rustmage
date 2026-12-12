@@ -1546,6 +1546,18 @@ pub(super) trait CharacteristicWorld {
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
                         .continuous_group_available(self.reference(target), index, group)
+            }) || self.game().state.linked_choices.as_ref().is_some_and(|state| {
+                state.links.iter().any(|link| {
+                    let source = link.source;
+                    self.reference(source.card) == source
+                        && self.object(source.card).zone == Zone::Battlefield
+                        && (source.card == target || self.object(source.card).attached_to == Some(self.reference(target)))
+                        && self.definition(source.card).static_ability_groups().iter()
+                            .flat_map(|group| group.fragments).any(|fragment| {
+                                matches!(fragment, StaticAbilityFragment::AttachedLinkedExileKeywords(mask) | StaticAbilityFragment::LinkedExileKeywords(mask) if mask.contains(Keywords::PROTECTION_ABILITIES))
+                            })
+                }) && query.get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                    .granted_subtype_protection(target, source_has_subtype)
             })
     }
     fn fragment_available(
