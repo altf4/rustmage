@@ -1,0 +1,59 @@
+{
+  "name": "Commune with Spirits",
+  "catalogue_id": 7701,
+  "oracle_id": "68f8ed23-024e-414f-bbb2-ab73fbe21b69",
+  "facts_sha256": "fae70e325ce503e953b620efc458fbce5bc3a39cadb7571c1bdeef8e991d5b0b",
+  "physical_metadata_sha256": "88e98ed1c3eb7d1ee99ba8153010d843eb5c74f6c0c0a99f42249897c95d4d80",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CommuneWithSpirits.java",
+  "java_sha256": "64ac356f212bf8e6008e972545628bc12c3507e2aa59dc3bd22c360bd9dfcf6e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicates.java",
+      "sha256": "c5c8eea6d0ee1fb4d563abdf5045dce2dc779f9170cb8a476e07e0abdd9b8f98"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a35ff4dd-bad3-4496-82b3-8253f48af06d",
+    "set": "neo",
+    "collector_number": "180",
+    "uri": "https://scryfall.com/card/neo/180/commune-with-spirits?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a35ff4dd-bad3-4496-82b3-8253f48af06d",
+    "type_line": "Sorcery",
+    "response_sha256": "2a0c113a5cfc2892be0dfb69dece8aafab34dc91bb829200e4dba0626c52c861"
+  }
+}

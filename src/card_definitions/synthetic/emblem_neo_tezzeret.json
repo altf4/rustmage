@@ -1,0 +1,49 @@
+{
+  "name": "@emblem/neo-tezzeret",
+  "catalogue_id": 7508,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "6a54badb90d53c46950cbdfb5512316f5a59bd0f4582e78872b2bf89f23f871b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/TezzeretBetrayerOfFleshEmblem.java",
+  "java_sha256": "eb7098532222040ed49274aacde72631ea281481bab24ee476b2c84b27474051",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTappedTriggeredAbility.java",
+      "sha256": "cbb20fde56307b8e5bf66b076d44936132a2090de42a875022679be811fbd635"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "bdb4fa32-18dd-4530-a529-5477e45413dd",
+    "set": "tneo",
+    "collector_number": "19",
+    "uri": "https://scryfall.com/card/tneo/19/tezzeret-betrayer-of-flesh-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/bdb4fa32-18dd-4530-a529-5477e45413dd",
+    "type_line": "Emblem",
+    "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
+  }
+}

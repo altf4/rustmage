@@ -1,0 +1,49 @@
+{
+  "name": "@token/neo-red-construct",
+  "catalogue_id": 7496,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "a913ece133b82fbccf59b41a1b30b18ede75dd8376a7d4bcd676cdc9f2cd2e87",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ConstructRedToken.java",
+  "java_sha256": "ebcf251966ba5b4fe0f41164e92e4d17cd04f7db62eb6cd466da478d5e67607b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "cbafdfc0-380a-482b-b5f8-a7a00ecf8da6",
+    "set": "tneo",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tneo/6/construct?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cbafdfc0-380a-482b-b5f8-a7a00ecf8da6",
+    "type_line": "Token Artifact Creature — Construct",
+    "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
+  }
+}

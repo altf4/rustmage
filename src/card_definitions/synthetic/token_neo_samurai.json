@@ -1,0 +1,49 @@
+{
+  "name": "@token/neo-samurai",
+  "catalogue_id": 7493,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f79080d12114088d2cc516788e876cda25f0904c8b0a07bcd687a5dc4469814d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SamuraiToken.java",
+  "java_sha256": "c579c5bb951f57d3b8a23bc6f96145fdc33472c67ccf891e8fda333a861fe260",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "f68e5337-6e44-4f8f-a102-2f97b433beea",
+    "set": "tneo",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/tneo/3/samurai?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f68e5337-6e44-4f8f-a102-2f97b433beea",
+    "type_line": "Token Creature — Samurai",
+    "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
+  }
+}

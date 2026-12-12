@@ -1,0 +1,44 @@
+{
+  "name": "@token/neo-colorless-spirit",
+  "catalogue_id": 7492,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "1ef0d0ecb7803a4734cc8be988099df5fd1a70e5b74c82ff030f16842c20267f",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/SpiritToken.java",
+  "java_sha256": "60418a6010a5a02f7d19b0f387441b69521cbfa018ec1b90eb8e86270df77cb1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "ca20548f-6324-4858-adbe-87303ff1ca52",
+    "set": "tneo",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/tneo/2/spirit?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ca20548f-6324-4858-adbe-87303ff1ca52",
+    "type_line": "Token Creature — Spirit",
+    "response_sha256": "9a4d015055fae392867671db334ffea912315697527e08abd630ea1632394cdb"
+  }
+}

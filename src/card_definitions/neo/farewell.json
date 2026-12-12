@@ -1,0 +1,59 @@
+{
+  "name": "Farewell",
+  "catalogue_id": 7524,
+  "oracle_id": "4eb813fd-2d5a-4b02-8193-662681ef4e7d",
+  "facts_sha256": "ff5b1182db9bbf85093fd88ec37f1d48e0dc7d18a4ce5896e8056025456acc3b",
+  "physical_metadata_sha256": "f422b1b0e223938d6af63330d952b3d0e8751b7cf25ee22012bd00cda4b6b12d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/Farewell.java",
+  "java_sha256": "0bcc5b37eae1c7d1da28aabb7a240f0a4d9b897e8080bad613028aa145be38c9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileAllEffect.java",
+      "sha256": "3aa575d5497720be60ff820b7d74aef2208b8d375d5e273dabf739460bb19017"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileGraveyardAllPlayersEffect.java",
+      "sha256": "1cb76306c21bfd1517a5ca5e612eb3455d2d26e339e25484470cb9c3d8c4ad8c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
+  "rules_tests": "tests/neo_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "e1068723-d1ef-4007-97d9-b10dccdbade4",
+    "set": "neo",
+    "collector_number": "13",
+    "uri": "https://scryfall.com/card/neo/13/farewell?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e1068723-d1ef-4007-97d9-b10dccdbade4",
+    "type_line": "Sorcery",
+    "response_sha256": "84113709b81a54deb5ba0ca07c413810e67ed7881d4d5aeedf8ca14a5368acb9"
+  }
+}

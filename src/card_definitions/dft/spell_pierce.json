@@ -23,5 +23,6 @@
       "path": "Mage/src/main/java/mage/abilities/effects/common/CounterUnlessPaysEffect.java",
       "sha256": "5ffa921304ee0b483a705a1348d308bcfcbfd5f6093ab59e679b0d8f858a34e4"
     }
-  ]
+  ],
+  "rules_tests": "tests/neo_reprints.rs::spell_pierce_cannot_target_a_creature_and_a_noncreatures_controller_pays_two"
 }

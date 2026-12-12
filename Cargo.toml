@@ -49,6 +49,7 @@ rustmage-cards-mkm = { path = "crates/cards/mkm", version = "=0.1.0" }
 rustmage-cards-mom = { path = "crates/cards/mom", version = "=0.1.0" }
 rustmage-cards-msc = { path = "crates/cards/msc", version = "=0.1.0" }
 rustmage-cards-msh = { path = "crates/cards/msh", version = "=0.1.0" }
+rustmage-cards-neo = { path = "crates/cards/neo", version = "=0.1.0" }
 rustmage-cards-one = { path = "crates/cards/one", version = "=0.1.0" }
 rustmage-cards-otj = { path = "crates/cards/otj", version = "=0.1.0" }
 rustmage-cards-pspl = { path = "crates/cards/pspl", version = "=0.1.0" }
@@ -256,6 +257,14 @@ path = "tests/spm_complete_games.rs"
 [[test]]
 name = "spm_scenarios"
 path = "tests/suite_spm_scenarios.rs"
+
+[[test]]
+name = "neo_card_scenarios"
+path = "tests/suite_neo_card_scenarios.rs"
+
+[[test]]
+name = "neo_complete_games"
+path = "tests/neo_complete_games.rs"
 
 [[test]]
 name = "neo_rules_scenarios"

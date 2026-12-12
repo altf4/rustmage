@@ -66,6 +66,7 @@ dependencies = [
  "rustmage-cards-mom",
  "rustmage-cards-msc",
  "rustmage-cards-msh",
+ "rustmage-cards-neo",
  "rustmage-cards-one",
  "rustmage-cards-otj",
  "rustmage-cards-pspl",
@@ -295,6 +296,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-msh"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-neo"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",

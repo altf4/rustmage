@@ -99,7 +99,7 @@ fn load_decks<'a>(
         })
         .collect();
     assert_eq!(colors, 31, "deck list spell colors");
-    assert_eq!(decks.len(), 5, "distinct deck IDs");
+    assert_eq!(decks.len(), workload.decks.len(), "duplicate deck ID");
     decks
 }
 
