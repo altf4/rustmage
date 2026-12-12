@@ -4,7 +4,7 @@
   "oracle_id": "68f8ed23-024e-414f-bbb2-ab73fbe21b69",
   "facts_sha256": "fae70e325ce503e953b620efc458fbce5bc3a39cadb7571c1bdeef8e991d5b0b",
   "physical_metadata_sha256": "88e98ed1c3eb7d1ee99ba8153010d843eb5c74f6c0c0a99f42249897c95d4d80",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CommuneWithSpirits.java",
   "java_sha256": "64ac356f212bf8e6008e972545628bc12c3507e2aa59dc3bd22c360bd9dfcf6e",

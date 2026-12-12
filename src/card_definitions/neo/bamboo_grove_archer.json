@@ -4,7 +4,7 @@
   "oracle_id": "657f6318-aa09-46f1-ab69-896b17a48950",
   "facts_sha256": "038893a93734cfff32bdf4b6366078510093330e8a79bb63e2f4c99dc95f801e",
   "physical_metadata_sha256": "71a8c6669bb6087852211b6e724b62635351bc84488f948f02a7deda39f423f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BambooGroveArcher.java",
   "java_sha256": "704a51859ad8996943274499495cbfcadfdd32c7f1025f5a3cfef8be3cea5463",

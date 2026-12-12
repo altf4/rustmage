@@ -1,5 +1,6 @@
 mod eiganjo_uprising;
 mod greasefang;
+mod green_spells;
 mod historians_wisdom;
 mod invoke_the_ancients;
 mod kotose;

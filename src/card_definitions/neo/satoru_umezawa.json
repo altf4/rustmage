@@ -4,7 +4,7 @@
   "oracle_id": "ed1d21ba-ddfe-4f82-9e37-93f9e2c7ba33",
   "facts_sha256": "03c31d963da9eba6a3d8de4db26667c3f0e893625b07dd48a91e72b03747478b",
   "physical_metadata_sha256": "e14627dae1ad256752ea9189fffc983dd6071a2d17149528c94b13ff3e8149c7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SatoruUmezawa.java",
   "java_sha256": "02c20cca4da1acbab44e42fc612ecff664b82bd268fb35fbc65f5f0b7d7f1e86",

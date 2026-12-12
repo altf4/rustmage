@@ -4,7 +4,7 @@
   "oracle_id": "7baffe00-78a4-4675-9c74-29eb3882bd01",
   "facts_sha256": "afeb7cf1ffd71df898bff3607f694d81b6250e54960e0043f876d449570264ca",
   "physical_metadata_sha256": "f4075a11ff54d98a7b5e17151e2fe8fc10110c51bba0748bd62438e7b1102444",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KamiOfTransience.java",
   "java_sha256": "49ae0718042dcf249c7f6210fef82edd130e5560e6a29ce2a427d47e243bce9b",

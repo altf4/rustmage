@@ -4,7 +4,7 @@
   "oracle_id": "44e1946d-01b5-45db-abdc-2f6d6480cf60",
   "facts_sha256": "6a3db1238e91e0fac874f06767d727177768b3a7fb2679e08d26ffcaa668163e",
   "physical_metadata_sha256": "4d975367f28a2ff4641c773284aa3f0c254466055e7bdece14f9b458177cfb91",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoonOfBoseiju.java",
   "java_sha256": "5e88c4b5c7698d3685a007f4e9144025665fca3b4a595e9aa40ae35602a845d1",

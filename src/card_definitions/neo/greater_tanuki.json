@@ -4,7 +4,7 @@
   "oracle_id": "b2d19232-9a80-4ea2-9aa7-c47b4719106c",
   "facts_sha256": "abcfc91cca0c6c22aefe154dc4289971f8ded1a137d429432bfbb1f7f944cab5",
   "physical_metadata_sha256": "e870a43b275200e169e48bce882bac6a25de140eb588aad1ef44fa9afd5a852d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GreaterTanuki.java",
   "java_sha256": "48a8340f72b99bffb3963143a1189bcad5e7cb09841385539bd423da8e4b7103",

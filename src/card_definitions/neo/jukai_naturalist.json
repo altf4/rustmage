@@ -4,7 +4,7 @@
   "oracle_id": "c4d1a78f-0cca-4042-862c-8f322ee25d50",
   "facts_sha256": "1306daa43a5d9c5a1357c543efae6adcb8045aab7ed40428e661693e01cf110e",
   "physical_metadata_sha256": "394e9bdd9135d4a63d9c2f1bf98adcce62c1f7712e664459be1ef263137efa0c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JukaiNaturalist.java",
   "java_sha256": "eac044469e9176481a8e475b167e3a3dbeead5fc49491246deb14d8df2b7b2d9",

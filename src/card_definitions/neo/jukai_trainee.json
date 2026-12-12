@@ -4,7 +4,7 @@
   "oracle_id": "cb9fa34d-1d5f-461c-acad-bc573d41ceb2",
   "facts_sha256": "b34349eff9b2b3d2bbc0009c3f16de3ed228e959da23d97d559bb695b9043161",
   "physical_metadata_sha256": "5bed4f3073aed91f12d7646131d0566e215e5c9e82864cca30751d17a1073e37",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JukaiTrainee.java",
   "java_sha256": "0e86ea8814628b27c55e8a131214f1352d0dce08f456433b993f886bf8181cbc",

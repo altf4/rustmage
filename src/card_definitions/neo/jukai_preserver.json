@@ -4,7 +4,7 @@
   "oracle_id": "a8ce90be-f0ab-4f8d-896a-cde8aaf24579",
   "facts_sha256": "30e22bba98cdf60212cde218375b9bc32e34e54bcde777272fe8821789f9a836",
   "physical_metadata_sha256": "2f02721df1fda473407d2e8dde96dad9c637620a07e0869e7e449e194430043e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JukaiPreserver.java",
   "java_sha256": "9387684d8b89dcaa1f5c2baccd08bc07715980c920ce723ca4a15fa8050bf6ea",

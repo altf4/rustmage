@@ -4,7 +4,7 @@
   "oracle_id": "e68ff836-6e51-4c3a-91e5-f0d649297245",
   "facts_sha256": "dbf9d82c5d48e20f0a43dd1b52e80e849b4bf920ff509ca72ecb2ea860acc434",
   "physical_metadata_sha256": "c84a662a4a50950dbfbf9f03224eb3155d9f52de3113a9dc10cae18e267ca47f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MastersRebuke.java",
   "java_sha256": "36d5c7274a340576912dea199111d5080aced2d99133a65cd631c508f4d2503a",

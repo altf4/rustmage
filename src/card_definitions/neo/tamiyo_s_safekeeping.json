@@ -4,7 +4,7 @@
   "oracle_id": "bb2b324c-970a-4920-884e-c92ba49669f0",
   "facts_sha256": "db0efc3750acaa8d61fb97cbfcf5f7de317942746bde5e2bd61583ea4232cb69",
   "physical_metadata_sha256": "2bebf9cc20dcda584e1f12c35ce41704d4ce8288db15cd2a84e47431328a7401",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TamiyosSafekeeping.java",
   "java_sha256": "8563b5da8f66c10b0566a61179566ce64fa9570cde80f07e40d3569a43a0507c",

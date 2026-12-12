@@ -4,7 +4,7 @@
   "oracle_id": "19797dd6-6f48-47bc-a9ac-84d4acad3fa5",
   "facts_sha256": "fa8b1d6db427a1f431763cf24f9e6338606e4737764716dc8942ea097e8cd121",
   "physical_metadata_sha256": "dbf282da7c0bbdadd0e847c630db088d4e097e9f63f2769e4f99f4078b41156d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpringLeafAvenger.java",
   "java_sha256": "d4b3cb18381e528564de48defee35e13999d3113aeb267a67658b58ef6495ea2",

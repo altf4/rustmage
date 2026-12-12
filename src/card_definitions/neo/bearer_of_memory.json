@@ -4,7 +4,7 @@
   "oracle_id": "51e76d8f-95c6-428f-9030-3f8718139f93",
   "facts_sha256": "894dc98062982aed039874ad61fce370e8eed4e3e8e5a834f1ffc791ac986b2c",
   "physical_metadata_sha256": "247013126e8a86604527d863f0c509e0ec1e4c45bae257059e6ff58e706ed667",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BearerOfMemory.java",
   "java_sha256": "a6e69de4bd0ea8fb469a7bd3b97a71817d1fc168e660f6f1338162f44860584b",
