@@ -920,6 +920,8 @@ impl Game {
             }
             StatValue::CraftMaterialPower => self.craft_material_power(world, source),
             StatValue::LifeLostThisTurn => i128::from(world.lost_life(owner)),
+            StatValue::GrossLifeLostThisTurn => i128::try_from(world.life_lost_amount(owner))
+                .capacity("life loss count representation exhausted"),
             StatValue::LifeGainedThisTurn => i128::try_from(world.life_gained_amount(owner))
                 .capacity("life gain count representation exhausted"),
             StatValue::ControllerLife => world.life(owner),

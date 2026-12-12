@@ -192,6 +192,110 @@ fn copy_token(game: &mut Game, player: Player, recipient: CardId) {
     drain(game);
 }
 
+const fn book_trigger(
+    value: StatValue,
+    minimum: i128,
+    program: &'static [Instruction],
+) -> TriggeredAbility {
+    TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::End,
+            relation: CastRelation::You,
+            guard: StepGuard::Expression {
+                value,
+                minimum: Some(minimum),
+                maximum: None,
+            },
+        },
+        targets: TargetPlan::NONE,
+        program,
+    }
+}
+
+#[test]
+fn the_two_books_check_gross_life_lost_and_gained_separately_at_the_controllers_end_step() {
+    const ZOMBIE: Card = Card::from_catalogue_id(5258);
+    const ANGEL: Card = Card::from_catalogue_id(5569);
+    const DARK: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[book_trigger(
+            StatValue::GrossLifeLostThisTurn,
+            2,
+            &[Instruction::CreateTokens {
+                token: ZOMBIE,
+                amount: 1,
+                tapped: false,
+            }],
+        )],
+        ..CardRules::EMPTY
+    };
+    const LIGHT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[book_trigger(
+            StatValue::LifeGainedThisTurn,
+            3,
+            &[Instruction::CreateTokens {
+                token: ANGEL,
+                amount: 1,
+                tapped: false,
+            }],
+        )],
+        ..CardRules::EMPTY
+    };
+    const LOSE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::LoseLife(PlayerSet::Controller, 1)],
+        ),
+        ..CardRules::EMPTY
+    };
+    const GAIN: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &DARK),
+        (named("Prophetic Prism"), &LIGHT),
+        (Card::Shock, &LOSE),
+        (named("Opt"), &GAIN),
+    ]);
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        put(&mut game, p, "Short Bow", Zone::Battlefield);
+        put(&mut game, p, "Prophetic Prism", Zone::Battlefield);
+        let cast_history = |g: &mut Game, name| {
+            let spell = put(g, p, name, Zone::Hand);
+            cast(g, spell, None);
+            settle(g);
+        };
+        for event in ["Opt", "Shock", "Opt"] {
+            cast_history(&mut game, event);
+        }
+        let mut below = game.clone();
+        own_step(&mut below, p, Step::End);
+        assert!(tokens(&below, p).is_empty());
+        cast_history(&mut game, "Shock");
+        let mut lost = game.clone();
+        own_step(&mut lost, p, Step::End);
+        assert_eq!(
+            tokens(&lost, p).iter().map(|t| t.card).collect::<Vec<_>>(),
+            [ZOMBIE]
+        );
+        cast_history(&mut game, "Opt");
+        let mut foreign = game.clone();
+        own_step(&mut foreign, p.other(), Step::End);
+        assert!(tokens(&foreign, p).is_empty());
+        own_step(&mut game, p, Step::End);
+        let created = tokens(&game, p);
+        assert_eq!(created.len(), 2);
+        assert!(created.iter().any(|t| t.card == ANGEL));
+        assert!(created.iter().any(|t| t.card == ZOMBIE));
+    }
+}
+
 #[test]
 fn attacking_copies_choose_their_defenders_and_their_exile_trigger_can_be_copied_or_removed() {
     let _rules = fixture_rules::activate(&[(named("Bear Cub"), &ATTACK), (named("Opt"), &COPY)]);

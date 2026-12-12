@@ -471,8 +471,8 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     fn life_gained_amount(&self, player: Player) -> u128 {
         self.life_gained[player.index()]
     }
-    fn lost_life(&self, player: Player) -> bool {
-        self.life_lost[player.index()] > 0
+    fn life_lost_amount(&self, player: Player) -> u128 {
+        self.life_lost[player.index()]
     }
     fn attacking(&self, id: CardId) -> bool {
         self.resources

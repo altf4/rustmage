@@ -950,8 +950,11 @@ pub(super) trait CharacteristicWorld {
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.game().damage_turn_facts(player)
     }
+    fn life_lost_amount(&self, player: Player) -> u128 {
+        self.game().state.players[player.index()].life_lost_this_turn
+    }
     fn lost_life(&self, player: Player) -> bool {
-        self.game().state.players[player.index()].life_lost_this_turn > 0
+        self.life_lost_amount(player) > 0
     }
     fn attacking(&self, id: CardId) -> bool;
     /// Exact current combat subject in this actual or projected world.
@@ -2817,8 +2820,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.parent.damage_turn(player)
     }
-    fn lost_life(&self, p: Player) -> bool {
-        self.parent.lost_life(p)
+    fn life_lost_amount(&self, p: Player) -> u128 {
+        self.parent.life_lost_amount(p)
     }
     fn attacking(&self, id: CardId) -> bool {
         self.parent.attacking(id)

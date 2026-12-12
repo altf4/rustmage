@@ -8710,7 +8710,10 @@ pub enum StatValue {
     OpponentNoncombatDamageThisTurn,
     /// Actual noncombat damage dealt by sources of this color you controlled.
     NoncombatDamageDealtByColorThisTurn(ChoiceColor),
+    /// One if this controller lost life this turn, otherwise zero.
     LifeLostThisTurn,
+    /// Total life this controller lost this turn, including costs paid in life.
+    GrossLifeLostThisTurn,
     OpponentLostLifeThisTurn,
     LinkedExileCardTypes,
     LinkedExileCardCount,

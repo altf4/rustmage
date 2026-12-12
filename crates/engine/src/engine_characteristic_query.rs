@@ -1955,8 +1955,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.world.damage_turn(player)
     }
-    fn lost_life(&self, player: Player) -> bool {
-        self.world.lost_life(player)
+    fn life_lost_amount(&self, player: Player) -> u128 {
+        self.world.life_lost_amount(player)
     }
     fn attacking(&self, id: CardId) -> bool {
         self.world.attacking(id)
