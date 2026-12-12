@@ -115,3 +115,124 @@ fn coven_counts_effective_powers_at_entry_and_again_at_resolution() {
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 23);
 }
+
+const PAID_PHASING: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::PayRepeatedManaReflexive {
+                ability: 1,
+                unit: ManaCost {
+                    generic: 1,
+                    colored: [0, 1, 0, 0, 0, 0],
+                },
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Reflexive,
+            targets: TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    kinds: 1 | 16 | 32,
+                    relation: -1,
+                    other: true,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                min: 0,
+                max: usize::MAX,
+            }),
+            program: &[
+                Instruction::UpToTargets(AmountValue::ChosenX),
+                Instruction::PutCountersScaled {
+                    subject: Subject::Source,
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::ChosenX,
+                },
+                Instruction::PhaseOut(Subject::Targets),
+            ],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn paid_reflexive_targets_range_from_zero_to_the_payment_and_survive_source_departure() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PAID_PHASING)]);
+    let who = Player::P0;
+    let mut g = scenario(who);
+    let source = put(&mut g, who, "Hill Giant", Zone::Hand);
+    let creature = put(&mut g, who.other(), "Bear Cub", Zone::Battlefield);
+    let artifact = put(&mut g, who, "Candy Trail", Zone::Battlefield);
+    let enchantment = put(&mut g, who.other(), "Leyline of Hope", Zone::Battlefield);
+    let island = put(&mut g, who, "Island", Zone::Battlefield);
+    let select = |card| Action::ChooseTarget {
+        target: Target::Card(card),
+    };
+    cast(&mut g, source, None);
+    g.state.players[who.index()].mana = [0, 1, 0, 0, 0, 2];
+    for _ in 0..4 {
+        act(&mut g, Action::Pass);
+    }
+    reject(&mut g, Action::ChooseX { value: 3 });
+    act(&mut g, Action::ChooseX { value: 2 });
+    let payment = Action::PayResolutionMana {
+        payment: [0, 2, 0, 0, 0, 2],
+    };
+    reject(&mut g, payment.clone());
+    act(&mut g, Action::TapMana { card: island });
+    act(&mut g, payment);
+    assert_eq!(g.state.players[who.index()].mana, [0; 6]);
+    assert!(g.object_view(island).tapped);
+    let snap = g.snapshot();
+    let mut zero = g.clone();
+    act(&mut zero, Action::FinishTargets);
+    assert!(zero.state.stack.last().unwrap().targets.is_empty());
+    settle(&mut zero);
+    assert_eq!(zero.counter_count(source, CounterKind::PlusOne), 2);
+    let mut one = g.clone();
+    act(&mut one, select(enchantment));
+    act(&mut one, Action::FinishTargets);
+    settle(&mut one);
+    assert_eq!(one.object_view(enchantment).zone, Zone::PhasedOut);
+    assert_eq!(one.counter_count(source, CounterKind::PlusOne), 2);
+    reject(&mut g, select(source));
+    reject(&mut g, select(island));
+    let mut indexed = g.clone();
+    let i = g
+        .legal_actions()
+        .iter()
+        .position(|a| *a == select(creature))
+        .unwrap();
+    indexed.apply_index(who, indexed.revision(), i).unwrap();
+    act(&mut g, select(creature));
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    reject(&mut g, select(creature));
+    act(&mut g, select(artifact));
+    reject(&mut g, select(enchantment));
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    assert_eq!(g.state.stack.last().unwrap().targets.len(), 2);
+    let mut stale = g.clone();
+    stale.move_object(creature, Zone::Hand);
+    stale.move_object(artifact, Zone::Hand);
+    settle(&mut stale);
+    assert_eq!(stale.counter_count(source, CounterKind::PlusOne), 0);
+    g.move_object(creature, Zone::Hand);
+    g.move_object(creature, Zone::Battlefield);
+    g.move_object(source, Zone::Hand);
+    settle(&mut g);
+    assert_eq!(g.object_view(source).zone, Zone::Hand);
+    assert_eq!(g.object_view(artifact).zone, Zone::PhasedOut);
+    assert_eq!(g.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(g.counter_count(source, CounterKind::PlusOne), 0);
+    g.restore(&snap).unwrap();
+    assert_eq!(g.object_view(artifact).zone, Zone::Battlefield);
+    assert_eq!(g.counter_count(source, CounterKind::PlusOne), 0);
+    assert!(g.legal_actions().contains(&select(creature)));
+}
