@@ -2978,7 +2978,7 @@ impl<'g> FundingState<'g> {
                         |g| g.0,
                     )
                 },
-                |f| f.0,
+                |f| f.definition,
             );
             (definition, index)
         });
@@ -3055,7 +3055,7 @@ impl<'g> FundingState<'g> {
             let source = &self.resources[step.resource];
             let card = step.frozen.as_ref().map_or_else(
                 || step.self_grant.map_or(source.object.card, |g| g.0),
-                |f| f.0,
+                |f| f.definition,
             );
             let ability = step
                 .borrowed
@@ -3471,13 +3471,15 @@ impl<'g> FundingState<'g> {
                         allocation: allocation.clone(),
                         external,
                         output: a.mana_output.clone(),
-                        frozen: Some(Box::new((
-                            a.item
+                        frozen: Some(Box::new(FrozenFundingActivation {
+                            definition: a
+                                .item
                                 .source
                                 .expect("cost announcement has object source")
                                 .card,
-                            a.item.borrowed_slot,
-                        ))),
+                            borrowed_slot: a.item.borrowed_slot,
+                            began_as_artifact: a.item.began_artifact_activation(),
+                        })),
                     };
                     // A visited-world memo answers one existential question, not
                     // every physical plan. Distinct allocations may converge on the

@@ -181,7 +181,7 @@ impl Game {
             self.record_artifact_activation(
                 item.controller,
                 identity.object,
-                identity.facts.battlefield && identity.facts.kinds & 16 != 0,
+                item.began_artifact_activation(),
             );
         }
         if let StackKind::ActivatedAbility { ability } = item.kind

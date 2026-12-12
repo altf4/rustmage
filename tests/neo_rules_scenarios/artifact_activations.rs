@@ -204,3 +204,165 @@ fn mana_window_locks_outer_discount_and_projected_producers_only_get_one_first_a
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
     reject(&mut g, announce(source, 0));
 }
+
+const SACRIFICE_OTHER: ActivationCost = ActivationCost {
+    additional: Some(AdditionalCost {
+        kind: EffectChoiceKind::Sacrifice,
+        filter: SacrificeFilter {
+            keywords: Keywords::NONE,
+            source_only: false,
+            kinds: 16 | 32,
+            nonland: false,
+            other: true,
+            tokens: None,
+            subtype: None,
+            artifact_enchantment_or_token: false,
+        },
+    }),
+    ..ActivationCost::ZERO
+};
+const OUTLET: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    activated: &[
+        ability(
+            SACRIFICE_OTHER,
+            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        ),
+        ability(
+            SACRIFICE_OTHER,
+            &[Instruction::AddMana(ManaProduction::Fixed(WHITE))],
+        ),
+    ],
+    ..CardRules::EMPTY
+};
+const PLAIN_CREATURE: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: -1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[StaticAbilityFragment::AttachedCharacteristics(
+            &AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::Creature,
+                creature_types: &[],
+                colors: &[],
+                base: None,
+            },
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn artifact_activation_uses_announcement_types_when_a_cost_removes_the_type_changing_permanent() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &OUTLET),
+        (Card::from_name("Gingerbrute").unwrap(), &OUTLET),
+        (Card::from_name("Pacifism").unwrap(), &PLAIN_CREATURE),
+        (Card::from_name("Doubling Season").unwrap(), &REDUCER),
+        (Card::from_name("Short Bow").unwrap(), &MACHINE),
+    ]);
+    let p = Player::P0;
+    for began_as_artifact in [true, false] {
+        for mana in [false, true] {
+            let mut g = scenario(p);
+            let name = if began_as_artifact {
+                "Grizzly Bears"
+            } else {
+                "Gingerbrute"
+            };
+            let outlet = put(&mut g, p, name, Zone::Battlefield);
+            let modifier = if began_as_artifact {
+                put(&mut g, p, "Encroaching Mycosynth", Zone::Battlefield)
+            } else {
+                let aura = put(&mut g, p, "Pacifism", Zone::Hand);
+                cast(&mut g, aura, Some(Target::Card(outlet)));
+                settle(&mut g);
+                aura
+            };
+            assert_eq!(g.object_view(outlet).kinds & 16 != 0, began_as_artifact);
+            let foreign = put(&mut g, p.other(), "Swiftfoot Boots", Zone::Battlefield);
+            let probe = put(&mut g, p, "Short Bow", Zone::Battlefield);
+            let outer = put(&mut g, p, "Gingerbrute", Zone::Hand);
+            g.state.players[p.index()].mana = [0; 6];
+            if mana {
+                g.begin_combat_rollback(p);
+                act(&mut g, Action::AnnounceCast { card: outer });
+                act(
+                    &mut g,
+                    Action::AnnounceMana {
+                        card: outlet,
+                        ability: 1,
+                        counter_payment: Counters::default(),
+                        production: WHITE,
+                    },
+                );
+            } else {
+                act(&mut g, announce(outlet, 0));
+            }
+            let rejected = Action::ChooseAdditionalCost {
+                object: g.object_ref(foreign),
+            };
+            reject(&mut g, rejected);
+            let saved = g.snapshot();
+            let pick = Action::ChooseAdditionalCost {
+                object: g.object_ref(modifier),
+            };
+            let idx = g.legal_actions().iter().position(|a| *a == pick).unwrap();
+            let mut branch = g.clone();
+            branch.apply_index(p, g.revision(), idx).unwrap();
+            act(&mut g, pick);
+            assert_eq!(branch.snapshot(), g.snapshot());
+            pay_if_needed(&mut g);
+            assert_eq!(g.object_view(modifier).zone, Zone::Graveyard);
+            assert_eq!(g.object_view(outlet).kinds & 16 == 0, began_as_artifact);
+            assert_eq!(
+                g.state.players[p.index()]
+                    .turn_facts
+                    .artifact_activated_this_turn,
+                began_as_artifact
+            );
+            if mana {
+                for keep in [false, true] {
+                    let mut rollback = g.clone();
+                    rollback.finish_cast_rollback(false);
+                    act(&mut rollback, Action::ChooseManaRollback { keep });
+                    assert_eq!(
+                        rollback.state.players[p.index()]
+                            .turn_facts
+                            .artifact_activated_this_turn,
+                        keep && began_as_artifact
+                    );
+                    assert_eq!(rollback.object_view(modifier).zone == Zone::Graveyard, keep);
+                }
+                pay(&mut g);
+            }
+            settle(&mut g);
+            put(&mut g, p, "Doubling Season", Zone::Battlefield);
+            if began_as_artifact {
+                reject(&mut g, announce(probe, 0));
+            } else {
+                act(&mut g, announce(probe, 0));
+                pay_if_needed(&mut g);
+                settle(&mut g);
+            }
+            branch.restore(&saved).unwrap();
+            assert!(branch.on_battlefield(modifier));
+            assert!(
+                !branch.state.players[p.index()]
+                    .turn_facts
+                    .artifact_activated_this_turn
+            );
+        }
+    }
+}

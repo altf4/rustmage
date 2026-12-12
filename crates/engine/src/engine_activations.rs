@@ -1123,12 +1123,13 @@ impl Game {
     }
     /// An uncommitted header for legality/funding only; it never enters an event queue.
     pub(super) fn activation_packet(&self, actor: Player, card: CardId, ability: u16) -> SpellView {
+        let facts = self.damage_facts(card);
         let mut item = SpellView {
             source: Some(StackSourceView {
                 id: card,
                 object: self.object_ref(card),
                 card: self.state.objects[card as usize].card,
-                facts: self.damage_facts(card),
+                facts,
                 target_lki: None,
             }),
             source_less_rule: None,
@@ -1158,6 +1159,7 @@ impl Game {
             mana_copy_sources: None,
             mana_provenance: None,
             activation_mana_payment: Default::default(),
+            activation_began_as_artifact: facts.battlefield && facts.kinds & 16 != 0,
             is_copy: false,
             ninjutsu_defender: None,
             delayed_sacrifice: None,

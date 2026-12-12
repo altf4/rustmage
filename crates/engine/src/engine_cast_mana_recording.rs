@@ -25,10 +25,9 @@ impl Game {
         &mut self,
         actor: Player,
         object: ObjectRef,
-        last_known: bool,
+        began_as_artifact: bool,
     ) {
-        if !ability_world::CharacteristicWorld::artifact_activation_source(self, object, last_known)
-        {
+        if !began_as_artifact {
             return;
         }
         self.state.players[actor.index()]

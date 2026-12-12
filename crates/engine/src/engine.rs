@@ -2272,6 +2272,9 @@ pub struct SpellView {
     mana_provenance: Option<Box<mana_lots::SpellManaProvenance>>,
     #[serde(skip)]
     activation_mana_payment: activations::ActivationManaPayment,
+    /// Frozen before paying any costs, independently of later source last-known facts.
+    #[serde(skip)]
+    activation_began_as_artifact: bool,
     pub is_copy: bool,
     /// Defender of the unblocked attacker returned for a hand activation.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -9413,10 +9416,10 @@ impl Game {
                 }
                 let quality = self.mana_quality(grant.production, card);
                 let bonus = self.mana_tap_bonuses(actor, card);
-                self.tap_objects_as(actor, &[card]);
-                let creature = self.is_creature(card);
                 let activated_object = self.object_ref(card);
                 let was_artifact = self.current_kinds(card) & 16 != 0;
+                self.tap_objects_as(actor, &[card]);
+                let creature = self.is_creature(card);
                 if grant.sacrifice {
                     self.sacrifice_batch(&[(actor, card)]);
                 }
@@ -9434,10 +9437,11 @@ impl Game {
                 let quality = self.mana_quality(ManaProduction::Fixed(production), card);
                 let bonus = self.mana_tap_bonuses(actor, card);
                 let source = self.object_ref(card);
+                let was_artifact = self.current_kinds(card) & 16 != 0;
                 self.tap_objects_as(actor, &[card]);
                 let bonus = bonus.with_event_effects(self, actor, Some(source));
                 self.add_mana_tap_event(actor, source, bonus, production, quality);
-                self.record_artifact_activation(actor, source, false);
+                self.record_artifact_activation(actor, source, was_artifact);
                 if self.state.activation_observers.is_some() {
                     self.creature_ability_activated(
                         actor,

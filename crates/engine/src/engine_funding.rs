@@ -527,16 +527,23 @@ struct FundingMove {
     quality: Option<mana_lots::Quality>,
     allocation: Vec<[u64; 6]>,
     external: Option<ExternalManaCost>,
-    /// A previously announced activation keeps its immutable ability definition.
-    frozen: Option<Box<(Card, Option<u64>)>>,
+    /// Facts retained while the funds for an already-announced activation are obtained.
+    frozen: Option<Box<FrozenFundingActivation>>,
     output: Option<Box<mana_output::ManaOutput>>,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct FrozenFundingActivation {
+    definition: Card,
+    borrowed_slot: Option<u64>,
+    began_as_artifact: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingMove {
     fn template_grant(&self) -> Option<ObjectRef> {
         let grantor = self.grantor?;
         let ability = self.ability?;
-        let definition = self.frozen.as_deref()?.0;
+        let definition = self.frozen.as_deref()?.definition;
         definition
             .controlled_subtype_mana_activation(Some(ability))
             .then_some(grantor)
@@ -1498,9 +1505,33 @@ impl<'g> FundingState<'g> {
             artifact_activated: [Player::P0, Player::P1].map(|player| {
                 game.artifact_activated_this_turn(player)
                     || (goal.actor == player
-                        && goal.source.as_ref().is_some_and(|(source, ..)| {
-                            game.artifact_activation_source(*source, false)
-                        }))
+                        && goal.source.as_ref().is_some_and(
+                            |(source, ability, _, definition, slot, _)| {
+                                // A resumed payment can change the source's types after announcement.
+                                let active = game
+                                    .state
+                                    .announcing
+                                    .iter()
+                                    .chain(game.state.mana_announcement_stack.iter().flat_map(
+                                        |frames| {
+                                            frames.iter().rev().map(|frame| &frame.announcement)
+                                        },
+                                    ))
+                                    .find(|a| {
+                                        a.item.kind
+                                            == StackKind::ActivatedAbility { ability: *ability }
+                                            && a.item.controller == player
+                                            && a.item.borrowed_slot == *slot
+                                            && a.item.source.is_some_and(|s| {
+                                                s.object == *source && s.card == *definition
+                                            })
+                                    });
+                                active.map_or_else(
+                                    || game.is_exact_artifact_permanent(*source),
+                                    |a| a.item.began_artifact_activation(),
+                                )
+                            },
+                        ))
             }),
             exhaust_activated: game
                 .state
@@ -3239,8 +3270,10 @@ impl<'g> FundingState<'g> {
                     .iter()
                     .any(|g| g.source == source && g.sacrifice)
             });
-        let artifact_activation = self.object(id).zone == Zone::Battlefield
-            && CharacteristicWorld::kinds(self, id) & 16 != 0;
+        let artifact_activation = step.frozen.as_ref().map_or_else(
+            || self.is_exact_artifact_permanent(self.reference(id)),
+            |f| f.began_as_artifact,
+        );
         let activated_exhaust = step.ability.is_some_and(|index| {
             step.frozen
                 .as_deref()
@@ -3256,7 +3289,7 @@ impl<'g> FundingState<'g> {
                             |g| g.0.activation(index),
                         )
                     },
-                    |(definition, _)| definition.activation(index),
+                    |f| f.definition.activation(index),
                 )
                 .exhaust
         });
@@ -3279,7 +3312,7 @@ impl<'g> FundingState<'g> {
                             |g| g.0.activation(index),
                         )
                     },
-                    |(definition, _)| definition.activation(index),
+                    |f| f.definition.activation(index),
                 )
                 .cost
         });
@@ -3309,7 +3342,7 @@ impl<'g> FundingState<'g> {
         if let Some(index) = step.ability {
             let cost = cost.expect("activation cost");
             let borrowed = step.borrowed;
-            if let Some(slot) = step.frozen.as_deref().and_then(|(_, slot)| *slot) {
+            if let Some(slot) = step.frozen.as_deref().and_then(|f| f.borrowed_slot) {
                 self.borrowed_uses.push((
                     ObjectRef {
                         card: id,
@@ -5565,8 +5598,8 @@ impl<'g> FundingState<'g> {
                 .with_activation_slot(key.borrowed_slot),
         );
         child.payment_source = Some(key.source);
-        child.artifact_activated[output.controller.index()] |=
-            self.artifact_activation_source(key.source, false);
+        let began_as_artifact = self.is_exact_artifact_permanent(key.source);
+        child.artifact_activated[output.controller.index()] |= began_as_artifact;
         child.payment_mana_life_increase = step.mana_activation_life_increase;
         child.exhaust_source_reuse_authorized = exhaust::reuse_available(self, output.controller);
         child.source_use_independent = key.self_grant.is_some();
@@ -5602,7 +5635,11 @@ impl<'g> FundingState<'g> {
                         paid.payment = payment;
                         paid.allocation = allocation;
                         paid.output.as_mut().unwrap().deferred_cost = None;
-                        paid.frozen = Some(Box::new((key.definition, key.borrowed_slot)));
+                        paid.frozen = Some(Box::new(FrozenFundingActivation {
+                            definition: key.definition,
+                            borrowed_slot: key.borrowed_slot,
+                            began_as_artifact,
+                        }));
                         found = world.visit_applied(&paid, &mut |completed| {
                             let mut next = completed.clone();
                             next.restore_payment_context(self);
@@ -8567,12 +8604,7 @@ impl FundingState<'_> {
         if item.is_copy {
             return;
         }
-        if let Some(source) = item.source {
-            self.artifact_activated[item.controller.index()] |= self.artifact_activation_source(
-                source.object,
-                source.facts.battlefield && source.facts.kinds & 16 != 0,
-            );
-        }
+        self.artifact_activated[item.controller.index()] |= item.began_artifact_activation();
         let Some(key) = item.mana_activation_key() else {
             return;
         };

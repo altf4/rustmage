@@ -401,6 +401,7 @@ impl Game {
                 mana_copy_sources: None,
                 mana_provenance: None,
                 activation_mana_payment: Default::default(),
+                activation_began_as_artifact: false,
                 is_copy: false,
                 ninjutsu_defender: None,
                 delayed_sacrifice: Some(Box::new(b.view)),

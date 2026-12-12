@@ -109,12 +109,10 @@ pub(super) trait CharacteristicWorld {
                     ancestors.iter().any(|frame| reserves(&frame.announcement))
                 })
     }
-    fn artifact_activation_source(&self, object: ObjectRef, last_known: bool) -> bool {
-        if self.reference(object.card) == object {
-            self.object(object.card).zone == Zone::Battlefield && self.kinds(object.card) & 16 != 0
-        } else {
-            last_known
-        }
+    fn is_exact_artifact_permanent(&self, object: ObjectRef) -> bool {
+        self.reference(object.card) == object
+            && self.object(object.card).zone == Zone::Battlefield
+            && self.kinds(object.card) & 16 != 0
     }
     fn exhaust_activated_this_turn(&self, player: Player) -> bool {
         self.game().state.players[player.index()]

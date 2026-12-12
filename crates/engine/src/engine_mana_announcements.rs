@@ -221,9 +221,7 @@ impl SpellView {
     pub(super) fn began_artifact_activation(&self) -> bool {
         !self.is_copy
             && matches!(self.kind, StackKind::ActivatedAbility { .. })
-            && self
-                .source
-                .is_some_and(|s| s.facts.battlefield && s.facts.kinds & 16 != 0)
+            && self.activation_began_as_artifact
     }
 
     pub(super) fn mana_activation_key(&self) -> Option<ManaActivationKey> {
