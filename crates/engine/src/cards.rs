@@ -4597,6 +4597,8 @@ pub enum Instruction {
     MayTapSourceReflexive {
         ability: u16,
     },
+    /// Exile the graveyard target and make an ordinary token copy from its printed face.
+    ExileAndCopyGraveyardCard,
     ExileAndCopyNightmare,
     /// Exile surviving graveyard targets, then copy the actual exiled creatures
     /// in one event and sacrifice that token group at the controller's next end step.

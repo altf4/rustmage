@@ -4566,13 +4566,25 @@ pub struct SourceCounterPaymentView {
     pub amount: u64,
     pub paid: bool,
 }
-/// Every integer in the inclusive domain is a legal quantity declaration.
+/// A counter payment ranges from zero through maximum unless the target's
+/// mana value restricts it to the listed values.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct SourceCounterChoiceView {
     pub source: ObjectRef,
     pub kind: CounterKind,
     pub maximum: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub values: Option<Vec<u64>>,
+}
+impl SourceCounterChoiceView {
+    pub fn contains(&self, amount: u64) -> bool {
+        amount <= self.maximum
+            && self
+                .values
+                .as_ref()
+                .is_none_or(|values| values.binary_search(&amount).is_ok())
+    }
 }
 /// Incremental, owned selection; counters change together when the player finishes.
 /// These intermediate steps are an implementation of one rules choice. Only the
@@ -5897,7 +5909,7 @@ impl Game {
                     .is_some_and(|domain| domain.contains(counters))
             } else if let Action::ChooseSourceCounterAmount { amount } = &action {
                 self.source_counter_choice()
-                    .is_some_and(|domain| *amount <= domain.maximum)
+                    .is_some_and(|domain| domain.contains(*amount))
             } else if let Action::AllocateTargetAmount { amount } = &action {
                 self.target_amount_choice()
                     .is_some_and(|d| *amount >= d.minimum && *amount <= d.maximum)
@@ -8373,7 +8385,13 @@ impl Game {
             }
             Pending::SourceCounterAmount { .. } => {
                 if let Some(domain) = self.source_counter_choice() {
-                    if domain.maximum <= 64 {
+                    if let Some(values) = domain.values {
+                        for amount in values {
+                            if emit(Action::ChooseSourceCounterAmount { amount }) {
+                                return true;
+                            }
+                        }
+                    } else if domain.maximum <= 64 {
                         for amount in 0..=domain.maximum {
                             if emit(Action::ChooseSourceCounterAmount { amount }) {
                                 return true;

@@ -11038,7 +11038,12 @@ impl Game {
                 Instruction::SacrificeSourceReflexive { ability } => {
                     self.sacrifice_source_reflexive(&item, ability);
                 }
-                Instruction::ExileAndCopyNightmare => self.exile_and_copy_nightmare(&item),
+                Instruction::ExileAndCopyGraveyardCard | Instruction::ExileAndCopyNightmare => {
+                    self.exile_and_copy_graveyard_card(
+                        &item,
+                        instruction == Instruction::ExileAndCopyNightmare,
+                    );
+                }
                 Instruction::ExileGraveyardTargetsCopyUntilOwnEndStep => {
                     self.exile_graveyard_targets_copy_until_own_end_step(&item);
                 }

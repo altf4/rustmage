@@ -30,6 +30,7 @@ fn affine_x(value: AmountValue) -> Option<(u128, u128)> {
 impl ActivatedAbility {
     pub(super) fn declares_target_value_x(&self) -> bool {
         self.nonmana_x()
+            || self.loyalty_target_value_base().is_some()
             || self.x_symbols() != 0
                 && (self.targets.chosen_x_mana_ceiling().is_some()
                     || self.targets.single().is_some_and(|spec| {
