@@ -1,3 +1,5 @@
+use rustmage_core::engine::SelfGrantedAbilityKind;
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
