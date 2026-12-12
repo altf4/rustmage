@@ -7604,8 +7604,9 @@ pub enum Instruction {
 
 impl Instruction {
     pub(crate) fn reads_sacrificed_toughness(&self) -> bool {
-        matches!(self, Self::GainLifeScaled(_, value) | Self::LoseLifeScaled(_, value)
-            if value.any_leaf(|amount| amount == AmountValue::SacrificedToughness))
+        matches!(self, Self::CreateTokenSizedFromSacrificedToughness { .. })
+            || matches!(self, Self::GainLifeScaled(_, value) | Self::LoseLifeScaled(_, value)
+                if value.any_leaf(|amount| amount == AmountValue::SacrificedToughness))
     }
 
     pub(crate) fn can_transform_source(self) -> bool {
@@ -7624,7 +7625,6 @@ impl Instruction {
         predicate: impl Fn(AmountValue) -> bool + Copy,
     ) -> bool {
         match self {
-            Self::CreateTokenSizedFromSacrificedToughness { .. } => true,
             Self::CreateTokensEnteringWithCounters { counters, .. } => counters.any_leaf(predicate),
             Self::Modal(modes)
             | Self::ModalOnce(modes)
