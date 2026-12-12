@@ -12,13 +12,21 @@ const SIZE: StatExpr = StatExpr {
     multiplier: 1,
     offset: 0,
 };
+const STATS: DynamicStats = DynamicStats {
+    power: Some(SIZE),
+    toughness: Some(SIZE),
+};
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Cda,
+    fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
+    static_groups: GROUPS,
     extras: &CardExtras {
-        dynamic_stats: Some(DynamicStats {
-            power: Some(SIZE),
-            toughness: Some(SIZE),
-        }),
+        dynamic_stats: Some(STATS),
+        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {

@@ -125,10 +125,10 @@ fn curtains_reveals_discard_options_and_restless_bloodseeker_consumes_exactly_tw
     pass_pair(&mut g);
     assert!(g.keywords(curtains).contains(Keywords::MENACE));
     let land = g.object_ref(land);
-    reject(&mut g, Action::ChooseRevealedDiscard { object: land });
+    reject(&mut g, Action::ChooseHandCard { object: land });
     let object = g.object_ref(creature);
     let hand = g.hand_count(p.other());
-    act(&mut g, Action::ChooseRevealedDiscard { object });
+    act(&mut g, Action::ChooseHandCard { object });
     settle(&mut g);
     assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
     assert_eq!(g.hand_count(p.other()), hand);
@@ -197,6 +197,9 @@ fn suitor_and_puppeteer_follow_only_the_two_attackers_and_dancer_retains_red() {
     );
     choose_target(&mut g, Target::Card(other));
     pay(&mut g);
+    while matches!(g.state.pending, Pending::ManaLotSpend { .. }) {
+        choose(&mut g, |a| matches!(a, Action::ChooseManaLotSpend { .. }));
+    }
     settle(&mut g);
     assert_eq!(stats(&g, suitor), (4, 3));
     assert_eq!(stats(&g, other), (5, 3));
