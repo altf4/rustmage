@@ -1953,6 +1953,9 @@ impl Game {
                         matches!(event.target, Target::Player(player) if player == object.controller)
                             && self.enchanted_damage_recipient(id).is_some()
                     }
+                    ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. } => {
+                        matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source && self.counter_count(target, kind) > 0)
+                    }
                     ReplacementSpec::PreventSelfDamageWithCounters
                     | ReplacementSpec::HealPreviousDamageToSelf => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source)
@@ -2323,6 +2326,20 @@ impl Game {
                     event.amount = 0;
                 }
             }
+            ReplacementSpec::PreventSelfDamageRemovingCounters { kind, ability } => {
+                let amount = u128::try_from(event.amount).expect("positive damage");
+                if self.damage_prevention_allowed(event) {
+                    event.amount = 0;
+                }
+                // CR 615.12: even unpreventable damage performs the additional removal.
+                self.capture_prevention_trigger(
+                    choice,
+                    ability,
+                    amount,
+                    Some(kind),
+                    &mut batch.prevention_triggers,
+                );
+            }
             ReplacementSpec::PreventSelfDamageWithReflexive { ability } => {
                 let prevented = u128::try_from(std::mem::take(&mut event.amount))
                     .expect("positive preventable damage");
@@ -2330,6 +2347,7 @@ impl Game {
                     choice,
                     ability,
                     prevented,
+                    None,
                     &mut batch.prevention_triggers,
                 );
             }
@@ -2344,7 +2362,8 @@ impl Game {
         &mut self,
         effect: ReplacementEffectView,
         ability: u16,
-        prevented: u128,
+        amount: u128,
+        removal: Option<CounterKind>,
         receipts: &mut Option<SharedVec<DamagePreventionReceipt>>,
     ) {
         let receipts = receipts.get_or_insert_with(Default::default);
@@ -2355,11 +2374,13 @@ impl Game {
                 .event_object
                 .as_mut()
                 .expect("prevention event");
-            let EventObjectFacts::DamagePrevented { amount } = &mut event.facts else {
-                unreachable!("prevention receipt owns the prevented total");
+            let total = match &mut event.facts {
+                EventObjectFacts::DamagePrevented { amount }
+                | EventObjectFacts::CountersRemovedByPrevention { amount, .. } => amount,
+                _ => unreachable!("prevention receipt owns the event total"),
             };
-            *amount = amount
-                .checked_add(prevented)
+            *total = total
+                .checked_add(amount)
                 .capacity("prevented damage amount exhausted");
             return;
         }
@@ -2381,7 +2402,10 @@ impl Game {
         packet.additional_triggers = 0;
         packet.set_event_object(EventObjectView {
             object: effect.source,
-            facts: EventObjectFacts::DamagePrevented { amount: prevented },
+            facts: match removal {
+                Some(kind) => EventObjectFacts::CountersRemovedByPrevention { kind, amount },
+                None => EventObjectFacts::DamagePrevented { amount },
+            },
             semantic_objects: None,
             conniver_creature: None,
             subtype_lki: None,
@@ -2393,10 +2417,30 @@ impl Game {
         &mut self,
         receipts: Option<SharedVec<DamagePreventionReceipt>>,
     ) {
-        if let Some(receipts) = receipts {
-            self.state
-                .pending_triggers
-                .extend(receipts.into_iter().map(|receipt| receipt.packet));
+        for mut receipt in receipts.into_iter().flatten() {
+            let source = receipt.effect.source;
+            if let Some(EventObjectFacts::CountersRemovedByPrevention { kind, amount }) = receipt
+                .packet
+                .event_object
+                .as_deref_mut()
+                .map(|event| &mut event.facts)
+            {
+                if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+                    continue;
+                }
+                // All damage to this recipient in this batch was simultaneous. Clamp the
+                // aggregate against the counters still present, then publish the actual removal.
+                let removed =
+                    u128::from(self.counter_count(source.card, *kind)).min(*amount) as u64;
+                if removed == 0 {
+                    continue;
+                }
+                let mut counters = Counters::default();
+                counters.add(*kind, removed);
+                self.pay_counters(source.card, &counters);
+                *amount = u128::from(removed);
+            }
+            self.state.pending_triggers.push(receipt.packet);
         }
     }
     fn add_damage(event: &mut DamageEvent, amount: u64) {

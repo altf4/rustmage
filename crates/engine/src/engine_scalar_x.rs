@@ -1031,6 +1031,14 @@ impl Game {
                     .expect("damage quantity requires a preceding damage receipt")
                     .amount
             }
+            AmountValue::CountersRemovedByPrevention => {
+                let Some(EventObjectFacts::CountersRemovedByPrevention { amount, .. }) =
+                    item.event_object.as_deref().map(|event| &event.facts)
+                else {
+                    unreachable!("counter-removal prevention trigger needs a receipt")
+                };
+                *amount
+            }
             AmountValue::PreventedDamageAmount => {
                 let Some(EventObjectFacts::DamagePrevented { amount }) =
                     item.event_object.as_deref().map(|event| &event.facts)

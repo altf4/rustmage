@@ -65,6 +65,10 @@ pub enum EventObjectFacts {
         amount: u128,
     },
     /// Frozen total actually prevented by one effect in a simultaneous damage batch.
+    CountersRemovedByPrevention {
+        kind: CounterKind,
+        amount: u128,
+    },
     DamagePrevented {
         amount: u128,
     },
@@ -678,6 +682,7 @@ impl Game {
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
+                    | EventObjectFacts::CountersRemovedByPrevention { .. }
                     | EventObjectFacts::DamagePrevented { .. }
                     | EventObjectFacts::DamageActorAtEvent(_)
                     | EventObjectFacts::CombatDamageCohort { .. }

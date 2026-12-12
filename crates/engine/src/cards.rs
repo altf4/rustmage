@@ -7953,6 +7953,8 @@ pub enum AmountValue {
     DamageEventAmount,
     /// Damage actually prevented by the exact effect that produced this trigger.
     PreventedDamageAmount,
+    /// Counters actually removed by the damage prevention effect that made this trigger.
+    CountersRemovedByPrevention,
     /// Total damage dealt by the recording instruction in this resolution.
     DamageDealtThisWay,
     /// The number of permanents the controller actually untapped in the triggering step.
@@ -8729,6 +8731,12 @@ pub enum ReplacementSpec {
     PreventAllDamageToSelf,
     /// Prevent damage to this exact source and create the reflexive trigger if successful.
     PreventSelfDamageWithReflexive {
+        ability: u16,
+    },
+    /// While this source has the counter, prevent incoming damage and remove that many counters.
+    /// Trigger once for the total actually removed from the simultaneous damage event.
+    PreventSelfDamageRemovingCounters {
+        kind: CounterKind,
         ability: u16,
     },
     /// Prevent incoming damage and put that many +1/+1 counters on the recipient.
