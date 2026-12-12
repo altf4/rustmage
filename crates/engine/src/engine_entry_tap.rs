@@ -44,9 +44,27 @@ pub struct EntryTapView {
 pub(super) enum EntryReveal {
     Behold(&'static str),
     RevealOrControl(&'static str),
+    CounterIfRevealOrControl(&'static str, CounterKind),
 }
 
 impl EntryReveal {
+    pub(super) fn counter_for(movement: &entries::EntryMove) -> Option<Self> {
+        if movement.face_down.is_some() {
+            return None;
+        }
+        let (subtype, kind) = movement.intrinsic_entry_card()?.entry_reveal_counter()?;
+        Some(Self::CounterIfRevealOrControl(subtype, kind))
+    }
+    pub(super) fn apply(self, movement: &mut entries::EntryMove, satisfied: bool) {
+        match self {
+            Self::CounterIfRevealOrControl(_, kind) => {
+                if satisfied {
+                    movement.counters.add(kind, 1);
+                }
+            }
+            Self::Behold(_) | Self::RevealOrControl(_) => movement.tapped |= !satisfied,
+        }
+    }
     pub(super) fn options<W: ability_world::CharacteristicWorld + ?Sized>(
         self,
         world: &W,
@@ -54,7 +72,7 @@ impl EntryReveal {
         moves: &[entries::EntryMove],
     ) -> (Vec<ObjectRef>, bool) {
         let subtype = match self {
-            Self::Behold(s) | Self::RevealOrControl(s) => s,
+            Self::Behold(s) | Self::RevealOrControl(s) | Self::CounterIfRevealOrControl(s, _) => s,
         };
         let entering = moves
             .iter()
@@ -64,7 +82,10 @@ impl EntryReveal {
         let mut options =
             hand_choices::behold_candidates(world, movement.controller, subtype, &entering);
         let mut already_controls = false;
-        if matches!(self, Self::RevealOrControl(_)) {
+        if matches!(
+            self,
+            Self::RevealOrControl(_) | Self::CounterIfRevealOrControl(..)
+        ) {
             options.retain(|object| {
                 if world.object(object.card).zone == Zone::Battlefield {
                     already_controls = true;
@@ -404,18 +425,15 @@ impl Game {
         }
         let batch = self.state.entry_batch.as_ref().unwrap();
         let event = &batch.tap_events[batch.tap_next];
-        let tap = object.is_none()
-            && !event
-                .reveal
-                .expect("entry reveal")
+        let rule = event.reveal.expect("entry reveal");
+        let satisfied = object.is_some()
+            || rule
                 .options(self, &batch.moves[event.index], &batch.moves)
                 .1;
         let batch = self.state.entry_batch.as_mut().unwrap();
         let event = &mut batch.tap_events[batch.tap_next];
         event.reveal = None;
-        if tap {
-            batch.moves[event.index].tapped = true;
-        }
+        rule.apply(&mut batch.moves[event.index], satisfied);
     }
     pub(super) fn entry_tap_payment(&self) -> Option<(&entries::EntryMove, u32)> {
         let batch = self.state.entry_batch.as_ref()?;

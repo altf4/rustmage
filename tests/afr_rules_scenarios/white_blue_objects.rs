@@ -622,3 +622,103 @@ fn attached_color_is_live_for_removing_abilities_and_is_rechecked_for_the_entry_
     assert!(changed.state.stack.is_empty());
     assert!(!changed.object_view(blue).tapped);
 }
+
+const OPTIONAL_ENTRY_COUNTER: CardRules = CardRules {
+    effect: Effect::Creature(1, 3),
+    extras: &CardExtras {
+        entry_reveal_counter: Some(("Dragon", CounterKind::PlusOne)),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+#[test]
+fn revealing_is_optional_even_with_a_dragon_and_applies_counters_during_replaced_or_noncast_entry()
+{
+    let _rules = fixture_rules::activate(&[
+        (Card::GoblinPiker, &OPTIONAL_ENTRY_COUNTER),
+        (Card::Divination, &RETURN),
+    ]);
+    let p = Player::P0;
+    for (board, hand, reveal, cast_normally, double) in [
+        (false, false, false, true, false),
+        (false, true, false, true, false),
+        (false, true, true, true, true),
+        (true, false, false, false, false),
+        (true, true, false, true, false),
+        (true, true, true, false, false),
+    ] {
+        let mut root = scenario(p);
+        if board {
+            put(&mut root, p, "Shivan Dragon", Zone::Battlefield);
+        }
+        if double {
+            put(&mut root, p, "Doubling Season", Zone::Battlefield);
+        }
+        let hand_dragon = hand.then(|| put(&mut root, p, "Shivan Dragon", Zone::Hand));
+        let outsider = put(&mut root, p.other(), "Shivan Dragon", Zone::Hand);
+        let subject = spawn(
+            &mut root,
+            p,
+            Card::GoblinPiker,
+            if cast_normally {
+                Zone::Hand
+            } else {
+                Zone::Graveyard
+            },
+        );
+        if cast_normally {
+            cast(&mut root, subject, None);
+        } else {
+            let spell = spawn(&mut root, p, Card::Divination, Zone::Hand);
+            cast(&mut root, spell, Some(Target::Card(subject)));
+        }
+        pass_pair(&mut root);
+        assert_eq!(root.state.pending, Pending::EntryBehold { player: p });
+        assert!(!root.on_battlefield(subject));
+        let illegal = Action::ChooseEntryBehold {
+            object: Some(root.object_ref(outsider)),
+        };
+        reject(&mut root, illegal);
+        if let Some(card) = hand_dragon {
+            assert!(
+                !root
+                    .observe(p.other())
+                    .known_hand
+                    .contains(&root.object_ref(card))
+            );
+        }
+        let action = Action::ChooseEntryBehold {
+            object: hand_dragon.filter(|_| reveal).map(|id| root.object_ref(id)),
+        };
+        let save = root.snapshot();
+        let mut raw = root.clone();
+        let mut indexed = root.clone();
+        drop(root);
+        let at = indexed
+            .legal_actions()
+            .iter()
+            .position(|a| a == &action)
+            .unwrap();
+        act(&mut raw, action);
+        indexed.apply_index(p, indexed.revision(), at).unwrap();
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert!(raw.on_battlefield(subject));
+        assert!(!raw.object_view(subject).tapped);
+        let count = if board || reveal {
+            if double { 2 } else { 1 }
+        } else {
+            0
+        };
+        assert_eq!(raw.counter_count(subject, CounterKind::PlusOne), count);
+        if let Some(card) = hand_dragon {
+            assert_eq!(
+                raw.observe(p.other())
+                    .known_hand
+                    .contains(&raw.object_ref(card)),
+                reveal
+            );
+        }
+        indexed.restore(&save).unwrap();
+        assert_eq!(indexed.state.pending, Pending::EntryBehold { player: p });
+    }
+}

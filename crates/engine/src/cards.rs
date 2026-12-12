@@ -12869,6 +12869,9 @@ impl Card {
         authored::rules(self)
             .is_some_and(|rules| rules.extras.aura_artifact_or_non_aura_enchantment)
     }
+    pub(crate) fn entry_reveal_counter(self) -> Option<(&'static str, CounterKind)> {
+        authored::rules(self).and_then(|rules| rules.extras.entry_reveal_counter)
+    }
     pub(crate) fn entry_exile_counters(self) -> Option<EntryExileCountersSpec> {
         authored::rules(self).and_then(|rules| rules.extras.entry_exile_counters)
     }

@@ -1211,6 +1211,18 @@ impl FundingState<'_> {
                 });
                 m.counters = self.entry_counters(m);
                 if m.destination == Zone::Battlefield {
+                    if let Some(reveal) = entry_tap::EntryReveal::counter_for(m)
+                        && self
+                            .preview_entry_view(&m.replacement_preview())
+                            .is_none_or(|v| v.printed_abilities_available())
+                    {
+                        taps.push(entry_tap::EntryTapEvent {
+                            index,
+                            effects: Vec::new(),
+                            payment: None,
+                            reveal: Some(reveal),
+                        });
+                    }
                     let effects = self.initialize_entry_tap(m);
                     if !effects.is_empty() {
                         taps.push(entry_tap::EntryTapEvent {
@@ -1255,7 +1267,7 @@ impl FundingState<'_> {
                     continue;
                 }
                 let mut next = moves.clone();
-                next[event.index].tapped |= !pay && !already_controls;
+                rule.apply(&mut next[event.index], pay || already_controls);
                 let mut events = taps.clone();
                 events[at].reveal = None;
                 if self.visit_entry_taps(next, events, at, actual, emit) {
@@ -2947,9 +2959,10 @@ impl Game {
                 if object.is_some_and(|object| !options.contains(&object)) {
                     return false;
                 }
-                if object.is_none() && !already_controls {
-                    batch.moves[event.index].tapped = true;
-                }
+                rule.apply(
+                    &mut batch.moves[event.index],
+                    object.is_some() || already_controls,
+                );
             }
             Some(Action::ChooseEntryReplacement { source, intrinsic }) => {
                 let event = &mut batch.tap_events[batch.tap_next];

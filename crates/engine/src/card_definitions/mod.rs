@@ -559,6 +559,8 @@ pub struct CardExtras {
     pub activation_subtype_discounts: &'static [(u16, &'static str)],
     pub activation_other_subtype_discounts: &'static [(u16, &'static str)],
     pub activation_put_counters: &'static [(u16, CounterKind, u64)],
+    /// Optionally reveal this hand subtype, or already control it, to enter with a counter.
+    pub entry_reveal_counter: Option<(&'static str, CounterKind)>,
     pub fixed_entry_counters: &'static [(CounterKind, u64)],
     pub battle_defense: u64,
     pub as_turned_face_up_counters: &'static [(CounterKind, TurnUpCounterAmount)],
@@ -754,6 +756,7 @@ impl CardExtras {
         activation_subtype_discounts: &[],
         activation_other_subtype_discounts: &[],
         activation_put_counters: &[],
+        entry_reveal_counter: None,
         fixed_entry_counters: &[],
         battle_defense: 0,
         as_turned_face_up_counters: &[],

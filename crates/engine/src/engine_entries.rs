@@ -1144,6 +1144,18 @@ impl Game {
             if movement.destination != Zone::Battlefield {
                 continue;
             }
+            if let Some(reveal) = entry_tap::EntryReveal::counter_for(movement)
+                && self
+                    .ghost_entry_preview(&movement.replacement_preview())
+                    .is_none_or(|v| v.printed_abilities_available())
+            {
+                tap_events.push(EntryTapEvent {
+                    index,
+                    effects: Vec::new(),
+                    payment: None,
+                    reveal: Some(reveal),
+                });
+            }
             let intrinsic_tapped = if movement.face_down.is_some() {
                 false
             } else {
@@ -1273,7 +1285,15 @@ impl Game {
         batch.counter_order = counter_order;
         batch.tap_events = tap_events;
         batch.copying = false;
-        if batch.choices.is_empty() && batch.riot.is_none() {
+        if batch.choices.is_empty()
+            && batch.riot.is_none()
+            && !batch.tap_events.iter().any(|event| {
+                matches!(
+                    event.reveal,
+                    Some(entry_tap::EntryReveal::CounterIfRevealOrControl(..))
+                )
+            })
+        {
             self.add_entry_counter_bonuses(&mut batch.moves);
             batch.entry_bonuses_ready = true;
             Self::rebuild_entry_counter_order(&mut batch, self.state.active);
