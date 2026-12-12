@@ -294,3 +294,30 @@ fn reito_mills_the_target_player_and_bottoms_a_card_in_either_graveyard() {
         Some(&id)
     );
 }
+
+#[test]
+fn unrelated_ability_loss_preserves_katana_and_cuff_bearer_bonuses() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bearer = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let unrelated = put(&mut g, p.other(), "Network Disruptor", Zone::Battlefield);
+    for name in ["Ancestral Katana", "Webspinner Cuff"] {
+        let equipment = put(&mut g, p, name, Zone::Battlefield);
+        act(&mut g, activation(equipment, 0));
+        choose_card(&mut g, bearer);
+        finish_payment(&mut g);
+        settle(&mut g);
+    }
+    assert_eq!(stats(&g, bearer), (5, 7));
+    assert!(g.keywords(bearer).contains(Keywords::REACH));
+    assert!(g.keywords(unrelated).contains(Keywords::FLYING));
+    let compleation = put(&mut g, p, "Tamiyo's Compleation", Zone::Hand);
+    cast(&mut g, compleation, Some(Target::Card(unrelated)));
+    settle(&mut g);
+    assert!(!g.keywords(unrelated).contains(Keywords::FLYING));
+    assert_eq!(stats(&g, bearer), (5, 7));
+    assert!(g.keywords(bearer).contains(Keywords::REACH));
+    g.move_object(compleation, Zone::Hand);
+    assert!(g.keywords(unrelated).contains(Keywords::FLYING));
+    assert_eq!(stats(&g, bearer), (5, 7));
+}
