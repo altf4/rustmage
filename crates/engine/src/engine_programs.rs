@@ -6917,6 +6917,29 @@ impl Game {
                 Instruction::Reflexive { ability } => {
                     self.queue_reflexive_objects(&item, ability, item.reflexive_action_objects());
                 }
+                Instruction::ReflexiveForChosenGraveyardExile { ability } => {
+                    let exiled = self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .unwrap()
+                        .remembered_objects
+                        .as_ref()
+                        .and_then(|objects| objects.first())
+                        .copied();
+                    if let Some(exiled) = exiled.filter(|object| {
+                        self.object_ref(object.card) == *object
+                            && self.state.objects[object.card as usize].zone == Zone::Exile
+                    }) {
+                        let value = u32::try_from(self.object_mana_value(exiled.card))
+                            .capacity("exiled card mana value exhausted");
+                        let queued_at = self.state.pending_triggers.len();
+                        self.queue_reflexive_objects(&item, ability, [exiled]);
+                        if let Some(trigger) = self.state.pending_triggers.get_mut(queued_at) {
+                            trigger.reflexive_target_limit = Some(value);
+                        }
+                    }
+                }
                 Instruction::ReflexiveForEntering { ability } => {
                     let queued_at = self.state.pending_triggers.len();
                     self.queue_reflexive(&item, ability, None);
@@ -11645,6 +11668,7 @@ impl Game {
                             .unwrap()
                             .target_counter_removal = Some(Box::new(TargetCounterRemovalView {
                             target: source.object,
+                            minimum: 0,
                             maximum: Some(1),
                             selected: Counters::default(),
                         }));
@@ -11654,9 +11678,14 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::RemoveUpToTargetCounters(_) | Instruction::RemoveAnyTargetCounters => {
+                Instruction::RemoveUpToTargetCounters(_)
+                | Instruction::RemoveAnyTargetCounters
+                | Instruction::RemoveTargetCountersEqualToReflexiveValue => {
                     let maximum = match instruction {
                         Instruction::RemoveUpToTargetCounters(maximum) => Some(u64::from(maximum)),
+                        Instruction::RemoveTargetCountersEqualToReflexiveValue => {
+                            Some(u64::from(item.reflexive_target_limit.unwrap_or(0)))
+                        }
                         _ => None,
                     };
                     let target = item.targets.iter().copied().find_map(|bound| {
@@ -11674,12 +11703,23 @@ impl Game {
                         && maximum != Some(0)
                         && (maximum.is_none() || self.counter_amounts(target.card).total() != 0)
                     {
+                        let minimum = if instruction
+                            == Instruction::RemoveTargetCountersEqualToReflexiveValue
+                        {
+                            self.counter_amounts(target.card)
+                                .total()
+                                .min(u128::from(maximum.unwrap()))
+                                as u64
+                        } else {
+                            0
+                        };
                         self.state
                             .resolving
                             .as_mut()
                             .unwrap()
                             .target_counter_removal = Some(Box::new(TargetCounterRemovalView {
                             target,
+                            minimum,
                             maximum,
                             selected: Counters::default(),
                         }));

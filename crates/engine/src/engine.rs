@@ -4617,6 +4617,8 @@ impl SourceCounterChoiceView {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct TargetCounterRemovalView {
     pub target: ObjectRef,
+    #[serde(skip_serializing_if = "crate::cards::is_zero_counter")]
+    pub minimum: u64,
     pub maximum: Option<u64>,
     pub selected: Counters,
 }
@@ -6167,7 +6169,9 @@ impl Game {
                     .target_counter_removal
                     .as_ref()
                     .unwrap();
-                if emit(Action::FinishTargetCounterRemoval) {
+                if choice.selected.total() >= u128::from(choice.minimum)
+                    && emit(Action::FinishTargetCounterRemoval)
+                {
                     return true;
                 }
                 if choice.maximum.is_none() {
@@ -13661,7 +13665,8 @@ impl Game {
         // A turn skipped by the scheduler has no cleanup boundary. Combat
         // damage through a repeated cleanup still belongs to the ending turn.
         self.state.players[self.state.active.index()].combat_damage_since_last_own_turn = false;
-        let previous_active_casts = self.state.players[self.state.active.index()].spells_cast_this_turn;
+        let previous_active_casts =
+            self.state.players[self.state.active.index()].spells_cast_this_turn;
         self.advance_to_actual_turn();
         self.state.turn = self
             .state
@@ -16436,7 +16441,9 @@ pub mod tap_history;
 #[doc(hidden)]
 #[path = "engine_hand_size.rs"]
 pub mod hand_size;
-pub use hand_size::{HandSizeReductionView, HandSizeSourceView, HandSizeTimelineView, LinkedHandSizeView};
+pub use hand_size::{
+    HandSizeReductionView, HandSizeSourceView, HandSizeTimelineView, LinkedHandSizeView,
+};
 
 #[doc(hidden)]
 #[path = "engine_cast_symbol_quantities.rs"]

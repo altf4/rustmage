@@ -5003,6 +5003,10 @@ pub enum Instruction {
     Reflexive {
         ability: u16,
     },
+    /// Queue only for an actual chosen exile and capture its mana value for both modes.
+    ReflexiveForChosenGraveyardExile {
+        ability: u16,
+    },
     /// The new ability explicitly refers to the permanent that initiated the parent trigger.
     ReflexiveForEntering {
         ability: u16,
@@ -7347,6 +7351,8 @@ pub enum Instruction {
     /// Recheck whether any current creature has more power than the exact target.
     DestroyTargetsUnlessGreaterCreaturePower,
     /// Choose and remove up to this many counters from one targeted permanent.
+    /// Remove exactly the stored reflexive value, or all of this permanent’s counters if it has fewer.
+    RemoveTargetCountersEqualToReflexiveValue,
     RemoveUpToTargetCounters(u16),
     RemoveAnyTargetCounters,
     /// Optional non-targeted source-counter removal; an actual removal queues the named reflexive trigger.
