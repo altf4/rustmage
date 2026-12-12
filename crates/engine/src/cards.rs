@@ -5652,6 +5652,8 @@ pub enum Instruction {
         skip: usize,
     },
     PayEnteringPowerLifeAndCounters,
+    /// A real optional resolution cost. Declining skips the next instructions.
+    MayPayControllerLifeScaled { amount: AmountValue, skip: usize },
     MayPayControllerLife {
         amount: u16,
         skip: usize,
@@ -10430,6 +10432,8 @@ pub enum TriggerCondition {
     ControlledSpellDamagesSoleCreatureTarget,
     /// An instant or sorcery spell you control dealt actual damage to an opponent or Battle.
     ControlledInstantSorceryDamagesOpponentOrBattle,
+    /// Once per controlled spell that deals positive damage in a simultaneous event.
+    ControlledSpellDealsDamage,
     /// One occurrence per matching creature recipient in this source's damage batch.
     SourceDealtDamageToCreatureSubtype(&'static str),
     SourceDealtCombatDamage,

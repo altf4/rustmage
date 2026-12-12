@@ -421,7 +421,8 @@ impl Game {
                 Instruction::GainLifeScaled(
                     _,
                     AmountValue::DeathEventToughness | AmountValue::DeathEventPower
-                ) | Instruction::DrawScaled(_, AmountValue::DeathEventPower)
+                ) | Instruction::MayPayControllerLifeScaled { amount: AmountValue::DeathEventPower, .. }
+                    | Instruction::DrawScaled(_, AmountValue::DeathEventPower)
                     | Instruction::DamageScaled(AmountValue::DeathEventPower)
                     | Instruction::DamageAllTargetsScaled(AmountValue::DeathEventPower)
                     | Instruction::Mill(_, MillAmount::Amount(AmountValue::DeathEventPower))
@@ -434,7 +435,8 @@ impl Game {
                         amount: AmountValue::DeathEventPower,
                         ..
                     }
-            )
+            ) || matches!(instruction, Instruction::SelectLibraryTo(effect)
+                if effect.sampled_amounts().any(|amount| amount == AmountValue::DeathEventPower))
         }) {
             EventObjectFacts::CreatureComparison(CreatureComparisonFacts::from_view(&event.before))
         } else {

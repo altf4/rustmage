@@ -1506,6 +1506,7 @@ impl Game {
                     | TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent
                     | TriggerCondition::AttachedCreatureDamaged
                     | TriggerCondition::ControlledSpellDamagesSoleCreatureTarget
+                    | TriggerCondition::ControlledSpellDealsDamage
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SelfDies
@@ -7926,6 +7927,11 @@ impl Game {
                         skip_to,
                     };
                     return;
+                }
+                Instruction::MayPayControllerLifeScaled { amount, skip } => {
+                    let cost = i128::try_from(self.item_amount(amount, &item)).capacity("life cost exceeds capacity");
+                    if self.start_optional_resolution_life(item.controller, cost, skip) { return; }
+                    self.state.resolving.as_mut().unwrap().pc += skip;
                 }
                 Instruction::MayPayEventPlayerLife { amount, skip }
                 | Instruction::MayPayDamageDealerLife { amount, skip } => {
