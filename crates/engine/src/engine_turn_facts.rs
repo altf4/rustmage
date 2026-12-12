@@ -74,6 +74,7 @@ impl ZoneChangeTurnHistory {
 pub(super) struct PlayerDamageTurn<'a> {
     pub(super) sources: &'a [ObjectRef],
     pub(super) received_noncombat: bool,
+    pub(super) received_total: u128,
     pub(super) dealt_by_color: &'a [u128; 5],
 }
 
@@ -276,6 +277,7 @@ impl Game {
                 .as_ref()
                 .map_or(&[], |history| history.damage_sources[seat].as_slice()),
             received_noncombat: state.noncombat_damage_this_turn,
+            received_total: state.damage_received_this_turn,
             dealt_by_color: &state.noncombat_damage_dealt_by_color_this_turn,
         }
     }

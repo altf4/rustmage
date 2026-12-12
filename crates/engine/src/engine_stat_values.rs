@@ -469,6 +469,39 @@ impl Game {
                     })
                     .count() as i128
             }
+            StatValue::NamedEquipmentOnControlledCreature(name) => {
+                i128::from(objects().any(|(id, equipment)| {
+                    if equipment.zone != Zone::Battlefield
+                        || !crate::card_names::same_name(names(id), name)
+                        || kinds(id, equipment) & 16 == 0
+                        || !subtypes(id).has(equipment.card, "Equipment")
+                    {
+                        return false;
+                    }
+                    equipment.attached_to.is_some_and(|recipient| {
+                        objects().any(|(id, object)| {
+                            id == recipient.card
+                                && object.generation == recipient.generation
+                                && object.zone == Zone::Battlefield
+                                && object.controller == owner
+                                && kinds(id, object) & 1 != 0
+                        })
+                    })
+                }))
+            }
+            StatValue::GreatestPlayerCreatureCount => {
+                let mut counts = [0i128; 2];
+                for (id, object) in objects() {
+                    if object.zone == Zone::Battlefield && kinds(id, object) & 1 != 0 {
+                        counts[object.controller.index()] += 1;
+                    }
+                }
+                counts[0].max(counts[1])
+            }
+            StatValue::PlayerDamageReceivedThisTurn => {
+                i128::try_from(world.damage_turn(owner).received_total)
+                    .capacity("player damage total exceeds stat representation")
+            }
             StatValue::EquippedCreatureEquipmentCount => {
                 let Some((id, equipment)) = objects().find(|(id, object)| {
                     *id == source.card

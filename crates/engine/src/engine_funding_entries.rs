@@ -899,12 +899,19 @@ impl FundingState<'_> {
                     .as_ref()
                     .and_then(|cast| cast.web_slinging_return_mana_value)
                     .unwrap_or(0),
-                EntryCounterAmount::Stat(v) => u64::try_from(
-                    self.game
-                        .stat_value_in_world(self, v, m.before.reference, m.controller)
-                        .max(0),
-                )
-                .capacity("entry counter amount exhausted"),
+                EntryCounterAmount::Stat(value) | EntryCounterAmount::NamedStat { value, .. } => {
+                    let amount = u64::try_from(
+                        self.game
+                            .stat_value_in_world(self, value, m.before.reference, m.controller)
+                            .max(0),
+                    )
+                    .capacity("entry counter amount exhausted");
+                    if let EntryCounterAmount::NamedStat { kind, .. } = rule.amount {
+                        counters.add(kind, amount);
+                        continue;
+                    }
+                    amount
+                }
             };
             counters.add(CounterKind::PlusOne, amount);
         }

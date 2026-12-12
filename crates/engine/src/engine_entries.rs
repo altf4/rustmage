@@ -1380,9 +1380,17 @@ impl Game {
                         .and_then(|movement| movement.cast_event.as_deref())
                         .and_then(|cast| cast.web_slinging_return_mana_value)
                         .unwrap_or(0),
-                    EntryCounterAmount::Stat(value) => {
-                        u64::try_from(self.stat_value(value, before.reference, controller).max(0))
-                            .capacity("entry counter amount exhausted")
+                    EntryCounterAmount::Stat(value)
+                    | EntryCounterAmount::NamedStat { value, .. } => {
+                        let amount = u64::try_from(
+                            self.stat_value(value, before.reference, controller).max(0),
+                        )
+                        .capacity("entry counter amount exhausted");
+                        if let EntryCounterAmount::NamedStat { kind, .. } = rule.amount {
+                            counters.add(kind, amount);
+                            continue;
+                        }
+                        amount
                     }
                 };
                 counters.add(CounterKind::PlusOne, amount);

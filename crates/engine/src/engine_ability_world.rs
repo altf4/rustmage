@@ -2215,6 +2215,9 @@ pub(super) trait CharacteristicWorld {
         }
         let member = match effect.recipients {
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
+            LiveStatRecipients::CreaturesAttackingYou => {
+                self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))
+            }
             LiveStatRecipients::EquippedCreaturesYouControl => {
                 target.controller == provider.controller && self.equipped(id)
             }

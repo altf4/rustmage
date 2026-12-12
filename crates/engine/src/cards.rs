@@ -7611,6 +7611,7 @@ pub enum LiveStatRecipients {
     OtherColoredCreaturesYouControl(ChoiceColor),
     EquippedCreaturesYouControl,
     ModifiedCreaturesYouControl,
+    CreaturesAttackingYou,
     Attached,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -8083,6 +8084,11 @@ pub enum StatValue {
     SourceAuraOrEquipmentCount,
     /// Number of Equipment attached to the creature this Equipment equips.
     EquippedCreatureEquipmentCount,
+    /// Whether an Equipment with this name is attached to any creature you control.
+    NamedEquipmentOnControlledCreature(&'static str),
+    /// Greatest current creature count of any player.
+    GreatestPlayerCreatureCount,
+    PlayerDamageReceivedThisTurn,
     /// Count each controlled creature or permanent with the Vehicle subtype once.
     ControlledCreaturesOrVehicles,
     LegendaryCreaturesYouControl,
@@ -8442,6 +8448,10 @@ pub enum EntryCounterAmount {
     FixedCounters(&'static [(CounterKind, u64)]),
     /// Put the resolving spell's chosen X in this counter kind, or zero on an entry without a spell.
     ChosenX(CounterKind),
+    NamedStat {
+        kind: CounterKind,
+        value: StatValue,
+    },
     Stat(StatValue),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

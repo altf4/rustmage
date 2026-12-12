@@ -1722,6 +1722,7 @@ struct PlayerState {
     loyalty_ability_activated_this_turn: bool,
     legend_rule_ignored_this_turn: bool,
     noncombat_damage_this_turn: bool,
+    damage_received_this_turn: u128,
     noncombat_damage_last_turn: bool,
     combat_damage_since_last_own_turn: bool,
     noncombat_damage_dealt_by_color_this_turn: [u128; 5],
@@ -4248,6 +4249,8 @@ pub struct PlayerView {
     pub loyalty_ability_activated_this_turn: bool,
     pub legend_rule_ignored_this_turn: bool,
     pub noncombat_damage_this_turn: bool,
+    /// All settled damage to this player this turn, including spell and emblem sources.
+    pub damage_received_this_turn: u128,
     pub noncombat_damage_last_turn: bool,
     /// Actual noncombat damage dealt by this player's sources, in WUBRG order.
     #[serde(skip_serializing_if = "no_colored_damage")]
@@ -5256,6 +5259,7 @@ impl Game {
             loyalty_ability_activated_this_turn: false,
             legend_rule_ignored_this_turn: false,
             noncombat_damage_this_turn: false,
+            damage_received_this_turn: 0,
             noncombat_damage_last_turn: false,
             combat_damage_since_last_own_turn: false,
             noncombat_damage_dealt_by_color_this_turn: [0; 5],
@@ -13265,6 +13269,7 @@ impl Game {
             player.loyalty_ability_activated_this_turn = false;
             player.noncombat_damage_last_turn = player.noncombat_damage_this_turn;
             player.noncombat_damage_this_turn = false;
+            player.damage_received_this_turn = 0;
             player.noncombat_damage_dealt_by_color_this_turn = [0; 5];
             player.cards_discarded_this_turn = 0;
             player.permanents_sacrificed_this_turn = 0;
@@ -13881,6 +13886,10 @@ impl Game {
                     );
                 }
                 let player = &mut self.state.players[player.index()];
+                player.damage_received_this_turn = player
+                    .damage_received_this_turn
+                    .checked_add(event.amount.unsigned_abs())
+                    .capacity("player damage total exhausted");
                 if event.combat {
                     player.combat_damage_since_last_own_turn = true;
                 } else {
@@ -14916,6 +14925,7 @@ impl Game {
                     .loyalty_ability_activated_this_turn,
                 legend_rule_ignored_this_turn: s.players[i].legend_rule_ignored_this_turn,
                 noncombat_damage_this_turn: s.players[i].noncombat_damage_this_turn,
+                damage_received_this_turn: s.players[i].damage_received_this_turn,
                 noncombat_damage_last_turn: s.players[i].noncombat_damage_last_turn,
                 noncombat_damage_dealt_by_color_this_turn: s.players[i]
                     .noncombat_damage_dealt_by_color_this_turn,
