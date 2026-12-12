@@ -6616,6 +6616,9 @@ pub enum Instruction {
     },
     /// Remember actual positive player recipients of this one damage instruction.
     DamageRememberPlayers(i32),
+    /// Remember each exact permanent actually dealt damage after replacement and prevention.
+    DamageRememberPermanents(i32),
+    PreventDamagedCreaturesBlockingThisTurn,
     DamageRememberPlayersScaled(AmountValue),
     /// Only players actually damaged by the preceding remembered batch discard.
     DiscardDamagedPlayers(u16),
@@ -10359,6 +10362,10 @@ pub enum TriggerCondition {
     /// The creature this source is attached to was actually dealt damage.
     AttachedCreatureDamaged,
     CreatureDamaged {
+        relation: CastRelation,
+    },
+    /// One occurrence per damaged permanent, including planeswalkers and battles.
+    PermanentDamaged {
         relation: CastRelation,
     },
     /// An actual controlled-source noncombat hit matches a creature's toughness.

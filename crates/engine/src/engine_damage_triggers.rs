@@ -575,6 +575,7 @@ impl Game {
                 matches!(
                     ability.condition.event(),
                     TriggerCondition::CreatureDamaged { .. }
+                        | TriggerCondition::PermanentDamaged { .. }
                         | TriggerCondition::SelfDamaged
                         | TriggerCondition::SelfDamagedAtLeast(_)
                         | TriggerCondition::AttachedCreatureDamaged
@@ -621,6 +622,7 @@ impl Game {
                 if !matches!(
                     condition,
                     TriggerCondition::CreatureDamaged { .. }
+                        | TriggerCondition::PermanentDamaged { .. }
                         | TriggerCondition::SelfDamaged
                         | TriggerCondition::SelfDamagedAtLeast(_)
                         | TriggerCondition::AttachedCreatureDamaged
@@ -641,11 +643,10 @@ impl Game {
                         }
                         TriggerCondition::CreatureDamaged { relation } => {
                             self.is_creature(recipient.card)
-                                && match relation {
-                                    CastRelation::You => controller == source.controller,
-                                    CastRelation::Opponent => controller != source.controller,
-                                    CastRelation::Any => true,
-                                }
+                                && relation.matches(source.controller, controller)
+                        }
+                        TriggerCondition::PermanentDamaged { relation } => {
+                            relation.matches(source.controller, controller)
                         }
                         _ => unreachable!("damage recipient condition"),
                     } {

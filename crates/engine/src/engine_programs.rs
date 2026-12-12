@@ -55,6 +55,7 @@ pub(super) struct OptionalWheel {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct RememberedDamage {
+    pub permanents: Option<Vec<ObjectRef>>,
     pub players: u8,
     pub amount: u128,
 }
@@ -1446,6 +1447,7 @@ impl Game {
                     | TriggerCondition::AttachedPlayerDamaged
                     | TriggerCondition::CombatDamageToController
                     | TriggerCondition::CreatureDamaged { .. }
+                    | TriggerCondition::PermanentDamaged { .. }
                     | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                     | TriggerCondition::SelfDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
@@ -15644,6 +15646,7 @@ impl Game {
                 }
                 Instruction::Damage(_)
                 | Instruction::DamageRememberPlayers(_)
+                | Instruction::DamageRememberPermanents(_)
                 | Instruction::DamageRememberPlayersScaled(_)
                 | Instruction::DamageScaled(_)
                 | Instruction::DamageByEnteringPower
@@ -15653,6 +15656,7 @@ impl Game {
                     let amount = match instruction {
                         Instruction::Damage(amount)
                         | Instruction::DamageRememberPlayers(amount)
+                        | Instruction::DamageRememberPermanents(amount)
                         | Instruction::DamagePlayers(_, amount) => i128::from(amount),
                         Instruction::DamageScaled(value)
                         | Instruction::DamageRememberPlayersScaled(value)
@@ -15698,6 +15702,7 @@ impl Game {
                     if matches!(
                         instruction,
                         Instruction::DamageRememberPlayers(_)
+                            | Instruction::DamageRememberPermanents(_)
                             | Instruction::DamageRememberPlayersScaled(_)
                     ) {
                         self.state
@@ -15706,7 +15711,14 @@ impl Game {
                             .unwrap()
                             .facts
                             .get_or_insert_with(Default::default)
-                            .damage = Some(RememberedDamage::default());
+                            .damage = Some(RememberedDamage {
+                            permanents: matches!(
+                                instruction,
+                                Instruction::DamageRememberPermanents(_)
+                            )
+                            .then(Vec::new),
+                            ..RememberedDamage::default()
+                        });
                         self.apply_damage_batch_recording(&events, Some(item.id));
                     } else {
                         self.apply_damage_batch(&events);
@@ -17192,6 +17204,9 @@ impl Game {
                         &item,
                         SourceLinkedEffectKind::CombatLockUntilNextTurn,
                     );
+                }
+                Instruction::PreventDamagedCreaturesBlockingThisTurn => {
+                    self.prevent_damaged_creatures_blocking(&item)
                 }
                 Instruction::PreventTargetsBlockingThisTurn => {
                     self.resolve_source_linked_effect(

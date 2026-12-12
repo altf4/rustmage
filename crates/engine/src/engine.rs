@@ -13948,8 +13948,22 @@ impl Game {
                     .amount
                     .checked_add(event.amount as u128)
                     .capacity("remembered damage quantity exhausted");
-                if let Target::Player(p) = event.target {
-                    receipt.players |= 1 << p.index();
+                match event.target {
+                    Target::Player(p) => receipt.players |= 1 << p.index(),
+                    Target::Card(id) => {
+                        if let Some(permanents) = &mut receipt.permanents {
+                            let object = &self.state.objects[id as usize];
+                            let reference = ObjectRef {
+                                card: id,
+                                generation: object.generation,
+                            };
+                            if object.zone == Zone::Battlefield && !permanents.contains(&reference)
+                            {
+                                permanents.push(reference);
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
             let permanent = match event.target {
@@ -16133,6 +16147,13 @@ impl Game {
                                     0,
                                     color_sequences::RememberedCounterDistribution::owned_bytes,
                                 )
+                                + facts
+                                    .damage
+                                    .as_ref()
+                                    .and_then(|damage| damage.permanents.as_ref())
+                                    .map_or(0, |cards| {
+                                        cards.len() * std::mem::size_of::<ObjectRef>()
+                                    })
                                 + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
                                     std::mem::size_of::<Vec<ObjectRef>>()
                                         + std::mem::size_of_val(rows.as_slice())
