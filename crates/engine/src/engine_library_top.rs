@@ -162,6 +162,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
+                            | StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn
                             | StaticAbilityFragment::CastFromLibraryTopOnceEachOwnTurn(_)
                             | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
                             | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(_)
@@ -192,6 +193,10 @@ impl Game {
                 for (face, definition, disguised) in faces() {
                     if !group.fragments.iter().any(|fragment| match *fragment {
                         StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter => true,
+                        StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn => {
+                            let kinds = self.spell_face_kinds_for(actor, self.object_ref(card), definition);
+                            kinds & self.linked_exile_card_types(self, source, permission.copy_origin, None) != 0
+                        }
                         StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn => {
                             CastFilter::InstantSorcery.matches(definition)
                         }

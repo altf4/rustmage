@@ -613,10 +613,14 @@ impl Game {
                     _ => true,
                 }
                 && (choice.kind != EffectChoiceKind::ExileCardFromAnyGraveyardRemember
-                    || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                    || (!ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                         self,
                         object.card,
-                    ));
+                    ) && (!choice.filter.other
+                        || !self.state.resolving.as_ref().is_some_and(|resolving| {
+                            self.departed_source_in_graveyard(&resolving.item)
+                                .any(|id| id == object.card)
+                        }))));
         }
         if matches!(
             choice.kind.payment_kind(),

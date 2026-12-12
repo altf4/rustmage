@@ -29,6 +29,7 @@ impl Card {
                         | StaticAbilityFragment::CastFromLibraryTop(_)
                         | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
                         | StaticAbilityFragment::CastInstantSorceryFromLibraryTopOnceEachTurn
+                            | StaticAbilityFragment::CastFromLibraryTopSharingLinkedTypeOnceEachTurn
                         | StaticAbilityFragment::CastFromLibraryTopOnceEachOwnTurn(_)
                         | StaticAbilityFragment::CastCreaturePowerAtMostFromLibraryTopOnceEachTurn(
                             _

@@ -4210,6 +4210,8 @@ pub enum Instruction {
     /// Create a token copy of the exact still-present chosen permanent.
     CreateCopyOfRememberedPermanent,
     CopySourceFromRememberedExiledCreature,
+    /// Link actual face-up exile arrivals to this instance of the source ability.
+    LinkRememberedExiledCards,
     /// Put counters on the exact remembered permanents in one event.
     PutRememberedPermanentCounters {
         kind: CounterKind,
@@ -9560,6 +9562,8 @@ pub enum CostTurn {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SpellReductionAmount {
+    /// One generic mana for each distinct card type shared with a linked exiled card.
+    SharedTypesWithLinkedExile,
     /// Graveyard cards that are instant or sorcery cards or have an Adventure.
     GraveyardInstantSorceryAdventure,
     CreaturePowerCount {

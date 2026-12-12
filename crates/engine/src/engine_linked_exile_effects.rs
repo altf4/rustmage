@@ -85,6 +85,7 @@ impl Game {
         world: &'a W,
         source: ObjectRef,
         origin: Option<u64>,
+        cohort: Option<u64>,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
         self.state
             .linked_choices
@@ -94,7 +95,7 @@ impl Game {
                 let card = link.exiled;
                 (link.source == source
                     && link.ability_origin == origin
-                    && link.acquired_link_cohort.is_none()
+                    && link.acquired_link_cohort == cohort
                     && world.reference(card.card) == card
                     && world.object(card.card).zone == Zone::Exile
                     && world.object(card.card).is_card()
@@ -103,13 +104,24 @@ impl Game {
             })
     }
 
+    pub(super) fn linked_exile_card_types<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        origin: Option<u64>,
+        cohort: Option<u64>,
+    ) -> u16 {
+        self.face_up_linked_cards(world, source, origin, cohort)
+            .fold(0, |kinds, card| kinds | world.kinds(card.card))
+    }
+
     pub(super) fn linked_exile_colors<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         source: ObjectRef,
         origin: Option<u64>,
     ) -> u8 {
-        self.face_up_linked_cards(world, source, origin)
+        self.face_up_linked_cards(world, source, origin, None)
             .fold(0, |colors, card| colors | (world.colors(card.card) & 31))
     }
 
@@ -122,7 +134,7 @@ impl Game {
         let origin = world.ability_origin(source.card);
         let mut keywords = Keywords::NONE;
         let mut protection = Vec::new();
-        for card in self.face_up_linked_cards(world, source, origin) {
+        for card in self.face_up_linked_cards(world, source, origin, None) {
             let mut donated = world
                 .intrinsic_keywords(card.card)
                 .union(world.copied_keywords(card.card));

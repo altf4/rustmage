@@ -4684,10 +4684,12 @@ impl Game {
         let valid = !was_targeted || !item.targets.is_empty();
         if !valid {
             if item.kind == StackKind::Spell {
-                if item
-                    .cast
-                    .is_some_and(|c| matches!(c.face, CastFace::Adventure | CastFace::Omen | CastFace::Back))
-                {
+                if item.cast.is_some_and(|c| {
+                    matches!(
+                        c.face,
+                        CastFace::Adventure | CastFace::Omen | CastFace::Back
+                    )
+                }) {
                     self.move_adventure_spell(&item, Zone::Graveyard);
                 } else {
                     self.move_object(item.source.expect("spell has source").id, Zone::Graveyard);
@@ -6688,11 +6690,16 @@ impl Game {
                 }
                 Instruction::OwnerLibraryNthFromTop(n) => self.put_targets_nth_from_top(&item, n),
                 Instruction::PutSourceThirdFromTop => self.put_source_at_library_position(
-                    &item, Zone::Battlefield, LibraryDestination::NthFromTop(3),
+                    &item,
+                    Zone::Battlefield,
+                    LibraryDestination::NthFromTop(3),
                 ),
-                Instruction::PutGraveyardSourceSecondFromTop => self.put_source_at_library_position(
-                    &item, Zone::Graveyard, LibraryDestination::SecondFromTop,
-                ),
+                Instruction::PutGraveyardSourceSecondFromTop => self
+                    .put_source_at_library_position(
+                        &item,
+                        Zone::Graveyard,
+                        LibraryDestination::SecondFromTop,
+                    ),
                 Instruction::PutSourceOnLibraryBottom => self.put_source_on_library_bottom(&item),
                 Instruction::TakeCreaturesUntilEndTurn => self.take_creatures(&item),
                 Instruction::ChooseManaValueParityDestroyOthers
@@ -10892,6 +10899,29 @@ impl Game {
                         linked_exile_effects::LinkedExileMode::CopyCreatureUntilEndOfTurn,
                     ) {
                         return;
+                    }
+                }
+                Instruction::LinkRememberedExiledCards => {
+                    if let Some(source) = item.source {
+                        let exiled = self
+                            .state
+                            .resolving
+                            .as_ref()
+                            .unwrap()
+                            .remembered_objects
+                            .clone();
+                        for card in exiled.iter().flat_map(|objects| objects.iter().copied()) {
+                            if self.object_ref(card.card) == card
+                                && self.state.objects[card.card as usize].zone == Zone::Exile
+                            {
+                                self.link_exile_with_cohort(
+                                    source.object,
+                                    item.source_ability_origin,
+                                    item.linked_activation_cohort(),
+                                    card,
+                                );
+                            }
+                        }
                     }
                 }
                 Instruction::CopySourceFromRememberedExiledCreature => {

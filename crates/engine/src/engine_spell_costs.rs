@@ -834,6 +834,15 @@ impl Game {
                     })
                     .count() as u64
             }
+            SpellReductionAmount::SharedTypesWithLinkedExile => {
+                let linked = self.linked_exile_card_types(
+                    world,
+                    world.reference(source),
+                    world.ability_origin(source),
+                    None,
+                );
+                u64::from((kinds & linked).count_ones())
+            }
             crate::cards::SpellReductionAmount::Fixed(n) => u64::from(n),
             crate::cards::SpellReductionAmount::Attackers { factor } => {
                 u64::try_from(self.state.attacked_this_turn.len())
