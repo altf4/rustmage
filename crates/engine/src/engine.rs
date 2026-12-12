@@ -1928,13 +1928,22 @@ impl CastFace {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
-pub struct CastColorPaymentSource {
-    pub object: ObjectRef,
-    /// A resolution-created allowance has no continuing dependency on the printed ability.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub allowance: Option<u64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ability_origin: Option<u64>,
+#[serde(untagged)]
+pub enum CastColorPaymentSource {
+    Collection {
+        object: ObjectRef,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        ability_origin: Option<u64>,
+    },
+    /// A resolution-created allowance survives loss of the printed ability.
+    ControlledAllowance { object: ObjectRef, allowance: u64 },
+}
+impl CastColorPaymentSource {
+    fn object(self) -> ObjectRef {
+        match self {
+            Self::Collection { object, .. } | Self::ControlledAllowance { object, .. } => object,
+        }
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

@@ -526,17 +526,15 @@ impl Game {
         cast.spend_any_mana = permission.is_some_and(|grant| grant.spend_any_mana);
         cast.color_payment_source = permission.and_then(|grant| match grant.usage {
             Some(LinkedExilePaidUse::Collection { ability_origin }) => {
-                Some(CastColorPaymentSource {
+                Some(CastColorPaymentSource::Collection {
                     object: grant.source,
                     ability_origin,
-                    allowance: None,
                 })
             }
             Some(LinkedExilePaidUse::ControlledAllowance(allowance)) => {
-                Some(CastColorPaymentSource {
+                Some(CastColorPaymentSource::ControlledAllowance {
                     object: grant.source,
-                    ability_origin: None,
-                    allowance: Some(allowance),
+                    allowance,
                 })
             }
             _ => None,
