@@ -4,7 +4,7 @@
   "oracle_id": "e86279ba-cb22-4754-90f4-38354657b8fa",
   "facts_sha256": "59e6824b9d8ff8e3b7b2f598d2fce445aaaee2cd42325f1bb315e5f2661de468",
   "physical_metadata_sha256": "6dffbb289e2777e4681562a3b0f876d0e999cf1f00d0cc5bdc40c98a08dbc935",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DawnhartDisciple.java",
   "java_sha256": "12b6b8585371f30b1e6b3fd7de944af64499196d8eabeb71e313a626e2eab0f7",

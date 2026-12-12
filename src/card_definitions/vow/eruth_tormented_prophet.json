@@ -4,7 +4,7 @@
   "oracle_id": "a0380b63-58ef-4545-beec-6ad307bbc21b",
   "facts_sha256": "c35c9ad970408cab6b47ba0c714785d7c45b7c7cfcec5ce9196e95e1d227a4c1",
   "physical_metadata_sha256": "0004e8107e7c1cd8fe16a3bdf0c59b5ecf42c7dde2c4c6ee181fc6a23474c416",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EruthTormentedProphet.java",
   "java_sha256": "78620dc5c9ef31449c73e7aff6808b7c40b791c76e7affdd93e3937871aaee4f",

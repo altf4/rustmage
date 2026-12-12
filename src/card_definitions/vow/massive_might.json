@@ -4,7 +4,7 @@
   "oracle_id": "4f0ec90b-e5a0-49bd-8fa0-9be6ba259a62",
   "facts_sha256": "ff487152e76b209882573c021a4e032afd58faa71720b685dcd84c8dd54dc5e3",
   "physical_metadata_sha256": "3d94b3b637f4cc1187c40883b36a21553e3bca84f264a7123a94e00b85ff347c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MassiveMight.java",
   "java_sha256": "6377db0a6cd9b5321123d086f167d1667912e71406f59c6e4c58d1aa96e2792b",

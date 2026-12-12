@@ -4,7 +4,7 @@
   "oracle_id": "2c181479-6df0-44ef-a7ce-d1d592735bc6",
   "facts_sha256": "751eda09fbd0324aba95506b35390f99b88b40ae5e3d62282a60207e823cbc32",
   "physical_metadata_sha256": "291bfb30c46812cf3704dc3570ef815e8ddbdaf1491d803784e6edaaddf40669",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnarlingWolf.java",
   "java_sha256": "d494f9f9d98d5b4babcc97fa7e6bfe9c6bc70e3ed877a3b9afe97b88b067a9a6",

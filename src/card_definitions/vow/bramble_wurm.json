@@ -4,7 +4,7 @@
   "oracle_id": "db4f67a9-6b47-4abe-9367-718da9e0609e",
   "facts_sha256": "1b6079a66eadb056eace33f8056025fb87589cb88fa091c5e3cbfff2df21e1b1",
   "physical_metadata_sha256": "da9356f4b627d6f2999e67ea14e53c84093922a6cfa5b649eff71003d0cfea13",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrambleWurm.java",
   "java_sha256": "1b0c5415213bcc68b6f10786cd86b53c19392c67a8ba026bc2942b40684bb5b6",

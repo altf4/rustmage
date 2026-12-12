@@ -4,7 +4,7 @@
   "oracle_id": "6fd5f773-e53e-4a7d-9093-dddd9b2e741f",
   "facts_sha256": "ce810603fa4ed724b611290b56b09bb42ebdd9fa5cba84dc80a1ad8b1d8b2e86",
   "physical_metadata_sha256": "4776eb43852f69c2fe4c42d84c4a6ff3eed2c1cac5ecc2fc77747e2eceff0f54",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SporebackWolf.java",
   "java_sha256": "90520fa832d7df49d56fa23589d15376f6508b0773c4893ca1037f3b444befe5",

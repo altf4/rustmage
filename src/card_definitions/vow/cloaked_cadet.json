@@ -4,7 +4,7 @@
   "oracle_id": "08a40717-c272-42e6-adb1-0148614b1202",
   "facts_sha256": "d8a83e5a1571491270dd8d3a58f7cb72a158dd4231084cc8012cd0aec5b51876",
   "physical_metadata_sha256": "0cf841d5b519115201d2ab6d18352b26614d1fc6a30403cd366d69ba6a6b7fcc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CloakedCadet.java",
   "java_sha256": "36006b9776d590f6fbb291bd803ef6ffcfb6232effe62f535dab2982cf7936bb",

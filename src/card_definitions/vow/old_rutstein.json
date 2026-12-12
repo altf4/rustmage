@@ -4,7 +4,7 @@
   "oracle_id": "8f5ffb0b-0585-4a37-8048-eda53990d1dd",
   "facts_sha256": "2adb364ee7372ccd7c79c2f40bc6160b38f907e4062c37946d9f91670388a3fa",
   "physical_metadata_sha256": "35d678389119492b0ed3f2f62cdc8f478be28e42839e72d5833ec4c82ff31e1b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OldRutstein.java",
   "java_sha256": "f59f4145bc81adb63833037be8b170bdfc1a25a97b86b8ea5e9035d1f00c1dfc",

@@ -4,7 +4,7 @@
   "oracle_id": "d714f1f6-539e-4a2a-b738-226854d7ff09",
   "facts_sha256": "6c597198241f7c1252d5bf50ee52ec2f38a2c644a7f644edcff30a8eb5446e90",
   "physical_metadata_sha256": "28ffd55d3d3a0eb1b6325a636f280934757129918f77f28cf8f488ca0f9e9458",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AncientLumberknot.java",
   "java_sha256": "893260e6c8e404a45ff3e177da7d7245dad384e9ad521a3c69b1271eaf7096e2",

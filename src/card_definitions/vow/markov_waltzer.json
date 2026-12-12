@@ -4,7 +4,7 @@
   "oracle_id": "bc9ac394-15b6-4d95-acca-5dc247235d2b",
   "facts_sha256": "0b165df76ce9d27ca3a1d7bcb546cc430c7fdb88d63f656283533f15da9d150b",
   "physical_metadata_sha256": "3f666385d9dbd0cf5a1b939f58bdcf66c151c2b569391beab46c25f7318a1dd7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MarkovWaltzer.java",
   "java_sha256": "1903cbea68b0d28f6d9e60a73b15419c44244fc424216fa06831828a3891c95b",

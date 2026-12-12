@@ -4,7 +4,7 @@
   "oracle_id": "13fe5e46-77a6-45d8-ac0b-c3d740eccf86",
   "facts_sha256": "51bd7c87175b49bc4d2b89658307cbad325a8db58c0b052566289db3bfaf4268",
   "physical_metadata_sha256": "f3d45515992918d24e877b2ba0f815e36cfe588cb4f0941e8cae251d58fe1c94",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SplendidReclamation.java",
   "java_sha256": "0b429387b867bc144cccbb65a07c8f13c7f2a7dd3e25e362641b9828f58ef27e",
