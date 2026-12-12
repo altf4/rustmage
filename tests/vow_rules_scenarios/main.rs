@@ -4,6 +4,7 @@ mod br_cleave;
 mod br_creature_stats;
 mod br_exploit;
 mod br_extra_turns;
+mod br_private_top;
 mod br_sacrifices;
 mod br_step_costs;
 mod cemetery;
