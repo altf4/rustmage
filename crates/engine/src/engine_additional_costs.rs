@@ -565,7 +565,7 @@ impl Game {
         definition: Card,
         purpose: mana_lots::Purpose,
     ) -> bool {
-        if self.spell_origin_prohibited(card, definition) {
+        if self.spell_origin_prohibited(actor, card, definition) {
             return false;
         }
         let skips_additional = definition.mana_alternative_replaces_additional(cost);

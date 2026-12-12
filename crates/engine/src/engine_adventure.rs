@@ -223,7 +223,7 @@ impl Game {
         let Some(definition) = definition else {
             return false;
         };
-        if self.spell_origin_prohibited(id, definition)
+        if self.spell_origin_prohibited(actor, id, definition)
             || !self.spell_creature_type_limit_allows(actor, definition, || {
                 subtypes::initial_subtypes(self, id)
             })

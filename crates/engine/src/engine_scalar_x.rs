@@ -229,6 +229,17 @@ impl Game {
             return Vec::new();
         }
         let mut cuts = vec![minimum, end];
+        let forbidden = self.prohibited_cast_values(actor);
+        if symbols != 0 {
+            for &value in forbidden {
+                if let Some(delta) = value.checked_sub(card.fixed_mana_value())
+                    && delta.is_multiple_of(symbols)
+                {
+                    let x = delta / symbols;
+                    cuts.extend([x, x.saturating_add(1)]);
+                }
+            }
+        }
         if ordinary_library {
             cast_origins::add_library_spell_value_cuts(self, actor, card, &mut cuts);
         }
@@ -313,7 +324,9 @@ impl Game {
             {
                 continue;
             }
-            if !fundable(lo) {
+            if forbidden.contains(&(card.fixed_mana_value() + symbols * u64::from(lo)))
+                || !fundable(lo)
+            {
                 continue;
             }
             let (mut left, mut right) = (u64::from(lo), u64::from(hi));

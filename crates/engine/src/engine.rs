@@ -4732,6 +4732,9 @@ pub struct Observation {
     pub noncreature_casting_prohibited: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibit_opponent_nonhand_casts: Option<[bool; 2]>,
+    /// Values disallowed for opponents, indexed by the player whose next turn expires them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
     pub damage_prevention_prohibited: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub life_gain_prohibited: bool,
@@ -7713,7 +7716,7 @@ impl Game {
                         }
                         continue;
                     }
-                    if self.spell_origin_prohibited(card, obj.card)
+                    if self.spell_origin_prohibited(actor, card, obj.card)
                         || !self.spell_creature_type_limit_allows(actor, obj.card, || {
                             subtypes::initial_subtypes(self, card)
                         })
@@ -13103,6 +13106,12 @@ impl Game {
         self.expire_spell_copies();
         if let Some(roles) = &mut self.state.roles {
             roles.prohibit_opponent_nonhand_casts[self.state.active.index()] = false;
+            if let Some(values) = &mut roles.prohibited_opponent_cast_values {
+                values[self.state.active.index()].clear();
+                if values.iter().all(Vec::is_empty) {
+                    roles.prohibited_opponent_cast_values = None;
+                }
+            }
             roles
                 .player_damage_shields
                 .retain(|shield| shield.controller != self.state.active);
@@ -14277,6 +14286,10 @@ impl Game {
                 .map_or_else(Vec::new, |roles| roles.chosen_creature_links.clone()),
             casting_prohibited: self.casting_prohibited_for(viewer),
             noncreature_casting_prohibited: s.noncreature_casting_prohibited,
+            prohibited_opponent_cast_values: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.prohibited_opponent_cast_values.clone()),
             prohibit_opponent_nonhand_casts: s.roles.as_ref().and_then(|roles| {
                 roles
                     .prohibit_opponent_nonhand_casts

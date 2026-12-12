@@ -5861,6 +5861,13 @@ impl Game {
     }
 
     pub(super) fn can_fund_for(&self, goal: FundingGoal, purpose: mana_lots::Purpose) -> bool {
+        if let mana_lots::Purpose::Spell(spell) = purpose
+            && self
+                .prohibited_cast_values(goal.actor)
+                .contains(&spell.mana_value)
+        {
+            return false;
+        }
         if self.contributor_requirement(&goal).is_some() {
             let mut world = FundingState::from_game(self, &goal);
             world.set_purpose(purpose);
@@ -6245,6 +6252,14 @@ impl Game {
     }
 
     pub(super) fn announcement_cost_fundable(&self, a: &Announcement, cost: ManaCost) -> bool {
+        let prohibited = self.prohibited_cast_values(a.item.controller);
+        if !prohibited.is_empty()
+            && a.item.kind == StackKind::Spell
+            && (a.item.x.is_some() || a.item.source.is_some_and(|s| s.card.x_symbols() == 0))
+            && prohibited.contains(&a.item.mana_value())
+        {
+            return false;
+        }
         if a.independent_additional_mana().is_some()
             && a.item
                 .cast

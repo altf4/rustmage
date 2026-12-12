@@ -6842,6 +6842,8 @@ pub enum Instruction {
     AirbendOtherCreatures,
     /// Opponents may cast only from their hands until this controller's next turn.
     ProhibitOpponentNonhandCastsUntilNextTurn,
+    /// Opponents cannot cast the captured mana value until this controller begins another turn.
+    ProhibitOpponentCastEventManaValueUntilNextTurn,
     ExileTargetsForModifiedCast,
     ExileTargetsPlay {
         next_turn: bool,

@@ -48,7 +48,8 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::GrantCastSpellHaste
         | Instruction::GrantCastSpellKeywords(_)
         | Instruction::GrantCastSpellTrigger(_)
-        | Instruction::GrantCastPlotOnResolution => !cave_only,
+        | Instruction::GrantCastPlotOnResolution
+        | Instruction::ProhibitOpponentCastEventManaValueUntilNextTurn => !cave_only,
         Instruction::CreateTokensEnteringWithCounters { counters, .. } => {
             counters.any_leaf(|value| match value {
                 AmountValue::CaveManaSpent => true,

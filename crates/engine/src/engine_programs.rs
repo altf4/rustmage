@@ -6068,6 +6068,11 @@ impl Game {
                 }
                 Instruction::GiveGift => self.give_gift(&item),
                 Instruction::ReturnSpellToHand => self.return_targeted_spells_to_hand(&item),
+                Instruction::ProhibitOpponentCastEventManaValueUntilNextTurn => {
+                    if let Some(event) = &item.cast_event {
+                        self.prohibit_opponent_cast_value(item.controller, event.mana_value);
+                    }
+                }
                 Instruction::ProhibitCastingThisTurn => self.state.casting_prohibited = true,
                 Instruction::ProhibitNoncreatureCastingThisTurn => {
                     self.state.noncreature_casting_prohibited = true;

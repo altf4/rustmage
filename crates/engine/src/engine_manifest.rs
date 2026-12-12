@@ -491,7 +491,8 @@ impl Game {
         let Some(definition) = self.disguise_cast_definition(id) else {
             return false;
         };
-        self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
+        !self.prohibited_cast_values(player).contains(&0)
+            && self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
             && 3u32.checked_add(surcharge).is_some_and(|generic| {
                 self.spell_can_fund_for_definition(
                     player,

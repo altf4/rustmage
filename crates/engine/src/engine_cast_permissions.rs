@@ -78,7 +78,19 @@ impl Card {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// The source is already on the stack when casting restrictions are checked.
-    pub(super) fn spell_origin_prohibited(&self, card: CardId, definition: Card) -> bool {
+    pub(super) fn spell_origin_prohibited(
+        &self,
+        actor: Player,
+        card: CardId,
+        definition: Card,
+    ) -> bool {
+        let prohibited = self.prohibited_cast_values(actor);
+        if !prohibited.is_empty()
+            && definition.x_symbols() == 0
+            && prohibited.contains(&definition.fixed_mana_value())
+        {
+            return true;
+        }
         let restricted_origin = matches!(
             self.state.objects[card as usize].zone,
             Zone::Graveyard | Zone::Exile
@@ -975,7 +987,7 @@ impl Game {
         {
             return false;
         }
-        if self.spell_origin_prohibited(card, definition)
+        if self.spell_origin_prohibited(actor, card, definition)
             || !self.spell_graveyard_requirement_holds(actor, card, definition)
         {
             return false;
@@ -1133,6 +1145,14 @@ impl Game {
                     method,
                     CastMethod::LinkedExileCounterCost | CastMethod::GrantedMayhem
                 ));
+        let prohibited = self.prohibited_cast_values(actor);
+        if !prohibited.is_empty()
+            && !chooses_scalar_x
+            && !definition.spell_sacrifice_mana_value_x()
+            && prohibited.contains(&item.mana_value())
+        {
+            return false;
+        }
         let available = |plan| {
             self.cast_definition_targets_available(plan, actor, self.object_ref(card), definition)
         };
