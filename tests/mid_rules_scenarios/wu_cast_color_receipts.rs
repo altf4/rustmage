@@ -208,23 +208,25 @@ fn death_damage_recounts_granted_colors_on_all_controlled_permanents_at_resoluti
 
 #[test]
 fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_cleanup() {
+    const POWER_FROM_COLORS: ScalingModifier = ScalingModifier {
+        subject: Subject::Source,
+        value: PERMANENT_COLORS,
+        stats: Stats {
+            power: 1,
+            toughness: 0,
+        },
+    };
     const ENTRANT: CardRules = CardRules {
         effect: Effect::Creature(0, 3),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(
-                0,
-                ScalingModifier {
-                    subject: Subject::Source,
-                    value: PERMANENT_COLORS,
-                    stats: Stats {
-                        power: 1,
-                        toughness: 0,
-                    },
-                },
-            )],
+            fragments: &[StaticAbilityFragment::ScalingModifier(0, POWER_FROM_COLORS)],
         }],
+        extras: &CardExtras {
+            scaling_modifiers: &[POWER_FROM_COLORS],
+            ..CardExtras::EMPTY
+        },
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
@@ -266,6 +268,7 @@ fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_
     cast(&mut g, id, None);
     let mut printed = g.clone();
     settle(&mut printed);
+    assert_eq!(printed.object_view(id).power, 2);
     assert_eq!(printed.counter_count(id, CounterKind::Shield), 1);
     assert_eq!(printed.state.players[who.index()].life, 22);
     act(&mut g, Action::Pass);
