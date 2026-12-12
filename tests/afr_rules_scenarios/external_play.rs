@@ -268,9 +268,8 @@ fn each_resolved_outside_grant_pays_for_one_ordinary_play_with_hidden_cancel_and
     let mut game = outside_game(p);
     let source = put(&mut game, p, "Divination", Zone::Hand);
     cast(&mut game, source, None);
-    let id = game.state.stack.last().unwrap().id;
     let copier = put(&mut game, p, "Opt", Zone::Hand);
-    cast(&mut game, copier, Some(Target::Stack(id)));
+    cast(&mut game, copier, Some(Target::Spell(source)));
     settle(&mut game);
     assert_eq!(
         game.observe(p).players[p.index()].outside_plays_remaining,
