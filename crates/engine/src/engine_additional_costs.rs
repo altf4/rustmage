@@ -1911,6 +1911,24 @@ impl Game {
                     });
                 }
                 let event = self.move_object_as_exile_cost(object.card, a.item.controller);
+                if spec.kind == EffectChoiceKind::ExileGraveyard
+                    && event.was_card
+                    && event.moved
+                    && event.destination == Zone::Exile
+                    && a.item.program().is_some_and(|(_, program)| {
+                        program.iter().any(|instruction| {
+                            matches!(instruction, Instruction::CreateCopyOfExileCost { .. })
+                        })
+                    })
+                {
+                    a.item.set_event_object(EventObjectView {
+                        object: event.after,
+                        facts: EventObjectFacts::Copiable(self.copiable_recipe(event.after)),
+                        semantic_objects: None,
+                        conniver_creature: None,
+                        subtype_lki: None,
+                    });
+                }
                 if spec.kind == EffectChoiceKind::ExileControlledForLinkedReturn
                     && event.was_card
                     && event.moved

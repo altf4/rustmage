@@ -72,7 +72,10 @@ const WALL: CardRules = CardRules {
 
 #[test]
 fn combat_threshold_rechecks_the_three_live_comparisons_and_sacrifice_captures_toughness() {
-    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &GUARDS), (Card::BearCub, &WALL)]);
+    let _rules = fixture_rules::activate(&[
+        (Card::GoblinPiker, &GUARDS),
+        (Card::from_name("Bear Cub").unwrap(), &WALL),
+    ]);
     let p = Player::P1;
     let mut game = scenario(p);
     let source = put(&mut game, p, "Goblin Piker", Zone::Battlefield);

@@ -73,6 +73,11 @@ pub struct CopyExceptions {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub add_spirit_subtype: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub add_construct_subtype: bool,
+    /// Copiable static abilities that grant +1/+1 for each Construct the bearer controls.
+    #[serde(skip_serializing_if = "copy_exception_zero")]
+    pub construct_bonuses: u16,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub add_soldier_subtype: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub remove_legendary: bool,
@@ -135,6 +140,8 @@ impl CopyExceptions {
         add_coward_subtype: false,
         add_zombie_subtype: false,
         add_spirit_subtype: false,
+        add_construct_subtype: false,
+        construct_bonuses: 0,
         add_soldier_subtype: false,
         remove_legendary: false,
         shapeshifter_rogue: false,
@@ -220,6 +227,11 @@ impl CopyExceptions {
             add_coward_subtype: self.add_coward_subtype || other.add_coward_subtype,
             add_zombie_subtype: self.add_zombie_subtype || other.add_zombie_subtype,
             add_spirit_subtype: self.add_spirit_subtype || other.add_spirit_subtype,
+            add_construct_subtype: self.add_construct_subtype || other.add_construct_subtype,
+            construct_bonuses: self
+                .construct_bonuses
+                .checked_add(other.construct_bonuses)
+                .capacity("copiable Construct bonuses exhausted"),
             add_soldier_subtype: self.add_soldier_subtype || other.add_soldier_subtype,
             remove_legendary: self.remove_legendary || other.remove_legendary,
             shapeshifter_rogue: self.shapeshifter_rogue || other.shapeshifter_rogue,
@@ -3256,7 +3268,10 @@ pub enum Instruction {
         maximum: u16,
     },
     /// Each player chooses and simultaneously sacrifices this many creatures, if able.
-    ChooseNumberEachPlayerSacrificesCreatures { minimum: u16, maximum: u16 },
+    ChooseNumberEachPlayerSacrificesCreatures {
+        minimum: u16,
+        maximum: u16,
+    },
     DestroyCreaturesWithPowerAtLeast(u16),
     DestroyCreaturesWithPowerAtMost(i32),
     SetColors {
@@ -4141,6 +4156,11 @@ pub enum Instruction {
     CreateTargetCopyTappedAttackingDoubleForSubtypes(&'static [&'static str]),
     /// One token with copiable exceptions and a separate next-end-step sacrifice.
     CreateCopyWithExceptionsAndDelayedSacrifice(CopyExceptions),
+    /// Copy the exact card exiled to pay this ability’s cost, using last-known information if needed.
+    CreateCopyOfExileCost {
+        exceptions: CopyExceptions,
+        temporary_keywords: Keywords,
+    },
     /// Copiable exceptions plus a temporary, noncopiable keyword grant and delayed sacrifice.
     CreateCopyWithExceptionsAndTemporaryKeywordsAndDelayedSacrifice {
         exceptions: CopyExceptions,

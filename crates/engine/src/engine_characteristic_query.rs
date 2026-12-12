@@ -307,6 +307,27 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         stats += self.chosen_bonus(id);
         stats += self.live_static_bonus(id);
+        if battlefield_creature
+            && let Some(recipe) = self.stored_recipe(id)
+            && recipe.exceptions.construct_bonuses != 0
+            && self.printed_abilities_available(id)
+        {
+            let constructs = (0..self.game.state.objects.len())
+                .map(|index| index as CardId)
+                .filter(|&other| {
+                    self.on_battlefield(other)
+                        && self.object(other).controller == object.controller
+                        && self
+                            .subtypes(other)
+                            .has(self.definition(other), "Construct")
+                })
+                .count();
+            let bonus = constructs as i128 * i128::from(recipe.exceptions.construct_bonuses);
+            stats += Stats {
+                power: bonus,
+                toughness: bonus,
+            };
+        }
         stats += self.attachment_bonus(id).0;
         // CR122.1j: this is a counter effect, independent of layer-six abilities.
         // A creature Equipment retains the bonus until the attachment SBA detaches it.

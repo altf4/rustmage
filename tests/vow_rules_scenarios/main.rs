@@ -4,6 +4,7 @@ mod br_exploit;
 mod br_extra_turns;
 mod br_step_costs;
 mod cemetery;
+mod copy_cost;
 mod gg_attachments;
 mod gg_characteristics;
 mod gg_combat_death;

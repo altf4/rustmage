@@ -8576,8 +8576,14 @@ impl Game {
                     );
                 }
                 Instruction::ReturnNonlandsExceptEachPlayersChoice => {
-                    if self.start_effect_choice(&item, EffectChoiceKind::KeepNonlandThenReturnOthers,
-                        PlayerSet::Each, evidence::cost(0).filter, 1, None) {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::KeepNonlandThenReturnOthers,
+                        PlayerSet::Each,
+                        evidence::cost(0).filter,
+                        1,
+                        None,
+                    ) {
                         return;
                     }
                 }
@@ -10257,7 +10263,11 @@ impl Game {
                 }
                 Instruction::ChooseNumberEachPlayerSacrificesCreatures { minimum, maximum } => {
                     assert!(minimum <= maximum, "empty creature sacrifice number range");
-                    self.state.pending = Pending::SacrificeNumber { player: item.controller, minimum, maximum };
+                    self.state.pending = Pending::SacrificeNumber {
+                        player: item.controller,
+                        minimum,
+                        maximum,
+                    };
                     return;
                 }
                 Instruction::ChooseNumberDestroyPowerAtLeast { minimum, maximum } => {
@@ -10872,6 +10882,38 @@ impl Game {
                                     post_entry_counters_from_source: None,
                                     attack: temporary_tokens::TokenAttack::None,
                                     cleanup: temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                                },
+                            )),
+                        );
+                    }
+                }
+                Instruction::CreateCopyOfExileCost {
+                    exceptions,
+                    temporary_keywords,
+                } => {
+                    if let Some(event) = &item.event_object
+                        && let EventObjectFacts::Copiable(saved) = event.facts
+                    {
+                        let recipe = if self.object_ref(event.object.card) == event.object
+                            && self.state.objects[event.object.card as usize].zone == Zone::Exile
+                        {
+                            self.copiable_recipe(event.object)
+                        } else {
+                            saved
+                        };
+                        self.stage_copy_creation_inner(
+                            item.controller,
+                            recipe.with_exceptions(exceptions),
+                            1,
+                            replacements::TokenCompletion::TemporaryTokens(Box::new(
+                                temporary_tokens::TokenInstructions {
+                                    item: item.clone(),
+                                    keywords: temporary_keywords,
+                                    permanent_keywords: false,
+                                    death_trigger: None,
+                                    post_entry_counters_from_source: None,
+                                    attack: temporary_tokens::TokenAttack::None,
+                                    cleanup: temporary_tokens::TokenCleanup::None,
                                 },
                             )),
                         );

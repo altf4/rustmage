@@ -366,6 +366,9 @@ impl GrantedSubtypes {
                 if recipe.exceptions.add_soldier_subtype {
                     self.insert("Soldier");
                 }
+                if recipe.exceptions.add_construct_subtype {
+                    self.insert("Construct");
+                }
                 if recipe.exceptions.add_spirit_subtype {
                     self.insert("Spirit");
                 }
@@ -1087,8 +1090,12 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                             grant,
                             required_subtype,
                         } => (grant, required_subtype),
-                        StaticAbilityFragment::ControlledCreatureWithCounterSubtype { counter, subtype }
-                            if world.counter_count(id, counter) != 0 => (CreatureSubtypeGrant::Named(subtype), None),
+                        StaticAbilityFragment::ControlledCreatureWithCounterSubtype {
+                            counter,
+                            subtype,
+                        } if world.counter_count(id, counter) != 0 => {
+                            (CreatureSubtypeGrant::Named(subtype), None)
+                        }
                         StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones => {
                             (CreatureSubtypeGrant::Chosen, None)
                         }
