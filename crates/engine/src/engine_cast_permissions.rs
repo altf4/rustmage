@@ -886,7 +886,8 @@ impl Game {
             && (object.zone != Zone::Graveyard
                 || object.owner != actor
                 || !object.is_card()
-                || object.card.self_graveyard_cast_cost().is_none())
+                || (intrinsic_alternative.is_none()
+                    && object.card.self_graveyard_cast_cost().is_none()))
         {
             return false;
         }
