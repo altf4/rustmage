@@ -4,7 +4,7 @@
   "oracle_id": "3f03c834-2cb3-4c54-bee6-c64f3a5fce47",
   "facts_sha256": "6b557a64077d795305da8454050ba4b70574b1bb652a44d4115014f1bc42a932",
   "physical_metadata_sha256": "b1dbbb318598c54414cea2518cf01ca8008941addb4c806ad7cea874c8d92e34",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NurturingPresence.java",
   "java_sha256": "56579b37f05110a4c39005f2830b6f2e8c71b5a872143d3dadaabe2c36ae1d52",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::other_white::nurturing_presence_gives_its_bearer_the_creature_entry_trigger",
   "scryfall_reference": {
     "scryfall_id": "35e109ea-8b86-4432-b15e-5a6201caf2aa",
     "set": "vow",

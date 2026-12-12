@@ -340,3 +340,73 @@ fn supernatural_rescue_uses_conditional_flash_and_taps_up_to_two_opposing_creatu
     assert!(g.object_view(foe).tapped && g.object_view(other).tapped);
     assert_eq!(stats(&g, own), (3, 4));
 }
+
+#[test]
+fn nurturing_presence_gives_its_bearer_the_creature_entry_trigger() {
+    let p = Player::P1;
+    for recipient_controller in [p, p.other()] {
+        let mut g = scenario(p);
+        let host = put(
+            &mut g,
+            recipient_controller,
+            "Hill Giant",
+            Zone::Battlefield,
+        );
+        let aura = put(&mut g, p, "Nurturing Presence", Zone::Hand);
+        g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 1];
+        act(&mut g, Action::AnnounceCast { card: aura });
+        let target = Action::ChooseTarget {
+            target: Target::Card(host),
+        };
+        let snapshot = g.snapshot();
+        let mut indexed = g.clone();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|a| a == &target)
+            .unwrap();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut g, target.clone());
+        assert_eq!(g.snapshot(), indexed.snapshot());
+        g.restore(&snapshot).unwrap();
+        act(&mut g, target);
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(host)));
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        let spirits = tokens(&g, "Spirit");
+        assert_eq!(spirits.len(), 1);
+        let spirit = g.object_view(spirits[0]);
+        assert_eq!(
+            (spirit.controller, spirit.colors, stats(&g, spirits[0])),
+            (p, 1, (1, 1))
+        );
+        assert!(spirit.keywords.contains(Keywords::FLYING));
+        let after_entry = 3 + i128::from(recipient_controller == p);
+        assert_eq!(stats(&g, host), (after_entry, after_entry));
+        let kindred = put(&mut g, recipient_controller, "Firdoch Core", Zone::Hand);
+        let opponent_creature = put(&mut g, recipient_controller.other(), "Bear Cub", Zone::Hand);
+        let creature = put(&mut g, recipient_controller, "Hill Giant", Zone::Hand);
+        let events = g.move_objects_raw(&[kindred, opponent_creature, creature], Zone::Battlefield);
+        g.finish_zone_events(&events, &[]);
+        assert_eq!(g.state.pending_triggers.len(), 1);
+        let triggered = &g.state.pending_triggers[0];
+        assert_eq!(triggered.controller, recipient_controller);
+        assert_eq!(triggered.source.unwrap().object, g.object_ref(host));
+        assert_eq!(triggered.entering_object, Some(g.object_ref(creature)));
+        g.prepare_triggers();
+        let mut blinked = g.clone();
+        blinked.move_object(host, Zone::Exile);
+        blinked.move_object(host, Zone::Battlefield);
+        settle(&mut blinked);
+        assert_eq!(stats(&blinked, host), (3, 3));
+        g.move_object(aura, Zone::Hand);
+        settle(&mut g);
+        assert_eq!(stats(&g, host), (after_entry + 1, after_entry + 1));
+        let next = put(&mut g, recipient_controller, "Hill Giant", Zone::Hand);
+        g.move_object(next, Zone::Battlefield);
+        g.prepare_triggers();
+        settle(&mut g);
+        assert_eq!(stats(&g, host), (after_entry + 1, after_entry + 1));
+    }
+}
