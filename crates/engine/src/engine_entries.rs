@@ -128,23 +128,25 @@ pub(super) struct EntryMove {
 }
 /// Freeze membership before adding counters to any member of the simultaneous entry.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn apply_next_enchantment_creature_counters<
-    W: ability_world::CharacteristicWorld + ?Sized,
->(
+pub(super) fn apply_player_entry_counter_grants<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     moves: &mut [EntryMove],
     preview: impl Fn(&EntryMove) -> Option<ObjectView>,
 ) {
-    let Some(amounts) = world
-        .roles()
-        .map(|r| r.next_enchantment_creature_entry_counters)
-        .filter(|a| *a != [0; 2])
-    else {
+    let Some(roles) = world.roles() else { return };
+    if roles.next_enchantment_creature_entry_counters == [0; 2]
+        && roles.creature_flash_and_entry_counters == [0; 2]
+    {
         return;
-    };
+    }
     for movement in moves {
-        let amount = amounts[movement.controller.index()];
-        if amount == 0 || movement.skipped || movement.destination != Zone::Battlefield {
+        let index = movement.controller.index();
+        let next_enchantment = roles.next_enchantment_creature_entry_counters[index];
+        let each_creature = roles.creature_flash_and_entry_counters[index];
+        if (next_enchantment == 0 && each_creature == 0)
+            || movement.skipped
+            || movement.destination != Zone::Battlefield
+        {
             continue;
         }
         let kinds = if movement.requires_characteristic_preview(world) {
@@ -153,8 +155,13 @@ pub(super) fn apply_next_enchantment_creature_counters<
         } else {
             movement.entry_kinds()
         };
-        if kinds & (1 | 32) == (1 | 32) {
-            movement.counters.add(CounterKind::PlusOne, amount);
+        if kinds & 1 != 0 && each_creature != 0 {
+            movement.counters.add(CounterKind::PlusOne, each_creature);
+        }
+        if kinds & (1 | 32) == (1 | 32) && next_enchantment != 0 {
+            movement
+                .counters
+                .add(CounterKind::PlusOne, next_enchantment);
             movement.uses_next_enchantment_creature_counters = true;
         }
     }
@@ -1278,11 +1285,10 @@ impl Game {
         }
     }
     pub(super) fn has_entry_counter_replacements(&self, card: Card) -> bool {
-        self.state
-            .roles
-            .as_ref()
-            .is_some_and(|r| r.next_enchantment_creature_entry_counters != [0; 2])
-            || self.has_entry_counter_provider()
+        self.state.roles.as_ref().is_some_and(|r| {
+            r.next_enchantment_creature_entry_counters != [0; 2]
+                || r.creature_flash_and_entry_counters != [0; 2]
+        }) || self.has_entry_counter_provider()
             || (card.enters_counters().total() > 0
                 || !card.entry_counter_rules().is_empty()
                 || card.x_complement_entry_counters().is_some()
@@ -2884,7 +2890,7 @@ impl Game {
             .sort_by_key(|&i| (batch.moves[i].controller != active, i));
     }
     fn add_entry_counter_bonuses(&self, moves: &mut [EntryMove]) {
-        apply_next_enchantment_creature_counters(self, moves, |m| self.ghost_entry_preview(m));
+        apply_player_entry_counter_grants(self, moves, |m| self.ghost_entry_preview(m));
         // Only a live provider unlocks the battlefield count. Ordinary entry
         // batches never acquire an all-object scan from this mechanic.
         for &id in &self.state.static_sources {

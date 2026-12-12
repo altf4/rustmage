@@ -53,6 +53,7 @@ pub(super) struct RoleState {
     pub toughness_combat_damage: [bool; 2],
     /// Additional +1/+1 counters on every qualifying member of the next entry batch.
     pub next_enchantment_creature_entry_counters: [u64; 2],
+    pub creature_flash_and_entry_counters: [u64; 2],
     /// Each controller's rule lasts until that controller's next turn begins.
     pub prohibit_opponent_nonhand_casts: [bool; 2],
     /// Indexed by the controller whose next turn ends the prohibitions.

@@ -118,6 +118,12 @@ impl Game {
         let own_timing = chosen.self_cast_timing();
         let subtypes = subtypes::spell_subtypes(self, actor, chosen, GrantedSubtypes::default());
         if own_timing.is_some_and(|condition| self_cast_timing_applies(self, actor, condition))
+            || chosen.is_creature()
+                && self
+                    .state
+                    .roles
+                    .as_ref()
+                    .is_some_and(|r| r.creature_flash_and_entry_counters[actor.index()] != 0)
             || (CastFilter::Sorcery.matches(chosen)
                 && self
                     .player_cast_grants_view(actor.index())

@@ -15233,6 +15233,16 @@ impl Game {
                 Instruction::GrantNextNoncreatureArtifactAffinity => {
                     self.grant_next_noncreature_artifact_affinity(item.controller);
                 }
+                Instruction::CreatureFlashAndEntryCounterUntilNextTurn => {
+                    let grant = &mut self
+                        .state
+                        .roles
+                        .get_or_insert_with(Default::default)
+                        .creature_flash_and_entry_counters[item.controller.index()];
+                    *grant = grant
+                        .checked_add(1)
+                        .capacity("creature entry counter grant exhausted");
+                }
                 Instruction::GrantSorceryFlashThisTurn => {
                     self.grant_sorcery_flash_this_turn(item.controller);
                 }

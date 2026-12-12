@@ -1607,7 +1607,7 @@ impl FundingState<'_> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         if actual.is_none_or(|b| !b.entry_bonuses_ready) {
-            entries::apply_next_enchantment_creature_counters(self, &mut moves, |m| {
+            entries::apply_player_entry_counter_grants(self, &mut moves, |m| {
                 self.preview_entry_view(m)
             });
             for &id in self.static_sources() {

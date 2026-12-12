@@ -4261,6 +4261,8 @@ pub struct PlayerView {
     pub turn_cast_grants: Option<PlayerCastGrantsView>,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub next_enchantment_creature_entry_counters: u64,
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub creature_flash_and_entry_counters: u64,
     /// Current-turn card types of permanents put into this player’s graveyard from the battlefield.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub permanent_types_put_into_graveyard: Option<u16>,
@@ -13430,6 +13432,7 @@ impl Game {
                     roles.prohibited_opponent_cast_values = None;
                 }
             }
+            roles.creature_flash_and_entry_counters[self.state.active.index()] = 0;
             roles
                 .player_damage_shields
                 .retain(|shield| shield.controller != self.state.active);
@@ -15193,6 +15196,10 @@ impl Game {
                 speed: s.players[i].speed,
                 speed_triggered_this_turn: s.players[i].speed_triggered_this_turn,
                 turn_cast_grants: self.player_cast_grants_view(i),
+                creature_flash_and_entry_counters: s
+                    .roles
+                    .as_ref()
+                    .map_or(0, |r| r.creature_flash_and_entry_counters[i]),
                 next_enchantment_creature_entry_counters: s
                     .roles
                     .as_ref()

@@ -5565,6 +5565,8 @@ pub enum Instruction {
     GrantNextSpellUncounterable,
     /// The resolving controller may cast their sorcery spells as though they had flash until cleanup.
     GrantSorceryFlashThisTurn,
+    /// Until the controller’s next turn, permit creature spells as though they had flash and add one counter to each creature entering under that player’s control.
+    CreatureFlashAndEntryCounterUntilNextTurn,
     /// This turn, the controller may cast from their graveyard and their
     /// cards that would enter it from anywhere are exiled instead.
     GrantGraveyardSpellsAndExileCardsThisTurn,
