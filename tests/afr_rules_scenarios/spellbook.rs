@@ -498,3 +498,211 @@ fn combat_trigger_copies_the_bearers_last_copiable_values_only_after_its_control
     raw.restore(&before).unwrap();
     assert_eq!(raw.object_view(bearer).name, "Grizzly Bears");
 }
+
+const CAST_DISCOUNT: SpellReduction = SpellReduction {
+    source_only: true,
+    filter: CastFilter::Any,
+    turn: CostTurn::Any,
+    guard: StepGuard::Always,
+    amount: SpellReductionAmount::ColoredStat {
+        color: ChoiceColor::Blue,
+        value: StatValue::InstantSorcerySpellsCastThisTurn,
+        factor: 1,
+    },
+};
+const OWN_SPELLS: TargetRule = TargetRule::Object {
+    zone: TargetZone::Graveyard,
+    kinds: 12,
+    relation: 0,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+};
+const GRAVE_COST: &[StaticAbilityGroup] = &[
+    StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(0, CAST_DISCOUNT)],
+    },
+    StaticAbilityGroup {
+        line: 2,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::SelfGraveyardCastWithAdditionalCosts {
+                life: 0,
+                additional: AdditionalCost {
+                    kind: EffectChoiceKind::ExileGraveyardCards(4),
+                    filter: SacrificeFilter {
+                        keywords: Keywords::NONE,
+                        source_only: false,
+                        kinds: 12,
+                        nonland: false,
+                        other: true,
+                        tokens: None,
+                        artifact_enchantment_or_token: false,
+                        subtype: None,
+                    },
+                },
+            },
+        ],
+    },
+];
+const GRAVE_CASTER: CardRules = CardRules {
+    effect: Effect::Creature(4, 3),
+    static_groups: GRAVE_COST,
+    extras: &rustmage_core::cards::authored::CardExtras {
+        cost_reductions: &[CAST_DISCOUNT],
+        static_ability_groups: GRAVE_COST,
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: TargetPlan::Single(TargetSpec {
+            rule: OWN_SPELLS,
+            min: 0,
+            max: 1,
+        }),
+        program: &[Instruction::ExileTargetCopyCastPaid],
+    }],
+    ..CardRules::EMPTY
+};
+fn choose_cost(g: &mut Game, clause: CastCostClause) {
+    let view = g.observe(g.actor().unwrap()).cast_costs.unwrap();
+    let index = view
+        .clauses
+        .iter()
+        .position(|row| row.clause == clause && !row.paid)
+        .unwrap() as u16;
+    act(g, Action::ChooseCastCost { clause: index });
+}
+
+#[test]
+fn own_actual_instants_reduce_blue_in_hand_or_graveyard_and_only_four_own_spell_cards_pay() {
+    // The fixture identity costs 4UU. Its two blue symbols demonstrate saturation
+    // without accidentally reducing the generic component.
+    let identity = Card::from_name("Djinn of the Fountain").unwrap();
+    let _rules = fixture_rules::activate(&[(identity, &GRAVE_CASTER)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, identity, Zone::Graveyard);
+    let other_card = put(&mut g, p, "Hill Giant", Zone::Graveyard);
+    let fillers = [
+        put(&mut g, p, "Negate", Zone::Graveyard),
+        put(&mut g, p, "Divination", Zone::Graveyard),
+    ];
+    let first = put(&mut g, p, "Shock", Zone::Hand);
+    let enemy = put(&mut g, p.other(), "Shock", Zone::Hand);
+    cast(&mut g, first, Some(Target::Player(p.other())));
+    if g.actor() != Some(p.other()) {
+        act(&mut g, Action::Pass);
+    }
+    cast(&mut g, enemy, Some(Target::Player(p)));
+    settle(&mut g);
+    let route = Action::AnnounceGraveyardAdditionalCosts { card: source };
+    reject(&mut g, route.clone());
+    let second = put(&mut g, p, "Shock", Zone::Hand);
+    cast(&mut g, second, Some(Target::Player(p.other())));
+    settle(&mut g);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
+    reject(&mut g, route.clone());
+    g.state.players[p.index()].mana[5] = 4;
+    let checkpoint = g.snapshot();
+    let mut hand = g.clone();
+    hand.move_object(source, Zone::Hand);
+    cast(&mut hand, source, None);
+    assert_eq!(
+        hand.state.stack.last().unwrap().cast.unwrap().payment,
+        [0, 0, 0, 0, 0, 4]
+    );
+    for id in [fillers[0], fillers[1], first, second] {
+        assert_eq!(hand.object_view(id).zone, Zone::Graveyard);
+    }
+    act(&mut g, route);
+    act(&mut g, Action::BeginOrderedCosts);
+    choose_cost(&mut g, CastCostClause::Additional);
+    for id in [source, other_card, enemy] {
+        let object = g.object_ref(id);
+        reject(&mut g, Action::ChooseAdditionalCost { object });
+    }
+    let mut indexed = g.clone();
+    for id in [fillers[0], fillers[1], first, second] {
+        let action = Action::ChooseAdditionalCost {
+            object: g.object_ref(id),
+        };
+        let i = g.legal_actions().iter().position(|a| a == &action).unwrap();
+        act(&mut g, action);
+        indexed.apply_index(p, indexed.revision(), i).unwrap();
+        assert_eq!(g.snapshot(), indexed.snapshot());
+    }
+    choose_cost(&mut g, CastCostClause::Mana);
+    pay(&mut g);
+    assert_eq!(
+        g.state.stack.last().unwrap().cast.unwrap().origin,
+        Zone::Graveyard
+    );
+    settle(&mut g);
+    assert_eq!(g.object_view(source).zone, Zone::Battlefield);
+    assert!(g.state.players[p.index()].mana.iter().all(|&m| m == 0));
+    for id in [fillers[0], fillers[1], first, second] {
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+    }
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(indexed.object_view(source).zone, Zone::Graveyard);
+}
+
+#[test]
+fn attack_offer_is_optional_and_only_an_exact_own_graveyard_spell_can_be_copied() {
+    let identity = Card::from_name("Djinn of the Fountain").unwrap();
+    let _rules = fixture_rules::activate(&[(identity, &GRAVE_CASTER)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bearer = spawn(&mut g, p, identity, Zone::Battlefield);
+    let own = put(&mut g, p, "Divination", Zone::Graveyard);
+    let opponent = put(&mut g, p.other(), "Shock", Zone::Graveyard);
+    let wrong = put(&mut g, p, "Hill Giant", Zone::Graveyard);
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    act(&mut g, Action::Attack { card: bearer });
+    act(&mut g, Action::FinishAttackers);
+    for id in [wrong, opponent] {
+        reject(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    let mut none = g.clone();
+    act(&mut none, Action::FinishTargets);
+    pass_pair(&mut none);
+    assert_eq!(none.object_view(own).zone, Zone::Graveyard);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(own),
+        },
+    );
+    pass_pair(&mut g);
+    let copy = copies(&g)[0];
+    let mut accept = g.clone();
+    act(&mut g, Action::FinishResolutionCasts);
+    assert_eq!(g.object_view(own).zone, Zone::Exile);
+    assert_eq!(g.object_view(copy.card).zone, Zone::Outside);
+    act(&mut accept, cast_copy(copy));
+    pay(&mut accept);
+    assert_eq!(
+        accept
+            .state
+            .stack
+            .last()
+            .unwrap()
+            .cast
+            .unwrap()
+            .payment
+            .iter()
+            .sum::<u32>(),
+        3
+    );
+}
