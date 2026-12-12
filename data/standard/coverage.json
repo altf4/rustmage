@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "eeac2e498f1f0fe1651f48d6db96ddfc0fce734beb7f0e777879f07d0e1442d7",
+  "catalogue_version": "cea5369ce0c3fe0b0d2c1d2df54a1231cbe4896ae851d210992f20a2432f392a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7086,
+  "implemented_total": 7089,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -55626,8 +55626,8 @@
     {
       "name": "The Long Reach of Night // Animus of Night's Reach",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_long_reach_of_night_animus_of_night_s_reach.rs",
       "set": "neo"
     },
@@ -55842,8 +55842,8 @@
     {
       "name": "Dragonspark Reactor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/dragonspark_reactor.rs",
       "set": "neo"
     },
@@ -56362,8 +56362,8 @@
     {
       "name": "Orochi Merge-Keeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/orochi_merge_keeper.rs",
       "set": "neo"
     },
