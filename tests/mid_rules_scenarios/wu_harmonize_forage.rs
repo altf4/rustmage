@@ -170,3 +170,82 @@ fn hinatas_target_tax_is_additional_to_both_the_harmonize_and_black_payment() {
         [0, 0, 2, 0, 0, 2],
     );
 }
+
+#[test]
+fn goldhound_can_fund_harmonize_then_be_exiled_as_the_third_forage_card() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let feed = put(&mut game, p, "Feed the Cycle", Zone::Graveyard);
+    let first = put(&mut game, p, "Forest", Zone::Graveyard);
+    let second = put(&mut game, p, "Island", Zone::Graveyard);
+    let hound = put(&mut game, p, "Goldhound", Zone::Battlefield);
+    let bear = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let battlefield_hound = game.object_ref(hound);
+    game.grant_graveyard_permission(p, game.object_ref(feed), GraveyardCastKind::Harmonize);
+    game.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+
+    let mut tapped = game.clone();
+    tapped.state.objects[hound as usize].tapped = true;
+    reject(&mut tapped, announce(feed));
+
+    let mut indexed = game.clone();
+    both(&mut game, &mut indexed, announce(feed));
+    both(
+        &mut game,
+        &mut indexed,
+        Action::ChooseForageRoute {
+            route: ForageRoute::ExileThree,
+        },
+    );
+    both(
+        &mut game,
+        &mut indexed,
+        Action::ChooseHarmonizer { object: None },
+    );
+    both(
+        &mut game,
+        &mut indexed,
+        Action::ChooseTarget {
+            target: Target::Card(bear),
+        },
+    );
+
+    both(
+        &mut game,
+        &mut indexed,
+        Action::ActivateMana {
+            card: hound,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: [0, 0, 0, 1, 0, 0],
+        },
+    );
+    assert_eq!(game.object_view(hound).zone, Zone::Graveyard);
+    let payment = [0, 0, 1, 1, 0, 0];
+    assert_eq!(game.state.players[p.index()].mana, payment);
+    reject(
+        &mut game,
+        Action::ChooseForage {
+            object: battlefield_hound,
+        },
+    );
+    for id in [first, second, hound] {
+        let object = game.object_ref(id);
+        both(&mut game, &mut indexed, Action::ChooseForage { object });
+    }
+    both(&mut game, &mut indexed, Action::PayCosts { payment });
+    let packet = game.state.stack.last().unwrap();
+    assert_eq!(packet.source.unwrap().id, feed);
+    assert_eq!(packet.cast.unwrap().method, CastMethod::GrantedHarmonize);
+    assert_eq!(packet.cast.unwrap().payment, payment);
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    for id in [first, second, hound] {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    assert_eq!(game.object_view(bear).zone, Zone::Battlefield);
+    both(&mut game, &mut indexed, Action::Pass);
+    both(&mut game, &mut indexed, Action::Pass);
+    assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(feed).zone, Zone::Exile);
+}
