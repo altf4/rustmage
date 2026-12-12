@@ -585,6 +585,11 @@ impl FundingState<'_> {
             StepGuard::CastManaValueAtLeastFourThisTurn => {
                 state.turn_facts.cast_mana_value_at_least_four
             }
+            StepGuard::EnchantedPlayerTurn => {
+                self.reference(source.card) == source
+                    && self.object(source.card).zone == Zone::Battlefield
+                    && self.object(source.card).attached_to_player == Some(self.active)
+            }
             StepGuard::AttachedControllerTurn => {
                 steps::attached_to_player_permanent(self, source, self.active)
             }
